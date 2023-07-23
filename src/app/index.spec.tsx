@@ -15,7 +15,7 @@ describe('<App />', () => {
 
     test('It should display hello world text', async () => {
       await waitFor(() => {
-        expect(screen.getByText('Hello World')).toBeInTheDocument();
+        expect(screen.getByText('Hello World !!')).toBeInTheDocument();
       });
     });
   });
