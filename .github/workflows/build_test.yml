@@ -22,7 +22,3 @@ jobs:
       - run: npm ci
       - run: npm run build --if-present
       - run: npm run test:coverage
-      - uses:  davelosert/vitest-coverage-report-action@v2
-        with:
-          name: 'SMIS Frontend'
-          json-final-path: './coverage/coverage-final.json'
