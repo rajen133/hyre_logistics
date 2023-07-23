@@ -10,7 +10,7 @@
     "test": "vitest watch",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage --watchAll=false",
+    "test:coverage": "npm run test --coverage --watchAll=false",
     "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "format": "prettier --ignore-path .gitignore --write \"**/*.{ts, tsx, css, scss}\"",
