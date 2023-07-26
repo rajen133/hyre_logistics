@@ -22,24 +22,6 @@ jobs:
         with:
           node-version: 16
 
-      - name: Transfer files to server
-        uses: appleboy/scp-action@master
-        with:
-          host: ${{ secrets.REMOTE_SERVER }}
-          username: ${{ secrets.REMOTE_USER }}
-          key: ${{ secrets.REMOTE_KEY }}
-          rm: true
-          source: '.,!./uploads'
-          target: ${{ secrets.RELEASE_PATH }}/build
-      - name: Copy config files
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.REMOTE_SERVER }}
-          username: ${{ secrets.REMOTE_USER }}
-          key: ${{ secrets.REMOTE_KEY }}
-          script: |
-            echo '${{ secrets.ENV_FILE }}' > ${{ secrets.RELEASE_PATH }}/build/.env
-
       - name: Install dependencies
         uses: appleboy/ssh-action@master
         with:
@@ -50,12 +32,12 @@ jobs:
             cd ${{ secrets.RELEASE_PATH }}/build
             rm package-lock.json
             npm install && npm run build
-      - name: Start PM2
+      - name: Start Server
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.REMOTE_SERVER }}
           username: ${{ secrets.REMOTE_USER }}
           key: ${{ secrets.REMOTE_KEY }}
           script: |
-            cd ${{ secrets.RELEASE_PATH }}
-            pm2 start app.config.json
+            cd ${{ secrets.BUILD_PATH }}
+            ${{ secrets.SERVE }}
