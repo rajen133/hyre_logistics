@@ -6,3 +6,8 @@ export interface NavLinkInterface {
   path?: string;
   children?: NavLinkInterface[];
 }
+
+export interface BreadcrumbInterface {
+  name?: string;
+  path?: string;
+}

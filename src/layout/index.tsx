@@ -7,13 +7,13 @@ function Index({ children }) {
   } = useContext(AppContext);
   return (
     <div
-      className={"grid h-screen gap-5"}
+      className={"grid h-screen "}
       style={{
         gridTemplateColumns: isAuthenticated ? "250px 1fr" : "1fr",
       }}
     >
       {isAuthenticated && <SideNavComponent />}
-      <div className={""}>{children}</div>
+      {children}
     </div>
   );
 }

@@ -1,11 +1,11 @@
-import { defineConfig } from 'vite';
-import * as path from 'node:path';
+import { defineConfig } from "vite";
+import * as path from "node:path";
 
 export default defineConfig({
   test: {
     globals: true,
-    setupFiles: 'src/setupTests.ts',
-    environment: 'jsdom',
+    setupFiles: "src/setupTests.ts",
+    environment: "jsdom",
   },
   server: {
     port: 3000,
@@ -13,20 +13,21 @@ export default defineConfig({
   // plugins: [react()],
   resolve: {
     alias: {
-      configs: path.resolve(__dirname, 'src/configs'),
-      components: path.resolve(__dirname, 'src/components'),
-      assets: path.resolve(__dirname, 'src/assets'),
-      context: path.resolve(__dirname, './src/context'),
-      hooks: path.resolve(__dirname, 'src/hooks'),
-      interfaces: path.resolve(__dirname, 'src/interfaces'),
-      modules: path.resolve(__dirname, 'src/modules'),
-      routes: path.resolve(__dirname, 'src/routes'),
-      services: path.resolve(__dirname, 'src/services'),
-      templates: path.resolve(__dirname, 'src/templates'),
-      utils: path.resolve(__dirname, 'src/utils'),
+      configs: path.resolve(__dirname, "src/configs"),
+      components: path.resolve(__dirname, "src/components"),
+      assets: path.resolve(__dirname, "src/assets"),
+      context: path.resolve(__dirname, "./src/context"),
+      hooks: path.resolve(__dirname, "src/hooks"),
+      interfaces: path.resolve(__dirname, "src/interfaces"),
+      modules: path.resolve(__dirname, "src/modules"),
+      routes: path.resolve(__dirname, "src/routes"),
+      services: path.resolve(__dirname, "src/services"),
+      templates: path.resolve(__dirname, "src/templates"),
+      utils: path.resolve(__dirname, "src/utils"),
+      layout: path.resolve(__dirname, "src/layout"),
     },
   },
-  setupFiles: 'src/setupTests.ts',
+  setupFiles: "src/setupTests.ts",
   coverage: {
     lines: 60,
     branches: 60,

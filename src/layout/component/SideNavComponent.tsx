@@ -9,7 +9,7 @@ function SideNavComponent() {
   return (
     <div
       data-testid={"sideNav-tId"}
-      className={"bg-white p-5 border-r-2 border-gray-100"}
+      className={"p-5 border-r-2 border-gray-100"}
     >
       <div className={"flex flex-col gap-5"}>
         <img src={Logo} className={"w-[60px] h-[60px] object-contain"} />

@@ -26,5 +26,6 @@
 body {
     margin: 0;
     font-family: "Montserrat-Regular", Calibri;
+    @apply bg-gray-50
 }
 

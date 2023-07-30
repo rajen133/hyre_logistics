@@ -11,6 +11,7 @@ import { PageLinks } from "routes";
 import { Api } from "services";
 
 import { AppContextInterface } from "./interfaces";
+import ApiUrl from "../../utils/apiUrl";
 
 export const AppContext = createContext<AppContextInterface>({
   state: {
@@ -50,10 +51,15 @@ const AppProvider = ({ children }) => {
 
   const getCurrentProfileHandler = async () => {
     try {
+      setAuthLoading(true);
+
+      const res = await getApi(ApiUrl?.auth?.get_currentUser);
+      setProfileDetails(res?.data);
       setAuthenticated(true);
-      setAuthLoading(false);
     } catch (error) {
+      setErrorState(true, error?.message);
     } finally {
+      setAuthLoading(false);
     }
   };
 
@@ -98,6 +104,7 @@ const AppProvider = ({ children }) => {
     try {
       setLoading(true);
       clearAuthToken(AuthTokenENUM.accessToken);
+      setAuthenticated(false);
       logoutRedirectHandler();
     } catch (error) {
     } finally {

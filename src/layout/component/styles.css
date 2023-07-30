@@ -8,3 +8,7 @@
 .sideNavInActive{
     @apply text-gray-500 fill-gray-500
 }
+
+.setting_navLink{
+    @apply flex items-center gap-2 text-black cursor-pointer text-[14px]
+}
