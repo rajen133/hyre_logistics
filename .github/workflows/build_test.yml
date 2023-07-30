@@ -21,7 +21,7 @@ jobs:
           files_yaml: |
             version:
               - .service_version
-      - name: Run step if test file(s) change
+      - name: Run step if service version is missing
         if: steps.service-version.outputs.version_any_changed == 'false'
         run: |
           echo "Missing Service Version"
@@ -57,7 +57,6 @@ jobs:
 
       - name: Install dependencies
         uses: appleboy/ssh-action@master
-        if: failure()
         with:
           host: ${{ secrets.REMOTE_SERVER }}
           username: ${{ secrets.REMOTE_USER }}
@@ -71,7 +70,6 @@ jobs:
             npm install && npm run build
       - name: Start Server
         uses: appleboy/ssh-action@master
-        if: failure()
         with:
           host: ${{ secrets.REMOTE_SERVER }}
           username: ${{ secrets.REMOTE_USER }}
