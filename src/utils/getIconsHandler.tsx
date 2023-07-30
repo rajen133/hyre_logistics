@@ -1,0 +1,114 @@
+import { IconTypeEnum } from "interfaces";
+import {
+  IoIosAdd,
+  IoIosNotificationsOutline,
+  IoIosClose,
+  IoMdJournal,
+} from "react-icons/io";
+import {
+  AiOutlineCalendar,
+  AiOutlineCheckCircle,
+  AiOutlineCheck,
+  AiOutlineSearch,
+  AiFillCaretDown,
+} from "react-icons/ai";
+import {
+  BsBuilding,
+  BsImages,
+  BsQuestionCircle,
+  BsSquare,
+  BsSquareFill,
+  BsToggleOff,
+  BsToggleOn,
+} from "react-icons/bs";
+import { BiChevronLeft, BiChevronRight, BiEdit, BiTrash } from "react-icons/bi";
+import {
+  MdOutlineBed,
+  MdOutlineDeleteSweep,
+  MdOutlineTimer,
+  MdOutlineMapsHomeWork,
+} from "react-icons/md";
+import { HiOutlineLocationMarker } from "react-icons/hi";
+import { AiOutlineSetting } from "react-icons/ai";
+
+const getIconHelper = (iconType?: IconTypeEnum) => {
+  switch (iconType) {
+    case IconTypeEnum.JOURNAL:
+      return IoMdJournal;
+    case IconTypeEnum.DOWN:
+      return AiFillCaretDown;
+    case IconTypeEnum.PROPERTY:
+      return MdOutlineMapsHomeWork;
+    case IconTypeEnum.SETTING:
+      return AiOutlineSetting;
+    case IconTypeEnum.UNIT:
+      return MdOutlineBed;
+    case IconTypeEnum.CHECK:
+      return AiOutlineCheck;
+    case IconTypeEnum.Images:
+      return BsImages;
+    case IconTypeEnum.CLOSE:
+      return IoIosClose;
+    case IconTypeEnum.UN_CHECK:
+      return AiOutlineCheckCircle;
+    case IconTypeEnum.TOGGLE_OFF:
+      return BsToggleOff;
+      break;
+    case IconTypeEnum.TOGGLE_ON:
+      return BsToggleOn;
+      break;
+    case IconTypeEnum.LEFT:
+      return BiChevronLeft;
+      break;
+    case IconTypeEnum.BUILDING:
+      return BsBuilding;
+      break;
+    case IconTypeEnum.EDIT:
+      return BiEdit;
+      break;
+    case IconTypeEnum.ADDRESS:
+      return HiOutlineLocationMarker;
+    case IconTypeEnum.SQUARE_CHECK:
+      return BsSquare;
+    case IconTypeEnum.SQUARE_FILL:
+      return BsSquareFill;
+    case IconTypeEnum.ARCHIVE:
+      return MdOutlineDeleteSweep;
+    case IconTypeEnum.CLOCK:
+      return MdOutlineTimer;
+      break;
+    case IconTypeEnum.ADD:
+      return IoIosAdd;
+      break;
+    case IconTypeEnum.RIGHT:
+      return BiChevronRight;
+      break;
+    case IconTypeEnum.ADDRESS:
+      return IoIosAdd;
+
+      break;
+    case IconTypeEnum.DELETE:
+      return BiTrash;
+
+      break;
+    case IconTypeEnum.NOTIFICATION:
+      return IoIosNotificationsOutline;
+      break;
+
+    case IconTypeEnum.CALENDER:
+      return AiOutlineCalendar;
+      break;
+
+    case IconTypeEnum.SEARCH:
+      return AiOutlineSearch;
+      break;
+    case IconTypeEnum.QUESTION:
+      return BsQuestionCircle;
+      break;
+
+    default:
+      return IoIosAdd;
+  }
+};
+
+export default getIconHelper;

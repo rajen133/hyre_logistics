@@ -1,22 +1,14 @@
-import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
-import App from './';
-
+import React from "react";
+import { describe } from "vitest";
+import App from "./";
+import { render } from "../utils/test-utils";
 /**
  * @jest-environment jsdom
  */
 
-describe('<App />', () => {
-  describe('when page is fully loaded', () => {
-    const script = document.createElement('script');
-    document.body.appendChild(script);
-    render(<App />);
-
-    test('It should display hello world text', async () => {
-      await waitFor(() => {
-        expect(screen.getByText('Hello World !!')).toBeInTheDocument();
-      });
-    });
+describe("App", () => {
+  it("should load page", () => {
+    const { container } = render(<App />);
+    expect(container).toBeInTheDocument();
   });
 });

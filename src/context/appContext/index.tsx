@@ -1,0 +1,154 @@
+import React from "react";
+import { createContext, useEffect, useState } from "react";
+
+import { toast, ToastContainer } from "react-toastify";
+
+import { clearAuthToken, getAuthToken, setAuthToken } from "utils";
+import { AuthTokenENUM, UserInterface } from "interfaces";
+import { useNavigate } from "react-router-dom";
+import { Loader } from "components";
+import { PageLinks } from "routes";
+import { Api } from "services";
+
+import { AppContextInterface } from "./interfaces";
+
+export const AppContext = createContext<AppContextInterface>({
+  state: {
+    profileDetails: null,
+    isActionSuccess: false,
+    isError: false,
+    message: "",
+    isAuthenticated: false,
+    isLoading: false,
+    isAuthLoading: false,
+  },
+  handlers: {
+    setAuthLoadingState(status: boolean) {},
+    getCurrentProfileHandler() {},
+    logoutHandler() {},
+    setErrorState(flag: boolean, message?: string) {},
+    setLoadingState(status: boolean) {},
+    setSuccessState(flag: boolean, message?: string) {},
+    loginHandler(token) {},
+  },
+});
+
+const AppProvider = ({ children }) => {
+  const [isLoading, setLoading] = useState(false);
+  const [isError, setError] = useState(false);
+  const [isActionSuccess, setActionSuccess] = useState(false);
+  const [isAuthenticated, setAuthenticated] = useState(false);
+  const [isAuthLoading, setAuthLoading] = useState(true);
+  const [message, setMessage] = useState<string>("");
+  const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
+  const navigate = useNavigate();
+  const { getApi, putApi, deleteApi } = Api();
+
+  const logoutRedirectHandler = () => {
+    navigate(PageLinks.auth.login);
+  };
+
+  const getCurrentProfileHandler = async () => {
+    try {
+      setAuthenticated(true);
+      setAuthLoading(false);
+    } catch (error) {
+    } finally {
+    }
+  };
+
+  const authCheckHandler = async () => {
+    try {
+      if (getAuthToken()) {
+        await getCurrentProfileHandler();
+      } else {
+        logoutRedirectHandler();
+      }
+    } catch (err) {
+      setErrorState(true, err?.message);
+    } finally {
+    }
+  };
+  useEffect(() => {
+    (async () => {
+      await authCheckHandler();
+    })();
+  }, []);
+
+  // dispatch handlers
+  const loginHandler = async (token: string) => {
+    setAuthToken(token);
+    await authCheckHandler();
+  };
+
+  useEffect(() => {
+    if (isActionSuccess) {
+      toast.success(message, {
+        onClose: () => setSuccessState(false, ""),
+      });
+    }
+    if (isError) {
+      toast.error(message, {
+        onClose: () => setErrorState(false, ""),
+      });
+    }
+  }, [isError, isActionSuccess]);
+
+  const logoutHandler = async () => {
+    try {
+      setLoading(true);
+      clearAuthToken(AuthTokenENUM.accessToken);
+      logoutRedirectHandler();
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const setErrorState = (flag: boolean, message: string) => {
+    setError(flag);
+    setMessage(message);
+  };
+  const setLoadingState = (flag: boolean) => {
+    setLoading(flag);
+  };
+
+  const setSuccessState = (flag: boolean, message: string) => {
+    setActionSuccess(flag);
+    setMessage(message);
+  };
+  const setAuthLoadingState = (flag: boolean) => {
+    setAuthLoading(flag);
+  };
+
+  const contextValue = {
+    state: {
+      isLoading,
+      isError,
+      isActionSuccess,
+      isAuthenticated,
+      isAuthLoading,
+      message,
+      profileDetails,
+    },
+    handlers: {
+      loginHandler,
+      logoutHandler,
+      setLoadingState,
+      setAuthLoadingState,
+      setSuccessState,
+      setErrorState,
+      getCurrentProfileHandler,
+    },
+  };
+
+  return (
+    <AppContext.Provider value={contextValue}>
+      {children}
+      {isLoading && <Loader />}
+      <ToastContainer autoClose={1000} position={"bottom-right"} />
+    </AppContext.Provider>
+  );
+};
+
+export default AppProvider;

@@ -1,10 +1,12 @@
-import React from 'react';
-
+import React from "react";
+import { AppContextProvider } from "../context";
+import { AuthRoutes } from "../routes";
+import "./index.css";
 const App = () => {
   return (
-    <React.Fragment>
-      <h1>Hello World !!</h1>
-    </React.Fragment>
+    <AppContextProvider>
+      <AuthRoutes />
+    </AppContextProvider>
   );
 };
 

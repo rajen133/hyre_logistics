@@ -1,15 +1,27 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
-import { BrowserRouter } from 'react-router-dom';
-import App from './app';
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import App from "./app";
+import "./index.css";
 
-async function start() {
-  ReactDOM.render(
+const root = ReactDOM.createRoot(
+  document.getElementById("root") as HTMLElement
+);
+root.render(
+  <React.StrictMode>
     <BrowserRouter>
       <App />
-    </BrowserRouter>,
-    document.getElementById('root'),
-  );
-}
+    </BrowserRouter>
+  </React.StrictMode>
+);
 
-start();
+// async function start() {
+//   ReactDOM.render(
+//     <BrowserRouter>
+//       <App />
+//     </BrowserRouter>,
+//     document.getElementById("root")
+//   );
+// }
+//
+// start();

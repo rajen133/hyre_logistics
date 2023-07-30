@@ -1,0 +1,22 @@
+import { UserInterface } from "interfaces";
+
+export interface AppContextInterface {
+  state: {
+    isLoading: boolean;
+    isError: boolean;
+    isActionSuccess: boolean;
+    isAuthenticated: boolean;
+    isAuthLoading: boolean;
+    message: string;
+    profileDetails: UserInterface;
+  };
+  handlers: {
+    logoutHandler();
+    loginHandler(token: string);
+    setLoadingState(status: boolean);
+    setAuthLoadingState(status: boolean);
+    setSuccessState(flag: boolean, message?: string);
+    setErrorState(flag: boolean, message?: string);
+    getCurrentProfileHandler();
+  };
+}
