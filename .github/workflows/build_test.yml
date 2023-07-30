@@ -7,6 +7,25 @@ on:
     branches: ['*']
 
 jobs:
+  changed_files:
+    runs-on: ubuntu-latest
+    name: Check Version
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Check Service Version
+        id: service-version
+        uses: tj-actions/changed-files@v37
+        with:
+          files_yaml: |
+            version:
+              - .service_version
+      - name: Run step if test file(s) change
+        if: steps.service-version.outputs.version_any_changed == 'false'
+        run: |
+          echo "Missing Service Version"
+          exit 1
   build:
     runs-on: ubuntu-latest
     strategy:
