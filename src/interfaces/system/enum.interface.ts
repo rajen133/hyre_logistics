@@ -5,6 +5,8 @@ export enum ParamsStringEnum {}
 export enum IconTypeEnum {
   ADD = "ADD",
   UNIT = "UNIT",
+  CHANGE_LOG = "CHANGE_LOG",
+  DASHBOARD = "DASHBOARD",
   PROPERTY = "PROPERTY",
   DOWN = "DOWN",
   JOURNAL = "JOURNAL",
@@ -29,6 +31,9 @@ export enum IconTypeEnum {
   TOGGLE_OFF = "TOGGLE_OFF",
   CHECK = "CHECK",
   UN_CHECK = "UN_CHECK",
+  UP = "UP",
+  USER = "USER",
+  LOG_OUT = "LOG_OUT",
 }
 
 export enum AuthTokenENUM {

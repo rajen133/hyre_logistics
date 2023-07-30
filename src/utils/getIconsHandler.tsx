@@ -11,6 +11,7 @@ import {
   AiOutlineCheck,
   AiOutlineSearch,
   AiFillCaretDown,
+  AiFillCaretUp,
 } from "react-icons/ai";
 import {
   BsBuilding,
@@ -30,11 +31,16 @@ import {
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { AiOutlineSetting } from "react-icons/ai";
+import { RxDashboard } from "react-icons/rx";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.JOURNAL:
       return IoMdJournal;
+    case IconTypeEnum.DASHBOARD:
+      return RxDashboard;
+    case IconTypeEnum.UP:
+      return AiFillCaretUp;
     case IconTypeEnum.DOWN:
       return AiFillCaretDown;
     case IconTypeEnum.PROPERTY:
