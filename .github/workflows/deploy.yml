@@ -29,6 +29,7 @@ jobs:
           key: ${{ secrets.REMOTE_KEY }}
           script: |
             cd ${{ secrets.RELEASE_PATH }}/build
+            rm package-lock.json
             git pull origin main 
             rm package-lock.json
             npm install && npm run build
