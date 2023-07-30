@@ -1,0 +1,9 @@
+import React from "react";
+import { BreadcrumbInterface } from "interfaces";
+
+export interface PageTemplateInterface {
+  title: string;
+  breadcrumb: BreadcrumbInterface[];
+  children: any;
+  isFloatingLogButton?: boolean;
+}

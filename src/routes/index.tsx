@@ -1,5 +1,5 @@
 import AuthRoutes from "./AuthRoutes";
 import PageLinks from "./PageLinks";
-export * from "./NavLinks";
+import NavLinks from "./NavLinks";
 
-export { AuthRoutes, PageLinks };
+export { AuthRoutes, PageLinks, NavLinks };

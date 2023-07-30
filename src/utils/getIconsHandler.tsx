@@ -11,6 +11,7 @@ import {
   AiOutlineCheck,
   AiOutlineSearch,
   AiFillCaretDown,
+  AiFillCaretUp,
 } from "react-icons/ai";
 import {
   BsBuilding,
@@ -30,13 +31,29 @@ import {
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { AiOutlineSetting } from "react-icons/ai";
+import { RxDashboard } from "react-icons/rx";
+import { PiParallelogram } from "react-icons/pi";
+import { MdLogout } from "react-icons/md";
+import { BiUser } from "react-icons/bi";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.JOURNAL:
       return IoMdJournal;
+    case IconTypeEnum.LOG_OUT:
+      return MdLogout;
+    case IconTypeEnum.USER:
+      return BiUser;
+    case IconTypeEnum.CHANGE_LOG:
+      return PiParallelogram;
+    case IconTypeEnum.DASHBOARD:
+      return RxDashboard;
+    case IconTypeEnum.UP:
+      return AiFillCaretUp;
     case IconTypeEnum.DOWN:
       return AiFillCaretDown;
+    case IconTypeEnum.UP:
+      return AiFillCaretUp;
     case IconTypeEnum.PROPERTY:
       return MdOutlineMapsHomeWork;
     case IconTypeEnum.SETTING:

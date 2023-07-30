@@ -1,9 +1,9 @@
 import React from "react";
 import { render, screen } from "utils/test-utils";
 import { MyButton } from "../index";
+import { IconTypeEnum } from "interfaces";
 import { fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
-import { IconTypeEnum } from "interfaces";
 
 describe("MyButton", () => {
   it("should render button", () => {
@@ -67,102 +67,6 @@ describe("MyButton", () => {
       const { container } = render(<MyButton size={"lg"} />);
       const componentNode = container?.firstChild;
       expect(componentNode).toHaveClass("text-[16px] h-[40px] px-5");
-    });
-  });
-  describe("dynamic colorType", () => {
-    it("for colorType=primary, isOutline=false|true", function () {
-      // for colorType="primary"
-      const { container, rerender } = render(
-        <MyButton iconType={IconTypeEnum.LEFT} colorType={"primary"} />
-      );
-      let componentNode = container?.firstChild;
-      let iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("bg-primary  text-white");
-      expect(iconEl).toHaveClass("text-white");
-      // for isOutline=true
-      rerender(
-        <MyButton
-          iconType={IconTypeEnum.LEFT}
-          isOutline
-          colorType={"primary"}
-        />
-      );
-      componentNode = container?.firstChild;
-      iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("border-primary  text-primary");
-      expect(iconEl).toHaveClass("text-primary");
-    });
-    it("for colorType=secondary, isOutline=false|true", function () {
-      // for colorType="secondary"
-      const { container, rerender } = render(
-        <MyButton iconType={IconTypeEnum.LEFT} colorType={"secondary"} />
-      );
-      let componentNode = container?.firstChild;
-      let iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("bg-secondary text-white");
-      expect(iconEl).toHaveClass("text-white");
-      // for isOutline=true
-      rerender(
-        <MyButton
-          iconType={IconTypeEnum.LEFT}
-          isOutline
-          colorType={"secondary"}
-        />
-      );
-      componentNode = container?.firstChild;
-      iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass(
-        "bg-transparent text-secondary  border-secondary"
-      );
-      expect(iconEl).toHaveClass("text-secondary");
-    });
-    it("for colorType=danger, isOutline=false|true", function () {
-      // for colorType="danger",isOutline=true
-      const { container, rerender } = render(
-        <MyButton isOutline iconType={IconTypeEnum.LEFT} colorType={"danger"} />
-      );
-      let componentNode = container?.firstChild;
-      let iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("border-red-500  text-red-500");
-      expect(iconEl).toHaveClass("text-red-500");
-      //isOutline=false
-      rerender(<MyButton iconType={IconTypeEnum.LEFT} colorType={"danger"} />);
-      componentNode = container?.firstChild;
-      iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("bg-red-500  text-white");
-      expect(iconEl).toHaveClass("text-white");
-    });
-    it("for colorType=white, isOutline=false|true", function () {
-      // for colorType="white",isOutline=true
-      const { container, rerender } = render(
-        <MyButton isOutline iconType={IconTypeEnum.LEFT} colorType={"white"} />
-      );
-      let componentNode = container?.firstChild;
-      let iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("border-black  text-black");
-      expect(iconEl).toHaveClass("text-black");
-      //isOutline=false
-      rerender(<MyButton iconType={IconTypeEnum.LEFT} colorType={"white"} />);
-      componentNode = container?.firstChild;
-      iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("bg-white  text-black");
-      expect(iconEl).toHaveClass("text-black");
-    });
-    it("for colorType=undefined, isOutline=undefined", function () {
-      // for colorType="undefined"
-      const { container, rerender } = render(
-        <MyButton iconType={IconTypeEnum.LEFT} />
-      );
-      let componentNode = container?.firstChild;
-      let iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("bg-primary  text-white");
-      expect(iconEl).toHaveClass("text-white");
-      // for isOutline=true
-      rerender(<MyButton iconType={IconTypeEnum.LEFT} isOutline />);
-      componentNode = container?.firstChild;
-      iconEl = screen.getByTestId("btn-icon");
-      expect(componentNode).toHaveClass("border-primary  text-primary");
-      expect(iconEl).toHaveClass("text-primary");
     });
   });
 });

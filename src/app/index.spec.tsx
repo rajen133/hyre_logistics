@@ -9,6 +9,7 @@ import { render } from "../utils/test-utils";
 describe("App", () => {
   it("should load page", () => {
     const { container } = render(<App />);
+
     expect(container).toBeInTheDocument();
   });
 });
