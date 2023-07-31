@@ -15,6 +15,16 @@ const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.settings?.class,
         name: "Class",
+        children: [
+          {
+            path: PageLinks?.settings?.class,
+            name: "Add Class",
+          },
+          {
+            path: PageLinks?.settings?.class,
+            name: "View Class",
+          },
+        ],
       },
       {
         path: PageLinks?.settings?.subject,
