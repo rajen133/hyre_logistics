@@ -1,3 +1,6 @@
-import SideNavComponent, { NavComponent } from "./SideNavComponent";
+import SideNavComponent, {
+  GroupNavComponent,
+  SingleNavComponent,
+} from "./SideNavComponent";
 
-export { SideNavComponent, NavComponent };
+export { SideNavComponent, GroupNavComponent, SingleNavComponent };
