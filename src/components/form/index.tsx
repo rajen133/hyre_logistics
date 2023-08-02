@@ -1,3 +1,4 @@
+import FormSubmitButtonsComponent from "./FormSubmitButtonsComponent";
 import FormWrapperComponent from "./FormWrapperComponent";
-
-export { FormWrapperComponent };
+        
+export { FormSubmitButtonsComponent,FormWrapperComponent };
