@@ -1,10 +1,15 @@
+import CryptoJs from "crypto-js";
 import { AuthTokenENUM } from "interfaces";
+
+const KEY = import.meta.env.VITE_API_ENCRYPT_KEY;
 
 export const getAuthToken = (
   type: AuthTokenENUM = AuthTokenENUM.accessToken
 ) => {
   let token = localStorage.getItem(type);
-
+  if (token) {
+    token = CryptoJs.AES.decrypt(token, KEY).toString(CryptoJs.enc.Utf8);
+  }
   return token;
 };
 
@@ -18,5 +23,7 @@ export const setAuthToken = (
   token: string,
   type: AuthTokenENUM = AuthTokenENUM.accessToken
 ) => {
-  localStorage.setItem(type, `Bearer ${token}`);
+  token = `Bearer ${token}`;
+  token = CryptoJs.AES.encrypt(token, KEY).toString();
+  localStorage.setItem(type, token);
 };

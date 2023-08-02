@@ -1,5 +1,8 @@
+import CryptoJs from "crypto-js";
+
 import { clearAuthToken, setAuthToken, getAuthToken } from "../authUtils";
-import { AuthTokenENUM } from "../../interfaces";
+import { AuthTokenENUM } from "interfaces";
+const KEY = import.meta.env.VITE_API_ENCRYPT_KEY;
 
 describe("AuthUtils", function () {
   beforeEach(() => {
@@ -9,18 +12,17 @@ describe("AuthUtils", function () {
   it("should set Bearer token", function () {
     const token = "token";
     setAuthToken(token);
-    expect(localStorage.getItem(AuthTokenENUM.accessToken)).toBe(
-      `Bearer ${token}`
-    );
+    expect(getAuthToken()).toBe(`Bearer ${token}`);
   });
 
   it("should get token", function () {
-    const token = "token";
+    let token = "token";
+    token = CryptoJs.AES.decrypt(token, KEY).toString(CryptoJs.enc.Utf8);
     localStorage.setItem(AuthTokenENUM.accessToken, token);
     expect(getAuthToken()).toBe(token);
   });
 
-  it("should get token", function () {
+  it("should not get token", function () {
     const token = "token";
     localStorage.setItem(AuthTokenENUM.accessToken, token);
     clearAuthToken();

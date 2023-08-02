@@ -26,8 +26,10 @@
   },
   "dependencies": {
     "@testing-library/user-event": "^14.4.3",
+    "@types/crypto-js": "^4.1.1",
     "axios": "^1.4.0",
     "axios-mock-adapter": "^1.21.5",
+    "crypto-js": "^4.1.1",
     "flowbite": "^1.7.0",
     "formik": "^2.4.2",
     "latest-version": "^7.0.0",
