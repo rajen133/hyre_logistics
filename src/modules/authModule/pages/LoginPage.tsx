@@ -100,6 +100,7 @@ function LoginPage() {
                   <span className={"cursor-pointer"}>Terms of Use</span>
                   <span className={"cursor-pointer"}>Privacy Policy</span>
                   <span className={"cursor-pointer"}>Contact Us</span>
+                  <span className={"cursor-pointer"}>Help</span>
                 </div>
               </Form>
             );

@@ -11,6 +11,13 @@ describe("<LoginPage/>", () => {
     const { container } = render(<LoginPage />);
     expect(container).toBeInTheDocument();
   });
+  it("should render links : Terms of Use, Privacy Policy, Contact Us, Help", () => {
+    render(<LoginPage />);
+    expect(screen.getByText("Terms of Use")).toBeInTheDocument();
+    expect(screen.getByText("Privacy Policy")).toBeInTheDocument();
+    expect(screen.getByText("Contact Us")).toBeInTheDocument();
+    expect(screen.getByText("Help")).toBeInTheDocument();
+  });
   it("should display images", () => {
     render(<LoginPage />);
     const logoImage = screen.getByAltText("logo");
