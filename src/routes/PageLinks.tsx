@@ -1,9 +1,9 @@
 const PageLinks = {
   auth: {
-    login: "/auth/login",
+    login: '/auth/login',
   },
   grade: {
-    createGrade: "/settings/grades/create",
+    createGrade: '/setting/grades/create',
   },
 };
 
