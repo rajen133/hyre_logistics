@@ -16,3 +16,24 @@ export interface HandlerCallbackInterface {
   onSuccess(payload?: any): Promise<any> | any;
   onError?(error?: any);
 }
+
+export interface TableColumnInterface<dataType> {
+  title?: string;
+  render(renderData: dataType, key?: number): React.JSX.Element;
+}
+
+export interface TableInterface {
+  column: TableColumnInterface<any>[];
+  dataSource: any[];
+  loading?: {
+    isLoading: boolean;
+    loadingRow?: number;
+  };
+}
+
+export interface TableRowInterface {
+  index?: number;
+  column: any;
+  isLoading?: boolean;
+  item?: any;
+}

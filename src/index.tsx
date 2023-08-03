@@ -5,6 +5,7 @@ import App from "./app";
 import "./index.css";
 import "reactjs-popup/dist/index.css";
 import "react-toastify/dist/ReactToastify.css";
+import "react-loading-skeleton/dist/skeleton.css";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement

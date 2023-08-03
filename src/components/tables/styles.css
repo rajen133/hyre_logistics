@@ -1,0 +1,8 @@
+
+.table_head {
+    @apply text-[14px] border-b-2 text-left text-black font-normal bg-gray-100;
+}
+
+.table_row {
+    @apply bg-white border-b text-left cursor-pointer hover:bg-gray-50 ;
+}
