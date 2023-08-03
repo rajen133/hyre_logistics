@@ -71,7 +71,7 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
                     }
                   >
                     <img
-                      src={Logo || profileDetails?.image}
+                      src={ profileDetails?.image || Logo }
                       className={"h-full w-full object-contain rounded-full"}
                       alt={"profile"}
                     />
