@@ -1,3 +1,4 @@
 import AuthRoutes from "./authModule";
 import DashboardRoutes from "./dashboardModule";
-export { AuthRoutes, DashboardRoutes };
+import GradeRoutes from "./gradeModule";
+export { AuthRoutes, DashboardRoutes, GradeRoutes };

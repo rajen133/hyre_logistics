@@ -1,6 +1,9 @@
 export default {
   auth: {
-    get_currentUser: "/current-user",
-    post_login: "/login",
+    get_currentUser: "/admin/api/v1/current-user",
+    post_login: "/admin/api/v1/login",
+  },
+  grade: {
+    post_addGrade: "/setting/api/v1/grades",
   },
 };

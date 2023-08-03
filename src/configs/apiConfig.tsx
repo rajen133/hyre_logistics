@@ -1,6 +1,6 @@
 const config = {
   development: {
-    default: "http://45.115.219.39/admin/api/v1",
+    default: "http://45.115.219.39",
   },
 
   production: {

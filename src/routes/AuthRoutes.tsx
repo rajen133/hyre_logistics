@@ -2,7 +2,7 @@ import React from "react";
 import { Route, Routes } from "react-router-dom";
 
 import { PrivateRouteComponent, PublicRouteComponent } from "./components";
-import { AuthRoutes, DashboardRoutes } from "../modules";
+import { AuthRoutes, DashboardRoutes, GradeRoutes } from "../modules";
 
 export default function AuthRoute() {
   return (
@@ -12,6 +12,7 @@ export default function AuthRoute() {
       </Route>
       <Route path="/" element={<PrivateRouteComponent />}>
         {DashboardRoutes()}
+        {GradeRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

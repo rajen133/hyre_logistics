@@ -43,7 +43,7 @@ function FormConcludeButtons({
             colorType={"primary"}
             isLoading={submitButton?.isLoading}
             name={submitButton?.title || "Submit"}
-            type={submitButton?.type}
+            type={submitButton?.type || "submit"}
           />
         )}
       </div>

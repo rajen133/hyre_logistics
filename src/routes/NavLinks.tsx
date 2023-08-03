@@ -13,30 +13,13 @@ const NavLinks: NavLinkInterface[] = [
     name: "Setting",
     children: [
       {
-        path: PageLinks?.settings?.class,
-        name: "Class",
+        name: "Grade",
         children: [
           {
-            path: PageLinks?.settings?.class,
-            name: "Add Class",
-          },
-          {
-            path: PageLinks?.settings?.class,
-            name: "View Class",
+            path: PageLinks?.grade?.createGrade,
+            name: "Add Grade",
           },
         ],
-      },
-      {
-        path: PageLinks?.settings?.subject,
-        name: "Subject",
-      },
-      {
-        path: PageLinks?.settings?.section,
-        name: "Section",
-      },
-      {
-        path: PageLinks?.settings?.year,
-        name: "Year",
       },
     ],
   },

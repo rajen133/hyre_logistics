@@ -26,7 +26,7 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
       <div className={"flex flex-col"}>
         <h1 className={"font-displayBold text-[22px]"}>{title}</h1>
         {breadcrumb?.length > 0 && (
-          <div>
+          <div className={"flex gap-2"}>
             {breadcrumb?.map((e, key) => {
               return (
                 <span
