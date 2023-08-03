@@ -5,7 +5,7 @@ import { BreadcrumbInterface, IconTypeEnum } from "interfaces";
 import { MyButton } from "components";
 import Popup from "reactjs-popup";
 import { NavLink, useNavigate } from "react-router-dom";
-
+import Logo from "assets/images/gsLogo.png";
 import "./styles.css";
 interface PropsInterface {
   title?: string;
@@ -65,12 +65,14 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
             trigger={() => (
               <button>
                 {profileDetails?.image ? (
-                  <div>
+                  <div
+                    className={
+                      "w-[40px] h-[40px] flex items-center bg-white  justify-center  rounded-full"
+                    }
+                  >
                     <img
-                      src={profileDetails?.image}
-                      className={
-                        "h-[40px] w-[40px] object-contain rounded-full"
-                      }
+                      src={Logo || profileDetails?.image}
+                      className={"h-full w-full object-contain rounded-full"}
                       alt={"profile"}
                     />
                   </div>

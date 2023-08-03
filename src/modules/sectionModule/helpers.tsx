@@ -1,0 +1,15 @@
+import { SectionInterface } from "interfaces";
+import * as yup from "yup";
+
+export const SectionFormikValue = {
+  initialValues: (values?: SectionInterface) => {
+    return {
+      name: values?.name || "",
+      code: values?.code || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required("Name is required"),
+    code: yup.string().required("Code required"),
+  }),
+};

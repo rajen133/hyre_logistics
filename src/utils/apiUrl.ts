@@ -6,4 +6,7 @@ export default {
   grade: {
     post_addGrade: "/setting/api/v1/grades",
   },
+  section: {
+    post_addSection: "/setting/api/v1/sections",
+  },
 };

@@ -9,7 +9,7 @@ export const GradeFormikValue = {
     };
   },
   validationSchema: yup.object().shape({
-    name: yup.string().required("required"),
-    code: yup.string().required("required"),
+    name: yup.string().required("Name is required"),
+    code: yup.string().required("Code is required"),
   }),
 };

@@ -21,6 +21,15 @@ const NavLinks: NavLinkInterface[] = [
           },
         ],
       },
+      {
+        name: "Section",
+        children: [
+          {
+            path: PageLinks?.section?.createSection,
+            name: "Add Section",
+          },
+        ],
+      },
     ],
   },
 ];

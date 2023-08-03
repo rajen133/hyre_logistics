@@ -3,7 +3,10 @@ const PageLinks = {
     login: '/auth/login',
   },
   grade: {
-    createGrade: '/setting/grades/create',
+    createGrade: "/setting/grades/create",
+  },
+  section: {
+    createSection: "/setting/sections/create",
   },
 };
 
