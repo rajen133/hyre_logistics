@@ -28,13 +28,14 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
         {breadcrumb?.length > 0 && (
           <div className={"flex gap-2"}>
             {breadcrumb?.map((e, key) => {
+              let isLastItem = key === breadcrumb?.length - 1;
               return (
                 <span
                   onClick={e?.path ? () => navigate(e?.path) : undefined}
                   key={key}
                   className={"flex items-center text-[14px]"}
                 >
-                  {e?.name} <RightIcon />
+                  {e?.name} {!isLastItem && <RightIcon />}
                 </span>
               );
             })}
@@ -71,7 +72,7 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
                     }
                   >
                     <img
-                      src={ profileDetails?.image || Logo }
+                      src={profileDetails?.image || Logo}
                       className={"h-full w-full object-contain rounded-full"}
                       alt={"profile"}
                     />
