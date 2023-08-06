@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useState } from "react";
 import { HandlerCallbackInterface, HouseInterface } from "interfaces";
 import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
@@ -7,7 +7,10 @@ import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 
 interface ContextInterface {
+  isLoading: boolean;
+  houses: HouseInterface[];
   handlers: {
+    getHousesHandler();
     createHouseHandler(
       values,
       actions?: FormikHelpers<HouseInterface>,
@@ -17,18 +20,33 @@ interface ContextInterface {
 }
 
 export const HouseContext = createContext<ContextInterface>({
+  isLoading: false,
+  houses: [],
   handlers: {
+    getHousesHandler() {},
     createHouseHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi } = Api();
+  const { postApi, getApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
-
+  const [isLoading, setLoading] = useState(false);
+  const [houses, setHouses] = useState([]);
   const dataHandlers = {
+    async getHousesHandler() {
+      try {
+        setLoading(true);
+        let res = await getApi(ApiUrl.house.get_houses);
+        setHouses(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
     createHouseHandler: async (
       values,
       actions: FormikHelpers<HouseInterface>,
@@ -61,6 +79,8 @@ const DataContextProvider = () => {
   };
 
   const contextValues = {
+    isLoading,
+    houses,
     handlers: dataHandlers,
   };
 

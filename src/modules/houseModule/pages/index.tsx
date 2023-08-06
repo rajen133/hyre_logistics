@@ -1,3 +1,4 @@
 import CreateHousePage from "./CreateHousePage";
+import HousePage from "./HousePage";
 
-export { CreateHousePage };
+export { HousePage, CreateHousePage };
