@@ -16,6 +16,7 @@ export default {
     post_addHouse: "/setting/api/v1/houses",
   },
   subject: {
+    get_subjects: "/setting/api/v1/subjects",
     post_addSubject: "/setting/api/v1/subjects",
   },
 };

@@ -58,6 +58,10 @@ const NavLinks: NavLinkInterface[] = [
             path: PageLinks?.subject?.createSubject,
             name: "Create",
           },
+          {
+            path: PageLinks?.subject?.viewSubject,
+            name: "List",
+          },
         ],
       },
     ],

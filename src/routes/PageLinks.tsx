@@ -15,6 +15,7 @@ const PageLinks = {
     createHouse: "/setting/houses/create",
   },
   subject: {
+    viewSubject: "/setting/subjects",
     createSubject: "/setting/subjects/create",
   },
 };
