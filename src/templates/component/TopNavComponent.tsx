@@ -65,27 +65,46 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
             arrowStyle={{ color: "white" }}
             trigger={() => (
               <button>
-                {profileDetails?.image ? (
+                <div className={"flex items-center gap-2 "}>
+                  {profileDetails?.image ? (
+                    <div
+                      className={
+                        " w-[40px] h-[40px] flex items-center bg-white  justify-center  rounded-full"
+                      }
+                    >
+                      <img
+                        src={profileDetails?.image || Logo}
+                        className={"h-full w-full object-contain rounded-full"}
+                        alt={"profile"}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        "flex items-center justify-center bg-primary text-white font-semibold cursor-pointer rounded-full h-[40px] w-[40px] text-[16px]"
+                      }
+                    >
+                      <span>{profileDetails?.name?.charAt(0)}</span>
+                    </div>
+                  )}
                   <div
                     className={
-                      "w-[40px] h-[40px] flex items-center bg-white  justify-center  rounded-full"
+                      "flex  flex-col text-left w-[120px] overflow-hidden "
                     }
                   >
-                    <img
-                      src={profileDetails?.image || Logo}
-                      className={"h-full w-full object-contain rounded-full"}
-                      alt={"profile"}
-                    />
+                    <span
+                      title={profileDetails?.name}
+                      className={
+                        "font-semibold truncate text-[15px] text-black "
+                      }
+                    >
+                      {profileDetails?.name}
+                    </span>
+                    <span className={" truncate text-[14px] text-gray-500 "}>
+                      {profileDetails?.role?.role}
+                    </span>
                   </div>
-                ) : (
-                  <div
-                    className={
-                      "flex items-center justify-center bg-primary text-white font-semibold cursor-pointer rounded-full h-[40px] w-[40px] text-[16px]"
-                    }
-                  >
-                    <span>{profileDetails?.name?.charAt(0)}</span>
-                  </div>
-                )}
+                </div>
               </button>
             )}
           >

@@ -8,6 +8,7 @@ export interface Tenant {
   id: string;
   number: string;
   name: string;
+  logo: string;
   // Add more properties as needed
 }
 
