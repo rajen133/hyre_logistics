@@ -7,6 +7,7 @@ const PageLinks = {
     createGrade: "/setting/grades/create",
   },
   section: {
+    viewSection: "/setting/sections",
     createSection: "/setting/sections/create",
   },
 };
