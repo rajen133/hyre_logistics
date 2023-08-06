@@ -10,7 +10,7 @@ const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.SETTING),
-    name: 'Setting',
+    name: 'Setup',
     children: [
       {
         name: 'Grade',
