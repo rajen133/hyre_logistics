@@ -39,6 +39,15 @@ const NavLinks: NavLinkInterface[] = [
         ],
       },
       {
+        name: "House",
+        children: [
+          {
+            name:"Create",
+            path: PageLinks?.house?.createHouse,
+          }
+          ],
+      },
+        {
         name: "Subject",
         children: [
           {

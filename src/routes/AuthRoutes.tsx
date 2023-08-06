@@ -7,6 +7,7 @@ import {
   DashboardRoutes,
   GradeRoutes,
   SectionRoutes,
+  HouseRoutes,
   SubjectRoutes,
 } from "../modules";
 
@@ -20,6 +21,7 @@ export default function AuthRoute() {
         {DashboardRoutes()}
         {GradeRoutes()}
         {SectionRoutes()}
+        {HouseRoutes()}
         {SubjectRoutes()}
       </Route>
 
