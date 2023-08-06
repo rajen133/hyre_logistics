@@ -7,6 +7,7 @@ import {
   DashboardRoutes,
   GradeRoutes,
   SectionRoutes,
+  SubjectRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -19,6 +20,7 @@ export default function AuthRoute() {
         {DashboardRoutes()}
         {GradeRoutes()}
         {SectionRoutes()}
+        {SubjectRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

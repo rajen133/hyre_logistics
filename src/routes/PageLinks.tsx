@@ -10,6 +10,9 @@ const PageLinks = {
     viewSection: "/setting/sections",
     createSection: "/setting/sections/create",
   },
+  subject: {
+    createSubject: "/setting/subjects/create",
+  },
 };
 
 export default PageLinks;

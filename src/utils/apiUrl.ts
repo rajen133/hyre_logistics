@@ -11,4 +11,7 @@ export default {
     get_sections: "/setting/api/v1/sections",
     post_addSection: "/setting/api/v1/sections",
   },
+  subject: {
+    post_addSubject: "/setting/api/v1/subjects",
+  },
 };
