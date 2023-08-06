@@ -16,6 +16,10 @@ const NavLinks: NavLinkInterface[] = [
         name: "Grade",
         children: [
           {
+            path: PageLinks?.grade?.viewGrade,
+            name: "View Grade",
+          },
+          {
             path: PageLinks?.grade?.createGrade,
             name: "Add Grade",
           },

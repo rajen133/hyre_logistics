@@ -96,7 +96,7 @@ export const SingleNavComponent = ({ link }: { link: NavLinkInterface }) => {
   const Icon = link?.icon;
 
   return (
-    <NavLink to={link?.path}>
+    <NavLink to={link?.path} end>
       {({ isActive }) => {
         return (
           <div

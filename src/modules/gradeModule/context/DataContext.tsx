@@ -1,13 +1,18 @@
-import React, { createContext, useContext } from "react";
-import { HandlerCallbackInterface, GradeInterface } from "interfaces";
+import React, { createContext, useContext, useState } from "react";
+
 import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
+
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
+import { HandlerCallbackInterface, GradeInterface } from "interfaces";
 
 interface ContextInterface {
+  isLoading: boolean;
+  grades: GradeInterface[];
   handlers: {
+    getGradeHandler();
     createGradeHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
@@ -17,18 +22,33 @@ interface ContextInterface {
 }
 
 export const GradeContext = createContext<ContextInterface>({
+  isLoading: false,
+  grades: [],
   handlers: {
+    getGradeHandler() {},
     createGradeHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi } = Api();
+  const { postApi, getApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
-
+  const [isLoading, setLoading] = useState(false);
+  const [grades, setGrades] = useState([]);
   const dataHandlers = {
+    async getGradeHandler() {
+      try {
+        setLoading(true);
+        let res = await getApi(ApiUrl.grade.get_grades);
+        setGrades(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
     createGradeHandler: async (
       values,
       actions,
@@ -55,6 +75,8 @@ const DataContextProvider = () => {
   };
 
   const contextValues = {
+    isLoading,
+    grades,
     handlers: dataHandlers,
   };
 

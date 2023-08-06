@@ -4,6 +4,7 @@ export default {
     post_login: "/admin/api/v1/login",
   },
   grade: {
+    get_grades: "setting/api/v1/grades",
     post_addGrade: "/setting/api/v1/grades",
   },
   section: {
