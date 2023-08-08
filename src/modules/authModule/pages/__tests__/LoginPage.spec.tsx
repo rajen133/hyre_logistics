@@ -27,7 +27,7 @@ describe("<LoginPage/>", () => {
   });
   it("should render form inputs: email,password,submitButton,forget password", () => {
     render(<LoginPage />);
-    const emailInput = screen.getByLabelText(/User name or email/i);
+    const emailInput = screen.getByLabelText(/Username or Email/i);
     const passwordInput = screen.getByLabelText(/Password/i);
     const forgetPassword = screen.getByText(/forgot password/i);
     const submitBtn = screen.getByRole("button", {
@@ -72,7 +72,7 @@ describe("<LoginPage/>", () => {
           <LoginPage />
         </DataContext.Provider>
       );
-      const emailInput = screen.getByLabelText(/User name or email/i);
+      const emailInput = screen.getByLabelText(/Username or Email/i);
       const passwordInput = screen.getByLabelText(/Password/i);
       await user.type(emailInput, "goldstone@gmail.Hcom{enter}");
       await user.type(passwordInput, "pass{enter}");
@@ -96,7 +96,7 @@ describe("<LoginPage/>", () => {
           <LoginPage />
         </DataContext.Provider>
       );
-      const emailInput = screen.getByLabelText(/User name or email/i);
+      const emailInput = screen.getByLabelText(/Username or Email/i);
       const passwordInput = screen.getByLabelText(/Password/i);
       await user.type(emailInput, "goldstone@gmail.Hcom{enter}");
       await user.type(passwordInput, "pass{enter}");

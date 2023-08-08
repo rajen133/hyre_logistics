@@ -67,9 +67,9 @@ function LoginPage() {
                   </span>
                   <MyTextField
                     name={"email"}
-                    label={"User name or email"}
+                    label={"Username or Email"}
                     isRequired
-                    placeholder={"eg:email@example.com"}
+                    placeholder={"username or email"}
                   />
                   <MyPasswordInput
                     name={"password"}

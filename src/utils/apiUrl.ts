@@ -11,4 +11,12 @@ export default {
     get_sections: "/setting/api/v1/sections",
     post_addSection: "/setting/api/v1/sections",
   },
+  house: {
+    get_houses: "/setting/api/v1/houses",
+    post_addHouse: "/setting/api/v1/houses",
+  },
+  subject: {
+    get_subjects: "/setting/api/v1/subjects",
+    post_addSubject: "/setting/api/v1/subjects",
+  },
 };

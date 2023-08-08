@@ -19,11 +19,7 @@
 
 .input_style  {
   -webkit-appearance: none;
-  @apply  flex justify-center border-gray-200 hover:border-blue-500 focus:border-blue-500 focus:ring-transparent border-2  text-gray-600  h-[40px] text-[16px] px-2 cursor-pointer  ;
-}
-
-input[type=number]::-webkit-inner-spin-button {
-  -webkit-appearance: none;
+  @apply  flex justify-center hover:border-blue-500 focus:border-blue-500 focus:ring-transparent   text-gray-600  h-[40px] text-[16px] px-2 cursor-pointer  ;
 }
 
 input:-webkit-autofill,
@@ -32,4 +28,8 @@ input:-webkit-autofill:focus {
 }
 input[data-autocompleted] {
   background-color: transparent !important;
+}
+
+.custom-react-select__input-container > [type="text"]:focus{
+  @apply ring-transparent outline-none
 }

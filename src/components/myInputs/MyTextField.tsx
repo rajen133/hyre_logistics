@@ -20,7 +20,9 @@ export default function MyTextField({
         {...field}
         {...props}
         id={props?.name}
-        className={` input_style rounded-md  ${isError && "border-red-500"}`}
+        className={` input_style rounded-md border-gray-200 border-2  ${
+          isError && "border-red-500"
+        }`}
       />
 
       {isError && <span className="input_textError">* {meta.error}</span>}

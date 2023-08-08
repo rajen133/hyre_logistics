@@ -10,6 +10,14 @@ const PageLinks = {
     viewSection: "/setting/sections",
     createSection: "/setting/sections/create",
   },
+  house: {
+    viewHouse: "/setting/houses",
+    createHouse: "/setting/houses/create",
+  },
+  subject: {
+    viewSubject: "/setting/subjects",
+    createSubject: "/setting/subjects/create",
+  },
 };
 
 export default PageLinks;

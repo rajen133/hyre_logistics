@@ -1,40 +1,66 @@
-import { IconTypeEnum, NavLinkInterface } from 'interfaces';
-import { PageLinks } from './index';
-import { getIconHelper } from 'utils';
+import { IconTypeEnum, NavLinkInterface } from "interfaces";
+import { PageLinks } from "./index";
+import { getIconHelper } from "utils";
 
 const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum?.DASHBOARD),
-    name: 'Dashboard',
-    path: '/',
+    name: "Dashboard",
+    path: "/",
   },
   {
     icon: getIconHelper(IconTypeEnum?.SETTING),
-    name: 'Setup',
+    name: "Setup",
     children: [
       {
-        name: 'Grade',
+        name: "Grade",
         children: [
           {
             path: PageLinks?.grade?.createGrade,
-            name: 'Add',
+            name: "Add",
           },
           {
             path: PageLinks?.grade?.viewGrade,
-            name: 'List',
+            name: "List",
           },
         ],
       },
       {
-        name: 'Section',
+        name: "Section",
         children: [
           {
             path: PageLinks?.section?.createSection,
-            name: 'Add',
+            name: "Add",
           },
           {
             path: PageLinks?.section?.viewSection,
-            name: 'List',
+            name: "List",
+          },
+        ],
+      },
+      {
+        name: "House",
+        children: [
+          {
+            name: "Create",
+            path: PageLinks?.house?.createHouse,
+          },
+          {
+            name: "List",
+            path: PageLinks?.house?.viewHouse,
+          },
+        ],
+      },
+      {
+        name: "Subject",
+        children: [
+          {
+            path: PageLinks?.subject?.createSubject,
+            name: "Create",
+          },
+          {
+            path: PageLinks?.subject?.viewSubject,
+            name: "List",
           },
         ],
       },

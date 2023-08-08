@@ -11,3 +11,19 @@ type formikTextInputType = React.InputHTMLAttributes<HTMLInputElement> &
   InputInterface;
 
 export interface MyTextFieldInterface extends formikTextInputType {}
+
+type formikSelectInputType = React.SelectHTMLAttributes<HTMLSelectElement> &
+  FieldConfig<any> &
+  InputInterface;
+
+export interface SelectOptionInterface {
+  label: string;
+  value?: number | string;
+}
+export interface MySelectFieldInterface extends formikSelectInputType {
+  isClearable?: boolean;
+  option: {
+    defaultLabel?: string;
+    selectOptions: SelectOptionInterface[];
+  };
+}
