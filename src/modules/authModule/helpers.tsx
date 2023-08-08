@@ -1,12 +1,15 @@
-import * as yup from "yup";
+import * as yup from 'yup';
 
 export const LoginFormik = {
   initialValues: {
-    email: "",
-    password: "",
+    email: '',
+    password: '',
   },
   validationSchema: yup.object().shape({
-    email: yup.string().email("invalid email").required("required"),
-    password: yup.string().required("required"),
+    email: yup
+      .string()
+      .email('Invalid email')
+      .required('Username or email is required'),
+    password: yup.string().required('Password is required'),
   }),
 };
