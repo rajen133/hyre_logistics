@@ -1,0 +1,109 @@
+import React from "react";
+import { useField } from "formik";
+import Select, { Props } from "react-select";
+
+import {
+  MySelectFieldInterface,
+  SelectOptionInterface,
+} from "./inputs.interface";
+import "./styles.css";
+
+export default function MySelectField({
+  label,
+  option,
+  isRequired,
+  isClearable,
+  ...props
+}: MySelectFieldInterface) {
+  const [field, meta, helpers] = useField(props);
+  let isError = meta.touched && meta.error;
+
+  const isMultiple = Array.isArray(field?.value);
+
+  const getSelectValue = () => {
+    let value;
+    if (isMultiple) {
+      value = option?.selectOptions?.filter((e) => {
+        return field.value?.some((value) => e?.value === value);
+      });
+    } else {
+      value = option?.selectOptions?.find((e) => {
+        return e?.value === field.value;
+      });
+    }
+    return value;
+  };
+
+  let SelectProps: Props = {
+    isClearable: isClearable,
+    isMulti: isMultiple,
+    isDisabled: props?.disabled,
+    className: "react-select-container",
+    classNamePrefix: "custom-react-select",
+    styles: {
+      control: (provided, state) => ({
+        ...provided,
+        border: state.isFocused ? "2px solid #007bff" : provided.border,
+        borderRadius: "5px",
+        boxShadow: "none",
+        height: "40px",
+        borderWidth: "2px",
+        borderColor: "#e0e0e0",
+        "&:hover": {
+          borderColor: "#007bff",
+        },
+      }),
+      valueContainer: (provided, state) => ({
+        ...provided,
+        height: "40px",
+        padding: "0 5px",
+        fontSize: "16px",
+      }),
+      input: (provided, state) => ({
+        ...provided,
+        margin: "0px",
+        outline: "none",
+        boxShadow: "none",
+      }),
+      placeholder: (provided, state) => ({
+        ...provided,
+        whiteSpace: "nowrap",
+      }),
+      indicatorSeparator: (state) => ({
+        display: "none",
+      }),
+      indicatorsContainer: (provided, state) => ({
+        ...provided,
+        height: "40px",
+      }),
+      menuPortal: (base) => ({ ...base, zIndex: 999 }),
+    },
+    value: field?.value ? getSelectValue() : "",
+    options: option?.selectOptions,
+    name: props.name,
+    placeholder: option?.defaultLabel || "Select options",
+    onChange: (newValue: SelectOptionInterface[] | SelectOptionInterface) => {
+      if (Array.isArray(newValue)) {
+        helpers.setValue(newValue?.map((e) => e?.value));
+      } else {
+        helpers.setValue(newValue?.value || "");
+      }
+    },
+  };
+
+  return (
+    <div className="flex flex-col justify-end input_container ">
+      <label className={`input_label `}>
+        <span>{label}</span>
+        {isRequired && <span className={"text-red-500 text-[12px]"}>*</span>}
+      </label>
+      <Select
+        menuPortalTarget={document.body}
+        maxMenuHeight={200}
+        {...SelectProps}
+      />
+
+      {isError && <span className="input_textError">* {meta.error}</span>}
+    </div>
+  );
+}
