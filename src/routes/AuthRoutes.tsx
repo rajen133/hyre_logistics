@@ -9,6 +9,7 @@ import {
   SectionRoutes,
   HouseRoutes,
   SubjectRoutes,
+  YearRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -23,6 +24,7 @@ export default function AuthRoute() {
         {SectionRoutes()}
         {HouseRoutes()}
         {SubjectRoutes()}
+        {YearRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

@@ -18,6 +18,9 @@ const PageLinks = {
     viewSubject: "/setting/subjects",
     createSubject: "/setting/subjects/create",
   },
+  year: {
+    createYear: "/setting/years/create",
+  },
 };
 
 export default PageLinks;

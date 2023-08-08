@@ -64,6 +64,15 @@ const NavLinks: NavLinkInterface[] = [
           },
         ],
       },
+      {
+        name: "Year",
+        children: [
+          {
+            path: PageLinks?.year?.createYear,
+            name: "Create",
+          },
+        ],
+      },
     ],
   },
 ];

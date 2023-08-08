@@ -1,2 +1,4 @@
 import AppContextProvider, { AppContext } from "./appContext";
-export { AppContextProvider, AppContext };
+import OptionContextProvider, { OptionContext } from "./optionContext";
+
+export { AppContextProvider, AppContext, OptionContextProvider, OptionContext };

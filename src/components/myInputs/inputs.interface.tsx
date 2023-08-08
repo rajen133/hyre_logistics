@@ -1,5 +1,6 @@
 import React from "react";
 import { FieldConfig } from "formik";
+import { SelectOptionInterface } from "interfaces";
 
 export interface InputInterface {
   label?: string;
@@ -16,10 +17,6 @@ type formikSelectInputType = React.SelectHTMLAttributes<HTMLSelectElement> &
   FieldConfig<any> &
   InputInterface;
 
-export interface SelectOptionInterface {
-  label: string;
-  value?: number | string;
-}
 export interface MySelectFieldInterface extends formikSelectInputType {
   isClearable?: boolean;
   option: {

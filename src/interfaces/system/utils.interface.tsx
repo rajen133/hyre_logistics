@@ -37,3 +37,8 @@ export interface TableRowInterface {
   isLoading?: boolean;
   item?: any;
 }
+
+export interface SelectOptionInterface {
+  label: string;
+  value?: number | string;
+}

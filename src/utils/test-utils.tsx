@@ -1,11 +1,13 @@
 import React, { ReactElement } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { render, RenderOptions } from "@testing-library/react";
-import { AppContextProvider } from "../context";
+import { AppContextProvider, OptionContextProvider } from "../context";
 const AllTheProviders = ({ children }: { children: React.ReactNode }) => {
   return (
     <BrowserRouter>
-      <AppContextProvider>{children}</AppContextProvider>
+      <AppContextProvider>
+        <OptionContextProvider>{children}</OptionContextProvider>
+      </AppContextProvider>
     </BrowserRouter>
   );
 };

@@ -2,11 +2,9 @@ import React from "react";
 import { useField } from "formik";
 import Select, { Props } from "react-select";
 
-import {
-  MySelectFieldInterface,
-  SelectOptionInterface,
-} from "./inputs.interface";
+import { MySelectFieldInterface } from "./inputs.interface";
 import "./styles.css";
+import { SelectOptionInterface } from "interfaces";
 
 export default function MySelectField({
   label,
@@ -43,7 +41,11 @@ export default function MySelectField({
     styles: {
       control: (provided, state) => ({
         ...provided,
-        border: state.isFocused ? "2px solid #007bff" : provided.border,
+        border: isError
+          ? "2px solid red"
+          : state.isFocused
+          ? "2px solid #007bff"
+          : provided.border,
         borderRadius: "5px",
         boxShadow: "none",
         height: "40px",
@@ -93,14 +95,15 @@ export default function MySelectField({
 
   return (
     <div className="flex flex-col justify-end input_container ">
-      <label className={`input_label `}>
+      <label htmlFor={field?.name} className={`input_label `}>
         <span>{label}</span>
         {isRequired && <span className={"text-red-500 text-[12px]"}>*</span>}
       </label>
       <Select
+        {...SelectProps}
+        id={field?.name}
         menuPortalTarget={document.body}
         maxMenuHeight={200}
-        {...SelectProps}
       />
 
       {isError && <span className="input_textError">* {meta.error}</span>}
