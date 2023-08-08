@@ -15,13 +15,13 @@ export default function MyPasswordField({
     setToggle((e) => !e);
   };
   return (
-    <div className="input_container">
+    <div className="input_container ">
       <label htmlFor={props?.name} className={`input_label `}>
         {props?.label}
         {isRequired && <span className={"text-red-500 text-[18px]"}>*</span>}
       </label>{" "}
       <div
-        className={`input_style  rounded-md flex justify-between  items-center gap-3 pr-5 ${
+        className={`input_style border-gray-200 border-2  rounded-md flex justify-between  items-center gap-3 pr-5 ${
           isError && "border-red-500"
         }`}
       >
