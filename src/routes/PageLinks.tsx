@@ -20,6 +20,7 @@ const PageLinks = {
   },
   year: {
     createYear: "/setting/years/create",
+    viewYear: "/setting/years",
   },
 };
 

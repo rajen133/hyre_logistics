@@ -20,6 +20,7 @@ export default {
     post_addSubject: "/setting/api/v1/subjects",
   },
   year: {
+    get_years: "/setting/api/v1/years",
     post_addYear: "/setting/api/v1/years",
   },
   yearType: {

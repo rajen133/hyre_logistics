@@ -10,7 +10,9 @@ import { HandlerCallbackInterface, YearInterface } from "interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
+  years: YearInterface[];
   handlers: {
+    getYearsHandler();
     createYearHandler(
       values,
       actions?: FormikHelpers<YearInterface>,
@@ -21,7 +23,9 @@ interface ContextInterface {
 
 export const YearContext = createContext<ContextInterface>({
   isLoading: false,
+  years: [],
   handlers: {
+    getYearsHandler() {},
     createYearHandler(values, actions, callback) {},
   },
 });
@@ -32,7 +36,19 @@ const DataContextProvider = () => {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [years, setYears] = useState([]);
   const dataHandlers = {
+    async getYearsHandler() {
+      try {
+        setLoading(true);
+        let res = await getApi(ApiUrl.year.get_years);
+        setYears(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
     createYearHandler: async (
       values,
       actions: FormikHelpers<YearInterface>,
@@ -66,6 +82,7 @@ const DataContextProvider = () => {
 
   const contextValues = {
     isLoading,
+    years,
     handlers: dataHandlers,
   };
 
