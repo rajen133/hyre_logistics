@@ -24,3 +24,7 @@ export interface MySelectFieldInterface extends formikSelectInputType {
     selectOptions: SelectOptionInterface[];
   };
 }
+
+export interface MyCheckFieldInterface extends formikTextInputType {
+  defaultValue: string;
+}
