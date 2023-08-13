@@ -12,10 +12,18 @@ import { AppContext } from "context";
 
 interface ContextInterface {
   isLoading: boolean;
+  isDetailsLoading: boolean;
   sections: SectionInterface[];
+  sectionDetails: SectionInterface;
   handlers: {
     getSectionsHandler();
+    getSectionDetailsHandler(itemId);
     createSectionHandler(
+      values,
+      actions?: FormikHelpers<SectionInterface>,
+      callback?: HandlerCallbackInterface
+    );
+    assignGradeHandler(
       values,
       actions?: FormikHelpers<SectionInterface>,
       callback?: HandlerCallbackInterface
@@ -25,20 +33,30 @@ interface ContextInterface {
 
 export const SectionContext = createContext<ContextInterface>({
   isLoading: false,
+  isDetailsLoading: false,
+  sectionDetails: undefined,
   sections: [],
   handlers: {
     getSectionsHandler() {},
+    getSectionDetailsHandler(itemId) {},
+    assignGradeHandler(
+      values,
+      actions?: FormikHelpers<SectionInterface>,
+      callback?: HandlerCallbackInterface
+    ) {},
     createSectionHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi } = Api();
+  const { postApi, getApi, putApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [sections, setSections] = useState([]);
+  const [sectionDetails, setSectionDetails] = useState();
   const dataHandlers = {
     async getSectionsHandler() {
       try {
@@ -49,6 +67,17 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    async getSectionDetailsHandler(itemId) {
+      try {
+        setDetailsLoading(true);
+        let res = await getApi(ApiUrl.section.get_sectionDetails + itemId);
+        setSectionDetails(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
       }
     },
     createSectionHandler: async (
@@ -80,11 +109,36 @@ const DataContextProvider = () => {
           actions?.setSubmitting(false);
       }
     },
+    assignGradeHandler: async (
+      values,
+      actions: FormikHelpers<GradeInterface>,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(true);
+        let res = await postApi(ApiUrl.section.post_assignGrades, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Grade assign successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(false);
+      }
+    },
   };
 
   const contextValues = {
     isLoading,
+    isDetailsLoading,
     sections,
+    sectionDetails,
     handlers: dataHandlers,
   };
 

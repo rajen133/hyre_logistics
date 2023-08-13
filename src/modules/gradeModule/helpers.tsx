@@ -13,3 +13,11 @@ export const GradeFormikValue = {
     code: yup.string().required("Code is required"),
   }),
 };
+
+export const AssignSectionFormikValue = {
+  initialValues: (values?: GradeInterface) => {
+    return {
+      sections: values?.sections?.map((e) => e?.id),
+    };
+  },
+};

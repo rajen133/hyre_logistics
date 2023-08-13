@@ -10,10 +10,18 @@ import { HandlerCallbackInterface, GradeInterface } from "interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
+  isDetailsLoading: boolean;
   grades: GradeInterface[];
+  gradeDetails: GradeInterface;
   handlers: {
     getGradeHandler();
+    getGradeDetailsHandler(itemId: string);
     createGradeHandler(
+      values,
+      actions?: FormikHelpers<GradeInterface>,
+      callback?: HandlerCallbackInterface
+    );
+    assignSectionsHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
       callback?: HandlerCallbackInterface
@@ -23,10 +31,14 @@ interface ContextInterface {
 
 export const GradeContext = createContext<ContextInterface>({
   isLoading: false,
+  gradeDetails: undefined,
+  isDetailsLoading: false,
   grades: [],
   handlers: {
     getGradeHandler() {},
+    getGradeDetailsHandler(itemId: string) {},
     createGradeHandler(values, actions, callback) {},
+    assignSectionsHandler(values, actions, callback) {},
   },
 });
 
@@ -36,7 +48,9 @@ const DataContextProvider = () => {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [grades, setGrades] = useState([]);
+  const [gradeDetails, setGradeDetails] = useState();
   const dataHandlers = {
     async getGradeHandler() {
       try {
@@ -47,6 +61,17 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    async getGradeDetailsHandler(itemId) {
+      try {
+        setDetailsLoading(true);
+        let res = await getApi(ApiUrl.grade.get_gradeDetails + itemId);
+        setGradeDetails(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
       }
     },
     createGradeHandler: async (
@@ -72,11 +97,36 @@ const DataContextProvider = () => {
           actions?.setSubmitting(false);
       }
     },
+    assignSectionsHandler: async (
+      values,
+      actions,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(true);
+        let res = await postApi(ApiUrl.grade.post_assignSections, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Sections assigned successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(false);
+      }
+    },
   };
 
   const contextValues = {
     isLoading,
+    isDetailsLoading,
     grades,
+    gradeDetails,
     handlers: dataHandlers,
   };
 

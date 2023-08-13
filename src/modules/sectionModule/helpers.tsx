@@ -1,4 +1,4 @@
-import { SectionInterface } from "interfaces";
+import { GradeInterface, SectionInterface } from "interfaces";
 import * as yup from "yup";
 
 export const SectionFormikValue = {
@@ -12,4 +12,12 @@ export const SectionFormikValue = {
     name: yup.string().required("Name is required"),
     code: yup.string().required("Code required"),
   }),
+};
+
+export const AssignGradeFormikValue = {
+  initialValues: (values?: SectionInterface) => {
+    return {
+      grades: values?.grades?.map((e) => e?.id),
+    };
+  },
 };

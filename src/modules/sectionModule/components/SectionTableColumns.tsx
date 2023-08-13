@@ -1,7 +1,11 @@
 import React from "react";
 import { SectionInterface, TableColumnInterface } from "interfaces";
+import { MyButton } from "components";
+import { PageLinks } from "routes";
+import { useNavigate } from "react-router-dom";
 
 function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
+  const navigate = useNavigate();
   return [
     {
       title: "#",
@@ -19,6 +23,24 @@ function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
       title: "Code",
       render(renderData) {
         return <span>{renderData?.code}</span>;
+      },
+    },
+    {
+      title: "",
+      render(renderData) {
+        return (
+          <div className={"w-[120px]"}>
+            <MyButton
+              colorType={"danger"}
+              size={"md"}
+              isOutline
+              name={"Assign Grade"}
+              onClick={() =>
+                navigate(PageLinks.section.assignGrade(renderData?.id))
+              }
+            />
+          </div>
+        );
       },
     },
   ];

@@ -5,11 +5,15 @@ export default {
   },
   grade: {
     get_grades: "setting/api/v1/grades",
+    get_gradeDetails: "setting/api/v1/grades/",
     post_addGrade: "/setting/api/v1/grades",
+    post_assignSections: "/setting/api/v1/grades/assign-sections",
   },
   section: {
     get_sections: "/setting/api/v1/sections",
+    get_sectionDetails: "/setting/api/v1/sections/",
     post_addSection: "/setting/api/v1/sections",
+    post_assignGrades: "/setting/api/v1/grades/assign-sections",
   },
   house: {
     get_houses: "/setting/api/v1/houses",

@@ -1,4 +1,5 @@
 import React, { useContext, useEffect } from "react";
+import { Outlet } from "react-router-dom";
 
 import { PageTemplate } from "templates";
 import { TableComponent } from "components";
@@ -33,6 +34,7 @@ function GradePage() {
         column={GradeTable}
         dataSource={grades}
       />
+      <Outlet />
     </PageTemplate>
   );
 }

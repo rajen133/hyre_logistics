@@ -1,6 +1,8 @@
 export enum QueryStringEnum {}
 
-export enum ParamsStringEnum {}
+export enum ParamsStringEnum {
+  ID = "id",
+}
 
 export enum IconTypeEnum {
   ADD = "ADD",

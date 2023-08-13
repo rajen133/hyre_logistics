@@ -5,6 +5,7 @@ import { TableComponent } from "components";
 
 import { SectionContext } from "../context";
 import { SectionTableColumns } from "../components";
+import { Outlet } from "react-router-dom";
 
 function SectionPage() {
   const {
@@ -33,6 +34,7 @@ function SectionPage() {
         column={SectionTable}
         dataSource={sections}
       />
+      <Outlet />
     </PageTemplate>
   );
 }
