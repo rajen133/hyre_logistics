@@ -13,19 +13,20 @@ import { OptionContext } from "context";
 
 import { YearFormikValue } from "../helpers";
 import { YearContext } from "../context";
-import { decodeYearTypeOptionsHandler } from "utils";
+import { decodeGradeOptionsHandler, decodeYearTypeOptionsHandler } from "utils";
 
 function CreateYearPage() {
   const {
     handlers: { createYearHandler },
   } = useContext(YearContext);
   const {
-    options: { yearType },
-    handlers: { getYearTypeOptionsHandler },
+    options: { yearType, gradeOptions },
+    handlers: { getYearTypeOptionsHandler, getGradeOptionsHandler },
   } = useContext(OptionContext);
 
   useEffect(() => {
     getYearTypeOptionsHandler();
+    getGradeOptionsHandler();
   }, []);
 
   const submitHandler = async (values, actions) => {
@@ -36,6 +37,7 @@ function CreateYearPage() {
             name: "",
             code: "",
             year_type_id: "",
+            grade_id: "",
           },
         });
       },
@@ -62,12 +64,13 @@ function CreateYearPage() {
           return (
             <Form className={"flex flex-col gap-5"}>
               <FormWrapperComponent>
-                <div className={"grid grid-cols-2 gap-5"}>
+                <div className={"grid grid-cols-2 gap-5 items-start"}>
                   <MySelectField
                     isRequired
                     label={"Year Type"}
                     option={{
                       selectOptions: decodeYearTypeOptionsHandler(yearType),
+                      defaultLabel: "Select year type",
                     }}
                     name={"year_type_id"}
                   />
@@ -82,6 +85,15 @@ function CreateYearPage() {
                     label={"Code"}
                     name={"code"}
                     placeholder={"eg: 2070"}
+                  />
+                  <MySelectField
+                    label={"Associated Grade"}
+                    isClearable
+                    name={"grade_id"}
+                    option={{
+                      selectOptions: decodeGradeOptionsHandler(gradeOptions),
+                      defaultLabel: "Select associated Grade",
+                    }}
                   />
                 </div>
               </FormWrapperComponent>
