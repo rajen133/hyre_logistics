@@ -45,7 +45,7 @@ export const AssignSubjectFormikValue = {
     return {
       grade_id: values?.grade_id,
       year_id: values?.year_id,
-      subjects: [AssignSubjectFormikValue.subjectsInitialValues()],
+      subjects: [],
     };
   },
   validationSchema: yup.object().shape({

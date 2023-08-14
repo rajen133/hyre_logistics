@@ -11,10 +11,11 @@ import { ParamsStringEnum, QueryStringEnum } from "interfaces";
 import { GradeContext } from "../context";
 import { AssignSubjectForm } from "../components";
 import { AssignSubjectFormikValue } from "../helpers";
+import { AssignSubjectPayloadInterface } from "../interfaces";
 
 function AssignSubjectPage() {
   const {
-    handlers: { setLoadingState },
+    handlers: { setLoadingState, setErrorState },
   } = useContext(AppContext);
   const [query] = useSearchParams();
   const gradeId = query.get(QueryStringEnum.GRADE_ID);
@@ -37,7 +38,14 @@ function AssignSubjectPage() {
       setLoadingState(false);
     })();
   }, []);
-  const submitHandler = async (values, actions) => {
+  const submitHandler = async (
+    values: AssignSubjectPayloadInterface,
+    actions
+  ) => {
+    if (values?.subjects?.length < 1) {
+      setErrorState(true, "Should have at least one subject");
+      return;
+    }
     assignSubjectHandler(values, actions, {
       onSuccess(payload) {
         actions?.resetForm({

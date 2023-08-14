@@ -59,6 +59,8 @@ function AssignSubjectForm() {
                 });
               })
             );
+          } else {
+            setFieldValue("subjects", []);
           }
         }
       } catch (err) {}
@@ -89,48 +91,50 @@ function AssignSubjectForm() {
           }}
         />
       </div>
-      <FormWrapperComponent title={"Subjects"}>
-        <FieldArray
-          name={"subjects"}
-          render={({ push, remove }) => {
-            return (
-              <div className={"flex flex-col gap-2"}>
-                {values?.subjects?.map((e, index) => {
-                  return (
-                    <div
-                      key={index}
-                      className={"flex flex-col gap-5 border-b-2 pb-2"}
-                    >
-                      <SubjectFormComponent index={index} />
-                      <div className={"flex items-start justify-start"}>
-                        <MyButton
-                          size={"md"}
-                          name={"Delete"}
-                          isOutline
-                          colorType={"danger"}
-                          iconType={IconTypeEnum.DELETE}
-                          onClick={() => remove(index)}
-                        />
+      {values?.year_id && values?.grade_id && (
+        <FormWrapperComponent title={"Subjects"}>
+          <FieldArray
+            name={"subjects"}
+            render={({ push, remove }) => {
+              return (
+                <div className={"flex flex-col gap-2"}>
+                  {values?.subjects?.map((e, index) => {
+                    return (
+                      <div
+                        key={index}
+                        className={"flex flex-col gap-5 border-b-2 pb-2"}
+                      >
+                        <SubjectFormComponent index={index} />
+                        <div className={"flex items-start justify-start"}>
+                          <MyButton
+                            size={"md"}
+                            name={"Delete"}
+                            isOutline
+                            colorType={"danger"}
+                            iconType={IconTypeEnum.DELETE}
+                            onClick={() => remove(index)}
+                          />
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-                <div>
-                  <MyButton
-                    size={"md"}
-                    isOutline
-                    name={"Add More"}
-                    onClick={() => {
-                      push(AssignSubjectFormikValue.subjectsInitialValues());
-                    }}
-                    iconType={IconTypeEnum.ADD}
-                  />
+                    );
+                  })}
+                  <div>
+                    <MyButton
+                      size={"md"}
+                      isOutline
+                      name={"Add More"}
+                      onClick={() => {
+                        push(AssignSubjectFormikValue.subjectsInitialValues());
+                      }}
+                      iconType={IconTypeEnum.ADD}
+                    />
+                  </div>
                 </div>
-              </div>
-            );
-          }}
-        />
-      </FormWrapperComponent>
+              );
+            }}
+          />
+        </FormWrapperComponent>
+      )}
     </>
   );
 }
