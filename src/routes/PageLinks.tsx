@@ -25,6 +25,9 @@ const PageLinks = {
     createYear: "/setting/years/create",
     viewYear: "/setting/years",
   },
+  bank: {
+    createBank: "/setting/banks/create",
+  },
 };
 
 export default PageLinks;

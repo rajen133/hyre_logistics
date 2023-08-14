@@ -10,6 +10,7 @@ import {
   HouseRoutes,
   SubjectRoutes,
   YearRoutes,
+    BankRoutes
 } from "../modules";
 
 export default function AuthRoute() {
@@ -20,6 +21,7 @@ export default function AuthRoute() {
       </Route>
       <Route path="/" element={<PrivateRouteComponent />}>
         {DashboardRoutes()}
+        {BankRoutes()}
         {GradeRoutes()}
         {SectionRoutes()}
         {HouseRoutes()}

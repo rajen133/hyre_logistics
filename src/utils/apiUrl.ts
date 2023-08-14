@@ -33,4 +33,7 @@ export default {
   yearType: {
     get_yearType: "/setting/api/v1/year-types",
   },
+  bank: {
+    post_addBank: "/setting/api/v1/banks",
+  },
 };

@@ -77,6 +77,15 @@ const NavLinks: NavLinkInterface[] = [
           },
         ],
       },
+      {
+        name: "Bank",
+        children: [
+          {
+            path: PageLinks?.bank?.createBank,
+            name: "Create",
+          },
+        ],
+      },
     ],
   },
 ];
