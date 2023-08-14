@@ -5,6 +5,9 @@ import { TableInterface, TableRowInterface } from "interfaces";
 import "./styles.css";
 
 const TableComponent = ({ loading, column, dataSource }: TableInterface) => {
+  if (!loading?.isLoading && dataSource?.length < 1) {
+    return <div className="text-center w-full bg-blue-50 p-1 ">No data</div>;
+  }
   return (
     <>
       <table className="table rounded-full text-left  w-full text-[14px] rounded-md  table-auto ">
@@ -44,9 +47,6 @@ const TableComponent = ({ loading, column, dataSource }: TableInterface) => {
               ))}
         </tbody>
       </table>
-      {!loading?.isLoading && dataSource?.length < 1 && (
-        <div className="text-center w-full bg-blue-50 p-1 ">No data</div>
-      )}
     </>
   );
 };
