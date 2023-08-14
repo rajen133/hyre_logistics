@@ -17,7 +17,7 @@ function AssignGradeModal() {
   const [isLoading, setLoading] = useState(false);
   const {
     handlers: { getGradeOptionsHandler },
-    options: { grades },
+    options: { gradeOptions },
   } = useContext(OptionContext);
   const {
     sectionDetails,
@@ -69,7 +69,7 @@ function AssignGradeModal() {
               ) : (
                 <div className={"flex flex-col gap-16"}>
                   <div className={"grid grid-cols-3 gap-5"}>
-                    {grades?.map((e) => {
+                    {gradeOptions?.map((e) => {
                       return (
                         <MyCheckInput
                           name={"grades"}

@@ -1,4 +1,6 @@
-export enum QueryStringEnum {}
+export enum QueryStringEnum {
+  GRADE_ID = "grade_id",
+}
 
 export enum ParamsStringEnum {
   ID = "id",

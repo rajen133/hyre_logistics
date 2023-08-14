@@ -5,6 +5,7 @@ import { SelectOptionInterface } from "interfaces";
 export interface InputInterface {
   label?: string;
   isRequired?: boolean;
+  inputSize?: "sm" | "md" | "lg";
 }
 
 type formikTextInputType = React.InputHTMLAttributes<HTMLInputElement> &

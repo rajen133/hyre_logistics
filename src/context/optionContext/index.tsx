@@ -10,11 +10,15 @@ import { AppContext } from "../appContext";
 export const OptionContext = createContext<OptionContextInterface>({
   options: {
     yearType: [],
+    gradeOptions: [],
+    yearOptions: [],
+    subjectOptions: [],
     sections: [],
-    grades: [],
   },
   handlers: {
     getYearTypeOptionsHandler() {},
+    getSubjectOptionsHandler() {},
+    getYearOptionsHandler() {},
     getSectionOptionsHandler() {},
     getGradeOptionsHandler() {},
   },
@@ -22,8 +26,10 @@ export const OptionContext = createContext<OptionContextInterface>({
 
 const OptionProvider = ({ children }) => {
   const [yearType, setYearType] = useState([]);
+  const [gradeOptions, setGradeOptions] = useState([]);
+  const [subjectOptions, setSubjectOptions] = useState([]);
+  const [yearOptions, setYearOptions] = useState([]);
   const [sections, setSections] = useState([]);
-  const [grades, setGrades] = useState([]);
   const {
     handlers: { setErrorState },
   } = useContext(AppContext);
@@ -40,10 +46,10 @@ const OptionProvider = ({ children }) => {
       } finally {
       }
     },
-    getSectionOptionsHandler: async () => {
+    getYearOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.section.get_sections);
-        setSections(res?.data);
+        const res = await getApi(ApiUrl.year.get_years);
+        setYearOptions(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -52,7 +58,25 @@ const OptionProvider = ({ children }) => {
     getGradeOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.grade.get_grades);
-        setGrades(res?.data);
+        setGradeOptions(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getSubjectOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.subject.get_subjects);
+        setSubjectOptions(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getSectionOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.section.get_sections);
+        setSections(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -63,8 +87,10 @@ const OptionProvider = ({ children }) => {
   const contextValue = {
     options: {
       yearType,
+      subjectOptions,
+      gradeOptions,
+      yearOptions,
       sections,
-      grades,
     },
     handlers,
   };

@@ -7,6 +7,7 @@ import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, GradeInterface } from "interfaces";
+import { SubjectDetailsPayloadInterface } from "../interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -16,12 +17,21 @@ interface ContextInterface {
   handlers: {
     getGradeHandler();
     getGradeDetailsHandler(itemId: string);
+    getGradeSubjectsByYear(
+      gradeID: string,
+      yearID: string
+    ): Promise<SubjectDetailsPayloadInterface[]>;
     createGradeHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
       callback?: HandlerCallbackInterface
     );
     assignSectionsHandler(
+      values,
+      actions?: FormikHelpers<GradeInterface>,
+      callback?: HandlerCallbackInterface
+    );
+    assignSubjectHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
       callback?: HandlerCallbackInterface
@@ -38,7 +48,14 @@ export const GradeContext = createContext<ContextInterface>({
     getGradeHandler() {},
     getGradeDetailsHandler(itemId: string) {},
     createGradeHandler(values, actions, callback) {},
+    assignSubjectHandler(values, actions, callback) {},
     assignSectionsHandler(values, actions, callback) {},
+    async getGradeSubjectsByYear(
+      gradeID: string,
+      yearID: string
+    ): Promise<SubjectDetailsPayloadInterface[]> {
+      return [];
+    },
   },
 });
 
@@ -74,6 +91,23 @@ const DataContextProvider = () => {
         setDetailsLoading(false);
       }
     },
+    getGradeSubjectsByYear: async (
+      gradeID: string,
+      yearID: string
+    ): Promise<SubjectDetailsPayloadInterface[]> => {
+      try {
+        setDetailsLoading(true);
+        let res = await getApi(
+          ApiUrl.grade.get_subjectsByGradeAndYear(gradeID, yearID)
+        );
+        return res?.data;
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+      return [];
+    },
     createGradeHandler: async (
       values,
       actions,
@@ -87,6 +121,29 @@ const DataContextProvider = () => {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, "Grade added successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(false);
+      }
+    },
+    assignSubjectHandler: async (
+      values,
+      actions,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(true);
+        let res = await postApi(ApiUrl.grade.post_assign_subjects, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Subject assigned successfully");
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {

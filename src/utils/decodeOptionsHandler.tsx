@@ -1,6 +1,8 @@
 import {
   GradeInterface,
   SelectOptionInterface,
+  SubjectInterface,
+  YearInterface,
   YearTypeInterface,
 } from "../interfaces";
 
@@ -14,8 +16,18 @@ export const decodeYearTypeOptionsHandler = (
     };
   });
 };
+export const decodeYearOptionsHandler = (
+  years: YearInterface[]
+): SelectOptionInterface[] => {
+  return years?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
 
-export const decodeGradeTypeOptionsHandler = (
+export const decodeGradeOptionsHandler = (
   grades: GradeInterface[]
 ): SelectOptionInterface[] => {
   return grades?.map((e) => {
@@ -25,3 +37,15 @@ export const decodeGradeTypeOptionsHandler = (
     };
   });
 };
+
+export const decodeSubjectOptionsHandler = (
+  subjects: SubjectInterface[]
+): SelectOptionInterface[] => {
+  return subjects?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+

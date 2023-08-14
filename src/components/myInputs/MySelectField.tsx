@@ -11,6 +11,7 @@ export default function MySelectField({
   option,
   isRequired,
   isClearable,
+  inputSize,
   ...props
 }: MySelectFieldInterface) {
   const [field, meta, helpers] = useField(props);
@@ -48,7 +49,10 @@ export default function MySelectField({
           : provided.border,
         borderRadius: "5px",
         boxShadow: "none",
-        height: "40px",
+        height:
+          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        minHeight:
+          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
         borderWidth: "2px",
         borderColor: "#e0e0e0",
         "&:hover": {
@@ -57,9 +61,13 @@ export default function MySelectField({
       }),
       valueContainer: (provided, state) => ({
         ...provided,
-        height: "40px",
+        height:
+          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        minHeight:
+          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
         padding: "0 5px",
-        fontSize: "16px",
+        fontSize:
+          inputSize === "sm" ? "12px" : inputSize === "md" ? "14px" : "16px",
       }),
       input: (provided, state) => ({
         ...provided,
@@ -76,7 +84,10 @@ export default function MySelectField({
       }),
       indicatorsContainer: (provided, state) => ({
         ...provided,
-        height: "40px",
+        minHeight:
+          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        height:
+          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
       }),
       menuPortal: (base) => ({ ...base, zIndex: 999 }),
     },
@@ -95,7 +106,16 @@ export default function MySelectField({
 
   return (
     <div className="flex flex-col justify-end input_container ">
-      <label htmlFor={field?.name} className={`input_label `}>
+      <label
+        htmlFor={field?.name}
+        className={`input_label ${
+          inputSize === "sm"
+            ? "text-[12px]"
+            : inputSize === "md"
+            ? "text-[14px]"
+            : "text-[16px]"
+        }`}
+      >
         <span>{label}</span>
         {isRequired && <span className={"text-red-500 text-[12px]"}>*</span>}
       </label>

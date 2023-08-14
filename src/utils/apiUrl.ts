@@ -6,7 +6,10 @@ export default {
   grade: {
     get_grades: "setting/api/v1/grades",
     get_gradeDetails: "setting/api/v1/grades/",
+    get_subjectsByGradeAndYear: (gradeID: string, yearID: string) =>
+      `setting/api/v1/grades/${gradeID}/subjects/${yearID}`,
     post_addGrade: "/setting/api/v1/grades",
+    post_assign_subjects: "/setting/api/v1/grades/assign-subjects",
     post_assignSections: "/setting/api/v1/grades/assign-sections",
   },
   section: {

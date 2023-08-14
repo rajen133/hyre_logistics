@@ -1,18 +1,25 @@
 import {
+  GradeInterface,
+  SubjectInterface,
+  YearInterface,
   YearTypeInterface,
   SectionInterface,
-  GradeInterface,
+
 } from "interfaces";
 
 export interface OptionContextInterface {
   options: {
     yearType: YearTypeInterface[];
+    yearOptions: YearInterface[];
+    subjectOptions: SubjectInterface[];
+    gradeOptions: GradeInterface[];
     sections: SectionInterface[];
-    grades: GradeInterface[];
   };
   handlers: {
     getYearTypeOptionsHandler();
-    getSectionOptionsHandler();
+    getYearOptionsHandler();
+    getSubjectOptionsHandler();
     getGradeOptionsHandler();
+    getSectionOptionsHandler();
   };
 }

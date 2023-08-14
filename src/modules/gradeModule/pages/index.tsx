@@ -1,4 +1,5 @@
 import CreateGradePage from "./CreateGradePage";
 import GradePage from "./GradePage";
+import AssignSubjectPage from "./AssignSubjectPage";
 
-export { CreateGradePage, GradePage };
+export { CreateGradePage, GradePage, AssignSubjectPage };

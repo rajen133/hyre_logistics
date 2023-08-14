@@ -72,7 +72,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
   return (
     <button
       type={"button"}
-      className={`btn w-full cursor-pointer  border-2 hover:bg-opacity-95
+      className={`btn  cursor-pointer  border-2 hover:bg-opacity-95
      ${
        size === "sm"
          ? "text-[12px] h-[25px]  px-3"

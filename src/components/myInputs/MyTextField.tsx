@@ -6,13 +6,23 @@ import "./styles.css";
 export default function MyTextField({
   label,
   isRequired,
+  inputSize,
   ...props
 }: MyTextFieldInterface) {
   let [field, meta] = useField(props);
   let isError = meta.touched && meta.error;
   return (
     <div className={`input_container`}>
-      <label htmlFor={props?.name} className={`input_label  `}>
+      <label
+        htmlFor={props?.name}
+        className={`input_label  ${
+          inputSize === "sm"
+            ? "text-[12px]"
+            : inputSize === "md"
+            ? "text-[14px]"
+            : "text-[16px]"
+        }`}
+      >
         {label}
         {isRequired && <span className={"text-red-500 "}>*</span>}
       </label>
@@ -22,6 +32,12 @@ export default function MyTextField({
         id={props?.name}
         className={` input_style rounded-md border-gray-200 border-2  ${
           isError && "border-red-500"
+        }   ${
+          inputSize === "sm"
+            ? "text-[12px]  h-[30px]"
+            : inputSize === "md"
+            ? "text-[14px]  min-h-[35px]"
+            : "text-[16px] min-h-[40px]"
         }`}
       />
 
