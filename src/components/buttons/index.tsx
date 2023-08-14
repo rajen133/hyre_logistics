@@ -1,3 +1,4 @@
 import MyButton from "./MyButton";
+import MyMoreOptionButton from "./MyMoreOptionButton";
 
-export { MyButton };
+export { MyButton, MyMoreOptionButton };

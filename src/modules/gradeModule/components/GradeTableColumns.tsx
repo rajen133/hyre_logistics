@@ -4,7 +4,7 @@ import {
   QueryStringEnum,
   TableColumnInterface,
 } from "interfaces";
-import { MyButton } from "components";
+import { MyButton, MyMoreOptionButton } from "components";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 
@@ -30,31 +30,28 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
       },
     },
     {
-      title: "",
+      title: "Action",
       render(renderData) {
         return (
-          <div className={"flex items-center gap-2"}>
-            <MyButton
-              isOutline
-              name={"Assign Subject"}
-              size={"md"}
-              onClick={() =>
-                navigate({
-                  pathname: PageLinks.grade.assignSubject,
-                  search: `${QueryStringEnum.GRADE_ID}=${renderData?.id}`,
-                })
-              }
-            />
-            <MyButton
-                colorType={"danger"}
-                size={"md"}
-                isOutline
-                name={"Assign Section"}
-                onClick={() =>
-                    navigate(PageLinks.grade.assignSection(renderData?.id))
-                }
-            />
-          </div>
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Assign Subject",
+                handler() {
+                  navigate({
+                    pathname: PageLinks.grade.assignSubject,
+                    search: `${QueryStringEnum.GRADE_ID}=${renderData?.id}`,
+                  });
+                },
+              },
+              {
+                name: "Assign Section",
+                handler() {
+                  navigate(PageLinks.grade.assignSection(renderData?.id));
+                },
+              },
+            ]}
+          />
         );
       },
     },

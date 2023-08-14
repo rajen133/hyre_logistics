@@ -12,7 +12,7 @@ export default function ModalComponent({
 }: BoxModalInterface) {
   const CloseIcon = getIconHelper(IconTypeEnum.CLOSE);
   return (
-    <div className="fixed flex items-start pt-20 justify-center h-screen w-screen left-0 top-0 z-[999] bg-gray-700 bg-opacity-70">
+    <div className="fixed flex items-start pt-20 justify-center h-screen w-screen left-0 top-0 z-[9999] bg-gray-700 bg-opacity-70">
       <div className={`bg-white min-w-[40vw] rounded-md p-5 `}>
         <div className="flex justify-between items-center border-b-2 pb-2">
           <span className={"font-bold text-[18px] text-primary"}>{title}</span>

@@ -1,5 +1,5 @@
 import React from "react";
-import { IconTypeEnum } from "../../interfaces";
+import { IconTypeEnum } from "interfaces";
 
 export interface MyButtonInterface
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -10,4 +10,12 @@ export interface MyButtonInterface
   colorType?: "primary" | "danger" | "secondary" | "white";
   iconClassName?: string;
   size?: "sm" | "md" | "lg";
+}
+
+export interface MyMoreOptionsButtonInterface {
+  options?: {
+    name: string;
+    handler();
+  }[];
+  width?: string;
 }
