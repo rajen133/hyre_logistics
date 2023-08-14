@@ -122,7 +122,13 @@ const DataContextProvider = () => {
         }
         setSuccessState(true, "Grade added successfully");
       } catch (err) {
-        setErrorState(true, err?.message);
+        if (err?.message?.code && err?.message?.code?.length > 0) {
+          const message = err?.message?.code[0];
+          setErrorState(true, message);
+          actions?.setFieldError("code", message);
+        } else {
+          setErrorState(true, err?.message);
+        }
         if (typeof callback.onError === "function") {
           await callback.onError(err);
         }
