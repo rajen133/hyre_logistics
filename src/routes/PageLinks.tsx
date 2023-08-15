@@ -5,6 +5,7 @@ const PageLinks = {
   grade: {
     viewGrade: "/setting/grades",
     createGrade: "/setting/grades/create",
+    editGrade: (id: string) => `/setting/grades/edit/${id}`,
     assignSubject: "/setting/grades/assign-subjects",
     assignSection: (id: string) => `/setting/grades/assign-section/${id}`,
   },

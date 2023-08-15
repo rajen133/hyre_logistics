@@ -36,6 +36,12 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
           <MyMoreOptionButton
             options={[
               {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.grade.editGrade(renderData?.id));
+                },
+              },
+              {
                 name: "Assign Subject",
                 handler() {
                   navigate({

@@ -8,6 +8,7 @@ import {
 export const GradeFormikValue = {
   initialValues: (values?: GradeInterface) => {
     return {
+      ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       code: values?.code || "",
     };

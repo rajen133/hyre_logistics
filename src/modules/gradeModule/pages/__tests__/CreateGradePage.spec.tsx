@@ -1,19 +1,19 @@
 import React from "react";
 import { describe, it, vi } from "vitest";
-import { CreateGradePage } from "../";
+import { EditGradePage } from "../";
 import { render } from "utils/test-utils";
 import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
 
 import { GradeContext } from "../../context";
 
-describe("<CreateGradePage/>", () => {
+describe("<EditGradePage/>", () => {
   it("should render Create Grade Page", () => {
-    const { container } = render(<CreateGradePage />);
+    const { container } = render(<EditGradePage />);
     expect(container).toBeInTheDocument();
   });
   it("should render form inputs: name,code", () => {
-    render(<CreateGradePage />);
+    render(<EditGradePage />);
     const nameInput = screen.getByLabelText(/Name/i);
     const codeInput = screen.getByLabelText(/Code/i);
     const submitBtn = screen.getByRole("button", {
@@ -36,11 +36,11 @@ describe("<CreateGradePage/>", () => {
         <GradeContext.Provider
           value={{
             handlers: {
-              createGradeHandler: submitHandler,
+              editGradeHandler: submitHandler,
             },
           }}
         >
-          <CreateGradePage />
+          <EditGradePage />
         </GradeContext.Provider>
       );
       const submitBtn = screen.getByRole("button", {
@@ -56,11 +56,11 @@ describe("<CreateGradePage/>", () => {
         <GradeContext.Provider
           value={{
             handlers: {
-              createGradeHandler: submitHandler,
+              editGradeHandler: submitHandler,
             },
           }}
         >
-          <CreateGradePage />
+          <EditGradePage />
         </GradeContext.Provider>
       );
       const name = screen.getByLabelText(/name/i);

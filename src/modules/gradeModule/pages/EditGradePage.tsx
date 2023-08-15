@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
@@ -7,41 +7,59 @@ import {
   FormWrapperComponent,
   MyTextField,
 } from "components";
+import { GradeInterface, ParamsStringEnum } from "interfaces";
+import { useNavigate, useParams } from "react-router-dom";
+import { AppContext } from "context";
 
 import { GradeFormikValue } from "../helpers";
 import { GradeContext } from "../context";
-import { GradeInterface } from "../../../interfaces";
+import { PageLinks } from "../../../routes";
 
-function CreateGradePage() {
+function EditGradePage() {
+  const params = useParams<ParamsStringEnum>();
+  const navigate = useNavigate();
   const {
-    handlers: { createGradeHandler },
+    gradeDetails,
+    handlers: { editGradeHandler, getGradeDetailsHandler },
   } = useContext(GradeContext);
+  const {
+    handlers: { setLoadingState },
+  } = useContext(AppContext);
   const submitHandler = async (values, actions) => {
-    createGradeHandler(values, actions, {
-      onSuccess(payload?: GradeInterface): any {
-        actions?.resetForm({
-          values: {
-            name: "",
-            code: "",
-          },
-        });
+    editGradeHandler(values, actions, {
+      onSuccess(): any {
+        navigate(PageLinks.grade.viewGrade);
       },
     });
   };
+  const editID = params?.id;
+  useEffect(() => {
+    (async () => {
+      if (editID) {
+        setLoadingState(true);
+        getGradeDetailsHandler(editID);
+        setLoadingState(false);
+      }
+    })();
+  }, [editID]);
+
   return (
     <PageTemplate
-      title={"Create Grade"}
+      title={editID ? "Edit Grade" : "Create Grade"}
       breadcrumb={[
         {
           name: "Grade",
         },
         {
-          name: "Create Grade",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
-        initialValues={GradeFormikValue.initialValues()}
+        enableReinitialize
+        initialValues={GradeFormikValue.initialValues(
+          editID && { id: editID, ...gradeDetails }
+        )}
         validationSchema={GradeFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
@@ -77,4 +95,4 @@ function CreateGradePage() {
   );
 }
 
-export default CreateGradePage;
+export default EditGradePage;

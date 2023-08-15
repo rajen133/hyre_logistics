@@ -21,7 +21,7 @@ interface ContextInterface {
       gradeID: string,
       yearID: string
     ): Promise<SubjectDetailsPayloadInterface[]>;
-    createGradeHandler(
+    editGradeHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
       callback?: HandlerCallbackInterface
@@ -47,7 +47,7 @@ export const GradeContext = createContext<ContextInterface>({
   handlers: {
     getGradeHandler() {},
     getGradeDetailsHandler(itemId: string) {},
-    createGradeHandler(values, actions, callback) {},
+    editGradeHandler(values, actions, callback) {},
     assignSubjectHandler(values, actions, callback) {},
     assignSectionsHandler(values, actions, callback) {},
     async getGradeSubjectsByYear(
@@ -60,7 +60,7 @@ export const GradeContext = createContext<ContextInterface>({
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi } = Api();
+  const { postApi, getApi, putApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
@@ -83,7 +83,8 @@ const DataContextProvider = () => {
     async getGradeDetailsHandler(itemId) {
       try {
         setDetailsLoading(true);
-        let res = await getApi(ApiUrl.grade.get_gradeDetails + itemId);
+        setGradeDetails(undefined);
+        let res = await getApi(ApiUrl.grade.get_gradeDetails(itemId));
         setGradeDetails(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -108,7 +109,7 @@ const DataContextProvider = () => {
       }
       return [];
     },
-    createGradeHandler: async (
+    editGradeHandler: async (
       values,
       actions,
       callback: HandlerCallbackInterface
@@ -116,11 +117,20 @@ const DataContextProvider = () => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.grade.post_addGrade, values);
+        const isEdit = values?.id;
+        let res, successMessage;
+        if (isEdit) {
+          res = await putApi(ApiUrl.grade.put_editGrade(isEdit), values);
+          successMessage = "Grade updated successfully";
+        } else {
+          res = await postApi(ApiUrl.grade.post_addGrade, values);
+          successMessage = "Grade added successfully";
+        }
+
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Grade added successfully");
+        setSuccessState(true, successMessage);
       } catch (err) {
         if (err?.message?.code && err?.message?.code?.length > 0) {
           const message = err?.message?.code[0];

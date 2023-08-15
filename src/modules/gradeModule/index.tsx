@@ -1,6 +1,6 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { CreateGradePage, GradePage, AssignSubjectPage } from "./pages";
+import { EditGradePage, GradePage, AssignSubjectPage } from "./pages";
 import { GradeContextProvider } from "./context";
 import { AssignSectionModal } from "./modal";
 import { ParamsStringEnum } from "../../interfaces";
@@ -13,7 +13,11 @@ function Index() {
           element={<AssignSectionModal />}
         />
       </Route>
-      <Route path={"create"} element={<CreateGradePage />} />
+      <Route path={"create"} element={<EditGradePage />} />
+      <Route
+        path={`edit/:${ParamsStringEnum.ID}`}
+        element={<EditGradePage />}
+      />
       <Route path={"assign-subjects"} element={<AssignSubjectPage />} />
     </Route>
   );
