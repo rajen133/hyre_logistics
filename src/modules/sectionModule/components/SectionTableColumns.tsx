@@ -1,6 +1,6 @@
 import React from "react";
 import { SectionInterface, TableColumnInterface } from "interfaces";
-import { MyButton } from "components";
+import { MyButton, MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
 
@@ -26,20 +26,19 @@ function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
       },
     },
     {
-      title: "",
+      title: "Action",
       render(renderData) {
         return (
-          <div className={"w-[120px]"}>
-            <MyButton
-              colorType={"danger"}
-              size={"md"}
-              isOutline
-              name={"Assign Grade"}
-              onClick={() =>
-                navigate(PageLinks.section.assignGrade(renderData?.id))
-              }
-            />
-          </div>
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Associate Class",
+                handler() {
+                  navigate(PageLinks.section.assignGrade(renderData?.id));
+                },
+              },
+            ]}
+          />
         );
       },
     },
