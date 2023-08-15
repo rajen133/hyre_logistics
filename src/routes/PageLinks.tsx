@@ -11,6 +11,7 @@ const PageLinks = {
   section: {
     viewSection: "/setting/sections",
     createSection: "/setting/sections/create",
+    editSection: (id: string) => `/setting/sections/edit/${id}`,
     assignGrade: (id: string) => `/setting/sections/assign-grade/${id}`,
   },
   house: {

@@ -32,6 +32,12 @@ function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
           <MyMoreOptionButton
             options={[
               {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.section.editSection(renderData?.id));
+                },
+              },
+              {
                 name: "Associate Class",
                 handler() {
                   navigate(PageLinks.section.assignGrade(renderData?.id));

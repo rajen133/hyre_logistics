@@ -14,8 +14,11 @@ export default {
   },
   section: {
     get_sections: "/setting/api/v1/sections",
-    get_sectionDetails: "/setting/api/v1/sections/",
+    get_sectionDetails: (sectionID: string) =>
+      `/setting/api/v1/sections/${sectionID}`,
     post_addSection: "/setting/api/v1/sections",
+    put_editSection: (sectionID: string) =>
+      `/setting/api/v1/sections/${sectionID}`,
     post_assignGrades: "/setting/api/v1/grades/assign-sections",
   },
   house: {

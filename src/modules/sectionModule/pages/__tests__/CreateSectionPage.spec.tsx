@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, vi } from "vitest";
-import { CreateSectionPage } from "../";
+import { EditSectionPage } from "../";
 import { render } from "utils/test-utils";
 import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
@@ -9,11 +9,11 @@ import { SectionContext } from "../../context";
 
 describe("<CreateSectionPage/>", () => {
   it("should render Create Section Page", () => {
-    const { container } = render(<CreateSectionPage />);
+    const { container } = render(<EditSectionPage />);
     expect(container).toBeInTheDocument();
   });
   it("should render form inputs: name,code", () => {
-    render(<CreateSectionPage />);
+    render(<EditSectionPage />);
     const nameInput = screen.getByLabelText(/Name/i);
     const codeInput = screen.getByLabelText(/Code/i);
     const submitBtn = screen.getByRole("button", {
@@ -36,11 +36,11 @@ describe("<CreateSectionPage/>", () => {
         <SectionContext.Provider
           value={{
             handlers: {
-              createSectionHandler: submitHandler,
+              editSectionHandler: submitHandler,
             },
           }}
         >
-          <CreateSectionPage />
+          <EditSectionPage />
         </SectionContext.Provider>
       );
       const submitBtn = screen.getByRole("button", {
@@ -56,11 +56,11 @@ describe("<CreateSectionPage/>", () => {
         <SectionContext.Provider
           value={{
             handlers: {
-              createSectionHandler: submitHandler,
+              editSectionHandler: submitHandler,
             },
           }}
         >
-          <CreateSectionPage />
+          <EditSectionPage />
         </SectionContext.Provider>
       );
       const name = screen.getByLabelText(/name/i);

@@ -18,7 +18,7 @@ interface ContextInterface {
   handlers: {
     getSectionsHandler();
     getSectionDetailsHandler(itemId);
-    createSectionHandler(
+    editSectionHandler(
       values,
       actions?: FormikHelpers<SectionInterface>,
       callback?: HandlerCallbackInterface
@@ -44,7 +44,7 @@ export const SectionContext = createContext<ContextInterface>({
       actions?: FormikHelpers<SectionInterface>,
       callback?: HandlerCallbackInterface
     ) {},
-    createSectionHandler(values, actions, callback) {},
+    editSectionHandler(values, actions, callback) {},
   },
 });
 
@@ -72,7 +72,8 @@ const DataContextProvider = () => {
     async getSectionDetailsHandler(itemId) {
       try {
         setDetailsLoading(true);
-        let res = await getApi(ApiUrl.section.get_sectionDetails + itemId);
+        setSectionDetails(undefined);
+        let res = await getApi(ApiUrl.section.get_sectionDetails(itemId));
         setSectionDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -80,7 +81,7 @@ const DataContextProvider = () => {
         setDetailsLoading(false);
       }
     },
-    createSectionHandler: async (
+    editSectionHandler: async (
       values,
       actions: FormikHelpers<GradeInterface>,
       callback: HandlerCallbackInterface
@@ -88,11 +89,19 @@ const DataContextProvider = () => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.section.post_addSection, values);
+        const isEdit = values?.id;
+        let res, message;
+        if (isEdit) {
+          res = await putApi(ApiUrl.section.put_editSection(isEdit), values);
+          message = "Section updated successfully";
+        } else {
+          res = await postApi(ApiUrl.section.post_addSection, values);
+          message = "Section added successfully";
+        }
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Section added successfully");
+        setSuccessState(true, message);
       } catch (err) {
         if (err?.message?.code && err?.message?.code?.length > 0) {
           const message = err?.message?.code[0];

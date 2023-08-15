@@ -1,4 +1,4 @@
-import CreateSectionPage from "./CreateSectionPage";
+import EditSectionPage from "./EditSectionPage";
 import SectionPage from "./SectionPage";
 
-export { CreateSectionPage, SectionPage };
+export { EditSectionPage, SectionPage };

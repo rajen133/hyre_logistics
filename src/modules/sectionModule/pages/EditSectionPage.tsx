@@ -1,47 +1,66 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 
 import { Form, Formik } from "formik";
-import { PageTemplate } from "templates";
+import { useNavigate, useParams } from "react-router-dom";
+
 import {
   FormSubmitButtonsComponent,
   FormWrapperComponent,
   MyTextField,
 } from "components";
-import { SectionInterface } from "interfaces";
+import { AppContext } from "context";
+import { PageLinks } from "routes";
+import { PageTemplate } from "templates";
+import { ParamsStringEnum, SectionInterface } from "interfaces";
 
 import { SectionFormikValue } from "../helpers";
 import { SectionContext } from "../context";
 
-function CreateSectionPage() {
+function EditSectionPage() {
+  const params = useParams<ParamsStringEnum>();
+  const navigate = useNavigate();
   const {
-    handlers: { createSectionHandler },
+    sectionDetails,
+    handlers: { editSectionHandler, getSectionDetailsHandler },
   } = useContext(SectionContext);
+  const {
+    handlers: { setLoadingState },
+  } = useContext(AppContext);
+  const editID = params.id;
+  useEffect(() => {
+    (async () => {
+      if (editID) {
+        setLoadingState(true);
+        await getSectionDetailsHandler(editID);
+        setLoadingState(false);
+      }
+    })();
+  }, [editID]);
+
   const submitHandler = async (values, actions) => {
-    createSectionHandler(values, actions, {
+    editSectionHandler(values, actions, {
       onSuccess(payload?: SectionInterface): any {
-        actions?.resetForm({
-          values: {
-            name: "",
-            code: "",
-          },
-        });
+        navigate(PageLinks.section.viewSection);
       },
     });
   };
   return (
     <PageTemplate
-      title={"Create Section"}
+      title={editID ? "Edit Section" : "Create Section"}
       breadcrumb={[
         {
           name: "Section",
         },
         {
-          name: "Create Section",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
-        initialValues={SectionFormikValue.initialValues()}
+        enableReinitialize
+        initialValues={SectionFormikValue.initialValues(
+          editID && sectionDetails
+        )}
         validationSchema={SectionFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
@@ -77,4 +96,4 @@ function CreateSectionPage() {
   );
 }
 
-export default CreateSectionPage;
+export default EditSectionPage;

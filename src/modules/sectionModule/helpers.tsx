@@ -1,9 +1,10 @@
-import { GradeInterface, SectionInterface } from "interfaces";
+import { SectionInterface } from "interfaces";
 import * as yup from "yup";
 
 export const SectionFormikValue = {
   initialValues: (values?: SectionInterface) => {
     return {
+      ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       code: values?.code || "",
     };
