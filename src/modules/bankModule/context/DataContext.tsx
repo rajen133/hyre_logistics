@@ -10,7 +10,9 @@ import { BankInterface, HandlerCallbackInterface } from "interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
+  banks: BankInterface[];
   handlers: {
+    getBanksHandler();
     createBankHandler(
       values,
       actions?: FormikHelpers<BankInterface>,
@@ -21,18 +23,32 @@ interface ContextInterface {
 
 export const BankContext = createContext<ContextInterface>({
   isLoading: false,
+  banks: [],
   handlers: {
+    getBanksHandler() {},
     createBankHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi } = Api();
+  const { postApi, getApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [banks, setBanks] = useState([]);
   const dataHandlers = {
+    getBanksHandler: async () => {
+      try {
+        setLoading(true);
+        let res = await getApi(ApiUrl.bank.get_banks);
+        setBanks(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
     createBankHandler: async (
       values,
       actions: FormikHelpers<BankInterface>,
@@ -66,6 +82,7 @@ const DataContextProvider = () => {
 
   const contextValues = {
     isLoading,
+    banks,
     handlers: dataHandlers,
   };
 
