@@ -1,14 +1,14 @@
 import React from "react";
 import { describe, it, vi } from "vitest";
 import { render } from "utils/test-utils";
-import { logDOM, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
 
 import { YearContext } from "../../context";
-import { CreateYearPage } from "../";
+import { EditYearPage } from "../";
 import { OptionContext } from "../../../../context/index";
 
-describe("<CreateYearPage/>", () => {
+describe("<EditYearPage/>", () => {
   it("should render create year page", () => {
     const getGradeOptionsMockHandler = vi.fn();
     const getYearTypeOptionsMockHandler = vi.fn();
@@ -25,7 +25,7 @@ describe("<CreateYearPage/>", () => {
           },
         }}
       >
-        <CreateYearPage />
+        <EditYearPage />
       </OptionContext.Provider>
     );
     expect(container).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("<CreateYearPage/>", () => {
           },
         }}
       >
-        <CreateYearPage />
+        <EditYearPage />
       </OptionContext.Provider>
     );
     const nameInput = screen.getByLabelText(/Name/i);
@@ -94,11 +94,11 @@ describe("<CreateYearPage/>", () => {
             value={{
               isLoading: false,
               handlers: {
-                createYearHandler: submitHandler,
+                editYearHandler: submitHandler,
               },
             }}
           >
-            <CreateYearPage />
+            <EditYearPage />
           </YearContext.Provider>
         </OptionContext.Provider>
       );
@@ -137,11 +137,11 @@ describe("<CreateYearPage/>", () => {
             value={{
               isLoading: false,
               handlers: {
-                createYearHandler: submitHandler,
+                editYearHandler: submitHandler,
               },
             }}
           >
-            <CreateYearPage />
+            <EditYearPage />
           </YearContext.Provider>
         </OptionContext.Provider>
       );

@@ -1,7 +1,11 @@
 import React from "react";
 import { TableColumnInterface, YearInterface } from "interfaces";
+import { useNavigate } from "react-router-dom";
+import { MyMoreOptionButton } from "../../../components";
+import { PageLinks } from "../../../routes";
 
 function YearTableColumns(): TableColumnInterface<YearInterface>[] {
+  const navigate = useNavigate();
   return [
     {
       title: "#",
@@ -25,6 +29,23 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
       title: "Associated Class",
       render(renderData) {
         return <span>{renderData?.grade_id}</span>;
+      },
+    },
+    {
+      title: "Action",
+      render(renderData) {
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.year.editYear(renderData?.id));
+                },
+              },
+            ]}
+          />
+        );
       },
     },
   ];

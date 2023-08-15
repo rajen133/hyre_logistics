@@ -27,6 +27,7 @@ const PageLinks = {
   year: {
     createYear: "/setting/years/create",
     viewYear: "/setting/years",
+    editYear: (id: string) => `/setting/years/edit/${id}`,
   },
   bank: {
     listBank: "/setting/banks",

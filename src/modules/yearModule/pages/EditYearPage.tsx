@@ -8,55 +8,64 @@ import {
   MySelectField,
   MyTextField,
 } from "components";
-import { YearInterface } from "interfaces";
-import { OptionContext } from "context";
+import { ParamsStringEnum, YearInterface } from "interfaces";
+import { AppContext, OptionContext } from "context";
 
 import { YearFormikValue } from "../helpers";
 import { YearContext } from "../context";
 import { decodeGradeOptionsHandler, decodeYearTypeOptionsHandler } from "utils";
+import { useNavigate, useParams } from "react-router-dom";
+import { PageLinks } from "routes";
 
-function CreateYearPage() {
+function EditYearPage() {
+  const params = useParams<ParamsStringEnum>();
+  const navigate = useNavigate();
   const {
-    handlers: { createYearHandler },
+    handlers: { setLoadingState },
+  } = useContext(AppContext);
+  const {
+    yearDetails,
+    handlers: { editYearHandler, getYearDetailsHandler },
   } = useContext(YearContext);
   const {
     options: { yearType, gradeOptions },
     handlers: { getYearTypeOptionsHandler, getGradeOptionsHandler },
   } = useContext(OptionContext);
-
+  const editID = params.id;
   useEffect(() => {
-    getYearTypeOptionsHandler();
-    getGradeOptionsHandler();
-  }, []);
+    (async () => {
+      setLoadingState(true);
+      if (editID) {
+        await getYearDetailsHandler(editID);
+      }
+      getYearTypeOptionsHandler();
+      getGradeOptionsHandler();
+      setLoadingState(false);
+    })();
+  }, [editID]);
 
   const submitHandler = async (values, actions) => {
-    createYearHandler(values, actions, {
+    editYearHandler(values, actions, {
       onSuccess(payload?: YearInterface): any {
-        actions?.resetForm({
-          values: {
-            name: "",
-            code: "",
-            year_type_id: "",
-            grade_id: "",
-          },
-        });
+        navigate(PageLinks.year.viewYear);
       },
     });
   };
   return (
     <PageTemplate
-      title={"Create Year"}
+      title={editID ? "Edit Year" : "Create Year"}
       breadcrumb={[
         {
           name: "Year",
         },
         {
-          name: "Create",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
-        initialValues={YearFormikValue.initialValues()}
+        enableReinitialize
+        initialValues={YearFormikValue.initialValues(editID && yearDetails)}
         validationSchema={YearFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
@@ -110,4 +119,4 @@ function CreateYearPage() {
   );
 }
 
-export default CreateYearPage;
+export default EditYearPage;

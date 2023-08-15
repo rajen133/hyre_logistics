@@ -39,6 +39,8 @@ export default {
   year: {
     get_years: "/setting/api/v1/years",
     post_addYear: "/setting/api/v1/years",
+    get_yearDetails: (yearID: string) => `/setting/api/v1/years/${yearID}`,
+    put_editYear: (yearID: string) => `/setting/api/v1/years/${yearID}`,
   },
   yearType: {
     get_yearType: "/setting/api/v1/year-types",

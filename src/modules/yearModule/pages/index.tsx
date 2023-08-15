@@ -1,4 +1,4 @@
-import CreateYearPage from "./CreateYearPage";
+import EditYearPage from "./EditYearPage";
 import YearPage from "./YearPage";
 
-export { CreateYearPage, YearPage };
+export { EditYearPage, YearPage };

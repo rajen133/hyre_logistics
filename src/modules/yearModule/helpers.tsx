@@ -4,6 +4,7 @@ import * as yup from "yup";
 export const YearFormikValue = {
   initialValues: (values?: YearInterface) => {
     return {
+      ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       code: values?.code || "",
       year_type_id: values?.year_type_id,

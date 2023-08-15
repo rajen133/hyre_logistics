@@ -11,9 +11,12 @@ import { HandlerCallbackInterface, YearInterface } from "interfaces";
 interface ContextInterface {
   isLoading: boolean;
   years: YearInterface[];
+  isDetailsLoading: boolean;
+  yearDetails: YearInterface;
   handlers: {
     getYearsHandler();
-    createYearHandler(
+    getYearDetailsHandler(itemId);
+    editYearHandler(
       values,
       actions?: FormikHelpers<YearInterface>,
       callback?: HandlerCallbackInterface
@@ -22,21 +25,28 @@ interface ContextInterface {
 }
 
 export const YearContext = createContext<ContextInterface>({
+  isDetailsLoading: false,
+  yearDetails: undefined,
   isLoading: false,
   years: [],
   handlers: {
     getYearsHandler() {},
-    createYearHandler(values, actions, callback) {},
+    getYearDetailsHandler(itemId) {},
+    editYearHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi } = Api();
+  const { postApi, getApi, putApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
+
   const [years, setYears] = useState([]);
+  const [yearDetails, setYearDetails] = useState();
+
   const dataHandlers = {
     async getYearsHandler() {
       try {
@@ -49,7 +59,19 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    createYearHandler: async (
+    async getYearDetailsHandler(itemId) {
+      try {
+        setDetailsLoading(true);
+        setYearDetails(undefined);
+        let res = await getApi(ApiUrl.year.get_yearDetails(itemId));
+        setYearDetails(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
+    editYearHandler: async (
       values,
       actions: FormikHelpers<YearInterface>,
       callback: HandlerCallbackInterface
@@ -57,11 +79,19 @@ const DataContextProvider = () => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.year.post_addYear, values);
+        const isEdit = values?.id;
+        let res, message;
+        if (isEdit) {
+          res = await putApi(ApiUrl.year.put_editYear(isEdit), values);
+          message = "Year updated successfully";
+        } else {
+          res = await postApi(ApiUrl.year.post_addYear, values);
+          message = "Year added successfully";
+        }
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Year added successfully");
+        setSuccessState(true, message);
       } catch (err) {
         if (err?.message?.code && err?.message?.code?.length > 0) {
           const message = err?.message?.code[0];
@@ -82,6 +112,8 @@ const DataContextProvider = () => {
 
   const contextValues = {
     isLoading,
+    isDetailsLoading,
+    yearDetails,
     years,
     handlers: dataHandlers,
   };
