@@ -1,4 +1,6 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
+
+import { useNavigate, useParams } from "react-router-dom";
 
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
@@ -7,41 +9,56 @@ import {
   FormWrapperComponent,
   MyTextField,
 } from "components";
-import { HouseInterface } from "interfaces";
+import { PageLinks } from "routes";
+import { AppContext } from "context";
+import { HouseInterface, ParamsStringEnum } from "interfaces";
 
 import { HouseFormikValue } from "../helpers";
 import { HouseContext } from "../context";
 
-function CreateHousePage() {
+function EditHousePage() {
+  const params = useParams<ParamsStringEnum>();
+  const navigate = useNavigate();
   const {
-    handlers: { createHouseHandler },
+    houseDetails,
+    handlers: { editHouseHandler, getHouseDetailsHandler },
   } = useContext(HouseContext);
+  const editID = params.id;
+  const {
+    handlers: { setLoadingState },
+  } = useContext(AppContext);
   const submitHandler = async (values, actions) => {
-    createHouseHandler(values, actions, {
+    editHouseHandler(values, actions, {
       onSuccess(payload?: HouseInterface): any {
-        actions?.resetForm({
-          values: {
-            name: "",
-            code: "",
-          },
-        });
+        navigate(PageLinks.house.viewHouse);
       },
     });
   };
+
+  useEffect(() => {
+    (async () => {
+      if (editID) {
+        setLoadingState(true);
+        await getHouseDetailsHandler(editID);
+        setLoadingState(false);
+      }
+    })();
+  }, [editID]);
   return (
     <PageTemplate
-      title={"Create House"}
+      title={editID ? "Edit House" : "Create House"}
       breadcrumb={[
         {
           name: "House",
         },
         {
-          name: "Create",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
-        initialValues={HouseFormikValue.initialValues()}
+        enableReinitialize
+        initialValues={HouseFormikValue.initialValues(editID && houseDetails)}
         validationSchema={HouseFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
@@ -77,4 +94,4 @@ function CreateHousePage() {
   );
 }
 
-export default CreateHousePage;
+export default EditHousePage;

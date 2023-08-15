@@ -1,7 +1,12 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
+
+import { PageLinks } from "routes";
+import { MyMoreOptionButton } from "components";
 import { HouseInterface, TableColumnInterface } from "interfaces";
 
 function HouseTableColumns(): TableColumnInterface<HouseInterface>[] {
+  const navigate = useNavigate();
   return [
     {
       title: "#",
@@ -19,6 +24,23 @@ function HouseTableColumns(): TableColumnInterface<HouseInterface>[] {
       title: "Code",
       render(renderData) {
         return <span>{renderData?.code}</span>;
+      },
+    },
+    {
+      title: "Action",
+      render(renderData) {
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.house.editHouse(renderData?.id));
+                },
+              },
+            ]}
+          />
+        );
       },
     },
   ];

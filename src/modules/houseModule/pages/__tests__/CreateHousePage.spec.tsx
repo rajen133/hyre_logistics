@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, vi } from "vitest";
-import { CreateHousePage } from "../";
+import { EditHousePage } from "../";
 import { render } from "utils/test-utils";
 import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
@@ -9,11 +9,11 @@ import { HouseContext } from "../../context";
 
 describe("<CreateHousePage/>", () => {
   it("should render Create House Page", () => {
-    const { container } = render(<CreateHousePage />);
+    const { container } = render(<EditHousePage />);
     expect(container).toBeInTheDocument();
   });
   it("should render form inputs: name, code", () => {
-    render(<CreateHousePage />);
+    render(<EditHousePage />);
     const nameInput = screen.getByLabelText(/Name/i);
     const codeInput = screen.getByLabelText(/Code/i);
     const submitBtn = screen.getByRole("button", {
@@ -36,11 +36,11 @@ describe("<CreateHousePage/>", () => {
         <HouseContext.Provider
           value={{
             handlers: {
-              createHouseHandler: submitHandler,
+              editHouseHandler: submitHandler,
             },
           }}
         >
-          <CreateHousePage />
+          <EditHousePage />
         </HouseContext.Provider>
       );
       const submitBtn = screen.getByRole("button", {
@@ -56,11 +56,11 @@ describe("<CreateHousePage/>", () => {
         <HouseContext.Provider
           value={{
             handlers: {
-              createHouseHandler: submitHandler,
+              editHouseHandler: submitHandler,
             },
           }}
         >
-          <CreateHousePage />
+          <EditHousePage />
         </HouseContext.Provider>
       );
       const name = screen.getByLabelText(/name/i);

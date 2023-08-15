@@ -17,6 +17,7 @@ const PageLinks = {
   house: {
     viewHouse: "/setting/houses",
     createHouse: "/setting/houses/create",
+    editHouse: (id: string) => `/setting/houses/edit/${id}`,
   },
   subject: {
     viewSubject: "/setting/subjects",

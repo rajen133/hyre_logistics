@@ -4,6 +4,7 @@ import * as yup from "yup";
 export const HouseFormikValue = {
   initialValues: (values?: HouseInterface) => {
     return {
+      ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       code: values?.code || "",
     };
