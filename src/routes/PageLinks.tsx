@@ -22,6 +22,7 @@ const PageLinks = {
   subject: {
     viewSubject: "/setting/subjects",
     createSubject: "/setting/subjects/create",
+    editSubject: (id: string) => `/setting/subjects/edit/${id}`,
   },
   year: {
     createYear: "/setting/years/create",

@@ -10,10 +10,15 @@ import { HandlerCallbackInterface, SubjectInterface } from "interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
+  isDetailsLoading: boolean;
+
   subjects: SubjectInterface[];
+  subjectDetails: SubjectInterface;
+
   handlers: {
     getSubjectsHandler();
-    createSubjectHandler(
+    getSubjectDetailsHandler(itemId: string);
+    editSubjectHandler(
       values,
       actions?: FormikHelpers<SubjectInterface>,
       callback?: HandlerCallbackInterface
@@ -23,20 +28,27 @@ interface ContextInterface {
 
 export const SubjectContext = createContext<ContextInterface>({
   isLoading: false,
+  isDetailsLoading: false,
   subjects: [],
+  subjectDetails: undefined,
   handlers: {
     getSubjectsHandler() {},
-    createSubjectHandler(values, actions, callback) {},
+    getSubjectDetailsHandler(itemId: string) {},
+    editSubjectHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi } = Api();
+  const { postApi, getApi, putApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
+
   const [subjects, setSubjects] = useState([]);
+  const [subjectDetails, setSubjectDetails] = useState(undefined);
+
   const dataHandlers = {
     async getSubjectsHandler() {
       try {
@@ -49,7 +61,19 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    createSubjectHandler: async (
+    async getSubjectDetailsHandler(itemId) {
+      try {
+        setDetailsLoading(true);
+        setSubjectDetails(undefined);
+        let res = await getApi(ApiUrl.subject.get_subjectDetails(itemId));
+        setSubjectDetails(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
+    editSubjectHandler: async (
       values,
       actions: FormikHelpers<SubjectInterface>,
       callback: HandlerCallbackInterface
@@ -57,11 +81,19 @@ const DataContextProvider = () => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.subject.post_addSubject, values);
+        const isEdit = values?.id;
+        let res, message;
+        if (isEdit) {
+          res = await putApi(ApiUrl.subject.put_editSubject(isEdit), values);
+          message = "Subject updated successfully";
+        } else {
+          res = await postApi(ApiUrl.subject.post_addSubject, values);
+          message = "Subject added successfully";
+        }
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Subject added successfully");
+        setSuccessState(true, message);
       } catch (err) {
         if (err?.message?.code && err?.message?.code?.length > 0) {
           const message = err?.message?.code[0];
@@ -82,7 +114,9 @@ const DataContextProvider = () => {
 
   const contextValues = {
     isLoading,
+    isDetailsLoading,
     subjects,
+    subjectDetails,
     handlers: dataHandlers,
   };
 

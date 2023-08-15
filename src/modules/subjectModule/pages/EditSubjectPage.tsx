@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
@@ -7,43 +7,59 @@ import {
   FormWrapperComponent,
   MyTextField,
 } from "components";
-import { SectionInterface } from "interfaces";
+import { ParamsStringEnum, SectionInterface } from "interfaces";
 
 import { SubjectFormikValue } from "../helpers";
 import { SubjectContext } from "../context";
+import { useNavigate, useParams } from "react-router-dom";
+import { PageLinks } from "routes";
+import { AppContext } from "context";
 
-function CreateSubjectPage() {
+function EditSubjectPage() {
+  const params = useParams<ParamsStringEnum>();
+  const navigate = useNavigate();
+  const editID = params.id;
+
   const {
-    handlers: { createSubjectHandler },
+    subjectDetails,
+    handlers: { editSubjectHandler, getSubjectDetailsHandler },
   } = useContext(SubjectContext);
+  const {
+    handlers: { setLoadingState },
+  } = useContext(AppContext);
+  useEffect(() => {
+    (async () => {
+      if (editID) {
+        setLoadingState(true);
+        await getSubjectDetailsHandler(editID);
+        setLoadingState(false);
+      }
+    })();
+  }, [editID]);
   const submitHandler = async (values, actions) => {
-    createSubjectHandler(values, actions, {
+    editSubjectHandler(values, actions, {
       onSuccess(payload?: SectionInterface): any {
-        actions?.resetForm({
-          values: {
-            name: "",
-            code: "",
-            priority: "",
-            credit_hour: "",
-          },
-        });
+        navigate(PageLinks.subject.viewSubject);
       },
     });
   };
   return (
     <PageTemplate
-      title={"Create Subject"}
+      title={editID ? "Edit Subject" : "Create Subject"}
       breadcrumb={[
         {
           name: "Subject",
         },
         {
-          name: "Create",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
-        initialValues={SubjectFormikValue.initialValues()}
+        enableReinitialize
+        initialValues={SubjectFormikValue.initialValues(
+          editID && subjectDetails
+        )}
         validationSchema={SubjectFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
@@ -93,4 +109,4 @@ function CreateSubjectPage() {
   );
 }
 
-export default CreateSubjectPage;
+export default EditSubjectPage;

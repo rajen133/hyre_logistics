@@ -30,7 +30,11 @@ export default {
   },
   subject: {
     get_subjects: "/setting/api/v1/subjects",
+    get_subjectDetails: (subjectID: string) =>
+      `/setting/api/v1/subjects/${subjectID}`,
     post_addSubject: "/setting/api/v1/subjects",
+    put_editSubject: (subjectID: string) =>
+      `/setting/api/v1/subjects/${subjectID}`,
   },
   year: {
     get_years: "/setting/api/v1/years",

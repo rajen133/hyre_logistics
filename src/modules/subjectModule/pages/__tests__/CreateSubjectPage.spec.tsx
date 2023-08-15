@@ -5,15 +5,15 @@ import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
 
 import { SubjectContext } from "../../context";
-import { CreateSubjectPage } from "../";
+import { EditSubjectPage } from "../";
 
 describe("<CreateSubjectPage/>", () => {
   it("should render create subject page", () => {
-    const { container } = render(<CreateSubjectPage />);
+    const { container } = render(<EditSubjectPage />);
     expect(container).toBeInTheDocument();
   });
   it("should render form inputs: name, code, priority, credit_hour", () => {
-    render(<CreateSubjectPage />);
+    render(<EditSubjectPage />);
     const nameInput = screen.getByLabelText(/Name/i);
     const codeInput = screen.getByLabelText(/Code/i);
     const priorityInput = screen.getByLabelText(/Priority/i);
@@ -40,11 +40,11 @@ describe("<CreateSubjectPage/>", () => {
         <SubjectContext.Provider
           value={{
             handlers: {
-              createSubjectHandler: submitHandler,
+              editSubjectHandler: submitHandler,
             },
           }}
         >
-          <CreateSubjectPage />
+          <EditSubjectPage />
         </SubjectContext.Provider>
       );
       const submitBtn = screen.getByRole("button", {
@@ -60,11 +60,11 @@ describe("<CreateSubjectPage/>", () => {
         <SubjectContext.Provider
           value={{
             handlers: {
-              createSubjectHandler: submitHandler,
+              editSubjectHandler: submitHandler,
             },
           }}
         >
-          <CreateSubjectPage />
+          <EditSubjectPage />
         </SubjectContext.Provider>
       );
       const name = screen.getByLabelText(/name/i);

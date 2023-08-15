@@ -4,6 +4,7 @@ import * as yup from "yup";
 export const SubjectFormikValue = {
   initialValues: (values?: SubjectInterface) => {
     return {
+      ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       code: values?.code || "",
       priority: values?.priority,

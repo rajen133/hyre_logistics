@@ -1,4 +1,4 @@
-import CreateSubjectPage from "./CreateSubjectPage";
+import EditSubjectPage from "./EditSubjectPage";
 import SubjectPage from "./SubjectPage";
 
-export { CreateSubjectPage, SubjectPage };
+export { EditSubjectPage, SubjectPage };
