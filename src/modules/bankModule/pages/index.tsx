@@ -1,4 +1,4 @@
-import CreateBankPage from "./CreateBankPage";
+import EditBankPage from "./EditBankPage";
 import BankPage from "./BankPage";
 
-export { CreateBankPage, BankPage };
+export { EditBankPage, BankPage };

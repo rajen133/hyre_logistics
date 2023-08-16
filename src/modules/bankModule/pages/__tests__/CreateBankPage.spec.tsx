@@ -5,15 +5,15 @@ import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
 
 import { BankContext } from "../../context";
-import { CreateBankPage } from "../";
+import { EditBankPage } from "../";
 
 describe("<CreateBankPage/>", () => {
   it("should render create bank page", () => {
-    const { container } = render(<CreateBankPage />);
+    const { container } = render(<EditBankPage />);
     expect(container).toBeInTheDocument();
   });
   it("should render form inputs: name, code", () => {
-    render(<CreateBankPage />);
+    render(<EditBankPage />);
     const nameInput = screen.getByLabelText(/Name/i);
     const codeInput = screen.getByLabelText(/Code/i);
     const submitBtn = screen.getByRole("button", {
@@ -36,11 +36,11 @@ describe("<CreateBankPage/>", () => {
           value={{
             isLoading: false,
             handlers: {
-              createBankHandler: submitHandler,
+              editBankHandler: submitHandler,
             },
           }}
         >
-          <CreateBankPage />
+          <EditBankPage />
         </BankContext.Provider>
       );
       const submitBtn = screen.getByRole("button", {
@@ -58,11 +58,11 @@ describe("<CreateBankPage/>", () => {
           value={{
             isLoading: false,
             handlers: {
-              createBankHandler: submitHandler,
+              editBankHandler: submitHandler,
             },
           }}
         >
-          <CreateBankPage />
+          <EditBankPage />
         </BankContext.Provider>
       );
       const name = screen.getByLabelText(/name/i);

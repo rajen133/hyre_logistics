@@ -10,7 +10,7 @@ import {
   HouseRoutes,
   SubjectRoutes,
   YearRoutes,
-    BankRoutes
+  BankRoutes,
 } from "../modules";
 
 export default function AuthRoute() {

@@ -11,9 +11,12 @@ import { BankInterface, HandlerCallbackInterface } from "interfaces";
 interface ContextInterface {
   isLoading: boolean;
   banks: BankInterface[];
+  isDetailsLoading: boolean;
+  bankDetails: BankInterface;
   handlers: {
     getBanksHandler();
-    createBankHandler(
+    getBankDetailsHandler(itemId: string);
+    editBankHandler(
       values,
       actions?: FormikHelpers<BankInterface>,
       callback?: HandlerCallbackInterface
@@ -24,19 +27,26 @@ interface ContextInterface {
 export const BankContext = createContext<ContextInterface>({
   isLoading: false,
   banks: [],
+  bankDetails: undefined,
+  isDetailsLoading: false,
   handlers: {
     getBanksHandler() {},
-    createBankHandler(values, actions, callback) {},
+    getBankDetailsHandler(itemId: string) {},
+    editBankHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi } = Api();
+  const { postApi, getApi, putApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
+
   const [banks, setBanks] = useState([]);
+  const [bankDetails, setBankDetails] = useState();
+
   const dataHandlers = {
     getBanksHandler: async () => {
       try {
@@ -49,7 +59,19 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    createBankHandler: async (
+    async getBankDetailsHandler(itemId) {
+      try {
+        setDetailsLoading(true);
+        setBankDetails(undefined);
+        let res = await getApi(ApiUrl.bank.get_bankDetails(itemId));
+        setBankDetails(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
+    editBankHandler: async (
       values,
       actions: FormikHelpers<BankInterface>,
       callback: HandlerCallbackInterface
@@ -57,11 +79,19 @@ const DataContextProvider = () => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.bank.post_addBank, values);
+        const isEdit = values?.id;
+        let res, message;
+        if (isEdit) {
+          res = await putApi(ApiUrl.bank.put_editBank(isEdit), values);
+          message = "Bank updated successfully";
+        } else {
+          res = await postApi(ApiUrl.bank.post_addBank, values);
+          message = "Bank added successfully";
+        }
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Bank added successfully");
+        setSuccessState(true, message);
       } catch (err) {
         if (err?.message?.code && err?.message?.code?.length > 0) {
           const message = err?.message?.code[0];
@@ -83,6 +113,8 @@ const DataContextProvider = () => {
   const contextValues = {
     isLoading,
     banks,
+    isDetailsLoading,
+    bankDetails,
     handlers: dataHandlers,
   };
 

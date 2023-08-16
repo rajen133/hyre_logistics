@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
@@ -8,39 +8,58 @@ import {
   MyTextField,
 } from "components";
 
+import { useNavigate, useParams } from "react-router-dom";
+import { ParamsStringEnum, YearInterface } from "interfaces";
+import { AppContext } from "context";
+import { PageLinks } from "routes";
+
 import { BankFormikValue } from "../helpers";
 import { BankContext } from "../context";
 
-function CreateBankPage() {
+function EditBankPage() {
+  const params = useParams<ParamsStringEnum>();
+  const navigate = useNavigate();
   const {
-    handlers: { createBankHandler },
+    handlers: { setLoadingState },
+  } = useContext(AppContext);
+  const {
+    bankDetails,
+    handlers: { editBankHandler, getBankDetailsHandler },
   } = useContext(BankContext);
+  const editID = params.id;
+
+  useEffect(() => {
+    (async () => {
+      setLoadingState(true);
+      if (editID) {
+        await getBankDetailsHandler(editID);
+      }
+      setLoadingState(false);
+    })();
+  }, [editID]);
+
   const submitHandler = async (values, actions) => {
-    createBankHandler(values, actions, {
-      onSuccess(): any {
-        actions?.resetForm({
-          values: {
-            name: "",
-            code: "",
-          },
-        });
+    editBankHandler(values, actions, {
+      onSuccess(payload?: YearInterface): any {
+        navigate(PageLinks.bank.listBank);
       },
     });
   };
   return (
     <PageTemplate
-      title={"Create Bank"}
+      title={editID ? "Edit Bank" : "Create Bank"}
       breadcrumb={[
         {
           name: "Bank",
         },
         {
-          name: "Create",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
-        initialValues={BankFormikValue.initialValues()}
+        enableReinitialize
+        initialValues={BankFormikValue.initialValues(editID && bankDetails)}
         validationSchema={BankFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
@@ -76,4 +95,4 @@ function CreateBankPage() {
   );
 }
 
-export default CreateBankPage;
+export default EditBankPage;

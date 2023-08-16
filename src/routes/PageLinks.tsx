@@ -33,6 +33,7 @@ const PageLinks = {
   bank: {
     listBank: "/setting/banks",
     createBank: "/setting/banks/create",
+    editBank: (id: string) => `/setting/banks/edit/${id}`,
   },
 };
 
