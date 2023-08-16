@@ -1,3 +1,4 @@
 import BoxModal from "./BoxModal";
+import PromptModal from "./PromptModal";
 
-export { BoxModal };
+export { BoxModal, PromptModal };
