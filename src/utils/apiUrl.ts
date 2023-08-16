@@ -37,6 +37,8 @@ export default {
     post_addSubject: "/setting/api/v1/subjects",
     put_editSubject: (subjectID: string) =>
       `/setting/api/v1/subjects/${subjectID}`,
+    delete_subject: (subjectID: string) =>
+      `/setting/api/v1/subjects/${subjectID}`,
   },
   year: {
     get_years: "/setting/api/v1/years",

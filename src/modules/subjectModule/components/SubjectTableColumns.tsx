@@ -1,11 +1,15 @@
-import React from "react";
+import React, { useContext } from "react";
 import { SubjectInterface, TableColumnInterface } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 import { MyMoreOptionButton } from "components";
+import { SubjectContext } from "../context";
 
 function SubjectTableColumns(): TableColumnInterface<SubjectInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteSubjectHandler, getSubjectsHandler },
+  } = useContext(SubjectContext);
   return [
     {
       title: "#",
@@ -47,6 +51,16 @@ function SubjectTableColumns(): TableColumnInterface<SubjectInterface>[] {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.subject.editSubject(renderData?.id));
+                },
+              },
+              {
+                name: "Delete",
+                handler() {
+                  deleteSubjectHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getSubjectsHandler();
+                    },
+                  });
                 },
               },
             ]}
