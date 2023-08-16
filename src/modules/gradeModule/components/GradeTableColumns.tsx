@@ -1,15 +1,19 @@
-import React from "react";
+import React, { useContext } from "react";
 import {
   GradeInterface,
   QueryStringEnum,
   TableColumnInterface,
 } from "interfaces";
-import { MyButton, MyMoreOptionButton } from "components";
+import { MyMoreOptionButton } from "components";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
+import { GradeContext } from "../context";
 
 function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteGradeHandler, getGradeHandler },
+  } = useContext(GradeContext);
   return [
     {
       title: "#",
@@ -54,6 +58,16 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
                 name: "Assign Section",
                 handler() {
                   navigate(PageLinks.grade.assignSection(renderData?.id));
+                },
+              },
+              {
+                name: "Delete",
+                handler() {
+                  deleteGradeHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getGradeHandler();
+                    },
+                  });
                 },
               },
             ]}

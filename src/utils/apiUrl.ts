@@ -12,6 +12,7 @@ export default {
     post_assign_subjects: "/setting/api/v1/grades/assign-subjects",
     post_assignSections: "/setting/api/v1/grades/assign-sections",
     put_editGrade: (gradeID: string) => `/setting/api/v1/grades/${gradeID}`,
+    delete_grade: (gradeID: string) => `/setting/api/v1/grades/${gradeID}`,
   },
   section: {
     get_sections: "/setting/api/v1/sections",
