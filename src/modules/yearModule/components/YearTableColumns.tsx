@@ -1,11 +1,15 @@
-import React from "react";
+import React, { useContext } from "react";
 import { TableColumnInterface, YearInterface } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { MyMoreOptionButton } from "../../../components";
 import { PageLinks } from "../../../routes";
+import { YearContext } from "../context";
 
 function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteYearHandler, getYearsHandler },
+  } = useContext(YearContext);
   return [
     {
       title: "#",
@@ -41,6 +45,16 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.year.editYear(renderData?.id));
+                },
+              },
+              {
+                name: "Delete",
+                handler() {
+                  deleteYearHandler(renderData?.id, {
+                    onSuccess(): any {
+                      getYearsHandler();
+                    },
+                  });
                 },
               },
             ]}

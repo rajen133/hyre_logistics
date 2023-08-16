@@ -7,6 +7,7 @@ import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, YearInterface } from "interfaces";
+import useConfirm from "../../../hooks/useConfirmHook";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -21,6 +22,7 @@ interface ContextInterface {
       actions?: FormikHelpers<YearInterface>,
       callback?: HandlerCallbackInterface
     );
+    deleteYearHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
 }
 
@@ -33,13 +35,15 @@ export const YearContext = createContext<ContextInterface>({
     getYearsHandler() {},
     getYearDetailsHandler(itemId) {},
     editYearHandler(values, actions, callback) {},
+    deleteYearHandler(itemID, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi, putApi } = Api();
+  const { postApi, getApi, putApi, deleteApi } = Api();
+  const { confirm } = useConfirm();
   const {
-    handlers: { setSuccessState, setErrorState },
+    handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -106,6 +110,27 @@ const DataContextProvider = () => {
       } finally {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(false);
+      }
+    },
+    deleteYearHandler: async (itemsID, callback: HandlerCallbackInterface) => {
+      try {
+        const isConfirm = await confirm("Are you sure you want to delete this Year ?");
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await deleteApi(ApiUrl.year.delete_year(itemsID));
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Year deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
       }
     },
   };
