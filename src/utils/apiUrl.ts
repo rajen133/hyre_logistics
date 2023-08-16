@@ -29,6 +29,7 @@ export default {
     get_houseDetails: (houseID: string) => `setting/api/v1/houses/${houseID}`,
     put_editHouseDetails: (houseID: string) =>
       `setting/api/v1/houses/${houseID}`,
+    delete_house: (houseID: string) => `setting/api/v1/houses/${houseID}`,
   },
   subject: {
     get_subjects: "/setting/api/v1/subjects",

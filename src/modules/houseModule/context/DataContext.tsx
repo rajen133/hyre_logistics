@@ -5,6 +5,7 @@ import { Outlet } from "react-router-dom";
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
+import useConfirm from "../../../hooks/useConfirmHook";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -19,6 +20,7 @@ interface ContextInterface {
       actions?: FormikHelpers<HouseInterface>,
       callback?: HandlerCallbackInterface
     );
+    deleteHouseHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
 }
 
@@ -31,13 +33,15 @@ export const HouseContext = createContext<ContextInterface>({
     getHousesHandler() {},
     getHouseDetailsHandler(itemId: string) {},
     editHouseHandler(values, actions, callback) {},
+    deleteHouseHandler(itemID, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi, putApi } = Api();
+  const { postApi, getApi, putApi, deleteApi } = Api();
+  const { confirm } = useConfirm();
   const {
-    handlers: { setSuccessState, setErrorState },
+    handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -104,6 +108,31 @@ const DataContextProvider = () => {
       } finally {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(false);
+      }
+    },
+    deleteHouseHandler: async (
+      itemsID: string,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        const isConfirm = await confirm("Are you sure you want to delete this House?");
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await deleteApi(ApiUrl.house.delete_house(itemsID));
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "House deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
       }
     },
   };
