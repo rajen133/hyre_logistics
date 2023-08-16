@@ -9,6 +9,7 @@ import { Outlet } from "react-router-dom";
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
+import useConfirm from "../../../hooks/useConfirmHook";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -23,6 +24,7 @@ interface ContextInterface {
       actions?: FormikHelpers<SectionInterface>,
       callback?: HandlerCallbackInterface
     );
+    deleteSectionHandler(itemID: string, callback?: HandlerCallbackInterface);
     assignGradeHandler(
       values,
       actions?: FormikHelpers<SectionInterface>,
@@ -45,13 +47,15 @@ export const SectionContext = createContext<ContextInterface>({
       callback?: HandlerCallbackInterface
     ) {},
     editSectionHandler(values, actions, callback) {},
+    deleteSectionHandler(itemID: string, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi, putApi } = Api();
+  const { postApi, getApi, putApi, deleteApi } = Api();
+  const { confirm } = useConfirm();
   const {
-    handlers: { setSuccessState, setErrorState },
+    handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -116,6 +120,31 @@ const DataContextProvider = () => {
       } finally {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(false);
+      }
+    },
+    deleteSectionHandler: async (
+      itemsID: string,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        const isConfirm = await confirm("Are you sure you want to delete this Section?");
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await deleteApi(ApiUrl.section.delete_section(itemsID));
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Section deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
       }
     },
     assignGradeHandler: async (

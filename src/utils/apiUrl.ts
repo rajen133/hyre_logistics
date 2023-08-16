@@ -22,6 +22,8 @@ export default {
     put_editSection: (sectionID: string) =>
       `/setting/api/v1/sections/${sectionID}`,
     post_assignGrades: "/setting/api/v1/grades/assign-sections",
+    delete_section: (sectionID: string) =>
+      `/setting/api/v1/sections/${sectionID}`,
   },
   house: {
     get_houses: "/setting/api/v1/houses",

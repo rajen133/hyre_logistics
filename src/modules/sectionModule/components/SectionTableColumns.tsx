@@ -1,11 +1,15 @@
-import React from "react";
+import React, { useContext } from "react";
 import { SectionInterface, TableColumnInterface } from "interfaces";
 import { MyButton, MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
+import { SectionContext } from "../context";
 
 function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteSectionHandler, getSectionsHandler },
+  } = useContext(SectionContext);
   return [
     {
       title: "#",
@@ -41,6 +45,16 @@ function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
                 name: "Associate Class",
                 handler() {
                   navigate(PageLinks.section.assignGrade(renderData?.id));
+                },
+              },
+              {
+                name: "Delete",
+                handler() {
+                  deleteSectionHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getSectionsHandler();
+                    },
+                  });
                 },
               },
             ]}
