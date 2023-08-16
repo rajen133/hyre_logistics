@@ -1,11 +1,15 @@
-import React from "react";
+import React, { useContext } from "react";
 import { BankInterface, TableColumnInterface } from "interfaces";
+import { BankContext } from "../context";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
 
 function BankTableColumns(): TableColumnInterface<BankInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteBankHandler, getBanksHandler },
+  } = useContext(BankContext);
   return [
     {
       title: "#",
@@ -31,6 +35,16 @@ function BankTableColumns(): TableColumnInterface<BankInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
+              {
+                name: "Delete",
+                handler() {
+                  deleteBankHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getBanksHandler();
+                    },
+                  });
+                },
+              },
               {
                 name: "Edit",
                 handler() {

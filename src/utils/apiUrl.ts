@@ -50,6 +50,7 @@ export default {
   bank: {
     get_banks: "/setting/api/v1/banks",
     post_addBank: "/setting/api/v1/banks",
+    delete_bank: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
     get_bankDetails: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
     put_editBank: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
   },
