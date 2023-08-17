@@ -36,6 +36,12 @@ function BankTableColumns(): TableColumnInterface<BankInterface>[] {
           <MyMoreOptionButton
             options={[
               {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.bank.editBank(renderData?.id));
+                },
+              },
+              {
                 name: "Delete",
                 handler() {
                   deleteBankHandler(renderData?.id, {
@@ -43,12 +49,6 @@ function BankTableColumns(): TableColumnInterface<BankInterface>[] {
                       getBanksHandler();
                     },
                   });
-                },
-              },
-              {
-                name: "Edit",
-                handler() {
-                  navigate(PageLinks.bank.editBank(renderData?.id));
                 },
               },
             ]}
