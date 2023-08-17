@@ -87,6 +87,7 @@ function LoginPage() {
                   </div>
                 </div>
                 <MyButton
+                  className={"w-full"}
                   name={"Login"}
                   type={"submit"}
                   isLoading={isSubmitting}

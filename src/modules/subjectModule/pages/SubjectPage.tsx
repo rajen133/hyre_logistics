@@ -1,12 +1,17 @@
 import React, { useContext, useEffect } from "react";
 
+import { useNavigate } from "react-router-dom";
+
 import { PageTemplate } from "templates";
-import { TableComponent } from "components";
+import { MyButton, TableComponent } from "components";
+import { IconTypeEnum } from "interfaces";
+import { PageLinks } from "routes";
 
 import { SubjectContext } from "../context";
 import { SubjectTableColumns } from "../components";
 
 function SubjectPage() {
+  const navigate = useNavigate();
   const {
     subjects,
     isLoading,
@@ -26,13 +31,23 @@ function SubjectPage() {
         },
       ]}
     >
-      <TableComponent
-        loading={{
-          isLoading: isLoading,
-        }}
-        column={SubjectTable}
-        dataSource={subjects}
-      />
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-end"}>
+          <MyButton
+            colorType={"primary"}
+            name={"Create"}
+            iconType={IconTypeEnum.ADD}
+            onClick={() => navigate(PageLinks.subject.createSubject)}
+          />
+        </div>
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={SubjectTable}
+          dataSource={subjects}
+        />
+      </div>
     </PageTemplate>
   );
 }

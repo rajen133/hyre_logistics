@@ -63,10 +63,10 @@ describe("MyButton", () => {
       const componentNode = container?.firstChild;
       expect(componentNode).toHaveClass("text-[14px] h-[30px] px-3");
     });
-    it("should have height=40px,text=16px,px-5 if size=lg ", function () {
+    it("should have height=40px,text=16px,px-4 if size=lg ", function () {
       const { container } = render(<MyButton size={"lg"} />);
       const componentNode = container?.firstChild;
-      expect(componentNode).toHaveClass("text-[16px] h-[40px] px-5");
+      expect(componentNode).toHaveClass("text-[16px] h-[40px]  px-4");
     });
   });
 });

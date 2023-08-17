@@ -72,13 +72,13 @@ const MyButton: React.FC<MyButtonInterface> = ({
   return (
     <button
       type={"button"}
-      className={`btn  cursor-pointer  border-2 hover:bg-opacity-95
+      className={`btn cursor-pointer  border-2 hover:bg-opacity-95
      ${
        size === "sm"
          ? "text-[12px] h-[25px]  px-3"
          : size === "md"
          ? "text-[14px] h-[30px]  px-3"
-         : "text-[16px] h-[40px]  px-5"
+         : "text-[16px] h-[40px]  px-4"
      }   ${styles}  ${disabled && "cursor-not-allowed opacity-60"} ${
         !isContainRounded && "rounded-md"
       }   ${className || ""}`}
@@ -90,9 +90,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
         {iconType && (
           <Icon
             data-testid={"btn-icon"}
-            height={"20px"}
-            width={"20px"}
-            className={` text-[16px] ${iconStyle} `}
+            className={` text-[18px] ${iconStyle} `}
           />
         )}
         <span className={"whitespace-nowrap "}>
