@@ -2,6 +2,7 @@ export default {
   auth: {
     get_currentUser: "/admin/api/v1/current-user",
     post_login: "/admin/api/v1/login",
+    post_changePassword: "/admin/api/v1/password/change",
   },
   grade: {
     get_grades: "setting/api/v1/grades",

@@ -6,6 +6,7 @@ import HouseRoutes from "./houseModule";
 import SubjectRoutes from "./subjectModule";
 import YearRoutes from "./yearModule";
 import BankRoutes from "./bankModule";
+import ProfileRoutes from "./profileModule";
 
 export {
   AuthRoutes,
@@ -16,4 +17,5 @@ export {
   HouseRoutes,
   YearRoutes,
   BankRoutes,
+  ProfileRoutes,
 };

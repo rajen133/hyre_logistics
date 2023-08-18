@@ -35,9 +35,12 @@ import { RxDashboard } from "react-icons/rx";
 import { PiParallelogram } from "react-icons/pi";
 import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
+import { RiLockPasswordLine } from "react-icons/ri";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
+    case IconTypeEnum.PASSWORD:
+      return RiLockPasswordLine;
     case IconTypeEnum.JOURNAL:
       return IoMdJournal;
     case IconTypeEnum.LOG_OUT:

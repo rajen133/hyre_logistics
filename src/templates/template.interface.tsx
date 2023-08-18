@@ -3,7 +3,7 @@ import { BreadcrumbInterface } from "interfaces";
 
 export interface PageTemplateInterface {
   title: string;
-  breadcrumb: BreadcrumbInterface[];
+  breadcrumb?: BreadcrumbInterface[];
   children: any;
   isFloatingLogButton?: boolean;
 }

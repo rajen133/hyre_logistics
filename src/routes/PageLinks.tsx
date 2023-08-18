@@ -2,6 +2,10 @@ const PageLinks = {
   auth: {
     login: "/auth/login",
   },
+  profile: {
+    changePassword: "/profile/change-password",
+  },
+
   grade: {
     viewGrade: "/setting/grades",
     createGrade: "/setting/grades/create",

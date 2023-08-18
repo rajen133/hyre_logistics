@@ -38,6 +38,7 @@ export enum IconTypeEnum {
   UP = "UP",
   USER = "USER",
   LOG_OUT = "LOG_OUT",
+  PASSWORD = "PASSWORD",
 }
 
 export enum AuthTokenENUM {

@@ -1,12 +1,15 @@
 import React, { useContext } from "react";
+
+import Popup from "reactjs-popup";
+
 import { AppContext } from "context";
 import { getIconHelper } from "utils";
 import { BreadcrumbInterface, IconTypeEnum } from "interfaces";
 import { MyButton } from "components";
-import Popup from "reactjs-popup";
 import { NavLink, useNavigate } from "react-router-dom";
 import Logo from "assets/images/gsLogo.png";
 import "./styles.css";
+import { PageLinks } from "routes";
 interface PropsInterface {
   title?: string;
   breadcrumb?: BreadcrumbInterface[];
@@ -20,6 +23,7 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
   const RightIcon = getIconHelper(IconTypeEnum.RIGHT);
   const LogoutIcon = getIconHelper(IconTypeEnum.LOG_OUT);
   const UserIcon = getIconHelper(IconTypeEnum.USER);
+  const PasswordIcon = getIconHelper(IconTypeEnum.PASSWORD);
   const navigate = useNavigate();
   return (
     <div className={"flex items-center justify-between py-5 "}>
@@ -114,6 +118,13 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
                 <NavLink to={""} className="setting_navLink">
                   <UserIcon className="text-[16px] text-black" />{" "}
                   <span>My Profile</span>
+                </NavLink>
+                <NavLink
+                  to={PageLinks.profile.changePassword}
+                  className="setting_navLink"
+                >
+                  <PasswordIcon className="text-[16px] text-black" />{" "}
+                  <span>Change Password</span>
                 </NavLink>
                 <div
                   className="setting_navLink border-none"
