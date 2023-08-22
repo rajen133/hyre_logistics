@@ -12,6 +12,8 @@ import {
   AiOutlineSearch,
   AiFillCaretDown,
   AiFillCaretUp,
+  AiOutlineCloudUpload,
+  AiOutlineCloudDownload,
 } from "react-icons/ai";
 import {
   BsBuilding,
@@ -30,6 +32,7 @@ import {
   MdOutlineMapsHomeWork,
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
+import { FiFileText } from "react-icons/fi";
 import { AiOutlineSetting } from "react-icons/ai";
 import { RxDashboard } from "react-icons/rx";
 import { PiParallelogram } from "react-icons/pi";
@@ -41,8 +44,14 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.UPLOAD:
+      return AiOutlineCloudUpload;
+    case IconTypeEnum.DOWNLOAD:
+      return AiOutlineCloudDownload;
     case IconTypeEnum.JOURNAL:
       return IoMdJournal;
+    case IconTypeEnum.FILE:
+      return FiFileText;
     case IconTypeEnum.LOG_OUT:
       return MdLogout;
     case IconTypeEnum.USER:
@@ -55,8 +64,6 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return AiFillCaretUp;
     case IconTypeEnum.DOWN:
       return AiFillCaretDown;
-    case IconTypeEnum.UP:
-      return AiFillCaretUp;
     case IconTypeEnum.PROPERTY:
       return MdOutlineMapsHomeWork;
     case IconTypeEnum.SETTING:

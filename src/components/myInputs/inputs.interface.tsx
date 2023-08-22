@@ -29,3 +29,10 @@ export interface MySelectFieldInterface extends formikSelectInputType {
 export interface MyCheckFieldInterface extends formikTextInputType {
   defaultValue: string;
 }
+
+type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &
+  FieldConfig<any> &
+  InputInterface;
+export interface MyUploadDocumentInterface extends formikDocumentType {
+  documentType: "image" | "document";
+}

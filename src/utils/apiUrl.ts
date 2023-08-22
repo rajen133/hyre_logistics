@@ -4,6 +4,10 @@ export default {
     post_login: "/admin/api/v1/login",
     post_changePassword: "/admin/api/v1/password/change",
   },
+  file: {
+    post_uploadFile: "/file/api/v1/upload",
+    get_storageStatus: "/file/api/v1/get-available-space",
+  },
   grade: {
     get_grades: "setting/api/v1/grades",
     get_gradeDetails: (gradeID: string) => `setting/api/v1/grades/${gradeID}`,

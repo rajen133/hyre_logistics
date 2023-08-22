@@ -8,10 +8,13 @@ export enum ParamsStringEnum {
 
 export enum IconTypeEnum {
   ADD = "ADD",
+  UPLOAD = "UPLOAD",
+  FILE = "FILE",
   UNIT = "UNIT",
   CHANGE_LOG = "CHANGE_LOG",
   DASHBOARD = "DASHBOARD",
   PROPERTY = "PROPERTY",
+  DOWNLOAD = "DOWNLOAD",
   DOWN = "DOWN",
   JOURNAL = "JOURNAL",
   Images = "Images",

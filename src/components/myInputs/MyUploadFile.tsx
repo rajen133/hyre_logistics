@@ -1,0 +1,110 @@
+import React, { useContext } from "react";
+import { useField } from "formik";
+
+import { AppContext } from "context";
+import { apiUrl, getIconHelper } from "utils";
+import { Api } from "services";
+
+import { MyUploadDocumentInterface } from "./inputs.interface";
+import { IconTypeEnum } from "interfaces";
+import { DocumentViewCard } from "components";
+
+export default function MyUploadFile({
+  documentType = "document",
+  ...props
+}: MyUploadDocumentInterface) {
+  const [field, meta, helpers] = useField(props);
+  const { postFormApi } = Api();
+
+  const { handlers } = useContext(AppContext);
+  const UploadIcon = getIconHelper(IconTypeEnum.UPLOAD);
+  let { setValue } = helpers;
+  let isError = meta.touched && meta.error;
+  const isMultiple = Array.isArray(field.value);
+  const changeHandler = async (e) => {
+    try {
+      handlers?.setLoadingState(true);
+      let file = e?.target?.files[0];
+      const bodyFormData = new FormData();
+      bodyFormData.append("file", file);
+      let res: any = await postFormApi(
+        apiUrl.file.post_uploadFile,
+        bodyFormData
+      );
+      if (isMultiple) {
+        let value = [...field.value, res?.file_url];
+        setValue(value);
+      } else {
+        setValue(res?.file_url);
+      }
+    } catch (error) {
+      handlers.setErrorState(true, error?.message || "Something went wrong");
+    } finally {
+      handlers?.setLoadingState(false);
+    }
+  };
+
+  const removeFileHandler = (index: number) => {
+    if (typeof field?.value === "string") {
+      setValue("");
+    } else {
+      let value = [...field.value];
+      value.splice(index, 1);
+      setValue(value);
+    }
+  };
+
+  return (
+    <div className="flex flex-col  gap-2">
+      {props?.label && <label className={"input_label"}>{props?.label}</label>}
+      <div className="flex flex-col flex-1  cursor-pointer">
+        {(isMultiple || !field.value) && (
+          <label>
+            <div
+              className={
+                "flex items-center justify-center gap-2 hover:border-blue-500 text-gray-500 cursor-pointer border-dotted border-2 p-2 rounded-md"
+              }
+            >
+              <UploadIcon className={"text-[22px]"} />
+              <b className={"text-[16px]"}>Browse files to attach</b>
+            </div>
+            <input
+              className="hidden"
+              type="file"
+              accept={props?.accept}
+              name={field.name}
+              onChange={changeHandler}
+            />
+          </label>
+        )}
+        {isError && <span className="input_textError">* {meta.error}</span>}
+      </div>
+      {/*selected doc*/}
+      <div className="flex flex-1 flex-col gap-2">
+        {isMultiple
+          ? field?.value?.length > 0 && (
+              <>
+                {field?.value?.map((e, key) => {
+                  return (
+                    <DocumentViewCard
+                      isImageView={documentType === "image"}
+                      key={key}
+                      deleteHandler={() => removeFileHandler(key)}
+                      filePath={e}
+                    />
+                  );
+                })}
+              </>
+            )
+          : field.value && (
+              <DocumentViewCard
+                isImageView={documentType === "image"}
+                deleteHandler={() => removeFileHandler(0)}
+                filePath={meta.value}
+                key={0}
+              />
+            )}
+      </div>
+    </div>
+  );
+}
