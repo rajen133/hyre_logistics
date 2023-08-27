@@ -11,6 +11,8 @@ export enum IconTypeEnum {
   UPLOAD = "UPLOAD",
   FILE = "FILE",
   UNIT = "UNIT",
+  EMAIL = "EMAIL",
+  PHONE = "PHONE",
   CHANGE_LOG = "CHANGE_LOG",
   DASHBOARD = "DASHBOARD",
   PROPERTY = "PROPERTY",
@@ -42,6 +44,7 @@ export enum IconTypeEnum {
   USER = "USER",
   LOG_OUT = "LOG_OUT",
   PASSWORD = "PASSWORD",
+  KEY = "KEY",
 }
 
 export enum AuthTokenENUM {

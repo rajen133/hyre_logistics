@@ -24,7 +24,13 @@ import {
   BsToggleOff,
   BsToggleOn,
 } from "react-icons/bs";
-import { BiChevronLeft, BiChevronRight, BiEdit, BiTrash } from "react-icons/bi";
+import {
+  BiChevronLeft,
+  BiChevronRight,
+  BiEdit,
+  BiPhone,
+  BiTrash,
+} from "react-icons/bi";
 import {
   MdOutlineBed,
   MdOutlineDeleteSweep,
@@ -38,12 +44,19 @@ import { RxDashboard } from "react-icons/rx";
 import { PiParallelogram } from "react-icons/pi";
 import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
-import { RiLockPasswordLine } from "react-icons/ri";
+import { RiKey2Line, RiLockPasswordLine } from "react-icons/ri";
+import { TbMail } from "react-icons/tb";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.EMAIL:
+      return TbMail;
+    case IconTypeEnum.PHONE:
+      return BiPhone;
+    case IconTypeEnum.KEY:
+      return RiKey2Line;
     case IconTypeEnum.UPLOAD:
       return AiOutlineCloudUpload;
     case IconTypeEnum.DOWNLOAD:

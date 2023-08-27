@@ -115,7 +115,10 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
             <div className={"flex flex-col gap-2 p-2"}>
               <span className={"text-gray-500 text-[14px]"}>My Account</span>
               <div className={"flex flex-col gap-2 "}>
-                <NavLink to={""} className="setting_navLink">
+                <NavLink
+                  to={PageLinks.profile.profileDetails}
+                  className="setting_navLink"
+                >
                   <UserIcon className="text-[16px] text-black" />{" "}
                   <span>My Profile</span>
                 </NavLink>

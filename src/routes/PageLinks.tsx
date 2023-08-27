@@ -3,9 +3,9 @@ const PageLinks = {
     login: "/auth/login",
   },
   profile: {
+    profileDetails: "/profile",
     changePassword: "/profile/change-password",
   },
-
   grade: {
     viewGrade: "/setting/grades",
     createGrade: "/setting/grades/create",

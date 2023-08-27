@@ -6,4 +6,5 @@ export interface PageTemplateInterface {
   breadcrumb?: BreadcrumbInterface[];
   children: any;
   isFloatingLogButton?: boolean;
+  transparentBg?: boolean;
 }

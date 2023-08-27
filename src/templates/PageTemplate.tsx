@@ -7,6 +7,7 @@ function PageTemplate({
   title,
   breadcrumb,
   isFloatingLogButton,
+  transparentBg,
 }: PageTemplateInterface) {
   const {
     state: { isAuthenticated },
@@ -21,7 +22,9 @@ function PageTemplate({
       {isAuthenticated && (
         <TopNavComponent title={title} breadcrumb={breadcrumb} />
       )}
-      <div className={"bg-white rounded-md p-5"}>{children}</div>
+      <div className={`${!transparentBg && "bg-white "} rounded-md p-5`}>
+        {children}
+      </div>
       {isFloatingLogButton && (
         <div
           data-testid={"changeLog-button-float"}

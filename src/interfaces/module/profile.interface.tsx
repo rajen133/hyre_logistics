@@ -9,6 +9,8 @@ export interface Tenant {
   number: string;
   name: string;
   logo: string;
+  email: string;
+  contact_number: string;
   // Add more properties as needed
 }
 
@@ -22,6 +24,6 @@ export interface UserInterface {
   role: Role;
   role_id: string;
   status: number;
-  tenant: Tenant;
+  tenant: Partial<Tenant>;
   tenant_id: string;
 }
