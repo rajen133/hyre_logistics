@@ -11,6 +11,8 @@ import { DocumentViewCard } from "components";
 
 export default function MyUploadFile({
   documentType = "document",
+  inputSize,
+  isRequired,
   ...props
 }: MyUploadDocumentInterface) {
   const [field, meta, helpers] = useField(props);
@@ -56,17 +58,40 @@ export default function MyUploadFile({
 
   return (
     <div className="flex flex-col  gap-2">
-      {props?.label && <label className={"input_label"}>{props?.label}</label>}
+      {props?.label && (
+        <label
+          className={`input_label  ${
+            inputSize === "sm"
+              ? "text-[12px]"
+              : inputSize === "md"
+              ? "text-[14px]"
+              : "text-[16px]"
+          }`}
+        >
+          {props?.label}
+          {isRequired && <span className={"text-red-500 "}>*</span>}
+        </label>
+      )}
       <div className="flex flex-col flex-1  cursor-pointer">
         {(isMultiple || !field.value) && (
           <label>
             <div
-              className={
-                "flex items-center justify-center gap-2 hover:border-blue-500 text-gray-500 cursor-pointer border-dotted border-2 p-2 rounded-md"
-              }
+              className={`flex items-center justify-center gap-2 hover:border-blue-500 ${
+                isError && "border-red-500"
+              } text-gray-500 cursor-pointer border-dotted border-2 p-2 rounded-md`}
             >
               <UploadIcon className={"text-[22px]"} />
-              <b className={"text-[16px]"}>Browse files to attach</b>
+              <b
+                className={` ${
+                  inputSize === "sm"
+                    ? "text-[12px]"
+                    : inputSize === "md"
+                    ? "text-[14px]"
+                    : "text-[16px]"
+                }`}
+              >
+                Browse files to attach
+              </b>
             </div>
             <input
               className="hidden"
@@ -77,7 +102,19 @@ export default function MyUploadFile({
             />
           </label>
         )}
-        {isError && <span className="input_textError">* {meta.error}</span>}
+        {isError && (
+          <span
+            className={`input_textError pt-2 ${
+              inputSize === "sm"
+                ? "text-[12px]"
+                : inputSize === "md"
+                ? "text-[14px]"
+                : "text-[16px]"
+            } `}
+          >
+            * {meta.error}
+          </span>
+        )}
       </div>
       {/*selected doc*/}
       <div className="flex flex-1 flex-col gap-2">

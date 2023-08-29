@@ -23,11 +23,11 @@ describe("MyCheckInput", () => {
       );
       await user.click(container.firstElementChild);
       let checkboxIcon = getByTestId("check-input-checkbox-icon");
-      expect(checkboxIcon).toHaveClass("text-tGreen");
+      expect(checkboxIcon).toHaveClass("text-tBlue");
 
       await user.click(container.firstElementChild);
       checkboxIcon = getByTestId("check-input-checkbox-icon");
-      expect(checkboxIcon).toHaveClass("text-gray-300");
+      expect(checkboxIcon).toHaveClass("text-gray-500");
     });
   });
   describe("for multiple value", () => {
@@ -48,12 +48,12 @@ describe("MyCheckInput", () => {
       );
       await user.click(container.firstElementChild);
       let checkboxIcon = getByTestId("check-input-checkbox-icon");
-      expect(checkboxIcon).toHaveClass("text-tGreen");
+      expect(checkboxIcon).toHaveClass("text-tBlue");
 
       await user.click(container.firstElementChild);
       checkboxIcon = getByTestId("check-input-checkbox-icon");
 
-      expect(checkboxIcon).toHaveClass("text-gray-300");
+      expect(checkboxIcon).toHaveClass("text-gray-500");
     });
   });
 });

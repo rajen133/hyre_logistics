@@ -1,11 +1,10 @@
-import React, { useContext } from "react";
-import { createContext, useState } from "react";
+import React, { useContext, createContext, useState, useEffect } from "react";
 
 import { Api } from "services";
-
-import { OptionContextInterface } from "./interfaces";
 import ApiUrl from "utils/apiUrl";
+
 import { AppContext } from "../appContext";
+import { OptionContextInterface } from "./interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
   options: {
@@ -13,7 +12,9 @@ export const OptionContext = createContext<OptionContextInterface>({
     gradeOptions: [],
     yearOptions: [],
     subjectOptions: [],
-    sections: [],
+    sectionOptions: [],
+    houseOptions: [],
+    informationOptions: [],
   },
   handlers: {
     getYearTypeOptionsHandler() {},
@@ -21,6 +22,8 @@ export const OptionContext = createContext<OptionContextInterface>({
     getYearOptionsHandler() {},
     getSectionOptionsHandler() {},
     getGradeOptionsHandler() {},
+    getInformationHandler() {},
+    getHouseOptionsHandler() {},
   },
 });
 
@@ -29,18 +32,41 @@ const OptionProvider = ({ children }) => {
   const [gradeOptions, setGradeOptions] = useState([]);
   const [subjectOptions, setSubjectOptions] = useState([]);
   const [yearOptions, setYearOptions] = useState([]);
-  const [sections, setSections] = useState([]);
+  const [sectionOptions, setSectionOptions] = useState([]);
+  const [houseOptions, setHouseOptions] = useState([]);
+  const [informationOptions, setInformationOptions] = useState([]);
   const {
     handlers: { setErrorState },
   } = useContext(AppContext);
 
   const { getApi } = Api();
+  useEffect(() => {
+    handlers?.getInformationHandler();
+  }, []);
 
   const handlers = {
     getYearTypeOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.yearType.get_yearType);
         setYearType(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getHouseOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.house.get_houses);
+        setHouseOptions(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getInformationHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.information.get_information);
+        setInformationOptions(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -76,7 +102,7 @@ const OptionProvider = ({ children }) => {
     getSectionOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.section.get_sections);
-        setSections(res?.data);
+        setSectionOptions(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -90,7 +116,9 @@ const OptionProvider = ({ children }) => {
       subjectOptions,
       gradeOptions,
       yearOptions,
-      sections,
+      sectionOptions,
+      houseOptions,
+      informationOptions,
     },
     handlers,
   };

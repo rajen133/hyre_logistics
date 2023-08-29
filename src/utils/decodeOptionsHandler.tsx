@@ -1,15 +1,22 @@
 import {
+  BloodGroupTypeEnum,
   GradeInterface,
+  HealthStatusType,
+  HouseInterface,
+  InformationInterface,
+  RelationshipType,
+  SectionInterface,
   SelectOptionInterface,
   SubjectInterface,
   YearInterface,
+  YearTypeEnum,
   YearTypeInterface,
 } from "../interfaces";
 
 export const decodeYearTypeOptionsHandler = (
-  yearTypes: YearTypeInterface[]
+  data: YearTypeInterface[]
 ): SelectOptionInterface[] => {
-  return yearTypes?.map((e) => {
+  return data?.map((e) => {
     return {
       label: e?.name,
       value: e?.id,
@@ -17,9 +24,13 @@ export const decodeYearTypeOptionsHandler = (
   });
 };
 export const decodeYearOptionsHandler = (
-  years: YearInterface[]
+  data: YearInterface[],
+  yearType?: YearTypeEnum
 ): SelectOptionInterface[] => {
-  return years?.map((e) => {
+  if (yearType) {
+    data = data?.filter((e) => e?.year_type?.code === yearType);
+  }
+  return data?.map((e) => {
     return {
       label: e?.name,
       value: e?.id,
@@ -48,4 +59,60 @@ export const decodeSubjectOptionsHandler = (
     };
   });
 };
+export const decodeSectionOptionsHandler = (
+  subjects: SectionInterface[]
+): SelectOptionInterface[] => {
+  return subjects?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeHouseOptionsHandler = (
+  subjects: HouseInterface[]
+): SelectOptionInterface[] => {
+  return subjects?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
 
+export const getBloodGroupOptionsHandler = (): SelectOptionInterface[] => {
+  return Object.keys(BloodGroupTypeEnum).map((e) => {
+    return {
+      label: BloodGroupTypeEnum[e],
+      value: BloodGroupTypeEnum[e],
+    };
+  });
+};
+export const getHealthStatusOptionsHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Healthy",
+      value: HealthStatusType.Healthy,
+    },
+    {
+      label: "Mild Disease",
+      value: HealthStatusType["Mild Disease"],
+    },
+    {
+      label: "Complicated Disease",
+      value: HealthStatusType["Complicated Disease"],
+    },
+  ];
+};
+
+export const decodeInformationOptionsHandler = (
+  options: InformationInterface[],
+  valueOf?: "id" | "category"
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.sub_category,
+      value: valueOf === "category" ? e?.sub_category : e?.id,
+    };
+  });
+};

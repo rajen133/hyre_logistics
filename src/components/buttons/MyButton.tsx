@@ -12,6 +12,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
   iconClassName,
   size,
   disabled,
+  type,
   ...props
 }: MyButtonInterface) => {
   const getButtonStyle = () => {
@@ -71,7 +72,6 @@ const MyButton: React.FC<MyButtonInterface> = ({
 
   return (
     <button
-      type={"button"}
       className={`btn cursor-pointer  border-2 hover:bg-opacity-95
      ${
        size === "sm"
@@ -82,6 +82,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
      }   ${styles}  ${disabled && "cursor-not-allowed opacity-60"} ${
         !isContainRounded && "rounded-md"
       }   ${className || ""}`}
+      type={type || "button"}
       {...props}
       disabled={disabled}
       onClick={disabled ? undefined : props?.onClick}

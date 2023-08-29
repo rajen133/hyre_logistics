@@ -11,13 +11,13 @@ import "./index.css";
 const App = () => {
   return (
     <ConfirmContextProvider>
-      <AppContextProvider>
-        <OptionContextProvider>
+      <OptionContextProvider>
+        <AppContextProvider>
           <Layout>
             <AuthRoutes />
           </Layout>
-        </OptionContextProvider>
-      </AppContextProvider>
+        </AppContextProvider>
+      </OptionContextProvider>
     </ConfirmContextProvider>
   );
 };

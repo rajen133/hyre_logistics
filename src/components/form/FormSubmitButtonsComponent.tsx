@@ -37,7 +37,7 @@ function FormConcludeButtons({
             disabled={submitButton?.disable}
             onClick={
               typeof submitButton?.handler === "function"
-                ? submitButton?.handler()
+                ? () => submitButton?.handler()
                 : undefined
             }
             colorType={"primary"}

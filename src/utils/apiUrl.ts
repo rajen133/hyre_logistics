@@ -55,8 +55,14 @@ export default {
     put_editYear: (yearID: string) => `/setting/api/v1/years/${yearID}`,
     delete_year: (yearID: string) => `/setting/api/v1/years/${yearID}`,
   },
+  student: {
+    post_addStudent: `/record/api/v1/students`,
+  },
   yearType: {
     get_yearType: "/setting/api/v1/year-types",
+  },
+  information: {
+    get_information: "/setting/api/v1/information/",
   },
   bank: {
     get_banks: "/setting/api/v1/banks",

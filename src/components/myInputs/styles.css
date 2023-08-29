@@ -33,3 +33,9 @@ input[data-autocompleted] {
 .custom-react-select__input-container > [type="text"]:focus{
   @apply ring-transparent outline-none
 }
+
+.hide-date-calendar::-webkit-inner-spin-button,
+.hide-date-calendar::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}

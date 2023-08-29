@@ -9,6 +9,16 @@ const NavLinks: NavLinkInterface[] = [
     path: "/",
   },
   {
+    icon: getIconHelper(IconTypeEnum?.STUDENT),
+    name: "Students",
+    children: [
+      {
+        path: PageLinks?.student?.createStudent,
+        name: "Create",
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.SETTING),
     name: "Setup",
     children: [

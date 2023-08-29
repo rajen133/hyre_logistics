@@ -1,6 +1,7 @@
 import React from "react";
 import { FieldConfig } from "formik";
-import { SelectOptionInterface } from "interfaces";
+import { IconTypeEnum, SelectOptionInterface } from "interfaces";
+import { IconType } from "react-icons";
 
 export interface InputInterface {
   label?: string;
@@ -13,6 +14,10 @@ type formikTextInputType = React.InputHTMLAttributes<HTMLInputElement> &
   InputInterface;
 
 export interface MyTextFieldInterface extends formikTextInputType {}
+export interface MyAD_BSDateInterface extends Partial<formikTextInputType> {
+  bsDateFieldName: string;
+  adDateFieldName: string;
+}
 
 type formikSelectInputType = React.SelectHTMLAttributes<HTMLSelectElement> &
   FieldConfig<any> &
@@ -28,6 +33,7 @@ export interface MySelectFieldInterface extends formikSelectInputType {
 
 export interface MyCheckFieldInterface extends formikTextInputType {
   defaultValue: string;
+  iconType?: IconTypeEnum.CHECK | IconTypeEnum.RADIO;
 }
 
 type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &
@@ -36,3 +42,7 @@ type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &
 export interface MyUploadDocumentInterface extends formikDocumentType {
   documentType: "image" | "document";
 }
+type formikTextAreaType = React.InputHTMLAttributes<HTMLTextAreaElement> &
+  FieldConfig<any> &
+  InputInterface;
+export interface MyTextAreaFieldInterface extends formikTextAreaType {}

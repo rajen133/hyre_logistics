@@ -2,15 +2,24 @@ import React from "react";
 import { useField } from "formik";
 import "./styles.css";
 import { MyCheckFieldInterface } from "./inputs.interface";
-import { AiFillCheckCircle, AiOutlineCheckCircle } from "react-icons/ai";
+import { IconTypeEnum } from "interfaces";
+import { getIconHelper } from "utils";
 
 export default function MyCheckInput({
   label,
   defaultValue,
+  iconType,
+  inputSize,
   ...props
 }: MyCheckFieldInterface) {
   const [field, meta, helpers] = useField(props);
   const isMultiple = Array.isArray(field?.value);
+  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
+  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  if (iconType === IconTypeEnum.RADIO) {
+    CheckIcon = getIconHelper(IconTypeEnum.RADIO);
+    UnCheckIcon = getIconHelper(IconTypeEnum.RADIO_CIRCLE);
+  }
   const onClickHandler = () => {
     if (isMultiple) {
       let tempField = [...field?.value];
@@ -47,18 +56,28 @@ export default function MyCheckInput({
     >
       <div className={"text-[20px]"}>
         {isSelected() ? (
-          <AiFillCheckCircle
+          <CheckIcon
             data-testid={"check-input-checkbox-icon"}
-            className={"text-tGreen"}
+            className={"text-tBlue"}
           />
         ) : (
-          <AiOutlineCheckCircle
+          <UnCheckIcon
             data-testid={"check-input-checkbox-icon"}
-            className={"text-gray-300"}
+            className={"text-gray-500"}
           />
         )}
       </div>
-      <span className={"text-[16px]"}>{label}</span>
+      <span
+        className={`input_label  ${
+          inputSize === "sm"
+            ? "text-[12px]"
+            : inputSize === "md"
+            ? "text-[14px]"
+            : "text-[16px]"
+        }`}
+      >
+        {label}
+      </span>
     </div>
   );
 }

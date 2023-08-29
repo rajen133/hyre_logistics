@@ -34,7 +34,7 @@ export default function MySelectField({
   };
 
   let SelectProps: Props = {
-    isClearable: isClearable,
+    isClearable: true,
     isMulti: isMultiple,
     isDisabled: props?.disabled,
     className: "react-select-container",

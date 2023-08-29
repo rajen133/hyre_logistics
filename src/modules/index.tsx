@@ -7,6 +7,7 @@ import SubjectRoutes from "./subjectModule";
 import YearRoutes from "./yearModule";
 import BankRoutes from "./bankModule";
 import ProfileRoutes from "./profileModule";
+import StudentRoutes from "./studentModule";
 
 export {
   AuthRoutes,
@@ -18,4 +19,5 @@ export {
   YearRoutes,
   BankRoutes,
   ProfileRoutes,
+  StudentRoutes,
 };

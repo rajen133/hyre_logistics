@@ -31,7 +31,7 @@ describe("<AssignSectionModal/>", () => {
       <OptionContext.Provider
         value={{
           options: {
-            sections: SectionOptionsMock,
+            sectionOptions: SectionOptionsMock,
           },
           handlers: {
             getSectionOptionsHandler: getSectionMockHandler,

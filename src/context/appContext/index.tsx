@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { createContext, useEffect, useState } from "react";
 
 import { toast, ToastContainer } from "react-toastify";
@@ -12,6 +12,7 @@ import { Api } from "services";
 
 import { AppContextInterface } from "./interfaces";
 import ApiUrl from "../../utils/apiUrl";
+import { OptionContext } from "../optionContext";
 
 export const AppContext = createContext<AppContextInterface>({
   state: {
@@ -43,7 +44,10 @@ const AppProvider = ({ children }) => {
   const [message, setMessage] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const navigate = useNavigate();
-  const { getApi, putApi, deleteApi } = Api();
+  const {
+    handlers: { getInformationHandler },
+  } = useContext(OptionContext);
+  const { getApi } = Api();
 
   const logoutRedirectHandler = () => {
     navigate(PageLinks.auth.login);
@@ -67,6 +71,7 @@ const AppProvider = ({ children }) => {
     try {
       if (getAuthToken()) {
         await getCurrentProfileHandler();
+        await getInformationHandler();
       } else {
         logoutRedirectHandler();
       }

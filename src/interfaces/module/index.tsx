@@ -5,3 +5,6 @@ export * from "./house.interface";
 export * from "./subject.interface";
 export * from "./year.interface";
 export * from "./bank.interface";
+export * from "./student.interface";
+export * from "./general.interface";
+export * from "./general.enum";

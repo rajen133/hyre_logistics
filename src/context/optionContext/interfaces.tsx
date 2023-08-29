@@ -4,7 +4,8 @@ import {
   YearInterface,
   YearTypeInterface,
   SectionInterface,
-
+  HouseInterface,
+  InformationInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -13,13 +14,17 @@ export interface OptionContextInterface {
     yearOptions: YearInterface[];
     subjectOptions: SubjectInterface[];
     gradeOptions: GradeInterface[];
-    sections: SectionInterface[];
+    sectionOptions: SectionInterface[];
+    houseOptions: HouseInterface[];
+    informationOptions: InformationInterface[];
   };
   handlers: {
     getYearTypeOptionsHandler();
     getYearOptionsHandler();
+    getHouseOptionsHandler();
     getSubjectOptionsHandler();
     getGradeOptionsHandler();
     getSectionOptionsHandler();
+    getInformationHandler();
   };
 }

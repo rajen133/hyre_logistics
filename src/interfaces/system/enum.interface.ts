@@ -11,6 +11,7 @@ export enum IconTypeEnum {
   UPLOAD = "UPLOAD",
   FILE = "FILE",
   UNIT = "UNIT",
+  STUDENT = "STUDENT",
   EMAIL = "EMAIL",
   PHONE = "PHONE",
   CHANGE_LOG = "CHANGE_LOG",
@@ -40,6 +41,8 @@ export enum IconTypeEnum {
   TOGGLE_OFF = "TOGGLE_OFF",
   CHECK = "CHECK",
   UN_CHECK = "UN_CHECK",
+  RADIO = "RADIO",
+  RADIO_CIRCLE = "RADIO_CIRCLE",
   UP = "UP",
   USER = "USER",
   LOG_OUT = "LOG_OUT",
@@ -49,4 +52,46 @@ export enum IconTypeEnum {
 
 export enum AuthTokenENUM {
   accessToken = "accessToken",
+}
+
+export enum BloodGroupTypeEnum {
+  A_POSITIVE = "A+",
+  A_NEGATIVE = "A-",
+  B_POSITIVE = "B+",
+  B_NEGATIVE = "B-",
+  O_POSITIVE = "O+",
+  O_NEGATIVE = "O-",
+  AB_POSITIVE = "AB+",
+  AB_NEGATIVE = "AB-",
+}
+
+export enum GenderTypeEnum {
+  MALE = "0",
+  FEMALE = "1",
+  OTHER = "2",
+}
+
+export enum RelationshipType {
+  Father = "Father",
+  Mother = "Mother",
+  Sister = "Sister",
+  Brother = "Brother",
+  Daughter = "Daughter",
+  Grandfather = "Grandfather",
+  Grandmother = "Grandmother",
+  Granddaughter = "Granddaughter",
+  Grandson = "Grandson",
+  Aunt = "Aunt",
+  Uncle = "Uncle",
+  Niece = "Niece",
+  Nephew = "Nephew",
+  Cousin = "Cousin",
+  InLaw = "InLaw",
+  Other = "Other",
+}
+
+export enum HealthStatusType {
+  Healthy = "0",
+  "Mild Disease" = "1",
+  "Complicated Disease" = "2",
 }

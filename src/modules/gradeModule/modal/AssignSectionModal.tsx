@@ -17,7 +17,7 @@ function AssignSectionModal() {
   const [isLoading, setLoading] = useState(false);
   const {
     handlers: { getSectionOptionsHandler },
-    options: { sections },
+    options: { sectionOptions },
   } = useContext(OptionContext);
   const {
     gradeDetails,
@@ -69,7 +69,7 @@ function AssignSectionModal() {
               ) : (
                 <div className={"flex flex-col gap-16"}>
                   <div className={"grid grid-cols-2 gap-5"}>
-                    {sections?.map((e) => {
+                    {sectionOptions?.map((e) => {
                       return (
                         <MyCheckInput
                           name={"sections"}
