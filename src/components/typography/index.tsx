@@ -1,3 +1,4 @@
 import NameValueComponent from "./NameValueComponent";
+import UserTableProfile from "./UserTableProfile";
 
-export { NameValueComponent };
+export { NameValueComponent, UserTableProfile };

@@ -16,6 +16,10 @@ const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.student?.createStudent,
         name: "Create",
       },
+      {
+        path: PageLinks?.student?.viewStudent,
+        name: "View",
+      },
     ],
   },
   {

@@ -18,6 +18,17 @@ export interface OptionContextInterface {
     houseOptions: HouseInterface[];
     informationOptions: InformationInterface[];
   };
+  optionObjects: {
+    gradeOptionsObject: {
+      [gradeId: string]: GradeInterface;
+    };
+    sectionOptionsObject: {
+      [gradeId: string]: SectionInterface;
+    };
+    houseOptionsObject: {
+      [gradeId: string]: HouseInterface;
+    };
+  };
   handlers: {
     getYearTypeOptionsHandler();
     getYearOptionsHandler();

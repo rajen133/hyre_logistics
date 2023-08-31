@@ -12,6 +12,7 @@ export default function MySelectField({
   isRequired,
   isClearable,
   inputSize,
+  customStyle,
   ...props
 }: MySelectFieldInterface) {
   const [field, meta, helpers] = useField(props);
@@ -51,6 +52,7 @@ export default function MySelectField({
         boxShadow: "none",
         height:
           inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        width: customStyle?.width,
         minHeight:
           inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
         borderWidth: "2px",
@@ -61,11 +63,11 @@ export default function MySelectField({
       }),
       valueContainer: (provided, state) => ({
         ...provided,
-        height:
-          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
-        minHeight:
-          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
-        padding: "0 5px",
+        // height:
+        //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        // minHeight:
+        //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        padding: "0 10px",
         fontSize:
           inputSize === "sm" ? "12px" : inputSize === "md" ? "14px" : "16px",
       }),
@@ -80,14 +82,26 @@ export default function MySelectField({
         whiteSpace: "nowrap",
       }),
       indicatorSeparator: (state) => ({
+        ...state,
         display: "none",
+        padding: "0px 0px",
+      }),
+
+      clearIndicator: (state) => ({
+        ...state,
+        padding: "0px 0px",
+      }),
+      dropdownIndicator: (state) => ({
+        ...state,
+        padding: "0px 5px",
       }),
       indicatorsContainer: (provided, state) => ({
         ...provided,
-        minHeight:
-          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
-        height:
-          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        padding: "0px 0px",
+        // minHeight:
+        //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        // height:
+        //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
       }),
       menuPortal: (base) => ({ ...base, zIndex: 999 }),
     },
@@ -98,8 +112,14 @@ export default function MySelectField({
     onChange: (newValue: SelectOptionInterface[] | SelectOptionInterface) => {
       if (Array.isArray(newValue)) {
         helpers.setValue(newValue?.map((e) => e?.value));
+        if (typeof option?.callbackHandler === "function") {
+          option?.callbackHandler(newValue?.map((e) => e?.value));
+        }
       } else {
         helpers.setValue(newValue?.value || "");
+        if (typeof option?.callbackHandler === "function") {
+          option?.callbackHandler(newValue?.value);
+        }
       }
     },
   };

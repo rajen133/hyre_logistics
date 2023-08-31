@@ -5,8 +5,14 @@ import ApiUrl from "utils/apiUrl";
 
 import { AppContext } from "../appContext";
 import { OptionContextInterface } from "./interfaces";
+import { HouseInterface } from "../../interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
+  optionObjects: {
+    gradeOptionsObject: {},
+    houseOptionsObject: {},
+    sectionOptionsObject: {},
+  },
   options: {
     yearType: [],
     gradeOptions: [],
@@ -35,6 +41,9 @@ const OptionProvider = ({ children }) => {
   const [sectionOptions, setSectionOptions] = useState([]);
   const [houseOptions, setHouseOptions] = useState([]);
   const [informationOptions, setInformationOptions] = useState([]);
+  const [gradeOptionsObject, setGradeOptionsObject] = useState({});
+  const [houseOptionsObject, setHouseOptionsObject] = useState({});
+  const [sectionOptionsObject, setSectionOptionsObject] = useState({});
   const {
     handlers: { setErrorState },
   } = useContext(AppContext);
@@ -57,7 +66,15 @@ const OptionProvider = ({ children }) => {
     getHouseOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.house.get_houses);
-        setHouseOptions(res?.data);
+        const data: HouseInterface[] = res?.data;
+        setHouseOptions(data);
+        let houseObject = {};
+        data?.map((e) => {
+          if (!houseObject[e?.id]) {
+            houseObject[e?.id] = e;
+          }
+        });
+        setHouseOptionsObject(houseObject);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -84,7 +101,15 @@ const OptionProvider = ({ children }) => {
     getGradeOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.grade.get_grades);
-        setGradeOptions(res?.data);
+        const data = res?.data;
+        setGradeOptions(data);
+        let gradeOptionsObject = {};
+        data?.map((e) => {
+          if (!gradeOptionsObject[e?.id]) {
+            gradeOptionsObject[e?.id] = e;
+          }
+        });
+        setGradeOptionsObject(gradeOptionsObject);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -102,7 +127,15 @@ const OptionProvider = ({ children }) => {
     getSectionOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.section.get_sections);
-        setSectionOptions(res?.data);
+        const data = res?.data;
+        setSectionOptions(data);
+        let sectionOptionsObject = {};
+        data?.map((e) => {
+          if (!sectionOptionsObject[e?.id]) {
+            sectionOptionsObject[e?.id] = e;
+          }
+        });
+        setSectionOptionsObject(sectionOptionsObject);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -111,6 +144,11 @@ const OptionProvider = ({ children }) => {
   };
 
   const contextValue = {
+    optionObjects: {
+      houseOptionsObject,
+      gradeOptionsObject,
+      sectionOptionsObject,
+    },
     options: {
       yearType,
       subjectOptions,

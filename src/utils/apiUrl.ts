@@ -56,6 +56,7 @@ export default {
     delete_year: (yearID: string) => `/setting/api/v1/years/${yearID}`,
   },
   student: {
+    get_students: `/record/api/v1/students`,
     post_addStudent: `/record/api/v1/students`,
   },
   yearType: {

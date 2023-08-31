@@ -3,7 +3,7 @@ import { createContext, useEffect, useState } from "react";
 
 import { toast, ToastContainer } from "react-toastify";
 
-import { clearAuthToken, getAuthToken, setAuthToken } from "utils";
+import { clearAuthToken, getAuthToken, setAuthToken, apiUrl } from "utils";
 import { AuthTokenENUM, UserInterface } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { Loader } from "components";
@@ -11,7 +11,6 @@ import { PageLinks } from "routes";
 import { Api } from "services";
 
 import { AppContextInterface } from "./interfaces";
-import ApiUrl from "../../utils/apiUrl";
 import { OptionContext } from "../optionContext";
 
 export const AppContext = createContext<AppContextInterface>({
@@ -44,9 +43,7 @@ const AppProvider = ({ children }) => {
   const [message, setMessage] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const navigate = useNavigate();
-  const {
-    handlers: { getInformationHandler },
-  } = useContext(OptionContext);
+  const { handlers } = useContext(OptionContext);
   const { getApi } = Api();
 
   const logoutRedirectHandler = () => {
@@ -57,7 +54,7 @@ const AppProvider = ({ children }) => {
     try {
       setAuthLoading(true);
 
-      const res = await getApi(ApiUrl?.auth?.get_currentUser);
+      const res = await getApi(apiUrl?.auth?.get_currentUser);
       setProfileDetails(res?.data);
       setAuthenticated(true);
     } catch (error) {
@@ -71,7 +68,11 @@ const AppProvider = ({ children }) => {
     try {
       if (getAuthToken()) {
         await getCurrentProfileHandler();
-        await getInformationHandler();
+        await handlers?.getInformationHandler();
+        await handlers?.getSectionOptionsHandler();
+        await handlers?.getGradeOptionsHandler();
+        await handlers?.getHouseOptionsHandler();
+        await handlers?.getYearOptionsHandler();
       } else {
         logoutRedirectHandler();
       }

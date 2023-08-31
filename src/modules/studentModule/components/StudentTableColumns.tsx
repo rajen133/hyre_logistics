@@ -1,0 +1,85 @@
+import React, { useContext } from "react";
+import { StudentInterface, TableColumnInterface } from "interfaces";
+import { MyMoreOptionButton, UserTableProfile } from "components";
+import { OptionContext } from "../../../context";
+
+function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
+  const {
+    optionObjects: {
+      houseOptionsObject,
+      sectionOptionsObject,
+      gradeOptionsObject,
+    },
+  } = useContext(OptionContext);
+  return [
+    {
+      title: "#",
+      render(renderData, key) {
+        return <span>{key + 1}.</span>;
+      },
+    },
+    {
+      title: "Name",
+      render(renderData) {
+        return (
+          <UserTableProfile
+            details={{
+              firstName: renderData?.first_name,
+              middleName: renderData?.middle_name,
+              lastName: renderData?.last_name,
+              profile: renderData?.image,
+            }}
+          />
+        );
+      },
+    },
+    {
+      title: "Class",
+      render(renderData) {
+        return <>{gradeOptionsObject[renderData?.grade_id]?.name || "-"}</>;
+      },
+    },
+    {
+      title: "Section",
+      render(renderData) {
+        return <>{sectionOptionsObject[renderData?.section_id]?.name || "-"}</>;
+      },
+    },
+    {
+      title: "House",
+      render(renderData) {
+        return <>{houseOptionsObject[renderData?.house_id]?.name || "-"}</>;
+      },
+    },
+    {
+      title: "Roll No.",
+      render(renderData) {
+        return <>{renderData?.roll_no}</>;
+      },
+    },
+    {
+      title: "Emergency Contact No.",
+      render(renderData) {
+        return <>{renderData?.emergency_contact_person_contact_no}</>;
+      },
+    },
+
+    {
+      title: "Action",
+      render(renderData) {
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Edit",
+                handler() {},
+              },
+            ]}
+          />
+        );
+      },
+    },
+  ];
+}
+
+export default StudentTableColumns;

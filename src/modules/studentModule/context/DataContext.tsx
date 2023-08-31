@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
@@ -9,7 +9,10 @@ import { AppContext } from "context";
 import { HandlerCallbackInterface, StudentInterface } from "interfaces";
 
 interface ContextInterface {
+  students: StudentInterface[];
+  isLoading: boolean;
   handlers: {
+    getStudentsHandler(query?: any);
     editStudentHandler(
       values,
       actions?: FormikHelpers<StudentInterface>,
@@ -19,18 +22,36 @@ interface ContextInterface {
 }
 
 export const StudentContext = createContext<ContextInterface>({
+  students: [],
+  isLoading: false,
   handlers: {
+    getStudentsHandler() {},
     editStudentHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi } = Api();
+  const { postApi, getApi } = Api();
+  const [students, setStudents] = useState([]);
+  const [isLoading, setLoading] = useState(false);
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
 
   const dataHandlers = {
+    async getStudentsHandler(query?: any) {
+      try {
+        setLoading(true);
+        const res = await getApi(ApiUrl.student.get_students, {
+          ...query,
+        });
+        setStudents(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
     editStudentHandler: async (
       values,
       actions: FormikHelpers<StudentInterface>,
@@ -57,12 +78,16 @@ const DataContextProvider = () => {
           await callback.onError(err);
         }
       } finally {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(false);
         setLoadingState(false);
       }
     },
   };
 
   const contextValues = {
+    isLoading,
+    students,
     handlers: dataHandlers,
   };
 

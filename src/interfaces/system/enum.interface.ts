@@ -1,5 +1,7 @@
 export enum QueryStringEnum {
   GRADE_ID = "grade_id",
+  YEAR_ID = "year_id",
+  SECTION_ID = "section_id",
 }
 
 export enum ParamsStringEnum {

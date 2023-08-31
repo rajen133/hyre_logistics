@@ -8,6 +8,7 @@ const PageLinks = {
   },
 
   student: {
+    viewStudent: "/students",
     createStudent: "/students/create",
   },
   grade: {

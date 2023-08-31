@@ -8,3 +8,13 @@ export interface NameValueTextInterface {
   alignDirection?: "col" | "row";
   onValueClickHandler?();
 }
+
+export interface UserTableProfileInterface {
+  details: {
+    firstName: string;
+    middleName: string;
+    lastName: string;
+    profile: string;
+  };
+  onClick?();
+}
