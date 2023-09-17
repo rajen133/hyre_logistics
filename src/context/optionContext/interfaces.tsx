@@ -6,6 +6,7 @@ import {
   SectionInterface,
   HouseInterface,
   InformationInterface,
+  BankInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -16,9 +17,13 @@ export interface OptionContextInterface {
     gradeOptions: GradeInterface[];
     sectionOptions: SectionInterface[];
     houseOptions: HouseInterface[];
+    bankOptions: BankInterface[];
     informationOptions: InformationInterface[];
   };
   optionObjects: {
+    informationOptionsObject: {
+      [informationID: string]: InformationInterface;
+    };
     gradeOptionsObject: {
       [gradeId: string]: GradeInterface;
     };
@@ -27,6 +32,9 @@ export interface OptionContextInterface {
     };
     houseOptionsObject: {
       [gradeId: string]: HouseInterface;
+    };
+    yearOptionsObject: {
+      [gradeId: string]: YearInterface;
     };
   };
   handlers: {
@@ -37,5 +45,6 @@ export interface OptionContextInterface {
     getGradeOptionsHandler();
     getSectionOptionsHandler();
     getInformationHandler();
+    getBankOptionsHandler();
   };
 }

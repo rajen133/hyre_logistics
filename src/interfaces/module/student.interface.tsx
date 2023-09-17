@@ -1,6 +1,8 @@
+import { DocumentInterface } from "./general.interface";
+
 export interface StudentDocumentInterface {
   document_type_id: string;
-  document: string;
+  document: string[];
 }
 export interface StudentFamilyInterface {
   name: string;
@@ -13,6 +15,23 @@ export interface StudentFamilyInterface {
     address: string;
   };
   relationship: string;
+}
+export interface AcademicHistoryInterface {
+  id: string;
+  student_id: string;
+  year_id: string;
+  grade_id: string;
+  section_id: string;
+  registration_no: string;
+  house_id: string;
+  stream: string;
+  symbol_no: string;
+  roll_no: string;
+  schooling_source: string;
+  image: string;
+  total_attendance: number;
+  gpa: number;
+  percentage: number;
 }
 export interface StudentInterface {
   id: string;
@@ -41,6 +60,7 @@ export interface StudentInterface {
   temporary_address: string;
   email: string;
   contact_no: string;
+  academic_histories: AcademicHistoryInterface[];
   // academic details
   year_id: string;
   grade_id: string;

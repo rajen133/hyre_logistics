@@ -1,4 +1,6 @@
 import EditStudentPage from "./EditStudentPage";
 import StudentPage from "./StudentPage";
+import StudentDetailsPage from "./StudentDetailsPage";
 
-export { EditStudentPage, StudentPage };
+export { EditStudentPage, StudentPage, StudentDetailsPage };
+

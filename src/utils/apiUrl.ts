@@ -1,56 +1,56 @@
 export default {
   auth: {
-    get_currentUser: "/admin/api/v1/current-user",
-    post_login: "/admin/api/v1/login",
-    post_changePassword: "/admin/api/v1/password/change",
+    get_currentUser: '/admin/api/v1/current-user',
+    post_login: '/admin/api/v1/login',
+    post_changePassword: '/admin/api/v1/password/change',
   },
   file: {
-    post_uploadFile: "/file/api/v1/upload",
-    get_storageStatus: "/file/api/v1/get-available-space",
+    post_uploadFile: '/file/api/v1/upload',
+    get_storageStatus: '/file/api/v1/get-available-space',
   },
   grade: {
-    get_grades: "setting/api/v1/grades",
+    get_grades: 'setting/api/v1/grades',
     get_gradeDetails: (gradeID: string) => `setting/api/v1/grades/${gradeID}`,
     get_subjectsByGradeAndYear: (gradeID: string, yearID: string) =>
       `setting/api/v1/grades/${gradeID}/subjects/${yearID}`,
-    post_addGrade: "/setting/api/v1/grades",
-    post_assign_subjects: "/setting/api/v1/grades/assign-subjects",
-    post_assignSections: "/setting/api/v1/grades/assign-sections",
+    post_addGrade: '/setting/api/v1/grades',
+    post_assign_subjects: '/setting/api/v1/grades/assign-subjects',
+    post_assignSections: '/setting/api/v1/grades/assign-sections',
     put_editGrade: (gradeID: string) => `/setting/api/v1/grades/${gradeID}`,
     delete_grade: (gradeID: string) => `/setting/api/v1/grades/${gradeID}`,
   },
   section: {
-    get_sections: "/setting/api/v1/sections",
+    get_sections: '/setting/api/v1/sections',
     get_sectionDetails: (sectionID: string) =>
       `/setting/api/v1/sections/${sectionID}`,
-    post_addSection: "/setting/api/v1/sections",
+    post_addSection: '/setting/api/v1/sections',
     put_editSection: (sectionID: string) =>
       `/setting/api/v1/sections/${sectionID}`,
-    post_assignGrades: "/setting/api/v1/grades/assign-sections",
+    post_assignGrades: '/setting/api/v1/grades/assign-sections',
     delete_section: (sectionID: string) =>
       `/setting/api/v1/sections/${sectionID}`,
   },
   house: {
-    get_houses: "/setting/api/v1/houses",
-    post_addHouse: "/setting/api/v1/houses",
+    get_houses: '/setting/api/v1/houses',
+    post_addHouse: '/setting/api/v1/houses',
     get_houseDetails: (houseID: string) => `setting/api/v1/houses/${houseID}`,
     put_editHouseDetails: (houseID: string) =>
       `setting/api/v1/houses/${houseID}`,
     delete_house: (houseID: string) => `setting/api/v1/houses/${houseID}`,
   },
   subject: {
-    get_subjects: "/setting/api/v1/subjects",
+    get_subjects: '/setting/api/v1/subjects',
     get_subjectDetails: (subjectID: string) =>
       `/setting/api/v1/subjects/${subjectID}`,
-    post_addSubject: "/setting/api/v1/subjects",
+    post_addSubject: '/setting/api/v1/subjects',
     put_editSubject: (subjectID: string) =>
       `/setting/api/v1/subjects/${subjectID}`,
     delete_subject: (subjectID: string) =>
       `/setting/api/v1/subjects/${subjectID}`,
   },
   year: {
-    get_years: "/setting/api/v1/years",
-    post_addYear: "/setting/api/v1/years",
+    get_years: '/setting/api/v1/years',
+    post_addYear: '/setting/api/v1/years',
     get_yearDetails: (yearID: string) => `/setting/api/v1/years/${yearID}`,
     put_editYear: (yearID: string) => `/setting/api/v1/years/${yearID}`,
     delete_year: (yearID: string) => `/setting/api/v1/years/${yearID}`,
@@ -61,15 +61,19 @@ export default {
     post_addStudent: `/record/api/v1/students`,
     put_editStudent: (sID: string) => `/record/api/v1/students/${sID}`,
   },
+  staff: {
+    get_staffs: `/record/api/v1/staff`,
+    post_addStaff: `/record/api/v1/staff`,
+  },
   yearType: {
-    get_yearType: "/setting/api/v1/year-types",
+    get_yearType: '/setting/api/v1/year-types',
   },
   information: {
-    get_information: "/setting/api/v1/information/",
+    get_information: '/setting/api/v1/information/',
   },
   bank: {
-    get_banks: "/setting/api/v1/banks",
-    post_addBank: "/setting/api/v1/banks",
+    get_banks: '/setting/api/v1/banks',
+    post_addBank: '/setting/api/v1/banks',
     delete_bank: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
     get_bankDetails: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
     put_editBank: (bankID: string) => `/setting/api/v1/banks/${bankID}`,

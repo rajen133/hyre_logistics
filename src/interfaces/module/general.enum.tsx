@@ -18,7 +18,6 @@ export enum InformationEnum {
   "SCHOOL-TYPE" = "school-type",
   "SCHOOL-TYPE-EMIS" = "school-type-emis",
   "SITTING-ARRANGEMENT" = "sitting-arrangement",
-  "STAFF-TYPE" = "staff-type",
   "STREAM" = "stream",
   "RELATION" = "relation",
   "DOCUMENT_TYPE" = "document-type",
@@ -27,6 +26,7 @@ export enum InformationEnum {
   "TRAINING-TYPE" = "training-type",
   "TYPE-OF-TOILETS" = "type-of-toilets",
   "WATER-SOURCE" = "water-source",
+  "STAFF-TYPE" = "staff-type",
   "WATER-TREATMENT" = "water-treatment",
 }
 

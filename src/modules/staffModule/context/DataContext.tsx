@@ -1,0 +1,83 @@
+import React, { createContext, useContext, useState } from "react";
+
+import { FormikHelpers } from "formik";
+import { Outlet } from "react-router-dom";
+import { Api } from "services";
+
+import ApiUrl from "utils/apiUrl";
+import { AppContext } from "context";
+import { HandlerCallbackInterface, StaffInterface } from "interfaces";
+
+interface ContextInterface {
+  isLoading: boolean;
+  handlers: {
+    editStaffHandler(
+      values,
+      actions?: FormikHelpers<StaffInterface>,
+      callback?: HandlerCallbackInterface
+    );
+  };
+}
+
+export const StaffContext = createContext<ContextInterface>({
+  isLoading: false,
+  handlers: {
+    editStaffHandler(values, actions, callback) {},
+  },
+});
+
+const DataContextProvider = () => {
+  const { postApi, getApi } = Api();
+  const [isLoading, setLoading] = useState(false);
+
+  const {
+    handlers: { setSuccessState, setErrorState, setLoadingState },
+  } = useContext(AppContext);
+
+  const dataHandlers = {
+    editStaffHandler: async (
+      values,
+      actions: FormikHelpers<StaffInterface>,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        const isEdit = values?.id;
+        let res, message;
+        res = await postApi(ApiUrl.staff.post_addStaff, values);
+        message = "Staff added successfully";
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, message);
+      } catch (err) {
+        if (typeof err?.message === "object") {
+          Object.keys(err?.message).map((e) => {
+            actions?.setFieldError(e, err?.message[e]?.join(","));
+          });
+        }
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        typeof actions?.setSubmitting === "function" &&
+          actions?.setSubmitting(false);
+        setLoadingState(false);
+      }
+    },
+  };
+
+  const contextValues = {
+    isLoading,
+    handlers: dataHandlers,
+  };
+
+  return (
+    <StaffContext.Provider value={contextValues}>
+      <Outlet />
+    </StaffContext.Provider>
+  );
+};
+
+export default DataContextProvider;

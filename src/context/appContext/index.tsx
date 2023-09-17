@@ -73,6 +73,8 @@ const AppProvider = ({ children }) => {
         await handlers?.getGradeOptionsHandler();
         await handlers?.getHouseOptionsHandler();
         await handlers?.getYearOptionsHandler();
+        await handlers?.getBankOptionsHandler();
+        await handlers?.getSubjectOptionsHandler();
       } else {
         logoutRedirectHandler();
       }

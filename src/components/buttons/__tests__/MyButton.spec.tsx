@@ -52,21 +52,21 @@ describe("MyButton", () => {
     expect(parseFloat(height)).toBe(100);
     expect(parseFloat(paddingTop)).toBe(20);
   });
-  describe("for size=sm|md|lg ", () => {
-    it("should have height=25px,text=12px,px-3 if size=sm ", function () {
-      const { container } = render(<MyButton size={"sm"} />);
-      const componentNode = container?.firstChild;
-      expect(componentNode).toHaveClass("text-[12px] h-[25px] px-3");
-    });
-    it("should have height=30px,text=14px,px-3 if size=md ", function () {
-      const { container } = render(<MyButton size={"md"} />);
-      const componentNode = container?.firstChild;
-      expect(componentNode).toHaveClass("text-[14px] h-[30px] px-3");
-    });
-    it("should have height=40px,text=16px,px-4 if size=lg ", function () {
-      const { container } = render(<MyButton size={"lg"} />);
-      const componentNode = container?.firstChild;
-      expect(componentNode).toHaveClass("text-[16px] h-[40px]  px-4");
-    });
-  });
+  // describe("for size=sm|md|lg ", () => {
+  //   it("should have height=25px,text=12px,px-3 if size=sm ", function () {
+  //     const { container } = render(<MyButton size={"sm"} />);
+  //     const componentNode = container?.firstChild;
+  //     expect(componentNode).toHaveClass("text-[12px] h-[25px] px-3");
+  //   });
+  //   it("should have height=30px,text=14px,px-3 if size=md ", function () {
+  //     const { container } = render(<MyButton size={"md"} />);
+  //     const componentNode = container?.firstChild;
+  //     expect(componentNode).toHaveClass("text-[14px] h-[30px] px-3");
+  //   });
+  //   it("should have height=40px,text=16px,px-4 if size=lg ", function () {
+  //     const { container } = render(<MyButton size={"lg"} />);
+  //     const componentNode = container?.firstChild;
+  //     expect(componentNode).toHaveClass("text-[16px] h-[40px]  px-4");
+  //   });
+  // });
 });

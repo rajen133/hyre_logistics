@@ -1,0 +1,241 @@
+import {
+  StaffInterface,
+  StaffQualificationsInterface,
+  StaffTrainingInterface,
+  DocumentInterface,
+  StaffProfessionalExperienceInterface,
+  FormStepperInterface,
+  GenderTypeEnum,
+} from "interfaces";
+import * as yup from "yup";
+
+export const StepperFormValues = {
+  generalDetails: (values?: StaffInterface) => {
+    return {
+      id: values?.id,
+      hired_year: values?.hired_year,
+      hired_by: values?.hired_by,
+      first_name: values?.first_name,
+      last_name: values?.last_name,
+      middle_name: values?.middle_name,
+      name_in_nepali: values?.name_in_nepali,
+      gender: values?.gender || GenderTypeEnum.MALE,
+      dob_bs: values?.dob_bs,
+      dob_ad: values?.dob_ad,
+      caste_id: values?.caste_id,
+      disability_id: values?.disability_id,
+      mother_tongue: values?.mother_tongue,
+      nationality: values?.nationality,
+      citizenship_no: values?.citizenship_no,
+      marital_status: values?.marital_status || 0,
+      contact_no: values?.contact_no,
+      email: values?.email,
+      staff_type_id: values?.staff_type_id,
+      image: values?.image,
+      //address
+      permanent_address: values?.permanent_address,
+      temporary_address: values?.temporary_address,
+
+      // family
+      father_name: values?.father_name,
+      mother_name: values?.mother_name,
+      spouse_name: values?.spouse_name,
+      will_person: values?.will_person,
+
+      // bank details
+      bank_id: values?.bank_id,
+      account_no: values?.account_no,
+      branch: values?.branch,
+
+      // documents details
+      license_no: values?.license_no,
+      license_issued_date: values?.license_issued_date,
+      insurance_no: values?.insurance_no,
+      pf_no: values?.pf_no,
+      trk_no: values?.trk_no,
+      pan_no: values?.pan_no,
+      cit_no: values?.cit_no,
+    };
+  },
+  additionalDetails: (values?: StaffInterface) => {
+    return {
+      // professional Details
+      appointed_date: values?.appointed_date,
+      year_id: values?.year_id,
+      appointed_on: values?.appointed_on,
+      promoted_on: values?.promoted_on,
+      promotion_type: values?.promotion_type,
+      level_id: values?.level_id,
+      rank_id: values?.rank_id,
+      position_id: values?.position_id,
+      type: values?.type,
+      previous_grade: values?.previous_grade,
+      current_grade: values?.current_grade,
+      appointed_subject: values?.appointed_subject,
+      major_subject: values?.major_subject,
+
+      //emergency
+      emergency_contact_person_name: values?.emergency_contact_person_name,
+      emergency_contact_person_relation:
+        values?.emergency_contact_person_relation,
+      emergency_contact_person_contact_no:
+        values?.emergency_contact_person_contact_no,
+
+      // health
+      status: values?.status,
+      disease: values?.disease,
+      medications: values?.medications,
+      notes: values?.notes,
+    };
+  },
+  academicDetails: (values?: Partial<StaffInterface>) => {
+    return {
+      qualifications:
+        values?.qualifications?.map((e) =>
+          StaffFormikValue.qualificationsInitialValue(e)
+        ) || [],
+      trainings:
+        values?.trainings?.map((e) =>
+          StaffFormikValue.trainingInitialValue(e)
+        ) || [],
+    };
+  },
+  experienceDetails: (values?: Partial<StaffInterface>) => ({
+    professional_experiences:
+      values?.professional_experiences?.map((e) =>
+        StaffFormikValue.professionalExperienceInitialValue(e)
+      ) || [],
+  }),
+  documentDetails: (values?: StaffInterface) => {
+    return {
+      //files
+      documents: values?.documents?.map((e) =>
+        StaffFormikValue.documentInitialValue(e)
+      ) || [StaffFormikValue.documentInitialValue()],
+    };
+  },
+};
+export const StaffFormikValue = {
+  documentInitialValue: (values?: DocumentInterface) => {
+    return {
+      document_type_id: values?.document_type_id,
+      document: values?.document || [],
+    };
+  },
+  trainingInitialValue: (values?: StaffTrainingInterface) => {
+    return {
+      training_type: values?.training_type,
+      training_year: values?.training_year,
+      subject_id: values?.subject_id,
+      duration: values?.duration,
+      from: values?.from,
+      to: values?.to,
+
+      level: values?.level,
+      rank: values?.rank,
+      organizer: values?.organizer,
+    };
+  },
+  professionalExperienceInitialValue: (
+    values?: Partial<StaffProfessionalExperienceInterface>
+  ) => {
+    return {
+      organization: values?.organization,
+      level_id: values?.level_id,
+      rank_id: values?.rank_id,
+      position_id: values?.position_id,
+      staff_type_id: values?.staff_type_id,
+      from: values?.from,
+      to: values?.to,
+    };
+  },
+  qualificationsInitialValue: (values?: StaffQualificationsInterface) => {
+    return {
+      qualification: values?.qualification,
+      university_or_board: values?.university_or_board,
+      passed_year: values?.passed_year,
+      stream: values?.stream,
+      division: values?.division,
+    };
+  },
+  initialValues: (values?: StaffInterface) => {
+    return {
+      ...StepperFormValues.generalDetails(values),
+      ...StepperFormValues.additionalDetails(values),
+      ...StepperFormValues.academicDetails(values),
+      ...StepperFormValues.experienceDetails(values),
+      ...StepperFormValues.documentDetails(values),
+    };
+  },
+  validationSchema: yup.object().shape({
+    hired_year: yup
+      .string()
+      .min(4, "invalid")
+      .max(4, "invalid")
+      .required("The hired year field is required."),
+    first_name: yup.string().required("The first name field is required."),
+    last_name: yup.string().required("The last name field is required."),
+    dob_bs: yup.string().required("The dob bs field is required."),
+    dob_ad: yup.string().required("The dob ad field is required."),
+    permanent_address: yup
+      .string()
+      .required("The permanent address field is required."),
+    temporary_address: yup
+      .string()
+      .required("The temporary address field is required."),
+    contact_no: yup.string().required("The contact no field is required."),
+    email: yup.string().required("The email field is required."),
+    staff_type_id: yup
+      .string()
+      .required("The staff type id field is required."),
+    appointed_date: yup
+      .string()
+      .required("The appointed date field is required."),
+    emergency_contact_person_name: yup
+      .string()
+      .required("The emergency contact person name field is required."),
+    emergency_contact_person_relation: yup
+      .string()
+      .required("The emergency contact person relation field is required."),
+    emergency_contact_person_contact_no: yup
+      .string()
+      .required("The emergency contact person contact field is required."),
+    position_id: yup.string().required("The position field is required."),
+    year_id: yup.string().required("The year field is required."),
+    status: yup.string().required("The status field is required."),
+    documents: yup.array().of(
+      yup.object().shape({
+        document_type_id: yup.string().required("Document type is required"),
+        document: yup.array().min(1, "Document is required"),
+      })
+    ),
+  }),
+};
+
+export const StaffFormStepper: FormStepperInterface[] = [
+  {
+    name: "General Details",
+    step: 0,
+    formValues: StepperFormValues.generalDetails(),
+  },
+  {
+    name: "Additional Details",
+    step: 1,
+    formValues: StepperFormValues.additionalDetails(),
+  },
+  {
+    name: "Qualification and Training",
+    step: 2,
+    formValues: StepperFormValues.academicDetails(),
+  },
+  {
+    name: "Experience",
+    step: 3,
+    formValues: StepperFormValues.academicDetails(),
+  },
+  {
+    name: "Documents",
+    step: 4,
+    formValues: StepperFormValues.documentDetails(),
+  },
+];

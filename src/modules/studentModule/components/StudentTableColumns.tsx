@@ -1,9 +1,10 @@
-import React, { useContext } from "react";
-import { StudentInterface, TableColumnInterface } from "interfaces";
-import { MyMoreOptionButton, UserTableProfile } from "components";
-import { useNavigate } from "react-router-dom";
-import { OptionContext } from "context";
-import { PageLinks } from "routes";
+import React, { useContext } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+import { StudentInterface, TableColumnInterface } from 'interfaces';
+import { MyMoreOptionButton, UserTableProfile } from 'components';
+import { OptionContext } from 'context';
+import { PageLinks } from 'routes';
 
 function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
   const navigate = useNavigate();
@@ -16,13 +17,13 @@ function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
   } = useContext(OptionContext);
   return [
     {
-      title: "#",
+      title: '#',
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },
     },
     {
-      title: "Name",
+      title: 'Name',
       render(renderData) {
         return (
           <UserTableProfile
@@ -37,44 +38,52 @@ function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
       },
     },
     {
-      title: "Class",
+      title: 'Class',
       render(renderData) {
-        return <>{gradeOptionsObject[renderData?.grade_id]?.name || "-"}</>;
+        return <>{gradeOptionsObject[renderData?.grade_id]?.name || '-'}</>;
       },
     },
     {
-      title: "Section",
+      title: 'Section',
       render(renderData) {
-        return <>{sectionOptionsObject[renderData?.section_id]?.name || "-"}</>;
+        return <>{sectionOptionsObject[renderData?.section_id]?.name || '-'}</>;
       },
     },
     {
-      title: "House",
+      title: 'House',
       render(renderData) {
-        return <>{houseOptionsObject[renderData?.house_id]?.name || "-"}</>;
+        return <>{houseOptionsObject[renderData?.house_id]?.name || '-'}</>;
       },
     },
     {
-      title: "Roll No.",
+      title: 'Roll No.',
       render(renderData) {
         return <>{renderData?.roll_no}</>;
       },
     },
     {
-      title: "Emergency Contact No.",
+      title: 'Emergency Contact No.',
       render(renderData) {
         return <>{renderData?.emergency_contact_person_contact_no}</>;
       },
     },
 
     {
-      title: "Action",
+      title: 'Action',
       render(renderData) {
         return (
           <MyMoreOptionButton
             options={[
               {
-                name: "Edit",
+                name: 'View Profile',
+                handler() {
+                  navigate(
+                    PageLinks.student.viewStudentDetails(renderData?.id),
+                  );
+                },
+              },
+              {
+                name: 'Edit',
                 handler() {
                   navigate(PageLinks.student.editStudent(renderData?.id));
                 },

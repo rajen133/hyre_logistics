@@ -3,15 +3,22 @@ import React, { useContext, createContext, useState, useEffect } from "react";
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 
+import {
+  HouseInterface,
+  InformationInterface,
+  YearInterface,
+} from "interfaces";
+
 import { AppContext } from "../appContext";
 import { OptionContextInterface } from "./interfaces";
-import { HouseInterface } from "../../interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
   optionObjects: {
     gradeOptionsObject: {},
     houseOptionsObject: {},
     sectionOptionsObject: {},
+    informationOptionsObject: {},
+    yearOptionsObject: {},
   },
   options: {
     yearType: [],
@@ -21,6 +28,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     sectionOptions: [],
     houseOptions: [],
     informationOptions: [],
+    bankOptions: [],
   },
   handlers: {
     getYearTypeOptionsHandler() {},
@@ -30,6 +38,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     getGradeOptionsHandler() {},
     getInformationHandler() {},
     getHouseOptionsHandler() {},
+    getBankOptionsHandler() {},
   },
 });
 
@@ -41,17 +50,17 @@ const OptionProvider = ({ children }) => {
   const [sectionOptions, setSectionOptions] = useState([]);
   const [houseOptions, setHouseOptions] = useState([]);
   const [informationOptions, setInformationOptions] = useState([]);
+  const [bankOptions, setBankOptions] = useState([]);
   const [gradeOptionsObject, setGradeOptionsObject] = useState({});
   const [houseOptionsObject, setHouseOptionsObject] = useState({});
   const [sectionOptionsObject, setSectionOptionsObject] = useState({});
+  const [informationOptionsObject, setInformationOptionsObject] = useState({});
+  const [yearOptionsObject, setYearOptionsObject] = useState({});
   const {
     handlers: { setErrorState },
   } = useContext(AppContext);
 
   const { getApi } = Api();
-  useEffect(() => {
-    handlers?.getInformationHandler();
-  }, []);
 
   const handlers = {
     getYearTypeOptionsHandler: async () => {
@@ -83,7 +92,15 @@ const OptionProvider = ({ children }) => {
     getInformationHandler: async () => {
       try {
         const res = await getApi(ApiUrl.information.get_information);
-        setInformationOptions(res?.data);
+        const data: InformationInterface[] = res?.data;
+        setInformationOptions(data);
+        let informationObject = {};
+        data?.map((e) => {
+          if (!informationObject[e?.id]) {
+            informationObject[e?.id] = e;
+          }
+        });
+        setInformationOptionsObject(informationObject);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -92,7 +109,15 @@ const OptionProvider = ({ children }) => {
     getYearOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.year.get_years);
-        setYearOptions(res?.data);
+        const data: YearInterface[] = res?.data;
+        setYearOptions(data);
+        let yearObject = {};
+        data?.map((e) => {
+          if (!yearObject[e?.id]) {
+            yearObject[e?.id] = e;
+          }
+        });
+        setYearOptionsObject(yearObject);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -124,6 +149,15 @@ const OptionProvider = ({ children }) => {
       } finally {
       }
     },
+    getBankOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.bank.get_banks);
+        setBankOptions(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
     getSectionOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.section.get_sections);
@@ -148,6 +182,8 @@ const OptionProvider = ({ children }) => {
       houseOptionsObject,
       gradeOptionsObject,
       sectionOptionsObject,
+      informationOptionsObject,
+      yearOptionsObject,
     },
     options: {
       yearType,
@@ -157,6 +193,7 @@ const OptionProvider = ({ children }) => {
       sectionOptions,
       houseOptions,
       informationOptions,
+      bankOptions,
     },
     handlers,
   };

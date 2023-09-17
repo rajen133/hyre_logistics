@@ -14,7 +14,7 @@ function NameValueText({
 }: NameValueTextInterface) {
   return (
     <div
-      className={`flex  gap-1 text-[16px] ${
+      className={`flex  gap-1 text-[14px] ${
         alignDirection === "row" ? " items-center" : "flex-col"
       } ${containerStyle} `}
     >
@@ -30,7 +30,7 @@ function NameValueText({
               ? onValueClickHandler
               : undefined
           }
-          className={`text-gray-900 text-[16px] cursor-pointer ${valueStyle}`}
+          className={`text-gray-900  cursor-pointer ${valueStyle}`}
         >
           {value}
         </span>

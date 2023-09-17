@@ -99,7 +99,7 @@ function DocumentViewCard({
             data-testid={"document_view_download_icon"}
             onClick={() => downloadFileHandler(filePath, name)}
             className={
-              "flex items-center justify-center h-full w-[40px] bg-gray-100 rounded-md text-gray-500 "
+              "flex items-center justify-center h-full w-[40px]  rounded-md text-gray-500 "
             }
           >
             <DownloadIcon className={"text-[22px]"} />

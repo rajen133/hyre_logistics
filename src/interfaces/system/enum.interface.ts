@@ -2,6 +2,9 @@ export enum QueryStringEnum {
   GRADE_ID = "grade_id",
   YEAR_ID = "year_id",
   SECTION_ID = "section_id",
+  ACTIVE_TAB = "active_tab",
+  STAFF_TYPE_ID = "staff_type_id",
+  POSITION_ID = "position_id",
 }
 
 export enum ParamsStringEnum {
@@ -11,9 +14,12 @@ export enum ParamsStringEnum {
 export enum IconTypeEnum {
   ADD = "ADD",
   UPLOAD = "UPLOAD",
+  LEFT_ARROW = "LEFT_ARROW",
   FILE = "FILE",
+  RELATION = "RELATION",
   UNIT = "UNIT",
   STUDENT = "STUDENT",
+  STAFF = "STAFF",
   EMAIL = "EMAIL",
   PHONE = "PHONE",
   CHANGE_LOG = "CHANGE_LOG",
@@ -68,9 +74,13 @@ export enum BloodGroupTypeEnum {
 }
 
 export enum GenderTypeEnum {
-  MALE = "0",
-  FEMALE = "1",
-  OTHER = "2",
+  MALE = 0,
+  FEMALE = 1,
+  OTHER = 2,
+}
+export enum MaritalStatusEnum {
+  MARRIED = 0,
+  UN_MARRIED = 1,
 }
 
 export enum RelationshipType {

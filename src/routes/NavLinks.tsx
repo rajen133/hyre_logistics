@@ -23,6 +23,16 @@ const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum?.STAFF),
+    name: "Staffs",
+    children: [
+      {
+        path: PageLinks?.staff?.createStaff,
+        name: "Create",
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.SETTING),
     name: "Setup",
     children: [

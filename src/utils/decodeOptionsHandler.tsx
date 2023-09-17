@@ -1,4 +1,5 @@
 import {
+  BankInterface,
   BloodGroupTypeEnum,
   GradeInterface,
   HealthStatusType,
@@ -42,6 +43,16 @@ export const decodeGradeOptionsHandler = (
   grades: GradeInterface[]
 ): SelectOptionInterface[] => {
   return grades?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeBankOptionsHandler = (
+  banks: BankInterface[]
+): SelectOptionInterface[] => {
+  return banks?.map((e) => {
     return {
       label: e?.name,
       value: e?.id,

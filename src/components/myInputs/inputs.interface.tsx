@@ -34,7 +34,7 @@ export interface MySelectFieldInterface extends formikSelectInputType {
 }
 
 export interface MyCheckFieldInterface extends formikTextInputType {
-  defaultValue: string;
+  defaultValue: string | number;
   iconType?: IconTypeEnum.CHECK | IconTypeEnum.RADIO;
 }
 

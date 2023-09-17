@@ -7,4 +7,8 @@ export interface PageTemplateInterface {
   children: any;
   isFloatingLogButton?: boolean;
   transparentBg?: boolean;
+  haveBackPath?: {
+    name: string;
+    path?: string;
+  };
 }

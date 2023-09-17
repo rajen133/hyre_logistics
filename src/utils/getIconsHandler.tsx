@@ -16,6 +16,7 @@ import {
   AiOutlineCloudDownload,
 } from "react-icons/ai";
 import {
+  BsArrowLeftShort,
   BsBuilding,
   BsImages,
   BsQuestionCircle,
@@ -36,6 +37,7 @@ import {
   MdOutlineDeleteSweep,
   MdOutlineTimer,
   MdOutlineMapsHomeWork,
+  MdOutlineGroups,
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { FiFileText } from "react-icons/fi";
@@ -46,7 +48,7 @@ import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
 import { IoRadioButtonOffSharp, IoRadioButtonOnSharp } from "react-icons/io5";
 import { RiKey2Line, RiLockPasswordLine } from "react-icons/ri";
-import { TbMail } from "react-icons/tb";
+import { TbCirclesRelation, TbMail } from "react-icons/tb";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
@@ -54,6 +56,10 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.STUDENT:
       return PiStudentFill;
+    case IconTypeEnum.STAFF:
+      return MdOutlineGroups;
+    case IconTypeEnum.LEFT_ARROW:
+      return BsArrowLeftShort;
     case IconTypeEnum.RADIO:
       return IoRadioButtonOnSharp;
     case IconTypeEnum.RADIO_CIRCLE:
@@ -62,6 +68,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return TbMail;
     case IconTypeEnum.PHONE:
       return BiPhone;
+    case IconTypeEnum.RELATION:
+      return TbCirclesRelation;
     case IconTypeEnum.KEY:
       return RiKey2Line;
     case IconTypeEnum.UPLOAD:

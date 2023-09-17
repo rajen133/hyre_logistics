@@ -7,7 +7,7 @@ function Index({ children }) {
   } = useContext(AppContext);
   return (
     <div
-      className={"grid h-screen "}
+      className={"grid h-screen  overflow-y-scroll hideScroll"}
       style={{
         gridTemplateColumns: isAuthenticated ? "250px 1fr" : "1fr",
       }}

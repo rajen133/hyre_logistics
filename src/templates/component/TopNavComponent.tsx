@@ -26,7 +26,7 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
   const PasswordIcon = getIconHelper(IconTypeEnum.PASSWORD);
   const navigate = useNavigate();
   return (
-    <div className={"flex items-center justify-between py-5 "}>
+    <div className={"flex items-center justify-between py-4 "}>
       <div className={"flex flex-col"}>
         <h1 className={"font-displayBold text-[22px]"}>{title}</h1>
         {breadcrumb?.length > 0 && (

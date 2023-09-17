@@ -29,3 +29,26 @@ body {
     @apply bg-gray-50
 }
 
+.hideScroll::-webkit-scrollbar {
+    width: 0 !important;
+    display: none;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #ffffff;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: #f0ead6;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #e2dfd2;
+}

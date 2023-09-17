@@ -1,4 +1,4 @@
-function getImageFileDetails(filename: string) {
+export function getImageFileDetails(filename: string) {
   const imageExtensions = [
     ".jpg",
     ".jpeg",
@@ -21,7 +21,7 @@ function getImageFileDetails(filename: string) {
     name,
   };
 }
-function downloadFileHandler(url: string, filename: string) {
+export function downloadFileHandler(url: string, filename: string) {
   const link = document.createElement("a");
   link.href = url;
   link.target = "_blank";
@@ -37,4 +37,14 @@ function downloadFileHandler(url: string, filename: string) {
   link.parentNode.removeChild(link);
 }
 
-export { getImageFileDetails, downloadFileHandler };
+export const GenderOptionObj = {
+  0: "Male",
+  1: "Female",
+  2: "Other",
+};
+
+export const HealthOptionObj = {
+  0: "Healthy",
+  1: "Mild Disease",
+  2: "Complicated Disease",
+};

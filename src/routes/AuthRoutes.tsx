@@ -12,6 +12,7 @@ import {
   YearRoutes,
   BankRoutes,
   ProfileRoutes,
+  StaffRoutes,
   StudentRoutes,
 } from "../modules";
 
@@ -31,6 +32,7 @@ export default function AuthRoute() {
         {SubjectRoutes()}
         {YearRoutes()}
         {ProfileRoutes()}
+        {StaffRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

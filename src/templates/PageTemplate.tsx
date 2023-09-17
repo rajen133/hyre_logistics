@@ -2,26 +2,49 @@ import React, { useContext } from "react";
 import { PageTemplateInterface } from "./template.interface";
 import { TopNavComponent } from "./component";
 import { AppContext } from "../context";
+import getIconsHandler from "../utils/getIconsHandler";
+import { IconTypeEnum } from "../interfaces";
+import { useNavigate } from "react-router-dom";
+
 function PageTemplate({
   children,
   title,
   breadcrumb,
   isFloatingLogButton,
   transparentBg,
+  haveBackPath,
 }: PageTemplateInterface) {
+  const navigate = useNavigate();
   const {
     state: { isAuthenticated },
   } = useContext(AppContext);
+  const LeftArrow = getIconsHandler(IconTypeEnum.LEFT_ARROW);
   return (
     <div
-      className={"grid  px-5"}
+      className={"grid overflow-y-scroll px-5"}
       style={{
         gridTemplateRows: isAuthenticated ? "auto 1fr" : "1fr",
       }}
     >
-      {isAuthenticated && (
-        <TopNavComponent title={title} breadcrumb={breadcrumb} />
-      )}
+      <div>
+        {isAuthenticated && (
+          <TopNavComponent title={title} breadcrumb={breadcrumb} />
+        )}
+        {haveBackPath && (
+          <div className={"flex items-start"}>
+            <div
+              onClick={() => navigate(haveBackPath?.path)}
+              className={
+                "flex items-center gap-1 cursor-pointer hover:bg-gray-100 p-1 px-2 mb-2 text-[14px] rounded-md"
+              }
+            >
+              <LeftArrow className={"text-[22px]"} />{" "}
+              <span>{haveBackPath?.name}</span>
+            </div>
+          </div>
+        )}
+      </div>
+
       <div className={`${!transparentBg && "bg-white "} rounded-md p-5`}>
         {children}
       </div>

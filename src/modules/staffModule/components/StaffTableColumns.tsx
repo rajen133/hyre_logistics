@@ -1,0 +1,88 @@
+import React, { useContext } from "react";
+
+import { StaffInterface, TableColumnInterface } from "interfaces";
+import { MyMoreOptionButton, UserTableProfile } from "components";
+import { OptionContext } from "context";
+
+function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
+  const {
+    optionObjects: { informationOptionsObject },
+  } = useContext(OptionContext);
+  return [
+    {
+      title: "#",
+      render(renderData, key) {
+        return <span>{key + 1}.</span>;
+      },
+    },
+    {
+      title: "Name",
+      render(renderData) {
+        return (
+          <UserTableProfile
+            details={{
+              firstName: renderData?.first_name,
+              middleName: renderData?.middle_name,
+              lastName: renderData?.last_name,
+              profile: renderData?.image,
+            }}
+          />
+        );
+      },
+    },
+    {
+      title: "Nationality",
+      render(renderData) {
+        return (
+          <>
+            {informationOptionsObject[renderData?.nationality]?.sub_category ||
+              "-"}
+          </>
+        );
+      },
+    },
+    {
+      title: "Staff Type",
+      render(renderData) {
+        return (
+          <>
+            {informationOptionsObject[renderData?.staff_type_id]
+              ?.sub_category || "-"}
+          </>
+        );
+      },
+    },
+    {
+      title: "Position",
+      render(renderData) {
+        return (
+          <>
+            {informationOptionsObject[renderData?.position_id]?.sub_category ||
+              "-"}
+          </>
+        );
+      },
+    },
+    {
+      title: "Contact No.",
+      render(renderData) {
+        return <>{renderData?.contact_no}</>;
+      },
+    },
+    {
+      title: "Emergency Contact No.",
+      render(renderData) {
+        return <>{renderData?.emergency_contact_person_contact_no}</>;
+      },
+    },
+
+    {
+      title: "Action",
+      render(renderData) {
+        return <MyMoreOptionButton options={[]} />;
+      },
+    },
+  ];
+}
+
+export default StaffTableColumns;

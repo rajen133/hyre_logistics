@@ -42,3 +42,12 @@ export interface SelectOptionInterface {
   label: string;
   value?: number | string;
 }
+
+export interface FormStepperInterface {
+  name: string;
+  placeholder?: string;
+  step: number;
+  formValues: {
+    [key: string]: any;
+  };
+}
