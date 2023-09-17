@@ -1,13 +1,19 @@
-import React, { useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useContext } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { StudentInterface, TableColumnInterface } from 'interfaces';
-import { MyMoreOptionButton, UserTableProfile } from 'components';
-import { OptionContext } from 'context';
-import { PageLinks } from 'routes';
+import { StudentInterface, TableColumnInterface } from "interfaces";
+import { MyMoreOptionButton, UserTableProfile } from "components";
+import { OptionContext } from "context";
+import { PageLinks } from "routes";
+import { StudentContext } from "../context";
 
-function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
+function StudentTableColumns(
+  pageQuery?: any
+): TableColumnInterface<StudentInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteStudentHandler, getStudentsHandler },
+  } = useContext(StudentContext);
   const {
     optionObjects: {
       houseOptionsObject,
@@ -86,6 +92,16 @@ function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
                 name: 'Edit',
                 handler() {
                   navigate(PageLinks.student.editStudent(renderData?.id));
+                },
+              },
+              {
+                name: "Delete",
+                handler() {
+                  deleteStudentHandler(renderData?.id, {
+                    onSuccess() {
+                      getStudentsHandler(pageQuery);
+                    },
+                  });
                 },
               },
             ]}

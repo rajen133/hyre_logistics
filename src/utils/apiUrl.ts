@@ -60,6 +60,7 @@ export default {
     get_studentDetails: (sID: string) => `/record/api/v1/students/${sID}`,
     post_addStudent: `/record/api/v1/students`,
     put_editStudent: (sID: string) => `/record/api/v1/students/${sID}`,
+    delete_student: (sID: string) => `/record/api/v1/students/${sID}`,
   },
   staff: {
     get_staffs: `/record/api/v1/staff`,

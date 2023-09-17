@@ -4,9 +4,10 @@ import { FormikHelpers } from 'formik';
 import { Outlet } from 'react-router-dom';
 import { Api } from 'services';
 
-import ApiUrl from 'utils/apiUrl';
-import { AppContext } from 'context';
-import { HandlerCallbackInterface, StudentInterface } from 'interfaces';
+import ApiUrl from "utils/apiUrl";
+import { AppContext } from "context";
+import { HandlerCallbackInterface, StudentInterface } from "interfaces";
+import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -21,6 +22,7 @@ interface ContextInterface {
       actions?: FormikHelpers<StudentInterface>,
       callback?: HandlerCallbackInterface,
     );
+    deleteStudentHandler(item: string, callback?: HandlerCallbackInterface);
   };
 }
 
@@ -33,16 +35,17 @@ export const StudentContext = createContext<ContextInterface>({
     getStudentsHandler(query?: any) {},
     getStudentDetailsHandler(itemID: string) {},
     editStudentHandler(values, actions, callback) {},
+    deleteStudentHandler(item, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi, putApi } = Api();
+  const { postApi, getApi, putApi, deleteApi } = Api();
   const [students, setStudents] = useState([]);
   const [studentDetails, setStudentDetails] = useState(null);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
-
+  const { confirm } = useConfirmHook();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
@@ -126,8 +129,33 @@ const DataContextProvider = () => {
           await callback.onError(err);
         }
       } finally {
-        typeof actions?.setSubmitting === 'function' &&
-          actions?.setSubmitting(false);
+        setLoadingState(false);
+      }
+    },
+    deleteStudentHandler: async (
+      itemsID: string,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this Student?"
+        );
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await deleteApi(ApiUrl.student.delete_student(itemsID));
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Student deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
         setLoadingState(false);
       }
     },

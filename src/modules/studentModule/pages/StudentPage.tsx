@@ -23,7 +23,7 @@ function StudentPage() {
     grade_id,
     section_id,
   };
-  const StudentTable = StudentTableColumns();
+  const StudentTable = StudentTableColumns(pageQuery);
 
   useEffect(() => {
     getStudentsHandler(pageQuery);
