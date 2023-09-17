@@ -3,11 +3,15 @@ import React, { useContext } from "react";
 import { StaffInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
 import { OptionContext } from "context";
+import { StaffContext } from "../context";
 
 function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const {
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
+  const {
+    handlers: { deleteStaffHandler, getStaffsHandler },
+  } = useContext(StaffContext);
   return [
     {
       title: "#",
@@ -79,7 +83,22 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
     {
       title: "Action",
       render(renderData) {
-        return <MyMoreOptionButton options={[]} />;
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Delete",
+                handler() {
+                  deleteStaffHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getStaffsHandler();
+                    },
+                  });
+                },
+              },
+            ]}
+          />
+        );
       },
     },
   ];
