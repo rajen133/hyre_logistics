@@ -9,10 +9,13 @@ import { AppContext } from "context";
 import { HandlerCallbackInterface, StudentInterface } from "interfaces";
 
 interface ContextInterface {
-  students: StudentInterface[];
   isLoading: boolean;
+  isDetailsLoading: boolean;
+  students: StudentInterface[];
+  studentDetails: StudentInterface;
   handlers: {
     getStudentsHandler(query?: any);
+    getStudentDetailsHandler(itemID: string);
     editStudentHandler(
       values,
       actions?: FormikHelpers<StudentInterface>,
@@ -23,17 +26,23 @@ interface ContextInterface {
 
 export const StudentContext = createContext<ContextInterface>({
   students: [],
+  studentDetails: null,
+  isDetailsLoading: false,
   isLoading: false,
   handlers: {
-    getStudentsHandler() {},
+    getStudentsHandler(query?: any) {},
+    getStudentDetailsHandler(itemID: string) {},
     editStudentHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi } = Api();
+  const { postApi, getApi, putApi } = Api();
   const [students, setStudents] = useState([]);
+  const [studentDetails, setStudentDetails] = useState(null);
   const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
+
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
@@ -52,6 +61,36 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
+    async getStudentDetailsHandler(itemID: string) {
+      try {
+        setDetailsLoading(true);
+        const res = await getApi(ApiUrl.student.get_studentDetails(itemID));
+        let data: StudentInterface = res?.data;
+        data.families = data?.families?.map((e) => {
+          return {
+            ...e,
+            occupation:
+              typeof e?.occupation === "string"
+                ? JSON.parse(e?.occupation)
+                : e?.occupation,
+          };
+        });
+        data.documents = data?.documents?.map((e) => {
+          return {
+            ...e,
+            document:
+              typeof e?.document === "string"
+                ? JSON.parse(e?.document)
+                : e?.document,
+          };
+        });
+        setStudentDetails(data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
     editStudentHandler: async (
       values,
       actions: FormikHelpers<StudentInterface>,
@@ -61,8 +100,17 @@ const DataContextProvider = () => {
         setLoadingState(true);
         const isEdit = values?.id;
         let res, message;
-        res = await postApi(ApiUrl.student.post_addStudent, values);
-        message = "Student added successfully";
+        if (isEdit) {
+          res = await putApi(
+            ApiUrl.student.put_editStudent(values?.id),
+            values
+          );
+          message = "Student updated successfully";
+        } else {
+          res = await postApi(ApiUrl.student.post_addStudent, values);
+          message = "Student added successfully";
+        }
+
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -88,6 +136,8 @@ const DataContextProvider = () => {
   const contextValues = {
     isLoading,
     students,
+    isDetailsLoading,
+    studentDetails,
     handlers: dataHandlers,
   };
 

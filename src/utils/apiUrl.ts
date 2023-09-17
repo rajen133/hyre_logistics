@@ -57,7 +57,9 @@ export default {
   },
   student: {
     get_students: `/record/api/v1/students`,
+    get_studentDetails: (sID: string) => `/record/api/v1/students/${sID}`,
     post_addStudent: `/record/api/v1/students`,
+    put_editStudent: (sID: string) => `/record/api/v1/students/${sID}`,
   },
   yearType: {
     get_yearType: "/setting/api/v1/year-types",

@@ -11,6 +11,7 @@ import {
   GenderTypeEnum,
   IconTypeEnum,
   InformationEnum,
+  ParamsStringEnum,
   StudentInterface,
   YearTypeEnum,
 } from "interfaces";
@@ -25,8 +26,11 @@ import {
 } from "utils";
 import { OptionContext } from "context";
 import { useFormikContext } from "formik";
+import { useParams, useSearchParams } from "react-router-dom";
 
 function GeneralForm() {
+  const params = useParams<ParamsStringEnum>();
+  const editID = params?.id;
   const { values, setFieldValue } = useFormikContext<StudentInterface>();
   const {
     options: { yearOptions, gradeOptions, sectionOptions, houseOptions },
@@ -53,61 +57,63 @@ function GeneralForm() {
 
   return (
     <div className={"flex flex-col gap-3"}>
-      <FormWrapperComponent title={"Academic "}>
-        <div className={"grid grid-cols-3 gap-3 items-start"}>
-          <MyTextField
-            inputSize={"sm"}
-            name={"admitted_year"}
-            label={"Admitted Year"}
-            placeholder={"YYYY"}
-            type={"number"}
-            isRequired
-          />
-          <MySelectField
-            inputSize={"sm"}
-            isRequired
-            option={{
-              selectOptions: decodeYearOptionsHandler(
-                yearOptions,
-                YearTypeEnum.ACADEMIC
-              ),
-            }}
-            label={"Year"}
-            name={"year_id"}
-          />{" "}
-          <MySelectField
-            inputSize={"sm"}
-            isRequired
-            option={{
-              selectOptions: decodeGradeOptionsHandler(gradeOptions),
-            }}
-            label={"Grade"}
-            name={"grade_id"}
-          />{" "}
-          <MySelectField
-            inputSize={"sm"}
-            option={{
-              selectOptions: decodeSectionOptionsHandler(sectionOptions),
-            }}
-            label={"Section"}
-            name={"section_id"}
-          />
-          <MySelectField
-            inputSize={"sm"}
-            option={{
-              selectOptions: decodeHouseOptionsHandler(houseOptions),
-            }}
-            label={"House"}
-            name={"house_id"}
-          />
-          <MyTextField
-            inputSize={"sm"}
-            placeholder={"eg: 14 "}
-            label={"Roll no."}
-            name={"roll_no"}
-          />
-        </div>
-      </FormWrapperComponent>
+      {!editID && (
+        <FormWrapperComponent title={"Academic "}>
+          <div className={"grid grid-cols-3 gap-3 items-start"}>
+            <MyTextField
+              inputSize={"sm"}
+              name={"admitted_year"}
+              label={"Admitted Year"}
+              placeholder={"YYYY"}
+              type={"number"}
+              isRequired
+            />
+            <MySelectField
+              inputSize={"sm"}
+              isRequired
+              option={{
+                selectOptions: decodeYearOptionsHandler(
+                  yearOptions,
+                  YearTypeEnum.ACADEMIC
+                ),
+              }}
+              label={"Year"}
+              name={"year_id"}
+            />{" "}
+            <MySelectField
+              inputSize={"sm"}
+              isRequired
+              option={{
+                selectOptions: decodeGradeOptionsHandler(gradeOptions),
+              }}
+              label={"Grade"}
+              name={"grade_id"}
+            />{" "}
+            <MySelectField
+              inputSize={"sm"}
+              option={{
+                selectOptions: decodeSectionOptionsHandler(sectionOptions),
+              }}
+              label={"Section"}
+              name={"section_id"}
+            />
+            <MySelectField
+              inputSize={"sm"}
+              option={{
+                selectOptions: decodeHouseOptionsHandler(houseOptions),
+              }}
+              label={"House"}
+              name={"house_id"}
+            />
+            <MyTextField
+              inputSize={"sm"}
+              placeholder={"eg: 14 "}
+              label={"Roll no."}
+              name={"roll_no"}
+            />
+          </div>
+        </FormWrapperComponent>
+      )}
       <FormWrapperComponent title={"Personal "}>
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MyTextField

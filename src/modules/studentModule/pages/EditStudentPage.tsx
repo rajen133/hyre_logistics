@@ -1,36 +1,32 @@
 import React, { useContext, useEffect, useState } from "react";
 
 import { Formik } from "formik";
-import { OptionContext } from "context";
+import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { useNavigate } from "react-router-dom";
 import { FormSubmitButtonsComponent } from "components";
+import { useNavigate, useParams } from "react-router-dom";
 
-import { StudentFormikValue, StudentFormStepper } from "../helpers";
 import { StudentContext } from "../context";
 import { FormStepperComponent } from "../components";
+import { StudentFormikValue, StudentFormStepper } from "../helpers";
+
 import {
   AdditionalForm,
   GeneralForm,
   FamilyForm,
   DocumentForm,
 } from "../forms";
+import { ParamsStringEnum } from "interfaces";
 
 function EditStudentPage() {
   const navigate = useNavigate();
+  const params = useParams<ParamsStringEnum>();
+  const id = params.id;
   const {
-    handlers: { editStudentHandler },
+    studentDetails,
+    handlers: { editStudentHandler, getStudentDetailsHandler },
   } = useContext(StudentContext);
   const [activeFormStep, setActiveStep] = useState(0);
-  const {
-    handlers: {
-      getYearOptionsHandler,
-      getHouseOptionsHandler,
-      getSubjectOptionsHandler,
-      getSectionOptionsHandler,
-      getGradeOptionsHandler,
-    },
-  } = useContext(OptionContext);
   const setActiveStepHandler = (index: number) => {
     if (!(index >= 0 && index < StudentFormStepper.length)) {
       return;
@@ -38,15 +34,15 @@ function EditStudentPage() {
     setActiveStep(index);
   };
   useEffect(() => {
-    getYearOptionsHandler();
-    getGradeOptionsHandler();
-    getHouseOptionsHandler();
-    getSectionOptionsHandler();
-    getSubjectOptionsHandler();
-  }, []);
+    if (id) {
+      getStudentDetailsHandler(id);
+    }
+  }, [id]);
   const submitHandler = async (values, actions) => {
     editStudentHandler(values, actions, {
-      onSuccess(): any {},
+      onSuccess(): any {
+        navigate(PageLinks.student.viewStudent);
+      },
     });
   };
   const isLastStep = activeFormStep === StudentFormStepper.length - 1;
@@ -70,19 +66,19 @@ function EditStudentPage() {
   return (
     <PageTemplate
       transparentBg={true}
-      title={"Create Student"}
+      title={id ? "Edit Student" : "Create Student"}
       breadcrumb={[
         {
           name: "Student",
         },
         {
-          name: "Create",
+          name: id ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
         enableReinitialize
-        initialValues={StudentFormikValue.initialValues()}
+        initialValues={StudentFormikValue.initialValues(id && studentDetails)}
         validationSchema={StudentFormikValue.validationSchema}
         onSubmit={submitHandler}
       >

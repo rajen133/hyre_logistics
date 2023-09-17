@@ -10,40 +10,41 @@ import { StudentFormStepperInterface } from "./interfaces";
 export const StepperFormValues = {
   generalDetails: (values?: StudentInterface) => {
     return {
-      first_name: values?.first_name,
-      middle_name: values?.middle_name,
-      last_name: values?.last_name,
-      name_in_nepali: values?.name_in_nepali,
-      nationality: values?.nationality,
+      ...(values?.id ? { id: values?.id } : {}),
+      first_name: values?.first_name || "",
+      middle_name: values?.middle_name || "",
+      last_name: values?.last_name || "",
+      name_in_nepali: values?.name_in_nepali || "",
+      nationality: values?.nationality || "",
 
-      dob_bs: values?.dob_bs,
-      dob_ad: values?.dob_ad,
+      dob_bs: values?.dob_bs || "",
+      dob_ad: values?.dob_ad || "",
 
-      gender: values?.gender || GenderTypeEnum?.MALE,
-      permanent_address: values?.permanent_address,
-      temporary_address: values?.temporary_address,
-      email: values?.email,
-      contact_no: values?.contact_no,
-      blood_group: values?.blood_group,
+      gender: values?.gender || GenderTypeEnum?.MALE || "",
+      permanent_address: values?.permanent_address || "",
+      temporary_address: values?.temporary_address || "",
+      email: values?.email || "",
+      contact_no: values?.contact_no || "",
+      blood_group: values?.blood_group || "",
 
-      image: values?.image,
+      image: values?.image || "",
 
-      caste_id: values?.caste_id,
-      disability_id: values?.disability_id,
-      mother_tongue: values?.mother_tongue,
-      national_id: values?.national_id,
-      birth_certificate_no: values?.birth_certificate_no,
+      caste_id: values?.caste_id || "",
+      disability_id: values?.disability_id || "",
+      mother_tongue: values?.mother_tongue || "",
+      national_id: values?.national_id || "",
+      birth_certificate_no: values?.birth_certificate_no || "",
 
       // academic details
-      year_id: values?.year_id,
-      grade_id: values?.grade_id,
-      section_id: values?.section_id,
-      house_id: values?.house_id,
-      stream: values?.stream,
-      symbol_no: values?.symbol_no,
-      schooling_source: values?.schooling_source,
-      roll_no: values?.roll_no,
-      admitted_year: values?.admitted_year,
+      year_id: values?.year_id || "",
+      grade_id: values?.grade_id || "",
+      section_id: values?.section_id || "",
+      house_id: values?.house_id || "",
+      stream: values?.stream || "",
+      symbol_no: values?.symbol_no || "",
+      schooling_source: values?.schooling_source || "",
+      roll_no: values?.roll_no || "",
+      admitted_year: values?.admitted_year || "",
     };
   },
   familyDetails: (values?: StudentInterface) => {
@@ -102,58 +103,14 @@ export const StudentFormikValue = {
   },
   initialValues: (values?: StudentInterface) => {
     return {
-      first_name: "John",
-      last_name: "Doe",
-      name_in_nepali: "John Doe",
-      nationality: "173d7237-323b-448d-b555-0e93e79cc661",
-      dob_bs: "2078-12-01",
-      gender: 0,
-      permanent_address: "Jadibutti",
-      temporary_address: "Kathmandu",
-      email: "johnedoe07@gmail.com",
-      contact_no: "9866123983",
-      blood_group: "A-",
-      caste_id: "fe9c71ec-00f6-487b-a908-268ee942ad83",
-      disability_id: "eae5cbdf-497a-4195-883b-1d8909b607c0",
-      mother_tongue: "d6fac439-09f2-4b9e-90dd-38c01ab7df29",
-      national_id: "14-55-8997",
-      birth_certificate_no: "14-549-879",
-      year_id: "92d857d3-f8bd-48dd-ad4b-eee9bb2c62ad",
-      grade_id: "37ebf30a-27cf-408e-a2b9-fe4eddae307c",
-      section_id: "64ac1062-265f-4eff-9cd1-2fbae2b56c4d",
-      house_id: "c63f4ad0-f003-4716-a916-19da2a623734",
-      roll_no: "12",
-      admitted_year: 2070,
-      families: [
-        {
-          name: "John Doe",
-          contact_no: "9866123983",
-          email: "johnedoe@gmail.com",
-          relationship: "Father",
-          occupation: {
-            address: "Jadibutti",
-          },
-        },
-      ],
-      emergency_contact_person_name: "John",
-      emergency_contact_person_relation: "Father",
-      emergency_contact_person_contact_no: "9866123983",
-      status: 0,
-      documents: [
-        {
-          document_type_id: "0be5615c-880f-48fe-9c92-6d2f7075ca50",
-          document: [
-            "http://45.115.219.39/file/61541db9-10ef-4847-8f3c-0e8142c6fa18/329cf9fc877dd8cfee0d07fc3912f8c9028cfe5d81eb28cd9de00fb620c37957.jpg",
-          ],
-        },
-      ],
-      middle_name: "kumar",
-      image:
-        "http://45.115.219.39/file/61541db9-10ef-4847-8f3c-0e8142c6fa18/2f62b4ba4514152fe4983901ede62cfe836ee655f9a0005c3789da575724c4f9.jpg",
-      dob_ad: "2022-02-15",
+      ...StepperFormValues.generalDetails(values),
+      ...StepperFormValues.additionalDetails(values),
+      ...StepperFormValues.documentDetails(values),
+      ...StepperFormValues.familyDetails(values),
     };
   },
   validationSchema: yup.object().shape({
+    id: yup.string(),
     // general form validation
     first_name: yup.string().required("First name is required"),
     middle_name: yup.string(),
@@ -180,8 +137,12 @@ export const StudentFormikValue = {
     birth_certificate_no: yup.string(),
 
     // academic details
-    year_id: yup.string().required("Year is required"),
-    grade_id: yup.string().required("Grade is required"),
+    year_id: yup
+      .string()
+      .when("id", (id, field) => (!id ? field.required("required") : field)),
+    grade_id: yup
+      .string()
+      .when("id", (id, field) => (!id ? field.required("required") : field)),
     section_id: yup.string(),
     house_id: yup.string(),
     roll_no: yup.string(),
@@ -189,8 +150,7 @@ export const StudentFormikValue = {
       .string()
       .min(4, "invalid")
       .max(4, "invalid")
-      .required("Admitted year is required"),
-
+      .when("id", (id, field) => (!id ? field.required("required") : field)),
     // emergency
     emergency_contact_person_name: yup.string().required("Name is required"),
     emergency_contact_person_relation: yup

@@ -6,10 +6,10 @@ const PageLinks = {
     profileDetails: "/profile",
     changePassword: "/profile/change-password",
   },
-
   student: {
     viewStudent: "/students",
     createStudent: "/students/create",
+    editStudent: (id: string) => `/students/edit/${id}`,
   },
   grade: {
     viewGrade: "/setting/grades",

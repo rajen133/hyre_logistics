@@ -1,9 +1,12 @@
 import React, { useContext } from "react";
 import { StudentInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
-import { OptionContext } from "../../../context";
+import { useNavigate } from "react-router-dom";
+import { OptionContext } from "context";
+import { PageLinks } from "routes";
 
 function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
+  const navigate = useNavigate();
   const {
     optionObjects: {
       houseOptionsObject,
@@ -72,7 +75,9 @@ function StudentTableColumns(): TableColumnInterface<StudentInterface>[] {
             options={[
               {
                 name: "Edit",
-                handler() {},
+                handler() {
+                  navigate(PageLinks.student.editStudent(renderData?.id));
+                },
               },
             ]}
           />
