@@ -1,0 +1,61 @@
+import React, { useContext, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { PageLinks } from "routes";
+import { usePageQueryHook } from "hooks";
+import { PageTemplate } from "templates";
+import { IconTypeEnum } from "interfaces";
+import { FilterComponent, MyButton, TableComponent } from "components";
+
+import { StaffTableColumns } from "../components";
+import { StaffContext } from "../context";
+
+function StaffPage() {
+  const navigate = useNavigate();
+  const { staff_type_id, position_id } = usePageQueryHook();
+  const {
+    staffs,
+    isLoading,
+    handlers: { getStaffsHandler },
+  } = useContext(StaffContext);
+  const pageQuery = {
+    staff_type: staff_type_id,
+    position: position_id,
+  };
+  const StaffTable = StaffTableColumns();
+
+  useEffect(() => {
+    getStaffsHandler(pageQuery);
+  }, [position_id, staff_type_id]);
+  return (
+    <PageTemplate
+      title={"Staff"}
+      breadcrumb={[
+        {
+          name: "Staff",
+        },
+      ]}
+    >
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-between"}>
+          <FilterComponent havePosition haveStaffType />
+          <MyButton
+            colorType={"primary"}
+            name={"Create"}
+            iconType={IconTypeEnum.ADD}
+            onClick={() => navigate(PageLinks.staff.createStaff)}
+          />
+        </div>
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={StaffTable}
+          dataSource={staffs}
+        />
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default StaffPage;

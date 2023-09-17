@@ -1,3 +1,4 @@
 import EditStaffPage from "./EditStaffPage";
+import StaffPage from "./StaffPage";
 
-export { EditStaffPage };
+export { EditStaffPage, StaffPage };

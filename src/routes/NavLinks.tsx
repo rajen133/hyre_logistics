@@ -30,6 +30,10 @@ const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.staff?.createStaff,
         name: "Create",
       },
+      {
+        path: PageLinks?.staff?.viewStaff,
+        name: "List",
+      },
     ],
   },
   {

@@ -11,11 +11,11 @@ export const StepperFormValues = {
   generalDetails: (values?: StudentInterface) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
-      first_name: values?.first_name || '',
-      middle_name: values?.middle_name || '',
-      last_name: values?.last_name || '',
-      name_in_nepali: values?.name_in_nepali || '',
-      nationality: values?.nationality || '',
+      first_name: values?.first_name,
+      middle_name: values?.middle_name,
+      last_name: values?.last_name,
+      name_in_nepali: values?.name_in_nepali,
+      nationality: values?.nationality,
 
       dob_bs: values?.dob_bs || '',
       dob_ad: values?.dob_ad || '',

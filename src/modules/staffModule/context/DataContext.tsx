@@ -10,7 +10,9 @@ import { HandlerCallbackInterface, StaffInterface } from "interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
+  staffs: StaffInterface[];
   handlers: {
+    getStaffsHandler(query?: any);
     editStaffHandler(
       values,
       actions?: FormikHelpers<StaffInterface>,
@@ -21,13 +23,16 @@ interface ContextInterface {
 
 export const StaffContext = createContext<ContextInterface>({
   isLoading: false,
+  staffs: [],
   handlers: {
+    getStaffsHandler(query?: any) {},
     editStaffHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
   const { postApi, getApi } = Api();
+  const [staffs, setStaffs] = useState([]);
   const [isLoading, setLoading] = useState(false);
 
   const {
@@ -35,6 +40,19 @@ const DataContextProvider = () => {
   } = useContext(AppContext);
 
   const dataHandlers = {
+    async getStaffsHandler(query?: any) {
+      try {
+        setLoading(true);
+        const res = await getApi(ApiUrl.staff.get_staffs, {
+          ...query,
+        });
+        setStaffs(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
     editStaffHandler: async (
       values,
       actions: FormikHelpers<StaffInterface>,
@@ -69,6 +87,7 @@ const DataContextProvider = () => {
   };
 
   const contextValues = {
+    staffs,
     isLoading,
     handlers: dataHandlers,
   };
