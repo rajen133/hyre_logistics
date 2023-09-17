@@ -38,6 +38,7 @@ import {
   MdOutlineTimer,
   MdOutlineMapsHomeWork,
   MdOutlineGroups,
+  MdOutlineBloodtype,
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { FiFileText } from "react-icons/fi";
@@ -56,6 +57,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.STUDENT:
       return PiStudentFill;
+    case IconTypeEnum.BLOOD_GROUP:
+      return MdOutlineBloodtype;
     case IconTypeEnum.STAFF:
       return MdOutlineGroups;
     case IconTypeEnum.LEFT_ARROW:
@@ -108,19 +111,14 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return AiOutlineCheckCircle;
     case IconTypeEnum.TOGGLE_OFF:
       return BsToggleOff;
-      break;
     case IconTypeEnum.TOGGLE_ON:
       return BsToggleOn;
-      break;
     case IconTypeEnum.LEFT:
       return BiChevronLeft;
-      break;
     case IconTypeEnum.BUILDING:
       return BsBuilding;
-      break;
     case IconTypeEnum.EDIT:
       return BiEdit;
-      break;
     case IconTypeEnum.ADDRESS:
       return HiOutlineLocationMarker;
     case IconTypeEnum.SQUARE_CHECK:
@@ -131,36 +129,22 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return MdOutlineDeleteSweep;
     case IconTypeEnum.CLOCK:
       return MdOutlineTimer;
-      break;
     case IconTypeEnum.ADD:
       return IoIosAdd;
-      break;
     case IconTypeEnum.RIGHT:
       return BiChevronRight;
-      break;
     case IconTypeEnum.ADDRESS:
       return IoIosAdd;
-
-      break;
     case IconTypeEnum.DELETE:
       return BiTrash;
-
-      break;
     case IconTypeEnum.NOTIFICATION:
       return IoIosNotificationsOutline;
-      break;
-
     case IconTypeEnum.CALENDER:
       return AiOutlineCalendar;
-      break;
-
     case IconTypeEnum.SEARCH:
       return AiOutlineSearch;
-      break;
     case IconTypeEnum.QUESTION:
       return BsQuestionCircle;
-      break;
-
     default:
       return IoIosAdd;
   }

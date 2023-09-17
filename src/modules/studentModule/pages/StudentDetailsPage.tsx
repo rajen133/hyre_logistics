@@ -10,8 +10,8 @@ import { TabComponent } from "components";
 
 import { StudentContext } from "../context";
 import { getIconHelper } from "utils";
-import { OptionContext } from "../../../context";
-import { PageLinks } from "../../../routes";
+import { OptionContext } from "context";
+import { PageLinks } from "routes";
 
 function StudentDetails() {
   const params = useParams<ParamsStringEnum>();
@@ -31,6 +31,7 @@ function StudentDetails() {
   const PhoneIcon = getIconHelper(IconTypeEnum.PHONE);
   const UserIcon = getIconHelper(IconTypeEnum.USER);
   const RelationIcon = getIconHelper(IconTypeEnum.RELATION);
+  const BloodIcon = getIconHelper(IconTypeEnum.BLOOD_GROUP);
   const getYearAcademicDetails = (): AcademicHistoryInterface => {
     let academicDetails = studentDetails?.academic_histories?.find(
       (e) => yearOptionsObject[e?.year_id]?.status === 1
@@ -43,7 +44,6 @@ function StudentDetails() {
 
     return academicDetails;
   };
-  console.log(studentDetails);
   const academicDetails = getYearAcademicDetails();
   useEffect(() => {
     if (id) {
@@ -90,59 +90,73 @@ function StudentDetails() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between"}>
-          <div className={"flex items-center gap-4"}>
-            {academicDetails?.image ? (
-              <img
-                src={academicDetails?.image}
-                className={
-                  "flex items-center justify-center w-[90px] h-[90px]  object-cover bg-gray-50 text-white rounded-full"
-                }
-              />
-            ) : (
+          {/*student card*/}
+          <div>
+            <div
+              className={
+                "flex  gap-4 bg-white p-3 border-2 border-gray-100 rounded-md min-w-[450px]"
+              }
+            >
+              <div className={"flex flex-col gap-2 items-center"}>
+                {academicDetails?.image ? (
+                  <img
+                    src={academicDetails?.image}
+                    className={
+                      "flex items-center justify-center w-[90px] h-[90px]  object-cover bg-gray-50  rounded-md"
+                    }
+                  />
+                ) : (
+                  <div
+                    className={
+                      "flex items-center justify-center w-[90px] h-[90px] bg-primary text-white rounded-md"
+                    }
+                  >
+                    <b className={"text-[26px]"}>
+                      {studentDetails?.first_name?.charAt(0)}{" "}
+                      {studentDetails?.last_name?.charAt(0)}
+                    </b>
+                  </div>
+                )}
+              </div>
               <div
                 className={
-                  "flex items-center justify-center w-[90px] h-[90px] bg-primary text-white rounded-full"
+                  "flex flex-col items-start gap-3 text-[14px] text-primary"
                 }
               >
-                <b className={"text-[26px]"}>
-                  {studentDetails?.first_name?.charAt(0)}{" "}
-                  {studentDetails?.last_name?.charAt(0)}
-                </b>
-              </div>
-            )}
-            <div className={"flex flex-col gap-4 text-black"}>
-              <div className={"flex flex-col"}>
-                <span className={"text-[12px]"}>
-                  {studentDetails?.name_in_nepali}{" "}
-                  {` (${academicDetails?.registration_no})`}
-                </span>
-                <b className={"text-[18px] font-displayBold"}>
-                  {studentDetails?.first_name} {studentDetails?.middle_name}{" "}
-                  {studentDetails?.last_name}
-                </b>
-              </div>
-
-              <div
-                className={
-                  "flex items-center gap-10 text-[14px] text-gray-500 "
-                }
-              >
-                <span>
-                  Year:{" "}
-                  {yearOptionsObject[academicDetails?.year_id]?.name || "-"}
-                </span>{" "}
-                <span>
-                  Grade:{" "}
-                  {gradeOptionsObject[academicDetails?.grade_id]?.name || "-"}
-                </span>{" "}
-                <span>
-                  Section:{" "}
-                  {sectionOptionsObject[academicDetails?.grade_id]?.name || "-"}
-                </span>{" "}
-                <span>Roll No: {academicDetails?.roll_no || "-"}</span>
+                <div className={"flex items-center gap-2"}>
+                  <b className={"text-[14px] "}>
+                    {studentDetails?.first_name} {studentDetails?.middle_name}{" "}
+                    {studentDetails?.last_name}
+                  </b>
+                  <b className={"text-[12px]"}>
+                    ({studentDetails?.name_in_nepali})
+                  </b>
+                </div>
+                <div className={"flex items-center gap-14"}>
+                  <div>
+                    <b>Grade: </b>
+                    <span>
+                      {gradeOptionsObject[academicDetails?.grade_id]?.name ||
+                        "-"}
+                      {` (${
+                        sectionOptionsObject[academicDetails?.section_id]
+                          ?.name || "-"
+                      })`}
+                    </span>
+                  </div>
+                  <div>
+                    <b>Roll No: </b>
+                    <span> {academicDetails?.roll_no || "-"}</span>
+                  </div>
+                </div>
+                <div>
+                  <b>Registration no.: </b>
+                  <span>{academicDetails?.registration_no || "-"}</span>
+                </div>
               </div>
             </div>
           </div>
+          {/*emergency */}
           <div>
             <div
               className={
@@ -165,6 +179,10 @@ function StudentDetails() {
               <div className={"flex items-center gap-2"}>
                 <RelationIcon />
                 <span>{studentDetails?.emergency_contact_person_relation}</span>
+              </div>
+              <div className={"flex items-center gap-2"}>
+                <BloodIcon />
+                <span>{studentDetails?.blood_group}</span>
               </div>
             </div>
           </div>

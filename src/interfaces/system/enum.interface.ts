@@ -18,6 +18,7 @@ export enum IconTypeEnum {
   FILE = "FILE",
   RELATION = "RELATION",
   UNIT = "UNIT",
+  BLOOD_GROUP = "BLOOD_GROUP",
   STUDENT = "STUDENT",
   STAFF = "STAFF",
   EMAIL = "EMAIL",
