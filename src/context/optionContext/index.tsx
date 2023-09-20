@@ -19,6 +19,8 @@ export const OptionContext = createContext<OptionContextInterface>({
     sectionOptionsObject: {},
     informationOptionsObject: {},
     yearOptionsObject: {},
+    bankOptionsObject: {},
+    subjectOptionsObject: {},
   },
   options: {
     yearType: [],
@@ -56,6 +58,8 @@ const OptionProvider = ({ children }) => {
   const [sectionOptionsObject, setSectionOptionsObject] = useState({});
   const [informationOptionsObject, setInformationOptionsObject] = useState({});
   const [yearOptionsObject, setYearOptionsObject] = useState({});
+  const [bankOptionsObject, setBankOptionsObject] = useState({});
+  const [subjectOptionsObject, setSubjectOptionsObject] = useState({});
   const {
     handlers: { setErrorState },
   } = useContext(AppContext);
@@ -144,6 +148,13 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.subject.get_subjects);
         setSubjectOptions(res?.data);
+        let subjectOptionObject = {};
+        res?.data?.map((e) => {
+          if (!subjectOptionObject[e?.id]) {
+            subjectOptionObject[e?.id] = e;
+          }
+        });
+        setSubjectOptionsObject(subjectOptionObject);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -153,6 +164,13 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.bank.get_banks);
         setBankOptions(res?.data);
+        let bankOptionObject = {};
+        res?.data?.map((e) => {
+          if (!bankOptionObject[e?.id]) {
+            bankOptionObject[e?.id] = e;
+          }
+        });
+        setBankOptionsObject(bankOptionObject);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -184,6 +202,8 @@ const OptionProvider = ({ children }) => {
       sectionOptionsObject,
       informationOptionsObject,
       yearOptionsObject,
+      bankOptionsObject,
+      subjectOptionsObject,
     },
     options: {
       yearType,

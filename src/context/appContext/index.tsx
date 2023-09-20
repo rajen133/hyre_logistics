@@ -68,13 +68,15 @@ const AppProvider = ({ children }) => {
     try {
       if (getAuthToken()) {
         await getCurrentProfileHandler();
-        await handlers?.getInformationHandler();
-        await handlers?.getSectionOptionsHandler();
-        await handlers?.getGradeOptionsHandler();
-        await handlers?.getHouseOptionsHandler();
-        await handlers?.getYearOptionsHandler();
-        await handlers?.getBankOptionsHandler();
-        await handlers?.getSubjectOptionsHandler();
+        await Promise.all([
+          handlers?.getInformationHandler(),
+          handlers?.getSectionOptionsHandler(),
+          handlers?.getGradeOptionsHandler(),
+          handlers?.getHouseOptionsHandler(),
+          handlers?.getYearOptionsHandler(),
+          handlers?.getBankOptionsHandler(),
+          handlers?.getSubjectOptionsHandler(),
+        ]);
       } else {
         logoutRedirectHandler();
       }

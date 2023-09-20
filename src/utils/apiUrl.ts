@@ -64,6 +64,7 @@ export default {
   },
   staff: {
     get_staffs: `/record/api/v1/staff`,
+    get_staffDetails: (sID: string) => `/record/api/v1/staff/${sID}`,
     post_addStaff: `/record/api/v1/staff`,
     delete_staff: (id: string) => `/record/api/v1/staff/${id}`,
   },

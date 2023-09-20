@@ -1,6 +1,7 @@
 import React from "react";
 import { useField } from "formik";
 import Select, { Props } from "react-select";
+import CreatableSelect from "react-select/creatable";
 
 import { MySelectFieldInterface } from "./inputs.interface";
 import "./styles.css";
@@ -13,6 +14,7 @@ export default function MySelectField({
   isClearable,
   inputSize,
   customStyle,
+  isCreatable,
   ...props
 }: MySelectFieldInterface) {
   const [field, meta, helpers] = useField(props);
@@ -20,18 +22,31 @@ export default function MySelectField({
 
   const isMultiple = Array.isArray(field?.value);
 
-  const getSelectValue = () => {
+  const getSelectedValue = () => {
     let value;
     if (isMultiple) {
-      value = option?.selectOptions?.filter((e) => {
-        return field.value?.some((value) => e?.value === value);
-      });
+      if (option?.selectOptions?.length < 1 && field?.value?.length > 0) {
+        value = field?.value?.map((e) => {
+          return {
+            label: e,
+            value: e,
+          };
+        });
+      } else {
+        value = option?.selectOptions?.filter((e) => {
+          return field.value?.some((value) => e?.value === value);
+        });
+      }
     } else {
       value = option?.selectOptions?.find((e) => {
         return e?.value === field.value;
       });
     }
     return value;
+  };
+  const onCreateChange = (value) => {
+    let tempValues = [...field?.value, value];
+    helpers?.setValue(isMultiple ? tempValues : value);
   };
 
   let SelectProps: Props = {
@@ -50,8 +65,8 @@ export default function MySelectField({
           : provided.border,
         borderRadius: "5px",
         boxShadow: "none",
-        height:
-          inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
+        // height:
+        //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
         width: customStyle?.width,
         minHeight:
           inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
@@ -105,7 +120,7 @@ export default function MySelectField({
       }),
       menuPortal: (base) => ({ ...base, zIndex: 999 }),
     },
-    value: field?.value ? getSelectValue() : "",
+    value: field?.value ? getSelectedValue() : isMultiple ? [] : "",
     options: option?.selectOptions,
     name: props.name,
     placeholder: option?.defaultLabel || "Select options",
@@ -139,13 +154,19 @@ export default function MySelectField({
         <span>{label}</span>
         {isRequired && <span className={"text-red-500 text-[12px]"}>*</span>}
       </label>
-      <Select
-        {...SelectProps}
-        id={field?.name}
-        menuPortalTarget={document.body}
-        maxMenuHeight={200}
-      />
-
+      {isCreatable ? (
+        <CreatableSelect
+          maxMenuHeight={200}
+          onCreateOption={onCreateChange}
+          {...SelectProps}
+        />
+      ) : (
+        <Select
+          menuPortalTarget={document.body}
+          maxMenuHeight={200}
+          {...SelectProps}
+        />
+      )}
       {isError && (
         <span
           className={`input_textError ${

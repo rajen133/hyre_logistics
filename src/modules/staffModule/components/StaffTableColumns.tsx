@@ -1,8 +1,10 @@
 import React, { useContext } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { StaffInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
 import { OptionContext } from "context";
+import { PageLinks } from "routes";
 import { StaffContext } from "../context";
 
 function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
@@ -12,6 +14,7 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const {
     handlers: { deleteStaffHandler, getStaffsHandler },
   } = useContext(StaffContext);
+  const navigate = useNavigate();
   return [
     {
       title: "#",
@@ -86,6 +89,12 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
+              {
+                name: "View Profile",
+                handler() {
+                  navigate(PageLinks.staff.viewStaffDetails(renderData?.id));
+                },
+              },
               {
                 name: "Delete",
                 handler() {

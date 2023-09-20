@@ -176,53 +176,15 @@ function AdditionalForm() {
               name={"Disease"}
               label={"Disease"}
             />
-            <div className={"input_container"}>
-              <span className={"input_label text-[12px]"}>Medications</span>
-              <FieldArray
-                name={"medications"}
-                render={({ remove, insert, push }) => {
-                  return (
-                    <div className={"flex flex-col  gap-2"}>
-                      {values?.medications?.map((e, key) => {
-                        return (
-                          <div key={key} className={"flex items-center gap-2"}>
-                            <div className={"grid w-full"}>
-                              <MyTextField
-                                inputSize={"sm"}
-                                name={`medications.${key}`}
-                                placeholder={`Enter medicine ${key + 1}`}
-                              />
-                            </div>
-                            <div className={"flex items-center gap-2"}>
-                              <MyButton
-                                colorType={"danger"}
-                                name={"Remove"}
-                                size={"sm"}
-                                onClick={() => remove(key)}
-                              />
-                              <MyButton
-                                name={"Add"}
-                                size={"sm"}
-                                onClick={() => insert(key + 1, "")}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                      {values?.medications?.length === 0 && (
-                        <div className={"flex items-start"}>
-                          <MyButton
-                            name={"Add"}
-                            size={"sm"}
-                            onClick={() => push("")}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  );
-                }}
-              />
-            </div>
+            <MySelectField
+              isCreatable
+              inputSize={"sm"}
+              option={{
+                selectOptions: [],
+              }}
+              label={"Medications"}
+              name={"medications"}
+            />
             <MyTextAreaInput inputSize={"sm"} label={"Notes"} name={"notes"} />
           </div>
         </div>

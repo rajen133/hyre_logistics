@@ -6,5 +6,5 @@ export interface InformationInterface {
 
 export interface DocumentInterface {
   document_type_id: string;
-  document: string;
+  document: string[];
 }

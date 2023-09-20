@@ -7,13 +7,17 @@ import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, StaffInterface } from "interfaces";
-import { useConfirmHook } from "../../../hooks";
+import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
   isLoading: boolean;
+  isDetailsLoading: boolean;
   staffs: StaffInterface[];
+  staffDetails: StaffInterface;
+
   handlers: {
     getStaffsHandler(query?: any);
+    getStaffDetailsHandler(itemID: string);
     editStaffHandler(
       values,
       actions?: FormikHelpers<StaffInterface>,
@@ -26,10 +30,13 @@ interface ContextInterface {
 export const StaffContext = createContext<ContextInterface>({
   isLoading: false,
   staffs: [],
+  staffDetails: undefined,
+  isDetailsLoading: false,
   handlers: {
     getStaffsHandler(query?: any) {},
     editStaffHandler(values, actions, callback) {},
     deleteStaffHandler(itemID, callback) {},
+    getStaffDetailsHandler(itemID: string) {},
   },
 });
 
@@ -37,6 +44,9 @@ const DataContextProvider = () => {
   const { postApi, getApi, deleteApi } = Api();
   const [staffs, setStaffs] = useState([]);
   const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
+  const [staffDetails, setStaffDetails] = useState(null);
+
   const { confirm } = useConfirmHook();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
@@ -56,6 +66,28 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
+    async getStaffDetailsHandler(itemID: string) {
+      try {
+        setDetailsLoading(true);
+        const res = await getApi(ApiUrl.staff.get_staffDetails(itemID));
+        let data: StaffInterface = res?.data;
+        data.documents = data?.documents?.map((e) => {
+          return {
+            ...e,
+            document:
+              typeof e?.document === "string"
+                ? JSON.parse(e?.document)
+                : e?.document,
+          };
+        });
+        setStaffDetails(data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
+
     editStaffHandler: async (
       values,
       actions: FormikHelpers<StaffInterface>,
@@ -119,6 +151,8 @@ const DataContextProvider = () => {
   const contextValues = {
     staffs,
     isLoading,
+    isDetailsLoading,
+    staffDetails,
     handlers: dataHandlers,
   };
 

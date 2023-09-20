@@ -36,7 +36,6 @@ export function downloadFileHandler(url: string, filename: string) {
   // Clean up and remove the link
   link.parentNode.removeChild(link);
 }
-
 export const GenderOptionObj = {
   0: "Male",
   1: "Female",

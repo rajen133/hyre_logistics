@@ -36,6 +36,12 @@ export interface OptionContextInterface {
     yearOptionsObject: {
       [gradeId: string]: YearInterface;
     };
+    bankOptionsObject: {
+      [bankId: string]: BankInterface;
+    };
+    subjectOptionsObject: {
+      [subjectID: string]: SubjectInterface;
+    };
   };
   handlers: {
     getYearTypeOptionsHandler();

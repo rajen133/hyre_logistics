@@ -28,8 +28,22 @@ export interface StaffProfessionalExperienceInterface {
   from: string;
   to: string;
 }
-
-export interface StaffInterface {
+interface StaffProfessionalInterface {
+  appointed_date: string;
+  year_id: string;
+  appointed_on: string;
+  promoted_on: string;
+  promotion_type: string;
+  level_id: string;
+  rank_id: string;
+  position_id: string;
+  type: string;
+  previous_grade: string;
+  current_grade: string;
+  appointed_subject: string;
+  major_subject: string;
+}
+export interface StaffInterface extends StaffProfessionalInterface {
   id: string;
   hired_year: string;
   hired_by: string;
@@ -64,6 +78,7 @@ export interface StaffInterface {
   bank_id: string;
   account_no: string;
   branch: string;
+  professional_details: StaffProfessionalInterface;
   // Other documents
   license_no: string;
   license_issued_date: string;
@@ -75,24 +90,14 @@ export interface StaffInterface {
 
   // academic details
   qualifications: StaffQualificationsInterface[];
+  academic_details: StaffQualificationsInterface[];
   // trainings
   trainings: StaffTrainingInterface[];
+  training_details: StaffTrainingInterface[];
   // professional_experiences
   professional_experiences: Partial<StaffProfessionalExperienceInterface>[];
   // professional Details
-  appointed_date: string;
-  year_id: string;
-  appointed_on: string;
-  promoted_on: string;
-  promotion_type: string;
-  level_id: string;
-  rank_id: string;
-  position_id: string;
-  type: string;
-  previous_grade: string;
-  current_grade: string;
-  appointed_subject: string;
-  major_subject: string;
+
   // emergency details
   emergency_contact_person_name: string;
   emergency_contact_person_relation: string;

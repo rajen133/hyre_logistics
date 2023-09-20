@@ -25,6 +25,7 @@ type formikSelectInputType = React.SelectHTMLAttributes<HTMLSelectElement> &
 
 export interface MySelectFieldInterface extends formikSelectInputType {
   isClearable?: boolean;
+  isCreatable?: boolean;
   customStyle?: { width?: string };
   option: {
     defaultLabel?: string;

@@ -1,6 +1,15 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { EditStaffPage, StaffPage } from "./pages";
+import { EditStaffPage, StaffPage, StaffDetailsPage } from "./pages";
+import { ParamsStringEnum } from "interfaces";
+import {
+  GeneralTab,
+  DocumentTab,
+  ExperienceTab,
+  QualificationTrainingTab,
+  AdditionalTab,
+} from "./tabs";
+
 import { StudentContextProvider } from "./context";
 
 function Index() {
@@ -8,6 +17,17 @@ function Index() {
     <Route path="/staff" Component={StudentContextProvider}>
       <Route path={""} element={<StaffPage />} />
       <Route path={"create"} element={<EditStaffPage />} />
+      <Route
+        path={`profile/:${ParamsStringEnum.ID}/*`}
+        element={<StaffDetailsPage />}
+      >
+        <Route path={""} element={<GeneralTab />} />
+        <Route path={"additional"} element={<AdditionalTab />} />
+        <Route path={"qualification"} element={<QualificationTrainingTab />} />
+        <Route path={"experience"} element={<ExperienceTab />} />
+        <Route path={"document"} element={<DocumentTab />} />
+        <Route path={"additional"} element={<AdditionalTab />} />
+      </Route>
     </Route>
   );
 }
