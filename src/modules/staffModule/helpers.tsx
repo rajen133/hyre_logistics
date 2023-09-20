@@ -84,7 +84,7 @@ export const StepperFormValues = {
       // health
       status: values?.status,
       disease: values?.disease,
-      medications: values?.medications,
+      medications: values?.medications || [],
       notes: values?.notes,
     };
   },
@@ -231,7 +231,7 @@ export const StaffFormStepper: FormStepperInterface[] = [
   {
     name: "Experience",
     step: 3,
-    formValues: StepperFormValues.academicDetails(),
+    formValues: StepperFormValues.experienceDetails(),
   },
   {
     name: "Documents",

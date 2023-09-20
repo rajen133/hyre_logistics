@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 import {
   FormWrapperComponent,
   MyButton,
@@ -14,12 +14,8 @@ import {
 } from "interfaces";
 import { FieldArray, useFormikContext } from "formik";
 import { StaffFormikValue } from "../helpers";
-import { OptionContext } from "../../../context";
-import { useOptionHook } from "../../../hooks";
-import {
-  decodeInformationOptionsHandler,
-  getHealthStatusOptionsHandler,
-} from "../../../utils";
+import { useOptionHook } from "hooks";
+import { decodeInformationOptionsHandler } from "utils";
 
 function ExperienceForm() {
   const { values } = useFormikContext<StaffInterface>();
@@ -27,7 +23,6 @@ function ExperienceForm() {
   const { getInformationOptionHandler } = useOptionHook();
   const levelOptions = getInformationOptionHandler(InformationEnum.LEVEL);
   const rankOptions = getInformationOptionHandler(InformationEnum.RANK);
-  const positionOptions = getInformationOptionHandler(InformationEnum.POSITION);
   function ExperienceTable({ removeHandler }): TableColumnInterface<any>[] {
     return [
       {

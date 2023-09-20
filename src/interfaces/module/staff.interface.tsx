@@ -102,6 +102,6 @@ export interface StaffInterface {
   //  health
   status: string;
   disease: string;
-  medications: string;
+  medications: string[];
   notes: string;
 }

@@ -14,19 +14,27 @@ import {
 } from "interfaces";
 import { FieldArray, useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
-import { decodeInformationOptionsHandler } from "utils";
+import {
+  decodeInformationOptionsHandler,
+  decodeSubjectOptionsHandler,
+} from "utils";
 
 import { StaffFormikValue } from "../helpers";
+import { OptionContext } from "context";
 
 function QualificationForm() {
   const { values } = useFormikContext<StaffInterface>();
   const { getInformationOptionHandler } = useOptionHook();
+  const {
+    options: { subjectOptions },
+  } = useContext(OptionContext);
   const qualificationOptions = getInformationOptionHandler(
     InformationEnum.QUALIFICATION
   );
   const trainingTypeOptions = getInformationOptionHandler(
     InformationEnum["TRAINING-TYPE"]
   );
+  const streamOptions = getInformationOptionHandler(InformationEnum["STREAM"]);
   function QualificationTable({ removeHandler }): TableColumnInterface<any>[] {
     return [
       {
@@ -52,13 +60,13 @@ function QualificationForm() {
         },
       },
       {
-        title: "Board",
+        title: "Board/University",
         render(renderData, key) {
           return (
             <MyTextField
               inputSize={"sm"}
               placeholder={"eg: NEB"}
-              name={`qualifications.${key}.board`}
+              name={`qualifications.${key}.university_or_board`}
             />
           );
         },
@@ -80,9 +88,11 @@ function QualificationForm() {
         title: "Stream",
         render(renderData, key) {
           return (
-            <MyTextField
+            <MySelectField
+              option={{
+                selectOptions: decodeInformationOptionsHandler(streamOptions),
+              }}
               inputSize={"sm"}
-              placeholder={"eg: Management"}
               name={`qualifications.${key}.stream`}
             />
           );
@@ -125,6 +135,18 @@ function QualificationForm() {
         },
       },
       {
+        title: "Organizer",
+        render(renderData, key) {
+          return (
+            <MyTextField
+              inputSize={"sm"}
+              placeholder={"eg: School"}
+              name={`trainings.${key}.organizer`}
+            />
+          );
+        },
+      },
+      {
         title: "Training Type",
         render(renderData, key) {
           return (
@@ -148,7 +170,7 @@ function QualificationForm() {
               inputSize={"sm"}
               placeholder={"YYYY"}
               type={"number"}
-              name={`trainings.${key}.year`}
+              name={`trainings.${key}.training_year`}
             />
           );
         },
@@ -157,9 +179,11 @@ function QualificationForm() {
         title: "Subject",
         render(renderData, key) {
           return (
-            <MyTextField
+            <MySelectField
+              option={{
+                selectOptions: decodeSubjectOptionsHandler(subjectOptions),
+              }}
               inputSize={"sm"}
-              placeholder={"eg: training"}
               name={`trainings.${key}.subject_id`}
             />
           );

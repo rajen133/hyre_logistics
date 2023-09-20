@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 import {
   FormWrapperComponent,
   MyAD_BSDateField,
@@ -17,20 +17,15 @@ import {
 import { useOptionHook } from "hooks";
 import {
   decodeBankOptionsHandler,
-  decodeHouseOptionsHandler,
   decodeInformationOptionsHandler,
-  decodeSectionOptionsHandler,
-  decodeYearOptionsHandler,
-  getBloodGroupOptionsHandler,
 } from "utils";
 import { OptionContext } from "context";
 import { useFormikContext } from "formik";
 
 function GeneralForm() {
-  const { values, errors } = useFormikContext<StaffInterface>();
-  console.log(errors);
+  const { values } = useFormikContext<StaffInterface>();
   const {
-    options: { yearOptions, bankOptions },
+    options: { bankOptions },
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
@@ -194,6 +189,7 @@ function GeneralForm() {
             name={"father_name"}
             placeholder={"eg: John Doe "}
             label={"Father name"}
+            isRequired
           />
           <MyTextField
             inputSize={"sm"}
@@ -233,7 +229,7 @@ function GeneralForm() {
             inputSize={"sm"}
             isRequired
             name={"contact_no"}
-            placeholder={"+977"}
+            placeholder={"eg: +977"}
             label={"Contact"}
           />
           <MyTextField
@@ -249,7 +245,7 @@ function GeneralForm() {
           <MySelectField
             inputSize={"sm"}
             name={"bank_id"}
-            label={"Bank"}
+            label={"Name"}
             option={{
               selectOptions: decodeBankOptionsHandler(bankOptions),
             }}

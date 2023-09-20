@@ -42,6 +42,10 @@ export const GenderOptionObj = {
   1: "Female",
   2: "Other",
 };
+export const MaritalOptionObj = {
+  0: "Married",
+  1: "Un-married",
+};
 
 export const HealthOptionObj = {
   0: "Healthy",

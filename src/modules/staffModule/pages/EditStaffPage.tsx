@@ -15,6 +15,7 @@ import {
   ExperienceForm,
   QualificationForm,
 } from "../forms";
+import { PageLinks } from "routes";
 
 function EditStaffPage() {
   const navigate = useNavigate();
@@ -31,7 +32,9 @@ function EditStaffPage() {
   };
   const submitHandler = async (values, actions) => {
     editStaffHandler(values, actions, {
-      onSuccess(): any {},
+      onSuccess(): any {
+        navigate(PageLinks.staff.viewStaff);
+      },
     });
   };
   const isLastStep = activeFormStep === StaffFormStepper.length - 1;

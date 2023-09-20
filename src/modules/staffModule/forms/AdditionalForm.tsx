@@ -1,14 +1,15 @@
 import React, { useContext } from "react";
+import { FieldArray, useFormikContext } from "formik";
 import {
   FormWrapperComponent,
+  MyButton,
   MySelectField,
   MyTextAreaInput,
   MyTextField,
 } from "components";
-import { InformationEnum, YearTypeEnum } from "interfaces";
+import { InformationEnum, StaffInterface, YearTypeEnum } from "interfaces";
 import { useOptionHook } from "hooks";
 import {
-  decodeGradeOptionsHandler,
   decodeInformationOptionsHandler,
   decodeSubjectOptionsHandler,
   decodeYearOptionsHandler,
@@ -20,6 +21,7 @@ function AdditionalForm() {
   const {
     options: { yearOptions, subjectOptions },
   } = useContext(OptionContext);
+  const { values } = useFormikContext<StaffInterface>();
   const { getInformationOptionHandler } = useOptionHook();
   const relationOptions = getInformationOptionHandler(InformationEnum.RELATION);
   const positionOptions = getInformationOptionHandler(InformationEnum.POSITION);
@@ -93,14 +95,6 @@ function AdditionalForm() {
               label={"Position"}
               isRequired
             />
-            {/*<MySelectField*/}
-            {/*  option={{*/}
-            {/*    selectOptions: [],*/}
-            {/*  }}*/}
-            {/*  inputSize={"sm"}*/}
-            {/*  name={"type"}*/}
-            {/*  label={"Type"}*/}
-            {/*/>*/}
             <MyTextField
               type={"number"}
               inputSize={"sm"}
@@ -182,11 +176,53 @@ function AdditionalForm() {
               name={"Disease"}
               label={"Disease"}
             />
-            <MyTextAreaInput
-              inputSize={"sm"}
-              label={"Medications"}
-              name={"medications"}
-            />
+            <div className={"input_container"}>
+              <span className={"input_label text-[12px]"}>Medications</span>
+              <FieldArray
+                name={"medications"}
+                render={({ remove, insert, push }) => {
+                  return (
+                    <div className={"flex flex-col  gap-2"}>
+                      {values?.medications?.map((e, key) => {
+                        return (
+                          <div key={key} className={"flex items-center gap-2"}>
+                            <div className={"grid w-full"}>
+                              <MyTextField
+                                inputSize={"sm"}
+                                name={`medications.${key}`}
+                                placeholder={`Enter medicine ${key + 1}`}
+                              />
+                            </div>
+                            <div className={"flex items-center gap-2"}>
+                              <MyButton
+                                colorType={"danger"}
+                                name={"Remove"}
+                                size={"sm"}
+                                onClick={() => remove(key)}
+                              />
+                              <MyButton
+                                name={"Add"}
+                                size={"sm"}
+                                onClick={() => insert(key + 1, "")}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                      {values?.medications?.length === 0 && (
+                        <div className={"flex items-start"}>
+                          <MyButton
+                            name={"Add"}
+                            size={"sm"}
+                            onClick={() => push("")}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                }}
+              />
+            </div>
             <MyTextAreaInput inputSize={"sm"} label={"Notes"} name={"notes"} />
           </div>
         </div>
