@@ -64,7 +64,7 @@ function GeneralForm() {
               inputSize={'sm'}
               name={'admitted_year'}
               label={'Admitted Year'}
-              placeholder={'YYYY'}
+              placeholder={'eg: 2070'}
               type={'number'}
               isRequired
             />
@@ -115,7 +115,7 @@ function GeneralForm() {
           </div>
         </FormWrapperComponent>
       )}
-      <FormWrapperComponent title={'Personal '}>
+      <FormWrapperComponent title={'Personal Information'}>
         <div className={'grid grid-cols-3 gap-3 items-start'}>
           <MyTextField
             inputSize={'sm'}

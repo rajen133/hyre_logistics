@@ -6,8 +6,8 @@ import {
   StaffProfessionalExperienceInterface,
   FormStepperInterface,
   GenderTypeEnum,
-} from "interfaces";
-import * as yup from "yup";
+} from 'interfaces';
+import * as yup from 'yup';
 
 export const StepperFormValues = {
   generalDetails: (values?: StaffInterface) => {
@@ -92,26 +92,25 @@ export const StepperFormValues = {
   academicDetails: (values?: Partial<StaffInterface>) => {
     return {
       qualifications:
-        values?.qualifications?.map((e) =>
-          StaffFormikValue.qualificationsInitialValue(e)
+        values?.qualifications?.map(e =>
+          StaffFormikValue.qualificationsInitialValue(e),
         ) || [],
       trainings:
-        values?.trainings?.map((e) =>
-          StaffFormikValue.trainingInitialValue(e)
-        ) || [],
+        values?.trainings?.map(e => StaffFormikValue.trainingInitialValue(e)) ||
+        [],
     };
   },
   experienceDetails: (values?: Partial<StaffInterface>) => ({
     professional_experiences:
-      values?.professional_experiences?.map((e) =>
-        StaffFormikValue.professionalExperienceInitialValue(e)
+      values?.professional_experiences?.map(e =>
+        StaffFormikValue.professionalExperienceInitialValue(e),
       ) || [],
   }),
   documentDetails: (values?: StaffInterface) => {
     return {
       //files
-      documents: values?.documents?.map((e) =>
-        StaffFormikValue.documentInitialValue(e)
+      documents: values?.documents?.map(e =>
+        StaffFormikValue.documentInitialValue(e),
       ) || [StaffFormikValue.documentInitialValue()],
     };
   },
@@ -138,7 +137,7 @@ export const StaffFormikValue = {
     };
   },
   professionalExperienceInitialValue: (
-    values?: Partial<StaffProfessionalExperienceInterface>
+    values?: Partial<StaffProfessionalExperienceInterface>,
   ) => {
     return {
       organization: values?.organization || undefined,
@@ -171,71 +170,71 @@ export const StaffFormikValue = {
   validationSchema: yup.object().shape({
     hired_year: yup
       .string()
-      .min(4, "invalid")
-      .max(4, "invalid")
-      .required("The hired year field is required."),
-    first_name: yup.string().required("The first name field is required."),
-    last_name: yup.string().required("The last name field is required."),
-    dob_bs: yup.string().required("The dob bs field is required."),
-    dob_ad: yup.string().required("The dob ad field is required."),
+      .min(4, 'invalid')
+      .max(4, 'invalid')
+      .required('The hired year field is required.'),
+    first_name: yup.string().required('The first name field is required.'),
+    last_name: yup.string().required('The last name field is required.'),
+    dob_bs: yup.string().required('The Date of Birth (BS) field is required.'),
+    dob_ad: yup.string().required('The Date of Birth (AD) field is required.'),
     permanent_address: yup
       .string()
-      .required("The permanent address field is required."),
+      .required('The Permanent Address field is required.'),
     temporary_address: yup
       .string()
-      .required("The temporary address field is required."),
-    contact_no: yup.string().required("The contact no field is required."),
-    email: yup.string().required("The email field is required."),
+      .required('The Residential Address field is required.'),
+    contact_no: yup.string().required('The contact no field is required.'),
+    email: yup.string().required('The email field is required.'),
     staff_type_id: yup
       .string()
-      .required("The staff type id field is required."),
+      .required('The staff type id field is required.'),
     appointed_date: yup
       .string()
-      .required("The appointed date field is required."),
+      .required('The appointed date field is required.'),
     emergency_contact_person_name: yup
       .string()
-      .required("The emergency contact person name field is required."),
+      .required('The Name field is required.'),
     emergency_contact_person_relation: yup
       .string()
-      .required("The emergency contact person relation field is required."),
+      .required('The Relation field is required.'),
     emergency_contact_person_contact_no: yup
       .string()
-      .required("The emergency contact person contact field is required."),
-    position_id: yup.string().required("The position field is required."),
-    year_id: yup.string().required("The year field is required."),
-    status: yup.string().required("The status field is required."),
+      .required('The Contact Number field is required.'),
+    position_id: yup.string().required('The position field is required.'),
+    year_id: yup.string().required('The year field is required.'),
+    status: yup.string().required('The status field is required.'),
     documents: yup.array().of(
       yup.object().shape({
-        document_type_id: yup.string().required("Document type is required"),
-        document: yup.array().min(1, "Document is required"),
-      })
+        document_type_id: yup.string().required('Document type is required'),
+        document: yup.array().min(1, 'Document is required'),
+      }),
     ),
   }),
 };
 
 export const StaffFormStepper: FormStepperInterface[] = [
   {
-    name: "General Details",
+    name: 'General Details',
     step: 0,
     formValues: StepperFormValues.generalDetails(),
   },
   {
-    name: "Additional Details",
+    name: 'Additional Details',
     step: 1,
     formValues: StepperFormValues.additionalDetails(),
   },
   {
-    name: "Qualification and Training",
+    name: 'Qualification and Training',
     step: 2,
     formValues: StepperFormValues.academicDetails(),
   },
   {
-    name: "Experience",
+    name: 'Experience',
     step: 3,
     formValues: StepperFormValues.experienceDetails(),
   },
   {
-    name: "Documents",
+    name: 'Documents',
     step: 4,
     formValues: StepperFormValues.documentDetails(),
   },

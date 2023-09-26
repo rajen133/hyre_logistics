@@ -1,12 +1,12 @@
-import React, { useContext } from "react";
+import React, { useContext } from 'react';
 
-import { OptionContext } from "context";
-import { FormWrapperComponent, TableComponent } from "components";
+import { OptionContext } from 'context';
+import { FormWrapperComponent, TableComponent } from 'components';
 import {
   StaffProfessionalExperienceInterface,
   TableColumnInterface,
-} from "interfaces";
-import { StaffContext } from "../context";
+} from 'interfaces';
+import { StaffContext } from '../context';
 
 function ExperienceTab() {
   const { staffDetails } = useContext(StaffContext);
@@ -16,19 +16,19 @@ function ExperienceTab() {
   function ExperienceTable(): TableColumnInterface<StaffProfessionalExperienceInterface>[] {
     return [
       {
-        title: "#",
+        title: '#',
         render(renderData, key) {
           return <span>{key + 1}.</span>;
         },
       },
       {
-        title: "Organization",
+        title: 'Organization',
         render(renderData) {
           return <span>{renderData?.organization}</span>;
         },
       },
       {
-        title: "Level",
+        title: 'Level',
         render(renderData) {
           return (
             <span>
@@ -38,7 +38,7 @@ function ExperienceTab() {
         },
       },
       {
-        title: "Rank",
+        title: 'Rank',
         render(renderData) {
           return (
             <span>
@@ -48,7 +48,7 @@ function ExperienceTab() {
         },
       },
       {
-        title: "Position",
+        title: 'Position',
         render(renderData) {
           return (
             <span>
@@ -58,13 +58,13 @@ function ExperienceTab() {
         },
       },
       {
-        title: "From",
+        title: 'From',
         render(renderData) {
           return <span>{renderData?.from}</span>;
         },
       },
       {
-        title: "To",
+        title: 'To',
         render(renderData) {
           return <span>{renderData?.to}</span>;
         },
@@ -73,8 +73,8 @@ function ExperienceTab() {
   }
 
   return (
-    <div className={"flex flex-col gap-5"}>
-      <FormWrapperComponent title={"Experience"}>
+    <div className={'flex flex-col gap-5'}>
+      <FormWrapperComponent title={'Professional Experience'}>
         <TableComponent
           column={ExperienceTable()}
           dataSource={staffDetails?.professional_experiences}
