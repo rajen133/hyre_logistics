@@ -34,6 +34,9 @@ function QualificationForm() {
   const trainingTypeOptions = getInformationOptionHandler(
     InformationEnum["TRAINING-TYPE"]
   );
+  const divisionOptions = getInformationOptionHandler(
+    InformationEnum["QUALIFICATION_DIVISION"]
+  );
   const streamOptions = getInformationOptionHandler(InformationEnum["STREAM"]);
   function QualificationTable({ removeHandler }): TableColumnInterface<any>[] {
     return [
@@ -102,9 +105,14 @@ function QualificationForm() {
         title: "Division",
         render(renderData, key) {
           return (
-            <MyTextField
+            <MySelectField
+              option={{
+                selectOptions: decodeInformationOptionsHandler(
+                  divisionOptions,
+                  "category"
+                ),
+              }}
               inputSize={"sm"}
-              placeholder={"eg: first division"}
               name={`qualifications.${key}.division`}
             />
           );

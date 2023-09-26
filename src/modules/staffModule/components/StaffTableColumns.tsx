@@ -96,6 +96,12 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
                 },
               },
               {
+                name: "Edit Profile",
+                handler() {
+                  navigate(PageLinks.staff.editStaffDetails(renderData?.id));
+                },
+              },
+              {
                 name: "Delete",
                 handler() {
                   deleteStaffHandler(renderData?.id, {

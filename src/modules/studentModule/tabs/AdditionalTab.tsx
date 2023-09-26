@@ -14,14 +14,26 @@ function AdditionalTab() {
               name={"Status"}
               value={HealthOptionObj[studentDetails?.status] || "-"}
             />
-            <NameValueComponent
-              name={"Disease"}
-              value={studentDetails?.disease || "-"}
-            />
-            <NameValueComponent
-              name={"Medications"}
-              value={studentDetails?.medications || "-"}
-            />
+            <div className={"input_container"}>
+              <span className={"font-semibold text-black text-[14px]"}>
+                Diseases
+              </span>
+              <ul>
+                {studentDetails?.disease?.map((e, key) => {
+                  return <li key={key}>{e}</li>;
+                })}
+              </ul>
+            </div>
+            <div className={"input_container"}>
+              <span className={"font-semibold text-black text-[14px]"}>
+                Medications
+              </span>
+              <ul>
+                {studentDetails?.medications?.map((e, key) => {
+                  return <li key={key}>{e}</li>;
+                })}
+              </ul>
+            </div>
             <NameValueComponent
               name={"Notes"}
               value={studentDetails?.notes || "-"}

@@ -171,10 +171,14 @@ function AdditionalForm() {
               label={"Status"}
               name={"status"}
             />
-            <MyTextAreaInput
+            <MySelectField
+              isCreatable
               inputSize={"sm"}
-              name={"Disease"}
-              label={"Disease"}
+              option={{
+                selectOptions: [],
+              }}
+              label={"Diseases"}
+              name={"disease"}
             />
             <MySelectField
               isCreatable

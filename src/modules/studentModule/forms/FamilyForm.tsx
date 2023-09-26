@@ -56,10 +56,10 @@ function AdditionalForm() {
                         isRequired
                         inputSize={"sm"}
                         option={{
-                          selectOptions: decodeInformationOptionsHandler(
-                            relationshipOptions,
-                            "category"
-                          ),
+                          selectOptions:
+                            decodeInformationOptionsHandler(
+                              relationshipOptions
+                            ),
                         }}
                         name={`families.${index}.relationship`}
                         label={"Relationship"}

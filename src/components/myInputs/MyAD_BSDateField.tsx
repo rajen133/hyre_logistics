@@ -36,7 +36,7 @@ export default function MyAD_BSDateField({
         //  convert it to bs
         value = new Date(value);
         const bsDate = NepaliDate.fromAD(value).getBS();
-        let dateFormat = `${bsDate?.year}-${bsDate?.month}-${bsDate?.date}`;
+        let dateFormat = `${bsDate?.year}-${bsDate?.month + 1}-${bsDate?.date}`;
 
         await setFieldValue(
           bsDateFieldName,
@@ -45,7 +45,7 @@ export default function MyAD_BSDateField({
       } else {
         // convert it to ad
         const adDate = new NepaliDate(value).getAD();
-        let dateFormat = `${adDate?.year}-${adDate?.month}-${adDate?.date}`;
+        let dateFormat = `${adDate?.year}-${adDate?.month + 1}-${adDate?.date}`;
 
         await setFieldValue(
           adDateFieldName,

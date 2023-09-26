@@ -18,6 +18,10 @@ function Index() {
       <Route path={""} element={<StaffPage />} />
       <Route path={"create"} element={<EditStaffPage />} />
       <Route
+        path={`edit/:${ParamsStringEnum.ID}`}
+        element={<EditStaffPage />}
+      />
+      <Route
         path={`profile/:${ParamsStringEnum.ID}/*`}
         element={<StaffDetailsPage />}
       >

@@ -41,7 +41,7 @@ export const StaffContext = createContext<ContextInterface>({
 });
 
 const DataContextProvider = () => {
-  const { postApi, getApi, deleteApi } = Api();
+  const { postApi, getApi, deleteApi, putApi } = Api();
   const [staffs, setStaffs] = useState([]);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -97,8 +97,13 @@ const DataContextProvider = () => {
         setLoadingState(true);
         const isEdit = values?.id;
         let res, message;
-        res = await postApi(ApiUrl.staff.post_addStaff, values);
-        message = "Staff added successfully";
+        if (isEdit) {
+          res = await putApi(ApiUrl.staff.put_editStaff(isEdit), values);
+          message = "Staff updated successfully";
+        } else {
+          res = await postApi(ApiUrl.staff.post_addStaff, values);
+          message = "Staff added successfully";
+        }
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -109,13 +114,14 @@ const DataContextProvider = () => {
             actions?.setFieldError(e, err?.message[e]?.join(","));
           });
         }
-        setErrorState(true, err?.message);
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
         }
       } finally {
-        typeof actions?.setSubmitting === "function" &&
-          actions?.setSubmitting(false);
         setLoadingState(false);
       }
     },

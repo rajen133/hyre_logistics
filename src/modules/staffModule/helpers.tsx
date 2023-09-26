@@ -40,7 +40,7 @@ export const StepperFormValues = {
       father_name: values?.father_name,
       mother_name: values?.mother_name,
       spouse_name: values?.spouse_name,
-      will_person: values?.will_person,
+      // will_person: values?.will_person,
 
       // bank details
       bank_id: values?.bank_id,
@@ -60,32 +60,33 @@ export const StepperFormValues = {
   additionalDetails: (values?: StaffInterface) => {
     return {
       // professional Details
-      appointed_date: values?.appointed_date,
-      year_id: values?.year_id,
-      appointed_on: values?.appointed_on,
-      promoted_on: values?.promoted_on,
-      promotion_type: values?.promotion_type,
-      level_id: values?.level_id,
-      rank_id: values?.rank_id,
-      position_id: values?.position_id,
-      type: values?.type,
-      previous_grade: values?.previous_grade,
-      current_grade: values?.current_grade,
-      appointed_subject: values?.appointed_subject,
-      major_subject: values?.major_subject,
+      appointed_date: values?.appointed_date || undefined,
+      year_id: values?.year_id || undefined,
+      appointed_on: values?.appointed_on || undefined,
+      promoted_on: values?.promoted_on || undefined,
+      promotion_type: values?.promotion_type || undefined,
+      level_id: values?.level_id || undefined,
+      rank_id: values?.rank_id || undefined,
+      position_id: values?.position_id || undefined,
+      type: values?.type || undefined,
+      previous_grade: values?.previous_grade || undefined,
+      current_grade: values?.current_grade || undefined,
+      appointed_subject: values?.appointed_subject || undefined,
+      major_subject: values?.major_subject || undefined,
 
       //emergency
-      emergency_contact_person_name: values?.emergency_contact_person_name,
+      emergency_contact_person_name:
+        values?.emergency_contact_person_name || undefined,
       emergency_contact_person_relation:
-        values?.emergency_contact_person_relation,
+        values?.emergency_contact_person_relation || undefined,
       emergency_contact_person_contact_no:
-        values?.emergency_contact_person_contact_no,
+        values?.emergency_contact_person_contact_no || undefined,
 
       // health
-      status: values?.status,
-      disease: values?.disease,
+      status: values?.status || undefined,
+      disease: values?.disease || [],
       medications: values?.medications || [],
-      notes: values?.notes,
+      notes: values?.notes || undefined,
     };
   },
   academicDetails: (values?: Partial<StaffInterface>) => {
@@ -118,44 +119,44 @@ export const StepperFormValues = {
 export const StaffFormikValue = {
   documentInitialValue: (values?: DocumentInterface) => {
     return {
-      document_type_id: values?.document_type_id,
+      document_type_id: values?.document_type_id || undefined,
       document: values?.document || [],
     };
   },
   trainingInitialValue: (values?: StaffTrainingInterface) => {
     return {
-      training_type: values?.training_type,
-      training_year: values?.training_year,
-      subject_id: values?.subject_id,
-      duration: values?.duration,
-      from: values?.from,
-      to: values?.to,
+      training_type: values?.training_type || undefined,
+      training_year: values?.training_year || undefined,
+      subject_id: values?.subject_id || undefined,
+      duration: values?.duration || undefined,
+      from: values?.from || undefined,
+      to: values?.to || undefined,
 
-      level: values?.level,
-      rank: values?.rank,
-      organizer: values?.organizer,
+      level: values?.level || undefined,
+      rank: values?.rank || undefined,
+      organizer: values?.organizer || undefined,
     };
   },
   professionalExperienceInitialValue: (
     values?: Partial<StaffProfessionalExperienceInterface>
   ) => {
     return {
-      organization: values?.organization,
-      level_id: values?.level_id,
-      rank_id: values?.rank_id,
-      position_id: values?.position_id,
-      staff_type_id: values?.staff_type_id,
-      from: values?.from,
-      to: values?.to,
+      organization: values?.organization || undefined,
+      level_id: values?.level_id || undefined,
+      rank_id: values?.rank_id || undefined,
+      position_id: values?.position_id || undefined,
+      staff_type_id: values?.staff_type_id || undefined,
+      from: values?.from || undefined,
+      to: values?.to || undefined,
     };
   },
   qualificationsInitialValue: (values?: StaffQualificationsInterface) => {
     return {
-      qualification: values?.qualification,
-      university_or_board: values?.university_or_board,
-      passed_year: values?.passed_year,
-      stream: values?.stream,
-      division: values?.division,
+      qualification: values?.qualification || undefined,
+      university_or_board: values?.university_or_board || undefined,
+      passed_year: values?.passed_year || undefined,
+      stream: values?.stream || undefined,
+      division: values?.division || undefined,
     };
   },
   initialValues: (values?: StaffInterface) => {

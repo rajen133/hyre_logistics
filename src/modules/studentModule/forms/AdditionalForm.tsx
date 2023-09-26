@@ -59,16 +59,21 @@ function AdditionalForm() {
               label={"Status"}
               name={"status"}
             />
-            <MyTextAreaInput
+            <MySelectField
               inputSize={"sm"}
-              name={"Disease"}
-              label={"Disease"}
+              isCreatable
+              label={"Diseases"}
+              option={{ selectOptions: [] }}
+              name={"disease"}
             />
-            <MyTextAreaInput
+            <MySelectField
               inputSize={"sm"}
+              isCreatable
               label={"Medications"}
+              option={{ selectOptions: [] }}
               name={"medications"}
             />
+
             <MyTextAreaInput inputSize={"sm"} label={"Notes"} name={"notes"} />
           </div>
         </div>

@@ -16,6 +16,7 @@ const PageLinks = {
     viewStaff: "/staff",
     createStaff: "/staff/create",
     viewStaffDetails: (id: string) => `/staff/profile/${id}`,
+    editStaffDetails: (id: string) => `/staff/edit/${id}`,
   },
   grade: {
     viewGrade: "/setting/grades",

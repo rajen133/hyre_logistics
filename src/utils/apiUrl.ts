@@ -64,9 +64,10 @@ export default {
   },
   staff: {
     get_staffs: `/record/api/v1/staff`,
-    get_staffDetails: (sID: string) => `/record/api/v1/staff/${sID}`,
+    get_staffDetails: (id: string) => `/record/api/v1/staff/${id}`,
     post_addStaff: `/record/api/v1/staff`,
     delete_staff: (id: string) => `/record/api/v1/staff/${id}`,
+    put_editStaff: (id: string) => `/record/api/v1/staff/${id}`,
   },
   yearType: {
     get_yearType: "/setting/api/v1/year-types",

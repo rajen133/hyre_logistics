@@ -28,6 +28,7 @@ export enum InformationEnum {
   "WATER-SOURCE" = "water-source",
   "STAFF-TYPE" = "staff-type",
   "WATER-TREATMENT" = "water-treatment",
+  "QUALIFICATION_DIVISION" = "qualification-division",
 }
 
 export enum YearTypeEnum {

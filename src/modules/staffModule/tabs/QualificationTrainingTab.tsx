@@ -127,13 +127,13 @@ function QualificationTab() {
       <FormWrapperComponent title={"Qualifications"}>
         <TableComponent
           column={QualificationTable()}
-          dataSource={staffDetails?.academic_details || []}
+          dataSource={staffDetails?.qualifications || []}
         />
       </FormWrapperComponent>
       <FormWrapperComponent title={"Trainings"}>
         <TableComponent
           column={TrainingTable()}
-          dataSource={staffDetails?.training_details}
+          dataSource={staffDetails?.trainings}
         />
       </FormWrapperComponent>
     </div>

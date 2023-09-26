@@ -29,7 +29,7 @@ export default function MyTextAreaField({
       </label>
       <textarea
         id={props?.name}
-        className={` input_style h-auto rounded-md border-gray-200 border-2  ${
+        className={` input_style h-auto min-h-[40px] rounded-md border-gray-200 border-2  ${
           isError && "border-red-500"
         }   ${
           inputSize === "sm"

@@ -106,7 +106,7 @@ export interface StaffInterface extends StaffProfessionalInterface {
   documents: DocumentInterface[];
   //  health
   status: string;
-  disease: string;
+  disease: string[];
   medications: string[];
   notes: string;
 }

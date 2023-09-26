@@ -82,7 +82,7 @@ export interface StudentInterface {
   families: StudentFamilyInterface[];
   //  health
   status: string;
-  disease: string;
-  medications: string;
+  disease: string[];
+  medications: string[];
   notes: string;
 }

@@ -124,7 +124,10 @@ const DataContextProvider = () => {
             actions?.setFieldError(e, err?.message[e]?.join(","));
           });
         }
-        setErrorState(true, err?.message);
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
         }

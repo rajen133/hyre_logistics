@@ -2,7 +2,6 @@ import React from "react";
 import { render } from "utils/test-utils";
 import { StaffContext } from "../../context";
 import { ExperienceTab } from "../";
-
 const StaffDetails: any = {
   id: "9a2da379-f87b-48eb-8155-acb631b208d8",
   hired_year: 2059,
@@ -38,7 +37,7 @@ const StaffDetails: any = {
   cit_no: "0000000",
   address: null,
   hired_by: "cda5ddd0-c0fb-4f41-98c4-365d39b70baf",
-  appointed_date: "2023-09-21",
+  appointed_date: "2023-09-22",
   image: null,
   teaching_language: null,
   middle_name: null,
@@ -48,23 +47,7 @@ const StaffDetails: any = {
   emergency_contact_person_name: "Heor",
   emergency_contact_person_relation: "Father",
   emergency_contact_person_contact_no: "9855123986",
-  professional_details: {
-    id: "9a2da379-fab0-4265-a561-c568e1e5892a",
-    staff_id: "9a2da379-f87b-48eb-8155-acb631b208d8",
-    year_id: "92d857d3-f8bd-48dd-ad4b-eee9bb2c62ad",
-    appointed_on: null,
-    promoted_on: null,
-    promotion_type: null,
-    level_id: "16610765-bb3e-420f-9156-3b7aea2d1e1c",
-    rank_id: "a94435bd-f0bf-4ffd-9624-831b2f529616",
-    position_id: "1a6e0dd6-995c-4d4a-bb1c-5310e0ca92dc",
-    type: null,
-    previous_grade: null,
-    current_grade: null,
-    appointed_subject: null,
-    major_subject: null,
-  },
-  academic_details: [
+  qualifications: [
     {
       id: "9a2da379-fc16-4336-b2fa-8627f1617573",
       staff_id: "9a2da379-f87b-48eb-8155-acb631b208d8",
@@ -75,7 +58,7 @@ const StaffDetails: any = {
       division: "1st",
     },
   ],
-  training_details: [
+  trainings: [
     {
       id: "9a2da379-fd98-4e17-ae19-d1cca6609dcf",
       training_type: "10380ac4-fb54-4dd1-a23d-33842bbab282",
@@ -112,10 +95,27 @@ const StaffDetails: any = {
       staff_id: "9a2da379-f87b-48eb-8155-acb631b208d8",
       year_id: "92d857d3-f8bd-48dd-ad4b-eee9bb2c62ad",
       document_type_id: "0be5615c-880f-48fe-9c92-6d2f7075ca50",
-      document:
-        '["http:\\/\\/45.115.219.39\\/file\\/61541db9-10ef-4847-8f3c-0e8142c6fa18\\/a06064ab456fab48cab75b4bdf3cf5539cfed0ccab7a9a49e71622fec23be4a3.png"]',
+      document: [
+        "http://45.115.219.39/file/61541db9-10ef-4847-8f3c-0e8142c6fa18/a06064ab456fab48cab75b4bdf3cf5539cfed0ccab7a9a49e71622fec23be4a3.png",
+      ],
     },
   ],
+  status: "1",
+  disease: null,
+  medications: ["htllo"],
+  notes: "asdf",
+  year_id: "92d857d3-f8bd-48dd-ad4b-eee9bb2c62ad",
+  appointed_on: null,
+  promoted_on: null,
+  promotion_type: null,
+  level_id: "16610765-bb3e-420f-9156-3b7aea2d1e1c",
+  rank_id: "a94435bd-f0bf-4ffd-9624-831b2f529616",
+  position_id: "1a6e0dd6-995c-4d4a-bb1c-5310e0ca92dc",
+  type: null,
+  previous_grade: null,
+  current_grade: null,
+  appointed_subject: null,
+  major_subject: null,
 };
 
 describe("<ExperienceTab/>", () => {

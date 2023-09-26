@@ -1,8 +1,8 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 import { Formik } from "formik";
 import { PageTemplate } from "templates";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { FormSubmitButtonsComponent } from "components";
 
 import { StaffFormikValue, StaffFormStepper } from "../helpers";
@@ -16,13 +16,23 @@ import {
   QualificationForm,
 } from "../forms";
 import { PageLinks } from "routes";
+import { ParamsStringEnum } from "interfaces";
 
 function EditStaffPage() {
   const navigate = useNavigate();
+  const params = useParams<ParamsStringEnum>();
+  const editID = params?.id;
   const {
-    handlers: { editStaffHandler },
+    staffDetails,
+    handlers: { editStaffHandler, getStaffDetailsHandler },
   } = useContext(StaffContext);
   const [activeFormStep, setActiveStep] = useState(0);
+
+  useEffect(() => {
+    if (editID) {
+      getStaffDetailsHandler(editID);
+    }
+  }, [editID]);
 
   const setActiveStepHandler = (index: number) => {
     if (!(index >= 0 && index < StaffFormStepper.length)) {
@@ -61,19 +71,19 @@ function EditStaffPage() {
   return (
     <PageTemplate
       transparentBg={true}
-      title={"Create Staff"}
+      title={editID ? "Edit Staff" : "Create Staff"}
       breadcrumb={[
         {
           name: "Staff",
         },
         {
-          name: "Create",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
         enableReinitialize
-        initialValues={StaffFormikValue.initialValues()}
+        initialValues={StaffFormikValue.initialValues(editID && staffDetails)}
         validationSchema={StaffFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
