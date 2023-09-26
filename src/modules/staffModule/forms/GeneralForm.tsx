@@ -107,7 +107,9 @@ function GeneralForm() {
           adDateFieldName={'dob_ad'}
         />
         <div className={'flex flex-col gap-4 pt-2'}>
-          <span className={'input_label text-[12px]'}>Gender</span>
+          <span className={'input_label text-[12px]'}>
+            Gender <span className={'text-red-500 '}>*</span>
+          </span>
           <div className={'flex items-center gap-3'}>
             <MyCheckInput
               inputSize={'sm'}
