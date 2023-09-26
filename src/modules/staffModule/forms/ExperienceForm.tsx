@@ -1,21 +1,21 @@
-import React from "react";
+import React from 'react';
 import {
   FormWrapperComponent,
   MyButton,
   MySelectField,
   MyTextField,
   TableComponent,
-} from "components";
+} from 'components';
 import {
   IconTypeEnum,
   InformationEnum,
   StaffInterface,
   TableColumnInterface,
-} from "interfaces";
-import { FieldArray, useFormikContext } from "formik";
-import { StaffFormikValue } from "../helpers";
-import { useOptionHook } from "hooks";
-import { decodeInformationOptionsHandler } from "utils";
+} from 'interfaces';
+import { FieldArray, useFormikContext } from 'formik';
+import { StaffFormikValue } from '../helpers';
+import { useOptionHook } from 'hooks';
+import { decodeInformationOptionsHandler } from 'utils';
 
 function ExperienceForm() {
   const { values } = useFormikContext<StaffInterface>();
@@ -26,101 +26,101 @@ function ExperienceForm() {
   function ExperienceTable({ removeHandler }): TableColumnInterface<any>[] {
     return [
       {
-        title: "#",
+        title: '#',
         render(renderData, key) {
           return <span>{key + 1}.</span>;
         },
       },
       {
-        title: "Organization",
+        title: 'Organization',
         render(renderData, key) {
           return (
             <MyTextField
-              inputSize={"sm"}
-              placeholder={"eg: Orchid English School"}
+              inputSize={'sm'}
+              placeholder={'eg: Orchid English School'}
               name={`professional_experiences.${key}.organization`}
             />
           );
         },
       },
       {
-        title: "Level",
+        title: 'Level',
         render(renderData, key) {
           return (
             <MySelectField
               option={{
                 selectOptions: decodeInformationOptionsHandler(levelOptions),
               }}
-              inputSize={"sm"}
-              placeholder={"eg: Teacher"}
+              inputSize={'sm'}
+              placeholder={'eg: Teacher'}
               name={`professional_experiences.${key}.level_id`}
             />
           );
         },
       },
       {
-        title: "Rank",
+        title: 'Rank',
         render(renderData, key) {
           return (
             <MySelectField
               option={{
                 selectOptions: decodeInformationOptionsHandler(rankOptions),
               }}
-              inputSize={"sm"}
-              placeholder={"eg: 2"}
+              inputSize={'sm'}
+              placeholder={'eg: 2'}
               name={`professional_experiences.${key}.rank_id`}
             />
           );
         },
       },
       {
-        title: "Position",
+        title: 'Position',
         render(renderData, key) {
           return (
             <MySelectField
               option={{
                 selectOptions: decodeInformationOptionsHandler(levelOptions),
               }}
-              inputSize={"sm"}
+              inputSize={'sm'}
               name={`professional_experiences.${key}.position_id`}
             />
           );
         },
       },
       {
-        title: "From",
+        title: 'From',
         render(renderData, key) {
           return (
             <MyTextField
-              type={"date"}
-              inputSize={"sm"}
+              type={'date'}
+              inputSize={'sm'}
               name={`professional_experiences.${key}.from`}
             />
           );
         },
       },
       {
-        title: "To",
+        title: 'To',
         render(renderData, key) {
           return (
             <MyTextField
-              type={"date"}
-              inputSize={"sm"}
+              type={'date'}
+              inputSize={'sm'}
               name={`professional_experiences.${key}.to`}
             />
           );
         },
       },
       {
-        title: "",
+        title: '',
         render(renderData) {
           return (
             <MyButton
-              size={"sm"}
+              size={'sm'}
               onClick={removeHandler}
-              name={"Remove"}
+              name={'Remove'}
               iconType={IconTypeEnum.DELETE}
-              colorType={"danger"}
+              colorType={'danger'}
             />
           );
         },
@@ -129,21 +129,21 @@ function ExperienceForm() {
   }
 
   return (
-    <div className={"flex flex-col gap-5"}>
-      <FormWrapperComponent title={"Experience"}>
+    <div className={'flex flex-col gap-5'}>
+      <FormWrapperComponent title={'Professional Experience'}>
         <FieldArray
-          name={"professional_experiences"}
+          name={'professional_experiences'}
           render={({ remove, push }) => {
             return (
-              <div className={"flex flex-col gap-5"}>
+              <div className={'flex flex-col gap-5'}>
                 <TableComponent
                   column={ExperienceTable({ removeHandler: remove })}
                   dataSource={values?.professional_experiences}
                 />
                 <div>
                   <MyButton
-                    name={"Add More"}
-                    size={"sm"}
+                    name={'Add More'}
+                    size={'sm'}
                     isOutline
                     onClick={() =>
                       push(StaffFormikValue.trainingInitialValue())

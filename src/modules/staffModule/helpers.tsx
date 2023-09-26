@@ -229,7 +229,7 @@ export const StaffFormStepper: FormStepperInterface[] = [
     formValues: StepperFormValues.academicDetails(),
   },
   {
-    name: 'Experience',
+    name: 'Professional Experience',
     step: 3,
     formValues: StepperFormValues.experienceDetails(),
   },

@@ -232,7 +232,7 @@ function GeneralForm() {
             isRequired
             name={'contact_no'}
             placeholder={'eg: +977'}
-            label={'Contact'}
+            label={'Contact Number'}
           />
           <MyTextField
             inputSize={'sm'}
@@ -255,14 +255,12 @@ function GeneralForm() {
           <MyTextField
             inputSize={'sm'}
             name={'branch'}
-            isRequired
             placeholder={'eg: Putalisadak, Kathmandu '}
             label={'Branch'}
           />
           <MyTextField
             inputSize={'sm'}
             name={'account_no'}
-            isRequired
             placeholder={'eg: 1245125454a54aw45 '}
             label={'Account number'}
           />{' '}
