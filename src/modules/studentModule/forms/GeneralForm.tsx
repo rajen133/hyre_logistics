@@ -147,21 +147,8 @@ function GeneralForm() {
           placeholder={'eg: जोन कुमार डो '}
           label={'Name (in Nepali)'}
         />
-        <MyTextField
-          inputSize={'sm'}
-          name={'email'}
-          placeholder={'eg: johndoe@smis.com'}
-          label={'Email'}
-        />
-        <MyTextField
-          inputSize={'sm'}
-          isRequired
-          name={'contact_no'}
-          placeholder={'+977'}
-          label={'Contact Number'}
-        />
-      </div>
-      <div className={'grid grid-cols-3 gap-3 items-start'}>
+        {/* </div>
+      <div className={'grid grid-cols-3 gap-3 items-start'}> */}
         <MyAD_BSDateField
           inputSize={'sm'}
           label={'Date of Birth'}
@@ -228,7 +215,7 @@ function GeneralForm() {
           label={'Image'}
         />
       </div>
-      <FormWrapperComponent title={'Address'}>
+      <FormWrapperComponent title={'Contact Information'}>
         <div className={'grid grid-cols-3 gap-3  items-start'}>
           <MyTextField
             inputSize={'sm'}
@@ -244,9 +231,23 @@ function GeneralForm() {
             placeholder={'eg: Sundar tole, Jadibutti, Kathmandu '}
             label={'Residential Address'}
           />
+          <MyTextField
+            inputSize={'sm'}
+            isRequired
+            name={'contact_no'}
+            placeholder={'+977'}
+            label={'Contact Number'}
+          />
+
+          <MyTextField
+            inputSize={'sm'}
+            name={'email'}
+            placeholder={'eg: johndoe@smis.com'}
+            label={'Email'}
+          />
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={'Others'}>
+      <FormWrapperComponent title={'Other Information'}>
         <div className={'flex flex-col gap-3  '}>
           <div className={'grid grid-cols-3 gap-3  items-start'}>
             <MySelectField
