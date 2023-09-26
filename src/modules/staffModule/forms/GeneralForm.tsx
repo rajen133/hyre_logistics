@@ -135,7 +135,10 @@ function GeneralForm() {
           </div>
         </div>{' '}
         <div className={'flex flex-col gap-4 pt-2'}>
-          <span className={'input_label text-[12px]'}>Marital status</span>
+          <span className={'input_label text-[12px]'}>
+            Marital status
+            <span className={'text-red-500 '}>*</span>
+          </span>
           <div className={'flex items-center gap-3'}>
             <MyCheckInput
               inputSize={'sm'}
