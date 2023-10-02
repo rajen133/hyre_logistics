@@ -1,24 +1,24 @@
-import React, { useContext } from "react";
-import { createContext, useEffect, useState } from "react";
+import React, { useContext } from 'react';
+import { createContext, useEffect, useState } from 'react';
 
-import { toast, ToastContainer } from "react-toastify";
+import { toast, ToastContainer } from 'react-toastify';
 
-import { clearAuthToken, getAuthToken, setAuthToken, apiUrl } from "utils";
-import { AuthTokenENUM, UserInterface } from "interfaces";
-import { useNavigate } from "react-router-dom";
-import { Loader } from "components";
-import { PageLinks } from "routes";
-import { Api } from "services";
+import { clearAuthToken, getAuthToken, setAuthToken, apiUrl } from 'utils';
+import { AuthTokenENUM, UserInterface } from 'interfaces';
+import { useNavigate } from 'react-router-dom';
+import { Loader } from 'components';
+import { PageLinks } from 'routes';
+import { Api } from 'services';
 
-import { AppContextInterface } from "./interfaces";
-import { OptionContext } from "../optionContext";
+import { AppContextInterface } from './interfaces';
+import { OptionContext } from '../optionContext';
 
 export const AppContext = createContext<AppContextInterface>({
   state: {
     profileDetails: null,
     isActionSuccess: false,
     isError: false,
-    message: "",
+    message: '',
     isAuthenticated: false,
     isLoading: false,
     isAuthLoading: false,
@@ -40,7 +40,7 @@ const AppProvider = ({ children }) => {
   const [isActionSuccess, setActionSuccess] = useState(false);
   const [isAuthenticated, setAuthenticated] = useState(false);
   const [isAuthLoading, setAuthLoading] = useState(true);
-  const [message, setMessage] = useState<string>("");
+  const [message, setMessage] = useState<string>('');
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const navigate = useNavigate();
   const { handlers } = useContext(OptionContext);
@@ -100,12 +100,12 @@ const AppProvider = ({ children }) => {
   useEffect(() => {
     if (isActionSuccess) {
       toast.success(message, {
-        onClose: () => setSuccessState(false, ""),
+        onClose: () => setSuccessState(false, ''),
       });
     }
     if (isError) {
       toast.error(message, {
-        onClose: () => setErrorState(false, ""),
+        onClose: () => setErrorState(false, ''),
       });
     }
   }, [isError, isActionSuccess]);
@@ -163,7 +163,7 @@ const AppProvider = ({ children }) => {
     <AppContext.Provider value={contextValue}>
       {children}
       {isLoading && <Loader />}
-      <ToastContainer autoClose={1000} position={"bottom-right"} />
+      <ToastContainer autoClose={5000} position={'bottom-right'} />
     </AppContext.Provider>
   );
 };
