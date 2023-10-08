@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import * as path from "node:path";
-
+import react from "@vitejs/plugin-react";
 export default defineConfig({
   test: {
     globals: true,
@@ -10,7 +10,7 @@ export default defineConfig({
   server: {
     port: 3000,
   },
-  // plugins: [react()],
+  plugins: [react()],
   resolve: {
     alias: {
       configs: path.resolve(__dirname, "src/configs"),

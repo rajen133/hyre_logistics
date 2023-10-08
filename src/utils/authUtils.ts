@@ -6,11 +6,15 @@ const KEY = import.meta.env.VITE_API_ENCRYPT_KEY;
 export const getAuthToken = (
   type: AuthTokenENUM = AuthTokenENUM.accessToken
 ) => {
-  let token = localStorage.getItem(type);
-  if (token) {
-    token = CryptoJs.AES.decrypt(token, KEY).toString(CryptoJs.enc.Utf8);
+  try {
+    let token = localStorage.getItem(type);
+    if (token) {
+      token = CryptoJs.AES.decrypt(token, KEY).toString(CryptoJs.enc.Utf8);
+    }
+    return token;
+  } catch (err) {
+    clearAuthToken(type);
   }
-  return token;
 };
 
 export const clearAuthToken = (
