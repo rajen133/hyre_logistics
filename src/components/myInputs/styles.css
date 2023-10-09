@@ -34,8 +34,14 @@ input[data-autocompleted] {
   @apply ring-transparent outline-none
 }
 
-.hide-date-calendar::-webkit-inner-spin-button,
-.hide-date-calendar::-webkit-calendar-picker-indicator {
-  display: none;
-  -webkit-appearance: none;
+
+.date-picker-icon>button{
+  outline: 0px !important;
+  @apply border-none w-[23px] h-[23px];
+}
+.date-picker-modal>div{
+  @apply border-gray-300 p-2
+}
+.date-picker-modal>div>div>div>button{
+  @apply h-[35px] w-[35px] fill-gray-500
 }

@@ -4,7 +4,8 @@ import MySelectField from "./MySelectField";
 import MyCheckInput from "./MyCheckInput";
 import MyUploadFile from "./MyUploadFile";
 import MyTextAreaInput from "./MyTextAreaInput";
-import MyAD_BSDateField from "./MyAD_BSDateField";
+import MyADDateField from "./MyADDateField";
+import MyBSDateField from "./MyBSDateField";
 
 export {
   MyTextField,
@@ -13,5 +14,6 @@ export {
   MyCheckInput,
   MyUploadFile,
   MyTextAreaInput,
-  MyAD_BSDateField,
+  MyADDateField,
+  MyBSDateField,
 };

@@ -14,9 +14,12 @@ type formikTextInputType = React.InputHTMLAttributes<HTMLInputElement> &
   InputInterface;
 
 export interface MyTextFieldInterface extends formikTextInputType {}
+
 export interface MyAD_BSDateInterface extends Partial<formikTextInputType> {
-  bsDateFieldName: string;
-  adDateFieldName: string;
+  bsDateFieldName?: string;
+  adDateFieldName?: string;
+  changeCB?(value);
+  skipUpdateForAnotherDate?: boolean;
 }
 
 type formikSelectInputType = React.SelectHTMLAttributes<HTMLSelectElement> &

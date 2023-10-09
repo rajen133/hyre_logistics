@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useField, useFormikContext } from "formik";
 import NepaliDate from "nepali-date-converter";
 
@@ -6,52 +6,34 @@ import { MyAD_BSDateInterface } from "./inputs.interface";
 import "./styles.css";
 import moment from "moment";
 
-export default function MyAD_BSDateField({
+export default function MyADDateField({
   label,
   isRequired,
   inputSize,
-  adDateFieldName,
   bsDateFieldName,
+  changeCB,
+  skipUpdateForAnotherDate,
   ...props
 }: MyAD_BSDateInterface) {
-  const [fieldName, setFieldName] = useState(bsDateFieldName);
-  const { values, setFieldValue } = useFormikContext();
-  let [field, meta, helpers] = useField(fieldName);
-  useEffect(() => {
-    if (values[adDateFieldName]) {
-      setFieldName(adDateFieldName);
-    } else {
-      setFieldName(bsDateFieldName);
-    }
-  }, []);
+  const { setFieldValue } = useFormikContext();
+  let [field, meta, helpers] = useField(props?.name);
+
   let isError = meta.touched && meta.error;
-  const setDateType = (type) => {
-    setFieldName(type);
-  };
   const onChangeHandler = async (e) => {
     try {
       let value = e?.target.value;
       helpers?.setValue(value);
-      if (field?.name === adDateFieldName) {
+      if (bsDateFieldName && !skipUpdateForAnotherDate) {
         //  convert it to bs
         value = new Date(value);
         const bsDate = NepaliDate.fromAD(value).getBS();
         let dateFormat = `${bsDate?.year}-${bsDate?.month + 1}-${bsDate?.date}`;
-
         await setFieldValue(
           bsDateFieldName,
           moment(dateFormat).format("YYYY-MM-DD")
         );
-      } else {
-        // convert it to ad
-        const adDate = new NepaliDate(value).getAD();
-        let dateFormat = `${adDate?.year}-${adDate?.month + 1}-${adDate?.date}`;
-
-        await setFieldValue(
-          adDateFieldName,
-          moment(dateFormat).format("YYYY-MM-DD")
-        );
       }
+      typeof changeCB === "function" && changeCB(value);
     } catch (err) {
       helpers.setError("invalid");
     }
@@ -72,34 +54,11 @@ export default function MyAD_BSDateField({
           {label}
           {isRequired && <span className={"text-red-500 "}>*</span>}
         </label>
-        <div
-          className={
-            "flex items-center cursor-pointer bg-gray-50 rounded-md overflow-hidden"
-          }
-        >
-          <div
-            className={`p-1 px-2 text-[14px]  ${
-              field.name === bsDateFieldName ? "bg-blue-500 text-white" : ""
-            }`}
-            onClick={() => setDateType(bsDateFieldName)}
-          >
-            BS
-          </div>
-          <div
-            className={`p-1 px-2 text-[14px]  ${
-              field.name === adDateFieldName ? "bg-blue-500 text-white" : ""
-            }`}
-            onClick={() => setDateType(adDateFieldName)}
-          >
-            AD
-          </div>
-        </div>
       </div>
 
       <input
         {...field}
         {...props}
-        name={fieldName}
         onChange={onChangeHandler}
         id={props?.name}
         type={"date"}
