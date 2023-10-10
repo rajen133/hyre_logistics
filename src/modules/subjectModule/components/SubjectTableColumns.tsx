@@ -12,7 +12,7 @@ function SubjectTableColumns(): TableColumnInterface<SubjectInterface>[] {
   } = useContext(SubjectContext);
   return [
     {
-      title: "#",
+      title: "S.N",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },

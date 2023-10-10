@@ -12,7 +12,7 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   } = useContext(YearContext);
   return [
     {
-      title: "#",
+      title: "S.N",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },

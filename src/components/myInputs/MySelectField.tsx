@@ -78,10 +78,6 @@ export default function MySelectField({
       }),
       valueContainer: (provided, state) => ({
         ...provided,
-        // height:
-        //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
-        // minHeight:
-        //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
         padding: "0 10px",
         fontSize:
           inputSize === "sm" ? "12px" : inputSize === "md" ? "14px" : "16px",
@@ -95,6 +91,7 @@ export default function MySelectField({
       placeholder: (provided, state) => ({
         ...provided,
         whiteSpace: "nowrap",
+        color: "#cecece",
       }),
       indicatorSeparator: (state) => ({
         ...state,
@@ -123,7 +120,8 @@ export default function MySelectField({
     value: field?.value ? getSelectedValue() : isMultiple ? [] : "",
     options: option?.selectOptions,
     name: props.name,
-    placeholder: option?.defaultLabel || "Select options",
+    placeholder:
+      option?.defaultLabel || (isMultiple ? "Select options" : "Select option"),
     onChange: (newValue: SelectOptionInterface[] | SelectOptionInterface) => {
       if (Array.isArray(newValue)) {
         helpers.setValue(newValue?.map((e) => e?.value));

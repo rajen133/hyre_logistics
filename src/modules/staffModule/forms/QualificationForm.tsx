@@ -41,7 +41,7 @@ function QualificationForm() {
   function QualificationTable({ removeHandler }): TableColumnInterface<any>[] {
     return [
       {
-        title: "#",
+        title: "S.N",
         render(renderData, key) {
           return <span>{key + 1}.</span>;
         },
@@ -137,7 +137,7 @@ function QualificationForm() {
   function TrainingTable({ removeHandler }): TableColumnInterface<any>[] {
     return [
       {
-        title: "#",
+        title: "S.N",
         render(renderData, key) {
           return <span>{key + 1}.</span>;
         },

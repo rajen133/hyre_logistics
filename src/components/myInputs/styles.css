@@ -19,7 +19,7 @@
 
 .input_style  {
   -webkit-appearance: none;
-  @apply  flex justify-center hover:border-blue-500 focus:border-blue-500 focus:ring-transparent   text-gray-600  h-[40px] text-[16px] px-2 cursor-pointer  ;
+  @apply  flex justify-center hover:border-blue-500 focus:border-blue-500 focus:ring-transparent   text-black  h-[40px] text-[16px] px-2 cursor-pointer  ;
 }
 
 input:-webkit-autofill,
@@ -28,6 +28,9 @@ input:-webkit-autofill:focus {
 }
 input[data-autocompleted] {
   background-color: transparent !important;
+}
+input::placeholder {
+  color: #cecece !important;
 }
 
 .custom-react-select__input-container > [type="text"]:focus{

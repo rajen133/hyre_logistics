@@ -16,7 +16,7 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
   } = useContext(GradeContext);
   return [
     {
-      title: "#",
+      title: "S.N",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },

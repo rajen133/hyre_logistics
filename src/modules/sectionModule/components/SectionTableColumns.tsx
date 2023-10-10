@@ -12,7 +12,7 @@ function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
   } = useContext(SectionContext);
   return [
     {
-      title: "#",
+      title: "S.N",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },

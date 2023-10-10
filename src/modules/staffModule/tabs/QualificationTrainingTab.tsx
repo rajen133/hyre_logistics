@@ -18,7 +18,7 @@ function QualificationTab() {
   function QualificationTable(): TableColumnInterface<StaffQualificationsInterface>[] {
     return [
       {
-        title: "#",
+        title: "S.N",
         render(renderData, key) {
           return <span>{key + 1}.</span>;
         },
@@ -69,7 +69,7 @@ function QualificationTab() {
   function TrainingTable(): TableColumnInterface<StaffTrainingInterface>[] {
     return [
       {
-        title: "#",
+        title: "S.N",
         render(renderData, key) {
           return <span>{key + 1}.</span>;
         },
