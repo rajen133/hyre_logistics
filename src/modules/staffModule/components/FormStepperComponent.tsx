@@ -5,15 +5,11 @@ import { StudentInterface, FormStepperInterface } from "interfaces";
 interface PropsInterface {
   activeStep: number;
   setActiveStep(index: number);
-  totalStep: number;
+  totalStep?: number;
 }
-function FormStepperComponent({
-  activeStep,
-  setActiveStep,
-  totalStep,
-}: PropsInterface) {
+function FormStepperComponent({ activeStep, setActiveStep }: PropsInterface) {
   return (
-    <div className={`grid grid-cols-5 bg-white rounded-md p-4 gap-2`}>
+    <div className={`grid grid-cols-6 bg-white rounded-md p-4 gap-2`}>
       {StaffFormStepper?.map((e, key) => {
         let isActive = e?.step === activeStep;
         return (
@@ -53,12 +49,12 @@ function StepperCard({
     >
       <div className={"grid grid-cols-12 items-center gap-2"}>
         <div
-          className={` flex items-center justify-center text-[12px] p-2 border-2  h-[22px] w-[22px] rounded-full ${
+          className={` flex items-center justify-center z-10 text-[12px] border-2  h-[22px] w-[22px] rounded-full ${
             isActive
               ? "border-blue-500 bg-blue-500 text-white"
               : haveError
-              ? "border-red-500 text-red-500"
-              : "border-gray-200 text-gray-200"
+              ? "border-red-500 bg-white text-red-500"
+              : "border-gray-200 bg-white text-gray-200"
           }`}
         >
           {details?.step + 1}
@@ -81,9 +77,6 @@ function StepperCard({
         >
           {details?.name}
         </span>
-        {/*<p className={"text-gray-500 text-[14px] text-justify"}>*/}
-        {/*  {details?.placeholder}*/}
-        {/*</p>*/}
       </div>
     </div>
   );

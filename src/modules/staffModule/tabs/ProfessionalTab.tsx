@@ -1,11 +1,10 @@
 import React, { useContext } from "react";
 import { OptionContext } from "context";
-import { HealthOptionObj } from "utils";
 import { FormWrapperComponent, NameValueComponent } from "components";
 
 import { StaffContext } from "../context";
 
-function AdditionalTab() {
+function ProfessionalTab() {
   const {
     optionObjects: {
       informationOptionsObject,
@@ -89,45 +88,8 @@ function AdditionalTab() {
           </div>
         </div>
       </FormWrapperComponent>
-
-      <FormWrapperComponent title={"Health"}>
-        <div className={"grid grid-cols-3 items-start"}>
-          <div className={"flex flex-col gap-3"}>
-            <NameValueComponent
-              name={"Status"}
-              value={HealthOptionObj?.[staffDetails?.status] || "-"}
-            />
-
-            <div className={"input_container"}>
-              <span className={"font-semibold text-black text-[14px]"}>
-                Diseases
-              </span>
-              <ul>
-                {staffDetails?.disease?.map((e, key) => {
-                  return <li key={key}>{e}</li>;
-                })}
-              </ul>
-            </div>
-            <div className={"input_container"}>
-              <span className={"font-semibold text-black text-[14px]"}>
-                Medications
-              </span>
-              <ul>
-                {staffDetails?.medications?.map((e, key) => {
-                  return <li key={key}>{e}</li>;
-                })}
-              </ul>
-            </div>
-
-            <NameValueComponent
-              name={"Notes"}
-              value={staffDetails?.notes || "-"}
-            />
-          </div>
-        </div>
-      </FormWrapperComponent>
     </div>
   );
 }
 
-export default AdditionalTab;
+export default ProfessionalTab;

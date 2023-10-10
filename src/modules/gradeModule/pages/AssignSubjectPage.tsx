@@ -1,12 +1,12 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 
 import { Form, Formik } from "formik";
 import { useSearchParams } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { AppContext, OptionContext } from "context";
+import { AppContext } from "context";
 import { FormSubmitButtonsComponent } from "components";
-import { ParamsStringEnum, QueryStringEnum } from "interfaces";
+import { QueryStringEnum } from "interfaces";
 
 import { GradeContext } from "../context";
 import { AssignSubjectForm } from "../components";
@@ -15,29 +15,13 @@ import { AssignSubjectPayloadInterface } from "../interfaces";
 
 function AssignSubjectPage() {
   const {
-    handlers: { setLoadingState, setErrorState },
+    handlers: { setErrorState },
   } = useContext(AppContext);
   const [query] = useSearchParams();
   const gradeId = query.get(QueryStringEnum.GRADE_ID);
   const {
-    handlers: {
-      getSubjectOptionsHandler,
-      getGradeOptionsHandler,
-      getYearOptionsHandler,
-    },
-  } = useContext(OptionContext);
-  const {
     handlers: { assignSubjectHandler },
   } = useContext(GradeContext);
-  useEffect(() => {
-    (async () => {
-      setLoadingState(true);
-      await getSubjectOptionsHandler();
-      await getGradeOptionsHandler();
-      await getYearOptionsHandler();
-      setLoadingState(false);
-    })();
-  }, []);
   const submitHandler = async (
     values: AssignSubjectPayloadInterface,
     actions

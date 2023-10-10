@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "utils/test-utils";
 import { StaffContext } from "../../context";
-import { AdditionalTab } from "../";
+import { HealthTab } from "../";
 
 const StaffDetails: any = {
   id: "9a2da379-f87b-48eb-8155-acb631b208d8",
@@ -136,7 +136,7 @@ describe("<AdditionalTab/>", () => {
           isDetailsLoading: false,
         }}
       >
-        <AdditionalTab />
+        <HealthTab />
       </StaffContext.Provider>
     );
     expect(container).toBeInTheDocument();

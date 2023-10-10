@@ -8,7 +8,7 @@ import { getIconHelper } from "utils";
 import { PageLinks } from "routes";
 
 import { StaffContext } from "../context";
-import { OptionContext } from "../../../context";
+import { OptionContext } from "context";
 
 function StaffDetails() {
   const params = useParams<ParamsStringEnum>();
@@ -24,7 +24,6 @@ function StaffDetails() {
   const PhoneIcon = getIconHelper(IconTypeEnum.PHONE);
   const UserIcon = getIconHelper(IconTypeEnum.USER);
   const RelationIcon = getIconHelper(IconTypeEnum.RELATION);
-  const BloodIcon = getIconHelper(IconTypeEnum.BLOOD_GROUP);
   useEffect(() => {
     if (id) {
       getStaffDetailsHandler(id);
@@ -36,8 +35,8 @@ function StaffDetails() {
       pathName: "",
     },
     {
-      title: "Additional Details",
-      pathName: "additional",
+      title: "Professional Details",
+      pathName: "professional",
     },
     {
       title: "Qualification and Training",
@@ -46,6 +45,10 @@ function StaffDetails() {
     {
       title: "Experience",
       pathName: "experience",
+    },
+    {
+      title: "Health and Emergency Information",
+      pathName: "health",
     },
     {
       title: "Documents",
@@ -74,7 +77,7 @@ function StaffDetails() {
           <div>
             <div
               className={
-                "flex  gap-4 bg-white p-3 border-2 border-gray-100 rounded-md min-w-[450px]"
+                "flex  gap-4 bg-white p-3 border-2border-gray-100 rounded-md min-w-[450px]"
               }
             >
               <div className={"flex flex-col gap-2 items-center"}>

@@ -7,7 +7,8 @@ import {
   DocumentTab,
   ExperienceTab,
   QualificationTrainingTab,
-  AdditionalTab,
+  HealthTab,
+  ProfessionalTab,
 } from "./tabs";
 
 import { StudentContextProvider } from "./context";
@@ -26,11 +27,12 @@ function Index() {
         element={<StaffDetailsPage />}
       >
         <Route path={""} element={<GeneralTab />} />
-        <Route path={"additional"} element={<AdditionalTab />} />
+        <Route path={"health"} element={<HealthTab />} />
         <Route path={"qualification"} element={<QualificationTrainingTab />} />
         <Route path={"experience"} element={<ExperienceTab />} />
         <Route path={"document"} element={<DocumentTab />} />
-        <Route path={"additional"} element={<AdditionalTab />} />
+        <Route path={"professional"} element={<ProfessionalTab />} />
+        <Route path={"additional"} element={<HealthTab />} />
       </Route>
     </Route>
   );

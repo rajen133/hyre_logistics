@@ -87,6 +87,14 @@ const DataContextProvider = () => {
                 : e?.document,
           };
         });
+        data.disease =
+          typeof data?.disease === "string"
+            ? JSON.parse(data?.disease)
+            : data?.disease;
+        data.medications =
+          typeof data?.medications === "string"
+            ? JSON.parse(data?.medications)
+            : data?.medications;
         setStudentDetails(data);
       } catch (err) {
         setErrorState(true, err?.message);

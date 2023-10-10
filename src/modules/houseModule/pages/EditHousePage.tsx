@@ -85,6 +85,7 @@ function EditHousePage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
+                isEdit={editID ? true : false}
               />
             </Form>
           );

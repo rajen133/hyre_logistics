@@ -110,6 +110,7 @@ function EditYearPage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
+                isEdit={editID ? true : false}
               />
             </Form>
           );

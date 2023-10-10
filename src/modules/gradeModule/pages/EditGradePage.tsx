@@ -7,7 +7,7 @@ import {
   FormWrapperComponent,
   MyTextField,
 } from "components";
-import { GradeInterface, ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum } from "interfaces";
 import { useNavigate, useParams } from "react-router-dom";
 import { AppContext } from "context";
 
@@ -83,6 +83,7 @@ function EditGradePage() {
                 </div>
               </FormWrapperComponent>
               <FormSubmitButtonsComponent
+                isEdit={editID ? true : false}
                 submitButton={{
                   isLoading: isSubmitting,
                 }}

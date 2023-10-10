@@ -1,5 +1,6 @@
 export interface FormConcludeButtonInterface {
   size?: "sm" | "md" | "lg";
+  isEdit?: boolean;
   haveSubmitButton?: boolean;
   haveCancelButton?: boolean;
   submitButton?: {

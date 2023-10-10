@@ -97,7 +97,7 @@ function EditStudentPage() {
               </div>
               <FormSubmitButtonsComponent
                 submitButton={{
-                  title: isLastStep ? "Submit" : "Next",
+                  title: isLastStep ? (id ? "Update" : "Submit") : "Next",
                   type: "button",
                   handler: !isLastStep
                     ? () => setActiveStepHandler(activeFormStep + 1)

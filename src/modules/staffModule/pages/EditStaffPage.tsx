@@ -10,28 +10,34 @@ import { StaffContext } from "../context";
 import { FormStepperComponent } from "../components";
 import {
   GeneralForm,
-  AdditionalForm,
+  HealthForm,
   DocumentForm,
   ExperienceForm,
   QualificationForm,
+  ProfessionalForm,
 } from "../forms";
 import { PageLinks } from "routes";
 import { ParamsStringEnum } from "interfaces";
+import { AppContext, OptionContext } from "../../../context";
 
 function EditStaffPage() {
   const navigate = useNavigate();
   const params = useParams<ParamsStringEnum>();
   const editID = params?.id;
+  const { handlers } = useContext(AppContext);
   const {
     staffDetails,
     handlers: { editStaffHandler, getStaffDetailsHandler },
   } = useContext(StaffContext);
+
   const [activeFormStep, setActiveStep] = useState(0);
 
   useEffect(() => {
-    if (editID) {
-      getStaffDetailsHandler(editID);
-    }
+    (async () => {
+      handlers?.setLoadingState(true);
+      await Promise.all([editID && getStaffDetailsHandler(editID)]);
+      handlers?.setLoadingState(false);
+    })();
   }, [editID]);
 
   const setActiveStepHandler = (index: number) => {
@@ -54,7 +60,7 @@ function EditStaffPage() {
       CurrentForm = <GeneralForm />;
       break;
     case 1:
-      CurrentForm = <AdditionalForm />;
+      CurrentForm = <ProfessionalForm />;
       break;
     case 2:
       CurrentForm = <QualificationForm />;
@@ -63,6 +69,9 @@ function EditStaffPage() {
       CurrentForm = <ExperienceForm />;
       break;
     case 4:
+      CurrentForm = <HealthForm />;
+      break;
+    case 5:
       CurrentForm = <DocumentForm />;
       break;
     default:
@@ -102,7 +111,7 @@ function EditStaffPage() {
               </div>
               <FormSubmitButtonsComponent
                 submitButton={{
-                  title: isLastStep ? "Submit" : "Next",
+                  title: isLastStep ? (editID ? "Update" : "Submit") : "Next",
                   type: "button",
                   handler: !isLastStep
                     ? () => setActiveStepHandler(activeFormStep + 1)

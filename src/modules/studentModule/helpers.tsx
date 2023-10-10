@@ -72,10 +72,9 @@ export const StepperFormValues = {
   },
   documentDetails: (values?: StudentInterface) => {
     return {
-      documents:
-        values?.documents?.map((e) =>
-          StudentFormikValue.documentInitialValue(e)
-        ) || [],
+      documents: values?.documents?.map((e) =>
+        StudentFormikValue.documentInitialValue(e)
+      ) || [StudentFormikValue.documentInitialValue()],
     };
   },
 };
@@ -120,8 +119,11 @@ export const StudentFormikValue = {
     // gender: yup.number().required("Gender is required"),
     permanent_address: yup.string(),
     temporary_address: yup.string().required("Residential address is required"),
-    email: yup.string().required("Email is required"),
-    contact_no: yup.string().required("Contact Number is required"),
+    email: yup.string().email("Invalid email").required("Email is required"),
+    contact_no: yup
+      .string()
+      .min(10, "Invalid contact number")
+      .required("Contact Number is required"),
     blood_group: yup.string(),
 
     image: yup.string(),
@@ -154,13 +156,17 @@ export const StudentFormikValue = {
       .required("Relation is required"),
     emergency_contact_person_contact_no: yup
       .string()
+      .min(10, "Invalid contact number")
       .required("Contact Number is required"),
 
     families: yup.array().of(
       yup.object().shape({
         name: yup.string().required("Name is required"),
-        contact_no: yup.string().required("Contact is required"),
-        email: yup.string().required("Email required"),
+        contact_no: yup
+          .string()
+          .min(10, "Invalid contact number")
+          .required("Contact Number is required"),
+        email: yup.string().email("Invalid email").required("Email required"),
         relationship: yup.string().required("Relation is required"),
       })
     ),

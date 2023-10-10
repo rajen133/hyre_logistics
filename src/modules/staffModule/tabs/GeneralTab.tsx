@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { FormWrapperComponent, NameValueComponent } from "components";
 import { OptionContext } from "context";
 import { GenderOptionObj, MaritalOptionObj } from "utils";
+import { ConstantEnum } from "interfaces";
 
 import { StaffContext } from "../context";
 
@@ -10,6 +11,9 @@ function GeneralForm() {
   const {
     optionObjects: { informationOptionsObject, bankOptionsObject },
   } = useContext(OptionContext);
+  const isNepali =
+    informationOptionsObject[staffDetails?.nationality]?.sub_category ===
+    ConstantEnum.NEPALESE;
   return (
     <div className={"flex flex-col gap-3"}>
       <FormWrapperComponent title={""}>
@@ -55,7 +59,7 @@ function GeneralForm() {
         />
         <NameValueComponent
           value={staffDetails?.citizenship_no || "-"}
-          name={"Citizenship number"}
+          name={isNepali ? "Citizenship number" : "Passport number"}
         />
       </div>
       <FormWrapperComponent title={"Family"}>
@@ -84,7 +88,7 @@ function GeneralForm() {
           />
           <NameValueComponent
             value={staffDetails?.temporary_address || "-"}
-            name={"Temporary address"}
+            name={"Residential address"}
           />
           <NameValueComponent
             value={staffDetails?.contact_no || "-"}

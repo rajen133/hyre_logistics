@@ -8,6 +8,7 @@ function FormConcludeButtons({
   submitButton,
   cancelButton,
   size,
+  isEdit,
   haveSubmitButton = true,
   haveCancelButton = true,
 }: FormConcludeButtonInterface) {
@@ -42,7 +43,7 @@ function FormConcludeButtons({
             }
             colorType={"primary"}
             isLoading={submitButton?.isLoading}
-            name={submitButton?.title || "Submit"}
+            name={submitButton?.title || (isEdit ? "Update" : "Submit")}
             type={submitButton?.type || "submit"}
           />
         )}

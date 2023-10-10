@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 import {
   FormWrapperComponent,
   MyCheckInput,
@@ -8,6 +8,7 @@ import {
 } from "components";
 import { AD_BSForm } from "contents";
 import {
+  ConstantEnum,
   GenderTypeEnum,
   IconTypeEnum,
   InformationEnum,
@@ -26,6 +27,7 @@ function GeneralForm() {
   const { values } = useFormikContext<StaffInterface>();
   const {
     options: { bankOptions },
+    optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
@@ -42,7 +44,16 @@ function GeneralForm() {
   const disabilityOptions = getInformationOptionHandler(
     InformationEnum.DISABILITY
   );
-
+  const isNepaleseNationality = useMemo(() => {
+    if (
+      informationOptionsObject[values?.nationality]?.sub_category ===
+      ConstantEnum.NEPALESE
+    ) {
+      return true;
+    } else {
+      return false;
+    }
+  }, [values?.nationality]);
   return (
     <div className={"flex flex-col gap-3"}>
       <FormWrapperComponent title={""}>
@@ -184,7 +195,9 @@ function GeneralForm() {
           inputSize={"sm"}
           name={"citizenship_no"}
           placeholder={"eg: 14-4558-1458-11"}
-          label={"Citizenship number"}
+          label={
+            isNepaleseNationality ? "Citizenship number" : "Passport number"
+          }
         />
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>

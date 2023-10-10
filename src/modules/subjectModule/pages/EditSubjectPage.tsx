@@ -100,6 +100,7 @@ function EditSubjectPage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
+                isEdit={editID ? true : false}
               />
             </Form>
           );
