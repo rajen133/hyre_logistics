@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import {
   FormWrapperComponent,
   MyCheckInput,
@@ -8,6 +8,7 @@ import {
 } from "components";
 import { AD_BSForm } from "contents";
 import {
+  ConstantEnum,
   GenderTypeEnum,
   IconTypeEnum,
   InformationEnum,
@@ -34,6 +35,7 @@ function GeneralForm() {
   const { values, setFieldValue } = useFormikContext<StudentInterface>();
   const {
     options: { yearOptions, gradeOptions, sectionOptions, houseOptions },
+    optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
@@ -45,16 +47,25 @@ function GeneralForm() {
     InformationEnum.DISABILITY
   );
   const bloodGroupOptions = getBloodGroupOptionsHandler();
+  const isNepaleseNationality = useMemo(() => {
+    if (
+      informationOptionsObject[values?.nationality]?.sub_category ===
+      ConstantEnum.NEPALESE
+    ) {
+      return true;
+    } else {
+      return false;
+    }
+  }, [values?.nationality]);
   useEffect(() => {
     if (!values?.year_id) {
       let activeYear = yearOptions?.find(
         (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
       );
-      setFieldValue("year_id", activeYear?.id);
-      setFieldValue("admitted_year", activeYear?.code);
+      setFieldValue("year_id", activeYear?.id, false);
+      setFieldValue("admitted_year", activeYear?.code, false);
     }
   }, [yearOptions]);
-
   return (
     <div className={"flex flex-col gap-3"}>
       {!editID && (
@@ -159,7 +170,7 @@ function GeneralForm() {
           }}
         />
 
-        <div className={"flex flex-col gap-4 pt-2"}>
+        <div className={"flex flex-col gap-2 pt-2"}>
           <span className={"input_label text-[12px]"}>
             Gender
             <span className={"text-red-500 "}>*</span>
@@ -203,8 +214,9 @@ function GeneralForm() {
           inputSize={"sm"}
           name={"national_id"}
           placeholder={"eg: 14-4558-1458-11"}
-          label={"National ID"}
+          label={isNepaleseNationality ? "National ID" : "Passport Number"}
         />
+
         <MyTextField
           inputSize={"sm"}
           placeholder={"eg: 14-4558-1458-11"}

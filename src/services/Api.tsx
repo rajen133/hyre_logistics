@@ -31,6 +31,7 @@ function Api() {
       headers: {
         authorization: getAuthToken(),
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
     });
     axiosInstance.interceptors.response.use(handleSuccess, handleError);

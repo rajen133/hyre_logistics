@@ -3,12 +3,16 @@ import { StudentContext } from "../context";
 import { NameValueComponent, FormWrapperComponent } from "components";
 import { OptionContext } from "context";
 import { GenderOptionObj } from "utils";
+import { ConstantEnum } from "../../../interfaces";
 
 function GeneralTab() {
   const { studentDetails } = useContext(StudentContext);
   const {
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
+  const isNepali =
+    informationOptionsObject[studentDetails?.nationality]?.sub_category ===
+    ConstantEnum.NEPALESE;
   return (
     <div className={"flex flex-col gap-10"}>
       <div className={"grid grid-cols-3 gap-5"}>
@@ -16,8 +20,14 @@ function GeneralTab() {
           name={"Gender"}
           value={GenderOptionObj[studentDetails?.gender]}
         />
-        <NameValueComponent name={"DOB (BS)"} value={studentDetails?.dob_bs} />
-        <NameValueComponent name={"DOB (AD)"} value={studentDetails?.dob_ad} />
+        <NameValueComponent
+          name={"Date of birth (BS)"}
+          value={studentDetails?.dob_bs}
+        />
+        <NameValueComponent
+          name={"Date of birth (AD)"}
+          value={studentDetails?.dob_ad}
+        />
         <NameValueComponent
           name={"Nationality"}
           value={
@@ -25,9 +35,10 @@ function GeneralTab() {
           }
         />
         <NameValueComponent
-          name={"National ID"}
+          name={isNepali ? "National ID" : "Passport number"}
           value={studentDetails?.national_id}
         />
+
         <NameValueComponent
           name={"Birth certificate number"}
           value={studentDetails?.birth_certificate_no}

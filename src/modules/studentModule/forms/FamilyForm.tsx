@@ -18,7 +18,7 @@ function AdditionalForm() {
     InformationEnum["RELATION"]
   );
   return (
-    <FormWrapperComponent title={"Families Information"}>
+    <FormWrapperComponent title={"Family Information"}>
       <FieldArray
         name={"families"}
         render={({ push, remove }) => {
@@ -50,7 +50,7 @@ function AdditionalForm() {
                         inputSize={"sm"}
                         name={`families.${index}.contact_no`}
                         label={"Contact"}
-                        placeholder={"+977 "}
+                        placeholder={"eg: 98********"}
                       />
                       <MySelectField
                         isRequired
@@ -66,7 +66,7 @@ function AdditionalForm() {
                         placeholder={"eg: Software Developer "}
                       />
                     </div>
-                    <FormWrapperComponent title={"Occupation"}>
+                    <FormWrapperComponent subTitle={"Occupation"}>
                       <div className={"grid grid-cols-3 gap-3"}>
                         <MyTextField
                           inputSize={"sm"}
@@ -84,7 +84,7 @@ function AdditionalForm() {
                           inputSize={"sm"}
                           name={`families.${index}.occupation.office_contact_no`}
                           label={"Contact"}
-                          placeholder={"977"}
+                          placeholder={"eg: 98********"}
                         />
                         <MyTextField
                           inputSize={"sm"}

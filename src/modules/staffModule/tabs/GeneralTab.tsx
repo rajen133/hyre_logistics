@@ -29,11 +29,11 @@ function GeneralForm() {
       </FormWrapperComponent>
       <div className={"grid grid-cols-4 gap-3 items-start"}>
         <NameValueComponent
-          name={"DOB (BS)"}
+          name={"Date of birth (BS)"}
           value={staffDetails?.dob_bs || "-"}
         />
         <NameValueComponent
-          name={"DOB (AD)"}
+          name={"Date of birth (AD)"}
           value={staffDetails?.dob_ad || "-"}
         />
         <NameValueComponent

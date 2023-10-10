@@ -46,23 +46,7 @@ function EditStudentPage() {
     });
   };
   const isLastStep = activeFormStep === StudentFormStepper.length - 1;
-  let CurrentForm;
-  switch (activeFormStep) {
-    case 0:
-      CurrentForm = <GeneralForm />;
-      break;
-    case 1:
-      CurrentForm = <FamilyForm />;
-      break;
-    case 2:
-      CurrentForm = <AdditionalForm />;
-      break;
-    case 3:
-      CurrentForm = <DocumentForm />;
-      break;
-    default:
-      CurrentForm = <GeneralForm />;
-  }
+
   return (
     <PageTemplate
       transparentBg={true}
@@ -83,6 +67,23 @@ function EditStudentPage() {
         onSubmit={submitHandler}
       >
         {({ submitForm }) => {
+          let CurrentForm;
+          switch (activeFormStep) {
+            case 0:
+              CurrentForm = <GeneralForm />;
+              break;
+            case 1:
+              CurrentForm = <FamilyForm />;
+              break;
+            case 2:
+              CurrentForm = <AdditionalForm />;
+              break;
+            case 3:
+              CurrentForm = <DocumentForm />;
+              break;
+            default:
+              CurrentForm = <GeneralForm />;
+          }
           return (
             <div className={"flex flex-col gap-2 pb-10"}>
               <FormStepperComponent

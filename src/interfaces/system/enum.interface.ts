@@ -108,3 +108,7 @@ export enum HealthStatusType {
   "Mild Disease" = "1",
   "Complicated Disease" = "2",
 }
+
+export enum ConstantEnum {
+  NEPALESE = "Nepalese",
+}
