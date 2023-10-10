@@ -97,16 +97,25 @@ const DataContextProvider = () => {
         }
         setSuccessState(true, message);
       } catch (err) {
-        if (err?.message?.code && err?.message?.code?.length > 0) {
-          const message = err?.message?.code[0];
-          setErrorState(true, message);
-          actions?.setFieldError("code", message);
-        } else {
-          setErrorState(true, err?.message);
+        if (typeof err?.message === "object") {
+          Object.keys(err?.message).map((e) => {
+            actions?.setFieldError(e, err?.message[e]?.join(","));
+          });
         }
-        if (typeof callback.onError === "function") {
-          await callback.onError(err);
-        }
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+        // if (err?.message?.code && err?.message?.code?.length > 0) {
+        //   const message = err?.message?.code[0];
+        //   setErrorState(true, message);
+        //   actions?.setFieldError("code", message);
+        // } else {
+        //   setErrorState(true, err?.message);
+        // }
+        // if (typeof callback.onError === "function") {
+        //   await callback.onError(err);
+        // }
       } finally {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(false);
@@ -114,7 +123,9 @@ const DataContextProvider = () => {
     },
     deleteYearHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
-        const isConfirm = await confirm("Are you sure you want to delete this Year ?");
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this Year ?"
+        );
         if (!isConfirm) {
           return;
         }

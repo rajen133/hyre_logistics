@@ -38,7 +38,7 @@ describe("Year Page", () => {
       // Assert the table columns
       const name = screen.getByText("Name");
       const type = screen.getByText("Type");
-      const associatedClass = screen.getByText("Associated Class");
+      const associatedClass = screen.getByText("Associated Grade");
       expect(name).toBeInTheDocument();
       expect(type).toBeInTheDocument();
       expect(associatedClass).toBeInTheDocument();

@@ -35,11 +35,11 @@ function EditYearPage() {
   useEffect(() => {
     (async () => {
       setLoadingState(true);
-      if (editID) {
-        await getYearDetailsHandler(editID);
-      }
-      getYearTypeOptionsHandler();
-      getGradeOptionsHandler();
+      await Promise.all([
+        editID && getYearDetailsHandler(editID),
+        getYearTypeOptionsHandler(),
+        getGradeOptionsHandler(),
+      ]);
       setLoadingState(false);
     })();
   }, [editID]);

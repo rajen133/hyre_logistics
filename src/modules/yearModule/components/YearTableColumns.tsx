@@ -1,15 +1,19 @@
 import React, { useContext } from "react";
 import { TableColumnInterface, YearInterface } from "interfaces";
 import { useNavigate } from "react-router-dom";
-import { MyMoreOptionButton } from "../../../components";
-import { PageLinks } from "../../../routes";
+import { MyMoreOptionButton } from "components";
+import { PageLinks } from "routes";
 import { YearContext } from "../context";
+import { OptionContext } from "../../../context";
 
 function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteYearHandler, getYearsHandler },
   } = useContext(YearContext);
+  const {
+    optionObjects: { gradeOptionsObject },
+  } = useContext(OptionContext);
   return [
     {
       title: "S.N",
@@ -30,9 +34,9 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
       },
     },
     {
-      title: "Associated Class",
+      title: "Associated Grade",
       render(renderData) {
-        return <span>{renderData?.grade_id}</span>;
+        return <span>{gradeOptionsObject[renderData?.grade_id]?.name}</span>;
       },
     },
     {
