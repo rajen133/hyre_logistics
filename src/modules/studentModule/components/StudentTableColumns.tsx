@@ -23,13 +23,13 @@ function StudentTableColumns(
   } = useContext(OptionContext);
   return [
     {
-      title: '#',
+      title: "S.N",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },
     },
     {
-      title: 'Name',
+      title: "Name",
       render(renderData) {
         return (
           <UserTableProfile
@@ -44,52 +44,52 @@ function StudentTableColumns(
       },
     },
     {
-      title: 'Class',
+      title: "Class",
       render(renderData) {
-        return <>{gradeOptionsObject[renderData?.grade_id]?.name || '-'}</>;
+        return <>{gradeOptionsObject[renderData?.grade_id]?.name || "-"}</>;
       },
     },
     {
-      title: 'Section',
+      title: "Section",
       render(renderData) {
-        return <>{sectionOptionsObject[renderData?.section_id]?.name || '-'}</>;
+        return <>{sectionOptionsObject[renderData?.section_id]?.name || "-"}</>;
       },
     },
     {
-      title: 'House',
+      title: "House",
       render(renderData) {
-        return <>{houseOptionsObject[renderData?.house_id]?.name || '-'}</>;
+        return <>{houseOptionsObject[renderData?.house_id]?.name || "-"}</>;
       },
     },
     {
-      title: 'Roll No.',
+      title: "Roll No.",
       render(renderData) {
         return <>{renderData?.roll_no}</>;
       },
     },
     {
-      title: 'Emergency Contact No.',
+      title: "Emergency Contact No.",
       render(renderData) {
         return <>{renderData?.emergency_contact_person_contact_no}</>;
       },
     },
 
     {
-      title: 'Action',
+      title: "Action",
       render(renderData) {
         return (
           <MyMoreOptionButton
             options={[
               {
-                name: 'View Profile',
+                name: "View Profile",
                 handler() {
                   navigate(
-                    PageLinks.student.viewStudentDetails(renderData?.id),
+                    PageLinks.student.viewStudentDetails(renderData?.id)
                   );
                 },
               },
               {
-                name: 'Edit',
+                name: "Edit",
                 handler() {
                   navigate(PageLinks.student.editStudent(renderData?.id));
                 },

@@ -1,11 +1,11 @@
-import React, { useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useContext } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { StaffInterface, TableColumnInterface } from 'interfaces';
-import { MyMoreOptionButton, UserTableProfile } from 'components';
-import { OptionContext } from 'context';
-import { PageLinks } from 'routes';
-import { StaffContext } from '../context';
+import { StaffInterface, TableColumnInterface } from "interfaces";
+import { MyMoreOptionButton, UserTableProfile } from "components";
+import { OptionContext } from "context";
+import { PageLinks } from "routes";
+import { StaffContext } from "../context";
 
 function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const {
@@ -17,13 +17,13 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const navigate = useNavigate();
   return [
     {
-      title: '#',
+      title: "S.N",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },
     },
     {
-      title: 'Name',
+      title: "Name",
       render(renderData) {
         return (
           <UserTableProfile
@@ -38,71 +38,71 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
       },
     },
     {
-      title: 'Nationality',
+      title: "Nationality",
       render(renderData) {
         return (
           <>
             {informationOptionsObject[renderData?.nationality]?.sub_category ||
-              '-'}
+              "-"}
           </>
         );
       },
     },
     {
-      title: 'Staff Type',
+      title: "Staff Type",
       render(renderData) {
         return (
           <>
             {informationOptionsObject[renderData?.staff_type_id]
-              ?.sub_category || '-'}
+              ?.sub_category || "-"}
           </>
         );
       },
     },
     {
-      title: 'Position',
+      title: "Position",
       render(renderData) {
         return (
           <>
             {informationOptionsObject[renderData?.position_id]?.sub_category ||
-              '-'}
+              "-"}
           </>
         );
       },
     },
     {
-      title: 'Contact No.',
+      title: "Contact No.",
       render(renderData) {
         return <>{renderData?.contact_no}</>;
       },
     },
     {
-      title: 'Emergency Contact No.',
+      title: "Emergency Contact No.",
       render(renderData) {
         return <>{renderData?.emergency_contact_person_contact_no}</>;
       },
     },
 
     {
-      title: 'Action',
+      title: "Action",
       render(renderData) {
         return (
           <MyMoreOptionButton
             options={[
               {
-                name: 'View Profile',
+                name: "View Profile",
                 handler() {
                   navigate(PageLinks.staff.viewStaffDetails(renderData?.id));
                 },
               },
               {
-                name: 'Edit',
+                name: "Edit",
                 handler() {
                   navigate(PageLinks.staff.editStaffDetails(renderData?.id));
                 },
               },
               {
-                name: 'Delete',
+                name: "Delete",
                 handler() {
                   deleteStaffHandler(renderData?.id, {
                     onSuccess(payload?: any): any {

@@ -6,8 +6,8 @@ import {
   StaffProfessionalExperienceInterface,
   FormStepperInterface,
   GenderTypeEnum,
-} from "interfaces";
-import * as yup from "yup";
+} from 'interfaces';
+import * as yup from 'yup';
 
 export const StepperFormValues = {
   generalDetails: (values?: StaffInterface) => {
