@@ -1,10 +1,10 @@
-import React from "react";
+import React from 'react';
 import {
   FormWrapperComponent,
   MySelectField,
   MyTextAreaInput,
   MyTextField,
-} from "components";
+} from 'components';
 import {
   decodeInformationOptionsHandler,
   getHealthStatusOptionsHandler,
@@ -76,7 +76,6 @@ function AdditionalForm() {
               />
             </div>
           </div>
-
           <MyTextAreaInput
             style={{
               maxHeight: 110,
