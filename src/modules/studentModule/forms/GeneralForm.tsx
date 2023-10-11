@@ -37,6 +37,7 @@ function GeneralForm() {
     options: { yearOptions, gradeOptions, sectionOptions, houseOptions },
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
+  // const {studentDetails} = useContext(StudentContext)
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
     InformationEnum.NATIONALITY
@@ -66,6 +67,7 @@ function GeneralForm() {
       setFieldValue("admitted_year", activeYear?.code, false);
     }
   }, [yearOptions]);
+
   return (
     <div className={"flex flex-col gap-3"}>
       {!editID && (

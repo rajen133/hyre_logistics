@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 
 import { Formik } from "formik";
 import { PageLinks } from "routes";
@@ -16,16 +16,24 @@ import {
   FamilyForm,
   DocumentForm,
 } from "../forms";
-import { ParamsStringEnum } from "interfaces";
+import {
+  AcademicHistoryInterface,
+  ParamsStringEnum,
+  StudentInterface,
+} from "interfaces";
+import { OptionContext } from "../../../context";
 
 function EditStudentPage() {
   const navigate = useNavigate();
   const params = useParams<ParamsStringEnum>();
-  const id = params.id;
+  const editID = params.id;
   const {
     studentDetails,
     handlers: { editStudentHandler, getStudentDetailsHandler },
   } = useContext(StudentContext);
+  const {
+    optionObjects: { yearOptionsObject },
+  } = useContext(OptionContext);
   const [activeFormStep, setActiveStep] = useState(0);
   const setActiveStepHandler = (index: number) => {
     if (!(index >= 0 && index < StudentFormStepper.length)) {
@@ -34,10 +42,10 @@ function EditStudentPage() {
     setActiveStep(index);
   };
   useEffect(() => {
-    if (id) {
-      getStudentDetailsHandler(id);
+    if (editID) {
+      getStudentDetailsHandler(editID);
     }
-  }, [id]);
+  }, [editID]);
   const submitHandler = async (values, actions) => {
     editStudentHandler(values, actions, {
       onSuccess(): any {
@@ -45,24 +53,46 @@ function EditStudentPage() {
       },
     });
   };
+
   const isLastStep = activeFormStep === StudentFormStepper.length - 1;
+  const initialValues: StudentInterface = useMemo(() => {
+    const getYearAcademicDetails = (): AcademicHistoryInterface => {
+      let academicDetails = studentDetails?.academic_histories?.find(
+        (e) => yearOptionsObject[e?.year_id]?.status === 1
+      );
+      if (!academicDetails) {
+        academicDetails =
+          studentDetails?.academic_histories?.length > 0 &&
+          studentDetails?.academic_histories[0];
+      }
+
+      return academicDetails;
+    };
+    const academicDetails = getYearAcademicDetails();
+    return {
+      ...studentDetails,
+      image: academicDetails?.image,
+    };
+  }, [editID, studentDetails]);
 
   return (
     <PageTemplate
       transparentBg={true}
-      title={id ? "Edit Student" : "Create Student"}
+      title={editID ? "Edit Student" : "Create Student"}
       breadcrumb={[
         {
           name: "Student",
         },
         {
-          name: id ? "Edit" : "Create",
+          name: editID ? "Edit" : "Create",
         },
       ]}
     >
       <Formik
         enableReinitialize
-        initialValues={StudentFormikValue.initialValues(id && studentDetails)}
+        initialValues={StudentFormikValue.initialValues(
+          editID && initialValues
+        )}
         validationSchema={StudentFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
@@ -97,7 +127,7 @@ function EditStudentPage() {
               </div>
               <FormSubmitButtonsComponent
                 submitButton={{
-                  title: isLastStep ? (id ? "Update" : "Submit") : "Next",
+                  title: isLastStep ? (editID ? "Update" : "Submit") : "Next",
                   type: "button",
                   handler: !isLastStep
                     ? () => setActiveStepHandler(activeFormStep + 1)
