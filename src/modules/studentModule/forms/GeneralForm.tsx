@@ -162,6 +162,7 @@ function GeneralForm() {
         />
         <AD_BSForm
           size={"sm"}
+          isRequired
           name={{
             adName: "dob_ad",
             bsName: "dob_bs",
@@ -254,7 +255,7 @@ function GeneralForm() {
             inputSize={"sm"}
             isRequired
             name={"contact_no"}
-            placeholder={"+977"}
+            placeholder={"eg: 98********"}
             label={"Contact Number"}
           />
 

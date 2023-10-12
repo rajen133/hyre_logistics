@@ -63,7 +63,6 @@ function ProfessionalForm() {
             inputSize={"sm"}
             name={"level_id"}
             label={"Level"}
-            isRequired
           />{" "}
           <MySelectField
             option={{
@@ -72,7 +71,6 @@ function ProfessionalForm() {
             inputSize={"sm"}
             name={"rank_id"}
             label={"Rank"}
-            isRequired
           />
           <MySelectField
             option={{

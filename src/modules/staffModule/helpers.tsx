@@ -180,37 +180,39 @@ export const StaffFormikValue = {
       .required("The hired year field is required."),
     first_name: yup.string().required("The first name field is required."),
     last_name: yup.string().required("The last name field is required."),
-    dob_bs: yup.string().required("The Date of Birth (BS) field is required."),
-    dob_ad: yup.string().required("The Date of Birth (AD) field is required."),
+    dob_bs: yup.string().required("The date of birth (BS) field is required."),
+    dob_ad: yup.string().required("The date of birth (AD) field is required."),
     permanent_address: yup
       .string()
-      .required("The Permanent Address field is required."),
+      .required("The permanent address field is required."),
     temporary_address: yup
       .string()
-      .required("The Residential Address field is required."),
+      .required("The residential address field is required."),
     contact_no: yup.string().required("The contact no field is required."),
+    name_in_nepali: yup.string().required("Name in nepali field is required."),
     email: yup.string().email("Invalid email").required("Email is required"),
-    staff_type_id: yup
-      .string()
-      .required("The staff type id field is required."),
+    staff_type_id: yup.string().required("The staff type field is required."),
     appointed_date: yup
       .string()
       .required("The appointed date field is required."),
     emergency_contact_person_name: yup
       .string()
-      .required("The Name field is required."),
+      .required("The name field is required."),
     emergency_contact_person_relation: yup
       .string()
-      .required("The Relation field is required."),
+      .required("The relation field is required."),
     emergency_contact_person_contact_no: yup
       .string()
-      .required("The Contact Number field is required."),
+      .required("The contact number field is required."),
     position_id: yup.string().required("The position field is required."),
     year_id: yup.string().required("The year field is required."),
-    status: yup.string().required("The status field is required."),
+    nationality: yup.string().required("Nationality is required"),
+    citizenship_no: yup.string().required("Identification number is required"),
     documents: yup.array().of(
       yup.object().shape({
-        document_type_id: yup.string().required("Document type is required"),
+        document_type_id: yup
+          .string()
+          .required("Document type field is required"),
         document: yup.array().min(1, "Document is required"),
       })
     ),

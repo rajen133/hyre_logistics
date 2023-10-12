@@ -76,7 +76,9 @@ export default function MyBSDateField({
           input: {
             nativeInput: {
               value: field?.value,
-              className: `input_style rounded-md border-gray-200 border-2 outline-none  ${
+              className: `input_style rounded-md border-gray-200 border-2 outline-none   ${
+                isError && "border-red-500"
+              }    ${
                 inputSize === "sm"
                   ? "text-[12px]  h-[30px]"
                   : inputSize === "md"

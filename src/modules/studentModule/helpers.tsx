@@ -111,69 +111,90 @@ export const StudentFormikValue = {
   validationSchema: yup.object().shape({
     id: yup.string(),
     // general form validation
-    first_name: yup.string().required("First name is required"),
-    last_name: yup.string().required("Last name is required"),
+    first_name: yup.string().required("First name field is required"),
+    last_name: yup.string().required("Last name field is required"),
     middle_name: yup.string(),
-    nationality: yup.string().required("Nationality is required"),
+    nationality: yup.string().required("Nationality field is required"),
+    national_id: yup
+      .string()
+      .required("Identification number field is required"),
+    name_in_nepali: yup.string().required("Name in nepali field is required"),
 
     // gender: yup.number().required("Gender is required"),
-    permanent_address: yup.string(),
-    temporary_address: yup.string().required("Residential address is required"),
-    email: yup.string().email("Invalid email").required("Email is required"),
+    permanent_address: yup
+      .string()
+      .required("Permanent address field is required"),
+    temporary_address: yup
+      .string()
+      .required("Residential address field is required"),
+    email: yup.string().email("Invalid email"),
     contact_no: yup
       .string()
       .min(10, "Invalid contact number")
-      .required("Contact Number is required"),
+      .required("Contact number field is required"),
     blood_group: yup.string(),
 
     image: yup.string(),
 
+    dob_bs: yup.string().required("Date of birth (BS) field is required"),
+    dob_ad: yup.string().required("Date of birth (AD) field is required"),
+
     caste_id: yup.string(),
     disability_id: yup.string(),
     mother_tongue: yup.string(),
-    national_id: yup.string(),
     birth_certificate_no: yup.string(),
 
     // academic details
-    year_id: yup
-      .string()
-      .when("id", (id, field) => (!id ? field.required("required") : field)),
-    grade_id: yup
-      .string()
-      .when("id", (id, field) => (!id ? field.required("required") : field)),
-    section_id: yup.string(),
+    year_id: yup.string().when("id", ([id], schema) => {
+      if (!id) return schema.required("Year field is required");
+      return schema;
+    }),
+    grade_id: yup.string().when("id", ([id], schema) => {
+      if (!id) return schema.required("Grade field is required");
+      return schema;
+    }),
+    section_id: yup.string().when("id", ([id], schema) => {
+      if (!id) return schema.required("Section field is required");
+      return schema;
+    }),
     house_id: yup.string(),
     roll_no: yup.string(),
     admitted_year: yup
       .string()
       .min(4, "invalid")
       .max(4, "invalid")
-      .when("id", (id, field) => (!id ? field.required("required") : field)),
+      .when("id", ([id], field) =>
+        !id ? field.required("Admitted year field is required") : field
+      ),
     // emergency
-    emergency_contact_person_name: yup.string().required("Name is required"),
+    emergency_contact_person_name: yup
+      .string()
+      .required("Name field is required"),
     emergency_contact_person_relation: yup
       .string()
-      .required("Relation is required"),
+      .required("Relation field is required"),
     emergency_contact_person_contact_no: yup
       .string()
       .min(10, "Invalid contact number")
-      .required("Contact Number is required"),
+      .required("Contact number field is required"),
 
     families: yup.array().of(
       yup.object().shape({
-        name: yup.string().required("Name is required"),
+        name: yup.string().required("Name field is required"),
         contact_no: yup
           .string()
           .min(10, "Invalid contact number")
-          .required("Contact Number is required"),
-        email: yup.string().email("Invalid email").required("Email required"),
-        relationship: yup.string().required("Relation is required"),
+          .required("Contact number field is required"),
+        email: yup.string().email("Invalid email"),
+        relationship: yup.string().required("Relation field is required"),
       })
     ),
     documents: yup.array().of(
       yup.object().shape({
-        document_type_id: yup.string().required("Document type is required"),
-        document: yup.array().min(1, "Document is required"),
+        document_type_id: yup
+          .string()
+          .required("Document type field is required"),
+        document: yup.array().min(1, "Document field is required"),
       })
     ),
   }),

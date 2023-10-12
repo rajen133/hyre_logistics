@@ -112,6 +112,7 @@ function GeneralForm() {
       <div className={"grid grid-cols-3 gap-3 items-start"}>
         <AD_BSForm
           size={"sm"}
+          isRequired
           name={{
             adName: "dob_ad",
             bsName: "dob_bs",
@@ -184,15 +185,16 @@ function GeneralForm() {
         />
         <MySelectField
           inputSize={"sm"}
+          isRequired
           name={"nationality"}
           label={"Nationality"}
-          isRequired
           option={{
             selectOptions: decodeInformationOptionsHandler(nationalityOptions),
           }}
         />
         <MyTextField
           inputSize={"sm"}
+          isRequired
           name={"citizenship_no"}
           placeholder={"eg: 14-4558-1458-11"}
           label={
@@ -215,12 +217,10 @@ function GeneralForm() {
             name={"father_name"}
             placeholder={"eg: John Doe "}
             label={"Father name"}
-            isRequired
           />
           <MyTextField
             inputSize={"sm"}
             name={"mother_name"}
-            isRequired
             placeholder={"eg: John Doe "}
             label={"Mother name"}
           />
@@ -228,7 +228,6 @@ function GeneralForm() {
             <MyTextField
               inputSize={"sm"}
               name={"spouse_name"}
-              isRequired
               placeholder={"eg: John Doe "}
               label={"Spouse name"}
             />
@@ -261,6 +260,7 @@ function GeneralForm() {
           <MyTextField
             inputSize={"sm"}
             name={"email"}
+            isRequired
             placeholder={"eg: johndoe@smis.com"}
             label={"Email"}
           />
@@ -326,14 +326,12 @@ function GeneralForm() {
           <MyTextField
             inputSize={"sm"}
             name={"license_no"}
-            isRequired
             placeholder={"eg: 1245125454a54aw45 "}
             label={"License number"}
           />{" "}
           <MyTextField
             inputSize={"sm"}
             name={"license_issued_date"}
-            isRequired
             type={"date"}
             label={"License issued date"}
           />{" "}
@@ -341,7 +339,6 @@ function GeneralForm() {
             inputSize={"sm"}
             name={"pan_no"}
             placeholder={"eg: 123456789 "}
-            isRequired
             label={"PAN number"}
           />{" "}
           <MyTextField

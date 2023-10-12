@@ -39,7 +39,6 @@ function AdditionalForm() {
                         placeholder={"eg: John Doe"}
                       />{" "}
                       <MyTextField
-                        isRequired
                         inputSize={"sm"}
                         name={`families.${index}.email`}
                         label={"Email"}

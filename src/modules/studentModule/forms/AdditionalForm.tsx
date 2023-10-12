@@ -50,31 +50,29 @@ function AdditionalForm() {
       </FormWrapperComponent>
       <FormWrapperComponent title={"Health"}>
         <div className={"flex flex-col gap-3"}>
-          <div className={"grid grid-cols-3"}>
-            <div className={"flex flex-col gap-3"}>
-              <MySelectField
-                inputSize={"sm"}
-                option={{
-                  selectOptions: healthStatusOptions,
-                }}
-                label={"Status"}
-                name={"status"}
-              />
-              <MySelectField
-                inputSize={"sm"}
-                isCreatable
-                label={"Diseases"}
-                option={{ selectOptions: [] }}
-                name={"disease"}
-              />
-              <MySelectField
-                inputSize={"sm"}
-                isCreatable
-                label={"Medications"}
-                option={{ selectOptions: [] }}
-                name={"medications"}
-              />
-            </div>
+          <div className={"grid grid-cols-3 gap-3"}>
+            <MySelectField
+              inputSize={"sm"}
+              option={{
+                selectOptions: healthStatusOptions,
+              }}
+              label={"Status"}
+              name={"status"}
+            />
+            <MySelectField
+              inputSize={"sm"}
+              isCreatable
+              label={"Diseases"}
+              option={{ selectOptions: [] }}
+              name={"disease"}
+            />
+            <MySelectField
+              inputSize={"sm"}
+              isCreatable
+              label={"Medications"}
+              option={{ selectOptions: [] }}
+              name={"medications"}
+            />
           </div>
           <MyTextAreaInput
             style={{
