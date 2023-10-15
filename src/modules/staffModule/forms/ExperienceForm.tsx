@@ -118,7 +118,8 @@ function ExperienceForm() {
             <MyButton
               size={"sm"}
               onClick={removeHandler}
-              name={"Remove"}
+              name={"Delete"}
+              isOutline
               iconType={IconTypeEnum.DELETE}
               colorType={"danger"}
             />

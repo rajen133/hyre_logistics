@@ -125,7 +125,8 @@ function QualificationForm() {
             <MyButton
               size={"sm"}
               onClick={removeHandler}
-              name={"Remove"}
+              name={"Delete"}
+              isOutline
               iconType={IconTypeEnum.DELETE}
               colorType={"danger"}
             />
@@ -241,7 +242,8 @@ function QualificationForm() {
             <MyButton
               size={"sm"}
               onClick={removeHandler}
-              name={"Remove"}
+              name={"Delete"}
+              isOutline
               iconType={IconTypeEnum.DELETE}
               colorType={"danger"}
             />
@@ -252,13 +254,13 @@ function QualificationForm() {
   }
 
   return (
-    <div className={"flex flex-col gap-5"}>
+    <div className={"flex flex-col gap-5 overflow-x-scroll"}>
       <FormWrapperComponent title={"Qualifications"}>
         <FieldArray
           name={"qualifications"}
           render={({ remove, push }) => {
             return (
-              <div className={"flex flex-col gap-5"}>
+              <div className={"flex flex-col gap-5 overflow-x-scroll"}>
                 <TableComponent
                   column={QualificationTable({ removeHandler: remove })}
                   dataSource={values?.qualifications}
@@ -284,7 +286,7 @@ function QualificationForm() {
           name={"trainings"}
           render={({ remove, push }) => {
             return (
-              <div className={"flex flex-col gap-5"}>
+              <div className={"flex flex-col gap-5 overflow-x-scroll"}>
                 <TableComponent
                   column={TrainingTable({ removeHandler: remove })}
                   dataSource={values?.trainings}

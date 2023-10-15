@@ -14,8 +14,14 @@ export const GradeFormikValue = {
     };
   },
   validationSchema: yup.object().shape({
-    name: yup.string().required("Name is required"),
-    code: yup.string().required("Code is required"),
+    name: yup
+      .string()
+      .max(20, "Name should be less than 21 character long")
+      .required("Name is required"),
+    code: yup
+      .string()
+      .max(20, "Code should be less than 21 character long")
+      .required("Name is required"),
   }),
 };
 

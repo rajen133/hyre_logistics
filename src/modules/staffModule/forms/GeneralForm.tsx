@@ -110,6 +110,13 @@ function GeneralForm() {
         </div>
       </FormWrapperComponent>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
+        <MyTextField
+          inputSize={"sm"}
+          name={"name_in_nepali"}
+          placeholder={"eg: जोन कुमार डो "}
+          isRequired
+          label={"Name (in Nepali)"}
+        />
         <AD_BSForm
           size={"sm"}
           isRequired
@@ -176,13 +183,6 @@ function GeneralForm() {
         </div>
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <MyTextField
-          inputSize={"sm"}
-          name={"name_in_nepali"}
-          placeholder={"eg: जोन कुमार डो "}
-          isRequired
-          label={"Name (in Nepali)"}
-        />
         <MySelectField
           inputSize={"sm"}
           isRequired
@@ -210,7 +210,7 @@ function GeneralForm() {
           label={"Image"}
         />
       </div>
-      <FormWrapperComponent title={"Family Details"}>
+      <FormWrapperComponent title={"Family Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MyTextField
             inputSize={"sm"}
@@ -266,7 +266,7 @@ function GeneralForm() {
           />
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={"Bank Details"}>
+      <FormWrapperComponent title={"Bank Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MySelectField
             inputSize={"sm"}
@@ -321,7 +321,7 @@ function GeneralForm() {
           </div>
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={"Document Details"}>
+      <FormWrapperComponent title={"Document Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MyTextField
             inputSize={"sm"}

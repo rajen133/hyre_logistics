@@ -100,7 +100,7 @@ function GeneralForm() {
           />
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={"Bank Details"}>
+      <FormWrapperComponent title={"Bank Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <NameValueComponent
             value={bankOptionsObject[staffDetails?.bank_id]?.name || "-" || "-"}
@@ -143,7 +143,7 @@ function GeneralForm() {
           </div>
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={"Document Details"}>
+      <FormWrapperComponent title={"Document Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <NameValueComponent
             value={staffDetails?.license_no || "-"}

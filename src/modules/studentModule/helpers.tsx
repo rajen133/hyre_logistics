@@ -131,6 +131,7 @@ export const StudentFormikValue = {
     contact_no: yup
       .string()
       .min(10, "Invalid contact number")
+      .max(10, "Invalid contact number")
       .required("Contact number field is required"),
     blood_group: yup.string(),
 
@@ -138,6 +139,7 @@ export const StudentFormikValue = {
 
     dob_bs: yup.string().required("Date of birth (BS) field is required"),
     dob_ad: yup.string().required("Date of birth (AD) field is required"),
+    status: yup.string().required("Health status field is required"),
 
     caste_id: yup.string(),
     disability_id: yup.string(),
@@ -176,6 +178,7 @@ export const StudentFormikValue = {
     emergency_contact_person_contact_no: yup
       .string()
       .min(10, "Invalid contact number")
+      .max(10, "Invalid contact number")
       .required("Contact number field is required"),
 
     families: yup.array().of(
@@ -202,7 +205,7 @@ export const StudentFormikValue = {
 
 export const StudentFormStepper: StudentFormStepperInterface[] = [
   {
-    name: "General Details",
+    name: "General Information",
     placeholder: "student name, email, phone and more",
     step: 0,
     formValues: StepperFormValues.generalDetails(),
@@ -214,7 +217,7 @@ export const StudentFormStepper: StudentFormStepperInterface[] = [
     formValues: StepperFormValues.familyDetails(),
   },
   {
-    name: "Additional Information",
+    name: "Health and Emergency",
     placeholder: "student emergency and health status",
     step: 2,
     formValues: StepperFormValues.additionalDetails(),

@@ -69,10 +69,10 @@ function EditStaffPage() {
       CurrentForm = <ExperienceForm />;
       break;
     case 4:
-      CurrentForm = <HealthForm />;
+      CurrentForm = <DocumentForm />;
       break;
     case 5:
-      CurrentForm = <DocumentForm />;
+      CurrentForm = <HealthForm />;
       break;
     default:
       CurrentForm = <GeneralForm />;
@@ -98,14 +98,16 @@ function EditStaffPage() {
       >
         {({ submitForm }) => {
           return (
-            <div className={"flex flex-col gap-2 pb-10"}>
+            <div className={"flex flex-col gap-2 pb-10 overflow-x-scroll"}>
               <FormStepperComponent
                 totalStep={StaffFormStepper.length}
                 setActiveStep={setActiveStepHandler}
                 activeStep={activeFormStep}
               />
               <div
-                className={"col-span-4 bg-white min-h-[40vh] p-5 rounded-md"}
+                className={
+                  "col-span-4 bg-white min-h-[40vh] p-5 rounded-md overflow-x-scroll"
+                }
               >
                 {CurrentForm}
               </div>

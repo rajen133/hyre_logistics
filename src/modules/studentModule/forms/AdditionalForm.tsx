@@ -1,10 +1,10 @@
-import React from 'react';
+import React from "react";
 import {
   FormWrapperComponent,
   MySelectField,
   MyTextAreaInput,
   MyTextField,
-} from 'components';
+} from "components";
 import {
   decodeInformationOptionsHandler,
   getHealthStatusOptionsHandler,
@@ -18,7 +18,7 @@ function AdditionalForm() {
   const healthStatusOptions = getHealthStatusOptionsHandler();
   return (
     <div className={"flex flex-col gap-3"}>
-      <FormWrapperComponent title={"Emergency Contact Details"}>
+      <FormWrapperComponent title={"Emergency Contact Information"}>
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MyTextField
             isRequired
@@ -50,8 +50,9 @@ function AdditionalForm() {
       </FormWrapperComponent>
       <FormWrapperComponent title={"Health"}>
         <div className={"flex flex-col gap-3"}>
-          <div className={"grid grid-cols-3 gap-3"}>
+          <div className={"grid grid-cols-3 items-start gap-3"}>
             <MySelectField
+              isRequired
               inputSize={"sm"}
               option={{
                 selectOptions: healthStatusOptions,

@@ -45,7 +45,11 @@ function PageTemplate({
         )}
       </div>
 
-      <div className={`${!transparentBg && "bg-white "} rounded-md p-5`}>
+      <div
+        className={`${
+          !transparentBg && "bg-white "
+        } rounded-md p-5 overflow-x-scroll hideScroll`}
+      >
         {children}
       </div>
       {isFloatingLogButton && (

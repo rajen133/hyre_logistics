@@ -62,7 +62,7 @@ function ChangePasswordPage() {
                 "font-semibold text-[18px] text-gray-500 border-b-2 pb-2"
               }
             >
-              Organization Details{" "}
+              Organization Information
             </h2>
             <div className={"flex items-start gap-5"}>
               <div>

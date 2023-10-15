@@ -19,7 +19,7 @@ function HealthForm() {
 
   return (
     <div className={"flex flex-col gap-3"}>
-      <FormWrapperComponent title={"Emergency Contact Details"}>
+      <FormWrapperComponent title={"Emergency Contact Information"}>
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MyTextField
             isRequired
@@ -51,12 +51,13 @@ function HealthForm() {
       </FormWrapperComponent>
       <FormWrapperComponent title={"Health"}>
         <div className={"flex flex-col gap-3"}>
-          <div className={"grid grid-cols-3 gap-3"}>
+          <div className={"grid grid-cols-3 items-start gap-3"}>
             <MySelectField
               inputSize={"sm"}
               option={{
                 selectOptions: healthStatusOptions,
               }}
+              isRequired
               label={"Status"}
               name={"status"}
             />

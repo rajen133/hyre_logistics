@@ -71,7 +71,7 @@ function GeneralForm() {
   return (
     <div className={"flex flex-col gap-3"}>
       {!editID && (
-        <FormWrapperComponent title={"Academic Details"}>
+        <FormWrapperComponent title={"Academic Information"}>
           <div className={"grid grid-cols-3 gap-3 items-start"}>
             <MyTextField
               inputSize={"sm"}

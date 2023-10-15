@@ -15,7 +15,7 @@ function ProfessionalTab() {
   const { staffDetails } = useContext(StaffContext);
   return (
     <div className={"flex flex-col gap-3"}>
-      <FormWrapperComponent title={"Professional Details"}>
+      <FormWrapperComponent title={"Professional Information"}>
         <div className={"flex flex-col gap-3"}>
           <div className={"grid grid-cols-3 gap-3 items-start"}>
             <NameValueComponent

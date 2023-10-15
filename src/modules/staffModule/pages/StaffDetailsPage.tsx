@@ -35,7 +35,7 @@ function StaffDetails() {
       pathName: "",
     },
     {
-      title: "Professional Details",
+      title: "Professional Information",
       pathName: "professional",
     },
     {
