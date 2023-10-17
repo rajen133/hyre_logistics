@@ -20,6 +20,20 @@ export default function MyCheckInput({
     CheckIcon = getIconHelper(IconTypeEnum.RADIO);
     UnCheckIcon = getIconHelper(IconTypeEnum.RADIO_CIRCLE);
   }
+  const isSelected = () => {
+    let status;
+    if (isMultiple) {
+      status = field?.value?.some((e) => e === defaultValue);
+    } else {
+      if (defaultValue) {
+        status = defaultValue === field?.value;
+      } else {
+        status = field?.value != 0;
+      }
+    }
+
+    return status;
+  };
   const onClickHandler = () => {
     if (isMultiple) {
       let tempField = [...field?.value];
@@ -31,24 +45,20 @@ export default function MyCheckInput({
         helpers.setValue(tempField);
       }
     } else {
-      if (field?.value === defaultValue) {
-        helpers.setValue("");
+      if (defaultValue) {
+        if (field?.value === defaultValue) {
+          helpers.setValue("");
+        } else {
+          helpers.setValue(defaultValue);
+        }
       } else {
-        helpers.setValue(defaultValue);
+        helpers.setValue(isSelected() ? 0 : 1);
       }
+
       return;
     }
   };
-  const isSelected = () => {
-    let status;
-    if (isMultiple) {
-      status = field?.value?.some((e) => e === defaultValue);
-    } else {
-      status = defaultValue === field?.value;
-    }
 
-    return status;
-  };
   return (
     <div
       className={"flex items-center gap-2 cursor-pointer select-none"}
@@ -63,7 +73,7 @@ export default function MyCheckInput({
         ) : (
           <UnCheckIcon
             data-testid={"check-input-checkbox-icon"}
-            className={"text-gray-500"}
+            className={"text-gray-300"}
           />
         )}
       </div>

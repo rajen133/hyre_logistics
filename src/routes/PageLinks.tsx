@@ -51,6 +51,10 @@ const PageLinks = {
     createBank: "/setting/banks/create",
     editBank: (id: string) => `/setting/banks/edit/${id}`,
   },
+  assignments: {
+    listAssignment: "/assignments",
+    createAssignment: "/assignments/create",
+  },
 };
 
 export default PageLinks;

@@ -7,10 +7,18 @@ export default function MyTextField({
   label,
   isRequired,
   inputSize,
+  onChangeCallbackHandler,
   ...props
 }: MyTextFieldInterface) {
-  let [field, meta] = useField(props);
+  let [field, meta, helpers] = useField(props);
   let isError = meta.touched && meta.error;
+  const onChangeHandler = (e) => {
+    let value = e?.target?.value;
+    helpers?.setValue(value);
+    if (typeof onChangeCallbackHandler === "function") {
+      onChangeCallbackHandler(value);
+    }
+  };
   return (
     <div className={`input_container`}>
       <label
@@ -29,6 +37,7 @@ export default function MyTextField({
       <input
         {...field}
         {...props}
+        onChange={onChangeHandler}
         id={props?.name}
         className={` input_style rounded-md border-gray-200 border-2  ${
           isError && "border-red-500"

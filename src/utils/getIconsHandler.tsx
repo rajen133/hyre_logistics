@@ -39,6 +39,7 @@ import {
   MdOutlineMapsHomeWork,
   MdOutlineGroups,
   MdOutlineBloodtype,
+  MdOutlineAssignment,
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { FiFileText } from "react-icons/fi";
@@ -50,11 +51,14 @@ import { BiUser } from "react-icons/bi";
 import { IoRadioButtonOffSharp, IoRadioButtonOnSharp } from "react-icons/io5";
 import { RiKey2Line, RiLockPasswordLine } from "react-icons/ri";
 import { TbCirclesRelation, TbMail } from "react-icons/tb";
+import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.ASSIGNMENT:
+      return MdOutlineAssignment;
     case IconTypeEnum.STUDENT:
       return PiStudentFill;
     case IconTypeEnum.BLOOD_GROUP:
@@ -101,14 +105,15 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return AiOutlineSetting;
     case IconTypeEnum.UNIT:
       return MdOutlineBed;
-    case IconTypeEnum.CHECK:
-      return AiOutlineCheck;
+
     case IconTypeEnum.Images:
       return BsImages;
     case IconTypeEnum.CLOSE:
       return IoIosClose;
+    case IconTypeEnum.CHECK:
+      return ImCheckboxChecked;
     case IconTypeEnum.UN_CHECK:
-      return AiOutlineCheckCircle;
+      return ImCheckboxUnchecked;
     case IconTypeEnum.TOGGLE_OFF:
       return BsToggleOff;
     case IconTypeEnum.TOGGLE_ON:

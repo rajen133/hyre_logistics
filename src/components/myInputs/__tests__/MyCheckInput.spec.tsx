@@ -27,7 +27,7 @@ describe("MyCheckInput", () => {
 
       await user.click(container.firstElementChild);
       checkboxIcon = getByTestId("check-input-checkbox-icon");
-      expect(checkboxIcon).toHaveClass("text-gray-500");
+      expect(checkboxIcon).toHaveClass("text-gray-300");
     });
   });
   describe("for multiple value", () => {
@@ -53,7 +53,7 @@ describe("MyCheckInput", () => {
       await user.click(container.firstElementChild);
       checkboxIcon = getByTestId("check-input-checkbox-icon");
 
-      expect(checkboxIcon).toHaveClass("text-gray-500");
+      expect(checkboxIcon).toHaveClass("text-gray-300");
     });
   });
 });

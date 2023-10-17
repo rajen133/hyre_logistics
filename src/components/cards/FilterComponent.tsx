@@ -6,14 +6,15 @@ import {
   decodeGradeOptionsHandler,
   decodeInformationOptionsHandler,
   decodeSectionOptionsHandler,
+  decodeSubjectOptionsHandler,
   decodeYearOptionsHandler,
 } from "utils";
-import { InformationEnum, QueryStringEnum } from "interfaces";
+import { InformationEnum, QueryStringEnum, SectionInterface } from "interfaces";
 import { OptionContext } from "context";
 import { Form, Formik } from "formik";
 import { useOptionHook, usePageQueryHook } from "hooks";
 
-import { MySelectField } from "../myInputs";
+import { MySelectField, MyTextField } from "../myInputs";
 
 interface PropsInterface {
   haveGradeFilter?: boolean;
@@ -21,6 +22,8 @@ interface PropsInterface {
   haveYearFilter?: boolean;
   haveStaffType?: boolean;
   havePosition?: boolean;
+  haveSubjectFilter?: boolean;
+  haveDateFilter?: boolean;
 }
 function FilterComponent({
   haveSectionFilter,
@@ -28,20 +31,36 @@ function FilterComponent({
   haveGradeFilter,
   haveStaffType,
   havePosition,
+  haveSubjectFilter,
+  haveDateFilter,
 }: PropsInterface) {
   const {
-    options: { yearOptions, sectionOptions, gradeOptions },
+    options: { yearOptions, gradeOptions, subjectOptions },
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const [query, setQuery] = useSearchParams();
-  const { grade_id, year_id, section_id, staff_type_id, position_id } =
-    usePageQueryHook();
+  const {
+    grade_id,
+    year_id,
+    section_id,
+    staff_type_id,
+    position_id,
+    subject_id,
+    date,
+  } = usePageQueryHook();
   const staffTypeOptions = getInformationOptionHandler(
     InformationEnum["STAFF-TYPE"]
   );
   const positionOptions = getInformationOptionHandler(
     InformationEnum["POSITION"]
   );
+  let sectionOptions = (): SectionInterface[] => {
+    if (grade_id) {
+      const sections = gradeOptions?.find((e) => e?.id === grade_id)?.sections;
+      return sections;
+    }
+    return [];
+  };
 
   const onSubmit = (values) => {
     haveGradeFilter && query.set(QueryStringEnum.GRADE_ID, values?.grade || "");
@@ -52,6 +71,9 @@ function FilterComponent({
       query.set(QueryStringEnum.STAFF_TYPE_ID, values?.staffType || "");
     havePosition &&
       query.set(QueryStringEnum.POSITION_ID, values?.position || "");
+    haveDateFilter && query.set(QueryStringEnum.DATE, values?.date || "");
+    haveSubjectFilter &&
+      query.set(QueryStringEnum.SUBJECT_ID, values?.subject || "");
     setQuery(query);
   };
 
@@ -64,89 +86,122 @@ function FilterComponent({
           section: section_id,
           staffType: staff_type_id,
           position: position_id,
+          subject: subject_id,
+          date: date,
         }}
         onSubmit={onSubmit}
       >
-        {({ handleSubmit }) => {
+        {({ handleSubmit, setFieldValue, values }) => {
           return (
             <Form className={"flex items-center gap-2"}>
-              {haveYearFilter && (
-                <MySelectField
-                  customStyle={{
-                    width: "190px",
-                  }}
-                  option={{
-                    selectOptions: decodeYearOptionsHandler(yearOptions),
-                    defaultLabel: "Select Year",
-                    callbackHandler(value) {
+              <>
+                {haveYearFilter && (
+                  <MySelectField
+                    customStyle={{
+                      width: "190px",
+                    }}
+                    option={{
+                      selectOptions: decodeYearOptionsHandler(yearOptions),
+                      defaultLabel: "Select Year",
+                      callbackHandler(value) {
+                        handleSubmit();
+                      },
+                    }}
+                    name={"year"}
+                  />
+                )}
+                {haveGradeFilter && (
+                  <MySelectField
+                    customStyle={{
+                      width: "190px",
+                    }}
+                    option={{
+                      selectOptions: decodeGradeOptionsHandler(gradeOptions),
+                      defaultLabel: "Select Grade",
+                      callbackHandler(value) {
+                        setFieldValue("section", "");
+                        handleSubmit();
+                      },
+                    }}
+                    name={"grade"}
+                  />
+                )}{" "}
+                {haveSectionFilter && (
+                  <MySelectField
+                    customStyle={{
+                      width: "190px",
+                    }}
+                    disabled={!values?.grade}
+                    option={{
+                      selectOptions: decodeSectionOptionsHandler(
+                        sectionOptions()
+                      ),
+                      defaultLabel: "Select Section",
+                      callbackHandler(value) {
+                        handleSubmit();
+                      },
+                    }}
+                    name={"section"}
+                  />
+                )}
+                {haveSubjectFilter && (
+                  <MySelectField
+                    customStyle={{
+                      width: "190px",
+                    }}
+                    option={{
+                      selectOptions:
+                        decodeSubjectOptionsHandler(subjectOptions),
+                      defaultLabel: "Select Subject",
+                      callbackHandler(value) {
+                        handleSubmit();
+                      },
+                    }}
+                    name={"subject"}
+                  />
+                )}
+                {haveStaffType && (
+                  <MySelectField
+                    customStyle={{
+                      width: "190px",
+                    }}
+                    option={{
+                      selectOptions:
+                        decodeInformationOptionsHandler(staffTypeOptions),
+                      defaultLabel: "Select Staff Type",
+                      callbackHandler(value) {
+                        handleSubmit();
+                      },
+                    }}
+                    name={"staffType"}
+                  />
+                )}{" "}
+                {havePosition && (
+                  <MySelectField
+                    customStyle={{
+                      width: "190px",
+                    }}
+                    option={{
+                      selectOptions:
+                        decodeInformationOptionsHandler(positionOptions),
+                      defaultLabel: "Select Position",
+                      callbackHandler(value) {
+                        handleSubmit();
+                      },
+                    }}
+                    name={"position"}
+                  />
+                )}
+                {haveDateFilter && (
+                  <MyTextField
+                    onChangeCallbackHandler={() => {
                       handleSubmit();
-                    },
-                  }}
-                  name={"year"}
-                />
-              )}
-              {haveGradeFilter && (
-                <MySelectField
-                  customStyle={{
-                    width: "190px",
-                  }}
-                  option={{
-                    selectOptions: decodeGradeOptionsHandler(gradeOptions),
-                    defaultLabel: "Select Grade",
-                    callbackHandler(value) {
-                      handleSubmit();
-                    },
-                  }}
-                  name={"grade"}
-                />
-              )}{" "}
-              {haveSectionFilter && (
-                <MySelectField
-                  customStyle={{
-                    width: "190px",
-                  }}
-                  option={{
-                    selectOptions: decodeSectionOptionsHandler(sectionOptions),
-                    defaultLabel: "Select Section",
-                    callbackHandler(value) {
-                      handleSubmit();
-                    },
-                  }}
-                  name={"section"}
-                />
-              )}{" "}
-              {haveStaffType && (
-                <MySelectField
-                  customStyle={{
-                    width: "190px",
-                  }}
-                  option={{
-                    selectOptions:
-                      decodeInformationOptionsHandler(staffTypeOptions),
-                    defaultLabel: "Select Staff Type",
-                    callbackHandler(value) {
-                      handleSubmit();
-                    },
-                  }}
-                  name={"staffType"}
-                />
-              )}{" "}
-              {havePosition && (
-                <MySelectField
-                  customStyle={{
-                    width: "190px",
-                  }}
-                  option={{
-                    selectOptions:
-                      decodeInformationOptionsHandler(positionOptions),
-                    defaultLabel: "Select Position",
-                    callbackHandler(value) {
-                      handleSubmit();
-                    },
-                  }}
-                  name={"position"}
-                />
-              )}
+                    }}
+                    name={"date"}
+                    type={"date"}
+                  />
+                )}
+              </>
             </Form>
           );
         }}

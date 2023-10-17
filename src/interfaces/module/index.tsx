@@ -9,3 +9,4 @@ export * from "./student.interface";
 export * from "./general.interface";
 export * from "./general.enum";
 export * from "./staff.interface";
+export * from "./assignment.interface";

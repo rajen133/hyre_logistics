@@ -1,0 +1,68 @@
+import React, { useContext, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { PageLinks } from "routes";
+import { PageTemplate } from "templates";
+import { IconTypeEnum } from "interfaces";
+import { FilterComponent, MyButton, TableComponent } from "components";
+
+import { AssignmentTableColumns } from "../components";
+import { AssignmentContext } from "../context";
+import { usePageQueryHook } from "hooks";
+
+function AssignmentPage() {
+  const navigate = useNavigate();
+  const { grade_id, section_id, date, subject_id } = usePageQueryHook();
+  const {
+    assignments,
+    isLoading,
+    handlers: { getAssignmentHandler },
+  } = useContext(AssignmentContext);
+  const pageQuery = {
+    grade_id,
+    date,
+    subject_id,
+    section_id,
+  };
+  const AssignmentTable = AssignmentTableColumns(pageQuery);
+
+  useEffect(() => {
+    getAssignmentHandler(pageQuery);
+  }, [grade_id, section_id, subject_id, date]);
+  return (
+    <PageTemplate
+      title={"Assignment"}
+      breadcrumb={[
+        {
+          name: "Assignment",
+        },
+      ]}
+    >
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-between"}>
+          <FilterComponent
+            haveGradeFilter
+            haveSectionFilter
+            haveSubjectFilter
+            haveDateFilter
+          />
+          <MyButton
+            colorType={"primary"}
+            name={"Create"}
+            iconType={IconTypeEnum.ADD}
+            onClick={() => navigate(PageLinks.assignments.createAssignment)}
+          />
+        </div>
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={AssignmentTable}
+          dataSource={assignments}
+        />
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default AssignmentPage;

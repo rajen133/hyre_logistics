@@ -5,6 +5,8 @@ export enum QueryStringEnum {
   ACTIVE_TAB = "active_tab",
   STAFF_TYPE_ID = "staff_type_id",
   POSITION_ID = "position_id",
+  SUBJECT_ID = "subject_id",
+  DATE = "d",
 }
 
 export enum ParamsStringEnum {
@@ -20,6 +22,7 @@ export enum IconTypeEnum {
   UNIT = "UNIT",
   BLOOD_GROUP = "BLOOD_GROUP",
   STUDENT = "STUDENT",
+  ASSIGNMENT = "ASSIGNMENT",
   STAFF = "STAFF",
   EMAIL = "EMAIL",
   PHONE = "PHONE",
