@@ -3,11 +3,10 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Formik } from "formik";
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { FormSubmitButtonsComponent } from "components";
+import { FormSubmitButtonsComponent, FormStepperComponent } from "components";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { StudentContext } from "../context";
-import { FormStepperComponent } from "../components";
 import { StudentFormikValue, StudentFormStepper } from "../helpers";
 
 import {
@@ -21,7 +20,7 @@ import {
   ParamsStringEnum,
   StudentInterface,
 } from "interfaces";
-import { OptionContext } from "../../../context";
+import { OptionContext } from "context";
 
 function EditStudentPage() {
   const navigate = useNavigate();
@@ -69,9 +68,12 @@ function EditStudentPage() {
       return academicDetails;
     };
     const academicDetails = getYearAcademicDetails();
+    if (academicDetails?.id) {
+      delete academicDetails["id"];
+    }
     return {
       ...studentDetails,
-      image: academicDetails?.image,
+      ...academicDetails,
     };
   }, [editID, studentDetails]);
 
@@ -119,6 +121,7 @@ function EditStudentPage() {
               <FormStepperComponent
                 setActiveStep={setActiveStepHandler}
                 activeStep={activeFormStep}
+                stepperData={StudentFormStepper}
               />
               <div
                 className={"col-span-4 bg-white min-h-[40vh] p-5 rounded-md"}

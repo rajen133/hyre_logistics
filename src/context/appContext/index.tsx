@@ -22,12 +22,14 @@ export const AppContext = createContext<AppContextInterface>({
     isAuthenticated: false,
     isLoading: false,
     isAuthLoading: false,
+    isInfo: false,
   },
   handlers: {
     setAuthLoadingState(status: boolean) {},
     getCurrentProfileHandler() {},
     logoutHandler() {},
     setErrorState(flag: boolean, message?: string) {},
+    setInfoState(flag: boolean, message?: string) {},
     setLoadingState(status: boolean) {},
     setSuccessState(flag: boolean, message?: string) {},
     loginHandler(token) {},
@@ -37,6 +39,7 @@ export const AppContext = createContext<AppContextInterface>({
 const AppProvider = ({ children }) => {
   const [isLoading, setLoading] = useState(false);
   const [isError, setError] = useState(false);
+  const [isInfo, setInfo] = useState(false);
   const [isActionSuccess, setActionSuccess] = useState(false);
   const [isAuthenticated, setAuthenticated] = useState(false);
   const [isAuthLoading, setAuthLoading] = useState(true);
@@ -118,7 +121,12 @@ const AppProvider = ({ children }) => {
         onClose: () => setErrorState(false, ""),
       });
     }
-  }, [isError, isActionSuccess]);
+    if (isInfo) {
+      toast.info(message, {
+        onClose: () => setInfoState(false, ""),
+      });
+    }
+  }, [isError, isActionSuccess, isInfo]);
 
   const logoutHandler = async () => {
     try {
@@ -134,6 +142,10 @@ const AppProvider = ({ children }) => {
 
   const setErrorState = (flag: boolean, message: string) => {
     setError(flag);
+    setMessage(message);
+  };
+  const setInfoState = (flag: boolean, message: string) => {
+    setInfo(flag);
     setMessage(message);
   };
   const setLoadingState = (flag: boolean) => {
@@ -157,6 +169,7 @@ const AppProvider = ({ children }) => {
       isAuthLoading,
       message,
       profileDetails,
+      isInfo,
     },
     handlers: {
       loginHandler,
@@ -166,6 +179,7 @@ const AppProvider = ({ children }) => {
       setSuccessState,
       setErrorState,
       getCurrentProfileHandler,
+      setInfoState,
     },
   };
 

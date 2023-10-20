@@ -2,11 +2,14 @@ import React from "react";
 import { useField } from "formik";
 import { MyTextFieldInterface } from "./inputs.interface";
 import "./styles.css";
+import { capitalizeAfterSpace } from "utils";
 
 export default function MyTextField({
   label,
   isRequired,
   inputSize,
+  isNiceToHave,
+  abbreviation,
   onChangeCallbackHandler,
   ...props
 }: MyTextFieldInterface) {
@@ -31,8 +34,27 @@ export default function MyTextField({
             : "text-[16px]"
         }`}
       >
-        {label}
-        {isRequired && <span className={"text-red-500 "}>*</span>}
+        <div>
+          <span>{capitalizeAfterSpace(label)} </span>
+          {abbreviation && (
+            <span
+              className={`  ${
+                inputSize === "sm"
+                  ? "text-[10px]"
+                  : inputSize === "md"
+                  ? "text-[12px]"
+                  : "text-[14px]"
+              }`}
+            >{`(${abbreviation})`}</span>
+          )}
+        </div>
+        {(isRequired || isNiceToHave) && (
+          <span
+            className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
+          >
+            *
+          </span>
+        )}
       </label>
       <input
         {...field}

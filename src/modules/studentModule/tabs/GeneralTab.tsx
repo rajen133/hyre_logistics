@@ -21,11 +21,13 @@ function GeneralTab() {
           value={GenderOptionObj[studentDetails?.gender]}
         />
         <NameValueComponent
-          name={"Date of birth (BS)"}
+          abbreviation={"BS"}
+          name={"Date of birth"}
           value={studentDetails?.dob_bs}
         />
         <NameValueComponent
-          name={"Date of birth (AD)"}
+          abbreviation={"AD"}
+          name={"Date of birth"}
           value={studentDetails?.dob_ad}
         />
         <NameValueComponent
@@ -35,12 +37,12 @@ function GeneralTab() {
           }
         />
         <NameValueComponent
-          name={isNepali ? "National ID" : "Passport number"}
+          name={isNepali ? "National ID" : "Passport No."}
           value={studentDetails?.national_id}
         />
 
         <NameValueComponent
-          name={"Birth certificate number"}
+          name={"Birth certificate No."}
           value={studentDetails?.birth_certificate_no}
         />
       </div>

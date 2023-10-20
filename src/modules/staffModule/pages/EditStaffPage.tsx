@@ -3,11 +3,10 @@ import React, { useContext, useEffect, useState } from "react";
 import { Formik } from "formik";
 import { PageTemplate } from "templates";
 import { useNavigate, useParams } from "react-router-dom";
-import { FormSubmitButtonsComponent } from "components";
+import { FormSubmitButtonsComponent, FormStepperComponent } from "components";
 
 import { StaffFormikValue, StaffFormStepper } from "../helpers";
 import { StaffContext } from "../context";
-import { FormStepperComponent } from "../components";
 import {
   GeneralForm,
   HealthForm,
@@ -100,7 +99,7 @@ function EditStaffPage() {
           return (
             <div className={"flex flex-col gap-2 pb-10 overflow-x-scroll"}>
               <FormStepperComponent
-                totalStep={StaffFormStepper.length}
+                stepperData={StaffFormStepper}
                 setActiveStep={setActiveStepHandler}
                 activeStep={activeFormStep}
               />

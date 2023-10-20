@@ -1,6 +1,5 @@
-export interface StudentFormStepperInterface {
+export interface FormStepperInterface {
   name: string;
-  placeholder: string;
   step: number;
   formValues: {
     [key: string]: any;

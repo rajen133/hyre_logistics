@@ -6,6 +6,7 @@ import { MyAD_BSDateInterface } from "./inputs.interface";
 import "./styles.css";
 import moment from "moment";
 import "react-nepali-datetime-picker/dist/style.css";
+import { capitalizeAfterSpace } from "../../utils";
 
 export default function MyBSDateField({
   label,
@@ -14,6 +15,8 @@ export default function MyBSDateField({
   adDateFieldName,
   changeCB,
   skipUpdateForAnotherDate,
+  abbreviation,
+  isNiceToHave,
   ...props
 }: MyAD_BSDateInterface) {
   const { setFieldValue } = useFormikContext();
@@ -52,8 +55,20 @@ export default function MyBSDateField({
               : "text-[16px]"
           }`}
         >
-          {label}
-          {isRequired && <span className={"text-red-500 "}>*</span>}
+          <div>
+            <span>{capitalizeAfterSpace(label)} </span>
+            {abbreviation && (
+              <span className={"text-[10px]"}>{`(${abbreviation})`}</span>
+            )}
+          </div>
+
+          {(isRequired || isNiceToHave) && (
+            <span
+              className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
+            >
+              *
+            </span>
+          )}
         </label>
       </div>
       <DatePicker

@@ -7,6 +7,8 @@ export interface NameValueTextInterface {
   isLoading?: boolean;
   alignDirection?: "col" | "row";
   onValueClickHandler?();
+  abbreviation?: string;
+  isNiceToHave?: boolean;
 }
 
 export interface UserTableProfileInterface {

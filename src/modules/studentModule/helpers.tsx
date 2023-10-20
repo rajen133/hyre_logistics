@@ -5,7 +5,7 @@ import {
   StudentInterface,
 } from "interfaces";
 import * as yup from "yup";
-import { StudentFormStepperInterface } from "./interfaces";
+import { FormStepperInterface } from "./interfaces";
 
 export const StepperFormValues = {
   generalDetails: (values?: StudentInterface) => {
@@ -25,15 +25,20 @@ export const StepperFormValues = {
       temporary_address: values?.temporary_address,
       email: values?.email,
       contact_no: values?.contact_no,
-      blood_group: values?.blood_group,
 
-      image: values?.image,
-
-      caste_id: values?.caste_id,
-      disability_id: values?.disability_id,
-      mother_tongue: values?.mother_tongue,
-      national_id: values?.national_id,
-      birth_certificate_no: values?.birth_certificate_no,
+      ...(values?.image ? { image: values?.image } : {}),
+      ...(values?.caste_id ? { caste_id: values?.caste_id } : {}),
+      ...(values?.disability_id
+        ? { disability_id: values?.disability_id }
+        : {}),
+      ...(values?.mother_tongue
+        ? { mother_tongue: values?.mother_tongue }
+        : {}),
+      ...(values?.national_id ? { national_id: values?.national_id } : {}),
+      ...(values?.birth_certificate_no
+        ? { birth_certificate_no: values?.birth_certificate_no }
+        : {}),
+      ...(values?.blood_group ? { blood_group: values?.blood_group } : {}),
 
       // academic details
       year_id: values?.year_id,
@@ -130,9 +135,9 @@ export const StudentFormikValue = {
     email: yup.string().email("Invalid email"),
     contact_no: yup
       .string()
-      .min(10, "Invalid contact number")
-      .max(10, "Invalid contact number")
-      .required("Contact number field is required"),
+      .min(10, "Invalid contact no.")
+      .max(10, "Invalid contact no.")
+      .required("The contact no field is required."),
     blood_group: yup.string(),
 
     image: yup.string(),
@@ -177,55 +182,64 @@ export const StudentFormikValue = {
       .required("Relation field is required"),
     emergency_contact_person_contact_no: yup
       .string()
-      .min(10, "Invalid contact number")
-      .max(10, "Invalid contact number")
-      .required("Contact number field is required"),
+      .min(10, "Invalid contact no.")
+      .max(10, "Invalid contact no.")
+      .required("The contact no field is required."),
 
     families: yup.array().of(
       yup.object().shape({
         name: yup.string().required("Name field is required"),
         contact_no: yup
           .string()
-          .min(10, "Invalid contact number")
-          .required("Contact number field is required"),
+          .min(10, "Invalid contact no.")
+          .max(10, "Invalid contact no.")
+          .required("The contact no field is required."),
         email: yup.string().email("Invalid email"),
         relationship: yup.string().required("Relation field is required"),
+        occupation: yup.object().shape({
+          office_contact_no: yup
+            .string()
+            .min(10, "Invalid contact no.")
+            .max(10, "Invalid contact no.")
+            .required("The contact no field is required."),
+        }),
       })
     ),
     documents: yup.array().of(
       yup.object().shape({
         document_type_id: yup
           .string()
-          .required("Document type field is required"),
-        document: yup.array().min(1, "Document field is required"),
+          .when("document", ([document], schema) => {
+            if (document?.length > 0) {
+              return schema.required("Document type field is required");
+            }
+            return schema;
+          }),
+        document: yup.array(),
       })
     ),
   }),
 };
 
-export const StudentFormStepper: StudentFormStepperInterface[] = [
+export const StudentFormStepper: FormStepperInterface[] = [
   {
-    name: "General Information",
-    placeholder: "student name, email, phone and more",
+    name: "Personal Information",
     step: 0,
     formValues: StepperFormValues.generalDetails(),
   },
   {
     name: "Family Information",
-    placeholder: "parent contact and professional details",
     step: 1,
     formValues: StepperFormValues.familyDetails(),
   },
   {
-    name: "Health and Emergency",
-    placeholder: "student emergency and health status",
+    name: "Health and Emergency Information",
     step: 2,
     formValues: StepperFormValues.additionalDetails(),
   },
 
   {
     name: "Documents",
-    placeholder: "student academic documents",
     step: 3,
     formValues: StepperFormValues.documentDetails(),
   },

@@ -33,11 +33,13 @@ function GeneralForm() {
       </FormWrapperComponent>
       <div className={"grid grid-cols-4 gap-3 items-start"}>
         <NameValueComponent
-          name={"Date of birth (BS)"}
+          abbreviation={"BS"}
+          name={"Date of birth"}
           value={staffDetails?.dob_bs || "-"}
         />
         <NameValueComponent
-          name={"Date of birth (AD)"}
+          abbreviation={"AD"}
+          name={"Date of birth"}
           value={staffDetails?.dob_ad || "-"}
         />
         <NameValueComponent
@@ -59,7 +61,7 @@ function GeneralForm() {
         />
         <NameValueComponent
           value={staffDetails?.citizenship_no || "-"}
-          name={isNepali ? "Citizenship number" : "Passport number"}
+          name={isNepali ? "Citizenship No." : "Passport No."}
         />
       </div>
       <FormWrapperComponent title={"Family"}>
@@ -108,7 +110,7 @@ function GeneralForm() {
           />
           <NameValueComponent
             value={staffDetails?.account_no || "-"}
-            name={"Account number"}
+            name={"Account No."}
           />
           <NameValueComponent
             value={staffDetails?.branch || "-"}
@@ -147,7 +149,7 @@ function GeneralForm() {
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <NameValueComponent
             value={staffDetails?.license_no || "-"}
-            name={"License number"}
+            name={"License No."}
           />
           <NameValueComponent
             value={staffDetails?.license_issued_date || "-"}
@@ -155,23 +157,23 @@ function GeneralForm() {
           />
           <NameValueComponent
             value={staffDetails?.insurance_no || "-"}
-            name={"Insurance number"}
+            name={"Insurance No."}
           />
           <NameValueComponent
             value={staffDetails?.pf_no || "-"}
-            name={"Provident fund number"}
+            name={"Provident fund No."}
           />
           <NameValueComponent
             value={staffDetails?.trk_no || "-"}
-            name={"TRK number"}
+            name={"TRK No."}
           />
           <NameValueComponent
             value={staffDetails?.pan_no || "-"}
-            name={"PAN number"}
+            name={"PAN No."}
           />
           <NameValueComponent
             value={staffDetails?.cit_no || "-"}
-            name={"CIT number"}
+            name={"CIT No."}
           />
         </div>
       </FormWrapperComponent>

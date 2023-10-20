@@ -51,3 +51,13 @@ export const HealthOptionObj = {
   1: "Mild Disease",
   2: "Complicated Disease",
 };
+
+export function capitalizeAfterSpace(str: string) {
+  if (!str) return;
+  return str
+    ?.toLowerCase()
+    .replaceAll("_", " ")
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}

@@ -70,9 +70,9 @@ function GeneralForm() {
 
   return (
     <div className={"flex flex-col gap-3"}>
-      {!editID && (
-        <FormWrapperComponent title={"Academic Information"}>
-          <div className={"grid grid-cols-3 gap-3 items-start"}>
+      <FormWrapperComponent title={"Academic Information"}>
+        <div className={"grid grid-cols-12 items-center gap-5"}>
+          <div className={"grid grid-cols-3 col-span-10 gap-3 items-start"}>
             <MyTextField
               inputSize={"sm"}
               name={"admitted_year"}
@@ -90,7 +90,8 @@ function GeneralForm() {
                   YearTypeEnum.ACADEMIC
                 ),
               }}
-              label={"Year"}
+              abbreviation={"Current year"}
+              label={"Academic Year"}
               name={"year_id"}
             />{" "}
             <MySelectField
@@ -122,12 +123,21 @@ function GeneralForm() {
             <MyTextField
               inputSize={"sm"}
               placeholder={"eg: 14 "}
-              label={"Roll Number"}
+              label={"Roll No."}
               name={"roll_no"}
+              isNiceToHave
             />
           </div>
-        </FormWrapperComponent>
-      )}
+          <div className={"flex flex-1 justify-center items-end col-span-2"}>
+            <MyUploadFile
+              inputSize={"sm"}
+              documentType={"image"}
+              name={"image"}
+              uploadInputLabel={"3X3 passport size photo"}
+            />
+          </div>
+        </div>
+      </FormWrapperComponent>
       <FormWrapperComponent title={"Personal Information"}>
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MyTextField
@@ -158,7 +168,8 @@ function GeneralForm() {
           name={"name_in_nepali"}
           isRequired
           placeholder={"eg: जोन कुमार डो "}
-          label={"Name (in Nepali)"}
+          label={"Name"}
+          abbreviation={"in Nepali"}
         />
         <AD_BSForm
           size={"sm"}
@@ -168,8 +179,8 @@ function GeneralForm() {
             bsName: "dob_bs",
           }}
           label={{
-            bsLabel: "Date of Birth (BS)",
-            adLabel: "Date of Birth (AD)",
+            bsLabel: "Date of Birth",
+            adLabel: "Date of Birth",
           }}
         />
 
@@ -215,26 +226,19 @@ function GeneralForm() {
         />
         <MyTextField
           inputSize={"sm"}
+          isRequired
           name={"national_id"}
           placeholder={"eg: 14-4558-1458-11"}
-          label={isNepaleseNationality ? "National ID" : "Passport Number"}
+          label={isNepaleseNationality ? "National ID" : "Passport No."}
         />
 
         <MyTextField
           inputSize={"sm"}
           placeholder={"eg: 14-4558-1458-11"}
           name={"birth_certificate_no"}
-          label={"Birth Certificate Number"}
+          label={"Birth Certificate No."}
         />
       </div>{" "}
-      <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <MyUploadFile
-          inputSize={"sm"}
-          documentType={"image"}
-          name={"image"}
-          label={"Image"}
-        />
-      </div>
       <FormWrapperComponent title={"Contact Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MyTextField
@@ -256,7 +260,7 @@ function GeneralForm() {
             isRequired
             name={"contact_no"}
             placeholder={"eg: 98********"}
-            label={"Contact Number"}
+            label={"Contact No."}
           />
 
           <MyTextField

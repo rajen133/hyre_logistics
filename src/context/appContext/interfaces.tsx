@@ -4,6 +4,7 @@ export interface AppContextInterface {
   state: {
     isLoading: boolean;
     isError: boolean;
+    isInfo: boolean;
     isActionSuccess: boolean;
     isAuthenticated: boolean;
     isAuthLoading: boolean;
@@ -17,6 +18,7 @@ export interface AppContextInterface {
     setAuthLoadingState(status: boolean);
     setSuccessState(flag: boolean, message?: string);
     setErrorState(flag: boolean, message?: string);
+    setInfoState(flag: boolean, message?: string);
     getCurrentProfileHandler();
   };
 }

@@ -7,17 +7,15 @@ import {
 } from "react-icons/io";
 import {
   AiOutlineCalendar,
-  AiOutlineCheckCircle,
-  AiOutlineCheck,
   AiOutlineSearch,
   AiFillCaretDown,
   AiFillCaretUp,
-  AiOutlineCloudUpload,
   AiOutlineCloudDownload,
 } from "react-icons/ai";
 import {
   BsArrowLeftShort,
   BsBuilding,
+  BsCheck,
   BsImages,
   BsQuestionCircle,
   BsSquare,
@@ -30,6 +28,7 @@ import {
   BiChevronRight,
   BiEdit,
   BiPhone,
+  BiSolidCloudUpload,
   BiTrash,
 } from "react-icons/bi";
 import {
@@ -52,11 +51,16 @@ import { IoRadioButtonOffSharp, IoRadioButtonOnSharp } from "react-icons/io5";
 import { RiKey2Line, RiLockPasswordLine } from "react-icons/ri";
 import { TbCirclesRelation, TbMail } from "react-icons/tb";
 import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
+import { GoDotFill } from "react-icons/go";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.TICK:
+      return BsCheck;
+    case IconTypeEnum.DOT:
+      return GoDotFill;
     case IconTypeEnum.ASSIGNMENT:
       return MdOutlineAssignment;
     case IconTypeEnum.STUDENT:
@@ -80,7 +84,7 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
     case IconTypeEnum.KEY:
       return RiKey2Line;
     case IconTypeEnum.UPLOAD:
-      return AiOutlineCloudUpload;
+      return BiSolidCloudUpload;
     case IconTypeEnum.DOWNLOAD:
       return AiOutlineCloudDownload;
     case IconTypeEnum.JOURNAL:

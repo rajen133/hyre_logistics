@@ -38,19 +38,6 @@ function AdditionalForm() {
                         label={"Name"}
                         placeholder={"eg: John Doe"}
                       />{" "}
-                      <MyTextField
-                        inputSize={"sm"}
-                        name={`families.${index}.email`}
-                        label={"Email"}
-                        placeholder={"eg: john@gamil.com"}
-                      />
-                      <MyTextField
-                        isRequired
-                        inputSize={"sm"}
-                        name={`families.${index}.contact_no`}
-                        label={"Contact"}
-                        placeholder={"eg: 98********"}
-                      />
                       <MySelectField
                         isRequired
                         inputSize={"sm"}
@@ -64,8 +51,21 @@ function AdditionalForm() {
                         label={"Relationship"}
                         placeholder={"eg: Software Developer "}
                       />
+                      <MyTextField
+                        isRequired
+                        inputSize={"sm"}
+                        name={`families.${index}.contact_no`}
+                        label={"Contact"}
+                        placeholder={"eg: 98********"}
+                      />
+                      <MyTextField
+                        inputSize={"sm"}
+                        name={`families.${index}.email`}
+                        label={"Email"}
+                        placeholder={"eg: john@gamil.com"}
+                      />
                     </div>
-                    <FormWrapperComponent subTitle={"Occupation"}>
+                    <FormWrapperComponent subTitle={"Professional Information"}>
                       <div className={"grid grid-cols-3 gap-3"}>
                         <MyTextField
                           inputSize={"sm"}

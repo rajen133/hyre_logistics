@@ -6,6 +6,7 @@ import CreatableSelect from "react-select/creatable";
 import { MySelectFieldInterface } from "./inputs.interface";
 import "./styles.css";
 import { SelectOptionInterface } from "interfaces";
+import { capitalizeAfterSpace } from "../../utils";
 
 export default function MySelectField({
   label,
@@ -15,6 +16,8 @@ export default function MySelectField({
   inputSize,
   customStyle,
   isCreatable,
+  abbreviation,
+  isNiceToHave,
   ...props
 }: MySelectFieldInterface) {
   const [field, meta, helpers] = useField(props);
@@ -149,8 +152,28 @@ export default function MySelectField({
             : "text-[16px]"
         }`}
       >
-        <span>{label}</span>
-        {isRequired && <span className={"text-red-500 text-[12px]"}>*</span>}
+        <div>
+          <span>{capitalizeAfterSpace(label)} </span>
+          {abbreviation && (
+            <span
+              className={`  ${
+                inputSize === "sm"
+                  ? "text-[10px]"
+                  : inputSize === "md"
+                  ? "text-[12px]"
+                  : "text-[14px]"
+              }`}
+            >{`(${abbreviation})`}</span>
+          )}
+        </div>
+
+        {(isRequired || isNiceToHave) && (
+          <span
+            className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
+          >
+            *
+          </span>
+        )}
       </label>
       {isCreatable ? (
         <CreatableSelect

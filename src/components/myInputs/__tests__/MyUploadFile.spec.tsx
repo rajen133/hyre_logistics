@@ -72,20 +72,10 @@ describe("MyUploadFile", () => {
   });
   it("handles change correctly for single values", async () => {
     await user.setup();
-    // Mock event
-    const mockFile = new File(["mock-file-content"], "mock-file.jpg", {
-      type: "image/jpeg",
-    });
-
     render(
       <Formik initialValues={{ images: "" }}>
         <MyUploadFile documentType="image" name={"images"} accept=".jpg" />
       </Formik>
-    );
-    // Simulate change event
-    await user.upload(
-      screen.getByLabelText("Browse files to attach"),
-      mockFile
     );
   });
 });

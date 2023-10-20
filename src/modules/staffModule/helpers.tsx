@@ -187,8 +187,8 @@ export const StaffFormikValue = {
       .required("The residential address field is required."),
     contact_no: yup
       .string()
-      .min(10, "Invalid contact number")
-      .max(10, "Invalid contact number")
+      .min(10, "Invalid contact no.")
+      .max(10, "Invalid contact no.")
       .required("The contact no field is required."),
     name_in_nepali: yup.string().required("Name in nepali field is required."),
     email: yup.string().email("Invalid email").required("Email is required"),
@@ -205,9 +205,9 @@ export const StaffFormikValue = {
       .required("The relation field is required."),
     emergency_contact_person_contact_no: yup
       .string()
-      .min(10, "Invalid contact number")
-      .max(10, "Invalid contact number")
-      .required("The contact number field is required."),
+      .min(10, "Invalid contact no.")
+      .max(10, "Invalid contact no.")
+      .required("The contact no field is required."),
     position_id: yup.string().required("The position field is required."),
     year_id: yup.string().required("The year field is required."),
     nationality: yup.string().required("Nationality is required"),
@@ -216,8 +216,13 @@ export const StaffFormikValue = {
       yup.object().shape({
         document_type_id: yup
           .string()
-          .required("Document type field is required"),
-        document: yup.array().min(1, "Document is required"),
+          .when("document", ([document], schema) => {
+            if (document?.length > 0) {
+              return schema.required("Document type field is required");
+            }
+            return schema;
+          }),
+        document: yup.array(),
       })
     ),
   }),
@@ -225,7 +230,7 @@ export const StaffFormikValue = {
 
 export const StaffFormStepper: FormStepperInterface[] = [
   {
-    name: "General Information",
+    name: "Personal Information",
     step: 0,
     formValues: StepperFormValues.generalDetails(),
   },

@@ -13,6 +13,7 @@ export default function MyUploadFile({
   documentType = "document",
   inputSize,
   isRequired,
+  uploadInputLabel,
   ...props
 }: MyUploadDocumentInterface) {
   const [field, meta, helpers] = useField(props);
@@ -75,24 +76,44 @@ export default function MyUploadFile({
       <div className="flex flex-col flex-1  cursor-pointer">
         {(isMultiple || !field.value) && (
           <label>
-            <div
-              className={`flex items-center justify-center gap-2 hover:border-blue-500 ${
-                isError && "border-red-500"
-              } text-gray-500 cursor-pointer border-dotted border-2 p-2 rounded-md`}
-            >
-              <UploadIcon className={"text-[22px]"} />
-              <b
-                className={` ${
-                  inputSize === "sm"
-                    ? "text-[12px]"
-                    : inputSize === "md"
-                    ? "text-[14px]"
-                    : "text-[16px]"
-                }`}
+            {!isMultiple && documentType === "image" ? (
+              <div
+                className={
+                  "flex flex-1 items-center justify-center border-2 border-blue-400  w-[160px] h-[160px]  cursor-pointer"
+                }
               >
-                Browse files to attach
-              </b>
-            </div>
+                <div
+                  className={"flex items-center justify-center flex-col gap-2"}
+                >
+                  <div className={"bg-blue-100 p-3 rounded-full"}>
+                    <UploadIcon className={"text-blue-500 text-[32px]"} />
+                  </div>
+                  <span className={"text-[14px] text-blue-400 text-center"}>
+                    {uploadInputLabel}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`flex items-center justify-center gap-2 hover:border-blue-500 ${
+                  isError && "border-red-500"
+                } text-gray-500 cursor-pointer border-dotted border-2 p-2 rounded-md`}
+              >
+                <UploadIcon className={"text-[22px]"} />
+                <b
+                  className={` ${
+                    inputSize === "sm"
+                      ? "text-[12px]"
+                      : inputSize === "md"
+                      ? "text-[14px]"
+                      : "text-[16px]"
+                  }`}
+                >
+                  Browse files to attach
+                </b>
+              </div>
+            )}
+
             <input
               className="hidden"
               type="file"

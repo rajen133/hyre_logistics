@@ -5,6 +5,7 @@ import NepaliDate from "nepali-date-converter";
 import { MyAD_BSDateInterface } from "./inputs.interface";
 import "./styles.css";
 import moment from "moment";
+import { capitalizeAfterSpace } from "../../utils";
 
 export default function MyADDateField({
   label,
@@ -13,6 +14,8 @@ export default function MyADDateField({
   bsDateFieldName,
   changeCB,
   skipUpdateForAnotherDate,
+  abbreviation,
+  isNiceToHave,
   ...props
 }: MyAD_BSDateInterface) {
   const { setFieldValue } = useFormikContext();
@@ -51,8 +54,28 @@ export default function MyADDateField({
               : "text-[16px]"
           }`}
         >
-          {label}
-          {isRequired && <span className={"text-red-500 "}>*</span>}
+          <div>
+            <span>{capitalizeAfterSpace(label)} </span>
+            {abbreviation && (
+              <span
+                className={`  ${
+                  inputSize === "sm"
+                    ? "text-[10px]"
+                    : inputSize === "md"
+                    ? "text-[12px]"
+                    : "text-[14px]"
+                }`}
+              >{`(${abbreviation})`}</span>
+            )}
+          </div>
+
+          {(isRequired || isNiceToHave) && (
+            <span
+              className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
+            >
+              *
+            </span>
+          )}
         </label>
       </div>
 

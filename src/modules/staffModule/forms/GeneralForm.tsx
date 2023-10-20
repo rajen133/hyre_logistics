@@ -57,32 +57,43 @@ function GeneralForm() {
   return (
     <div className={"flex flex-col gap-3"}>
       <FormWrapperComponent title={""}>
-        <div className={"grid grid-cols-3 gap-3 items-start"}>
-          <MySelectField
-            option={{
-              selectOptions: decodeInformationOptionsHandler(staffTypeOptions),
-            }}
-            inputSize={"sm"}
-            name={"staff_type_id"}
-            label={"Staff Type"}
-            isRequired
-          />
-          <MyTextField
-            inputSize={"sm"}
-            name={"hired_year"}
-            label={"Hired year"}
-            type={"number"}
-            placeholder={"eg: 2070"}
-            isRequired
-          />
-          <MySelectField
-            inputSize={"sm"}
-            label={"Hired by"}
-            name={"hired_by"}
-            option={{
-              selectOptions: decodeInformationOptionsHandler(hiredByOptions),
-            }}
-          />{" "}
+        <div className={"grid grid-cols-10 items-start gap-5"}>
+          <div className={"grid grid-cols-3  col-span-8 gap-3 items-start"}>
+            <MySelectField
+              option={{
+                selectOptions:
+                  decodeInformationOptionsHandler(staffTypeOptions),
+              }}
+              inputSize={"sm"}
+              name={"staff_type_id"}
+              label={"Staff Type"}
+              isRequired
+            />
+            <MyTextField
+              inputSize={"sm"}
+              name={"hired_year"}
+              label={"Hired year"}
+              type={"number"}
+              placeholder={"eg: 2070"}
+              isRequired
+            />
+            <MySelectField
+              inputSize={"sm"}
+              label={"Hired by"}
+              name={"hired_by"}
+              option={{
+                selectOptions: decodeInformationOptionsHandler(hiredByOptions),
+              }}
+            />{" "}
+          </div>
+          <div className={"flex flex-1 justify-center items-end col-span-2"}>
+            <MyUploadFile
+              inputSize={"sm"}
+              documentType={"image"}
+              name={"image"}
+              uploadInputLabel={"3X3 passport size photo"}
+            />
+          </div>
         </div>
       </FormWrapperComponent>
       <FormWrapperComponent title={"Personal Information"}>
@@ -92,20 +103,20 @@ function GeneralForm() {
             isRequired
             name={"first_name"}
             placeholder={"eg: John"}
-            label={"First name"}
+            label={"First Name"}
           />
           <MyTextField
             inputSize={"sm"}
             name={"middle_name"}
             placeholder={"eg: Kumar"}
-            label={"Middle name"}
+            label={"Middle Name"}
           />
           <MyTextField
             inputSize={"sm"}
             isRequired
             name={"last_name"}
             placeholder={"eg: Doe"}
-            label={"Last name"}
+            label={"Last Name"}
           />
         </div>
       </FormWrapperComponent>
@@ -125,8 +136,8 @@ function GeneralForm() {
             bsName: "dob_bs",
           }}
           label={{
-            bsLabel: "Date of Birth (BS)",
-            adLabel: "Date of Birth (AD)",
+            bsLabel: "Date of Birth",
+            adLabel: "Date of Birth",
           }}
         />
       </div>
@@ -161,7 +172,7 @@ function GeneralForm() {
         </div>
         <div className={"flex flex-col gap-2"}>
           <span className={"input_label text-[12px]"}>
-            Marital status
+            Marital Status
             <span className={"text-red-500 "}>*</span>
           </span>
           <div className={"flex items-center gap-3"}>
@@ -197,17 +208,7 @@ function GeneralForm() {
           isRequired
           name={"citizenship_no"}
           placeholder={"eg: 14-4558-1458-11"}
-          label={
-            isNepaleseNationality ? "Citizenship number" : "Passport number"
-          }
-        />
-      </div>
-      <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <MyUploadFile
-          inputSize={"sm"}
-          documentType={"image"}
-          name={"image"}
-          label={"Image"}
+          label={isNepaleseNationality ? "Citizenship No." : "Passport No."}
         />
       </div>
       <FormWrapperComponent title={"Family Information"}>
@@ -216,20 +217,20 @@ function GeneralForm() {
             inputSize={"sm"}
             name={"father_name"}
             placeholder={"eg: John Doe "}
-            label={"Father name"}
+            label={"Father Name"}
           />
           <MyTextField
             inputSize={"sm"}
             name={"mother_name"}
             placeholder={"eg: John Doe "}
-            label={"Mother name"}
+            label={"Mother Name"}
           />
           {values?.marital_status === 0 && (
             <MyTextField
               inputSize={"sm"}
               name={"spouse_name"}
               placeholder={"eg: John Doe "}
-              label={"Spouse name"}
+              label={"Spouse Name"}
             />
           )}
         </div>
@@ -241,21 +242,21 @@ function GeneralForm() {
             isRequired
             name={"permanent_address"}
             placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
-            label={"Permanent address"}
+            label={"Permanent Address"}
           />
           <MyTextField
             inputSize={"sm"}
             name={"temporary_address"}
             isRequired
             placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
-            label={"Residential address"}
+            label={"Residential Address"}
           />
           <MyTextField
             inputSize={"sm"}
             isRequired
             name={"contact_no"}
             placeholder={"eg: +977"}
-            label={"Contact Number"}
+            label={"Contact No."}
           />
           <MyTextField
             inputSize={"sm"}
@@ -286,7 +287,7 @@ function GeneralForm() {
             inputSize={"sm"}
             name={"account_no"}
             placeholder={"eg: 1245125454a54aw45 "}
-            label={"Account number"}
+            label={"Account No."}
           />{" "}
         </div>
       </FormWrapperComponent>
@@ -296,7 +297,7 @@ function GeneralForm() {
             <MySelectField
               inputSize={"sm"}
               name={"mother_tongue"}
-              label={"Mother tongue"}
+              label={"Mother Tongue"}
               option={{
                 selectOptions: decodeInformationOptionsHandler(languageOptions),
               }}
@@ -327,43 +328,43 @@ function GeneralForm() {
             inputSize={"sm"}
             name={"license_no"}
             placeholder={"eg: 1245125454a54aw45 "}
-            label={"License number"}
+            label={"License No."}
           />{" "}
           <MyTextField
             inputSize={"sm"}
             name={"license_issued_date"}
             type={"date"}
-            label={"License issued date"}
+            label={"License Issued Date"}
           />{" "}
           <MyTextField
             inputSize={"sm"}
             name={"pan_no"}
             placeholder={"eg: 123456789 "}
-            label={"PAN number"}
+            label={"PAN No."}
           />{" "}
           <MyTextField
             inputSize={"sm"}
             name={"insurance_no"}
             placeholder={"eg: 1245125454a54aw45 "}
-            label={"Insurance number"}
+            label={"Insurance No."}
           />{" "}
           <MyTextField
             inputSize={"sm"}
             name={"pf_no"}
             placeholder={"eg: 1245125454a54aw45 "}
-            label={"PF number"}
+            label={"PF No."}
           />{" "}
           <MyTextField
             inputSize={"sm"}
             name={"trk_no"}
             placeholder={"eg: 1245125454a54aw45 "}
-            label={"TRK number"}
+            label={"TRK No."}
           />{" "}
           <MyTextField
             inputSize={"sm"}
             name={"cit_no"}
             placeholder={"eg: 1245125454a54aw45 "}
-            label={"CIT number"}
+            label={"CIT No."}
           />
         </div>
       </FormWrapperComponent>

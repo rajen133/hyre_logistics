@@ -52,7 +52,7 @@ function StudentDetails() {
   }, [id]);
   const tabs = [
     {
-      title: "General",
+      title: "Personal",
       pathName: "",
     },
     {

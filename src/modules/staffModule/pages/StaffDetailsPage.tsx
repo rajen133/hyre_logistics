@@ -31,7 +31,7 @@ function StaffDetails() {
   }, [id]);
   const tabs = [
     {
-      title: "General",
+      title: "Personal Information",
       pathName: "",
     },
     {

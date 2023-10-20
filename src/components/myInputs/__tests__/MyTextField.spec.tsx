@@ -60,11 +60,11 @@ describe("MyTextField", () => {
     await user.setup();
     render(
       <Formik initialValues={{ name: "" }} onSubmit={() => {}}>
-        <MyTextField name={"name"} label={"name"} />
+        <MyTextField name={"name"} label={"Name"} />
       </Formik>
     );
     const inputEl = screen.getByRole("textbox", {
-      name: "name",
+      name: "Name",
     });
     await user.type(inputEl, "hello{enter}");
     expect(inputEl).toHaveValue("hello");

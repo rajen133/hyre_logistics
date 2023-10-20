@@ -40,6 +40,7 @@ function AdBsForm({ isRequired, name, label, size }: PropsInterface) {
         name={name.adName}
         bsDateFieldName={name.bsName}
         label={label.adLabel}
+        abbreviation={"AD"}
         isRequired={isRequired}
       />
       <MyBSDateField
@@ -48,6 +49,7 @@ function AdBsForm({ isRequired, name, label, size }: PropsInterface) {
           onChangeDate("BS");
         }}
         inputSize={size}
+        abbreviation={"BS"}
         name={name.bsName}
         adDateFieldName={name.adName}
         label={label.bsLabel}

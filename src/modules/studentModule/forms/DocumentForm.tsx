@@ -33,7 +33,6 @@ function DocumentForm() {
                     <div className={" grid grid-cols-2 gap-2"}>
                       <div className={"flex flex-col gap-2"}>
                         <MySelectField
-                          isRequired
                           inputSize={"sm"}
                           name={`documents.${index}.document_type_id`}
                           label={"Type"}

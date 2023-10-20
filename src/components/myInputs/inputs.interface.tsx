@@ -14,6 +14,10 @@ type formikTextInputType = React.InputHTMLAttributes<HTMLInputElement> &
   InputInterface;
 
 export interface MyTextFieldInterface extends formikTextInputType {
+  abbreviation?: string;
+  isNiceToHave?: boolean;
+}
+export interface MyTextFieldInterface extends formikTextInputType {
   onChangeCallbackHandler?(values);
 }
 
@@ -22,6 +26,8 @@ export interface MyAD_BSDateInterface extends Partial<formikTextInputType> {
   adDateFieldName?: string;
   changeCB?(value);
   skipUpdateForAnotherDate?: boolean;
+  abbreviation?: string;
+  isNiceToHave?: boolean;
 }
 
 type formikSelectInputType = React.SelectHTMLAttributes<HTMLSelectElement> &
@@ -37,6 +43,8 @@ export interface MySelectFieldInterface extends formikSelectInputType {
     selectOptions: SelectOptionInterface[];
     callbackHandler?(value);
   };
+  abbreviation?: string;
+  isNiceToHave?: boolean;
 }
 
 export interface MyCheckFieldInterface extends formikTextInputType {
@@ -49,6 +57,7 @@ type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &
   InputInterface;
 export interface MyUploadDocumentInterface extends formikDocumentType {
   documentType: "image" | "document";
+  uploadInputLabel?: string;
 }
 type formikTextAreaType = React.InputHTMLAttributes<HTMLTextAreaElement> &
   FieldConfig<any> &
