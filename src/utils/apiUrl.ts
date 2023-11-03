@@ -60,6 +60,7 @@ export default {
     get_details: (id: string) => `/assignment/api/v1/assignments/${id}`,
     post_add: "/assignment/api/v1/assignments",
     put_edit: (id: string) => `/assignment/api/v1/assignments/${id}`,
+    delete_assignment: (id: string) => `/assignment/api/v1/assignments/${id}`,
   },
   student: {
     get_students: `/record/api/v1/students`,

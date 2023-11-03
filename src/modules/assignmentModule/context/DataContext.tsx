@@ -8,6 +8,7 @@ import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import { AssignmentInterface, HandlerCallbackInterface } from "interfaces";
 import moment from "moment";
+import useConfirm from "../../../hooks/useConfirmHook";
 import { PageLinks } from "../../../routes";
 
 interface ContextInterface {
@@ -23,6 +24,10 @@ interface ContextInterface {
       actions?: FormikHelpers<AssignmentInterface>,
       callback?: HandlerCallbackInterface
     );
+    deleteAssignmentHandler(
+      itemID: string,
+      callback?: HandlerCallbackInterface
+    );
   };
 }
 
@@ -35,14 +40,16 @@ export const AssignmentContext = createContext<ContextInterface>({
     getAssignmentDetailsHandler(itemID: string) {},
     getAssignmentHandler(query) {},
     editAssignmentHandler(values, actions, callback) {},
+    deleteAssignmentHandler(itemID, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { getApi, postApi, putApi } = Api();
+  const { getApi, postApi, putApi, deleteApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
+  const { confirm } = useConfirm();
   const navigate = useNavigate();
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -122,6 +129,33 @@ const DataContextProvider = () => {
           true,
           typeof err?.message === "string" ? err?.message : "Validation error"
         );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    deleteAssignmentHandler: async (
+      itemsID: string,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this assignment?"
+        );
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await deleteApi(ApiUrl.assignment.delete_assignment(itemsID));
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Assignment deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
       } finally {
         setLoadingState(false);
       }

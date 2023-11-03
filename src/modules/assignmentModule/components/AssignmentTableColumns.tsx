@@ -1,15 +1,19 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { AssignmentInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton } from "components";
 import moment from "moment";
 import { PageLinks } from "routes";
+import { AssignmentContext } from "../context";
 
 function AssignmentTable(
   pageQuery?: any
 ): TableColumnInterface<AssignmentInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteAssignmentHandler, getAssignmentHandler },
+  } = useContext(AssignmentContext);
 
   return [
     {
@@ -48,6 +52,16 @@ function AssignmentTable(
                   navigate(
                     PageLinks.assignments.editAssignment(renderData?.id)
                   );
+                },
+              },
+              {
+                name: "Delete",
+                handler() {
+                  deleteAssignmentHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getAssignmentHandler(pageQuery);
+                    },
+                  });
                 },
               },
             ]}

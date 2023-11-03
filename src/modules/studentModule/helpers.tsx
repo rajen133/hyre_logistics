@@ -25,6 +25,7 @@ export const StepperFormValues = {
       temporary_address: values?.temporary_address,
       email: values?.email,
       contact_no: values?.contact_no,
+      blood_group: values?.blood_group,
 
       ...(values?.image ? { image: values?.image } : {}),
       ...(values?.caste_id ? { caste_id: values?.caste_id } : {}),
@@ -237,7 +238,6 @@ export const StudentFormStepper: FormStepperInterface[] = [
     step: 2,
     formValues: StepperFormValues.additionalDetails(),
   },
-
   {
     name: "Documents",
     step: 3,
