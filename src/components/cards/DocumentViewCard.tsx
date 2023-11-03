@@ -110,7 +110,7 @@ function DocumentViewCard({
             data-testid={"document_view_delete_icon"}
             onClick={deleteHandler}
             className={
-              "flex items-center justify-center h-full w-[40px] bg-red-100 rounded-md text-red-500 text-[18px]"
+              "flex items-center justify-center h-[40px] w-[40px] bg-red-100 rounded-md text-red-500 text-[18px]"
             }
           >
             <DeleteIcon />

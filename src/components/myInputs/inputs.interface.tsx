@@ -62,4 +62,7 @@ export interface MyUploadDocumentInterface extends formikDocumentType {
 type formikTextAreaType = React.InputHTMLAttributes<HTMLTextAreaElement> &
   FieldConfig<any> &
   InputInterface;
-export interface MyTextAreaFieldInterface extends formikTextAreaType {}
+export interface MyTextAreaFieldInterface extends formikTextAreaType {
+  abbreviation?: string;
+  isNiceToHave?: boolean;
+}

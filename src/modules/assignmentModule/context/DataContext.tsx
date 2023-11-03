@@ -36,10 +36,11 @@ export const AssignmentContext = createContext<ContextInterface>({
 });
 
 const DataContextProvider = () => {
-  const { getApi, postApi, putApi } = Api();
   const {
-    handlers: { setSuccessState, setErrorState },
+    handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
+  const { getApi, postApi, putApi } = Api();
+
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
 
@@ -67,15 +68,16 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        typeof actions?.setSubmitting === "function" &&
-          actions?.setSubmitting(true);
+        setLoadingState(true);
         const isEdit = values?.id;
         let res, message;
         let payload = { ...values };
         if (payload?.due_date) {
-          payload.due_date = moment(payload?.due_date).format(
-            "YYYY-MM-DD hh:mm:ss"
-          );
+          let fullDate = `${values?.due_date} ${values?.time}`;
+          payload.due_date = moment(fullDate).format("YYYY-MM-DD hh:mm:ss");
+        }
+        if (payload?.time) {
+          delete payload["time"];
         }
         if (isEdit) {
           res = await putApi(ApiUrl.assignment.put_edit(isEdit), payload);
@@ -99,8 +101,7 @@ const DataContextProvider = () => {
           typeof err?.message === "string" ? err?.message : "Validation error"
         );
       } finally {
-        typeof actions?.setSubmitting === "function" &&
-          actions?.setSubmitting(false);
+        setLoadingState(false);
       }
     },
   };

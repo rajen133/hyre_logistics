@@ -2,11 +2,14 @@ import { useField } from "formik";
 import "./styles.css";
 import { MyTextAreaFieldInterface } from "./inputs.interface";
 import React from "react";
+import { capitalizeAfterSpace } from "../../utils";
 
 export default function MyTextAreaField({
   label,
   isRequired,
   inputSize,
+  isNiceToHave,
+  abbreviation,
   ...props
 }: MyTextAreaFieldInterface) {
   const [field, meta] = useField(props);
@@ -24,8 +27,27 @@ export default function MyTextAreaField({
             : "text-[16px]"
         }`}
       >
-        {label}
-        {isRequired && <span className={"text-red-500 "}>*</span>}
+        <div>
+          <span>{capitalizeAfterSpace(label)} </span>
+          {abbreviation && (
+            <span
+              className={`  ${
+                inputSize === "sm"
+                  ? "text-[10px]"
+                  : inputSize === "md"
+                  ? "text-[12px]"
+                  : "text-[14px]"
+              }`}
+            >{`(${abbreviation})`}</span>
+          )}
+        </div>
+        {(isRequired || isNiceToHave) && (
+          <span
+            className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
+          >
+            *
+          </span>
+        )}
       </label>
       <textarea
         id={props?.name}

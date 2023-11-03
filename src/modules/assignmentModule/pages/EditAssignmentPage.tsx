@@ -22,7 +22,6 @@ function EditAssignmentPage() {
   };
   return (
     <PageTemplate
-      transparentBg={true}
       title={"Create Assignment"}
       breadcrumb={[
         {

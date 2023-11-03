@@ -1,6 +1,5 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import {
-  FormWrapperComponent,
   MyCheckInput,
   MySelectField,
   MyTextAreaInput,
@@ -12,16 +11,27 @@ import {
   decodeGradeOptionsHandler,
   decodeSectionOptionsHandler,
   decodeSubjectOptionsHandler,
-  decodeYearOptionsHandler,
 } from "utils";
+import {
+  AssignmentInterface,
+  SectionInterface,
+  YearTypeEnum,
+} from "interfaces";
 import { useFormikContext } from "formik";
-import { AssignmentInterface, SectionInterface } from "interfaces";
 
 function AssignmentForm() {
   const { values, setFieldValue } = useFormikContext<AssignmentInterface>();
   const {
     options: { gradeOptions, subjectOptions, yearOptions },
   } = useContext(OptionContext);
+  useEffect(() => {
+    if (!values?.year_id) {
+      let activeYear = yearOptions?.find(
+        (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
+      );
+      setFieldValue("year_id", activeYear?.id, false);
+    }
+  }, [yearOptions]);
   const sectionOptions = (): SectionInterface[] => {
     if (values?.grade_id) {
       const sections = gradeOptions?.find(
@@ -32,91 +42,89 @@ function AssignmentForm() {
     return [];
   };
   return (
-    <div className={"grid grid-cols-12 gap-10"}>
-      <div className={"col-span-7 "}>
-        <div className={"flex flex-col gap-3 bg-white p-5 rounded-md"}>
-          <MyTextField
-            isRequired
-            label={"Topic"}
-            name={"title"}
-            placeholder={"eg: Assignment "}
-          />
+    <div className={"flex flex-col gap-5"}>
+      <div className={"grid grid-cols-3 items-start gap-5"}>
+        <MySelectField
+          option={{
+            selectOptions: decodeGradeOptionsHandler(gradeOptions),
+            callbackHandler(value) {
+              setFieldValue("section_id", "");
+            },
+          }}
+          name={"grade_id"}
+          label={"Grade"}
+          isRequired
+        />
+        <MySelectField
+          option={{
+            selectOptions: decodeSectionOptionsHandler(sectionOptions()),
+          }}
+          disabled={!values?.grade_id}
+          name={"section_id"}
+          label={"Section"}
+        />
+        <MySelectField
+          option={{
+            selectOptions: decodeSubjectOptionsHandler(subjectOptions),
+          }}
+          name={"subject_id"}
+          label={"Subject"}
+          isRequired
+        />
+        <MyTextField
+          isRequired
+          label={"Title"}
+          name={"title"}
+          placeholder={"eg: Research work "}
+        />
+        <MyTextField
+          name={"point"}
+          placeholder={"eg: 5"}
+          label={"Point"}
+          type={"number"}
+          isNiceToHave
+          abbreviation={"Weight of the assignment"}
+        />{" "}
+        <div className={"col-span-2"}>
           <MyTextAreaInput
-            isRequired
+            isNiceToHave
             label={"Description"}
             name={"description"}
           />
-          <FormWrapperComponent title={"Attachments"}>
-            <MyUploadFile documentType={"document"} name={"document"} />
-          </FormWrapperComponent>
         </div>
       </div>
-      <div className={"col-span-5"}>
-        <div className={"bg-white px-5 rounded-md"}>
-          <FormWrapperComponent title={"For"}>
-            <div className={"flex flex-col gap-3"}>
-              <MySelectField
-                option={{
-                  selectOptions: decodeYearOptionsHandler(yearOptions),
-                }}
-                name={"year_id"}
-                label={"Year"}
-                isRequired
-              />{" "}
-              <div className={"grid grid-cols-2 gap-3 items-start"}>
-                <MySelectField
-                  option={{
-                    selectOptions: decodeGradeOptionsHandler(gradeOptions),
-                    callbackHandler(value) {
-                      setFieldValue("section_id", "");
-                    },
-                  }}
-                  name={"grade_id"}
-                  label={"Grade"}
-                  isRequired
-                />
-                <MySelectField
-                  option={{
-                    selectOptions: decodeSectionOptionsHandler(
-                      sectionOptions()
-                    ),
-                  }}
-                  disabled={!values?.grade_id}
-                  name={"section_id"}
-                  label={"Section"}
-                />
-              </div>
-              <MySelectField
-                option={{
-                  selectOptions: decodeSubjectOptionsHandler(subjectOptions),
-                }}
-                name={"subject_id"}
-                label={"Subject"}
-                isRequired
-              />
-              <MyTextField
-                name={"point"}
-                placeholder={"eg: 5"}
-                label={"Point"}
-                type={"number"}
-              />{" "}
-              <div className={"grid grid-cols-2 gap-3 items-start"}>
-                <MyCheckInput label={"Compulsory"} name={"is_compulsory"} />
-                <MyCheckInput
-                  label={"Submit After Deadline"}
-                  name={"submit_after_deadline"}
-                />
-              </div>
-              <MyTextField
-                isRequired
-                name={"due_date"}
-                placeholder={"eg: 5"}
-                label={"Due Date"}
-                type={"datetime-local"}
-              />
-            </div>
-          </FormWrapperComponent>
+      <div className={"grid grid-cols-3 items-start gap-5"}>
+        <MyTextField
+          isRequired
+          name={"due_date"}
+          placeholder={"eg: 5"}
+          label={"Due Date"}
+          type={"date"}
+        />
+        <MyTextField
+          isRequired
+          name={"time"}
+          placeholder={"eg: 3:50 AM"}
+          label={"Time"}
+          type={"time"}
+        />
+        <div className={"flex items-center gap-5 mt-10"}>
+          <MyCheckInput
+            label={"Submit after Deadline"}
+            name={"submit_after_deadline"}
+          />
+          <MyCheckInput label={"Is Compulsory"} name={"is_compulsory"} />
         </div>
+      </div>
+      <div className={"grid grid-cols-3 items-start gap-5"}>
+        <MyUploadFile documentType={"document"} name={"file"} label={"File"} />
+        <MyTextField
+          isNiceToHave
+          name={"link"}
+          abbreviation={"Link of resource or instructions."}
+          placeholder={"eg: www.aa.com"}
+          label={"Link"}
+        />
       </div>
     </div>
   );

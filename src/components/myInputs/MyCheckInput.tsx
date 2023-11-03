@@ -14,6 +14,8 @@ export default function MyCheckInput({
 }: MyCheckFieldInterface) {
   const [field, meta, helpers] = useField(props);
   const isMultiple = Array.isArray(field?.value);
+  const haveDefaultValue = defaultValue !== "undefined";
+  const radioType = iconType === IconTypeEnum.RADIO;
   let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
   let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
   if (iconType === IconTypeEnum.RADIO) {
@@ -25,7 +27,7 @@ export default function MyCheckInput({
     if (isMultiple) {
       status = field?.value?.some((e) => e === defaultValue);
     } else {
-      if (defaultValue) {
+      if (haveDefaultValue) {
         status = defaultValue === field?.value;
       } else {
         status = field?.value != 0;
@@ -45,8 +47,8 @@ export default function MyCheckInput({
         helpers.setValue(tempField);
       }
     } else {
-      if (defaultValue) {
-        if (field?.value === defaultValue) {
+      if (haveDefaultValue) {
+        if (!radioType && field?.value === defaultValue) {
           helpers.setValue("");
         } else {
           helpers.setValue(defaultValue);
@@ -54,7 +56,6 @@ export default function MyCheckInput({
       } else {
         helpers.setValue(isSelected() ? 0 : 1);
       }
-
       return;
     }
   };

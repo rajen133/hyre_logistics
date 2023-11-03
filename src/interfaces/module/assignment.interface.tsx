@@ -1,7 +1,7 @@
 export interface AssignmentInterface {
   title: string;
   description: string;
-  document: string[];
+  file: string[];
   year_id: string;
   grade_id: string;
   section_id: string;
@@ -11,4 +11,5 @@ export interface AssignmentInterface {
   is_compulsory: number;
   point: number;
   id: string;
+  link: string;
 }
