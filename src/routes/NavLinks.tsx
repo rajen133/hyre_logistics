@@ -102,33 +102,33 @@ const NavLinks: NavLinkInterface[] = [
           },
           {
             path: PageLinks?.subject?.viewSubject,
-            name: 'List',
+            name: "List",
           },
         ],
       },
       {
-        name: 'Year',
+        name: "Year",
         children: [
           {
             path: PageLinks?.year?.createYear,
-            name: 'Create',
+            name: "Create",
           },
           {
             path: PageLinks?.year?.viewYear,
-            name: 'List',
+            name: "List",
           },
         ],
       },
       {
-        name: 'Bank',
+        name: "Bank",
         children: [
           {
             path: PageLinks?.bank?.createBank,
-            name: 'Create',
+            name: "Create",
           },
           {
             path: PageLinks?.bank?.listBank,
-            name: 'List',
+            name: "List",
           },
         ],
       },

@@ -63,10 +63,6 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return GoDotFill;
     case IconTypeEnum.ASSIGNMENT:
       return MdOutlineAssignment;
-    case IconTypeEnum.TICK:
-      return BsCheck;
-    case IconTypeEnum.DOT:
-      return GoDotFill;
     case IconTypeEnum.STUDENT:
       return PiStudentFill;
     case IconTypeEnum.BLOOD_GROUP:
@@ -113,7 +109,6 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return AiOutlineSetting;
     case IconTypeEnum.UNIT:
       return MdOutlineBed;
-
     case IconTypeEnum.Images:
       return BsImages;
     case IconTypeEnum.CLOSE:

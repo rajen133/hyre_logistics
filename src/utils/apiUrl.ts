@@ -56,8 +56,10 @@ export default {
     delete_year: (yearID: string) => `/setting/api/v1/years/${yearID}`,
   },
   assignment: {
+    get_assignments: `/assignment/api/v1/assignments`,
+    get_details: (id: string) => `/assignment/api/v1/assignments/${id}`,
     post_add: "/assignment/api/v1/assignments",
-    put_edit: (id: string) => `/assignment/api/v1/assignment/${id}`,
+    put_edit: (id: string) => `/assignment/api/v1/assignments/${id}`,
   },
   student: {
     get_students: `/record/api/v1/students`,

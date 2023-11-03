@@ -54,6 +54,7 @@ const PageLinks = {
   assignments: {
     listAssignment: "/assignments",
     createAssignment: "/assignments/create",
+    editAssignment: (id: string) => `/assignments/edit/${id}`,
   },
 };
 

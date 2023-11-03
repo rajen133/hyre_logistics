@@ -14,7 +14,7 @@ export default function MyCheckInput({
 }: MyCheckFieldInterface) {
   const [field, meta, helpers] = useField(props);
   const isMultiple = Array.isArray(field?.value);
-  const haveDefaultValue = defaultValue !== "undefined";
+  const haveDefaultValue = typeof defaultValue !== "undefined";
   const radioType = iconType === IconTypeEnum.RADIO;
   let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
   let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
@@ -48,6 +48,7 @@ export default function MyCheckInput({
       }
     } else {
       if (haveDefaultValue) {
+        console.log("have default value");
         if (!radioType && field?.value === defaultValue) {
           helpers.setValue("");
         } else {

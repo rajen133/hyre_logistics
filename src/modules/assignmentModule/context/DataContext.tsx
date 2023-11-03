@@ -1,13 +1,14 @@
 import React, { createContext, useContext, useState } from "react";
 
 import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import { Api } from "services";
 
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import { AssignmentInterface, HandlerCallbackInterface } from "interfaces";
 import moment from "moment";
+import { PageLinks } from "../../../routes";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -15,6 +16,7 @@ interface ContextInterface {
   isDetailsLoading: boolean;
   assignmentDetails: AssignmentInterface;
   handlers: {
+    getAssignmentDetailsHandler(itemID: string);
     getAssignmentHandler(query);
     editAssignmentHandler(
       values,
@@ -30,17 +32,18 @@ export const AssignmentContext = createContext<ContextInterface>({
   isLoading: false,
   assignments: [],
   handlers: {
+    getAssignmentDetailsHandler(itemID: string) {},
     getAssignmentHandler(query) {},
     editAssignmentHandler(values, actions, callback) {},
   },
 });
 
 const DataContextProvider = () => {
+  const { getApi, postApi, putApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
-  const { getApi, postApi, putApi } = Api();
-
+  const navigate = useNavigate();
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
 
@@ -51,7 +54,7 @@ const DataContextProvider = () => {
     getAssignmentHandler: async (query) => {
       try {
         setLoading(true);
-        const res = await getApi(ApiUrl.assignment.post_add, query);
+        const res = await getApi(ApiUrl.assignment.get_assignments, query);
         setAssignments(res?.data);
       } catch (err) {
         setErrorState(
@@ -60,6 +63,24 @@ const DataContextProvider = () => {
         );
       } finally {
         setLoading(false);
+      }
+    },
+    async getAssignmentDetailsHandler(itemID: string) {
+      try {
+        setDetailsLoading(true);
+        let res = await getApi(ApiUrl.assignment.get_details(itemID));
+        let data = res?.data;
+        if (typeof data?.file === "string") {
+          data.file = JSON.parse(data?.file);
+        }
+        setAssignmentDetails(data);
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Cannot get details"
+        );
+      } finally {
+        setDetailsLoading(false);
       }
     },
     editAssignmentHandler: async (
@@ -90,6 +111,7 @@ const DataContextProvider = () => {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, message);
+        navigate(PageLinks.assignments.listAssignment);
       } catch (err) {
         if (typeof err?.message === "object") {
           Object.keys(err?.message).map((e) => {

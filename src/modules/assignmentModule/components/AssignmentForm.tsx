@@ -12,20 +12,24 @@ import {
   decodeSectionOptionsHandler,
   decodeSubjectOptionsHandler,
 } from "utils";
+import { useFormikContext } from "formik";
 import {
   AssignmentInterface,
+  ParamsStringEnum,
   SectionInterface,
   YearTypeEnum,
 } from "interfaces";
-import { useFormikContext } from "formik";
+import { useParams } from "react-router-dom";
 
 function AssignmentForm() {
+  const params = useParams<ParamsStringEnum>();
+  const editID = params?.id;
   const { values, setFieldValue } = useFormikContext<AssignmentInterface>();
   const {
     options: { gradeOptions, subjectOptions, yearOptions },
   } = useContext(OptionContext);
   useEffect(() => {
-    if (!values?.year_id) {
+    if (!values?.year_id && !editID) {
       let activeYear = yearOptions?.find(
         (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
       );

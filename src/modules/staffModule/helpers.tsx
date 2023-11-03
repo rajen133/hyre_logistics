@@ -187,8 +187,8 @@ export const StaffFormikValue = {
       .required("The residential address field is required."),
     contact_no: yup
       .string()
-      .min(10, "Invalid contact no.")
-      .max(10, "Invalid contact no.")
+      .min(10, "Invalid contact number")
+      .max(10, "Invalid contact number")
       .required("The contact no field is required."),
     name_in_nepali: yup.string().required("Name in nepali field is required."),
     email: yup.string().email("Invalid email").required("Email is required"),

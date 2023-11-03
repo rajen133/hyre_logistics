@@ -61,7 +61,7 @@ function StepperCard({
   setVisitedTabHandler(steps: number);
 }) {
   const { errors, touched, dirty } = useFormikContext<StudentInterface>();
-  const CheckIcon = getIconHelper(IconTypeEnum.TICK);
+  const CheckIcon = getIconHelper(IconTypeEnum.CHECK);
   const DotIcon = getIconHelper(IconTypeEnum.DOT);
   let haveError = false;
   let haveAlert = false;

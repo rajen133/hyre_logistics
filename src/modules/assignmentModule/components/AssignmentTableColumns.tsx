@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { AssignmentInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton } from "components";
 import moment from "moment";
+import { PageLinks } from "routes";
 
 function AssignmentTable(
   pageQuery?: any
@@ -38,7 +39,20 @@ function AssignmentTable(
     {
       title: "Action",
       render(renderData) {
-        return <MyMoreOptionButton options={[]} />;
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Edit Details",
+                handler() {
+                  navigate(
+                    PageLinks.assignments.editAssignment(renderData?.id)
+                  );
+                },
+              },
+            ]}
+          />
+        );
       },
     },
   ];

@@ -1,7 +1,6 @@
 import React from "react";
 import { FieldConfig } from "formik";
 import { IconTypeEnum, SelectOptionInterface } from "interfaces";
-import { IconType } from "react-icons";
 
 export interface InputInterface {
   label?: string;
@@ -16,10 +15,10 @@ type formikTextInputType = React.InputHTMLAttributes<HTMLInputElement> &
 export interface MyTextFieldInterface extends formikTextInputType {
   abbreviation?: string;
   isNiceToHave?: boolean;
-}
-export interface MyTextFieldInterface extends formikTextInputType {
   onChangeCallbackHandler?(values);
+
 }
+
 
 export interface MyAD_BSDateInterface extends Partial<formikTextInputType> {
   bsDateFieldName?: string;
