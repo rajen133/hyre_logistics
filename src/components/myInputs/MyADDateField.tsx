@@ -1,11 +1,13 @@
 import React from "react";
 import { useField, useFormikContext } from "formik";
 import NepaliDate from "nepali-date-converter";
+import DatePicker from "react-datepicker";
 
 import { MyAD_BSDateInterface } from "./inputs.interface";
 import "./styles.css";
 import moment from "moment";
 import { capitalizeAfterSpace } from "../../utils";
+import "react-datepicker/dist/react-datepicker.css";
 
 export default function MyADDateField({
   label,
@@ -24,7 +26,8 @@ export default function MyADDateField({
   let isError = meta.touched && meta.error;
   const onChangeHandler = async (e) => {
     try {
-      let value = e?.target.value;
+      let value: any = moment(e).format("YYYY-MM-DD");
+      console.log(value);
       helpers?.setValue(value);
       if (bsDateFieldName && !skipUpdateForAnotherDate) {
         //  convert it to bs
@@ -78,14 +81,14 @@ export default function MyADDateField({
           )}
         </label>
       </div>
-
-      <input
-        {...field}
-        {...props}
+      <DatePicker
+        value={field?.value}
+        scrollableYearDropdown
+        showMonthDropdown
+        showYearDropdown
         onChange={onChangeHandler}
-        id={props?.name}
-        type={"date"}
-        className={` input_style hide-date-calendar rounded-md border-gray-200 border-2  ${
+        placeholderText={"YYYY/MM/DD"}
+        className={`w-full input_style hide-date-calendar rounded-md border-gray-200 border-2  ${
           isError && "border-red-500"
         }   ${
           inputSize === "sm"

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useField, useFormikContext } from "formik";
 import { DatePicker } from "react-nepali-datetime-picker";
 import NepaliDate from "nepali-date-converter";
@@ -7,7 +7,6 @@ import "./styles.css";
 import moment from "moment";
 import "react-nepali-datetime-picker/dist/style.css";
 import { capitalizeAfterSpace } from "../../utils";
-
 export default function MyBSDateField({
   label,
   isRequired,
@@ -71,6 +70,7 @@ export default function MyBSDateField({
           )}
         </label>
       </div>
+
       <DatePicker
         calendar={{
           defaultValue: field?.value,
@@ -91,7 +91,7 @@ export default function MyBSDateField({
           input: {
             nativeInput: {
               value: field?.value,
-              className: `input_style rounded-md border-gray-200 border-2 outline-none   ${
+              className: `input_style rounded-md border-gray-200 border-2 outline-none  ${
                 isError && "border-red-500"
               }    ${
                 inputSize === "sm"
@@ -102,7 +102,7 @@ export default function MyBSDateField({
               }`,
             },
             icon: {
-              className: "fill-black outline-0 date-picker-icon",
+              className: "fill-black outline-0 date-picker-icon  w-full ",
             },
           },
         }}
