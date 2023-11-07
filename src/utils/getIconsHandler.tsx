@@ -52,11 +52,14 @@ import { RiKey2Line, RiLockPasswordLine } from "react-icons/ri";
 import { TbCirclesRelation, TbMail } from "react-icons/tb";
 import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 import { GoDotFill } from "react-icons/go";
+import { LiaPenSolid } from "react-icons/lia";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.EXAM:
+      return LiaPenSolid;
     case IconTypeEnum.TICK:
       return BsCheck;
     case IconTypeEnum.DOT:

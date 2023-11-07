@@ -51,6 +51,25 @@ const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum?.EXAM),
+    name: "Examination",
+    children: [
+      {
+        name: "Exam Type",
+        children: [
+          {
+            path: PageLinks?.examTypes?.createExamTypes,
+            name: "Create",
+          },
+          {
+            path: PageLinks?.examTypes?.listExamTypes,
+            name: "List",
+          },
+        ],
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.SETTING),
     name: "Setup",
     children: [

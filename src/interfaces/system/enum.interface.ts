@@ -18,6 +18,7 @@ export enum IconTypeEnum {
   UPLOAD = "UPLOAD",
   LEFT_ARROW = "LEFT_ARROW",
   DOT = "DOT",
+  EXAM = "EXAM",
   FILE = "FILE",
   RELATION = "RELATION",
   UNIT = "UNIT",

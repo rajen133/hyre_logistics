@@ -10,6 +10,7 @@ import ProfileRoutes from "./profileModule";
 import StudentRoutes from "./studentModule";
 import StaffRoutes from "./staffModule";
 import AssignmentRoutes from "./assignmentModule";
+import ExamTypesRoutes from "./examTypesModule";
 
 export {
   AuthRoutes,
@@ -24,4 +25,5 @@ export {
   StudentRoutes,
   StaffRoutes,
   AssignmentRoutes,
+  ExamTypesRoutes,
 };

@@ -38,6 +38,15 @@ export default {
       `setting/api/v1/houses/${houseID}`,
     delete_house: (houseID: string) => `setting/api/v1/houses/${houseID}`,
   },
+  examType: {
+    get_examTypes: "/exam/api/v1/exam-types",
+    post_addExamTypes: "/exam/api/v1/exam-types",
+    get_examTypesDetails: (itemID: string) =>
+      `/exam/api/v1/exam-types/${itemID}`,
+    put_editExamTypesDetails: (itemID: string) =>
+      `/exam/api/v1/exam-types/${itemID}`,
+    delete_examTypes: (itemID: string) => `/exam/api/v1/exam-types/${itemID}`,
+  },
   subject: {
     get_subjects: "/setting/api/v1/subjects",
     get_subjectDetails: (subjectID: string) =>
