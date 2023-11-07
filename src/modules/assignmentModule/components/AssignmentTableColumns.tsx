@@ -47,7 +47,7 @@ function AssignmentTable(
           <MyMoreOptionButton
             options={[
               {
-                name: "Edit Details",
+                name: "Edit",
                 handler() {
                   navigate(
                     PageLinks.assignments.editAssignment(renderData?.id)

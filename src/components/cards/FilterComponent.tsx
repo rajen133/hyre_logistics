@@ -14,7 +14,7 @@ import { OptionContext } from "context";
 import { Form, Formik } from "formik";
 import { useOptionHook, usePageQueryHook } from "hooks";
 
-import { MySelectField, MyTextField } from "../myInputs";
+import { MyADDateField, MySelectField, MyTextField } from "../myInputs";
 
 interface PropsInterface {
   haveGradeFilter?: boolean;
@@ -193,12 +193,11 @@ function FilterComponent({
                   />
                 )}
                 {haveDateFilter && (
-                  <MyTextField
-                    onChangeCallbackHandler={() => {
+                  <MyADDateField
+                    changeCB={() => {
                       handleSubmit();
                     }}
                     name={"date"}
-                    type={"date"}
                   />
                 )}
               </>

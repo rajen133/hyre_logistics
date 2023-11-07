@@ -25,6 +25,7 @@ export const AssignmentFormikValues = {
   validationSchema: yup.object().shape({
     year_id: yup.string().required("Year field is required"),
     grade_id: yup.string().required("Grade field is required"),
+    section_id: yup.string().required("Section field is required"),
     subject_id: yup.string().required("Subject field is required"),
     title: yup.string().required("Title field is required"),
     due_date: yup.string().required("Due date field is required"),

@@ -27,7 +27,6 @@ export default function MyADDateField({
   const onChangeHandler = async (e) => {
     try {
       let value: any = moment(e).format("YYYY-MM-DD");
-      console.log(value);
       helpers?.setValue(value);
       if (bsDateFieldName && !skipUpdateForAnotherDate) {
         //  convert it to bs
@@ -82,6 +81,8 @@ export default function MyADDateField({
         </label>
       </div>
       <DatePicker
+        isClearable={true}
+        clearButtonTitle={"Clear"}
         value={field?.value}
         scrollableYearDropdown
         showMonthDropdown

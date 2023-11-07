@@ -1,5 +1,6 @@
 import React, { useContext, useEffect } from "react";
 import {
+  MyADDateField,
   MyCheckInput,
   MySelectField,
   MyTextAreaInput,
@@ -66,6 +67,7 @@ function AssignmentForm() {
           disabled={!values?.grade_id}
           name={"section_id"}
           label={"Section"}
+          isRequired
         />
         <MySelectField
           option={{
@@ -98,13 +100,7 @@ function AssignmentForm() {
         </div>
       </div>
       <div className={"grid grid-cols-3 items-start gap-5"}>
-        <MyTextField
-          isRequired
-          name={"due_date"}
-          placeholder={"eg: 5"}
-          label={"Due Date"}
-          type={"date"}
-        />
+        <MyADDateField isRequired name={"due_date"} label={"Due Date"} />
         <MyTextField
           isRequired
           name={"time"}
