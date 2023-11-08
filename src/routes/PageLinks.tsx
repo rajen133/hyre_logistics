@@ -61,6 +61,11 @@ const PageLinks = {
     createExamTypes: "/exam/exam-types/create",
     editExamTypes: (id: string) => `/exam/exam-types/edit/${id}`,
   },
+  exam: {
+    listExam: "/exam/exams",
+    createExam: "/exam/exams/create",
+    editExam: (id: string) => `/exam/exams/edit/${id}`,
+  },
 };
 
 export default PageLinks;

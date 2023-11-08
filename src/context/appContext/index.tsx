@@ -55,6 +55,7 @@ const AppProvider = ({ children }) => {
       getYearOptionsHandler,
       getBankOptionsHandler,
       getSubjectOptionsHandler,
+      getExamTypeOptionsHandler,
     },
   } = useContext(OptionContext);
   const { getApi } = Api();
@@ -89,6 +90,7 @@ const AppProvider = ({ children }) => {
           getYearOptionsHandler(),
           getBankOptionsHandler(),
           getSubjectOptionsHandler(),
+          getExamTypeOptionsHandler(),
         ]);
       } else {
         logoutRedirectHandler();

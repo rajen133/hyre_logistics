@@ -11,6 +11,7 @@ import StudentRoutes from "./studentModule";
 import StaffRoutes from "./staffModule";
 import AssignmentRoutes from "./assignmentModule";
 import ExamTypesRoutes from "./examTypesModule";
+import ExamRoutes from "./examModule";
 
 export {
   AuthRoutes,
@@ -26,4 +27,5 @@ export {
   StaffRoutes,
   AssignmentRoutes,
   ExamTypesRoutes,
+  ExamRoutes,
 };

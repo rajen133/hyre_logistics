@@ -47,6 +47,13 @@ export default {
       `/exam/api/v1/exam-types/${itemID}`,
     delete_examTypes: (itemID: string) => `/exam/api/v1/exam-types/${itemID}`,
   },
+  exam: {
+    get_exam: "/exam/api/v1/exams",
+    post_addExam: "/exam/api/v1/exams",
+    get_examDetails: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
+    put_editExamDetails: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
+    delete_exam: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
+  },
   subject: {
     get_subjects: "/setting/api/v1/subjects",
     get_subjectDetails: (subjectID: string) =>

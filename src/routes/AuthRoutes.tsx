@@ -16,6 +16,7 @@ import {
   StudentRoutes,
   AssignmentRoutes,
   ExamTypesRoutes,
+  ExamRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -37,6 +38,7 @@ export default function AuthRoute() {
         {StaffRoutes()}
         {AssignmentRoutes()}
         {ExamTypesRoutes()}
+        {ExamRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

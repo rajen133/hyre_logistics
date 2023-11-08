@@ -24,11 +24,12 @@ export default function MoreOptionsButton({
     >
       <div className={"flex flex-col "}>
         {options?.map((e, key) => {
+          const isLastItem = options?.length - 1 === key;
           return (
             <div
-              className={
-                "flex items-center gap-2 border-b-2 px-2 py-2 text-primary text-[14px] cursor-pointer hover:bg-gray-100"
-              }
+              className={`flex items-center gap-2 ${
+                !isLastItem && "border-b-2"
+              } px-2 py-2 text-primary text-[14px] cursor-pointer hover:bg-gray-100`}
               key={key}
               onClick={() => e.handler()}
             >

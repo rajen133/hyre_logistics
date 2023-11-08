@@ -67,6 +67,19 @@ const NavLinks: NavLinkInterface[] = [
           },
         ],
       },
+      {
+        name: "Exam",
+        children: [
+          {
+            path: PageLinks?.exam?.createExam,
+            name: "Create",
+          },
+          {
+            path: PageLinks?.exam?.listExam,
+            name: "List",
+          },
+        ],
+      },
     ],
   },
   {
