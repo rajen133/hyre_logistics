@@ -1,0 +1,314 @@
+import React, { useContext, useEffect, useState } from "react";
+import { AppContext, OptionContext } from "context";
+import { useFormikContext } from "formik";
+import { GradeExamInterface } from "interfaces";
+import { Api } from "services";
+import ApiUrl from "utils/apiUrl";
+import {
+  MyADDateField,
+  MyCheckInput,
+  MySelectField,
+  MyTextField,
+} from "components";
+import {
+  decodeGradeOptionsHandler,
+  decodeYearOptionsHandler,
+  decodeExamOptionsHandler,
+} from "utils";
+import "./styles.css";
+import moment from "moment";
+
+function GradeExamForm({ isEdit }) {
+  const { getApi } = Api();
+  const {
+    optionObjects: { subjectOptionsObject },
+    options: { yearOptions, gradeOptions, examOptions },
+  } = useContext(OptionContext);
+  const {
+    handlers: { setLoadingState, setErrorState },
+  } = useContext(AppContext);
+  const { values, setFieldValue } = useFormikContext<GradeExamInterface>();
+  useEffect(() => {
+    (async () => {
+      if (values?.grade_id && values?.year_id && !isEdit) {
+        try {
+          setLoadingState(true);
+          setFieldValue("details", []);
+          const res = await getApi(
+            ApiUrl.grade.get_subjectsByGradeAndYear(
+              values?.grade_id,
+              values?.year_id
+            )
+          );
+          let data = res?.data;
+          data = data?.map((e) => {
+            const creditHour =
+              typeof e?.credit_hour === "string"
+                ? JSON.parse(e?.credit_hour)
+                : e?.credit_hour;
+            const fullMarks =
+              typeof e?.full_marks === "string"
+                ? JSON.parse(e?.full_marks)
+                : e?.full_marks;
+            const passMarks =
+              typeof e?.pass_marks === "string"
+                ? JSON.parse(e?.pass_marks)
+                : e?.pass_marks;
+            return {
+              ...e,
+              credit_hour: {
+                th_credit_hour: creditHour?.th,
+                pr_credit_hour: creditHour?.pr,
+              },
+              full_marks: {
+                th_full_marks: fullMarks?.th,
+                pr_full_marks: fullMarks?.pr,
+              },
+              pass_marks: {
+                th_pass_marks: passMarks?.th,
+                pr_pass_marks: passMarks?.pr,
+              },
+            };
+          });
+          setFieldValue("details", data, true);
+        } catch (err) {
+          setErrorState(true, err?.message);
+        } finally {
+          setLoadingState(false);
+        }
+      }
+    })();
+  }, [values?.grade_id, values?.year_id, isEdit]);
+  const onTimeChanged = (value, isEndTime) => {
+    values?.details?.forEach((e, key) => {
+      if (values?.isSameTime && !isEndTime) {
+        setFieldValue(`details.${key}.start_time`, value, false);
+      }
+      if (values?.isSameTime && isEndTime) {
+        setFieldValue(`details.${key}.end_time`, value, false);
+      }
+    });
+  };
+  const onDateChanged = (value, index) => {
+    values?.details?.forEach((e, key) => {
+      const diff = key - index;
+      const newDate =
+        diff > 0
+          ? moment(value).add(diff, "day")
+          : moment(value).subtract(Math.abs(diff), "day");
+      if (!e?.date) {
+        setFieldValue(
+          `details.${key}.date`,
+          newDate?.format("YYYY-MM-DD"),
+          false
+        );
+      }
+    });
+  };
+  return (
+    <div className={"flex flex-col gap-5 overflow-x-scroll"}>
+      <div className={"grid items-start grid-cols-3 gap-5"}>
+        <MySelectField
+          isRequired
+          option={{
+            selectOptions: decodeYearOptionsHandler(yearOptions),
+          }}
+          label={"Year"}
+          name={"year_id"}
+        />
+        <MySelectField
+          isRequired
+          option={{
+            selectOptions: decodeGradeOptionsHandler(gradeOptions),
+          }}
+          label={"Grade"}
+          name={"grade_id"}
+        />
+        <MySelectField
+          isRequired
+          option={{
+            selectOptions: decodeExamOptionsHandler(examOptions),
+          }}
+          label={"Exam"}
+          name={"exam_id"}
+        />
+      </div>
+      {values?.grade_id && values?.year_id && values?.details?.length < 1 && (
+        <div className={"text-center text-gray-200 text-[17px] mt-10"}>
+          No subjects found
+        </div>
+      )}
+      {values?.grade_id && values?.year_id && values?.details?.length > 0 && (
+        <>
+          <div className={"flex justify-end"}>
+            <MyCheckInput
+              name={"isSameTime"}
+              inputSize={"md"}
+              label={"Same Start and End Time of all Subjects"}
+            />
+          </div>
+          <table
+            className={
+              "grade_exam_table table rounded-full text-left  text-[14px] rounded-md  table-auto overflow-x-scroll"
+            }
+          >
+            <thead
+              className={"select-none bg-gray-50 border-b-2 whitespace-nowrap"}
+            >
+              <tr className={"border"}>
+                <th rowSpan={2} className={"text-center "}>
+                  Subjects
+                </th>
+                <th colSpan={3} className={"text-center "}>
+                  Theory
+                </th>
+                <th colSpan={3} className={"text-center "}>
+                  Practical
+                </th>
+                <th rowSpan={2} className={"text-center "}>
+                  Date
+                  <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th colSpan={2} className={"text-center "}>
+                  Time
+                </th>
+              </tr>
+              <tr className={"border"}>
+                <th>
+                  Credit Hour{" "}
+                  <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th>
+                  Full Marks{" "}
+                  <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th>
+                  Pass Marks{" "}
+                  <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th>
+                  Credit Hour{" "}
+                  <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th>
+                  Full Marks{" "}
+                  <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th>
+                  Pass Marks{" "}
+                  <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th>
+                  Start <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+                <th>
+                  End <span className={"text-red-500 text-[12px]"}>*</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {values?.details?.map((e, key) => {
+                return (
+                  <tr className={""} key={key}>
+                    <td>{subjectOptionsObject[e?.subject_id]?.name}</td>
+                    <td className={"w-[10%]"}>
+                      <div className={"w-[80px]"}>
+                        <MyTextField
+                          type={"number"}
+                          inputSize={"sm"}
+                          name={`details.${key}.credit_hour.th_credit_hour`}
+                          placeholder={"TH"}
+                        />
+                      </div>
+                    </td>{" "}
+                    <td>
+                      <div className={"w-[80px]"}>
+                        <MyTextField
+                          inputSize={"sm"}
+                          type={"number"}
+                          name={`details.${key}.full_marks.th_full_marks`}
+                          placeholder={"FM"}
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <div className={"w-[80px]"}>
+                        <MyTextField
+                          inputSize={"sm"}
+                          type={"number"}
+                          name={`details.${key}.pass_marks.th_pass_marks`}
+                          placeholder={"PM"}
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <div className={"w-[80px]"}>
+                        <MyTextField
+                          type={"number"}
+                          inputSize={"sm"}
+                          name={`details.${key}.credit_hour.pr_credit_hour`}
+                          placeholder={"TH"}
+                        />
+                      </div>
+                    </td>{" "}
+                    <td>
+                      <div className={"w-[80px]"}>
+                        <MyTextField
+                          inputSize={"sm"}
+                          type={"number"}
+                          name={`details.${key}.full_marks.pr_full_marks`}
+                          placeholder={"FM"}
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <div className={"w-[80px]"}>
+                        <MyTextField
+                          inputSize={"sm"}
+                          type={"number"}
+                          name={`details.${key}.pass_marks.pr_pass_marks`}
+                          placeholder={"PM"}
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <div className={"w-[120px]"}>
+                        <MyADDateField
+                          changeCB={(value) => onDateChanged(value, key)}
+                          inputSize={"sm"}
+                          name={`details.${key}.date`}
+                        />
+                      </div>
+                    </td>{" "}
+                    <td>
+                      <MyTextField
+                        onChangeCallbackHandler={(value) =>
+                          onTimeChanged(value, false)
+                        }
+                        inputSize={"sm"}
+                        name={`details.${key}.start_time`}
+                        type={"time"}
+                      />
+                    </td>
+                    <td>
+                      <MyTextField
+                        onChangeCallbackHandler={(value) =>
+                          onTimeChanged(value, true)
+                        }
+                        inputSize={"sm"}
+                        name={`details.${key}.end_time`}
+                        type={"time"}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default GradeExamForm;

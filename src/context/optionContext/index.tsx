@@ -23,6 +23,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bankOptionsObject: {},
     subjectOptionsObject: {},
     examTypeOptionsObject: {},
+    examOptionsObject: {},
   },
   options: {
     yearType: [],
@@ -34,6 +35,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     informationOptions: [],
     bankOptions: [],
     examTypeOptions: [],
+    examOptions: [],
   },
   handlers: {
     getYearTypeOptionsHandler() {},
@@ -45,6 +47,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     getHouseOptionsHandler() {},
     getBankOptionsHandler() {},
     getExamTypeOptionsHandler() {},
+    getExamOptionsHandler() {},
   },
 });
 
@@ -56,6 +59,7 @@ const OptionProvider = ({ children }) => {
   const [sectionOptions, setSectionOptions] = useState([]);
   const [houseOptions, setHouseOptions] = useState([]);
   const [examTypeOptions, setExamTypeOptions] = useState([]);
+  const [examOptions, setExamOptions] = useState([]);
   const [informationOptions, setInformationOptions] = useState([]);
   const [bankOptions, setBankOptions] = useState([]);
   const [gradeOptionsObject, setGradeOptionsObject] = useState({});
@@ -66,6 +70,7 @@ const OptionProvider = ({ children }) => {
   const [bankOptionsObject, setBankOptionsObject] = useState({});
   const [subjectOptionsObject, setSubjectOptionsObject] = useState({});
   const [examTypeOptionsObject, setExamTypeOptionsObject] = useState({});
+  const [examOptionsObject, setExamOptionsObject] = useState({});
 
   const {
     handlers: { setErrorState },
@@ -78,6 +83,22 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.yearType.get_yearType);
         setYearType(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getExamOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.exam.get_exam);
+        setExamOptions(res?.data);
+        let object = {};
+        res?.data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setExamOptionsObject(object);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -229,6 +250,7 @@ const OptionProvider = ({ children }) => {
       bankOptionsObject,
       subjectOptionsObject,
       examTypeOptionsObject,
+      examOptionsObject,
     },
     options: {
       yearType,
@@ -240,6 +262,7 @@ const OptionProvider = ({ children }) => {
       informationOptions,
       bankOptions,
       examTypeOptions,
+      examOptions,
     },
     handlers,
   };

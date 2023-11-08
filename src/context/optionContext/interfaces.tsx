@@ -8,6 +8,7 @@ import {
   InformationInterface,
   BankInterface,
   ExamTypesInterface,
+  ExamInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -21,10 +22,14 @@ export interface OptionContextInterface {
     bankOptions: BankInterface[];
     informationOptions: InformationInterface[];
     examTypeOptions: ExamTypesInterface[];
+    examOptions: ExamInterface[];
   };
   optionObjects: {
     informationOptionsObject: {
       [informationID: string]: InformationInterface;
+    };
+    examOptionsObject: {
+      [examID: string]: ExamInterface;
     };
     gradeOptionsObject: {
       [gradeId: string]: GradeInterface;
@@ -58,5 +63,6 @@ export interface OptionContextInterface {
     getInformationHandler();
     getBankOptionsHandler();
     getExamTypeOptionsHandler();
+    getExamOptionsHandler();
   };
 }

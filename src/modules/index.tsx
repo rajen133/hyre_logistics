@@ -12,6 +12,7 @@ import StaffRoutes from "./staffModule";
 import AssignmentRoutes from "./assignmentModule";
 import ExamTypesRoutes from "./examTypesModule";
 import ExamRoutes from "./examModule";
+import GradeExamRoutes from "./gradeExamModule";
 
 export {
   AuthRoutes,
@@ -28,4 +29,5 @@ export {
   AssignmentRoutes,
   ExamTypesRoutes,
   ExamRoutes,
+  GradeExamRoutes,
 };

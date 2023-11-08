@@ -56,6 +56,7 @@ const AppProvider = ({ children }) => {
       getBankOptionsHandler,
       getSubjectOptionsHandler,
       getExamTypeOptionsHandler,
+      getExamOptionsHandler,
     },
   } = useContext(OptionContext);
   const { getApi } = Api();
@@ -91,6 +92,7 @@ const AppProvider = ({ children }) => {
           getBankOptionsHandler(),
           getSubjectOptionsHandler(),
           getExamTypeOptionsHandler(),
+          getExamOptionsHandler(),
         ]);
       } else {
         logoutRedirectHandler();
@@ -104,7 +106,7 @@ const AppProvider = ({ children }) => {
     (async () => {
       await authCheckHandler();
     })();
-  }, []);
+  }, [isAuthenticated]);
 
   // dispatch handlers
   const loginHandler = async (token: string) => {

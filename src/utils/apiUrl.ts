@@ -47,6 +47,15 @@ export default {
       `/exam/api/v1/exam-types/${itemID}`,
     delete_examTypes: (itemID: string) => `/exam/api/v1/exam-types/${itemID}`,
   },
+  gradeExam: {
+    get_gradeExam: "/exam/api/v1/grade-exams",
+    post_addGradeExam: "/exam/api/v1/grade-exams",
+    get_gradeExamDetails: (itemID: string) =>
+      `/exam/api/v1/grade-exams/${itemID}`,
+    put_editGradeExamDetails: (itemID: string) =>
+      `/exam/api/v1/grade-exams/${itemID}`,
+    delete_gradeExam: (itemID: string) => `/exam/api/v1/grade-exams/${itemID}`,
+  },
   exam: {
     get_exam: "/exam/api/v1/exams",
     post_addExam: "/exam/api/v1/exams",

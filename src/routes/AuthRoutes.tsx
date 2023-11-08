@@ -17,6 +17,7 @@ import {
   AssignmentRoutes,
   ExamTypesRoutes,
   ExamRoutes,
+  GradeExamRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -39,6 +40,7 @@ export default function AuthRoute() {
         {AssignmentRoutes()}
         {ExamTypesRoutes()}
         {ExamRoutes()}
+        {GradeExamRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

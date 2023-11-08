@@ -80,6 +80,19 @@ const NavLinks: NavLinkInterface[] = [
           },
         ],
       },
+      {
+        name: "Grade Exam",
+        children: [
+          {
+            path: PageLinks?.gradeExam?.createGradeExam,
+            name: "Create",
+          },
+          {
+            path: PageLinks?.gradeExam?.listGradeExam,
+            name: "List",
+          },
+        ],
+      },
     ],
   },
   {

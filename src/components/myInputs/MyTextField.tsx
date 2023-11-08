@@ -14,7 +14,7 @@ export default function MyTextField({
   ...props
 }: MyTextFieldInterface) {
   let [field, meta, helpers] = useField(props);
-  let isError = meta.touched && meta.error;
+  let isError = meta.touched && typeof meta?.error === "string";
   const onChangeHandler = (e) => {
     let value = e?.target?.value;
     helpers?.setValue(value);
@@ -72,7 +72,7 @@ export default function MyTextField({
         }`}
       />
 
-      {isError && (
+      {isError && meta?.error?.trim() && (
         <span
           className={`input_textError ${
             inputSize === "sm"

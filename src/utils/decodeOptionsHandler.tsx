@@ -1,6 +1,7 @@
 import {
   BankInterface,
   BloodGroupTypeEnum,
+  ExamInterface,
   ExamTypesInterface,
   GradeInterface,
   HealthStatusType,
@@ -32,6 +33,16 @@ export const decodeYearOptionsHandler = (
   if (yearType) {
     data = data?.filter((e) => e?.year_type?.code === yearType);
   }
+  return data?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeExamOptionsHandler = (
+  data: ExamInterface[]
+): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
       label: e?.name,

@@ -22,8 +22,7 @@ export default function MyADDateField({
 }: MyAD_BSDateInterface) {
   const { setFieldValue } = useFormikContext();
   let [field, meta, helpers] = useField(props?.name);
-
-  let isError = meta.touched && meta.error;
+  let isError = meta.touched && typeof meta?.error === "string";
   const onChangeHandler = async (e) => {
     try {
       let value: any = moment(e).format("YYYY-MM-DD");
@@ -81,6 +80,7 @@ export default function MyADDateField({
         </label>
       </div>
       <DatePicker
+        onInputClick={() => helpers?.setTouched(true)}
         isClearable={true}
         clearButtonTitle={"Clear"}
         value={field?.value}
@@ -100,7 +100,7 @@ export default function MyADDateField({
         }`}
       />
 
-      {isError && (
+      {isError && meta?.error?.trim() && (
         <span
           className={`input_textError ${
             inputSize === "sm"

@@ -11,4 +11,5 @@ export * from "./general.enum";
 export * from "./staff.interface";
 export * from "./assignment.interface";
 export * from "./examTypes.interface";
+export * from "./gradeExam.interface";
 export * from "./exam.interface";
