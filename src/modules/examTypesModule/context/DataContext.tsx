@@ -1,13 +1,13 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState } from 'react';
 
-import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
-import { Api } from "services";
+import { FormikHelpers } from 'formik';
+import { Outlet } from 'react-router-dom';
+import { Api } from 'services';
 
-import ApiUrl from "utils/apiUrl";
-import { AppContext } from "context";
-import { HandlerCallbackInterface, ExamTypesInterface } from "interfaces";
-import { useConfirmHook } from "hooks";
+import ApiUrl from 'utils/apiUrl';
+import { AppContext } from 'context';
+import { HandlerCallbackInterface, ExamTypesInterface } from 'interfaces';
+import { useConfirmHook } from 'hooks';
 
 interface ContextInterface {
   isLoading: boolean;
@@ -20,7 +20,7 @@ interface ContextInterface {
     editDetailsHandler(
       values,
       actions?: FormikHelpers<ExamTypesInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
@@ -62,7 +62,7 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    getDetailsHandler: async (itemId) => {
+    getDetailsHandler: async itemId => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
@@ -77,7 +77,7 @@ const DataContextProvider = () => {
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<ExamTypesInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -86,27 +86,31 @@ const DataContextProvider = () => {
         if (isEdit) {
           res = await putApi(
             ApiUrl.examType.put_editExamTypesDetails(isEdit),
-            values
+            values,
           );
-          message = "Exam type updated successfully";
+          message = 'Exam type updated successfully';
         } else {
           res = await postApi(ApiUrl.examType.post_addExamTypes, values);
-          message = "Exam type added successfully";
+          message = 'Exam type added successfully';
         }
-        if (typeof callback?.onSuccess === "function") {
+        if (typeof callback?.onSuccess === 'function') {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, message);
       } catch (err) {
-        if (typeof err?.message === "object") {
-          Object.keys(err?.message).map((e) => {
-            actions?.setFieldError(e, err?.message[e]?.join(","));
+        let message = '';
+        if (err?.message?.name && err?.message?.name?.length > 0) {
+          message = err?.message?.name[0];
+        } else {
+          message = err?.message;
+        }
+
+        if (typeof err?.message === 'object') {
+          Object.keys(err?.message).map(e => {
+            actions?.setFieldError(e, err?.message[e]?.join(','));
           });
         }
-        setErrorState(
-          true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
-        );
+        setErrorState(true, message);
       } finally {
         setLoadingState(false);
       }
@@ -114,20 +118,20 @@ const DataContextProvider = () => {
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this Exam Type ?"
+          'Are you sure you want to delete this Exam Type ?',
         );
         if (!isConfirm) {
           return;
         }
         setLoadingState(true);
         let res = await deleteApi(ApiUrl.examType.delete_examTypes(itemsID));
-        if (typeof callback?.onSuccess === "function") {
+        if (typeof callback?.onSuccess === 'function') {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Exam type deleted successfully");
+        setSuccessState(true, 'Exam type deleted successfully');
       } catch (err) {
         setErrorState(true, err?.message);
-        if (typeof callback.onError === "function") {
+        if (typeof callback.onError === 'function') {
           await callback.onError(err);
         }
       } finally {
