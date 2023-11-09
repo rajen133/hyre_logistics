@@ -1,13 +1,13 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState } from 'react';
 
-import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
-import { Api } from "services";
+import { FormikHelpers } from 'formik';
+import { Outlet } from 'react-router-dom';
+import { Api } from 'services';
 
-import ApiUrl from "utils/apiUrl";
-import { AppContext } from "context";
-import { HandlerCallbackInterface, GradeExamInterface } from "interfaces";
-import { useConfirmHook } from "hooks";
+import ApiUrl from 'utils/apiUrl';
+import { AppContext } from 'context';
+import { HandlerCallbackInterface, GradeExamInterface } from 'interfaces';
+import { useConfirmHook } from 'hooks';
 
 interface ContextInterface {
   isLoading: boolean;
@@ -20,7 +20,7 @@ interface ContextInterface {
     editDetailsHandler(
       values,
       actions?: FormikHelpers<GradeExamInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
@@ -62,14 +62,14 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    getDetailsHandler: async (itemId) => {
+    getDetailsHandler: async itemId => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
         let res = await getApi(ApiUrl.gradeExam.get_gradeExamDetails(itemId));
         let data = res?.data;
         data.details =
-          typeof data?.details === "string"
+          typeof data?.details === 'string'
             ? JSON.parse(data?.details)
             : data?.details;
         setDetails(data);
@@ -82,49 +82,49 @@ const DataContextProvider = () => {
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<GradeExamInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
         const isEdit = values?.id;
         let res, message;
         const payload = { ...values };
-        payload.details = payload?.details?.map((e) => {
+        payload.details = payload?.details?.map(e => {
           return {
             ...e,
             end_time:
-              e?.end_time?.split(":")?.length > 2
+              e?.end_time?.split(':')?.length > 2
                 ? e.end_time
-                : e?.end_time + ":00",
+                : e?.end_time + ':00',
             start_time:
-              e?.start_time?.split(":")?.length > 2
+              e?.start_time?.split(':')?.length > 2
                 ? e.start_time
-                : e?.start_time + ":00",
+                : e?.start_time + ':00',
           };
         });
         if (isEdit) {
           res = await putApi(
             ApiUrl.gradeExam.put_editGradeExamDetails(isEdit),
-            payload
+            payload,
           );
-          message = "Grade exam updated successfully";
+          message = 'Grade exam updated successfully';
         } else {
           res = await postApi(ApiUrl.gradeExam.post_addGradeExam, payload);
-          message = "Grade exam type added successfully";
+          message = 'Grade exam added successfully';
         }
-        if (typeof callback?.onSuccess === "function") {
+        if (typeof callback?.onSuccess === 'function') {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, message);
       } catch (err) {
-        if (typeof err?.message === "object") {
-          Object.keys(err?.message).map((e) => {
-            actions?.setFieldError(e, err?.message[e]?.join(","));
+        if (typeof err?.message === 'object') {
+          Object.keys(err?.message).map(e => {
+            actions?.setFieldError(e, err?.message[e]?.join(','));
           });
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === 'string' ? err?.message : 'Validation error',
         );
       } finally {
         setLoadingState(false);
@@ -133,20 +133,20 @@ const DataContextProvider = () => {
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this grade exam ?"
+          'Are you sure you want to delete this grade exam ?',
         );
         if (!isConfirm) {
           return;
         }
         setLoadingState(true);
         let res = await deleteApi(ApiUrl.gradeExam.delete_gradeExam(itemsID));
-        if (typeof callback?.onSuccess === "function") {
+        if (typeof callback?.onSuccess === 'function') {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Grade exam deleted successfully");
+        setSuccessState(true, 'Grade exam deleted successfully');
       } catch (err) {
         setErrorState(true, err?.message);
-        if (typeof callback.onError === "function") {
+        if (typeof callback.onError === 'function') {
           await callback.onError(err);
         }
       } finally {
