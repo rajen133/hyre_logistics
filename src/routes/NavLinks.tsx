@@ -1,95 +1,115 @@
-import { IconTypeEnum, NavLinkInterface } from "interfaces";
-import { PageLinks } from "./index";
-import { getIconHelper } from "utils";
+import { IconTypeEnum, NavLinkInterface } from 'interfaces';
+import { PageLinks } from './index';
+import { getIconHelper } from 'utils';
 
 const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum?.DASHBOARD),
-    name: "Dashboard",
-    path: "/",
+    name: 'Dashboard',
+    path: '/',
+    id: 'menu-dashboard',
   },
   {
     icon: getIconHelper(IconTypeEnum?.ASSIGNMENT),
-    name: "Assignments",
+    name: 'Assignments',
+    id: 'menu-assignments',
     children: [
       {
         path: PageLinks?.assignments?.createAssignment,
-        name: "Create",
+        name: 'Create',
+        id: 'assignment-create',
       },
       {
         path: PageLinks?.assignments?.listAssignment,
-        name: "List",
+        name: 'List',
+        id: 'assignment-list',
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.STUDENT),
-    name: "Students",
+    name: 'Students',
+    id: 'menu-students',
     children: [
       {
         path: PageLinks?.student?.createStudent,
-        name: "Create",
+        name: 'Create',
+        id: 'student-create',
       },
       {
         path: PageLinks?.student?.viewStudent,
-        name: "List",
+        name: 'List',
+        id: 'student-list',
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.STAFF),
-    name: "Staffs",
+    name: 'Staffs',
+    id: 'menu-staffs',
     children: [
       {
         path: PageLinks?.staff?.createStaff,
-        name: "Create",
+        name: 'Create',
+        id: 'staff-create',
       },
       {
         path: PageLinks?.staff?.viewStaff,
-        name: "List",
+        name: 'List',
+        id: 'staff-list',
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.EXAM),
-    name: "Examination",
+    name: 'Examination',
+    id: 'menu-examination',
     children: [
       {
-        name: "Exam Type",
+        name: 'Exam Type',
+        id: 'submenu-exam-type',
         children: [
           {
             path: PageLinks?.examTypes?.createExamTypes,
-            name: "Create",
+            name: 'Create',
+            id: 'exam-type-create',
           },
           {
             path: PageLinks?.examTypes?.listExamTypes,
-            name: "List",
+            name: 'List',
+            id: 'exam-type-list',
           },
         ],
       },
       {
-        name: "Exam",
+        name: 'Exam',
+        id: 'submenu-exam',
         children: [
           {
             path: PageLinks?.exam?.createExam,
-            name: "Create",
+            name: 'Create',
+            id: 'exam-create',
           },
           {
             path: PageLinks?.exam?.listExam,
-            name: "List",
+            name: 'List',
+            id: 'exam-list',
           },
         ],
       },
       {
-        name: "Grade Exam",
+        name: 'Grade Exam',
+        id: 'submenu-grade-exam',
         children: [
           {
             path: PageLinks?.gradeExam?.createGradeExam,
-            name: "Create",
+            name: 'Create',
+            id: 'grade-exam-create',
           },
           {
             path: PageLinks?.gradeExam?.listGradeExam,
-            name: "List",
+            name: 'List',
+            id: 'grade-exam-list',
           },
         ],
       },
@@ -97,83 +117,102 @@ const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.SETTING),
-    name: "Setup",
+    name: 'Setup',
+    id: 'menu-setup',
     children: [
       {
-        name: "Grade",
+        name: 'Grade',
+        id: 'submenu-grade',
         children: [
           {
             path: PageLinks?.grade?.createGrade,
-            name: "Create",
+            name: 'Create',
+            id: 'grade-create',
           },
           {
             path: PageLinks?.grade?.viewGrade,
-            name: "List",
+            name: 'List',
+            id: 'grade-list',
           },
         ],
       },
       {
-        name: "Section",
+        name: 'Section',
+        id: 'submenu-section',
         children: [
           {
             path: PageLinks?.section?.createSection,
-            name: "Create",
+            name: 'Create',
+            id: 'section-create',
           },
           {
             path: PageLinks?.section?.viewSection,
-            name: "List",
+            name: 'List',
+            id: 'section-list',
           },
         ],
       },
       {
-        name: "House",
+        name: 'House',
+        id: 'submenu-house',
         children: [
           {
-            name: "Create",
+            name: 'Create',
             path: PageLinks?.house?.createHouse,
+            id: 'house-create',
           },
           {
-            name: "List",
+            name: 'List',
             path: PageLinks?.house?.viewHouse,
+            id: 'house-list',
           },
         ],
       },
       {
-        name: "Subject",
+        name: 'Subject',
+        id: 'submenu-subject',
         children: [
           {
             path: PageLinks?.subject?.createSubject,
-            name: "Create",
+            name: 'Create',
+            id: 'subject-create',
           },
           {
             path: PageLinks?.subject?.viewSubject,
-            name: "List",
+            name: 'List',
+            id: 'subject-list',
           },
         ],
       },
       {
-        name: "Year",
+        name: 'Year',
+        id: 'submenu-year',
         children: [
           {
             path: PageLinks?.year?.createYear,
-            name: "Create",
+            name: 'Create',
+            id: 'year-create',
           },
           {
             path: PageLinks?.year?.viewYear,
-            name: "List",
+            name: 'List',
+            id: 'year-list',
           },
         ],
       },
       {
-        name: "Bank",
+        name: 'Bank',
+        id: 'submenu-bank',
         children: [
           {
             path: PageLinks?.bank?.createBank,
-            name: "Create",
+            name: 'Create',
+            id: 'bank-create',
           },
           {
             path: PageLinks?.bank?.listBank,
-            name: "List",
+            name: 'List',
+            id: 'bank-list',
           },
         ],
       },

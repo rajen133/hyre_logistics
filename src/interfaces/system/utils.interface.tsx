@@ -1,9 +1,10 @@
-import React from "react";
+import React from 'react';
 
 export interface NavLinkInterface {
   icon?: React.ElementType;
   name: string;
   path?: string;
+  id?: string;
   children?: NavLinkInterface[];
 }
 
