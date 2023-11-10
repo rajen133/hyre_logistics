@@ -107,6 +107,12 @@ const DataContextProvider = () => {
         if (payload?.time) {
           delete payload["time"];
         }
+        if (!payload?.point) {
+          delete payload["point"];
+        }
+        if (!payload?.link) {
+          delete payload["link"];
+        }
         if (isEdit) {
           res = await putApi(ApiUrl.assignment.put_edit(isEdit), payload);
           message = "Assignment updated successfully";

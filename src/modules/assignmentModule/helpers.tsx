@@ -7,6 +7,8 @@ export const AssignmentFormikValues = {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       ...(values?.description ? { description: values?.description } : {}),
+      ...(values?.link ? { link: values?.link } : {}),
+      ...(values?.point ? { point: values?.point } : {}),
       year_id: values?.year_id ? values?.year_id : "",
       grade_id: values?.grade_id ? values?.grade_id : "",
       section_id: values?.section_id ? values?.section_id : "",
@@ -15,10 +17,8 @@ export const AssignmentFormikValues = {
       due_date:
         values?.due_date && moment(values?.due_date)?.format("YYYY-MM-DD"),
       time: values?.due_date && moment(values?.due_date)?.format("hh:mm"),
-      link: values?.link ? values?.link : "",
       submit_after_deadline: values?.submit_after_deadline || 0,
       is_compulsory: values?.is_compulsory || 0,
-      point: values?.point ? values?.point : "",
       file: values?.file || [],
     };
   },
