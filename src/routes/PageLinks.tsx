@@ -67,6 +67,7 @@ const PageLinks = {
     editExam: (id: string) => `/exam/exams/edit/${id}`,
   },
   gradeExam: {
+    examSchedule: "/exam/schedule",
     listGradeExam: "/exam/grade-exam",
     createGradeExam: "/exam/grade-exam/create",
     editGradeExam: (id: string) => `/exam/grade-exam/edit/${id}`,

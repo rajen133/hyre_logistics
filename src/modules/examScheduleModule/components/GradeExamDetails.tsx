@@ -1,0 +1,69 @@
+import React, { useContext } from "react";
+import { OptionContext } from "context";
+
+import "./styles.css";
+import moment from "moment";
+import { GradeExamInterface } from "interfaces";
+
+function GradeExamDetails({ details }: { details: GradeExamInterface }) {
+  const {
+    optionObjects: {
+      subjectOptionsObject,
+      yearOptionsObject,
+      examOptionsObject,
+    },
+  } = useContext(OptionContext);
+  const captionLabel = `${examOptionsObject[details?.exam_id]?.name || "-"} - ${
+    yearOptionsObject[details?.year_id]?.name || ""
+  }`;
+  return (
+    <div className={"flex flex-col gap-5 overflow-x-scroll"}>
+      <table
+        className={
+          "grade_exam_table table rounded-full text-left  text-[14px] rounded-md  table-auto overflow-x-scroll"
+        }
+      >
+        <caption className={"table-caption my-2"}>{captionLabel}</caption>
+        <thead
+          className={"select-none bg-gray-50 border-b-2 whitespace-nowrap"}
+        >
+          <tr className={"border"}>
+            <th className={"text-center "}>SN</th>
+            <th className={"text-center "}>Subject</th>
+            <th className={"text-center "}>Date</th>
+            <th className={"text-center "}>Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.isArray(details?.details) &&
+            details?.details?.map((e, key) => {
+              return (
+                <tr className={""} key={key}>
+                  <td className={"text-center"}>{key + 1}.</td>
+                  <td className={"max-w-[150px]"}>
+                    {subjectOptionsObject[e?.subject_id]?.name || "-"}
+                  </td>
+                  <td className={"text-center"}>
+                    <span>
+                      {e?.date}
+                      {"  "}
+                      {moment(e?.date + " " + e?.start_time)?.format("hh:mm A")}
+                    </span>
+                  </td>{" "}
+                  <td className={"text-center"}>
+                    {moment(e?.date + " " + e?.end_time).diff(
+                      e?.date + " " + e?.start_time,
+                      "hour"
+                    )}{" "}
+                    hrs
+                  </td>
+                </tr>
+              );
+            })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default GradeExamDetails;

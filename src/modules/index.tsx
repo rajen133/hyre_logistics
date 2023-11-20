@@ -13,6 +13,7 @@ import AssignmentRoutes from "./assignmentModule";
 import ExamTypesRoutes from "./examTypesModule";
 import ExamRoutes from "./examModule";
 import GradeExamRoutes from "./gradeExamModule";
+import ExamScheduleRoutes from "./examScheduleModule";
 
 export {
   AuthRoutes,
@@ -30,4 +31,5 @@ export {
   ExamTypesRoutes,
   ExamRoutes,
   GradeExamRoutes,
+  ExamScheduleRoutes,
 };

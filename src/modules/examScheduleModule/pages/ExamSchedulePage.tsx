@@ -1,0 +1,111 @@
+import React, { useContext } from "react";
+
+import { PageTemplate } from "templates";
+import { MyButton, MySelectField } from "components";
+
+import { DataContext } from "../context";
+import { GradeExamDetails } from "../components";
+import { OptionContext } from "context";
+import {
+  decodeExamOptionsHandler,
+  decodeGradeOptionsHandler,
+  decodeYearOptionsHandler,
+} from "utils";
+import { Form, Formik } from "formik";
+import { IconTypeEnum } from "interfaces";
+import { Margin, Resolution, usePDF } from "react-to-pdf";
+
+function ExamSchedulePage() {
+  const {
+    options: { yearOptions, gradeOptions, examOptions },
+  } = useContext(OptionContext);
+  const {
+    lists,
+    isLoading,
+    handlers: { getListsHandler },
+  } = useContext(DataContext);
+  const { toPDF, targetRef } = usePDF({
+    filename: `exam-schedule-${Date.now()}.pdf`,
+    resolution: Resolution.NORMAL,
+    page: {
+      margin: Margin.SMALL,
+      format: "letter",
+    },
+  });
+
+  return (
+    <PageTemplate
+      title={"Exam Schedule"}
+      breadcrumb={[
+        {
+          name: "Exam Schedule",
+        },
+      ]}
+    >
+      <div className={"flex flex-col gap-5"}>
+        <Formik
+          initialValues={{
+            year_id: "",
+            grade_id: [],
+            exam_id: "",
+          }}
+          onSubmit={(values) => getListsHandler(values)}
+        >
+          <Form className={"flex flex-col gap-2"}>
+            <div className={"grid grid-cols-3 gap-2 items-start"}>
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: decodeYearOptionsHandler(yearOptions),
+                }}
+                label={"Year"}
+                name={"year_id"}
+              />
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: decodeExamOptionsHandler(examOptions),
+                }}
+                label={"Exam"}
+                name={"exam_id"}
+              />
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: decodeGradeOptionsHandler(gradeOptions),
+                }}
+                label={"Grade"}
+                name={"grade_id"}
+              />
+            </div>
+            <div className={"flex items-center justify-end gap-2"}>
+              {lists?.length > 0 && (
+                <MyButton
+                  size={"md"}
+                  colorType={"white"}
+                  type={"button"}
+                  onClick={() => toPDF()}
+                  name={"Download Schedule"}
+                  iconType={IconTypeEnum.DOWNLOAD}
+                />
+              )}
+              <MyButton size={"md"} type={"submit"} name={"Filter"} />
+            </div>
+          </Form>
+        </Formik>
+        {isLoading && (
+          <div className={"text-center text-gray-300 text-[14px]"}>
+            Please wait, Generating Exam Schedule
+          </div>
+        )}
+        <div className={"grid grid-cols-2 gap-5"} ref={targetRef}>
+          {lists?.map((e, key) => {
+            return <GradeExamDetails details={e} key={key} />;
+          })}
+        </div>
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default ExamSchedulePage;
