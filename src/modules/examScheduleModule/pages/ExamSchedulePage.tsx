@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 
 import { PageTemplate } from "templates";
 import { MyButton, MySelectField } from "components";
@@ -16,6 +16,7 @@ import { IconTypeEnum } from "interfaces";
 import { Margin, Resolution, usePDF } from "react-to-pdf";
 
 function ExamSchedulePage() {
+  const [isSubmitted, setSubmitted] = useState(false);
   const {
     options: { yearOptions, gradeOptions, examOptions },
   } = useContext(OptionContext);
@@ -49,7 +50,10 @@ function ExamSchedulePage() {
             grade_id: [],
             exam_id: "",
           }}
-          onSubmit={(values) => getListsHandler(values)}
+          onSubmit={(values) => {
+            getListsHandler(values);
+            setSubmitted(true);
+          }}
         >
           <Form className={"flex flex-col gap-2"}>
             <div className={"grid grid-cols-3 gap-2 items-start"}>
@@ -96,6 +100,11 @@ function ExamSchedulePage() {
         {isLoading && (
           <div className={"text-center text-gray-300 text-[14px]"}>
             Please wait, Generating Exam Schedule
+          </div>
+        )}
+        {!isLoading && isSubmitted && lists?.length < 1 && (
+          <div className={"text-center text-gray-300 text-[14px]"}>
+            Exam schedule not found
           </div>
         )}
         <div className={"grid grid-cols-2 gap-5"} ref={targetRef}>
