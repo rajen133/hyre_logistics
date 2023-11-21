@@ -59,17 +59,11 @@ function ProfessionalTab() {
               name={"Position"}
             />
             <NameValueComponent
-              value={
-                informationOptionsObject?.[staffDetails?.previous_grade]
-                  ?.sub_category || "-"
-              }
+              value={staffDetails?.previous_grade || "-"}
               name={"Previous Grade"}
             />
             <NameValueComponent
-              value={
-                informationOptionsObject?.[staffDetails?.current_grade]
-                  ?.sub_category || "-"
-              }
+              value={staffDetails?.current_grade || "-"}
               name={"Current Grade"}
             />
             <NameValueComponent

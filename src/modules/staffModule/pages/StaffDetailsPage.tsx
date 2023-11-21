@@ -117,7 +117,7 @@ function StaffDetails() {
                 </div>
                 <div
                   className={
-                    "text-[12px] cursor-pointer bg-blue-500 p-1 px-3 rounded-full text-white"
+                    "text-[12px] bg-blue-500 p-1 px-3 rounded-full text-white"
                   }
                 >
                   {

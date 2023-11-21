@@ -118,33 +118,6 @@ function GeneralForm() {
           />
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={"Others"}>
-        <div className={"flex flex-col gap-3  "}>
-          <div className={"grid grid-cols-3 gap-3  items-start"}>
-            <NameValueComponent
-              value={
-                informationOptionsObject[staffDetails?.mother_tongue]
-                  ?.sub_category || "-"
-              }
-              name={"Mother tongue"}
-            />
-            <NameValueComponent
-              value={
-                informationOptionsObject[staffDetails?.caste_id]
-                  ?.sub_category || "-"
-              }
-              name={"Caste"}
-            />
-            <NameValueComponent
-              value={
-                informationOptionsObject[staffDetails?.disability_id]
-                  ?.sub_category || "-"
-              }
-              name={"Disability"}
-            />
-          </div>
-        </div>
-      </FormWrapperComponent>
       <FormWrapperComponent title={"Document Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <NameValueComponent
@@ -175,6 +148,33 @@ function GeneralForm() {
             value={staffDetails?.cit_no || "-"}
             name={"CIT No."}
           />
+        </div>
+      </FormWrapperComponent>
+      <FormWrapperComponent title={"Other Information"}>
+        <div className={"flex flex-col gap-3  "}>
+          <div className={"grid grid-cols-3 gap-3  items-start"}>
+            <NameValueComponent
+              value={
+                informationOptionsObject[staffDetails?.mother_tongue]
+                  ?.sub_category || "-"
+              }
+              name={"Mother tongue"}
+            />
+            <NameValueComponent
+              value={
+                informationOptionsObject[staffDetails?.caste_id]
+                  ?.sub_category || "-"
+              }
+              name={"Caste"}
+            />
+            <NameValueComponent
+              value={
+                informationOptionsObject[staffDetails?.disability_id]
+                  ?.sub_category || "-"
+              }
+              name={"Disability"}
+            />
+          </div>
         </div>
       </FormWrapperComponent>
     </div>
