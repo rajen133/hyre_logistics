@@ -9,6 +9,7 @@ export const GradeExamFormikValue = {
       grade_id: values?.grade_id,
       year_id: values?.year_id,
       isSameTime: 0,
+      isUpdateSubject: 0,
       details: values?.details?.map((e) => {
         return {
           subject_id: e?.subject_id,

@@ -58,16 +58,18 @@ function EditGradeExamPage() {
         validationSchema={GradeExamFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
-        {({ isSubmitting }) => {
+        {({ isSubmitting, values }) => {
           return (
             <Form className={"flex flex-col gap-5 overflow-x-scroll"}>
               <GradeExamForm isEdit={editID ? true : false} />
-              <FormSubmitButtonsComponent
-                submitButton={{
-                  isLoading: isSubmitting,
-                }}
-                isEdit={editID ? true : false}
-              />
+              {values?.details?.length > 0 && values?.exam_id && (
+                <FormSubmitButtonsComponent
+                  submitButton={{
+                    isLoading: isSubmitting,
+                  }}
+                  isEdit={editID ? true : false}
+                />
+              )}
             </Form>
           );
         }}

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { AppContext, OptionContext } from "context";
 import { useFormikContext } from "formik";
 import { GradeExamInterface } from "interfaces";
@@ -80,6 +80,7 @@ function GradeExamForm({ isEdit }) {
     })();
   }, [values?.grade_id, values?.year_id, isEdit]);
   const onTimeChanged = (value, isEndTime) => {
+    console.log(value);
     values?.details?.forEach((e, key) => {
       if (values?.isSameTime && !isEndTime) {
         setFieldValue(`details.${key}.start_time`, value, false);
@@ -105,6 +106,7 @@ function GradeExamForm({ isEdit }) {
       }
     });
   };
+  const isUpdateSubject = values?.isUpdateSubject;
   return (
     <div className={"flex flex-col gap-5 overflow-x-scroll"}>
       <div className={"grid items-start grid-cols-3 gap-5"}>
@@ -133,180 +135,222 @@ function GradeExamForm({ isEdit }) {
           name={"exam_id"}
         />
       </div>
-      {values?.grade_id && values?.year_id && values?.details?.length < 1 && (
-        <div className={"text-center text-gray-200 text-[17px] mt-10"}>
-          No subjects found
-        </div>
-      )}
-      {values?.grade_id && values?.year_id && values?.details?.length > 0 && (
-        <>
-          <div className={"flex justify-end"}>
-            <MyCheckInput
-              name={"isSameTime"}
-              inputSize={"md"}
-              label={"Same Start and End Time of all Subjects"}
-            />
+      {values?.grade_id &&
+        values?.year_id &&
+        values?.details?.length < 1 &&
+        values?.exam_id && (
+          <div className={"text-center text-gray-200 text-[17px] mt-10"}>
+            No subjects found
           </div>
-          <table
-            className={
-              "grade_exam_table table rounded-full text-left  text-[14px] rounded-md  table-auto overflow-x-scroll"
-            }
-          >
-            <thead
-              className={"select-none bg-gray-50 border-b-2 whitespace-nowrap"}
+        )}
+      {values?.grade_id &&
+        values?.year_id &&
+        values?.details?.length > 0 &&
+        values?.exam_id && (
+          <>
+            <div className={"flex items-center gap-5 justify-end"}>
+              <MyCheckInput
+                name={"isUpdateSubject"}
+                inputSize={"md"}
+                label={"Update Subject Details"}
+              />
+              <MyCheckInput
+                name={"isSameTime"}
+                inputSize={"md"}
+                label={"Same Start and End Time of all Subjects"}
+              />
+            </div>
+            <table
+              className={
+                "grade_exam_table table rounded-full text-left  text-[14px] rounded-md  table-auto overflow-x-scroll"
+              }
             >
-              <tr className={"border"}>
-                <th rowSpan={2} className={"text-center "}>
-                  Subjects
-                </th>
-                <th colSpan={3} className={"text-center "}>
-                  Theory
-                </th>
-                <th colSpan={3} className={"text-center "}>
-                  Practical
-                </th>
-                <th rowSpan={2} className={"text-center "}>
-                  Date
-                  <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th colSpan={2} className={"text-center "}>
-                  Time
-                </th>
-              </tr>
-              <tr className={"border"}>
-                <th>
-                  Credit Hour{" "}
-                  <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th>
-                  Full Marks{" "}
-                  <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th>
-                  Pass Marks{" "}
-                  <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th>
-                  Credit Hour{" "}
-                  <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th>
-                  Full Marks{" "}
-                  <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th>
-                  Pass Marks{" "}
-                  <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th>
-                  Start <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-                <th>
-                  End <span className={"text-red-500 text-[12px]"}>*</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {values?.details?.map((e, key) => {
-                return (
-                  <tr className={""} key={key}>
-                    <td>{subjectOptionsObject[e?.subject_id]?.name}</td>
-                    <td className={"w-[10%]"}>
-                      <div className={"w-[80px]"}>
-                        <MyTextField
-                          type={"number"}
-                          inputSize={"sm"}
-                          name={`details.${key}.credit_hour.th_credit_hour`}
-                          placeholder={"TH"}
-                        />
-                      </div>
-                    </td>{" "}
-                    <td>
-                      <div className={"w-[80px]"}>
-                        <MyTextField
-                          inputSize={"sm"}
-                          type={"number"}
-                          name={`details.${key}.full_marks.th_full_marks`}
-                          placeholder={"FM"}
-                        />
-                      </div>
-                    </td>
-                    <td>
-                      <div className={"w-[80px]"}>
-                        <MyTextField
-                          inputSize={"sm"}
-                          type={"number"}
-                          name={`details.${key}.pass_marks.th_pass_marks`}
-                          placeholder={"PM"}
-                        />
-                      </div>
-                    </td>
-                    <td>
-                      <div className={"w-[80px]"}>
-                        <MyTextField
-                          type={"number"}
-                          inputSize={"sm"}
-                          name={`details.${key}.credit_hour.pr_credit_hour`}
-                          placeholder={"TH"}
-                        />
-                      </div>
-                    </td>{" "}
-                    <td>
-                      <div className={"w-[80px]"}>
-                        <MyTextField
-                          inputSize={"sm"}
-                          type={"number"}
-                          name={`details.${key}.full_marks.pr_full_marks`}
-                          placeholder={"FM"}
-                        />
-                      </div>
-                    </td>
-                    <td>
-                      <div className={"w-[80px]"}>
-                        <MyTextField
-                          inputSize={"sm"}
-                          type={"number"}
-                          name={`details.${key}.pass_marks.pr_pass_marks`}
-                          placeholder={"PM"}
-                        />
-                      </div>
-                    </td>
-                    <td>
-                      <div className={"w-[120px]"}>
-                        <MyADDateField
-                          changeCB={(value) => onDateChanged(value, key)}
-                          inputSize={"sm"}
-                          name={`details.${key}.date`}
-                        />
-                      </div>
-                    </td>{" "}
-                    <td>
-                      <MyTextField
-                        onChangeCallbackHandler={(value) =>
-                          onTimeChanged(value, false)
-                        }
-                        inputSize={"sm"}
-                        name={`details.${key}.start_time`}
-                        type={"time"}
-                      />
-                    </td>
-                    <td>
-                      <MyTextField
-                        onChangeCallbackHandler={(value) =>
-                          onTimeChanged(value, true)
-                        }
-                        inputSize={"sm"}
-                        name={`details.${key}.end_time`}
-                        type={"time"}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </>
-      )}
+              <thead
+                className={
+                  "select-none bg-gray-50 border-b-2 whitespace-nowrap"
+                }
+              >
+                <tr className={"border"}>
+                  <th rowSpan={2} className={" "}>
+                    Subjects
+                  </th>
+                  {isUpdateSubject ? (
+                    <>
+                      <th colSpan={3} className={"text-center "}>
+                        TH
+                      </th>
+                      <th colSpan={3} className={"text-center "}>
+                        PR
+                      </th>
+                    </>
+                  ) : (
+                    <></>
+                  )}
+                  <th rowSpan={2} className={"text-center "}>
+                    Date
+                    <span className={"text-red-500 text-[12px]"}>*</span>
+                  </th>
+                  <th colSpan={2} className={"text-center "}>
+                    Time
+                  </th>
+                </tr>
+                <tr className={"border"}>
+                  {isUpdateSubject ? (
+                    <>
+                      <th>
+                        Credit Hour{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>
+                      <th>
+                        Full Marks{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>
+                      <th>
+                        Pass Marks{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>
+                      <th>
+                        Credit Hour{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>
+                      <th>
+                        Full Marks{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>
+                      <th>
+                        Pass Marks{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>
+                    </>
+                  ) : (
+                    <></>
+                  )}
+                  <th>
+                    Start <span className={"text-red-500 text-[12px]"}>*</span>
+                  </th>
+                  <th>
+                    End <span className={"text-red-500 text-[12px]"}>*</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {values?.details?.map((e, key) => {
+                  return (
+                    <tr className={""} key={key}>
+                      <td>{subjectOptionsObject[e?.subject_id]?.name}</td>
+                      {isUpdateSubject ? (
+                        <>
+                          <td className={"w-[10%]"}>
+                            <div className={"w-[80px]"}>
+                              <MyTextField
+                                type={"number"}
+                                inputSize={"sm"}
+                                name={`details.${key}.credit_hour.th_credit_hour`}
+                                placeholder={"TH"}
+                              />
+                            </div>
+                          </td>{" "}
+                          <td>
+                            <div className={"w-[80px]"}>
+                              <MyTextField
+                                inputSize={"sm"}
+                                type={"number"}
+                                name={`details.${key}.full_marks.th_full_marks`}
+                                placeholder={"FM"}
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"w-[80px]"}>
+                              <MyTextField
+                                inputSize={"sm"}
+                                type={"number"}
+                                name={`details.${key}.pass_marks.th_pass_marks`}
+                                placeholder={"PM"}
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"w-[80px]"}>
+                              <MyTextField
+                                type={"number"}
+                                inputSize={"sm"}
+                                name={`details.${key}.credit_hour.pr_credit_hour`}
+                                placeholder={"TH"}
+                              />
+                            </div>
+                          </td>{" "}
+                          <td>
+                            <div className={"w-[80px]"}>
+                              <MyTextField
+                                inputSize={"sm"}
+                                type={"number"}
+                                name={`details.${key}.full_marks.pr_full_marks`}
+                                placeholder={"FM"}
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"w-[80px]"}>
+                              <MyTextField
+                                inputSize={"sm"}
+                                type={"number"}
+                                name={`details.${key}.pass_marks.pr_pass_marks`}
+                                placeholder={"PM"}
+                              />
+                            </div>
+                          </td>
+                        </>
+                      ) : (
+                        <></>
+                      )}
+                      <td>
+                        <div className={"flex justify-center "}>
+                          <div className={"w-[120px]"}>
+                            <MyADDateField
+                              changeCB={(value) => onDateChanged(value, key)}
+                              inputSize={"sm"}
+                              name={`details.${key}.date`}
+                            />
+                          </div>
+                        </div>
+                      </td>{" "}
+                      <td>
+                        <div className={"flex justify-center "}>
+                          <div className={"w-[120px]"}>
+                            <MyTextField
+                              onChangeCallbackHandler={(value) =>
+                                onTimeChanged(value, false)
+                              }
+                              inputSize={"sm"}
+                              name={`details.${key}.start_time`}
+                              type={"time"}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        {" "}
+                        <div className={"flex justify-center "}>
+                          <div className={"w-[120px]"}>
+                            <MyTextField
+                              onChangeCallbackHandler={(value) =>
+                                onTimeChanged(value, true)
+                              }
+                              inputSize={"sm"}
+                              name={`details.${key}.end_time`}
+                              type={"time"}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </>
+        )}
     </div>
   );
 }

@@ -89,6 +89,12 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         const payload = { ...values };
+        if (payload?.isUpdateSubject) {
+          delete payload.isUpdateSubject;
+        }
+        if (payload?.isSameTime) {
+          delete payload.isSameTime;
+        }
         payload.details = payload?.details?.map((e) => {
           return {
             ...e,

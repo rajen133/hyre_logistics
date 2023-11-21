@@ -24,4 +24,5 @@ export interface GradeExamInterface {
   details: GradeExamDetailsInterface[];
   // just flag for FE
   isSameTime: boolean;
+  isUpdateSubject: boolean;
 }
