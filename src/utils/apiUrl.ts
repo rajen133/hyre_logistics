@@ -63,6 +63,14 @@ export default {
     put_editExamDetails: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
     delete_exam: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
   },
+  questionCategory: {
+    get_lists: "/exam/api/v1/question-categories",
+    post_add: "/exam/api/v1/question-categories",
+    get_details: (itemID: string) =>
+      `/exam/api/v1/question-categories/${itemID}`,
+    put_edit: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
+    delete: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
+  },
   subject: {
     get_subjects: "/setting/api/v1/subjects",
     get_subjectDetails: (subjectID: string) =>

@@ -291,37 +291,6 @@ function GeneralForm() {
           />{" "}
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={"Other Information"}>
-        <div className={"flex flex-col gap-3  "}>
-          <div className={"grid grid-cols-3 gap-3  items-start"}>
-            <MySelectField
-              inputSize={"sm"}
-              name={"mother_tongue"}
-              label={"Mother Tongue"}
-              option={{
-                selectOptions: decodeInformationOptionsHandler(languageOptions),
-              }}
-            />
-            <MySelectField
-              inputSize={"sm"}
-              name={"caste_id"}
-              label={"Caste"}
-              option={{
-                selectOptions: decodeInformationOptionsHandler(casteOptions),
-              }}
-            />
-            <MySelectField
-              inputSize={"sm"}
-              name={"disability_id"}
-              label={"Disability"}
-              option={{
-                selectOptions:
-                  decodeInformationOptionsHandler(disabilityOptions),
-              }}
-            />
-          </div>
-        </div>
-      </FormWrapperComponent>
       <FormWrapperComponent title={"Document Information"}>
         <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MyTextField
@@ -366,6 +335,37 @@ function GeneralForm() {
             placeholder={"eg: 1245125454a54aw45 "}
             label={"CIT No."}
           />
+        </div>
+      </FormWrapperComponent>
+      <FormWrapperComponent title={"Other Information"}>
+        <div className={"flex flex-col gap-3  "}>
+          <div className={"grid grid-cols-3 gap-3  items-start"}>
+            <MySelectField
+              inputSize={"sm"}
+              name={"mother_tongue"}
+              label={"Mother Tongue"}
+              option={{
+                selectOptions: decodeInformationOptionsHandler(languageOptions),
+              }}
+            />
+            <MySelectField
+              inputSize={"sm"}
+              name={"caste_id"}
+              label={"Caste"}
+              option={{
+                selectOptions: decodeInformationOptionsHandler(casteOptions),
+              }}
+            />
+            <MySelectField
+              inputSize={"sm"}
+              name={"disability_id"}
+              label={"Disability"}
+              option={{
+                selectOptions:
+                  decodeInformationOptionsHandler(disabilityOptions),
+              }}
+            />
+          </div>
         </div>
       </FormWrapperComponent>
     </div>

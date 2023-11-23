@@ -73,6 +73,11 @@ const PageLinks = {
     editGradeExam: (id: string) => `/exam/grade-exam/edit/${id}`,
     gradeExamDetails: (id: string) => `/exam/grade-exam/details/${id}`,
   },
+  questionCategory: {
+    list: "/question/category",
+    create: "/question/category/create",
+    edit: (id: string) => `/question/category/edit/${id}`,
+  },
 };
 
 export default PageLinks;

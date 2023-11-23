@@ -222,6 +222,22 @@ const NavLinks: NavLinkInterface[] = [
           },
         ],
       },
+      {
+        name: "Question Category",
+        id: "submenu-question",
+        children: [
+          {
+            path: PageLinks?.questionCategory?.create,
+            name: "Create",
+            id: "question-category-create",
+          },
+          {
+            path: PageLinks?.questionCategory?.list,
+            name: "List",
+            id: "question-category-list",
+          },
+        ],
+      },
     ],
   },
 ];

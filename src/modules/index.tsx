@@ -14,6 +14,7 @@ import ExamTypesRoutes from "./examTypesModule";
 import ExamRoutes from "./examModule";
 import GradeExamRoutes from "./gradeExamModule";
 import ExamScheduleRoutes from "./examScheduleModule";
+import QuestionCategoryRoutes from "./questionCategoryModule";
 
 export {
   AuthRoutes,
@@ -32,4 +33,5 @@ export {
   ExamRoutes,
   GradeExamRoutes,
   ExamScheduleRoutes,
+  QuestionCategoryRoutes,
 };

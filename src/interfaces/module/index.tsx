@@ -13,3 +13,4 @@ export * from "./assignment.interface";
 export * from "./examTypes.interface";
 export * from "./gradeExam.interface";
 export * from "./exam.interface";
+export * from "./questions.interface";
