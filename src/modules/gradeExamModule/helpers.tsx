@@ -13,6 +13,7 @@ export const GradeExamFormikValue = {
       details: values?.details?.map((e) => {
         return {
           subject_id: e?.subject_id,
+          code: e?.code,
           date: e?.date,
           start_time: e?.start_time,
           end_time: e?.end_time,

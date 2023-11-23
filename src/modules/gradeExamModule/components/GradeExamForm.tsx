@@ -80,7 +80,6 @@ function GradeExamForm({ isEdit }) {
     })();
   }, [values?.grade_id, values?.year_id, isEdit]);
   const onTimeChanged = (value, isEndTime) => {
-    console.log(value);
     values?.details?.forEach((e, key) => {
       if (values?.isSameTime && !isEndTime) {
         setFieldValue(`details.${key}.start_time`, value, false);
@@ -165,22 +164,25 @@ function GradeExamForm({ isEdit }) {
                 "grade_exam_table table rounded-full text-left  text-[14px] rounded-md  table-auto overflow-x-scroll"
               }
             >
-              <thead
-                className={
-                  "select-none bg-gray-50 border-b-2 whitespace-nowrap"
-                }
-              >
+              <thead className={"select-none bg-gray-50  whitespace-nowrap"}>
                 <tr className={"border"}>
                   <th rowSpan={2} className={" "}>
                     Subjects
                   </th>
                   {isUpdateSubject ? (
                     <>
-                      <th colSpan={3} className={"text-center "}>
-                        TH
+                      <th rowSpan={2} className={"text-center "}></th>
+                      <th rowSpan={2} className={"text-center "}>
+                        Credit Hours{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
                       </th>
-                      <th colSpan={3} className={"text-center "}>
-                        PR
+                      <th rowSpan={2} className={"text-center "}>
+                        Full Marks{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>
+                      <th rowSpan={2} className={"text-center "}>
+                        Pass Marks{" "}
+                        <span className={"text-red-500 text-[12px]"}>*</span>
                       </th>
                     </>
                   ) : (
@@ -195,36 +197,6 @@ function GradeExamForm({ isEdit }) {
                   </th>
                 </tr>
                 <tr className={"border"}>
-                  {isUpdateSubject ? (
-                    <>
-                      <th>
-                        Credit Hour{" "}
-                        <span className={"text-red-500 text-[12px]"}>*</span>
-                      </th>
-                      <th>
-                        Full Marks{" "}
-                        <span className={"text-red-500 text-[12px]"}>*</span>
-                      </th>
-                      <th>
-                        Pass Marks{" "}
-                        <span className={"text-red-500 text-[12px]"}>*</span>
-                      </th>
-                      <th>
-                        Credit Hour{" "}
-                        <span className={"text-red-500 text-[12px]"}>*</span>
-                      </th>
-                      <th>
-                        Full Marks{" "}
-                        <span className={"text-red-500 text-[12px]"}>*</span>
-                      </th>
-                      <th>
-                        Pass Marks{" "}
-                        <span className={"text-red-500 text-[12px]"}>*</span>
-                      </th>
-                    </>
-                  ) : (
-                    <></>
-                  )}
                   <th>
                     Start <span className={"text-red-500 text-[12px]"}>*</span>
                   </th>
@@ -236,115 +208,164 @@ function GradeExamForm({ isEdit }) {
               <tbody>
                 {values?.details?.map((e, key) => {
                   return (
-                    <tr className={""} key={key}>
-                      <td>{subjectOptionsObject[e?.subject_id]?.name}</td>
-                      {isUpdateSubject ? (
-                        <>
-                          <td className={"w-[10%]"}>
-                            <div className={"w-[80px]"}>
-                              <MyTextField
-                                type={"number"}
-                                inputSize={"sm"}
-                                name={`details.${key}.credit_hour.th_credit_hour`}
-                                placeholder={"TH"}
-                              />
-                            </div>
-                          </td>{" "}
-                          <td>
-                            <div className={"w-[80px]"}>
-                              <MyTextField
-                                inputSize={"sm"}
-                                type={"number"}
-                                name={`details.${key}.full_marks.th_full_marks`}
-                                placeholder={"FM"}
-                              />
-                            </div>
-                          </td>
-                          <td>
-                            <div className={"w-[80px]"}>
-                              <MyTextField
-                                inputSize={"sm"}
-                                type={"number"}
-                                name={`details.${key}.pass_marks.th_pass_marks`}
-                                placeholder={"PM"}
-                              />
-                            </div>
-                          </td>
-                          <td>
-                            <div className={"w-[80px]"}>
-                              <MyTextField
-                                type={"number"}
-                                inputSize={"sm"}
-                                name={`details.${key}.credit_hour.pr_credit_hour`}
-                                placeholder={"TH"}
-                              />
-                            </div>
-                          </td>{" "}
-                          <td>
-                            <div className={"w-[80px]"}>
-                              <MyTextField
-                                inputSize={"sm"}
-                                type={"number"}
-                                name={`details.${key}.full_marks.pr_full_marks`}
-                                placeholder={"FM"}
-                              />
-                            </div>
-                          </td>
-                          <td>
-                            <div className={"w-[80px]"}>
-                              <MyTextField
-                                inputSize={"sm"}
-                                type={"number"}
-                                name={`details.${key}.pass_marks.pr_pass_marks`}
-                                placeholder={"PM"}
-                              />
-                            </div>
-                          </td>
-                        </>
-                      ) : (
-                        <></>
-                      )}
-                      <td>
-                        <div className={"flex justify-center "}>
-                          <div className={"w-[120px]"}>
-                            <MyADDateField
-                              changeCB={(value) => onDateChanged(value, key)}
-                              inputSize={"sm"}
-                              name={`details.${key}.date`}
-                            />
+                    <>
+                      <tr className={""} key={key}>
+                        <td rowSpan={2}>
+                          <div>
+                            {subjectOptionsObject[e?.subject_id]?.name}
+                            {isUpdateSubject && (
+                              <div className={"w-[120px]"}>
+                                <MyTextField
+                                  inputSize={"sm"}
+                                  name={`details.${key}.code`}
+                                  placeholder={"Subject Code"}
+                                />
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      </td>{" "}
-                      <td>
-                        <div className={"flex justify-center "}>
-                          <div className={"w-[120px]"}>
-                            <MyTextField
-                              onChangeCallbackHandler={(value) =>
-                                onTimeChanged(value, false)
-                              }
-                              inputSize={"sm"}
-                              name={`details.${key}.start_time`}
-                              type={"time"}
-                            />
+                        </td>
+                        {isUpdateSubject ? (
+                          <>
+                            <td>TH</td>
+                            <td className={"w-[10%]"}>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    type={"number"}
+                                    inputSize={"sm"}
+                                    name={`details.${key}.credit_hour.th_credit_hour`}
+                                    placeholder={"TH"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    inputSize={"sm"}
+                                    type={"number"}
+                                    name={`details.${key}.full_marks.th_full_marks`}
+                                    placeholder={"FM"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    inputSize={"sm"}
+                                    type={"number"}
+                                    name={`details.${key}.pass_marks.th_pass_marks`}
+                                    placeholder={"PM"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                          </>
+                        ) : (
+                          <></>
+                        )}
+                        <td rowSpan={2}>
+                          <div className={"flex justify-center "}>
+                            <div className={"w-[120px]"}>
+                              <MyADDateField
+                                changeCB={(value) => onDateChanged(value, key)}
+                                inputSize={"sm"}
+                                name={`details.${key}.date`}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td>
-                        {" "}
-                        <div className={"flex justify-center "}>
-                          <div className={"w-[120px]"}>
-                            <MyTextField
-                              onChangeCallbackHandler={(value) =>
-                                onTimeChanged(value, true)
-                              }
-                              inputSize={"sm"}
-                              name={`details.${key}.end_time`}
-                              type={"time"}
-                            />
+                        </td>{" "}
+                        <td rowSpan={2}>
+                          <div className={"flex justify-center "}>
+                            <div className={"w-[120px]"}>
+                              <MyTextField
+                                onChangeCallbackHandler={(value) =>
+                                  onTimeChanged(value, false)
+                                }
+                                inputSize={"sm"}
+                                name={`details.${key}.start_time`}
+                                type={"time"}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                    </tr>
+                        </td>
+                        <td rowSpan={2}>
+                          {" "}
+                          <div className={"flex justify-center "}>
+                            <div className={"w-[120px]"}>
+                              <MyTextField
+                                onChangeCallbackHandler={(value) =>
+                                  onTimeChanged(value, true)
+                                }
+                                inputSize={"sm"}
+                                name={`details.${key}.end_time`}
+                                type={"time"}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr className={""} key={key}>
+                        {isUpdateSubject ? (
+                          <>
+                            <td>PR</td>
+                            <td>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    type={"number"}
+                                    inputSize={"sm"}
+                                    name={`details.${key}.credit_hour.pr_credit_hour`}
+                                    placeholder={"TH"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    inputSize={"sm"}
+                                    type={"number"}
+                                    name={`details.${key}.full_marks.pr_full_marks`}
+                                    placeholder={"FM"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    inputSize={"sm"}
+                                    type={"number"}
+                                    name={`details.${key}.pass_marks.pr_pass_marks`}
+                                    placeholder={"PM"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
+                          </>
+                        ) : (
+                          <></>
+                        )}
+                      </tr>
+                    </>
                   );
                 })}
               </tbody>

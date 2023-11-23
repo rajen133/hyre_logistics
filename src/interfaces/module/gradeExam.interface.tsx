@@ -3,6 +3,7 @@ export interface GradeExamDetailsInterface {
   date: string;
   start_time: string;
   end_time: string;
+  code: string;
   credit_hour: {
     th_credit_hour: number;
     pr_credit_hour: number;

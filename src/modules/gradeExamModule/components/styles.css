@@ -1,7 +1,7 @@
 .grade_exam_table > thead > tr> th{
- @apply border p-2 text-center ;
+ @apply  p-2 text-center ;
 }
 
 .grade_exam_table > tbody > tr> td{
- @apply border p-2 ;
+ @apply  p-2 ;
 }
