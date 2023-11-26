@@ -20,7 +20,7 @@ function FormConcludeButtons({
           <MyButton
             size={size}
             isOutline
-            colorType={"white"}
+            colorType={"blue"}
             type={cancelButton?.type || "button"}
             name={cancelButton?.title || "Cancel"}
             onClick={() => {
@@ -41,7 +41,7 @@ function FormConcludeButtons({
                 ? () => submitButton?.handler()
                 : undefined
             }
-            colorType={"primary"}
+            colorType={"blue"}
             isLoading={submitButton?.isLoading}
             name={submitButton?.title || (isEdit ? "Update" : "Submit")}
             type={submitButton?.type || "submit"}

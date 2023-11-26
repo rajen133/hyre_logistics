@@ -1,0 +1,7 @@
+.studentAttendance > thead > th{
+ @apply border p-2 text-left ;
+}
+
+.studentAttendance > tbody > tr> td{
+ @apply border p-2 ;
+}

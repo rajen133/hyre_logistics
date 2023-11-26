@@ -48,11 +48,12 @@ import { PiParallelogram, PiStudentFill } from "react-icons/pi";
 import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
 import { IoRadioButtonOffSharp, IoRadioButtonOnSharp } from "react-icons/io5";
-import { RiKey2Line, RiLockPasswordLine } from "react-icons/ri";
+import { RiKey2Line, RiListCheck3, RiLockPasswordLine } from "react-icons/ri";
 import { TbCirclesRelation, TbMail } from "react-icons/tb";
 import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 import { GoDotFill } from "react-icons/go";
 import { LiaPenSolid } from "react-icons/lia";
+import { RxCaretSort } from "react-icons/rx";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
@@ -60,10 +61,14 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.EXAM:
       return LiaPenSolid;
+    case IconTypeEnum.SORT:
+      return RxCaretSort;
     case IconTypeEnum.TICK:
       return BsCheck;
     case IconTypeEnum.DOT:
       return GoDotFill;
+    case IconTypeEnum.ATTENDANCE:
+      return RiListCheck3;
     case IconTypeEnum.ASSIGNMENT:
       return MdOutlineAssignment;
     case IconTypeEnum.STUDENT:

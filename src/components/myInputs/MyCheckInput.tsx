@@ -10,6 +10,7 @@ export default function MyCheckInput({
   defaultValue,
   iconType,
   inputSize,
+  valueMustCheck,
   ...props
 }: MyCheckFieldInterface) {
   const [field, meta, helpers] = useField(props);
@@ -48,8 +49,7 @@ export default function MyCheckInput({
       }
     } else {
       if (haveDefaultValue) {
-        console.log("have default value");
-        if (!radioType && field?.value === defaultValue) {
+        if (!radioType && !valueMustCheck && field?.value === defaultValue) {
           helpers.setValue("");
         } else {
           helpers.setValue(defaultValue);

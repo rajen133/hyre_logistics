@@ -92,6 +92,17 @@ export const decodeSubjectOptionsHandler = (
     };
   });
 };
+export const decodeGradeSubjectOptionsHandler = (
+  subjects: SubjectInterface[],
+  subjectOptions: { [id: string]: SubjectInterface }
+): SelectOptionInterface[] => {
+  return subjects?.map((e) => {
+    return {
+      label: subjectOptions[e?.subject_id]?.name,
+      value: e?.subject_id,
+    };
+  });
+};
 export const decodeSectionOptionsHandler = (
   subjects: SectionInterface[]
 ): SelectOptionInterface[] => {

@@ -15,7 +15,9 @@ export enum ParamsStringEnum {
 
 export enum IconTypeEnum {
   ADD = "ADD",
+  SORT = "SORT",
   UPLOAD = "UPLOAD",
+  ATTENDANCE = "ATTENDANCE",
   LEFT_ARROW = "LEFT_ARROW",
   DOT = "DOT",
   EXAM = "EXAM",

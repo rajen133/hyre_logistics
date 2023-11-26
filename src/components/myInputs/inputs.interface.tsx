@@ -16,9 +16,7 @@ export interface MyTextFieldInterface extends formikTextInputType {
   abbreviation?: string;
   isNiceToHave?: boolean;
   onChangeCallbackHandler?(values);
-
 }
-
 
 export interface MyAD_BSDateInterface extends Partial<formikTextInputType> {
   bsDateFieldName?: string;
@@ -49,6 +47,7 @@ export interface MySelectFieldInterface extends formikSelectInputType {
 export interface MyCheckFieldInterface extends formikTextInputType {
   defaultValue?: string | number;
   iconType?: IconTypeEnum.CHECK | IconTypeEnum.RADIO;
+  valueMustCheck?: boolean;
 }
 
 type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &

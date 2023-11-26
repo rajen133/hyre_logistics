@@ -71,6 +71,10 @@ export default {
     put_edit: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
     delete: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
   },
+  studentAttendance: {
+    get_lists: "/attendance/api/v1/student-attendances",
+    post_add: "/attendance/api/v1/student-attendances",
+  },
   subject: {
     get_subjects: "/setting/api/v1/subjects",
     get_subjectDetails: (subjectID: string) =>

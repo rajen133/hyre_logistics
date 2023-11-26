@@ -45,6 +45,15 @@ const MyButton: React.FC<MyButtonInterface> = ({
           iconStyle = "text-white";
         }
         break;
+      case "blue":
+        if (isOutline) {
+          styles = "border-blue-500  text-blue-500";
+          iconStyle = "text-blue-500";
+        } else {
+          styles = "bg-blue-500  text-white ";
+          iconStyle = "text-white";
+        }
+        break;
       case "white":
         if (isOutline) {
           styles = "border-black  text-black";

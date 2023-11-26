@@ -66,22 +66,6 @@ const NavLinks: NavLinkInterface[] = [
     id: "menu-examination",
     children: [
       {
-        name: "Exam Type",
-        id: "submenu-exam-type",
-        children: [
-          {
-            path: PageLinks?.examTypes?.createExamTypes,
-            name: "Create",
-            id: "exam-type-create",
-          },
-          {
-            path: PageLinks?.examTypes?.listExamTypes,
-            name: "List",
-            id: "exam-type-list",
-          },
-        ],
-      },
-      {
         name: "Exam",
         id: "submenu-exam",
         children: [
@@ -118,6 +102,18 @@ const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.gradeExam?.examSchedule,
         id: "submenu-schedule",
         children: [],
+      },
+    ],
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.ATTENDANCE),
+    name: "Attendance",
+    id: "menu-attendance",
+    children: [
+      {
+        name: "Student",
+        id: "submenu-student-attendance",
+        path: PageLinks?.studentAttendance?.list,
       },
     ],
   },
@@ -219,6 +215,22 @@ const NavLinks: NavLinkInterface[] = [
             path: PageLinks?.bank?.listBank,
             name: "List",
             id: "bank-list",
+          },
+        ],
+      },
+      {
+        name: "Exam Type",
+        id: "submenu-exam-type",
+        children: [
+          {
+            path: PageLinks?.examTypes?.createExamTypes,
+            name: "Create",
+            id: "exam-type-create",
+          },
+          {
+            path: PageLinks?.examTypes?.listExamTypes,
+            name: "List",
+            id: "exam-type-list",
           },
         ],
       },
