@@ -88,7 +88,7 @@ export default function MyADDateField({
         showMonthDropdown
         showYearDropdown
         onChange={onChangeHandler}
-        placeholderText={"YYYY/MM/DD"}
+        placeholderText={"YYYY-MM-DD"}
         className={`w-full input_style hide-date-calendar rounded-md border-gray-200 border-2  ${
           isError && "border-red-500"
         }   ${
