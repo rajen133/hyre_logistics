@@ -7,6 +7,7 @@ import {
   HealthStatusType,
   HouseInterface,
   InformationInterface,
+  QuestionCategoryInterface,
   RelationshipType,
   SectionInterface,
   SelectOptionInterface,
@@ -107,6 +108,16 @@ export const decodeSectionOptionsHandler = (
   subjects: SectionInterface[]
 ): SelectOptionInterface[] => {
   return subjects?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeQuestionCategoryOptionsHandler = (
+  questionsCategory: QuestionCategoryInterface[]
+): SelectOptionInterface[] => {
+  return questionsCategory?.map((e) => {
     return {
       label: e?.name,
       value: e?.id,

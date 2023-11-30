@@ -82,6 +82,22 @@ const NavLinks: NavLinkInterface[] = [
         ],
       },
       {
+        name: "Question",
+        id: "submenu-question",
+        children: [
+          {
+            path: PageLinks?.question?.create,
+            name: "Create",
+            id: "question-create",
+          },
+          {
+            path: PageLinks?.question?.list,
+            name: "List",
+            id: "question-list",
+          },
+        ],
+      },
+      {
         name: "Grade wise Exam",
         id: "submenu-grade-exam",
         children: [

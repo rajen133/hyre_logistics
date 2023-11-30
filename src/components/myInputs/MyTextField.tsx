@@ -24,38 +24,40 @@ export default function MyTextField({
   };
   return (
     <div className={`input_container`}>
-      <label
-        htmlFor={props?.name}
-        className={`input_label  ${
-          inputSize === "sm"
-            ? "text-[12px]"
-            : inputSize === "md"
-            ? "text-[14px]"
-            : "text-[16px]"
-        }`}
-      >
-        <div>
-          <span>{capitalizeAfterSpace(label)} </span>
-          {abbreviation && (
+      {(label || abbreviation || isRequired || isNiceToHave) && (
+        <label
+          htmlFor={props?.name}
+          className={`input_label  ${
+            inputSize === "sm"
+              ? "text-[12px]"
+              : inputSize === "md"
+              ? "text-[14px]"
+              : "text-[16px]"
+          }`}
+        >
+          <div>
+            {label && <span>{capitalizeAfterSpace(label)} </span>}
+            {abbreviation && (
+              <span
+                className={`  ${
+                  inputSize === "sm"
+                    ? "text-[10px]"
+                    : inputSize === "md"
+                    ? "text-[12px]"
+                    : "text-[14px]"
+                }`}
+              >{`(${abbreviation})`}</span>
+            )}
+          </div>
+          {(isRequired || isNiceToHave) && (
             <span
-              className={`  ${
-                inputSize === "sm"
-                  ? "text-[10px]"
-                  : inputSize === "md"
-                  ? "text-[12px]"
-                  : "text-[14px]"
-              }`}
-            >{`(${abbreviation})`}</span>
+              className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
+            >
+              *
+            </span>
           )}
-        </div>
-        {(isRequired || isNiceToHave) && (
-          <span
-            className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
-          >
-            *
-          </span>
-        )}
-      </label>
+        </label>
+      )}
       <input
         {...field}
         {...props}

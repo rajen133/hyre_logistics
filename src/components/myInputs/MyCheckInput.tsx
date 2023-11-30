@@ -26,10 +26,10 @@ export default function MyCheckInput({
   const isSelected = () => {
     let status;
     if (isMultiple) {
-      status = field?.value?.some((e) => e === defaultValue);
+      status = field?.value?.some((e) => e == defaultValue);
     } else {
       if (haveDefaultValue) {
-        status = defaultValue === field?.value;
+        status = defaultValue == field?.value;
       } else {
         status = field?.value != 0;
       }

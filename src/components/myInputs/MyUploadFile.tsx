@@ -22,7 +22,7 @@ export default function MyUploadFile({
   const { handlers } = useContext(AppContext);
   const UploadIcon = getIconHelper(IconTypeEnum.UPLOAD);
   let { setValue } = helpers;
-  let isError = meta.touched && meta.error;
+  let isError = meta.touched && typeof meta?.error === "string";
   const isMultiple = Array.isArray(field.value);
   const changeHandler = async (e) => {
     try {
@@ -123,9 +123,9 @@ export default function MyUploadFile({
             />
           </label>
         )}
-        {isError && (
+        {isError && meta?.error?.trim() && (
           <span
-            className={`input_textError pt-2 ${
+            className={`input_textError ${
               inputSize === "sm"
                 ? "text-[12px]"
                 : inputSize === "md"

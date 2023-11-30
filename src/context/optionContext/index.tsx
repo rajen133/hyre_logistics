@@ -1,4 +1,4 @@
-import React, { useContext, createContext, useState, useEffect } from "react";
+import React, { useContext, createContext, useState } from "react";
 
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
@@ -24,6 +24,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     subjectOptionsObject: {},
     examTypeOptionsObject: {},
     examOptionsObject: {},
+    questionCategoryOptionsObject: {},
   },
   options: {
     yearType: [],
@@ -36,6 +37,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bankOptions: [],
     examTypeOptions: [],
     examOptions: [],
+    questionCategoryOptions: [],
   },
   handlers: {
     getYearTypeOptionsHandler() {},
@@ -48,6 +50,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     getBankOptionsHandler() {},
     getExamTypeOptionsHandler() {},
     getExamOptionsHandler() {},
+    getQuestionCategoryOptionsHandler() {},
   },
 });
 
@@ -55,6 +58,7 @@ const OptionProvider = ({ children }) => {
   const [yearType, setYearType] = useState([]);
   const [gradeOptions, setGradeOptions] = useState([]);
   const [subjectOptions, setSubjectOptions] = useState([]);
+  const [questionCategoryOptions, setQuestionCategoryOptions] = useState([]);
   const [yearOptions, setYearOptions] = useState([]);
   const [sectionOptions, setSectionOptions] = useState([]);
   const [houseOptions, setHouseOptions] = useState([]);
@@ -71,6 +75,8 @@ const OptionProvider = ({ children }) => {
   const [subjectOptionsObject, setSubjectOptionsObject] = useState({});
   const [examTypeOptionsObject, setExamTypeOptionsObject] = useState({});
   const [examOptionsObject, setExamOptionsObject] = useState({});
+  const [questionCategoryOptionsObject, setQuestionCategoryOptionsObject] =
+    useState({});
 
   const {
     handlers: { setErrorState },
@@ -99,6 +105,22 @@ const OptionProvider = ({ children }) => {
           }
         });
         setExamOptionsObject(object);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getQuestionCategoryOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.questionCategory.get_lists);
+        setQuestionCategoryOptions(res?.data);
+        let object = {};
+        res?.data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setQuestionCategoryOptionsObject(object);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -251,6 +273,7 @@ const OptionProvider = ({ children }) => {
       subjectOptionsObject,
       examTypeOptionsObject,
       examOptionsObject,
+      questionCategoryOptionsObject,
     },
     options: {
       yearType,
@@ -263,6 +286,7 @@ const OptionProvider = ({ children }) => {
       bankOptions,
       examTypeOptions,
       examOptions,
+      questionCategoryOptions,
     },
     handlers,
   };

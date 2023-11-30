@@ -32,7 +32,7 @@ describe("MyButton", () => {
     expect(icon).toBeInTheDocument();
   });
   it("should display 'Please wait...' if isLoading true", () => {
-    render(<MyButton isLoading={true} />);
+    render(<MyButton isLoading={true} name={"Hero"} />);
     const loadingTest = screen.getByText("Please wait...");
     expect(loadingTest).toBeInTheDocument();
   });

@@ -9,6 +9,7 @@ import {
   BankInterface,
   ExamTypesInterface,
   ExamInterface,
+  QuestionCategoryInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -23,10 +24,14 @@ export interface OptionContextInterface {
     informationOptions: InformationInterface[];
     examTypeOptions: ExamTypesInterface[];
     examOptions: ExamInterface[];
+    questionCategoryOptions: QuestionCategoryInterface[];
   };
   optionObjects: {
     informationOptionsObject: {
       [informationID: string]: InformationInterface;
+    };
+    questionCategoryOptionsObject: {
+      [questionCategoryID: string]: QuestionCategoryInterface;
     };
     examOptionsObject: {
       [examID: string]: ExamInterface;
@@ -64,5 +69,6 @@ export interface OptionContextInterface {
     getBankOptionsHandler();
     getExamTypeOptionsHandler();
     getExamOptionsHandler();
+    getQuestionCategoryOptionsHandler();
   };
 }

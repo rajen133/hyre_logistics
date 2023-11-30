@@ -109,9 +109,11 @@ const MyButton: React.FC<MyButtonInterface> = ({
             }   ${iconStyle} `}
           />
         )}
-        <span className={"whitespace-nowrap "}>
-          {isLoading ? "Please wait..." : name}
-        </span>
+        {name && (
+          <span className={"whitespace-nowrap "}>
+            {isLoading ? "Please wait..." : name}
+          </span>
+        )}
       </div>
     </button>
   );
