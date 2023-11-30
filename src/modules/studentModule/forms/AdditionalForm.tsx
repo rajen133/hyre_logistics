@@ -42,7 +42,7 @@ function AdditionalForm() {
           <MyTextField
             isRequired
             inputSize={"sm"}
-            placeholder={"eg: +977 "}
+            placeholder={"eg: 977 "}
             label={"Contact No."}
             name={"emergency_contact_person_contact_no"}
           />
