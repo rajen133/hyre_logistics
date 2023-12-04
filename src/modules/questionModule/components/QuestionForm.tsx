@@ -80,87 +80,84 @@ function QuestionForm() {
           disabled={!values?.grade_id || !values?.year_id}
         />
       </div>
-      <div className={"flex flex-col gap-4"}>
-        <span className={"font-bold text-[18px]"}>Question Details</span>
-        <div className={"flex flex-col gap-2"}>
-          <div className={"grid grid-cols-3 gap-4 items-start"}>
-            <MySelectField
-              isRequired
-              option={{
-                selectOptions: decodeQuestionCategoryOptionsHandler(
-                  questionCategoryOptions
-                ),
-              }}
-              label={"Question Category"}
-              name={"question_category_id"}
-            />
-            <div className={"flex flex-col gap-2"}>
-              <div className={"input_label"}>Question Type</div>
-              <div className={"flex items-center gap-10"}>
-                <MyCheckInput
-                  iconType={IconTypeEnum.RADIO}
-                  name={"question_type"}
-                  defaultValue={QuestionTypeEnum.SUBJECTIVE}
-                  label={"Subjective"}
-                />
-                <MyCheckInput
-                  iconType={IconTypeEnum.RADIO}
-                  name={"question_type"}
-                  label={"Objective"}
-                  defaultValue={QuestionTypeEnum.OBJECTIVE}
-                />
-              </div>
+      <div className={"flex flex-col gap-2"}>
+        <div className={"grid grid-cols-3 gap-4 items-start"}>
+          <MySelectField
+            isRequired
+            option={{
+              selectOptions: decodeQuestionCategoryOptionsHandler(
+                questionCategoryOptions
+              ),
+            }}
+            label={"Question Category"}
+            name={"question_category_id"}
+          />
+          <div className={"flex flex-col gap-2"}>
+            <div className={"input_label"}>Question Type</div>
+            <div className={"flex items-center gap-10"}>
+              <MyCheckInput
+                iconType={IconTypeEnum.RADIO}
+                name={"question_type"}
+                defaultValue={QuestionTypeEnum.SUBJECTIVE}
+                label={"Subjective"}
+              />
+              <MyCheckInput
+                iconType={IconTypeEnum.RADIO}
+                name={"question_type"}
+                label={"Objective"}
+                defaultValue={QuestionTypeEnum.OBJECTIVE}
+              />
             </div>
+          </div>
 
-            <div className={"flex flex-col gap-2"}>
-              <div className={"input_label"}>Type</div>
-              <div className={"flex items-center gap-10"}>
-                <MyCheckInput
-                  iconType={IconTypeEnum.RADIO}
-                  name={"type"}
-                  defaultValue={QuestionTextTypeEnum.TEXT}
-                  label={"Text"}
-                />
-                <MyCheckInput
-                  iconType={IconTypeEnum.RADIO}
-                  name={"type"}
-                  label={"Image"}
-                  defaultValue={QuestionTextTypeEnum.IMAGE}
-                />
-              </div>
+          <div className={"flex flex-col gap-2"}>
+            <div className={"input_label"}>Type</div>
+            <div className={"flex items-center gap-10"}>
+              <MyCheckInput
+                iconType={IconTypeEnum.RADIO}
+                name={"type"}
+                defaultValue={QuestionTextTypeEnum.TEXT}
+                label={"Text"}
+              />
+              <MyCheckInput
+                iconType={IconTypeEnum.RADIO}
+                name={"type"}
+                label={"Image"}
+                defaultValue={QuestionTextTypeEnum.IMAGE}
+              />
             </div>
           </div>
-          <div className={"grid grid-cols-3 gap-4 items-start"}>
-            {values?.type === QuestionTextTypeEnum.IMAGE ? (
-              <MyUploadFile
-                documentType={"document"}
-                label={"Question"}
-                isRequired
-                name={"question_image"}
-              />
-            ) : (
-              <MyTextField
-                name={"question"}
-                label={"Question"}
-                isRequired
-                placeholder={"Enter question"}
-              />
-            )}
-            <MyTextField
+        </div>
+        <div className={"grid grid-cols-3 gap-4 items-start"}>
+          {values?.type === QuestionTextTypeEnum.IMAGE ? (
+            <MyUploadFile
+              documentType={"document"}
+              label={"Question"}
               isRequired
-              name={"marks"}
-              type={"number"}
-              label={"Marks"}
-              placeholder={"Enter marks"}
+              name={"question_image"}
             />
+          ) : (
             <MyTextField
+              name={"question"}
+              label={"Question"}
               isRequired
-              name={"unit"}
-              type={"number"}
-              label={"Unit"}
-              placeholder={"Enter unit"}
+              placeholder={"Enter question"}
             />
-          </div>
+          )}
+          <MyTextField
+            isRequired
+            name={"marks"}
+            type={"number"}
+            label={"Marks"}
+            placeholder={"Enter marks"}
+          />
+          <MyTextField
+            isRequired
+            name={"unit"}
+            type={"number"}
+            label={"Unit"}
+            placeholder={"Enter unit"}
+          />
         </div>
       </div>
       <div>

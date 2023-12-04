@@ -67,7 +67,11 @@ const DataContextProvider = () => {
         setDetails(undefined);
         let res = await getApi(ApiUrl.question.get_details(itemId));
         let data = res?.data;
-        setDetails(data);
+        let payload = { ...data };
+        if (typeof payload?.answers === "string") {
+          payload.answers = JSON.parse(payload?.answers);
+        }
+        setDetails(payload);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
