@@ -23,6 +23,10 @@ export default function MyCheckInput({
     CheckIcon = getIconHelper(IconTypeEnum.RADIO);
     UnCheckIcon = getIconHelper(IconTypeEnum.RADIO_CIRCLE);
   }
+  if (iconType === "Toggle") {
+    CheckIcon = getIconHelper(IconTypeEnum.TOGGLE_ON);
+    UnCheckIcon = getIconHelper(IconTypeEnum.TOGGLE_OFF);
+  }
   const isSelected = () => {
     let status;
     if (isMultiple) {
@@ -66,7 +70,9 @@ export default function MyCheckInput({
       className={"flex items-center gap-2 cursor-pointer select-none"}
       onClick={onClickHandler}
     >
-      <div className={"text-[20px]"}>
+      <div
+        className={`${iconType === "Toggle" ? "text-[28px]" : "text-[20px]"}`}
+      >
         {isSelected() ? (
           <CheckIcon
             data-testid={"check-input-checkbox-icon"}

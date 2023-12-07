@@ -78,6 +78,13 @@ export default {
     put_edit: (itemID: string) => `/exam/api/v1/questions/${itemID}`,
     delete: (itemID: string) => `/exam/api/v1/questions/${itemID}`,
   },
+  events: {
+    get_lists: "/calendar/api/v1/events",
+    post_add: "/calendar/api/v1/events",
+    get_details: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
+    put_edit: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
+    delete: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
+  },
   studentAttendance: {
     get_lists: "/attendance/api/v1/student-attendances",
     post_add: "/attendance/api/v1/student-attendances",

@@ -1,0 +1,111 @@
+import React, { createContext, useContext, useState } from "react";
+
+import { FormikHelpers } from "formik";
+import { Outlet } from "react-router-dom";
+import { Api } from "services";
+
+import ApiUrl from "utils/apiUrl";
+import { AppContext } from "context";
+import { EventInterface, HandlerCallbackInterface } from "interfaces";
+
+interface ContextInterface {
+  isLoading: boolean;
+  isDetailsLoading: boolean;
+  eventsDetails: EventInterface;
+  handlers: {
+    getEventDetailsHandler(itemID: string);
+    editEventHandler(
+      values,
+      actions?: FormikHelpers<EventInterface>,
+      callback?: HandlerCallbackInterface
+    );
+  };
+}
+
+export const EventContext = createContext<ContextInterface>({
+  isDetailsLoading: false,
+  eventsDetails: undefined,
+  isLoading: false,
+  handlers: {
+    getEventDetailsHandler(itemID) {},
+    editEventHandler(values, actions, callback) {},
+  },
+});
+
+const DataContextProvider = () => {
+  const { getApi, postApi, putApi } = Api();
+  const {
+    handlers: { setSuccessState, setErrorState, setLoadingState },
+  } = useContext(AppContext);
+  const [isLoading, setLoading] = useState(false);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
+
+  const [eventsDetails, setEventDetails] = useState();
+
+  const dataHandlers = {
+    async getEventDetailsHandler(itemID: string) {
+      try {
+        setDetailsLoading(true);
+        let res = await getApi(ApiUrl.events.get_details(itemID));
+        let data = res?.data;
+        setEventDetails(data);
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Cannot get details"
+        );
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
+    editEventHandler: async (
+      values,
+      actions: FormikHelpers<EventInterface>,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        const isEdit = values?.id;
+        let res, message;
+        if (isEdit) {
+          res = await putApi(ApiUrl.events.put_edit(isEdit), values);
+          message = "Event updated successfully";
+        } else {
+          res = await postApi(ApiUrl.events.post_add, values);
+          message = "Event added successfully";
+        }
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, message);
+      } catch (err) {
+        if (typeof err?.message === "object") {
+          Object.keys(err?.message).map((e) => {
+            actions?.setFieldError(e, err?.message[e]?.join(","));
+          });
+        }
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+  };
+
+  const contextValues = {
+    isLoading,
+    isDetailsLoading,
+    eventsDetails,
+    handlers: dataHandlers,
+  };
+
+  return (
+    <EventContext.Provider value={contextValues}>
+      <Outlet />
+    </EventContext.Provider>
+  );
+};
+
+export default DataContextProvider;

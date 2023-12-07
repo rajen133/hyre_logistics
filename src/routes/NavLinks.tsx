@@ -134,6 +134,18 @@ const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum?.CALENDER),
+    name: "Calendar",
+    id: "menu-calendar",
+    children: [
+      {
+        name: "Event",
+        id: "submenu-event",
+        path: PageLinks?.event?.list,
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.SETTING),
     name: "Setup",
     id: "menu-setup",

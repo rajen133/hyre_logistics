@@ -1,6 +1,7 @@
 import {
   BankInterface,
   BloodGroupTypeEnum,
+  EventTargetEnum,
   ExamInterface,
   ExamTypesInterface,
   GradeInterface,
@@ -170,4 +171,28 @@ export const decodeInformationOptionsHandler = (
       value: valueOf === "category" ? e?.sub_category : e?.id,
     };
   });
+};
+export const getEventTargetOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "All",
+      value: EventTargetEnum.ALL,
+    },
+    {
+      label: "Students",
+      value: EventTargetEnum.STUDENTS,
+    },
+    {
+      label: "Teachers",
+      value: EventTargetEnum.TEACHERS,
+    },
+    {
+      label: "Other Staffs",
+      value: EventTargetEnum.OTHER_STAFFS,
+    },
+    {
+      label: "All Staffs",
+      value: EventTargetEnum.ALL_STAFFS,
+    },
+  ];
 };

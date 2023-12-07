@@ -15,3 +15,4 @@ export * from "./gradeExam.interface";
 export * from "./exam.interface";
 export * from "./questions.interface";
 export * from "./studentAttendanceInterface";
+export * from "./event.interface";
