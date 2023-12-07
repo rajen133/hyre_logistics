@@ -1,12 +1,12 @@
 import React, { useContext } from "react";
 import { OptionContext } from "context";
 import {
+  MyButton,
   MyCheckInput,
   MySelectField,
+  MyTextAreaInput,
   MyTextField,
   MyUploadFile,
-  MyButton,
-  MyTextAreaInput,
 } from "components";
 import {
   decodeGradeOptionsHandler,
@@ -82,6 +82,25 @@ function QuestionForm() {
       </div>
       <div className={"flex flex-col gap-2"}>
         <div className={"grid grid-cols-3 gap-4 items-start"}>
+          <div className={"flex flex-col gap-2"}>
+            <div className={"input_label"}>Question Type</div>
+            <div className={"flex items-center gap-10"}>
+              <MyCheckInput
+                iconType={IconTypeEnum.CHECK}
+                valueMustCheck
+                name={"question_type"}
+                defaultValue={QuestionTypeEnum.SUBJECTIVE}
+                label={"Subjective"}
+              />
+              <MyCheckInput
+                iconType={IconTypeEnum.CHECK}
+                valueMustCheck
+                name={"question_type"}
+                label={"Objective"}
+                defaultValue={QuestionTypeEnum.OBJECTIVE}
+              />
+            </div>
+          </div>
           <MySelectField
             isRequired
             option={{
@@ -93,34 +112,18 @@ function QuestionForm() {
             name={"question_category_id"}
           />
           <div className={"flex flex-col gap-2"}>
-            <div className={"input_label"}>Question Type</div>
-            <div className={"flex items-center gap-10"}>
-              <MyCheckInput
-                iconType={IconTypeEnum.RADIO}
-                name={"question_type"}
-                defaultValue={QuestionTypeEnum.SUBJECTIVE}
-                label={"Subjective"}
-              />
-              <MyCheckInput
-                iconType={IconTypeEnum.RADIO}
-                name={"question_type"}
-                label={"Objective"}
-                defaultValue={QuestionTypeEnum.OBJECTIVE}
-              />
-            </div>
-          </div>
-
-          <div className={"flex flex-col gap-2"}>
             <div className={"input_label"}>Type</div>
             <div className={"flex items-center gap-10"}>
               <MyCheckInput
-                iconType={IconTypeEnum.RADIO}
                 name={"type"}
                 defaultValue={QuestionTextTypeEnum.TEXT}
                 label={"Text"}
+                iconType={IconTypeEnum.CHECK}
+                valueMustCheck
               />
               <MyCheckInput
-                iconType={IconTypeEnum.RADIO}
+                iconType={IconTypeEnum.CHECK}
+                valueMustCheck
                 name={"type"}
                 label={"Image"}
                 defaultValue={QuestionTextTypeEnum.IMAGE}
@@ -205,13 +208,15 @@ function QuestionForm() {
                               >
                                 <div className={"flex items-center gap-2"}>
                                   <MyCheckInput
-                                    iconType={IconTypeEnum.RADIO}
+                                    iconType={IconTypeEnum.CHECK}
+                                    valueMustCheck
                                     name={`answers.${key}.type`}
                                     defaultValue={QuestionTextTypeEnum.TEXT}
                                     label={"Text"}
                                   />
                                   <MyCheckInput
-                                    iconType={IconTypeEnum.RADIO}
+                                    iconType={IconTypeEnum.CHECK}
+                                    valueMustCheck
                                     name={`answers.${key}.type`}
                                     label={"Image"}
                                     defaultValue={QuestionTextTypeEnum.IMAGE}
@@ -238,7 +243,11 @@ function QuestionForm() {
                                   onClick={() =>
                                     insert(
                                       key + 1,
-                                      QuestionFormikValue.answers()
+                                      QuestionFormikValue.answers({
+                                        answer: "",
+                                        type: QuestionTextTypeEnum.TEXT,
+                                        answer_image: "",
+                                      })
                                     )
                                   }
                                 />
@@ -257,7 +266,13 @@ function QuestionForm() {
                           <div>
                             <MyButton
                               onClick={() =>
-                                push(QuestionFormikValue.answers())
+                                push(
+                                  QuestionFormikValue.answers({
+                                    answer: "",
+                                    type: QuestionTextTypeEnum.TEXT,
+                                    answer_image: "",
+                                  })
+                                )
                               }
                               iconType={IconTypeEnum.ADD}
                               isOutline
