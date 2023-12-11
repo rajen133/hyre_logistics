@@ -23,6 +23,7 @@ import {
   StudentAttendanceRoutes,
   QuestionRoutes,
   EventRoutes,
+  ResultRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -51,6 +52,7 @@ export default function AuthRoute() {
         {StudentAttendanceRoutes()}
         {QuestionRoutes()}
         {EventRoutes()}
+        {ResultRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

@@ -82,6 +82,17 @@ const NavLinks: NavLinkInterface[] = [
         ],
       },
       {
+        name: "Result",
+        id: "submenu-result",
+        children: [
+          {
+            path: PageLinks?.result?.create,
+            name: "Create",
+            id: "result-create",
+          },
+        ],
+      },
+      {
         name: "Question",
         id: "submenu-question",
         children: [

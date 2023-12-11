@@ -15,6 +15,7 @@ type formikTextInputType = React.InputHTMLAttributes<HTMLInputElement> &
 export interface MyTextFieldInterface extends formikTextInputType {
   abbreviation?: string;
   isNiceToHave?: boolean;
+  maxNumber?: number;
   onChangeCallbackHandler?(values);
 }
 

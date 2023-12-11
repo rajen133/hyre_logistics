@@ -1,3 +1,5 @@
+import { StudentInterface } from "../interfaces";
+
 export function getImageFileDetails(filename: string) {
   const imageExtensions = [
     ".jpg",
@@ -60,4 +62,9 @@ export function capitalizeAfterSpace(str: string) {
     .split(" ")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+}
+export function getStudentNameHandler(student: StudentInterface) {
+  return `${student?.first_name || ""}${student?.middle_name || ""}${
+    student?.last_name || ""
+  }`;
 }

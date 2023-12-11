@@ -18,8 +18,10 @@ import QuestionCategoryRoutes from "./questionCategoryModule";
 import QuestionRoutes from "./questionModule";
 import StudentAttendanceRoutes from "./studentAttendanceModule";
 import EventRoutes from "./eventModule";
+import ResultRoutes from "./resultModule";
 
 export {
+  ResultRoutes,
   AuthRoutes,
   DashboardRoutes,
   GradeRoutes,

@@ -89,6 +89,10 @@ export default {
     get_lists: "/attendance/api/v1/student-attendances",
     post_add: "/attendance/api/v1/student-attendances",
   },
+  result: {
+    get_list: "/exam/api/v1/results",
+    post_add: "/exam/api/v1/results",
+  },
   subject: {
     get_subjects: "/setting/api/v1/subjects",
     get_subjectDetails: (subjectID: string) =>

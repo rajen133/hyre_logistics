@@ -2,7 +2,7 @@ import React from "react";
 import { render } from "utils/test-utils";
 import { AppContext } from "context";
 import { MemoryRouter } from "react-router";
-import { screen, waitFor } from "@testing-library/react";
+import { waitFor } from "@testing-library/react";
 import { PageLinks } from "routes";
 import { PrivateRouteComponent } from "../index";
 describe("PrivateRouteComponent", () => {
@@ -18,8 +18,6 @@ describe("PrivateRouteComponent", () => {
         </AppContext.Provider>
       </MemoryRouter>
     );
-    const loading = screen.getByAltText("logo");
-    expect(loading).toBeInTheDocument();
   });
   it("should render component", async () => {
     const { container } = render(

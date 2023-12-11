@@ -1,5 +1,5 @@
 import React from "react";
-import { useField } from "formik";
+import { useField, useFormikContext } from "formik";
 import { MyTextFieldInterface } from "./inputs.interface";
 import "./styles.css";
 import { capitalizeAfterSpace } from "utils";
@@ -11,13 +11,24 @@ export default function MyTextField({
   isNiceToHave,
   abbreviation,
   onChangeCallbackHandler,
+  maxNumber,
   ...props
 }: MyTextFieldInterface) {
   let [field, meta, helpers] = useField(props);
   let isError = meta.touched && typeof meta?.error === "string";
   const onChangeHandler = (e) => {
     let value = e?.target?.value;
-    helpers?.setValue(value);
+    if (props?.type === "number") {
+      value = typeof value === "string" ? parseInt(value) : value;
+    }
+    if (maxNumber < value && props?.type === "number") {
+      helpers?.setTouched(true, false);
+      helpers?.setError(`should be less than or equal to ${maxNumber}`);
+    } else {
+      helpers?.setTouched(false, false);
+    }
+    helpers?.setValue(value, false);
+
     if (typeof onChangeCallbackHandler === "function") {
       onChangeCallbackHandler(value);
     }
