@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo } from "react";
 import { useFormikContext } from "formik";
 
-import { MySelectField, MyTextField } from "components";
+import { MyCheckInput, MySelectField, MyTextField } from "components";
 import {
   decodeExamOptionsHandler,
   decodeGradeOptionsHandler,
@@ -9,7 +9,11 @@ import {
   decodeYearOptionsHandler,
   getStudentNameHandler,
 } from "utils";
-import { SelectOptionInterface, YearTypeEnum } from "interfaces";
+import {
+  ResultsInterface,
+  SelectOptionInterface,
+  YearTypeEnum,
+} from "interfaces";
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
 
@@ -59,13 +63,7 @@ function ResultForm() {
         await getDetailsHandler(query);
       }
     })();
-  }, [
-    values?.grade_id,
-    values?.year_id,
-    values?.section_id,
-    values?.subject_id,
-    values?.exam_id,
-  ]);
+  }, [values?.grade_id, values?.year_id, values?.section_id, values?.exam_id]);
   useEffect(() => {
     setFieldValue(
       "marks",
@@ -76,10 +74,29 @@ function ResultForm() {
       })
     );
   }, [students]);
-  const isSubjectSelected = values?.subject_id ? true : false;
+  useEffect(() => {
+    let newMarks: Partial<ResultsInterface[]> = [...values?.marks];
+    newMarks = newMarks?.map((e) => {
+      values?.subject_id?.find((i) => {
+        const isAlreadyIncluded = e?.subjects?.some((s) => s?.subject_id === i);
+        if (!isAlreadyIncluded) {
+          e?.subjects?.push({
+            subject_id: i,
+          });
+        }
+      });
+      //  removing subjects not selected
+      e.subjects = e?.subjects?.filter((s) =>
+        values?.subject_id?.some((_e) => _e === s?.subject_id)
+      );
+      return e;
+    });
+    setFieldValue("marks", newMarks);
+  }, [values?.subject_id]);
+  const tempMarks = useMemo(() => [...values?.marks], [values?.marks]);
   return (
     <>
-      <div className={"grid grid-cols-5 gap-4 items-start"}>
+      <div className={"grid grid-cols-3 gap-4 items-start"}>
         <MySelectField
           inputSize={"sm"}
           isRequired
@@ -89,7 +106,7 @@ function ResultForm() {
               YearTypeEnum.ACADEMIC
             ),
             callbackHandler(value) {
-              setFieldValue("subject_id", "");
+              setFieldValue("subject_id", []);
             },
           }}
           label={"Year"}
@@ -101,7 +118,7 @@ function ResultForm() {
           option={{
             selectOptions: decodeGradeOptionsHandler(gradeOptions),
             callbackHandler(value) {
-              setFieldValue("subject_id", "");
+              setFieldValue("subject_id", []);
               setFieldValue("section_id", "");
             },
           }}
@@ -132,10 +149,23 @@ function ResultForm() {
           option={{
             selectOptions: subjectOptions,
           }}
-          label={"Subject"}
+          label={"Subjects"}
           name={"subject_id"}
           disabled={!values?.exam_id}
         />
+        <div className={"flex items-center gap-5 pt-7"}>
+          <span className={"input_label text-[14px]"}>Marks Category</span>
+          <MyCheckInput
+            name={"haveTheoryMarks"}
+            inputSize={"md"}
+            label={"TH"}
+          />
+          <MyCheckInput
+            name={"havePracticalMarks"}
+            inputSize={"md"}
+            label={"PR"}
+          />
+        </div>
       </div>
       {values?.marks?.length > 0 && (
         <table
@@ -146,18 +176,53 @@ function ResultForm() {
           <tr>
             <th rowSpan={2}>Roll No.</th>
             <th rowSpan={2}>Student Name</th>
-            <th colSpan={isSubjectSelected ? 3 : 4}>
-              <div className={"text-center"}>Marks</div>
-            </th>
+            <th rowSpan={2}>Symbol Number</th>
+            <>
+              {values?.subject_id?.map((e, key) => {
+                const colSpan =
+                  values?.haveTheoryMarks && values?.havePracticalMarks ? 2 : 1;
+                return (
+                  <th
+                    style={{ textAlign: "center" }}
+                    colSpan={colSpan}
+                    key={key}
+                  >
+                    {subjectOptionsObject[e]?.name}
+                  </th>
+                );
+              })}
+            </>
           </tr>
-          <tr>
-            {!isSubjectSelected && <th>Subjects</th>}
-            <th>TH</th>
-            <th>PR</th>
-            <th>CAS</th>
-          </tr>
+          {values?.subject_id?.length > 0 && (
+            <tr>
+              <>
+                {values?.subject_id?.map((e, key) => {
+                  return (
+                    <>
+                      {values?.haveTheoryMarks ? (
+                        <th style={{ textAlign: "center" }} key={key + "a"}>
+                          TH <span className={` text-red-500 `}>*</span>
+                        </th>
+                      ) : (
+                        <></>
+                      )}
+                      {values?.havePracticalMarks ? (
+                        <th style={{ textAlign: "center" }} key={key + "b"}>
+                          PR
+                          <span className={` text-red-500 `}>*</span>
+                        </th>
+                      ) : (
+                        <></>
+                      )}
+                    </>
+                  );
+                })}
+              </>
+            </tr>
+          )}
+
           <tbody>
-            {values?.marks?.map((e, key) => {
+            {tempMarks?.map((e, key) => {
               return <ResultRowComponent key={key} index={key} />;
             })}
           </tbody>
@@ -168,78 +233,68 @@ function ResultForm() {
 }
 const ResultRowComponent = ({ index }: { index: number }) => {
   const { values } = useFormikContext<ResultFormikInterface>();
-  const {
-    optionObjects: { subjectOptionsObject },
-  } = useContext(OptionContext);
   const { examRoutine, students } = useContext(DataContext);
   const studentDetails = students?.find(
     (e) => e?.id == values?.marks[index]?.student_id
   );
-  const isGlobalSubjectSelected = values?.subject_id ? true : false;
-
-  const subjectOptions: SelectOptionInterface[] = examRoutine?.details?.map(
-    (e) => {
-      return {
-        value: e?.subject_id,
-        label: subjectOptionsObject[e?.subject_id]?.name || "-",
-      };
-    }
+  const selectedSubjects = useMemo(
+    () => [...values?.subject_id],
+    [values?.subject_id]
   );
-  const subjectExamDetails = examRoutine?.details?.find((e) =>
-    values?.subject_id
-      ? e?.subject_id == values?.subject_id
-      : e?.subject_id === values?.marks[index]?.subject_id
-  );
-  const prFullMarks = subjectExamDetails?.full_marks?.pr_full_marks;
-  const thFullMarks = subjectExamDetails?.full_marks?.th_full_marks;
-  const currentRowFields = useMemo(() => {
-    return values?.marks[index];
-  }, [values?.marks[index]]);
+  const getSubjectFullMarks = (subjectId: string) => {
+    const subjectExamDetails = examRoutine?.details?.find(
+      (e) => e?.subject_id === subjectId
+    );
+    return {
+      prFullMarks: subjectExamDetails?.full_marks?.pr_full_marks,
+      thFullMarks: subjectExamDetails?.full_marks?.th_full_marks,
+    };
+  };
 
   return (
     <tr>
-      <td>{studentDetails?.roll_no || ""}.</td>
+      <td>{studentDetails?.roll_no || ""}</td>
       <td>{getStudentNameHandler(studentDetails)}</td>
-      {!isGlobalSubjectSelected && (
-        <td>
-          <MySelectField
-            option={{
-              selectOptions: subjectOptions,
-            }}
-            inputSize={"sm"}
-            name={`marks.${index}.subject_id`}
-          />
-        </td>
-      )}
-      <td>
-        <MyTextField
-          type={"number"}
-          maxNumber={thFullMarks}
-          inputSize={"sm"}
-          disabled={!currentRowFields?.subject_id && !isGlobalSubjectSelected}
-          placeholder={"Theory marks"}
-          name={`marks.${index}.obtained_marks.th`}
-        />
-      </td>
-      <td>
-        <MyTextField
-          type={"number"}
-          maxNumber={prFullMarks}
-          disabled={!currentRowFields?.subject_id && !isGlobalSubjectSelected}
-          inputSize={"sm"}
-          placeholder={"Practical marks"}
-          name={`marks.${index}.obtained_marks.pr`}
-        />
-      </td>
-      <td>
-        <MyTextField
-          type={"number"}
-          inputSize={"sm"}
-          placeholder={"CAS marks"}
-          disabled={!currentRowFields?.subject_id && !isGlobalSubjectSelected}
-          name={`marks.${index}.obtained_marks.cas`}
-        />
-      </td>
+      <td>{studentDetails?.symbol_no || "-"}</td>
+
+      {selectedSubjects?.map((e, subjectIndex) => {
+        const { prFullMarks, thFullMarks } = getSubjectFullMarks(e);
+        return (
+          <>
+            {values?.haveTheoryMarks ? (
+              <td key={subjectIndex + "c"}>
+                <MyTextField
+                  type={"number"}
+                  maxNumber={thFullMarks}
+                  inputSize={"sm"}
+                  placeholder={"Theory marks"}
+                  name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.th`}
+                />
+              </td>
+            ) : (
+              <></>
+            )}
+            {values?.havePracticalMarks ? (
+              <td key={subjectIndex + "d"}>
+                <MyTextField
+                  type={"number"}
+                  maxNumber={prFullMarks}
+                  inputSize={"sm"}
+                  placeholder={"Practical marks"}
+                  name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.pr`}
+                />
+              </td>
+            ) : (
+              <></>
+            )}
+            {!values?.haveTheoryMarks && !values?.havePracticalMarks ? (
+              <td></td>
+            ) : (
+              <></>
+            )}
+          </>
+        );
+      })}
     </tr>
   );
 };

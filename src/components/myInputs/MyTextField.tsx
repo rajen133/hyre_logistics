@@ -1,5 +1,5 @@
 import React from "react";
-import { useField, useFormikContext } from "formik";
+import { useField } from "formik";
 import { MyTextFieldInterface } from "./inputs.interface";
 import "./styles.css";
 import { capitalizeAfterSpace } from "utils";
@@ -19,7 +19,7 @@ export default function MyTextField({
   const onChangeHandler = (e) => {
     let value = e?.target?.value;
     if (props?.type === "number") {
-      value = typeof value === "string" ? parseInt(value) : value;
+      value = typeof value === "string" ? parseInt(value) || "" : value;
     }
     if (maxNumber < value && props?.type === "number") {
       helpers?.setTouched(true, false);

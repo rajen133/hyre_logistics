@@ -15,17 +15,22 @@ function EditResultPage() {
 
   const submitHandler = (value, actions) => {
     let payload: ResultFormikInterface = { ...value };
-    payload.marks = payload?.marks?.map((e) => {
-      return ResultFormikValue?.marksValues({
-        student_id: e?.student_id,
-        subject_id: payload?.subject_id ? payload?.subject_id : e.subject_id,
-        obtained_marks: {
-          cas: e?.obtained_marks?.cas,
-          pr: e?.obtained_marks?.pr,
-          th: e?.obtained_marks?.th,
-        },
+    let marks = [];
+    payload?.marks?.forEach((e) => {
+      const identicalSubjectMarks = e?.subjects?.map((subject) => {
+        return {
+          student_id: e?.student_id,
+          subject_id: subject?.subject_id,
+          obtained_marks: {
+            th: subject?.obtained_marks?.th,
+            pr: subject?.obtained_marks?.pr,
+          },
+        };
       });
+      marks.push(...identicalSubjectMarks);
     });
+    payload.marks = marks;
+
     editDetailsHandler(payload, actions, {
       onSuccess(payload): any {},
     });
@@ -51,7 +56,9 @@ function EditResultPage() {
           return (
             <Form className={"flex flex-col gap-5 overflow-x-scroll"}>
               <ResultForm />
-              {values?.marks?.length > 0 && <FormSubmitButtonsComponent />}
+              {values?.marks?.length > 0 && values?.subject_id?.length > 0 && (
+                <FormSubmitButtonsComponent />
+              )}
             </Form>
           );
         }}

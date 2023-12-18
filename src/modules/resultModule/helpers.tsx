@@ -5,12 +5,17 @@ export const ResultFormikValue = {
   marksValues: (values: Partial<ResultsInterface>) => {
     return {
       student_id: values?.student_id,
-      subject_id: values?.subject_id,
-      obtained_marks: {
-        th: values?.obtained_marks?.th,
-        pr: values?.obtained_marks?.pr,
-        cas: values?.obtained_marks?.cas,
-      },
+      subjects:
+        values?.subjects?.map((e) => {
+          return {
+            subject_id: e?.subject_id || "",
+            obtained_marks: {
+              th: e?.obtained_marks?.th,
+              pr: e?.obtained_marks?.pr,
+              cas: e?.obtained_marks?.cas,
+            },
+          };
+        }) || [],
     };
   },
   initialValues: (values) => {
@@ -19,10 +24,11 @@ export const ResultFormikValue = {
       year_id: "",
       grade_id: "",
       section_id: "",
-      subject_id: "",
+      subject_id: [],
       exam_id: "",
-      marks_category: "",
       marks: [],
+      haveTheoryMarks: true,
+      havePracticalMarks: true,
     };
   },
   validationSchema: yup.object().shape({
@@ -31,11 +37,17 @@ export const ResultFormikValue = {
     exam_id: yup.string().required("Exam is required"),
     marks: yup.array().of(
       yup.object().shape({
-        obtained_marks: yup.object().shape({
-          th: yup.number().required(""),
-          pr: yup.number().required(""),
-          cas: yup.number().required(""),
-        }),
+        student_id: yup.string().required("Exam is required"),
+        subjects: yup.array().of(
+          yup.object().shape({
+            subject_id: yup.string().required("Subject is required"),
+            obtained_marks: yup.object().shape({
+              th: yup.number(),
+              pr: yup.number(),
+              cas: yup.number(),
+            }),
+          })
+        ),
       })
     ),
   }),
