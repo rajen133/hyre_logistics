@@ -81,7 +81,7 @@ function EventForm() {
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
         <MyADDateField isRequired label={"Date"} name={"date"} />
-        {values?.all_day_event ? (
+        {!values?.all_day_event ? (
           <>
             <MyTextField
               type={"time"}
@@ -111,7 +111,7 @@ function EventForm() {
           label={"Target"}
           name={"target"}
         />
-        <div className={"mt-8"}>
+        <div className={"mt-10"}>
           <MyCheckInput
             label={"Compulsory to attend "}
             name={"compulsory_to_attend"}
