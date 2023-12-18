@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useId, useMemo } from "react";
 import { useFormikContext } from "formik";
 
 import { MyCheckInput, MySelectField, MyTextField } from "components";
@@ -27,6 +27,7 @@ function ResultForm() {
   const {
     handlers: { getDetailsHandler },
     students,
+    lists,
     examRoutine,
   } = useContext(DataContext);
   const {
@@ -68,12 +69,16 @@ function ResultForm() {
     setFieldValue(
       "marks",
       students?.map((e) => {
-        return ResultFormikValue?.marksValues({
-          student_id: e?.id,
-        });
+        if (lists?.[e?.id]) {
+          return ResultFormikValue?.marksValues(lists?.[e?.id]);
+        } else {
+          return ResultFormikValue?.marksValues({
+            student_id: e?.id,
+          });
+        }
       })
     );
-  }, [students]);
+  }, [students, lists]);
   useEffect(() => {
     let newMarks: Partial<ResultsInterface[]> = [...values?.marks];
     newMarks = newMarks?.map((e) => {
@@ -85,10 +90,6 @@ function ResultForm() {
           });
         }
       });
-      //  removing subjects not selected
-      e.subjects = e?.subjects?.filter((s) =>
-        values?.subject_id?.some((_e) => _e === s?.subject_id)
-      );
       return e;
     });
     setFieldValue("marks", newMarks);
@@ -185,7 +186,7 @@ function ResultForm() {
                   <th
                     style={{ textAlign: "center" }}
                     colSpan={colSpan}
-                    key={key}
+                    key={key + Math.random()}
                   >
                     {subjectOptionsObject[e]?.name}
                   </th>
@@ -200,14 +201,20 @@ function ResultForm() {
                   return (
                     <>
                       {values?.haveTheoryMarks ? (
-                        <th style={{ textAlign: "center" }} key={key + "a"}>
+                        <th
+                          style={{ textAlign: "center" }}
+                          key={key + Math.random()}
+                        >
                           TH <span className={` text-red-500 `}>*</span>
                         </th>
                       ) : (
                         <></>
                       )}
                       {values?.havePracticalMarks ? (
-                        <th style={{ textAlign: "center" }} key={key + "b"}>
+                        <th
+                          style={{ textAlign: "center" }}
+                          key={key + Math.random()}
+                        >
                           PR
                           <span className={` text-red-500 `}>*</span>
                         </th>
@@ -262,7 +269,7 @@ const ResultRowComponent = ({ index }: { index: number }) => {
         return (
           <>
             {values?.haveTheoryMarks ? (
-              <td key={subjectIndex + "c"}>
+              <td key={subjectIndex + Math.random()}>
                 <MyTextField
                   type={"number"}
                   maxNumber={thFullMarks}
@@ -275,7 +282,7 @@ const ResultRowComponent = ({ index }: { index: number }) => {
               <></>
             )}
             {values?.havePracticalMarks ? (
-              <td key={subjectIndex + "d"}>
+              <td key={subjectIndex + Math.random()}>
                 <MyTextField
                   type={"number"}
                   maxNumber={prFullMarks}

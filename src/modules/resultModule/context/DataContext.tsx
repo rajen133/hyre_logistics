@@ -11,15 +11,17 @@ import {
   ResultsInterface,
   StudentInterface,
 } from "interfaces";
+import { ResultFormikValue } from "../helpers";
 
 interface ContextInterface {
   isLoading: boolean;
   isDetailsLoading: boolean;
-  lists: ResultsInterface[];
+  lists: {
+    [id: string]: ResultsInterface;
+  };
   students: StudentInterface[];
   examRoutine: GradeExamInterface;
   handlers: {
-    getListsHandler();
     getDetailsHandler(query);
     editDetailsHandler(
       values,
@@ -33,10 +35,9 @@ export const DataContext = createContext<ContextInterface>({
   isLoading: false,
   isDetailsLoading: false,
   students: [],
-  lists: [],
+  lists: undefined,
   examRoutine: undefined,
   handlers: {
-    getListsHandler() {},
     getDetailsHandler(query) {},
     editDetailsHandler(values, actions, callback) {},
   },
@@ -49,29 +50,52 @@ const DataContextProvider = () => {
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
-  const [lists, setLists] = useState([]);
+  const [lists, setLists] = useState(undefined);
   const [students, setStudents] = useState([]);
   const [examRoutine, setExamRoutine] = useState(undefined);
 
   const dataHandlers = {
-    getListsHandler: async () => {
-      try {
-        setLoading(true);
-        let res = await getApi(apiUrl.result.get_list);
-        setLists(res.data);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-        setLoading(false);
-      }
-    },
     getDetailsHandler: async (query) => {
       try {
         setDetailsLoading(true);
         setStudents([]);
+        setLists(undefined);
+
         setExamRoutine(undefined);
-        let studentRes = await getApi(apiUrl.student.get_students, query);
-        let gradeExamRes = await getApi(apiUrl.gradeExam.get_gradeExam, query);
+        const res = await Promise.all([
+          getApi(apiUrl.student.get_students, query),
+          getApi(apiUrl.gradeExam.get_gradeExam, query),
+          getApi(apiUrl.result.get_list, query),
+        ]);
+        let studentRes = res?.[0];
+        let gradeExamRes = res?.[1];
+        const preResultsRes: any[] = res?.[2]?.data;
+        if (preResultsRes?.length > 0) {
+          let tempMarks = {};
+          preResultsRes?.forEach((e) => {
+            let subjectMarks = {
+              subject_id: e?.subject_id,
+              obtained_marks:
+                typeof e?.obtained_marks == "string"
+                  ? JSON.parse(e?.obtained_marks)
+                  : e?.obtained_marks,
+            };
+            if (tempMarks[e?.student_id]) {
+              tempMarks[e?.student_id]?.push(subjectMarks);
+            } else {
+              tempMarks[e?.student_id] = [subjectMarks];
+            }
+          });
+          let newMarks = {};
+
+          Object.keys(tempMarks)?.map((key) => {
+            newMarks[key] = ResultFormikValue.marksValues({
+              student_id: key,
+              subjects: tempMarks[key],
+            });
+          });
+          setLists(newMarks);
+        }
         setStudents(studentRes?.data || []);
         setExamRoutine(
           gradeExamRes?.data?.length > 0 ? gradeExamRes?.data[0] : undefined

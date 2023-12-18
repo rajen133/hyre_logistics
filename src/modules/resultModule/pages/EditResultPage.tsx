@@ -27,7 +27,12 @@ function EditResultPage() {
           },
         };
       });
-      marks.push(...identicalSubjectMarks);
+      identicalSubjectMarks?.forEach((e) => {
+        // push only if subjectID is selected
+        if (payload?.subject_id?.includes(e?.subject_id)) {
+          marks.push(e);
+        }
+      });
     });
     payload.marks = marks;
 
