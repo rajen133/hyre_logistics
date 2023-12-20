@@ -10,9 +10,10 @@ export const QuestionFormikValue = {
   answers: (answer?: AnswersInterface) => {
     return {
       type: answer?.type || QuestionTextTypeEnum.TEXT,
-      answer: answer?.type === QuestionTextTypeEnum.TEXT && answer?.answer,
+      answer:
+        answer?.type === QuestionTextTypeEnum.TEXT && (answer?.answer || ""),
       answer_image:
-        answer?.type === QuestionTextTypeEnum.IMAGE && answer?.answer,
+        answer?.type === QuestionTextTypeEnum.IMAGE && (answer?.answer || ""),
     };
   },
   initialValues: (values?: QuestionInterface) => {
@@ -36,7 +37,7 @@ export const QuestionFormikValue = {
           : [], // for handling objective
       answer:
         values?.question_type == QuestionTypeEnum.SUBJECTIVE
-          ? values?.answer
+          ? values?.answers || ""
           : "", // for handing subjective
       correct_answer: values?.correct_answer || 0,
     };

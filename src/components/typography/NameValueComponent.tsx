@@ -17,11 +17,11 @@ function NameValueText({
   const isClickable = typeof onValueClickHandler === "function";
   return (
     <div
-      className={`flex  gap-1 text-[14px] ${
+      className={`flex  gap-1  text-[15px] ${
         alignDirection === "row" ? " items-center" : "flex-col"
       } ${containerStyle} `}
     >
-      <span className={`font-semibold text-black text-[15px] ${nameStyle}`}>
+      <span className={`text-black ${nameStyle} font-bold `}>
         <span> {capitalizeAfterSpace(name)} </span>
         {abbreviation && (
           <span

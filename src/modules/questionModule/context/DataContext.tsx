@@ -13,8 +13,10 @@ interface ContextInterface {
   isDetailsLoading: boolean;
   lists: QuestionInterface[];
   details: QuestionInterface;
+  generatedQuestions: QuestionInterface[];
   handlers: {
     getListsHandler();
+    generateQuestionHandler(query);
     getDetailsHandler(itemId);
     editDetailsHandler(
       values,
@@ -29,9 +31,11 @@ export const DataContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
   lists: [],
+  generatedQuestions: [],
   details: undefined,
   handlers: {
     getListsHandler() {},
+    generateQuestionHandler(query) {},
     getDetailsHandler(itemId) {},
     editDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
@@ -48,6 +52,7 @@ const DataContextProvider = () => {
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
   const [details, setDetails] = useState(null);
+  const [generatedQuestions, setGeneratedQuestions] = useState([]);
 
   const dataHandlers = {
     getListsHandler: async () => {
@@ -59,6 +64,18 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    generateQuestionHandler: async (query) => {
+      try {
+        setLoadingState(true);
+        setGeneratedQuestions([]);
+        let res = await postApi(ApiUrl.question.post_generate, query);
+        setGeneratedQuestions(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoadingState(false);
       }
     },
     getDetailsHandler: async (itemId) => {
@@ -142,6 +159,7 @@ const DataContextProvider = () => {
     isDetailsLoading,
     details,
     lists,
+    generatedQuestions,
     handlers: dataHandlers,
   };
 

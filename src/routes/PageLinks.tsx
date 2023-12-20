@@ -80,6 +80,7 @@ const PageLinks = {
   },
   question: {
     list: "/question",
+    generateQuestion: "/question/generate",
     create: "/question/create",
     edit: (id: string) => `/question/edit/${id}`,
   },

@@ -82,17 +82,6 @@ const NavLinks: NavLinkInterface[] = [
         ],
       },
       {
-        name: "Result",
-        id: "submenu-result",
-        children: [
-          {
-            path: PageLinks?.result?.create,
-            name: "Create",
-            id: "result-create",
-          },
-        ],
-      },
-      {
         name: "Question",
         id: "submenu-question",
         children: [
@@ -105,6 +94,22 @@ const NavLinks: NavLinkInterface[] = [
             path: PageLinks?.question?.list,
             name: "List",
             id: "question-list",
+          },
+          {
+            path: PageLinks?.question?.generateQuestion,
+            name: "Generate",
+            id: "question-generate",
+          },
+        ],
+      },
+      {
+        name: "Result",
+        id: "submenu-result",
+        children: [
+          {
+            path: PageLinks?.result?.create,
+            name: "Create",
+            id: "result-create",
           },
         ],
       },
@@ -141,18 +146,6 @@ const NavLinks: NavLinkInterface[] = [
         name: "Student",
         id: "submenu-student-attendance",
         path: PageLinks?.studentAttendance?.list,
-      },
-    ],
-  },
-  {
-    icon: getIconHelper(IconTypeEnum?.CALENDER),
-    name: "Calendar",
-    id: "menu-calendar",
-    children: [
-      {
-        name: "Event",
-        id: "submenu-event",
-        path: PageLinks?.event?.list,
       },
     ],
   },

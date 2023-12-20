@@ -29,7 +29,7 @@ export interface QuestionInterface {
   question_category_id: string;
   marks: number;
   unit: number;
-  answers: string | AnswersInterface[];
+  answers:AnswersInterface[];
   answer: string; // for handing subjective
   correct_answer: number;
 }
