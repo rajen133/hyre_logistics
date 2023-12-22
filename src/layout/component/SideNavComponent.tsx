@@ -1,47 +1,54 @@
-import React, { useContext, useState } from 'react';
-import { NavLink } from 'react-router-dom';
-import Logo from 'assets/images/gsLogo.png';
-import { IconTypeEnum, NavLinkInterface } from 'interfaces';
-import { getIconHelper } from 'utils';
-import { NavLinks } from 'routes';
-import './styles.css';
-import { AppContext } from 'context';
+import React, { useContext, useState } from "react";
+import { NavLink } from "react-router-dom";
+import Logo from "assets/images/gsLogo.png";
+import { IconTypeEnum, NavLinkInterface } from "interfaces";
+import { getIconHelper } from "utils";
+import { NavLinks } from "routes";
+import "./styles.css";
+import { AppContext } from "context";
 function SideNavComponent() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const [globalActiveState, setGlobalActiveState] = useState(null);
   return (
     <div
-      data-testid={'sideNav-tId'}
+      data-testid={"sideNav-tId"}
       className={
-        'grid overflow-y-scroll hideScroll p-5 border-r-2 border-gray-100 select-none'
+        "grid overflow-y-scroll hideScroll p-5 border-r-2 border-gray-100 select-none"
       }
     >
-      <div className={'flex flex-col gap-5'}>
-        <div className={'flex items-center gap-3 w-full cursor-pointer'}>
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex items-center gap-3 w-full cursor-pointer"}>
           <img
             src={profileDetails?.tenant?.logo || Logo}
-            className={'w-[40px] h-[40px] object-contain bg-white rounded-md'}
+            className={"w-[40px] h-[40px] object-contain bg-white rounded-md"}
           />
-          <div className={'flex flex-col'}>
+          <div className={"flex flex-col"}>
             <span
               title={profileDetails?.tenant?.name}
-              className={'font-semibold text-[15px] text-black '}
+              className={"font-semibold text-[15px] text-black "}
             >
-              {profileDetails?.tenant?.name || 'User'}
+              {profileDetails?.tenant?.name || "User"}
             </span>
           </div>
         </div>
-        <div className={'flex flex-col gap-1'}>
-          {NavLinks?.map(e => {
+        <div className={"flex flex-col gap-1"}>
+          {NavLinks?.map((e) => {
             if (e?.children?.length > 0) {
+              const isActive = e?.name == globalActiveState;
               return (
-                <GroupNavComponent key={e?.name} link={e}>
-                  {e?.children?.map(f => {
+                <GroupNavComponent
+                  isGlobalActive={isActive}
+                  setActiveGroupHandler={(id) => setGlobalActiveState(id)}
+                  key={e?.name}
+                  link={e}
+                >
+                  {e?.children?.map((f) => {
                     if (f?.children?.length > 0) {
                       return (
                         <GroupNavComponent link={f} key={f?.name}>
-                          {f?.children?.map(g => {
+                          {f?.children?.map((g) => {
                             return (
                               <SingleNavComponent link={g} key={g?.name} />
                             );
@@ -55,7 +62,13 @@ function SideNavComponent() {
                 </GroupNavComponent>
               );
             } else {
-              return <SingleNavComponent link={e} key={e?.name} />;
+              return (
+                <SingleNavComponent
+                  setGlobalActiveHandler={() => setGlobalActiveState(null)}
+                  link={e}
+                  key={e?.name}
+                />
+              );
             }
           })}
         </div>
@@ -67,49 +80,68 @@ function SideNavComponent() {
 export const GroupNavComponent = ({
   link,
   children,
+  isGlobalActive,
+  setActiveGroupHandler,
 }: {
   link: NavLinkInterface;
   children: any;
+  isGlobalActive?: boolean;
+  setActiveGroupHandler?(id: string);
 }) => {
   const [isToggle, setToggle] = useState(false);
   const Icon = link?.icon;
   const DownIcon = getIconHelper(IconTypeEnum.DOWN);
   const UpIcon = getIconHelper(IconTypeEnum.UP);
+  const hasGlobalController = typeof setActiveGroupHandler === "function";
   return (
     <div>
       <div
         className={`flex items-center justify-between 
              sideNavInActive   sideNavLinkContainer
         `}
-        onClick={() => setToggle(e => !e)}
+        onClick={() => {
+          if (hasGlobalController) {
+            setActiveGroupHandler(link?.name);
+          } else {
+            setToggle((e) => !e);
+          }
+        }}
       >
-        <div className={'flex items-center gap-2'}>
-          {Icon && <Icon className={'h-[18px] w-[18px]'} />}
-          <span id={link?.id ?? ''} className={'text-[14px] font-semibold '}>
+        <div className={"flex items-center gap-2"}>
+          {Icon && <Icon className={"h-[18px] w-[18px]"} />}
+          <span id={link?.id ?? ""} className={"text-[14px] font-semibold "}>
             {link?.name}
           </span>
         </div>
         {isToggle ? <UpIcon /> : <DownIcon />}
       </div>
-      {isToggle && <div className={'ml-4 pl-2 border-l-2 '}>{children}</div>}
+      {((hasGlobalController && isGlobalActive) || isToggle) && (
+        <div className={"ml-4 pl-2 border-l-2 "}>{children}</div>
+      )}
     </div>
   );
 };
 
-export const SingleNavComponent = ({ link }: { link: NavLinkInterface }) => {
+export const SingleNavComponent = ({
+  link,
+  setGlobalActiveHandler,
+}: {
+  link: NavLinkInterface;
+  setGlobalActiveHandler?();
+}) => {
   const Icon = link?.icon;
 
   return (
-    <NavLink to={link?.path} end>
+    <NavLink to={link?.path} end onClick={setGlobalActiveHandler}>
       {({ isActive }) => {
         return (
           <div
             className={`flex items-center gap-2 sideNavLinkContainer ${
-              isActive ? 'sideNavActive' : 'sideNavInActive'
+              isActive ? "sideNavActive" : "sideNavInActive"
             } `}
           >
-            {Icon && <Icon className={'h-[18px] w-[18px]'} />}
-            <span id={link?.id ?? ''} className={'text-[14px] font-semibold '}>
+            {Icon && <Icon className={"h-[18px] w-[18px]"} />}
+            <span id={link?.id ?? ""} className={"text-[14px] font-semibold "}>
               {link?.name}
             </span>
           </div>
