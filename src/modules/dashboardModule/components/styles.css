@@ -1,0 +1,19 @@
+.react-calendar__navigation__label{
+    /* change style of date title*/
+    font-size: 14px !important;
+    @apply w-full whitespace-nowrap font-displaySemiBold;
+}
+
+.react-calendar__navigation__prev2-button, .react-calendar__navigation__next2-button{
+    /* hide year change button */
+    display: none;
+}
+.react-calendar__month-view__weekdays__weekday >abbr{
+    /* remove text decoration of week day label*/
+    text-decoration: none !important;
+    @apply text-gray-500 font-semibold normal-case
+}
+.react-calendar__month-view__days__day--weekend{
+    /* change holiday color*/
+    @apply text-black
+}

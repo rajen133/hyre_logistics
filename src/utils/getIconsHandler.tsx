@@ -44,7 +44,11 @@ import { HiOutlineLocationMarker } from "react-icons/hi";
 import { FiFileText } from "react-icons/fi";
 import { AiOutlineSetting } from "react-icons/ai";
 import { RxDashboard } from "react-icons/rx";
-import { PiParallelogram, PiStudentFill } from "react-icons/pi";
+import {
+  PiParallelogram,
+  PiStudentFill,
+  PiChalkboardTeacher,
+} from "react-icons/pi";
 import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
 import { IoRadioButtonOffSharp, IoRadioButtonOnSharp } from "react-icons/io5";
@@ -61,6 +65,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.EXAM:
       return LiaPenSolid;
+    case IconTypeEnum.TEACHER:
+      return PiChalkboardTeacher;
     case IconTypeEnum.SORT:
       return RxCaretSort;
     case IconTypeEnum.TICK:

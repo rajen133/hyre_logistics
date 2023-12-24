@@ -3,6 +3,7 @@ import {
   AppContextProvider,
   OptionContextProvider,
   ConfirmContextProvider,
+  DashboardContextProvider,
 } from "../context";
 import { AuthRoutes } from "../routes";
 import Layout from "layout";
@@ -13,9 +14,11 @@ const App = () => {
     <ConfirmContextProvider>
       <OptionContextProvider>
         <AppContextProvider>
-          <Layout>
-            <AuthRoutes />
-          </Layout>
+          <DashboardContextProvider>
+            <Layout>
+              <AuthRoutes />
+            </Layout>
+          </DashboardContextProvider>
         </AppContextProvider>
       </OptionContextProvider>
     </ConfirmContextProvider>

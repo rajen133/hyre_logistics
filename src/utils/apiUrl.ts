@@ -8,6 +8,11 @@ export default {
     post_uploadFile: "/file/api/v1/upload",
     get_storageStatus: "/file/api/v1/get-available-space",
   },
+  count: {
+    get_staffCount: "/record/api/v1/staff/count/other",
+    get_teacherCount: "/record/api/v1/staff/count/teacher",
+    get_studentCount: "/record/api/v1/students/count",
+  },
   grade: {
     get_grades: "setting/api/v1/grades",
     get_gradeDetails: (gradeID: string) => `setting/api/v1/grades/${gradeID}`,

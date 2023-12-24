@@ -17,3 +17,5 @@ export * from "./questions.interface";
 export * from "./studentAttendanceInterface";
 export * from "./event.interface";
 export * from "./results.interface";
+export * from "./utils.interface";
+export * from "./notice.interface";

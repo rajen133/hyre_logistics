@@ -17,7 +17,7 @@ export interface EventInterface {
   id: number;
   title: string;
   description: string;
-  date: string;
+  date: Date;
   start_time: string;
   end_time: string;
   visibility: EventVisibilityEnum;
