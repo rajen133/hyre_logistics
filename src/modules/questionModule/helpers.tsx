@@ -64,22 +64,30 @@ export const QuestionFormikValue = {
       .string()
       .required("Question category is required"),
     marks: yup.number().min(0, "Invalid marks").required("Marks is required"),
-    answers: yup.array().of(
-      yup.object().shape({
-        answer: yup.string().when("type", ([type], schema) => {
-          if (type == QuestionTextTypeEnum.TEXT) {
-            return schema.required("");
-          }
-          return schema;
-        }),
-        answer_image: yup.string().when("type", ([type], schema) => {
-          if (type == QuestionTextTypeEnum.IMAGE) {
-            return schema.required("");
-          }
-          return schema;
-        }),
-      })
-    ), // for handling objective
+    answers: yup
+      .array()
+      .of(
+        yup.object().shape({
+          answer: yup.string().when("type", ([type], schema) => {
+            if (type == QuestionTextTypeEnum.TEXT) {
+              return schema.required("");
+            }
+            return schema;
+          }),
+          answer_image: yup.string().when("type", ([type], schema) => {
+            if (type == QuestionTextTypeEnum.IMAGE) {
+              return schema.required("");
+            }
+            return schema;
+          }),
+        })
+      )
+      .when("question_type", ([question_type], schema) => {
+        if (question_type == QuestionTypeEnum.OBJECTIVE) {
+          return schema.min(1, "At least one options should be included");
+        }
+        return schema;
+      }), // for handling objective
     answer: yup.string().when("question_type", ([question_type], schema) => {
       if (question_type == QuestionTypeEnum.SUBJECTIVE) {
         return schema.required("Answer is required");

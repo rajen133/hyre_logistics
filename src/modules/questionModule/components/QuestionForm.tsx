@@ -287,6 +287,11 @@ function QuestionForm() {
                 );
               }}
             />
+            {values?.answers?.length < 1 && (
+              <div className={"text-red-500 text-[14px] mt-2"}>
+                * At least one options should be included
+              </div>
+            )}
           </>
         )}
       </div>
