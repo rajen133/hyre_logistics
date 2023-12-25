@@ -3,9 +3,9 @@ import {
   StudentDocumentInterface,
   StudentFamilyInterface,
   StudentInterface,
-} from "interfaces";
-import * as yup from "yup";
-import { FormStepperInterface } from "./interfaces";
+} from 'interfaces';
+import * as yup from 'yup';
+import { FormStepperInterface } from './interfaces';
 
 export const StepperFormValues = {
   generalDetails: (values?: StudentInterface) => {
@@ -55,8 +55,8 @@ export const StepperFormValues = {
   },
   familyDetails: (values?: StudentInterface) => {
     return {
-      families: values?.families?.map((e) =>
-        StudentFormikValue.familyInitialValue(e)
+      families: values?.families?.map(e =>
+        StudentFormikValue.familyInitialValue(e),
       ) || [StudentFormikValue.familyInitialValue()],
     };
   },
@@ -78,8 +78,8 @@ export const StepperFormValues = {
   },
   documentDetails: (values?: StudentInterface) => {
     return {
-      documents: values?.documents?.map((e) =>
-        StudentFormikValue.documentInitialValue(e)
+      documents: values?.documents?.map(e =>
+        StudentFormikValue.documentInitialValue(e),
       ) || [StudentFormikValue.documentInitialValue()],
     };
   },
@@ -117,35 +117,33 @@ export const StudentFormikValue = {
   validationSchema: yup.object().shape({
     id: yup.string(),
     // general form validation
-    first_name: yup.string().required("First name field is required"),
-    last_name: yup.string().required("Last name field is required"),
+    first_name: yup.string().required('First name field is required'),
+    last_name: yup.string().required('Last name field is required'),
     middle_name: yup.string(),
-    nationality: yup.string().required("Nationality field is required"),
-    national_id: yup
-      .string()
-      .required("Identification number field is required"),
-    name_in_nepali: yup.string().required("Name in nepali field is required"),
+    nationality: yup.string().required('Nationality field is required'),
+    national_id: yup.string(),
+    name_in_nepali: yup.string().required('Name in nepali field is required'),
 
     // gender: yup.number().required("Gender is required"),
     permanent_address: yup
       .string()
-      .required("Permanent address field is required"),
+      .required('Permanent address field is required'),
     temporary_address: yup
       .string()
-      .required("Residential address field is required"),
-    email: yup.string().email("Invalid email"),
+      .required('Residential address field is required'),
+    email: yup.string().email('Invalid email'),
     contact_no: yup
       .string()
-      .min(10, "Invalid contact no.")
-      .max(10, "Invalid contact no.")
-      .required("The contact no field is required."),
+      .min(10, 'Invalid contact no.')
+      .max(10, 'Invalid contact no.')
+      .required('The contact no field is required.'),
     blood_group: yup.string(),
 
     image: yup.string(),
 
-    dob_bs: yup.string().required("Date of birth (BS) field is required"),
-    dob_ad: yup.string().required("Date of birth (AD) field is required"),
-    status: yup.string().required("Health status field is required"),
+    dob_bs: yup.string().required('Date of birth (BS) field is required'),
+    dob_ad: yup.string().required('Date of birth (AD) field is required'),
+    status: yup.string().required('Health status field is required'),
 
     caste_id: yup.string(),
     disability_id: yup.string(),
@@ -153,92 +151,92 @@ export const StudentFormikValue = {
     birth_certificate_no: yup.string(),
 
     // academic details
-    year_id: yup.string().when("id", ([id], schema) => {
-      if (!id) return schema.required("Year field is required");
+    year_id: yup.string().when('id', ([id], schema) => {
+      if (!id) return schema.required('Year field is required');
       return schema;
     }),
-    grade_id: yup.string().when("id", ([id], schema) => {
-      if (!id) return schema.required("Grade field is required");
+    grade_id: yup.string().when('id', ([id], schema) => {
+      if (!id) return schema.required('Grade field is required');
       return schema;
     }),
-    section_id: yup.string().when("id", ([id], schema) => {
-      if (!id) return schema.required("Section field is required");
+    section_id: yup.string().when('id', ([id], schema) => {
+      if (!id) return schema.required('Section field is required');
       return schema;
     }),
     house_id: yup.string(),
     roll_no: yup.string(),
     admitted_year: yup
       .string()
-      .min(4, "invalid")
-      .max(4, "invalid")
-      .when("id", ([id], field) =>
-        !id ? field.required("Admitted year field is required") : field
+      .min(4, 'invalid')
+      .max(4, 'invalid')
+      .when('id', ([id], field) =>
+        !id ? field.required('Admitted year field is required') : field,
       ),
     // emergency
     emergency_contact_person_name: yup
       .string()
-      .required("Name field is required"),
+      .required('Name field is required'),
     emergency_contact_person_relation: yup
       .string()
-      .required("Relation field is required"),
+      .required('Relation field is required'),
     emergency_contact_person_contact_no: yup
       .string()
-      .min(10, "Invalid contact no.")
-      .max(10, "Invalid contact no.")
-      .required("The contact no field is required."),
+      .min(10, 'Invalid contact no.')
+      .max(10, 'Invalid contact no.')
+      .required('The contact no field is required.'),
 
     families: yup.array().of(
       yup.object().shape({
-        name: yup.string().required("Name field is required"),
+        name: yup.string().required('Name field is required'),
         contact_no: yup
           .string()
-          .min(10, "Invalid contact no.")
-          .max(10, "Invalid contact no.")
-          .required("The contact no field is required."),
-        email: yup.string().email("Invalid email"),
-        relationship: yup.string().required("Relation field is required"),
+          .min(10, 'Invalid contact no.')
+          .max(10, 'Invalid contact no.')
+          .required('The contact no field is required.'),
+        email: yup.string().email('Invalid email'),
+        relationship: yup.string().required('Relation field is required'),
         occupation: yup.object().shape({
           office_contact_no: yup
             .string()
-            .min(10, "Invalid contact no.")
-            .max(10, "Invalid contact no."),
+            .min(10, 'Invalid contact no.')
+            .max(10, 'Invalid contact no.'),
         }),
-      })
+      }),
     ),
     documents: yup.array().of(
       yup.object().shape({
         document_type_id: yup
           .string()
-          .when("document", ([document], schema) => {
+          .when('document', ([document], schema) => {
             if (document?.length > 0) {
-              return schema.required("Document type field is required");
+              return schema.required('Document type field is required');
             }
             return schema;
           }),
         document: yup.array(),
-      })
+      }),
     ),
   }),
 };
 
 export const StudentFormStepper: FormStepperInterface[] = [
   {
-    name: "Personal Information",
+    name: 'Personal Information',
     step: 0,
     formValues: StepperFormValues.generalDetails(),
   },
   {
-    name: "Family Information",
+    name: 'Family Information',
     step: 1,
     formValues: StepperFormValues.familyDetails(),
   },
   {
-    name: "Health and Emergency Information",
+    name: 'Health and Emergency Information',
     step: 2,
     formValues: StepperFormValues.additionalDetails(),
   },
   {
-    name: "Documents",
+    name: 'Documents',
     step: 3,
     formValues: StepperFormValues.documentDetails(),
   },
