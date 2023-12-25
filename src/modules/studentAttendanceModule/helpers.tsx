@@ -1,5 +1,6 @@
 import * as yup from "yup";
 import { StudentAttendanceFormInterface } from "./interface";
+import { validateDateHandler } from "../../utils";
 
 export const StudentAttendanceFormik = {
   initialValues: (values?: StudentAttendanceFormInterface) => {
@@ -26,7 +27,21 @@ export const StudentAttendanceFormik = {
     year_id: yup.string().required("Year is required"),
     subject_id: yup.string().required("Subject is required"),
     section_id: yup.string().required("Section is required"),
-    date: yup.string().required("Date is required"),
+    date: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const { message, isError } = validateDateHandler(value, {
+          pastOnly: true,
+        });
+        return (
+          !isError ||
+          this.createError({
+            path: "date",
+            message: message,
+          })
+        );
+      })
+      .required("Date is required"),
     attendances: yup.array().of(yup.object().shape({})),
   }),
 };

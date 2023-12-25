@@ -1,6 +1,7 @@
 import { AssignmentInterface } from "interfaces";
 import * as yup from "yup";
 import moment from "moment";
+import { validateDateHandler } from "utils";
 
 export const AssignmentFormikValues = {
   initialValues: (values?: AssignmentInterface) => {
@@ -28,7 +29,21 @@ export const AssignmentFormikValues = {
     section_id: yup.string().required("Section field is required"),
     subject_id: yup.string().required("Subject field is required"),
     title: yup.string().required("Title field is required"),
-    due_date: yup.string().required("Due date field is required"),
+    due_date: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const { message, isError } = validateDateHandler(value, {
+          futureOnly: true,
+        });
+        return (
+          !isError ||
+          this.createError({
+            path: "due_date",
+            message: message,
+          })
+        );
+      })
+      .required("Due date field is required"),
     time: yup.string().required("Time field is required"),
     submit_after_deadline: yup.number(),
     is_compulsory: yup.number(),

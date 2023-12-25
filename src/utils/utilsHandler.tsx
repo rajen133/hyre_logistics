@@ -68,3 +68,46 @@ export function getStudentNameHandler(student: StudentInterface) {
     student?.last_name || ""
   }`;
 }
+
+export function validateDateHandler(
+  dateInput,
+  dateValidation: {
+    minDate?: Date;
+    maxDate?: Date;
+    pastOnly?: boolean;
+    futureOnly?: boolean;
+  }
+) {
+  const selectedDate = new Date(dateInput);
+  const currentDate = new Date();
+  let message,
+    isError = false;
+  if (dateValidation.minDate) {
+    if (selectedDate < new Date(dateValidation.minDate)) {
+      message =
+        "Date must be greater than or equal to " + dateValidation.minDate;
+      isError = true;
+    }
+  }
+
+  if (dateValidation.maxDate) {
+    if (selectedDate > new Date(dateValidation.maxDate)) {
+      message = "Date must be less than or equal to " + dateValidation.maxDate;
+      isError = true;
+    }
+  }
+
+  if (dateValidation.pastOnly && selectedDate > currentDate) {
+    message = "Please select a past date";
+    isError = true;
+  }
+
+  if (dateValidation.futureOnly && selectedDate < currentDate) {
+    message = "Please select a future date";
+    isError = true;
+  }
+  return {
+    message,
+    isError,
+  };
+}
