@@ -63,34 +63,16 @@ export const AssignSubjectFormikValue = {
         subject_id: yup.string().required("Subject is required"),
         code: yup.string().required("Code is required"),
         credit_hour: yup.object().shape({
-          th: yup
-            .number()
-            .min(0, "invalid")
-            .required("Credit Hour (TH) is required"),
-          pr: yup
-            .number()
-            .min(0, "invalid")
-            .required("Credit Hour (PR) is required"),
+          th: yup.number().min(0, "invalid"),
+          pr: yup.number().min(0, "invalid"),
         }),
         pass_marks: yup.object().shape({
-          th: yup
-            .number()
-            .min(0, "invalid")
-            .required("Pass Marks (PR)  is required"),
-          pr: yup
-            .number()
-            .min(0, "invalid")
-            .required("Pass Marks (PR)  is required"),
+          th: yup.number().min(0, "invalid"),
+          pr: yup.number().min(0, "invalid"),
         }),
         full_marks: yup.object().shape({
-          th: yup
-            .number()
-            .min(0, "invalid")
-            .required("Full Marks (PR)  is required"),
-          pr: yup
-            .number()
-            .min(0, "invalid")
-            .required("Full Marks (PR)  is required"),
+          th: yup.number().min(0, "invalid"),
+          pr: yup.number().min(0, "invalid"),
         }),
       })
     ),

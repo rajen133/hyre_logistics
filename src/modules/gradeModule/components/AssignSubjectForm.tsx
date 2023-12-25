@@ -14,11 +14,7 @@ import {
 } from "utils";
 import { AssignSubjectFormikValue } from "../helpers";
 import { AssignSubjectPayloadInterface } from "../interfaces";
-import {
-  IconTypeEnum,
-  SelectOptionInterface,
-  SubjectInterface,
-} from "interfaces";
+import { IconTypeEnum, SubjectInterface } from "interfaces";
 import { GradeContext } from "../context";
 
 function AssignSubjectForm() {
@@ -95,7 +91,7 @@ function AssignSubjectForm() {
         <FormWrapperComponent title={"Subjects"}>
           <FieldArray
             name={"subjects"}
-            render={({ push, remove }) => {
+            render={({ push, remove, insert }) => {
               return (
                 <div className={"flex flex-col gap-2"}>
                   {values?.subjects?.map((e, index) => {
@@ -105,7 +101,7 @@ function AssignSubjectForm() {
                         className={"flex flex-col gap-5 border-b-2 pb-2"}
                       >
                         <SubjectFormComponent index={index} />
-                        <div className={"flex items-start justify-start"}>
+                        <div className={"flex items-start justify-start gap-2"}>
                           <MyButton
                             size={"md"}
                             name={"Delete"}
@@ -113,6 +109,23 @@ function AssignSubjectForm() {
                             colorType={"danger"}
                             iconType={IconTypeEnum.DELETE}
                             onClick={() => remove(index)}
+                          />
+                          <MyButton
+                            size={"md"}
+                            name={"Duplicate"}
+                            isOutline
+                            colorType={"blue"}
+                            iconType={IconTypeEnum.DUPLICATE}
+                            onClick={() =>
+                              insert(
+                                index + 1,
+                                AssignSubjectFormikValue.subjectsInitialValues({
+                                  ...e,
+                                  subject_id: "",
+                                  code: "",
+                                })
+                              )
+                            }
                           />
                         </div>
                       </div>
@@ -140,12 +153,13 @@ function AssignSubjectForm() {
 }
 
 function SubjectFormComponent({ index }: { index: number }) {
-  const { values } = useFormikContext<AssignSubjectPayloadInterface>();
+  const { values, setFieldValue } =
+    useFormikContext<AssignSubjectPayloadInterface>();
   const {
     options: { subjectOptions },
   } = useContext(OptionContext);
 
-  const getRemainingSubjectOptionsHandler = (): SelectOptionInterface[] => {
+  const getRemainingSubjectOptionsHandler = (): SubjectInterface[] => {
     const subjects: SubjectInterface[] = subjectOptions?.reduce(
       (acc, current) => {
         const valuesItems = values?.subjects;
@@ -161,61 +175,81 @@ function SubjectFormComponent({ index }: { index: number }) {
       },
       []
     );
-    return decodeSubjectOptionsHandler(subjects);
+    return subjects;
   };
   const filterSubjectOptions = getRemainingSubjectOptionsHandler();
   return (
     <div className={"grid grid-cols-4 gap-2 items-start"}>
       <MySelectField
+        isRequired
         inputSize={"sm"}
         isClearable
         option={{
-          selectOptions: filterSubjectOptions,
+          selectOptions: decodeSubjectOptionsHandler(filterSubjectOptions),
           defaultLabel: "Select subject",
+          callbackHandler(value) {
+            const res = filterSubjectOptions?.find((e) => e?.id === value);
+            setFieldValue(`subjects.${index}.code`, res?.code ? res?.code : "");
+          },
         }}
         name={`subjects.${index}.subject_id`}
-        placeholder={"Credit Hour (TH)"}
+        placeholder={"Subject"}
+        label={"Subject"}
       />{" "}
       <MyTextField
         inputSize={"sm"}
         name={`subjects.${index}.credit_hour.th`}
         type={"number"}
         placeholder={"Credit Hour (TH)"}
+        label={"Credit Hour"}
+        abbreviation={"TH"}
       />
       <MyTextField
         inputSize={"sm"}
         name={`subjects.${index}.full_marks.th`}
         type={"number"}
         placeholder={"Full Marks (TH)"}
+        label={"Full Marks"}
+        abbreviation={"TH"}
       />
       <MyTextField
         inputSize={"sm"}
         type={"number"}
         name={`subjects.${index}.pass_marks.th`}
         placeholder={"Pass Marks (TH)"}
+        label={"Pass Marks"}
+        abbreviation={"TH"}
       />
       <MyTextField
         inputSize={"sm"}
+        disabled
         name={`subjects.${index}.code`}
         placeholder={"Code"}
+        label={"Code"}
       />
       <MyTextField
         inputSize={"sm"}
         type={"number"}
         name={`subjects.${index}.credit_hour.pr`}
         placeholder={"Credit Hour (PR)"}
+        label={"Credit Hour"}
+        abbreviation={"PR"}
       />
       <MyTextField
         inputSize={"sm"}
         type={"number"}
         name={`subjects.${index}.full_marks.pr`}
         placeholder={"Full Marks (PR)"}
+        label={"Full Marks"}
+        abbreviation={"PR"}
       />
       <MyTextField
         inputSize={"sm"}
         type={"number"}
         name={`subjects.${index}.pass_marks.pr`}
         placeholder={"Pass Marks (PR)"}
+        label={"Pass Marks"}
+        abbreviation={"PR"}
       />
     </div>
   );
