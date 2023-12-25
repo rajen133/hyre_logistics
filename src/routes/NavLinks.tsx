@@ -171,130 +171,130 @@ const NavLinks: NavLinkInterface[] = [
       {
         name: 'Grade',
         id: 'submenu-grade',
-        children: [
-          {
-            path: PageLinks?.grade?.createGrade,
-            name: 'Create',
-            id: 'grade-create',
-          },
-          {
-            path: PageLinks?.grade?.viewGrade,
-            name: 'List',
-            id: 'grade-list',
-          },
-        ],
+        // children: [
+        //   {
+        //     path: PageLinks?.grade?.createGrade,
+        //     name: 'Create',
+        //     id: 'grade-create',
+        //   },
+        //   {
+        path: PageLinks?.grade?.viewGrade,
+        // name: 'List',
+        // id: 'grade-list',
+        //   },
+        // ],
       },
       {
         name: 'Section',
         id: 'submenu-section',
-        children: [
-          {
-            path: PageLinks?.section?.createSection,
-            name: 'Create',
-            id: 'section-create',
-          },
-          {
-            path: PageLinks?.section?.viewSection,
-            name: 'List',
-            id: 'section-list',
-          },
-        ],
+        // // children: [
+        // //   {
+        //     path: PageLinks?.section?.createSection,
+        //   name: 'Create',
+        //   id: 'section-create',
+        // },
+        // {
+        path: PageLinks?.section?.viewSection,
+        //     name: 'List',
+        //     id: 'section-list',
+        //   },
+        // ],
       },
       {
         name: 'House',
         id: 'submenu-house',
-        children: [
-          {
-            name: 'Create',
-            path: PageLinks?.house?.createHouse,
-            id: 'house-create',
-          },
-          {
-            name: 'List',
-            path: PageLinks?.house?.viewHouse,
-            id: 'house-list',
-          },
-        ],
+        // children: [
+        //   {
+        //     name: 'Create',
+        //     path: PageLinks?.house?.createHouse,
+        //     id: 'house-create',
+        //   },
+        //   {
+        //     name: 'List',
+        path: PageLinks?.house?.viewHouse,
+        //     id: 'house-list',
+        //   },
+        // ],
       },
       {
         name: 'Subject',
         id: 'submenu-subject',
-        children: [
-          {
-            path: PageLinks?.subject?.createSubject,
-            name: 'Create',
-            id: 'subject-create',
-          },
-          {
-            path: PageLinks?.subject?.viewSubject,
-            name: 'List',
-            id: 'subject-list',
-          },
-        ],
+        // children: [
+        //   {
+        //     path: PageLinks?.subject?.createSubject,
+        //     name: 'Create',
+        //     id: 'subject-create',
+        //   },
+        //   {
+        path: PageLinks?.subject?.viewSubject,
+        //     name: 'List',
+        //     id: 'subject-list',
+        //   },
+        // ],
       },
       {
         name: 'Year',
         id: 'submenu-year',
-        children: [
-          {
-            path: PageLinks?.year?.createYear,
-            name: 'Create',
-            id: 'year-create',
-          },
-          {
-            path: PageLinks?.year?.viewYear,
-            name: 'List',
-            id: 'year-list',
-          },
-        ],
+        // children: [
+        //   {
+        //     path: PageLinks?.year?.createYear,
+        //     name: 'Create',
+        //     id: 'year-create',
+        //   },
+        //   {
+        path: PageLinks?.year?.viewYear,
+        //     name: 'List',
+        //     id: 'year-list',
+        //   },
+        // ],
       },
       {
         name: 'Bank',
         id: 'submenu-bank',
-        children: [
-          {
-            path: PageLinks?.bank?.createBank,
-            name: 'Create',
-            id: 'bank-create',
-          },
-          {
-            path: PageLinks?.bank?.listBank,
-            name: 'List',
-            id: 'bank-list',
-          },
-        ],
+        // children: [
+        //   {
+        //     path: PageLinks?.bank?.createBank,
+        //     name: 'Create',
+        //     id: 'bank-create',
+        //   },
+        //   {
+        path: PageLinks?.bank?.listBank,
+        //     name: 'List',
+        //     id: 'bank-list',
+        //   },
+        // ],
       },
       {
         name: 'Exam Type',
         id: 'submenu-exam-type',
-        children: [
-          {
-            path: PageLinks?.examTypes?.createExamTypes,
-            name: 'Create',
-            id: 'exam-type-create',
-          },
-          {
-            path: PageLinks?.examTypes?.listExamTypes,
-            name: 'List',
-            id: 'exam-type-list',
-          },
-        ],
+        // children: [
+        //   {
+        //     path: PageLinks?.examTypes?.createExamTypes,
+        //     name: 'Create',
+        //     id: 'exam-type-create',
+        //   },
+        //   {
+        path: PageLinks?.examTypes?.listExamTypes,
+        //     name: 'List',
+        //     id: 'exam-type-list',
+        //   },
+        // ],
       },
       {
         name: 'Question Category',
         id: 'submenu-question',
-        children: [
-          {
-            path: PageLinks?.questionCategory?.create,
-            name: 'Create',
-            id: 'question-category-create',
-          },
-          {
-            path: PageLinks?.questionCategory?.list,
-            name: 'List',
-            id: 'question-category-list',
-          },
-        ],
+        // children: [
+        //   {
+        //     path: PageLinks?.questionCategory?.create,
+        //     name: 'Create',
+        //     id: 'question-category-create',
+        //   },
+        //   {
+        path: PageLinks?.questionCategory?.list,
+        //     name: 'List',
+        //     id: 'question-category-list',
+        //   },
+        // ],
       },
     ],
   },
