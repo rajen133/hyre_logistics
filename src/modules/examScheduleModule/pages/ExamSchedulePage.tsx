@@ -12,6 +12,7 @@ import {
   decodeYearOptionsHandler,
 } from "utils";
 import { Form, Formik } from "formik";
+import * as yup from "yup";
 import { IconTypeEnum } from "interfaces";
 import { Margin, Resolution, usePDF } from "react-to-pdf";
 
@@ -50,6 +51,10 @@ function ExamSchedulePage() {
             grade_id: [],
             exam_id: "",
           }}
+          validationSchema={yup.object().shape({
+            year_id: yup.string().required("Year is required"),
+            exam_id: yup.string().required("Exam is required"),
+          })}
           onSubmit={(values) => {
             getListsHandler(values);
             setSubmitted(true);
@@ -58,6 +63,7 @@ function ExamSchedulePage() {
           <Form className={"flex flex-col gap-2"}>
             <div className={"grid grid-cols-3 gap-2 items-start"}>
               <MySelectField
+                isRequired
                 inputSize={"sm"}
                 option={{
                   selectOptions: decodeYearOptionsHandler(yearOptions),
@@ -66,6 +72,7 @@ function ExamSchedulePage() {
                 name={"year_id"}
               />
               <MySelectField
+                isRequired
                 inputSize={"sm"}
                 option={{
                   selectOptions: decodeExamOptionsHandler(examOptions),

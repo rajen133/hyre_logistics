@@ -37,6 +37,10 @@ function GradeExamDetails({ details }: { details: GradeExamInterface }) {
         <tbody>
           {Array.isArray(details?.details) &&
             details?.details?.map((e, key) => {
+              const diff = moment(e?.date + " " + e?.end_time).diff(
+                e?.date + " " + e?.start_time,
+                "hour"
+              );
               return (
                 <tr className={""} key={key}>
                   <td className={"text-center"}>{key + 1}.</td>
@@ -51,11 +55,8 @@ function GradeExamDetails({ details }: { details: GradeExamInterface }) {
                     </span>
                   </td>{" "}
                   <td className={"text-center"}>
-                    {moment(e?.date + " " + e?.end_time).diff(
-                      e?.date + " " + e?.start_time,
-                      "hour"
-                    )}{" "}
-                    hrs
+                    {Math.abs(diff)}
+                    {diff > 1 ? " hours" : " hour"}
                   </td>
                 </tr>
               );

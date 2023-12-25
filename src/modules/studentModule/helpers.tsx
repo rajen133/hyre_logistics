@@ -201,8 +201,7 @@ export const StudentFormikValue = {
           office_contact_no: yup
             .string()
             .min(10, "Invalid contact no.")
-            .max(10, "Invalid contact no.")
-            .required("The contact no field is required."),
+            .max(10, "Invalid contact no."),
         }),
       })
     ),

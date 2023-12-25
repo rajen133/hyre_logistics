@@ -40,7 +40,9 @@ function SideNavComponent() {
               return (
                 <GroupNavComponent
                   isGlobalActive={isActive}
-                  setActiveGroupHandler={(id) => setGlobalActiveState(id)}
+                  setActiveGroupHandler={(id) =>
+                    setGlobalActiveState(globalActiveState === id ? null : id)
+                  }
                   key={e?.name}
                   link={e}
                 >

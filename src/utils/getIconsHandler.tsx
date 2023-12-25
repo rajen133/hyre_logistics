@@ -53,7 +53,7 @@ import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
 import { IoRadioButtonOffSharp, IoRadioButtonOnSharp } from "react-icons/io5";
 import { RiKey2Line, RiListCheck3, RiLockPasswordLine } from "react-icons/ri";
-import { TbCirclesRelation, TbMail } from "react-icons/tb";
+import { TbCirclesRelation, TbMail, TbReportAnalytics } from "react-icons/tb";
 import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 import { GoDotFill } from "react-icons/go";
 import { LiaPenSolid } from "react-icons/lia";
@@ -63,6 +63,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.RESULT:
+      return TbReportAnalytics;
     case IconTypeEnum.EXAM:
       return LiaPenSolid;
     case IconTypeEnum.TEACHER:

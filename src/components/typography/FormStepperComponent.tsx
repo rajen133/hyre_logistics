@@ -61,7 +61,7 @@ function StepperCard({
   setVisitedTabHandler(steps: number);
 }) {
   const { errors, touched, dirty } = useFormikContext<StudentInterface>();
-  const CheckIcon = getIconHelper(IconTypeEnum.CHECK);
+  const CheckIcon = getIconHelper(IconTypeEnum.TICK);
   const DotIcon = getIconHelper(IconTypeEnum.DOT);
   let haveError = false;
   let haveAlert = false;
@@ -102,7 +102,7 @@ function StepperCard({
         >
           {(isActive || haveAlert) && <DotIcon className={"text-[18px]"} />}
           {haveVisited && !isActive && !haveAlert && (
-            <CheckIcon className={"text-[12px]"} />
+            <CheckIcon className={"text-[18px]"} />
           )}
         </div>
         <div

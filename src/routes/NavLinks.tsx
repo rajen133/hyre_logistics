@@ -82,38 +82,6 @@ const NavLinks: NavLinkInterface[] = [
         ],
       },
       {
-        name: "Question",
-        id: "submenu-question",
-        children: [
-          {
-            path: PageLinks?.question?.create,
-            name: "Create",
-            id: "question-create",
-          },
-          {
-            path: PageLinks?.question?.list,
-            name: "List",
-            id: "question-list",
-          },
-          {
-            path: PageLinks?.question?.generateQuestion,
-            name: "Generate",
-            id: "question-generate",
-          },
-        ],
-      },
-      {
-        name: "Result",
-        id: "submenu-result",
-        children: [
-          {
-            path: PageLinks?.result?.create,
-            name: "Create",
-            id: "result-create",
-          },
-        ],
-      },
-      {
         name: "Grade wise Exam",
         id: "submenu-grade-exam",
         children: [
@@ -134,6 +102,40 @@ const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.gradeExam?.examSchedule,
         id: "submenu-schedule",
         children: [],
+      },
+    ],
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.QUESTION),
+    name: "Question",
+    id: "submenu-question",
+    children: [
+      {
+        path: PageLinks?.question?.create,
+        name: "Create",
+        id: "question-create",
+      },
+      {
+        path: PageLinks?.question?.list,
+        name: "List",
+        id: "question-list",
+      },
+      {
+        path: PageLinks?.question?.generateQuestion,
+        name: "Generate",
+        id: "question-generate",
+      },
+    ],
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.RESULT),
+    name: "Result",
+    id: "submenu-result",
+    children: [
+      {
+        path: PageLinks?.result?.create,
+        name: "Create",
+        id: "result-create",
       },
     ],
   },
