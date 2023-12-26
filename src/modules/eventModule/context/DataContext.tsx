@@ -12,7 +12,9 @@ interface ContextInterface {
   isLoading: boolean;
   isDetailsLoading: boolean;
   eventsDetails: EventInterface;
+  events: EventInterface[];
   handlers: {
+    getEventHandler();
     getEventDetailsHandler(itemID: string);
     editEventHandler(
       values,
@@ -24,9 +26,11 @@ interface ContextInterface {
 
 export const EventContext = createContext<ContextInterface>({
   isDetailsLoading: false,
+  events: [],
   eventsDetails: undefined,
   isLoading: false,
   handlers: {
+    getEventHandler() {},
     getEventDetailsHandler(itemID) {},
     editEventHandler(values, actions, callback) {},
   },
@@ -40,9 +44,25 @@ const DataContextProvider = () => {
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
 
+  const [events, setEvents] = useState([]);
   const [eventsDetails, setEventDetails] = useState();
 
   const dataHandlers = {
+    async getEventHandler() {
+      try {
+        setLoading(true);
+        let res = await getApi(ApiUrl.events.get_lists);
+        let data = res?.data;
+        setEvents(data);
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Cannot get details"
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
     async getEventDetailsHandler(itemID: string) {
       try {
         setDetailsLoading(true);
@@ -96,6 +116,7 @@ const DataContextProvider = () => {
 
   const contextValues = {
     isLoading,
+    events,
     isDetailsLoading,
     eventsDetails,
     handlers: dataHandlers,
