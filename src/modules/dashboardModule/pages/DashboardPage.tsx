@@ -10,10 +10,12 @@ import { DashboardContext } from "context";
 function DashboardPage() {
   const {
     details,
-    handlers: { getDetailsHandler },
+    handlers: { getCountHandler, getEventHandler, getNoticeHandler },
   } = useContext(DashboardContext);
   useEffect(() => {
-    getDetailsHandler();
+    getCountHandler();
+    getEventHandler();
+    getNoticeHandler();
   }, []);
   return (
     <PageTemplate
@@ -26,9 +28,9 @@ function DashboardPage() {
         },
       ]}
     >
-      <div className={"flex flex-col gap-10"}>
-        <div className={"grid grid-cols-5 gap-10"}>
-          <div className={"flex flex-col gap-10  col-span-3"}>
+      <div className={"flex flex-col gap-5"}>
+        <div className={"grid grid-cols-5 gap-5"}>
+          <div className={"flex flex-col gap-5  col-span-3"}>
             <div className={"grid grid-cols-3 gap-5"}>
               <TotalCardComponent
                 type={"student"}

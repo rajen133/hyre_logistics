@@ -21,6 +21,8 @@ export interface DashboardContextInterface {
   };
   notices: NoticeInterface[];
   handlers: {
-    getDetailsHandler();
+    getCountHandler();
+    getEventHandler();
+    getNoticeHandler();
   };
 }

@@ -42,13 +42,17 @@ function TotalCardComponent({
   }
   return (
     <div
-      className={`flex flex-col items-center gap-2 justify-center ${bgColor} min-h-[150px] rounded-md cursor-pointer`}
+      className={`flex items-center gap-3 justify-start pl-4 py-2 ${bgColor} rounded-md cursor-pointer hover:bg-opacity-60`}
     >
-      <div className={`${iconColor} text-white p-2 text-[20px] rounded-md`}>
+      <div className={`${iconColor} text-white p-3 text-[20px] rounded-md`}>
         <Icon />
       </div>
-      <span className={"text-[16px] "}>{title}</span>
-      <span className={"text-[20px] font-displaySemiBold"}>{count || "-"}</span>
+      <div className={"flex flex-col"}>
+        <span className={"text-[16px] "}>{title}</span>
+        <span className={"text-[20px] font-displaySemiBold"}>
+          {count || "-"}
+        </span>
+      </div>
     </div>
   );
 }

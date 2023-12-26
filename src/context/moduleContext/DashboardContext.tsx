@@ -1,10 +1,10 @@
-import React, { createContext, useState } from 'react';
+import React, { createContext, useState } from "react";
 
-import moment from 'moment';
-import { Api } from 'services';
-import ApiUrl from 'utils/apiUrl';
+import moment from "moment";
+import { Api } from "services";
+import ApiUrl from "utils/apiUrl";
 
-import { DashboardContextInterface } from './interface';
+import { DashboardContextInterface } from "./interface";
 
 export const DashboardContext = createContext<DashboardContextInterface>({
   isLoading: false,
@@ -21,7 +21,9 @@ export const DashboardContext = createContext<DashboardContextInterface>({
   notices: [],
   events: {},
   handlers: {
-    getDetailsHandler() {},
+    getCountHandler() {},
+    getEventHandler() {},
+    getNoticeHandler() {},
   },
 });
 
@@ -39,36 +41,55 @@ const DataContextProvider = ({ children }) => {
   });
   const { getApi } = Api();
   const handlers = {
-    async getDetailsHandler() {
+    async getCountHandler() {
       try {
-        setLoading(true);
-
         const res = await Promise.all([
           getApi(ApiUrl.count.get_staffCount),
           getApi(ApiUrl.count.get_teacherCount),
           getApi(ApiUrl.count.get_studentCount),
-          getApi(ApiUrl.events.get_lists),
-          getApi(ApiUrl.notices.dashboard_list),
         ]);
+        setDetails({
+          totalStaffs: res?.[0]?.count || "-",
+          totalStudents: res?.[2]?.count || "-",
+          totalTeacher: res?.[1]?.count || "-",
+        });
+      } catch (err) {
+      } finally {
+      }
+    },
+    async getEventHandler() {
+      try {
+        const res = await getApi(ApiUrl.events.get_lists);
+
         let events = {};
-        res[3]?.data?.forEach(e => {
-          let dateString = moment(e?.date)?.format('DD MMM YYYY')?.toString();
+        res?.data?.forEach((e) => {
+          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
           if (events[dateString]) {
             events[dateString] = [...events[dateString], e];
           } else {
             events[dateString] = [e];
           }
         });
-        setDetails({
-          totalStaffs: res?.[0]?.count || '-',
-          totalStudents: res?.[2]?.count || '-',
-          totalTeacher: res?.[1]?.count || '-',
-        });
         setEvents(events);
-        setNotices(res[4]?.data);
       } catch (err) {
       } finally {
-        setLoading(false);
+      }
+    },
+    async getNoticeHandler() {
+      try {
+        const res = await getApi(ApiUrl.notices.get_dashboard_list);
+        let events = {};
+        res?.data?.forEach((e) => {
+          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
+          if (events[dateString]) {
+            events[dateString] = [...events[dateString], e];
+          } else {
+            events[dateString] = [e];
+          }
+        });
+        setEvents(events);
+      } catch (err) {
+      } finally {
       }
     },
   };

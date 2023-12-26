@@ -21,7 +21,7 @@ function PageTemplate({
   const LeftArrow = getIconsHandler(IconTypeEnum.LEFT_ARROW);
   return (
     <div
-      className={"grid overflow-y-scroll px-5"}
+      className={"grid overflow-y-scroll hideScroll px-5"}
       style={{
         gridTemplateRows: isAuthenticated ? "auto 1fr" : "1fr",
       }}
@@ -48,7 +48,7 @@ function PageTemplate({
       <div
         className={`${
           !transparentBg && "bg-white "
-        } rounded-md p-5 overflow-x-scroll hideScroll`}
+        } rounded-md p-5 overflow-x-scroll `}
       >
         {children}
       </div>
