@@ -1,10 +1,10 @@
-import React, { createContext, useState } from "react";
+import React, { createContext, useState } from 'react';
 
-import moment from "moment";
-import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import moment from 'moment';
+import { Api } from 'services';
+import ApiUrl from 'utils/apiUrl';
 
-import { DashboardContextInterface } from "./interface";
+import { DashboardContextInterface } from './interface';
 
 export const DashboardContext = createContext<DashboardContextInterface>({
   isLoading: false,
@@ -49,9 +49,9 @@ const DataContextProvider = ({ children }) => {
           getApi(ApiUrl.count.get_studentCount),
         ]);
         setDetails({
-          totalStaffs: res?.[0]?.count || "-",
-          totalStudents: res?.[2]?.count || "-",
-          totalTeacher: res?.[1]?.count || "-",
+          totalStaffs: res?.[0]?.count || '-',
+          totalStudents: res?.[2]?.count || '-',
+          totalTeacher: res?.[1]?.count || '-',
         });
       } catch (err) {
       } finally {
@@ -62,8 +62,8 @@ const DataContextProvider = ({ children }) => {
         const res = await getApi(ApiUrl.events.get_lists);
 
         let events = {};
-        res?.data?.forEach((e) => {
-          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
+        res?.data?.forEach(e => {
+          let dateString = moment(e?.date)?.format('DD MMM YYYY')?.toString();
           if (events[dateString]) {
             events[dateString] = [...events[dateString], e];
           } else {
@@ -78,16 +78,7 @@ const DataContextProvider = ({ children }) => {
     async getNoticeHandler() {
       try {
         const res = await getApi(ApiUrl.notices.get_dashboard_list);
-        let events = {};
-        res?.data?.forEach((e) => {
-          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
-          if (events[dateString]) {
-            events[dateString] = [...events[dateString], e];
-          } else {
-            events[dateString] = [e];
-          }
-        });
-        setEvents(events);
+        setNotices(res.data);
       } catch (err) {
       } finally {
       }
