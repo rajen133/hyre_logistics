@@ -1,21 +1,31 @@
-import React from "react";
+import React, { useContext, useEffect } from "react";
 
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton } from "components";
+import { MyButton, TableComponent } from "components";
 import { IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
+import { EventContext } from "../context";
+import { EventTableColumns } from "../components";
 
 function EventPage() {
   const navigate = useNavigate();
+  const {
+    events,
+    isLoading,
+    handlers: { getEventHandler },
+  } = useContext(EventContext);
+  useEffect(() => {
+    getEventHandler();
+  }, []);
 
   return (
     <PageTemplate
       title={"Calendar"}
       breadcrumb={[
         {
-          name: "Calendar",
+          name: "Event",
         },
       ]}
     >
@@ -28,6 +38,13 @@ function EventPage() {
             onClick={() => navigate(PageLinks.event.create)}
           />
         </div>
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={EventTableColumns()}
+          dataSource={events}
+        />
       </div>
     </PageTemplate>
   );
