@@ -61,6 +61,18 @@ const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum?.ATTENDANCE),
+    name: 'Attendance',
+    id: 'menu-attendance',
+    children: [
+      {
+        name: 'Student',
+        id: 'submenu-student-attendance',
+        path: PageLinks?.studentAttendance?.list,
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.CALENDER),
     name: 'Calendar',
     id: 'menu-calendar',
@@ -148,18 +160,6 @@ const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.result?.create,
         name: 'Create',
         id: 'result-create',
-      },
-    ],
-  },
-  {
-    icon: getIconHelper(IconTypeEnum?.ATTENDANCE),
-    name: 'Attendance',
-    id: 'menu-attendance',
-    children: [
-      {
-        name: 'Student',
-        id: 'submenu-student-attendance',
-        path: PageLinks?.studentAttendance?.list,
       },
     ],
   },
