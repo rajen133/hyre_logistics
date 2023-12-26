@@ -18,7 +18,7 @@
     @apply text-black
 }
 .react-calendar__tile--now{
-    background-color: #0066b2 !important;
+    background-color: #1A73E8 !important;
     color: white;
     border-radius: 100px;
     @apply font-semibold
