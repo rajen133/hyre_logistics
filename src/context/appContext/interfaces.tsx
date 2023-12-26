@@ -8,7 +8,9 @@ export interface AppContextInterface {
     isActionSuccess: boolean;
     isAuthenticated: boolean;
     isAuthLoading: boolean;
-    message: string;
+    successMessage: string;
+    errorMessage: string;
+    infoMessage: string;
     profileDetails: UserInterface;
   };
   handlers: {

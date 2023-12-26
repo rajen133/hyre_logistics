@@ -17,6 +17,7 @@ import {
 } from "utils";
 import "./styles.css";
 import moment from "moment";
+import { GradeExamFormikValue } from "../helpers";
 
 function GradeExamForm({ isEdit }) {
   const { getApi } = Api();
@@ -30,47 +31,59 @@ function GradeExamForm({ isEdit }) {
   const { values, setFieldValue } = useFormikContext<GradeExamInterface>();
   useEffect(() => {
     (async () => {
-      if (values?.grade_id && values?.year_id && !isEdit) {
+      if (values?.grade_id && values?.year_id && values?.exam_id && !isEdit) {
         try {
           setLoadingState(true);
           setFieldValue("details", []);
-          const res = await getApi(
-            ApiUrl.grade.get_subjectsByGradeAndYear(
-              values?.grade_id,
-              values?.year_id
-            )
-          );
-          let data = res?.data;
-          data = data?.map((e) => {
-            const creditHour =
-              typeof e?.credit_hour === "string"
-                ? JSON.parse(e?.credit_hour)
-                : e?.credit_hour;
-            const fullMarks =
-              typeof e?.full_marks === "string"
-                ? JSON.parse(e?.full_marks)
-                : e?.full_marks;
-            const passMarks =
-              typeof e?.pass_marks === "string"
-                ? JSON.parse(e?.pass_marks)
-                : e?.pass_marks;
-            return {
-              ...e,
-              credit_hour: {
-                th_credit_hour: creditHour?.th,
-                pr_credit_hour: creditHour?.pr,
-              },
-              full_marks: {
-                th_full_marks: fullMarks?.th,
-                pr_full_marks: fullMarks?.pr,
-              },
-              pass_marks: {
-                th_pass_marks: passMarks?.th,
-                pr_pass_marks: passMarks?.pr,
-              },
-            };
+          let examRes = await getApi(ApiUrl.gradeExam.get_gradeExam, {
+            exam_id: values?.exam_id,
+            grade_id: values?.grade_id,
+            year_id: values?.year_id,
           });
-          setFieldValue("details", data, true);
+          if (examRes?.data?.length > 0) {
+            const values = GradeExamFormikValue?.initialValues(
+              examRes?.data?.[0]
+            );
+            setFieldValue("details", values?.details, true);
+          } else {
+            const res = await getApi(
+              ApiUrl.grade.get_subjectsByGradeAndYear(
+                values?.grade_id,
+                values?.year_id
+              )
+            );
+            let data = res?.data;
+            data = data?.map((e) => {
+              const creditHour =
+                typeof e?.credit_hour === "string"
+                  ? JSON.parse(e?.credit_hour)
+                  : e?.credit_hour;
+              const fullMarks =
+                typeof e?.full_marks === "string"
+                  ? JSON.parse(e?.full_marks)
+                  : e?.full_marks;
+              const passMarks =
+                typeof e?.pass_marks === "string"
+                  ? JSON.parse(e?.pass_marks)
+                  : e?.pass_marks;
+              return {
+                ...e,
+                credit_hour: {
+                  th_credit_hour: creditHour?.th,
+                  pr_credit_hour: creditHour?.pr,
+                },
+                full_marks: {
+                  th_full_marks: fullMarks?.th,
+                  pr_full_marks: fullMarks?.pr,
+                },
+                pass_marks: {
+                  th_pass_marks: passMarks?.th,
+                  pr_pass_marks: passMarks?.pr,
+                },
+              };
+            });
+            setFieldValue("details", data, true);
+          }
         } catch (err) {
           setErrorState(true, err?.message);
         } finally {
@@ -78,7 +91,7 @@ function GradeExamForm({ isEdit }) {
         }
       }
     })();
-  }, [values?.grade_id, values?.year_id, isEdit]);
+  }, [values?.grade_id, values?.year_id, values?.exam_id, isEdit]);
   const onTimeChanged = (value, isEndTime) => {
     values?.details?.forEach((e, key) => {
       if (values?.isSameTime && !isEndTime) {
@@ -209,7 +222,7 @@ function GradeExamForm({ isEdit }) {
                 {values?.details?.map((e, key) => {
                   return (
                     <>
-                      <tr className={""} key={key}>
+                      <tr className={""} key={key + "a"}>
                         <td rowSpan={2}>
                           <div>
                             {subjectOptionsObject[e?.subject_id]?.name}
@@ -314,7 +327,7 @@ function GradeExamForm({ isEdit }) {
                           </div>
                         </td>
                       </tr>
-                      <tr className={""} key={key}>
+                      <tr className={""} key={key + 1}>
                         {isUpdateSubject ? (
                           <>
                             <td>PR</td>

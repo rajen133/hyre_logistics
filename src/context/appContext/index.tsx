@@ -18,7 +18,9 @@ export const AppContext = createContext<AppContextInterface>({
     profileDetails: null,
     isActionSuccess: false,
     isError: false,
-    message: "",
+    successMessage: "",
+    errorMessage: "",
+    infoMessage: "",
     isAuthenticated: false,
     isLoading: false,
     isAuthLoading: false,
@@ -43,7 +45,9 @@ const AppProvider = ({ children }) => {
   const [isActionSuccess, setActionSuccess] = useState(false);
   const [isAuthenticated, setAuthenticated] = useState(false);
   const [isAuthLoading, setAuthLoading] = useState(true);
-  const [message, setMessage] = useState<string>("");
+  const [successMessage, setSuccessMessage] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [infoMessage, setInfoMessage] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const navigate = useNavigate();
   const {
@@ -118,17 +122,17 @@ const AppProvider = ({ children }) => {
 
   useEffect(() => {
     if (isActionSuccess) {
-      toast.success(message, {
+      toast.success(successMessage, {
         onClose: () => setSuccessState(false, ""),
       });
     }
     if (isError) {
-      toast.error(message, {
+      toast.error(errorMessage, {
         onClose: () => setErrorState(false, ""),
       });
     }
     if (isInfo) {
-      toast.info(message, {
+      toast.info(infoMessage, {
         onClose: () => setInfoState(false, ""),
       });
     }
@@ -148,11 +152,11 @@ const AppProvider = ({ children }) => {
 
   const setErrorState = (flag: boolean, message: string) => {
     setError(flag);
-    setMessage(message);
+    setErrorMessage(message);
   };
   const setInfoState = (flag: boolean, message: string) => {
     setInfo(flag);
-    setMessage(message);
+    setInfoMessage(message);
   };
   const setLoadingState = (flag: boolean) => {
     setLoading(flag);
@@ -160,7 +164,7 @@ const AppProvider = ({ children }) => {
 
   const setSuccessState = (flag: boolean, message: string) => {
     setActionSuccess(flag);
-    setMessage(message);
+    setSuccessMessage(message);
   };
   const setAuthLoadingState = (flag: boolean) => {
     setAuthLoading(flag);
@@ -173,7 +177,9 @@ const AppProvider = ({ children }) => {
       isActionSuccess,
       isAuthenticated,
       isAuthLoading,
-      message,
+      errorMessage,
+      infoMessage,
+      successMessage,
       profileDetails,
       isInfo,
     },

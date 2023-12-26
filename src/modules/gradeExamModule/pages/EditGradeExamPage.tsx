@@ -3,7 +3,7 @@ import React, { useContext, useEffect } from "react";
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
-import { ParamsStringEnum, YearInterface } from "interfaces";
+import { ParamsStringEnum } from "interfaces";
 import { AppContext } from "context";
 
 import { GradeExamFormikValue } from "../helpers";
@@ -35,7 +35,7 @@ function EditGradeExamPage() {
 
   const submitHandler = async (values, actions) => {
     editDetailsHandler(values, actions, {
-      onSuccess(payload?: YearInterface): any {
+      onSuccess(payload): any {
         navigate(PageLinks.gradeExam.listGradeExam);
       },
     });
