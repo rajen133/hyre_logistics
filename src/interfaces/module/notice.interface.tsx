@@ -1,6 +1,8 @@
 export interface NoticeInterface {
   id: any;
-  name: string;
-  date: Date;
-  created_by: string;
+  title: string;
+  date: string;
+  added_by_name: string;
+  thumbnail: string;
+  description: string;
 }
