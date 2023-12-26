@@ -59,7 +59,7 @@ const DataContextProvider = ({ children }) => {
     },
     async getEventHandler() {
       try {
-        const res = await getApi(ApiUrl.events.get_lists);
+        const res = await getApi(ApiUrl.events.get_lists_dashboard);
 
         let events = {};
         res?.data?.forEach(e => {
