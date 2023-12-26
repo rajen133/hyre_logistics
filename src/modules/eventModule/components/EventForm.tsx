@@ -104,7 +104,7 @@ function EventForm() {
         <div className={'col-span-2'}>
           <MyTextAreaInput
             name={'description'}
-            isRequired
+            isNiceToHave
             label={'Description'}
           />
         </div>
