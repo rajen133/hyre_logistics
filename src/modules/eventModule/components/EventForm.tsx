@@ -1,11 +1,11 @@
-import React, { useContext } from "react";
-import { useFormikContext } from "formik";
+import React, { useContext } from 'react';
+import { useFormikContext } from 'formik';
 import {
   EventInterface,
   EventTargetEnum,
   EventTypeEnum,
   EventVisibilityEnum,
-} from "interfaces";
+} from 'interfaces';
 import {
   MyADDateField,
   MyCheckInput,
@@ -13,14 +13,14 @@ import {
   MyTextAreaInput,
   MyTextField,
   MyUploadFile,
-} from "components";
+} from 'components';
 import {
   decodeGradeOptionsHandler,
   decodeSectionOptionsHandler,
   getEventTargetOptionHandler,
-} from "utils";
-import { OptionContext } from "context";
-import { useOptionHook } from "hooks";
+} from 'utils';
+import { OptionContext } from 'context';
+import { useOptionHook } from 'hooks';
 
 function EventForm() {
   const { values } = useFormikContext<EventInterface>();
@@ -31,109 +31,115 @@ function EventForm() {
   const sectionOptions = getSectionOptionsHandler(values?.grade_id);
   return (
     <>
-      <div className={"grid grid-cols-3 gap-3 items-center"}>
-        <div className={"flex items-center gap-5"}>
+      <div className={'grid grid-cols-3 gap-3 items-center'}>
+        <div className={'flex items-center gap-5'}>
           <MyCheckInput
             valueMustCheck
-            label={"Holiday"}
-            name={"event_type"}
+            label={'Holiday'}
+            name={'event_type'}
             defaultValue={EventTypeEnum.HOLIDAY}
-          />{" "}
+          />{' '}
           <MyCheckInput
             valueMustCheck
-            label={"Event"}
-            name={"event_type"}
+            label={'Event'}
+            name={'event_type'}
             defaultValue={EventTypeEnum.EVENTS}
           />
         </div>
-        <div className={"flex items-center gap-5"}>
-          <span>All Day Event</span>
-          <MyCheckInput iconType={"Toggle"} name={"all_day_event"} />
-        </div>
-        <div className={"flex items-center gap-5"}>
-          <span>Event Type</span>
-          <MyCheckInput
-            valueMustCheck
-            label={"Closed"}
-            name={"visibility"}
-            defaultValue={EventVisibilityEnum.CLOSE}
-          />
-          <MyCheckInput
-            valueMustCheck
-            label={"Open"}
-            name={"visibility"}
-            defaultValue={EventVisibilityEnum.OPEN}
-          />
-        </div>
+        {values.event_type !== EventTypeEnum.HOLIDAY && (
+          <>
+            <div className={'flex items-center gap-5'}>
+              <span>All Day Event</span>
+              <MyCheckInput iconType={'Toggle'} name={'all_day_event'} />
+            </div>
+
+            <div className={'flex items-center gap-5'}>
+              <span>Event Type</span>
+              <MyCheckInput
+                valueMustCheck
+                label={'Closed'}
+                name={'visibility'}
+                defaultValue={EventVisibilityEnum.CLOSE}
+              />
+              <MyCheckInput
+                valueMustCheck
+                label={'Open'}
+                name={'visibility'}
+                defaultValue={EventVisibilityEnum.OPEN}
+              />
+            </div>
+          </>
+        )}
       </div>
-      <div className={"grid grid-cols-3 gap-3 items-start"}>
+      <div className={'grid grid-cols-3 gap-3 items-start'}>
         <MyTextField
-          placeholder={"Enter event title"}
-          label={"Title"}
-          name={"title"}
+          placeholder={'Enter event title'}
+          label={'Title'}
+          name={'title'}
           isRequired
         />
         <MyUploadFile
-          label={"Thumbnail"}
-          documentType={"document"}
-          name={"thumbnail"}
+          label={'Thumbnail'}
+          documentType={'document'}
+          name={'thumbnail'}
         />
       </div>
-      <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <MyADDateField isRequired label={"Date"} name={"date"} />
-        {!values?.all_day_event ? (
+      <div className={'grid grid-cols-3 gap-3 items-start'}>
+        <MyADDateField isRequired label={'Date'} name={'date'} />
+        {!values?.all_day_event &&
+        values?.event_type !== EventTypeEnum.HOLIDAY ? (
           <>
             <MyTextField
-              type={"time"}
-              label={"Start Time"}
-              name={"start_time"}
+              type={'time'}
+              label={'Start Time'}
+              name={'start_time'}
             />
-            <MyTextField type={"time"} label={"End Time"} name={"end_time"} />
+            <MyTextField type={'time'} label={'End Time'} name={'end_time'} />
           </>
         ) : (
           <></>
         )}
       </div>
-      <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <div className={"col-span-2"}>
+      <div className={'grid grid-cols-3 gap-3 items-start'}>
+        <div className={'col-span-2'}>
           <MyTextAreaInput
-            name={"description"}
+            name={'description'}
             isRequired
-            label={"Description"}
+            label={'Description'}
           />
         </div>
       </div>
-      <div className={"grid grid-cols-3 gap-3 items-start"}>
+      <div className={'grid grid-cols-3 gap-3 items-start'}>
         <MySelectField
           option={{
             selectOptions: getEventTargetOptionHandler(),
           }}
-          label={"Target"}
-          name={"target"}
+          label={'Target'}
+          name={'target'}
         />
-        <div className={"mt-10"}>
+        <div className={'mt-10'}>
           <MyCheckInput
-            label={"Compulsory to attend "}
-            name={"compulsory_to_attend"}
+            label={'Required to attend '}
+            name={'compulsory_to_attend'}
           />
         </div>
       </div>
       {values?.target === EventTargetEnum.STUDENTS && (
-        <div className={"grid grid-cols-3 gap-3 items-start"}>
+        <div className={'grid grid-cols-3 gap-3 items-start'}>
           <MySelectField
             option={{
               selectOptions: decodeGradeOptionsHandler(gradeOptions),
             }}
-            label={"Grade"}
-            name={"grade_id"}
+            label={'Grade'}
+            name={'grade_id'}
           />
           <MySelectField
             disabled={!values?.grade_id}
             option={{
               selectOptions: decodeSectionOptionsHandler(sectionOptions),
             }}
-            label={"Section"}
-            name={"section_id"}
+            label={'Section'}
+            name={'section_id'}
           />
         </div>
       )}
@@ -142,8 +148,8 @@ function EventForm() {
           option={{
             selectOptions: [],
           }}
-          label={"Invite attendees"}
-          name={"invitees"}
+          label={'Invite attendees'}
+          name={'invitees'}
         />
       </div>
     </>
