@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useId, useMemo } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import { useFormikContext } from "formik";
 
 import { MyCheckInput, MySelectField, MyTextField } from "components";
@@ -169,71 +169,75 @@ function ResultForm() {
         </div>
       </div>
       {values?.marks?.length > 0 && (
-        <table
-          className={
-            "studentAttendance table rounded-full text-[14px] rounded-md  table-auto overflow-x-scroll"
-          }
-        >
-          <tr>
-            <th rowSpan={2}>Roll No.</th>
-            <th rowSpan={2}>Student Name</th>
-            <th rowSpan={2}>Symbol Number</th>
-            <>
-              {values?.subject_id?.map((e, key) => {
-                const colSpan =
-                  values?.haveTheoryMarks && values?.havePracticalMarks ? 2 : 1;
-                return (
-                  <th
-                    style={{ textAlign: "center" }}
-                    colSpan={colSpan}
-                    key={key + Math.random()}
-                  >
-                    {subjectOptionsObject[e]?.name}
-                  </th>
-                );
-              })}
-            </>
-          </tr>
-          {values?.subject_id?.length > 0 && (
+        <div className={"w-full overflow-y-scroll"}>
+          <table
+            className={
+              "studentAttendance table rounded-full text-[14px] rounded-md  table-auto overflow-x-scroll w-full"
+            }
+          >
             <tr>
+              <th rowSpan={2}>Roll No.</th>
+              <th rowSpan={2}>Student Name</th>
+              <th rowSpan={2}>Symbol Number</th>
               <>
                 {values?.subject_id?.map((e, key) => {
+                  const colSpan =
+                    values?.haveTheoryMarks && values?.havePracticalMarks
+                      ? 2
+                      : 1;
                   return (
-                    <>
-                      {values?.haveTheoryMarks ? (
-                        <th
-                          style={{ textAlign: "center" }}
-                          key={key + Math.random()}
-                        >
-                          TH <span className={` text-red-500 `}>*</span>
-                        </th>
-                      ) : (
-                        <></>
-                      )}
-                      {values?.havePracticalMarks ? (
-                        <th
-                          style={{ textAlign: "center" }}
-                          key={key + Math.random()}
-                        >
-                          PR
-                          <span className={` text-red-500 `}>*</span>
-                        </th>
-                      ) : (
-                        <></>
-                      )}
-                    </>
+                    <th
+                      style={{ textAlign: "center" }}
+                      colSpan={colSpan}
+                      key={key + Math.random()}
+                    >
+                      {subjectOptionsObject[e]?.name}
+                    </th>
                   );
                 })}
               </>
             </tr>
-          )}
+            {values?.subject_id?.length > 0 && (
+              <tr>
+                <>
+                  {values?.subject_id?.map((e, key) => {
+                    return (
+                      <>
+                        {values?.haveTheoryMarks ? (
+                          <th
+                            style={{ textAlign: "center", width: "80px" }}
+                            key={key + Math.random()}
+                          >
+                            TH <span className={` text-red-500 `}>*</span>
+                          </th>
+                        ) : (
+                          <></>
+                        )}
+                        {values?.havePracticalMarks ? (
+                          <th
+                            style={{ textAlign: "center", width: "80px" }}
+                            key={key + Math.random()}
+                          >
+                            PR
+                            <span className={` text-red-500 `}>*</span>
+                          </th>
+                        ) : (
+                          <></>
+                        )}
+                      </>
+                    );
+                  })}
+                </>
+              </tr>
+            )}
 
-          <tbody>
-            {tempMarks?.map((e, key) => {
-              return <ResultRowComponent key={key} index={key} />;
-            })}
-          </tbody>
-        </table>
+            <tbody>
+              {tempMarks?.map((e, key) => {
+                return <ResultRowComponent key={key} index={key} />;
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
@@ -252,44 +256,60 @@ const ResultRowComponent = ({ index }: { index: number }) => {
     const subjectExamDetails = examRoutine?.details?.find(
       (e) => e?.subject_id === subjectId
     );
+    const havePr = subjectExamDetails?.full_marks?.pr_full_marks ? true : false;
+    const haveTh = subjectExamDetails?.full_marks?.th_full_marks ? true : false;
     return {
       prFullMarks: subjectExamDetails?.full_marks?.pr_full_marks,
       thFullMarks: subjectExamDetails?.full_marks?.th_full_marks,
+      havePr,
+      haveTh,
     };
   };
 
   return (
     <tr>
-      <td>{studentDetails?.roll_no || ""}</td>
+      <td>{studentDetails?.roll_no || "-"}</td>
       <td>{getStudentNameHandler(studentDetails)}</td>
       <td>{studentDetails?.symbol_no || "-"}</td>
-
       {selectedSubjects?.map((e, subjectIndex) => {
-        const { prFullMarks, thFullMarks } = getSubjectFullMarks(e);
+        const { prFullMarks, thFullMarks, havePr, haveTh } =
+          getSubjectFullMarks(e);
         return (
           <>
-            {values?.haveTheoryMarks ? (
-              <td key={subjectIndex + Math.random()}>
-                <MyTextField
-                  type={"number"}
-                  maxNumber={thFullMarks}
-                  inputSize={"sm"}
-                  placeholder={"Theory marks"}
-                  name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.th`}
-                />
+            {values?.haveTheoryMarks && haveTh ? (
+              <td key={subjectIndex + "a"}>
+                <div
+                  style={{
+                    width: "80px",
+                  }}
+                >
+                  <MyTextField
+                    type={"number"}
+                    maxNumber={thFullMarks}
+                    inputSize={"sm"}
+                    placeholder={"00.00"}
+                    name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.th`}
+                  />
+                </div>
               </td>
             ) : (
               <></>
             )}
-            {values?.havePracticalMarks ? (
-              <td key={subjectIndex + Math.random()}>
-                <MyTextField
-                  type={"number"}
-                  maxNumber={prFullMarks}
-                  inputSize={"sm"}
-                  placeholder={"Practical marks"}
-                  name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.pr`}
-                />
+            {values?.havePracticalMarks && havePr ? (
+              <td key={subjectIndex + "b"}>
+                <div
+                  style={{
+                    width: "80px",
+                  }}
+                >
+                  <MyTextField
+                    type={"number"}
+                    maxNumber={prFullMarks}
+                    inputSize={"sm"}
+                    placeholder={"00.00"}
+                    name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.pr`}
+                  />
+                </div>
               </td>
             ) : (
               <></>

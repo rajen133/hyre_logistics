@@ -19,7 +19,9 @@ export default function MyTextField({
   const onChangeHandler = (e) => {
     let value = e?.target?.value;
     if (props?.type === "number") {
-      value = typeof value === "string" ? parseInt(value) || "" : value;
+      if (value != 0) {
+        value = typeof value === "string" ? parseInt(value) : value;
+      }
     }
     if (maxNumber < value && props?.type === "number") {
       helpers?.setTouched(true, false);
