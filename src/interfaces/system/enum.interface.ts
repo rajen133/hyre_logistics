@@ -7,6 +7,7 @@ export enum QueryStringEnum {
   POSITION_ID = "position_id",
   SUBJECT_ID = "subject_id",
   DATE = "d",
+  SEARCH = "q",
 }
 
 export enum ParamsStringEnum {

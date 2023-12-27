@@ -24,6 +24,9 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
     },
     {
       title: "Name",
+      sort: {
+        dataIndex: "first_name",
+      },
       render(renderData) {
         return (
           <UserTableProfile

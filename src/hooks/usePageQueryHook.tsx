@@ -11,6 +11,7 @@ function usePageQueryHooks() {
   const position_id = query.get(QueryStringEnum.POSITION_ID);
   const subject_id = query.get(QueryStringEnum.SUBJECT_ID);
   const date = query.get(QueryStringEnum.DATE);
+  const search = query.get(QueryStringEnum.SEARCH);
   return {
     grade_id,
     year_id,
@@ -19,6 +20,7 @@ function usePageQueryHooks() {
     position_id,
     subject_id,
     date,
+    search,
   };
 }
 

@@ -111,3 +111,23 @@ export function validateDateHandler(
     isError,
   };
 }
+
+export const searchArrayObjectHandler = (data: any[], searchText: string) => {
+  let result = data.filter((e) => {
+    let isFound = (() => {
+      let isFound = false;
+      let objectValues = Object.values(e);
+      if (
+        JSON.stringify(objectValues)
+          ?.toString()
+          ?.toLowerCase()
+          ?.includes(searchText?.toLowerCase())
+      ) {
+        isFound = true;
+      }
+      return isFound;
+    })();
+    return isFound;
+  });
+  return result;
+};

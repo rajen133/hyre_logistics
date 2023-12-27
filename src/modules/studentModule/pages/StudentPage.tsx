@@ -9,10 +9,11 @@ import { FilterComponent, MyButton, TableComponent } from "components";
 import { StudentTableColumns } from "../components";
 import { StudentContext } from "../context";
 import { usePageQueryHook } from "hooks";
+import { searchArrayObjectHandler } from "utils";
 
 function StudentPage() {
   const navigate = useNavigate();
-  const { year_id, grade_id, section_id } = usePageQueryHook();
+  const { year_id, grade_id, section_id, search } = usePageQueryHook();
   const {
     students,
     isLoading,
@@ -28,6 +29,11 @@ function StudentPage() {
   useEffect(() => {
     getStudentsHandler(pageQuery);
   }, [year_id, grade_id, section_id]);
+
+  let tempData = [...students];
+  if (search) {
+    tempData = searchArrayObjectHandler(tempData, search);
+  }
   return (
     <PageTemplate
       title={"Student"}
@@ -39,7 +45,12 @@ function StudentPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between"}>
-          <FilterComponent haveGradeFilter haveYearFilter haveSectionFilter />
+          <FilterComponent
+            haveSearch
+            haveGradeFilter
+            haveYearFilter
+            haveSectionFilter
+          />
           <MyButton
             colorType={"primary"}
             name={"Create"}
@@ -52,7 +63,7 @@ function StudentPage() {
             isLoading: isLoading,
           }}
           column={StudentTable}
-          dataSource={students}
+          dataSource={tempData}
         />
       </div>
     </PageTemplate>

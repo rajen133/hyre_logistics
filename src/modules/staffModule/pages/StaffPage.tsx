@@ -9,10 +9,11 @@ import { FilterComponent, MyButton, TableComponent } from "components";
 
 import { StaffTableColumns } from "../components";
 import { StaffContext } from "../context";
+import { searchArrayObjectHandler } from "../../../utils";
 
 function StaffPage() {
   const navigate = useNavigate();
-  const { staff_type_id, position_id } = usePageQueryHook();
+  const { staff_type_id, position_id, search } = usePageQueryHook();
   const {
     staffs,
     isLoading,
@@ -22,11 +23,17 @@ function StaffPage() {
     staff_type: staff_type_id,
     position: position_id,
   };
-  const StaffTable = StaffTableColumns();
 
   useEffect(() => {
     getStaffsHandler(pageQuery);
   }, [position_id, staff_type_id]);
+  const StaffTable = StaffTableColumns();
+
+  let tempData = [...staffs];
+  if (search) {
+    tempData = searchArrayObjectHandler(tempData, search);
+  }
+
   return (
     <PageTemplate
       title={"Staff"}
@@ -38,7 +45,7 @@ function StaffPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between"}>
-          <FilterComponent havePosition haveStaffType />
+          <FilterComponent haveSearch havePosition haveStaffType />
           <MyButton
             colorType={"primary"}
             name={"Create"}
@@ -51,7 +58,7 @@ function StaffPage() {
             isLoading: isLoading,
           }}
           column={StaffTable}
-          dataSource={staffs}
+          dataSource={tempData}
         />
       </div>
     </PageTemplate>

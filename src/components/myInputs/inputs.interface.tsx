@@ -18,6 +18,12 @@ export interface MyTextFieldInterface extends formikTextInputType {
   maxNumber?: number;
   onChangeCallbackHandler?(values);
 }
+export interface MySearchInputInterface extends InputInterface {
+  abbreviation?: string;
+  isNiceToHave?: boolean;
+  placeholder?: string;
+  onChangeCallbackHandler?(values);
+}
 
 export interface MyAD_BSDateInterface extends Partial<formikTextInputType> {
   bsDateFieldName?: string;

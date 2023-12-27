@@ -30,6 +30,9 @@ function StudentTableColumns(
     },
     {
       title: "Name",
+      sort: {
+        dataIndex: "first_name",
+      },
       render(renderData) {
         return (
           <UserTableProfile

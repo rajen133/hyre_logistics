@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface NavLinkInterface {
   icon?: React.ElementType;
@@ -20,6 +20,9 @@ export interface HandlerCallbackInterface {
 
 export interface TableColumnInterface<dataType> {
   title?: string;
+  sort?: {
+    dataIndex: any;
+  };
   render(renderData: dataType, key?: number): React.JSX.Element;
 }
 

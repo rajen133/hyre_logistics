@@ -14,7 +14,7 @@ import { OptionContext } from "context";
 import { Form, Formik } from "formik";
 import { useOptionHook, usePageQueryHook } from "hooks";
 
-import { MyADDateField, MySelectField, MyTextField } from "../myInputs";
+import { MyADDateField, MySearchInput, MySelectField } from "../myInputs";
 
 interface PropsInterface {
   haveGradeFilter?: boolean;
@@ -24,6 +24,7 @@ interface PropsInterface {
   havePosition?: boolean;
   haveSubjectFilter?: boolean;
   haveDateFilter?: boolean;
+  haveSearch?: boolean;
 }
 function FilterComponent({
   haveSectionFilter,
@@ -33,6 +34,7 @@ function FilterComponent({
   havePosition,
   haveSubjectFilter,
   haveDateFilter,
+  haveSearch,
 }: PropsInterface) {
   const {
     options: { yearOptions, gradeOptions, subjectOptions },
@@ -200,6 +202,7 @@ function FilterComponent({
                     name={"date"}
                   />
                 )}
+                {haveSearch && <MySearchInput />}
               </>
             </Form>
           );
