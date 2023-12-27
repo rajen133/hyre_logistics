@@ -3,21 +3,22 @@ import React, { useContext, useEffect, useState } from "react";
 import { Formik } from "formik";
 import { PageTemplate } from "templates";
 import { useNavigate, useParams } from "react-router-dom";
-import { FormSubmitButtonsComponent, FormStepperComponent } from "components";
+import { FormStepperComponent, FormSubmitButtonsComponent } from "components";
 
 import { StaffFormikValue, StaffFormStepper } from "../helpers";
 import { StaffContext } from "../context";
 import {
-  GeneralForm,
-  HealthForm,
   DocumentForm,
   ExperienceForm,
-  QualificationForm,
+  GeneralForm,
+  HealthForm,
   ProfessionalForm,
+  QualificationForm,
 } from "../forms";
 import { PageLinks } from "routes";
-import { ParamsStringEnum } from "interfaces";
-import { AppContext, OptionContext } from "../../../context";
+import { LocalStorageNameEnum, ParamsStringEnum } from "interfaces";
+import { AppContext } from "context";
+import { useFormSaveHook } from "hooks";
 
 function EditStaffPage() {
   const navigate = useNavigate();
@@ -28,7 +29,7 @@ function EditStaffPage() {
     staffDetails,
     handlers: { editStaffHandler, getStaffDetailsHandler },
   } = useContext(StaffContext);
-
+  const { getFormDataHandler, clearFormDataHandler } = useFormSaveHook();
   const [activeFormStep, setActiveStep] = useState(0);
 
   useEffect(() => {
@@ -48,6 +49,7 @@ function EditStaffPage() {
   const submitHandler = async (values, actions) => {
     editStaffHandler(values, actions, {
       onSuccess(): any {
+        clearFormDataHandler(LocalStorageNameEnum.STAFF_FORM);
         navigate(PageLinks.staff.viewStaff);
       },
     });
@@ -91,7 +93,11 @@ function EditStaffPage() {
     >
       <Formik
         enableReinitialize
-        initialValues={StaffFormikValue.initialValues(editID && staffDetails)}
+        initialValues={StaffFormikValue.initialValues(
+          editID
+            ? staffDetails
+            : getFormDataHandler(LocalStorageNameEnum.STAFF_FORM)
+        )}
         validationSchema={StaffFormikValue.validationSchema}
         onSubmit={submitHandler}
       >

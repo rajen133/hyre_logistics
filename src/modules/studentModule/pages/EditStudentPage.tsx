@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Formik } from "formik";
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { FormSubmitButtonsComponent, FormStepperComponent } from "components";
+import { FormStepperComponent, FormSubmitButtonsComponent } from "components";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { StudentContext } from "../context";
@@ -11,19 +11,22 @@ import { StudentFormikValue, StudentFormStepper } from "../helpers";
 
 import {
   AdditionalForm,
-  GeneralForm,
-  FamilyForm,
   DocumentForm,
+  FamilyForm,
+  GeneralForm,
 } from "../forms";
 import {
   AcademicHistoryInterface,
+  LocalStorageNameEnum,
   ParamsStringEnum,
   StudentInterface,
 } from "interfaces";
 import { OptionContext } from "context";
+import { useFormSaveHook } from "hooks";
 
 function EditStudentPage() {
   const navigate = useNavigate();
+  const { getFormDataHandler, clearFormDataHandler } = useFormSaveHook();
   const params = useParams<ParamsStringEnum>();
   const editID = params.id;
   const {
@@ -48,6 +51,7 @@ function EditStudentPage() {
   const submitHandler = async (values, actions) => {
     editStudentHandler(values, actions, {
       onSuccess(): any {
+        clearFormDataHandler(LocalStorageNameEnum.STUDENT_FORM);
         navigate(PageLinks.student.viewStudent);
       },
     });
@@ -93,7 +97,9 @@ function EditStudentPage() {
       <Formik
         enableReinitialize
         initialValues={StudentFormikValue.initialValues(
-          editID && initialValues
+          editID
+            ? initialValues
+            : getFormDataHandler(LocalStorageNameEnum.STUDENT_FORM)
         )}
         validationSchema={StudentFormikValue.validationSchema}
         onSubmit={submitHandler}

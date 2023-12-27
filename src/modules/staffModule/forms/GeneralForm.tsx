@@ -1,48 +1,54 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo } from "react";
 import {
   FormWrapperComponent,
   MyCheckInput,
   MySelectField,
   MyTextField,
   MyUploadFile,
-} from 'components';
-import { AD_BSForm } from 'contents';
+} from "components";
+import { AD_BSForm } from "contents";
 import {
   ConstantEnum,
   GenderTypeEnum,
   IconTypeEnum,
   InformationEnum,
+  LocalStorageNameEnum,
   MaritalStatusEnum,
+  ParamsStringEnum,
   StaffInterface,
-} from 'interfaces';
-import { useOptionHook } from 'hooks';
+} from "interfaces";
+import { useFormSaveHook, useOptionHook } from "hooks";
 import {
   decodeBankOptionsHandler,
   decodeInformationOptionsHandler,
-} from 'utils';
-import { OptionContext } from 'context';
-import { useFormikContext } from 'formik';
+} from "utils";
+import { OptionContext } from "context";
+import { useFormikContext } from "formik";
+import { useParams } from "react-router-dom";
 
 function GeneralForm() {
+  const params = useParams<ParamsStringEnum>();
   const { values } = useFormikContext<StaffInterface>();
+  const { setFormDataHandler } = useFormSaveHook();
+  const isEdit = params?.id;
   const {
     options: { bankOptions },
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
-    InformationEnum.NATIONALITY,
+    InformationEnum.NATIONALITY
   );
   const languageOptions = getInformationOptionHandler(InformationEnum.LANGUAGE);
   const casteOptions = getInformationOptionHandler(InformationEnum.CASTE);
   const hiredByOptions = getInformationOptionHandler(
-    InformationEnum['HIRED-BY'],
+    InformationEnum["HIRED-BY"]
   );
   const staffTypeOptions = getInformationOptionHandler(
-    InformationEnum['STAFF-TYPE'],
+    InformationEnum["STAFF-TYPE"]
   );
   const disabilityOptions = getInformationOptionHandler(
-    InformationEnum.DISABILITY,
+    InformationEnum.DISABILITY
   );
   const isNepaleseNationality = useMemo(() => {
     if (
@@ -54,312 +60,317 @@ function GeneralForm() {
       return false;
     }
   }, [values?.nationality]);
+  useEffect(() => {
+    if (!isEdit) {
+      setFormDataHandler(LocalStorageNameEnum.STAFF_FORM, values);
+    }
+  }, [isEdit, values]);
   return (
-    <div className={'flex flex-col gap-3'}>
-      <FormWrapperComponent title={''}>
-        <div className={'grid grid-cols-10 items-start gap-5'}>
-          <div className={'grid grid-cols-3  col-span-8 gap-3 items-start'}>
+    <div className={"flex flex-col gap-3"}>
+      <FormWrapperComponent title={""}>
+        <div className={"grid grid-cols-10 items-start gap-5"}>
+          <div className={"grid grid-cols-3  col-span-8 gap-3 items-start"}>
             <MySelectField
               option={{
                 selectOptions:
                   decodeInformationOptionsHandler(staffTypeOptions),
               }}
-              inputSize={'sm'}
-              name={'staff_type_id'}
-              label={'Staff Type'}
+              inputSize={"sm"}
+              name={"staff_type_id"}
+              label={"Staff Type"}
               isRequired
             />
             <MyTextField
-              inputSize={'sm'}
-              name={'hired_year'}
-              label={'Hired year'}
-              type={'number'}
-              placeholder={'eg: 2070'}
+              inputSize={"sm"}
+              name={"hired_year"}
+              label={"Hired year"}
+              type={"number"}
+              placeholder={"eg: 2070"}
               isRequired
             />
             <MySelectField
-              inputSize={'sm'}
-              label={'Hired by'}
-              name={'hired_by'}
+              inputSize={"sm"}
+              label={"Hired by"}
+              name={"hired_by"}
               option={{
                 selectOptions: decodeInformationOptionsHandler(hiredByOptions),
               }}
-            />{' '}
+            />{" "}
           </div>
-          <div className={'flex flex-1 justify-center items-end col-span-2'}>
+          <div className={"flex flex-1 justify-center items-end col-span-2"}>
             <MyUploadFile
-              inputSize={'sm'}
-              documentType={'image'}
-              name={'image'}
-              uploadInputLabel={'3X3 passport size photo'}
+              inputSize={"sm"}
+              documentType={"image"}
+              name={"image"}
+              uploadInputLabel={"3X3 passport size photo"}
             />
           </div>
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={'Personal Information'}>
-        <div className={'grid grid-cols-3 gap-3 items-start'}>
+      <FormWrapperComponent title={"Personal Information"}>
+        <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MyTextField
-            inputSize={'sm'}
+            inputSize={"sm"}
             isRequired
-            name={'first_name'}
-            placeholder={'eg: John'}
-            label={'First Name'}
+            name={"first_name"}
+            placeholder={"eg: John"}
+            label={"First Name"}
           />
           <MyTextField
-            inputSize={'sm'}
-            name={'middle_name'}
-            placeholder={'eg: Kumar'}
-            label={'Middle Name'}
+            inputSize={"sm"}
+            name={"middle_name"}
+            placeholder={"eg: Kumar"}
+            label={"Middle Name"}
           />
           <MyTextField
-            inputSize={'sm'}
+            inputSize={"sm"}
             isRequired
-            name={'last_name'}
-            placeholder={'eg: Doe'}
-            label={'Last Name'}
+            name={"last_name"}
+            placeholder={"eg: Doe"}
+            label={"Last Name"}
           />
         </div>
       </FormWrapperComponent>
-      <div className={'grid grid-cols-3 gap-3 items-start'}>
+      <div className={"grid grid-cols-3 gap-3 items-start"}>
         <MyTextField
-          inputSize={'sm'}
-          name={'name_in_nepali'}
-          placeholder={'eg: जोन कुमार डो '}
+          inputSize={"sm"}
+          name={"name_in_nepali"}
+          placeholder={"eg: जोन कुमार डो "}
           isRequired
-          label={'Name (in Nepali)'}
+          label={"Name (in Nepali)"}
         />
         <AD_BSForm
-          size={'sm'}
+          size={"sm"}
           isRequired
           name={{
-            adName: 'dob_ad',
-            bsName: 'dob_bs',
+            adName: "dob_ad",
+            bsName: "dob_bs",
           }}
           label={{
-            bsLabel: 'Date of Birth',
-            adLabel: 'Date of Birth',
+            bsLabel: "Date of Birth",
+            adLabel: "Date of Birth",
           }}
         />
       </div>
-      <div className={'grid grid-cols-3 gap-3 items-start'}>
-        <div className={'flex flex-col gap-2'}>
-          <span className={'input_label text-[12px]'}>
-            Gender <span className={'text-red-500 '}>*</span>
+      <div className={"grid grid-cols-3 gap-3 items-start"}>
+        <div className={"flex flex-col gap-2"}>
+          <span className={"input_label text-[12px]"}>
+            Gender <span className={"text-red-500 "}>*</span>
           </span>
-          <div className={'flex items-center gap-3'}>
+          <div className={"flex items-center gap-3"}>
             <MyCheckInput
-              inputSize={'sm'}
+              inputSize={"sm"}
               iconType={IconTypeEnum.RADIO}
               defaultValue={GenderTypeEnum.MALE}
-              label={'Male'}
-              name={'gender'}
+              label={"Male"}
+              name={"gender"}
             />
             <MyCheckInput
-              inputSize={'sm'}
+              inputSize={"sm"}
               iconType={IconTypeEnum.RADIO}
               defaultValue={GenderTypeEnum?.FEMALE}
-              label={'Female'}
-              name={'gender'}
+              label={"Female"}
+              name={"gender"}
             />
             <MyCheckInput
-              inputSize={'sm'}
+              inputSize={"sm"}
               iconType={IconTypeEnum.RADIO}
               defaultValue={GenderTypeEnum?.OTHER}
-              label={'Other'}
-              name={'gender'}
+              label={"Other"}
+              name={"gender"}
             />
           </div>
         </div>
-        <div className={'flex flex-col gap-2'}>
-          <span className={'input_label text-[12px]'}>
+        <div className={"flex flex-col gap-2"}>
+          <span className={"input_label text-[12px]"}>
             Marital Status
-            <span className={'text-red-500 '}>*</span>
+            <span className={"text-red-500 "}>*</span>
           </span>
-          <div className={'flex items-center gap-3'}>
+          <div className={"flex items-center gap-3"}>
             <MyCheckInput
-              inputSize={'sm'}
+              inputSize={"sm"}
               iconType={IconTypeEnum.RADIO}
               defaultValue={MaritalStatusEnum.MARRIED}
-              label={'Married'}
-              name={'marital_status'}
-            />{' '}
+              label={"Married"}
+              name={"marital_status"}
+            />{" "}
             <MyCheckInput
-              inputSize={'sm'}
+              inputSize={"sm"}
               iconType={IconTypeEnum.RADIO}
               defaultValue={MaritalStatusEnum?.UN_MARRIED}
-              label={'Unmarried'}
-              name={'marital_status'}
+              label={"Unmarried"}
+              name={"marital_status"}
             />
           </div>
         </div>
       </div>
-      <div className={'grid grid-cols-3 gap-3 items-start'}>
+      <div className={"grid grid-cols-3 gap-3 items-start"}>
         <MySelectField
-          inputSize={'sm'}
+          inputSize={"sm"}
           isRequired
-          name={'nationality'}
-          label={'Nationality'}
+          name={"nationality"}
+          label={"Nationality"}
           option={{
             selectOptions: decodeInformationOptionsHandler(nationalityOptions),
           }}
         />
         <MyTextField
-          inputSize={'sm'}
+          inputSize={"sm"}
           isRequired
-          name={'citizenship_no'}
-          placeholder={'eg: 14-4558-1458-11'}
-          label={isNepaleseNationality ? 'Citizenship No.' : 'Passport No.'}
+          name={"citizenship_no"}
+          placeholder={"eg: 14-4558-1458-11"}
+          label={isNepaleseNationality ? "Citizenship No." : "Passport No."}
         />
       </div>
-      <FormWrapperComponent title={'Family Information'}>
-        <div className={'grid grid-cols-3 gap-3  items-start'}>
+      <FormWrapperComponent title={"Family Information"}>
+        <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MyTextField
-            inputSize={'sm'}
-            name={'father_name'}
-            placeholder={'eg: John Doe '}
-            label={'Father Name'}
+            inputSize={"sm"}
+            name={"father_name"}
+            placeholder={"eg: John Doe "}
+            label={"Father Name"}
           />
           <MyTextField
-            inputSize={'sm'}
-            name={'mother_name'}
-            placeholder={'eg: John Doe '}
-            label={'Mother Name'}
+            inputSize={"sm"}
+            name={"mother_name"}
+            placeholder={"eg: John Doe "}
+            label={"Mother Name"}
           />
           {values?.marital_status === 0 && (
             <MyTextField
-              inputSize={'sm'}
-              name={'spouse_name'}
-              placeholder={'eg: John Doe '}
-              label={'Spouse Name'}
+              inputSize={"sm"}
+              name={"spouse_name"}
+              placeholder={"eg: John Doe "}
+              label={"Spouse Name"}
             />
           )}
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={'Contact Information'}>
-        <div className={'grid grid-cols-3 gap-3  items-start'}>
+      <FormWrapperComponent title={"Contact Information"}>
+        <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MyTextField
-            inputSize={'sm'}
+            inputSize={"sm"}
             isRequired
-            name={'permanent_address'}
-            placeholder={'eg: Sundar tole, Jadibutti, Kathmandu '}
-            label={'Permanent Address'}
+            name={"permanent_address"}
+            placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
+            label={"Permanent Address"}
           />
           <MyTextField
-            inputSize={'sm'}
-            name={'temporary_address'}
+            inputSize={"sm"}
+            name={"temporary_address"}
             isRequired
-            placeholder={'eg: Sundar tole, Jadibutti, Kathmandu '}
-            label={'Residential Address'}
+            placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
+            label={"Residential Address"}
           />
           <MyTextField
-            inputSize={'sm'}
+            inputSize={"sm"}
             isRequired
-            name={'contact_no'}
-            placeholder={'eg: 977'}
-            label={'Contact No.'}
+            name={"contact_no"}
+            placeholder={"eg: 977"}
+            label={"Contact No."}
           />
           <MyTextField
-            inputSize={'sm'}
-            name={'email'}
+            inputSize={"sm"}
+            name={"email"}
             isRequired
-            placeholder={'eg: johndoe@smis.com'}
-            label={'Email'}
+            placeholder={"eg: johndoe@smis.com"}
+            label={"Email"}
           />
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={'Bank Information'}>
-        <div className={'grid grid-cols-3 gap-3  items-start'}>
+      <FormWrapperComponent title={"Bank Information"}>
+        <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MySelectField
-            inputSize={'sm'}
-            name={'bank_id'}
-            label={'Name'}
+            inputSize={"sm"}
+            name={"bank_id"}
+            label={"Name"}
             option={{
               selectOptions: decodeBankOptionsHandler(bankOptions),
             }}
           />
           <MyTextField
-            inputSize={'sm'}
-            name={'branch'}
-            placeholder={'eg: Putalisadak, Kathmandu '}
-            label={'Branch'}
+            inputSize={"sm"}
+            name={"branch"}
+            placeholder={"eg: Putalisadak, Kathmandu "}
+            label={"Branch"}
           />
           <MyTextField
-            inputSize={'sm'}
-            name={'account_no'}
-            placeholder={'eg: 1245125454a54aw45 '}
-            label={'Account No.'}
-          />{' '}
+            inputSize={"sm"}
+            name={"account_no"}
+            placeholder={"eg: 1245125454a54aw45 "}
+            label={"Account No."}
+          />{" "}
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={'Document Information'}>
-        <div className={'grid grid-cols-3 gap-3  items-start'}>
+      <FormWrapperComponent title={"Document Information"}>
+        <div className={"grid grid-cols-3 gap-3  items-start"}>
           <MyTextField
-            inputSize={'sm'}
-            name={'license_no'}
-            placeholder={'eg: 1245125454a54aw45 '}
+            inputSize={"sm"}
+            name={"license_no"}
+            placeholder={"eg: 1245125454a54aw45 "}
             label={"Teacher's License No."}
-          />{' '}
+          />{" "}
           <MyTextField
-            inputSize={'sm'}
-            name={'license_issued_date'}
-            type={'date'}
-            label={'License Issued Date'}
-          />{' '}
+            inputSize={"sm"}
+            name={"license_issued_date"}
+            type={"date"}
+            label={"License Issued Date"}
+          />{" "}
           <MyTextField
-            inputSize={'sm'}
-            name={'pan_no'}
-            placeholder={'eg: 123456789 '}
-            label={'PAN No.'}
-          />{' '}
+            inputSize={"sm"}
+            name={"pan_no"}
+            placeholder={"eg: 123456789 "}
+            label={"PAN No."}
+          />{" "}
           <MyTextField
-            inputSize={'sm'}
-            name={'insurance_no'}
-            placeholder={'eg: 1245125454a54aw45 '}
-            label={'Insurance No.'}
-          />{' '}
+            inputSize={"sm"}
+            name={"insurance_no"}
+            placeholder={"eg: 1245125454a54aw45 "}
+            label={"Insurance No."}
+          />{" "}
           <MyTextField
-            inputSize={'sm'}
-            name={'pf_no'}
-            placeholder={'eg: 1245125454a54aw45 '}
-            label={'PF No.'}
-          />{' '}
+            inputSize={"sm"}
+            name={"pf_no"}
+            placeholder={"eg: 1245125454a54aw45 "}
+            label={"PF No."}
+          />{" "}
           <MyTextField
-            inputSize={'sm'}
-            name={'trk_no'}
-            placeholder={'eg: 1245125454a54aw45 '}
-            label={'TRK No.'}
-          />{' '}
+            inputSize={"sm"}
+            name={"trk_no"}
+            placeholder={"eg: 1245125454a54aw45 "}
+            label={"TRK No."}
+          />{" "}
           <MyTextField
-            inputSize={'sm'}
-            name={'cit_no'}
-            placeholder={'eg: 1245125454a54aw45 '}
-            label={'CIT No.'}
+            inputSize={"sm"}
+            name={"cit_no"}
+            placeholder={"eg: 1245125454a54aw45 "}
+            label={"CIT No."}
           />
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={'Other Information'}>
-        <div className={'flex flex-col gap-3  '}>
-          <div className={'grid grid-cols-3 gap-3  items-start'}>
+      <FormWrapperComponent title={"Other Information"}>
+        <div className={"flex flex-col gap-3  "}>
+          <div className={"grid grid-cols-3 gap-3  items-start"}>
             <MySelectField
-              inputSize={'sm'}
-              name={'mother_tongue'}
-              label={'Mother Tongue'}
+              inputSize={"sm"}
+              name={"mother_tongue"}
+              label={"Mother Tongue"}
               option={{
                 selectOptions: decodeInformationOptionsHandler(languageOptions),
               }}
             />
             <MySelectField
-              inputSize={'sm'}
-              name={'caste_id'}
-              label={'Caste'}
+              inputSize={"sm"}
+              name={"caste_id"}
+              label={"Caste"}
               option={{
                 selectOptions: decodeInformationOptionsHandler(casteOptions),
               }}
             />
             <MySelectField
-              inputSize={'sm'}
-              name={'disability_id'}
-              label={'Disability'}
+              inputSize={"sm"}
+              name={"disability_id"}
+              label={"Disability"}
               option={{
                 selectOptions:
                   decodeInformationOptionsHandler(disabilityOptions),

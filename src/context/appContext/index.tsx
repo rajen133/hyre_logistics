@@ -12,6 +12,7 @@ import { Api } from "services";
 
 import { AppContextInterface } from "./interfaces";
 import { OptionContext } from "../optionContext";
+import { useFormSaveHook } from "../../hooks";
 
 export const AppContext = createContext<AppContextInterface>({
   state: {
@@ -50,6 +51,7 @@ const AppProvider = ({ children }) => {
   const [infoMessage, setInfoMessage] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const navigate = useNavigate();
+  const { clearFormDataHandler } = useFormSaveHook();
   const {
     handlers: {
       getInformationHandler,
@@ -104,6 +106,7 @@ const AppProvider = ({ children }) => {
         logoutRedirectHandler();
       }
     } catch (err) {
+      clearFormDataHandler();
       // setErrorState(true, err?.message);
     } finally {
     }
@@ -144,6 +147,7 @@ const AppProvider = ({ children }) => {
       clearAuthToken(AuthTokenENUM.accessToken);
       setAuthenticated(false);
       logoutRedirectHandler();
+      clearFormDataHandler();
     } catch (error) {
     } finally {
       setLoading(false);
