@@ -47,8 +47,8 @@ function PageTemplate({
 
       <div
         className={`${
-          !transparentBg && "bg-white "
-        } rounded-md p-5 overflow-x-scroll `}
+          !transparentBg ? "bg-white  p-5" : " py-2"
+        } rounded-md  overflow-x-scroll `}
       >
         {children}
       </div>

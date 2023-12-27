@@ -32,7 +32,7 @@ function LoginPage() {
         </div>
         <div className={"flex flex-col gap-2 items-center"}>
           <h1 className=" font-displayBold text-[22px]">
-            SMIS - Complete School Management Software
+            GSCAPS - Complete School Management Software
           </h1>
           <p className={"text-[16px] text-center"}>
             "Empower Education, Simplify Success: Unleash Potential with Our

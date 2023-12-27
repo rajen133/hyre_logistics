@@ -17,15 +17,24 @@
     /* change holiday color*/
     @apply text-black
 }
+
+.react-calendar__tile{
+    padding: 2px !important;
+    width: 50px;
+    height: 50px;
+}
+.react-calendar__tile:hover{
+    background-color: white !important;
+    color: black !important;
+}
+
 .react-calendar__tile--now{
-    background-color: #1A73E8 !important;
+    background-color: #1CA3DE !important;
     color: white;
     border-radius: 100px;
     @apply font-semibold
 }
-.react-calendar__tile{
-    border-radius: 100px;
-}
+
 .react-calendar__tile--active{
     border-radius: 100px;
     color: black !important;

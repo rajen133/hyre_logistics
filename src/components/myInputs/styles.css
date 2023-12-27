@@ -53,3 +53,17 @@ input::placeholder {
 .date-picker-modal>div:last-child button{
   @apply h-[25px] w-[25px] text-[12px] p-0 border-0;
 }
+
+input[type="time"],input[type="date"],input[type="datetime-local"] {
+  position: relative;
+}
+
+::-webkit-calendar-picker-indicator {
+  display: block;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  background: transparent;
+}

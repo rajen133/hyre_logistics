@@ -44,41 +44,45 @@ export default function MyADDateField({
   };
   return (
     <div className={`input_container`}>
-      <div className={"flex items-center justify-between"}>
-        <label
-          htmlFor={props?.name}
-          className={`input_label  ${
-            inputSize === "sm"
-              ? "text-[12px]"
-              : inputSize === "md"
-              ? "text-[14px]"
-              : "text-[16px]"
-          }`}
-        >
-          <div>
-            <span>{capitalizeAfterSpace(label)} </span>
-            {abbreviation && (
-              <span
-                className={`  ${
-                  inputSize === "sm"
-                    ? "text-[10px]"
-                    : inputSize === "md"
-                    ? "text-[12px]"
-                    : "text-[14px]"
-                }`}
-              >{`(${abbreviation})`}</span>
-            )}
-          </div>
+      {(label || abbreviation) && (
+        <div className={"flex items-center justify-between"}>
+          <label
+            htmlFor={props?.name}
+            className={`input_label  ${
+              inputSize === "sm"
+                ? "text-[12px]"
+                : inputSize === "md"
+                ? "text-[14px]"
+                : "text-[16px]"
+            }`}
+          >
+            <div>
+              <span>{capitalizeAfterSpace(label)} </span>
+              {abbreviation && (
+                <span
+                  className={`  ${
+                    inputSize === "sm"
+                      ? "text-[10px]"
+                      : inputSize === "md"
+                      ? "text-[12px]"
+                      : "text-[14px]"
+                  }`}
+                >{`(${abbreviation})`}</span>
+              )}
+            </div>
 
-          {(isRequired || isNiceToHave) && (
-            <span
-              className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
-            >
-              *
-            </span>
-          )}
-        </label>
-      </div>
+            {(isRequired || isNiceToHave) && (
+              <span
+                className={`${
+                  isNiceToHave ? "text-blue-500" : "text-red-500"
+                } `}
+              >
+                *
+              </span>
+            )}
+          </label>
+        </div>
+      )}
       <DatePicker
         onInputClick={() => helpers?.setTouched(true)}
         isClearable={true}

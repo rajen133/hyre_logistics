@@ -104,7 +104,7 @@ const AppProvider = ({ children }) => {
         logoutRedirectHandler();
       }
     } catch (err) {
-      setErrorState(true, err?.message);
+      // setErrorState(true, err?.message);
     } finally {
     }
   };

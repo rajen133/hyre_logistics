@@ -36,31 +36,39 @@ function GradeExamDetails({ details }: { details: GradeExamInterface }) {
         </thead>
         <tbody>
           {Array.isArray(details?.details) &&
-            details?.details?.map((e, key) => {
-              const diff = moment(e?.date + " " + e?.end_time).diff(
-                e?.date + " " + e?.start_time,
-                "hour"
-              );
-              return (
-                <tr className={""} key={key}>
-                  <td className={"text-center"}>{key + 1}.</td>
-                  <td className={"max-w-[150px]"}>
-                    {subjectOptionsObject[e?.subject_id]?.name || "-"}
-                  </td>
-                  <td className={"text-center"}>
-                    <span>
-                      {e?.date}
-                      {"  "}
-                      {moment(e?.date + " " + e?.start_time)?.format("hh:mm A")}
-                    </span>
-                  </td>{" "}
-                  <td className={"text-center"}>
-                    {Math.abs(diff)}
-                    {diff > 1 ? " hours" : " hour"}
-                  </td>
-                </tr>
-              );
-            })}
+            details?.details
+              ?.sort((a: any, b: any) => {
+                let val1: any = new Date(a?.date);
+                let val2: any = new Date(b?.date);
+                return val1 - val2;
+              })
+              .map((e, key) => {
+                const diff = moment(e?.date + " " + e?.end_time).diff(
+                  e?.date + " " + e?.start_time,
+                  "hour"
+                );
+                return (
+                  <tr className={""} key={key}>
+                    <td className={"text-center"}>{key + 1}.</td>
+                    <td className={"max-w-[150px]"}>
+                      {subjectOptionsObject[e?.subject_id]?.name || "-"}
+                    </td>
+                    <td className={"text-center"}>
+                      <span>
+                        {e?.date}
+                        {"  "}
+                        {moment(e?.date + " " + e?.start_time)?.format(
+                          "hh:mm A"
+                        )}
+                      </span>
+                    </td>{" "}
+                    <td className={"text-center"}>
+                      {Math.abs(diff)}
+                      {diff > 1 ? " hours" : " hour"}
+                    </td>
+                  </tr>
+                );
+              })}
         </tbody>
       </table>
     </div>

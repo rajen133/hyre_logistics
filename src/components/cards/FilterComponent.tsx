@@ -93,7 +93,7 @@ function FilterComponent({
       >
         {({ handleSubmit, setFieldValue, values }) => {
           return (
-            <Form className={"flex items-center gap-2"}>
+            <Form className={"flex items-start gap-2"}>
               <>
                 {haveYearFilter && (
                   <MySelectField
