@@ -29,7 +29,10 @@ function EditResultPage() {
       });
       identicalSubjectMarks?.forEach((e) => {
         // push only if subjectID is selected
-        if (payload?.subject_id?.includes(e?.subject_id)) {
+        if (
+          payload?.subject_id?.includes(e?.subject_id) &&
+          (e?.obtained_marks?.pr || e?.obtained_marks?.th)
+        ) {
           marks.push(e);
         }
       });
@@ -59,7 +62,11 @@ function EditResultPage() {
       >
         {({ values }) => {
           return (
-            <Form className={"flex flex-col gap-5 overflow-x-scroll"}>
+            <Form
+              className={
+                "flex flex-col gap-5 overflow-x-scroll hideScroll w-full"
+              }
+            >
               <ResultForm />
               {values?.marks?.length > 0 && values?.subject_id?.length > 0 && (
                 <FormSubmitButtonsComponent />
