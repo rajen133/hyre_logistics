@@ -128,9 +128,11 @@ function StudentDetails() {
                     {studentDetails?.first_name} {studentDetails?.middle_name}{" "}
                     {studentDetails?.last_name}
                   </b>
-                  <b className={"text-[12px]"}>
-                    ({studentDetails?.name_in_nepali})
-                  </b>
+                  {studentDetails?.name_in_nepali && (
+                    <b className={"text-[12px]"}>
+                      ({studentDetails?.name_in_nepali})
+                    </b>
+                  )}
                 </div>
                 <div className={"flex items-center gap-14"}>
                   <div>
@@ -167,22 +169,24 @@ function StudentDetails() {
               <div className={"flex items-center gap-2"}>
                 <UserIcon />
                 <span>
-                  {studentDetails?.emergency_contact_person_name}
+                  {studentDetails?.emergency_contact_person_name || "-"}
                 </span>{" "}
               </div>
               <div className={"flex items-center gap-2"}>
                 <PhoneIcon />
                 <span>
-                  {studentDetails?.emergency_contact_person_contact_no}
+                  {studentDetails?.emergency_contact_person_contact_no || "-"}
                 </span>
               </div>
               <div className={"flex items-center gap-2"}>
                 <RelationIcon />
-                <span>{studentDetails?.emergency_contact_person_relation}</span>
+                <span>
+                  {studentDetails?.emergency_contact_person_relation || "-"}
+                </span>
               </div>
               <div className={"flex items-center gap-2"}>
                 <BloodIcon />
-                <span>{studentDetails?.blood_group}</span>
+                <span>{studentDetails?.blood_group || "-"}</span>
               </div>
             </div>
           </div>

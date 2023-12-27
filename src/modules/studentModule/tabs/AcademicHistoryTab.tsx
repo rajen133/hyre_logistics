@@ -91,7 +91,11 @@ function AcademicHistoryTab() {
 
   return (
     <TableComponent
-      dataSource={studentDetails?.academic_histories}
+      dataSource={studentDetails?.academic_histories?.sort((a, b) => {
+        let aValue: any = yearOptionsObject[a?.year_id]?.code;
+        let bValue: any = yearOptionsObject[b?.year_id]?.code;
+        return bValue - aValue;
+      })}
       column={AcademicHistoryColumn()}
     />
   );
