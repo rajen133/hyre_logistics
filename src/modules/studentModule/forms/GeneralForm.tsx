@@ -12,12 +12,11 @@ import {
   GenderTypeEnum,
   IconTypeEnum,
   InformationEnum,
-  LocalStorageNameEnum,
   ParamsStringEnum,
   StudentInterface,
   YearTypeEnum,
 } from "interfaces";
-import { useFormSaveHook, useOptionHook } from "hooks";
+import { useOptionHook } from "hooks";
 import {
   decodeGradeOptionsHandler,
   decodeHouseOptionsHandler,
@@ -33,7 +32,6 @@ import { useParams } from "react-router-dom";
 function GeneralForm() {
   const params = useParams<ParamsStringEnum>();
   const editID = params?.id;
-  const {setFormDataHandler} = useFormSaveHook()
   const { values, setFieldValue } = useFormikContext<StudentInterface>();
   const {
     options: { yearOptions, gradeOptions, sectionOptions, houseOptions },
@@ -69,11 +67,6 @@ function GeneralForm() {
       setFieldValue("admitted_year", activeYear?.code, false);
     }
   }, [yearOptions]);
-  useEffect(() => {
-    if (!editID) {
-      setFormDataHandler(LocalStorageNameEnum.STUDENT_FORM, values);
-    }
-  }, [values]);
 
   return (
     <div className={"flex flex-col gap-3"}>

@@ -123,7 +123,3 @@ export enum HealthStatusType {
 export enum ConstantEnum {
   NEPALESE = "Nepalese",
 }
-export enum LocalStorageNameEnum {
-  STUDENT_FORM = "STUDENT_FORM",
-  STAFF_FORM = "STAFF_FORM",
-}
