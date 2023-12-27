@@ -57,9 +57,9 @@ function AcademicHistoryTab() {
         },
       },
       {
-        title: 'Registration No.',
+        title: 'Symbol No.',
         render(renderData) {
-          return <>{renderData?.registration_no || '-'}</>;
+          return <>{renderData?.symbol_no || '-'}</>;
         },
       },
       {
