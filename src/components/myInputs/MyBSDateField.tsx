@@ -55,7 +55,7 @@ export default function MyBSDateField({
           }`}
         >
           <div>
-            <span>{capitalizeAfterSpace(label)} </span>
+            <span>{label} </span>
             {abbreviation && (
               <span className={"text-[10px]"}>{`(${abbreviation})`}</span>
             )}

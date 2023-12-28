@@ -16,13 +16,18 @@ function LoginPage() {
           "flex flex-col justify-around col-span-7 p-10 bg-blue-500  text-white "
         }
       >
-        <div className={"flex flex-col  "}>
+        <div
+          className={
+            "flex flex-col bg-white w-[100px] h-[100px] rounded-full shadow-md"
+          }
+        >
           <img
             alt={"logo"}
             src={Logo}
-            className={"w-[100px] h-[100px] object-contain"}
+            className={"w-full h-full object-contain"}
           />
         </div>
+
         <div className={"flex items-center justify-center"}>
           <img
             alt={"loginImage"}

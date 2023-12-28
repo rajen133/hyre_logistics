@@ -1,14 +1,15 @@
 import React from "react";
+
 import { useField, useFormikContext } from "formik";
 import NepaliDate from "nepali-date-converter";
-import DatePicker from "react-datepicker";
+import DatePicker from "react-date-picker";
+
+import moment from "moment";
 
 import { MyAD_BSDateInterface } from "./inputs.interface";
 import "./styles.css";
-import moment from "moment";
-import { capitalizeAfterSpace } from "../../utils";
-import "react-datepicker/dist/react-datepicker.css";
-
+import "react-date-picker/dist/DatePicker.css";
+import "react-calendar/dist/Calendar.css";
 export default function MyADDateField({
   label,
   isRequired,
@@ -18,6 +19,8 @@ export default function MyADDateField({
   skipUpdateForAnotherDate,
   abbreviation,
   isNiceToHave,
+  maxDate,
+  minDate,
   ...props
 }: MyAD_BSDateInterface) {
   const { setFieldValue } = useFormikContext();
@@ -57,7 +60,7 @@ export default function MyADDateField({
             }`}
           >
             <div>
-              <span>{capitalizeAfterSpace(label)} </span>
+              <span>{label} </span>
               {abbreviation && (
                 <span
                   className={`  ${
@@ -84,18 +87,15 @@ export default function MyADDateField({
         </div>
       )}
       <DatePicker
-        onInputClick={() => helpers?.setTouched(true)}
-        isClearable={true}
-        clearButtonTitle={"Clear"}
-        value={field?.value}
-        scrollableYearDropdown
-        showMonthDropdown
-        showYearDropdown
+        onFocus={() => helpers?.setTouched(true)}
+        format={"y-MM-dd"}
+        clearIcon={null}
         onChange={onChangeHandler}
-        placeholderText={"YYYY-MM-DD"}
-        className={`w-full input_style hide-date-calendar rounded-md border-gray-200 border-2  ${
-          isError && "border-red-500"
-        }   ${
+        value={field?.value}
+        maxDate={maxDate}
+        minDate={minDate}
+        calendarIcon={(props1) => <div></div>}
+        className={`px-2 ad-date-picker ${isError && "border-red-500"} ${
           inputSize === "sm"
             ? "text-[12px]  h-[30px]"
             : inputSize === "md"
@@ -103,7 +103,6 @@ export default function MyADDateField({
             : "text-[16px] min-h-[40px]"
         }`}
       />
-
       {isError && meta?.error?.trim() && (
         <span
           className={`input_textError ${

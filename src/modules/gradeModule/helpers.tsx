@@ -27,7 +27,7 @@ export const GradeFormikValue = {
 
 export const AssignSubjectFormikValue = {
   subjectsInitialValues: (
-    values?: SubjectDetailsPayloadInterface
+    values?: Partial<SubjectDetailsPayloadInterface>
   ): SubjectDetailsPayloadInterface => {
     return {
       subject_id: values?.subject_id,
@@ -53,6 +53,7 @@ export const AssignSubjectFormikValue = {
       grade_id: values?.grade_id,
       year_id: values?.year_id,
       subjects: [],
+      copy_previous_field: 1,
     };
   },
   validationSchema: yup.object().shape({

@@ -39,7 +39,7 @@ export default function MySearchField({
           }`}
         >
           <div>
-            {label && <span>{capitalizeAfterSpace(label)} </span>}
+            {label && <span>{label} </span>}
             {abbreviation && (
               <span
                 className={`  ${

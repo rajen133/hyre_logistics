@@ -2,6 +2,7 @@ const PageLinks = {
   auth: {
     login: "/auth/login",
   },
+  dashboard: "/",
   profile: {
     profileDetails: "/profile",
     changePassword: "/profile/change-password",

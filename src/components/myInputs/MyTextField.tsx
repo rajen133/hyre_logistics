@@ -49,7 +49,7 @@ export default function MyTextField({
           }`}
         >
           <div>
-            {label && <span>{capitalizeAfterSpace(label)} </span>}
+            {label && <span>{label} </span>}
             {abbreviation && (
               <span
                 className={`  ${

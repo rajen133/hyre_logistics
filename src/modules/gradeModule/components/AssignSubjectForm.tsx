@@ -3,6 +3,7 @@ import { useFormikContext, FieldArray } from "formik";
 import {
   FormWrapperComponent,
   MyButton,
+  MyCheckInput,
   MySelectField,
   MyTextField,
 } from "components";
@@ -68,17 +69,6 @@ function AssignSubjectForm() {
       <div className={"grid grid-cols-4 gap-5 items-start"}>
         <MySelectField
           isClearable
-          isRequired
-          inputSize={"md"}
-          label={"Grade"}
-          name={"grade_id"}
-          option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-          }}
-        />
-        <MySelectField
-          isClearable
-          isRequired
           inputSize={"md"}
           label={"Year"}
           name={"year_id"}
@@ -86,12 +76,29 @@ function AssignSubjectForm() {
             selectOptions: decodeYearOptionsHandler(yearOptions),
           }}
         />
+        <MySelectField
+          isClearable
+          inputSize={"md"}
+          label={"Grade"}
+          name={"grade_id"}
+          option={{
+            selectOptions: decodeGradeOptionsHandler(gradeOptions),
+          }}
+        />
       </div>
       {values?.year_id && values?.grade_id && (
-        <FormWrapperComponent title={"Subjects"}>
+        <FormWrapperComponent
+          title={"Subjects"}
+          rightChildren={
+            <MyCheckInput
+              name={"copy_previous_field"}
+              label={"Copy the Previous field"}
+            />
+          }
+        >
           <FieldArray
             name={"subjects"}
-            render={({ push, remove, insert }) => {
+            render={({ push, remove }) => {
               return (
                 <div className={"flex flex-col gap-2"}>
                   {values?.subjects?.map((e, index) => {
@@ -110,23 +117,6 @@ function AssignSubjectForm() {
                             iconType={IconTypeEnum.DELETE}
                             onClick={() => remove(index)}
                           />
-                          <MyButton
-                            size={"md"}
-                            name={"Duplicate"}
-                            isOutline
-                            colorType={"blue"}
-                            iconType={IconTypeEnum.DUPLICATE}
-                            onClick={() =>
-                              insert(
-                                index + 1,
-                                AssignSubjectFormikValue.subjectsInitialValues({
-                                  ...e,
-                                  subject_id: "",
-                                  code: "",
-                                })
-                              )
-                            }
-                          />
                         </div>
                       </div>
                     );
@@ -137,7 +127,15 @@ function AssignSubjectForm() {
                       isOutline
                       name={"Add More"}
                       onClick={() => {
-                        push(AssignSubjectFormikValue.subjectsInitialValues());
+                        push(
+                          AssignSubjectFormikValue.subjectsInitialValues({
+                            ...(values?.subjects?.length > 0
+                              ? values?.subjects[0]
+                              : {}),
+                            subject_id: "",
+                            code: "",
+                          })
+                        );
                       }}
                       iconType={IconTypeEnum.ADD}
                     />
@@ -222,7 +220,6 @@ function SubjectFormComponent({ index }: { index: number }) {
       />
       <MyTextField
         inputSize={"sm"}
-        disabled
         name={`subjects.${index}.code`}
         placeholder={"Code"}
         label={"Code"}

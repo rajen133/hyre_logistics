@@ -32,6 +32,8 @@ export interface MyAD_BSDateInterface extends Partial<formikTextInputType> {
   skipUpdateForAnotherDate?: boolean;
   abbreviation?: string;
   isNiceToHave?: boolean;
+  maxDate?: Date;
+  minDate?: Date;
 }
 
 type formikSelectInputType = React.SelectHTMLAttributes<HTMLSelectElement> &

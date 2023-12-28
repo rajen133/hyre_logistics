@@ -226,7 +226,6 @@ function GeneralForm() {
         />
         <MyTextField
           inputSize={"sm"}
-          isRequired
           name={"national_id"}
           placeholder={"eg: 14-4558-1458-11"}
           label={isNepaleseNationality ? "National ID" : "Passport No."}

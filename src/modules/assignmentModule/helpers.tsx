@@ -34,6 +34,7 @@ export const AssignmentFormikValues = {
       .test("custom-validation", "Invalid field value", function (value) {
         const { message, isError } = validateDateHandler(value, {
           futureOnly: true,
+          todayAlso: true,
         });
         return (
           !isError ||
@@ -44,7 +45,29 @@ export const AssignmentFormikValues = {
         );
       })
       .required("Due date field is required"),
-    time: yup.string().required("Time field is required"),
+    time: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const date = this?.parent?.due_date;
+        if (!date) {
+          return this.createError({
+            path: "time",
+            message: "Please select a date before selecting time",
+          });
+        }
+        const fullDateTime = date + " " + value;
+        const { isError } = validateDateHandler(fullDateTime, {
+          futureOnly: true,
+        });
+        return (
+          !isError ||
+          this.createError({
+            path: "time",
+            message: "Please select a future time",
+          })
+        );
+      })
+      .required("Time field is required"),
     submit_after_deadline: yup.number(),
     is_compulsory: yup.number(),
     point: yup.number().min(0, "Invalid point"),

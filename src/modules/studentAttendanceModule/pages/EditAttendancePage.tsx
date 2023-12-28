@@ -82,7 +82,7 @@ const AttendanceFromWrapper = () => {
     })();
   }, [students, details]);
   return (
-    <Form className={"flex flex-col gap-5 overflow-x-scroll"}>
+    <Form className={"flex flex-col gap-5 "}>
       <AttendanceFilterForm setFilterExecuted={setFilterExecuted} />
       {isDetailsLoading && (
         <div className={"text-center text-gray-300 text-[14px]"}>

@@ -39,14 +39,18 @@ function ResultForm() {
     gradeID: values?.grade_id,
   });
   const sectionOptions = getSectionOptionsHandler(values?.grade_id);
-  const subjectOptions: SelectOptionInterface[] = examRoutine?.details?.map(
-    (e) => {
+  const subjectOptions: SelectOptionInterface[] = examRoutine?.details
+    ?.sort((a, b) => {
+      let aSubPriority = subjectOptionsObject[a?.subject_id]?.priority;
+      let bSubPriority = subjectOptionsObject[b?.subject_id]?.priority;
+      return aSubPriority - bSubPriority;
+    })
+    .map((e) => {
       return {
         value: e?.subject_id,
         label: subjectOptionsObject[e?.subject_id]?.name || "-",
       };
-    }
-  );
+    });
   useEffect(() => {
     (async () => {
       if (

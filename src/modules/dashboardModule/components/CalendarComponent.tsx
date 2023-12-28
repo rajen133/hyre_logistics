@@ -1,15 +1,15 @@
-import React, { useContext } from 'react';
-import Calendar from 'react-calendar';
-import 'react-calendar/dist/Calendar.css';
-import './styles.css';
-import { DashboardContext } from 'context';
-import { EventTypeEnum } from 'interfaces';
+import React, { useContext } from "react";
+import Calendar from "react-calendar";
+import "react-calendar/dist/Calendar.css";
+import "./styles.css";
+import { DashboardContext } from "context";
+import { EventTypeEnum } from "interfaces";
 
 function CalendarComponent() {
   const { events } = useContext(DashboardContext);
   return (
     <div
-      className={'grid grid-cols-12 flex-col gap-3 bg-white  rounded-md p-5 '}
+      className={"grid grid-cols-12 flex-col gap-3 bg-white  rounded-md p-5 "}
     >
       <div className={"col-span-7"}>
         <Calendar className={"border-none w-[95%]"} />

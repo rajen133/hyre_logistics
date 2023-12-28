@@ -1,15 +1,16 @@
 import React, { useContext, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import Logo from "assets/images/gsLogo.png";
 import { IconTypeEnum, NavLinkInterface } from "interfaces";
 import { getIconHelper } from "utils";
-import { NavLinks } from "routes";
+import { NavLinks, PageLinks } from "routes";
 import "./styles.css";
 import { AppContext } from "context";
 function SideNavComponent() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const navigate = useNavigate();
   const [globalActiveState, setGlobalActiveState] = useState(null);
   return (
     <div
@@ -19,7 +20,10 @@ function SideNavComponent() {
       }
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex items-center gap-3 w-full cursor-pointer"}>
+        <div
+          onClick={() => navigate(PageLinks.dashboard)}
+          className={"flex items-center gap-3 w-full cursor-pointer"}
+        >
           <img
             src={profileDetails?.tenant?.logo || Logo}
             className={"w-[40px] h-[40px] object-contain bg-white rounded-md"}

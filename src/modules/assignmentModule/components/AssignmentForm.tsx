@@ -100,7 +100,12 @@ function AssignmentForm() {
         </div>
       </div>
       <div className={"grid grid-cols-3 items-start gap-5"}>
-        <MyADDateField isRequired name={"due_date"} label={"Due Date"} />
+        <MyADDateField
+          minDate={new Date()}
+          isRequired
+          name={"due_date"}
+          label={"Due Date"}
+        />
         <MyTextField
           isRequired
           name={"time"}

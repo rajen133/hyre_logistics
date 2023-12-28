@@ -28,7 +28,7 @@ export default function MyTextAreaField({
         }`}
       >
         <div>
-          <span>{capitalizeAfterSpace(label)} </span>
+          <span>{label} </span>
           {abbreviation && (
             <span
               className={`  ${

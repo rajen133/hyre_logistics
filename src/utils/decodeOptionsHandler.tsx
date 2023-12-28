@@ -87,23 +87,27 @@ export const decodeExamTypeOptionsHandler = (
 export const decodeSubjectOptionsHandler = (
   subjects: SubjectInterface[]
 ): SelectOptionInterface[] => {
-  return subjects?.map((e) => {
-    return {
-      label: e?.name,
-      value: e?.id,
-    };
-  });
+  return subjects
+    ?.sort((a, b) => a?.priority - b?.priority)
+    .map((e) => {
+      return {
+        label: e?.name,
+        value: e?.id,
+      };
+    });
 };
 export const decodeGradeSubjectOptionsHandler = (
   subjects: SubjectInterface[],
   subjectOptions: { [id: string]: SubjectInterface }
 ): SelectOptionInterface[] => {
-  return subjects?.map((e) => {
-    return {
-      label: subjectOptions[e?.subject_id]?.name,
-      value: e?.subject_id,
-    };
-  });
+  return subjects
+    ?.sort((a, b) => a?.priority - b?.priority)
+    ?.map((e) => {
+      return {
+        label: subjectOptions[e?.subject_id]?.name,
+        value: e?.subject_id,
+      };
+    });
 };
 export const decodeSectionOptionsHandler = (
   subjects: SectionInterface[]

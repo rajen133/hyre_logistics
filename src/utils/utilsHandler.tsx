@@ -76,10 +76,15 @@ export function validateDateHandler(
     maxDate?: Date;
     pastOnly?: boolean;
     futureOnly?: boolean;
+    todayAlso?: boolean;
   }
 ) {
   const selectedDate = new Date(dateInput);
   const currentDate = new Date();
+  if (dateValidation?.todayAlso) {
+    selectedDate.setHours(0, 0, 0, 0);
+    currentDate.setHours(0, 0, 0, 0);
+  }
   let message,
     isError = false;
   if (dateValidation.minDate) {

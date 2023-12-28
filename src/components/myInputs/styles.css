@@ -67,3 +67,32 @@ input[type="time"],input[type="date"],input[type="datetime-local"] {
   position: absolute;
   background: transparent;
 }
+
+.react-date-picker{
+  @apply border-2 border-gray-200 rounded-md
+}
+.react-date-picker__wrapper{
+  border: none !important;
+  height: auto;
+}
+
+.react-date-picker__calendar{
+  border: none !important;
+  width: 350px !important;
+  font-size: 16px !important;
+  @apply  rounded-md shadow-md
+}
+.react-calendar{
+  border: none !important;
+}
+
+.react-date-picker__inputGroup__input{
+  background-color: transparent !important;
+  padding: 0px !important;
+}
+.react-date-picker__inputGroup>input{
+  font-size: inherit !important;
+}
+.react-date-picker__inputGroup__input--hasLeadingZero{
+margin: 0px !important;
+}

@@ -5,16 +5,18 @@ interface PropsInterface {
   children?: any;
   description?: string;
   subTitle?: string;
+  rightChildren?: any;
 }
 const FormWrapperComponent = ({
   title,
   children,
   description,
   subTitle,
+  rightChildren,
 }: PropsInterface) => {
   return (
     <div className={"flex flex-col"}>
-      <div className={"flex py-2 "}>
+      <div className={"flex py-2 items-center justify-between"}>
         <div className={"flex flex-col"}>
           {title && (
             <span className={"text-tBlack text-[18px] font-displayBold"}>
@@ -32,6 +34,7 @@ const FormWrapperComponent = ({
             </p>
           )}
         </div>
+        {rightChildren && rightChildren}
       </div>
       <div className={"py-2"}>{children}</div>
     </div>

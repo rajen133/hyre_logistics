@@ -111,6 +111,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
           inputSize={"sm"}
           label={"Date"}
           name={"date"}
+          maxDate={new Date()}
         />
       </div>
       <div className={"flex items-center justify-end gap-2"}>

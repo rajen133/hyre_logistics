@@ -1,5 +1,5 @@
 import React from "react";
-import { AiOutlineMore } from "react-icons/ai";
+import { LuMoreVertical } from "react-icons/lu";
 import Popup from "reactjs-popup";
 
 import { MyMoreOptionsButtonInterface } from "./buttons.interface";
@@ -16,8 +16,12 @@ export default function MoreOptionsButton({
       disabled={options?.length < 1}
       trigger={
         <button className="button" data-testid="more-options-button">
-          <div className={"rounded-full p-1 border-2 text-gray-500 bg-white"}>
-            <AiOutlineMore fontSize={16} />
+          <div
+            className={
+              "rounded-full p-1 border-[1px] border-primary text-primary bg-white"
+            }
+          >
+            <LuMoreVertical fontSize={16} />
           </div>
         </button>
       }
