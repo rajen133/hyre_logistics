@@ -63,6 +63,11 @@ const NavLinks: NavLinkInterface[] = [
         name: 'List',
         id: 'staff-list',
       },
+      {
+        path: PageLinks?.staff?.importData,
+        name: "Import",
+        id: "student-import",
+      },
     ],
   },
   {

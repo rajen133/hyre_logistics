@@ -17,6 +17,7 @@ const PageLinks = {
   staff: {
     viewStaff: "/staff",
     createStaff: "/staff/create",
+    importData: "/staff/import",
     viewStaffDetails: (id: string) => `/staff/profile/${id}`,
     editStaffDetails: (id: string) => `/staff/edit/${id}`,
   },

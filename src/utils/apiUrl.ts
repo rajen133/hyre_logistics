@@ -136,6 +136,7 @@ export default {
     get_staffs: `/record/api/v1/staff`,
     get_staffDetails: (id: string) => `/record/api/v1/staff/${id}`,
     post_addStaff: `/record/api/v1/staff`,
+    post_importStaff: `/record/api/v1/staff/import`,
     delete_staff: (id: string) => `/record/api/v1/staff/${id}`,
     put_editStaff: (id: string) => `/record/api/v1/staff/${id}`,
   },

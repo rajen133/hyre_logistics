@@ -18,6 +18,7 @@ interface ContextInterface {
   handlers: {
     getStaffsHandler(query?: any);
     getStaffDetailsHandler(itemID: string);
+    importStaffDetailsHandler(values: any);
     editStaffHandler(
       values,
       actions?: FormikHelpers<StaffInterface>,
@@ -37,6 +38,7 @@ export const StaffContext = createContext<ContextInterface>({
     editStaffHandler(values, actions, callback) {},
     deleteStaffHandler(itemID, callback) {},
     getStaffDetailsHandler(itemID: string) {},
+    importStaffDetailsHandler(values: any) {},
   },
 });
 
@@ -64,6 +66,18 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    async importStaffDetailsHandler(values) {
+      try {
+        setLoadingState(true);
+        await postApi(ApiUrl.staff.post_importStaff, {
+          ...values,
+        });
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoadingState(false);
       }
     },
     async getStaffDetailsHandler(itemID: string) {

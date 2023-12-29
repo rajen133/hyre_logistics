@@ -1,6 +1,11 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { EditStaffPage, StaffPage, StaffDetailsPage } from "./pages";
+import {
+  EditStaffPage,
+  StaffPage,
+  StaffDetailsPage,
+  ImportStaffDetailsPage,
+} from "./pages";
 import { ParamsStringEnum } from "interfaces";
 import {
   GeneralTab,
@@ -18,6 +23,7 @@ function Index() {
     <Route path="/staff" Component={StudentContextProvider}>
       <Route path={""} element={<StaffPage />} />
       <Route path={"create"} element={<EditStaffPage />} />
+      <Route path={"import"} element={<ImportStaffDetailsPage />} />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={<EditStaffPage />}
