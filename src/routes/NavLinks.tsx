@@ -1,160 +1,165 @@
-import { IconTypeEnum, NavLinkInterface } from "interfaces";
-import { PageLinks } from "./index";
-import { getIconHelper } from "utils";
+import { IconTypeEnum, NavLinkInterface } from 'interfaces';
+import { PageLinks } from './index';
+import { getIconHelper } from 'utils';
 
 const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum?.DASHBOARD),
-    name: "Dashboard",
-    path: "/",
-    id: "menu-dashboard",
+    name: 'Dashboard',
+    path: '/',
+    id: 'menu-dashboard',
   },
   {
     icon: getIconHelper(IconTypeEnum?.ASSIGNMENT),
-    name: "Assignments",
-    id: "menu-assignments",
+    name: 'Assignments',
+    id: 'menu-assignments',
     children: [
       {
         path: PageLinks?.assignments?.createAssignment,
-        name: "Create",
-        id: "assignment-create",
+        name: 'Create',
+        id: 'assignment-create',
       },
       {
         path: PageLinks?.assignments?.listAssignment,
-        name: "List",
-        id: "assignment-list",
+        name: 'List',
+        id: 'assignment-list',
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.STUDENT),
-    name: "Students",
-    id: "menu-students",
+    name: 'Students',
+    id: 'menu-students',
     children: [
       {
         path: PageLinks?.student?.createStudent,
-        name: "Create",
-        id: "student-create",
+        name: 'Create',
+        id: 'student-create',
       },
       {
         path: PageLinks?.student?.viewStudent,
         name: "List",
         id: "student-list",
       },
+      {
+        path: PageLinks?.student?.importData,
+        name: "Import",
+        id: "student-import",
+      },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.STAFF),
-    name: "Staffs",
-    id: "menu-staffs",
+    name: 'Staffs',
+    id: 'menu-staffs',
     children: [
       {
         path: PageLinks?.staff?.createStaff,
-        name: "Create",
-        id: "staff-create",
+        name: 'Create',
+        id: 'staff-create',
       },
       {
         path: PageLinks?.staff?.viewStaff,
-        name: "List",
-        id: "staff-list",
+        name: 'List',
+        id: 'staff-list',
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.ATTENDANCE),
-    name: "Attendance",
-    id: "menu-attendance",
+    name: 'Attendance',
+    id: 'menu-attendance',
     children: [
       {
-        name: "Student",
-        id: "submenu-student-attendance",
+        name: 'Student',
+        id: 'submenu-student-attendance',
         path: PageLinks?.studentAttendance?.list,
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.CALENDER),
-    name: "Calendar",
-    id: "menu-calendar",
+    name: 'Calendar',
+    id: 'menu-calendar',
     children: [
       {
-        name: "Event",
-        id: "submenu-event",
+        name: 'Event',
+        id: 'submenu-event',
         path: PageLinks?.event?.list,
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.EXAM),
-    name: "Examination",
-    id: "menu-examination",
+    name: 'Examination',
+    id: 'menu-examination',
     children: [
       {
-        name: "Exam",
-        id: "submenu-exam",
+        name: 'Exam',
+        id: 'submenu-exam',
         children: [
           {
             path: PageLinks?.exam?.createExam,
-            name: "Create",
-            id: "exam-create",
+            name: 'Create',
+            id: 'exam-create',
           },
           {
             path: PageLinks?.exam?.listExam,
-            name: "List",
-            id: "exam-list",
+            name: 'List',
+            id: 'exam-list',
           },
         ],
       },
       {
-        name: "Grade wise Exam",
-        id: "submenu-grade-exam",
+        name: 'Grade wise Exam',
+        id: 'submenu-grade-exam',
         children: [
           {
             path: PageLinks?.gradeExam?.createGradeExam,
-            name: "Create",
-            id: "grade-exam-create",
+            name: 'Create',
+            id: 'grade-exam-create',
           },
           {
             path: PageLinks?.gradeExam?.listGradeExam,
-            name: "List",
-            id: "grade-exam-list",
+            name: 'List',
+            id: 'grade-exam-list',
           },
         ],
       },
       {
-        name: "Exam Schedule",
+        name: 'Exam Schedule',
         path: PageLinks?.gradeExam?.examSchedule,
-        id: "submenu-schedule",
+        id: 'submenu-schedule',
         children: [],
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.QUESTION),
-    name: "Question",
-    id: "submenu-question",
+    name: 'Question',
+    id: 'submenu-question',
     children: [
       {
         path: PageLinks?.question?.create,
-        name: "Create",
-        id: "question-create",
+        name: 'Create',
+        id: 'question-create',
       },
       {
         path: PageLinks?.question?.list,
-        name: "List",
-        id: "question-list",
+        name: 'List',
+        id: 'question-list',
       },
       {
         path: PageLinks?.question?.generateQuestion,
-        name: "Generate",
-        id: "question-generate",
+        name: 'Generate',
+        id: 'question-generate',
       },
     ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.RESULT),
-    name: "Result",
-    id: "submenu-result",
+    name: 'Result',
+    id: 'submenu-result',
     children: [
       {
         path: PageLinks?.result?.create,
@@ -165,12 +170,12 @@ const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.SETTING),
-    name: "Setup",
-    id: "menu-setup",
+    name: 'Setup',
+    id: 'menu-setup',
     children: [
       {
-        name: "Grade",
-        id: "submenu-grade",
+        name: 'Grade',
+        id: 'submenu-grade',
         // children: [
         //   {
         //     path: PageLinks?.grade?.createGrade,
@@ -185,8 +190,8 @@ const NavLinks: NavLinkInterface[] = [
         // ],
       },
       {
-        name: "Section",
-        id: "submenu-section",
+        name: 'Section',
+        id: 'submenu-section',
         // // children: [
         // //   {
         //     path: PageLinks?.section?.createSection,
@@ -201,8 +206,8 @@ const NavLinks: NavLinkInterface[] = [
         // ],
       },
       {
-        name: "House",
-        id: "submenu-house",
+        name: 'House',
+        id: 'submenu-house',
         // children: [
         //   {
         //     name: 'Create',
@@ -217,8 +222,8 @@ const NavLinks: NavLinkInterface[] = [
         // ],
       },
       {
-        name: "Subject",
-        id: "submenu-subject",
+        name: 'Subject',
+        id: 'submenu-subject',
         // children: [
         //   {
         //     path: PageLinks?.subject?.createSubject,
@@ -233,8 +238,8 @@ const NavLinks: NavLinkInterface[] = [
         // ],
       },
       {
-        name: "Year",
-        id: "submenu-year",
+        name: 'Year',
+        id: 'submenu-year',
         // children: [
         //   {
         //     path: PageLinks?.year?.createYear,
@@ -249,8 +254,8 @@ const NavLinks: NavLinkInterface[] = [
         // ],
       },
       {
-        name: "Bank",
-        id: "submenu-bank",
+        name: 'Bank',
+        id: 'submenu-bank',
         // children: [
         //   {
         //     path: PageLinks?.bank?.createBank,
@@ -265,8 +270,8 @@ const NavLinks: NavLinkInterface[] = [
         // ],
       },
       {
-        name: "Exam Type",
-        id: "submenu-exam-type",
+        name: 'Exam Type',
+        id: 'submenu-exam-type',
         // children: [
         //   {
         //     path: PageLinks?.examTypes?.createExamTypes,
@@ -281,8 +286,8 @@ const NavLinks: NavLinkInterface[] = [
         // ],
       },
       {
-        name: "Question Category",
-        id: "submenu-question",
+        name: 'Question Category',
+        id: 'submenu-question',
         // children: [
         //   {
         //     path: PageLinks?.questionCategory?.create,

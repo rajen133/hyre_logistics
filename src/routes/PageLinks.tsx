@@ -9,6 +9,7 @@ const PageLinks = {
   },
   student: {
     viewStudent: "/students",
+    importData: "/students/import",
     createStudent: "/students/create",
     editStudent: (id: string) => `/students/edit/${id}`,
     viewStudentDetails: (id: string) => `/students/profile/${id}`,

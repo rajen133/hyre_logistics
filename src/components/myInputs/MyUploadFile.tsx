@@ -14,6 +14,7 @@ export default function MyUploadFile({
   inputSize,
   isRequired,
   uploadInputLabel,
+  supportedFormat,
   ...props
 }: MyUploadDocumentInterface) {
   const [field, meta, helpers] = useField(props);
@@ -28,6 +29,18 @@ export default function MyUploadFile({
     try {
       handlers?.setLoadingState(true);
       let file = e?.target?.files[0];
+      const fileExtension = file?.name?.split(".")?.pop()?.toLowerCase();
+      if (
+        supportedFormat?.length > 0 &&
+        !supportedFormat?.includes(fileExtension)
+      ) {
+        handlers?.setErrorState(
+          true,
+          `Please select a valid file (${supportedFormat?.join(", ")})`
+        );
+        helpers?.setTouched(true);
+        return;
+      }
       const bodyFormData = new FormData();
       bodyFormData.append("file", file);
       let res: any = await postFormApi(
@@ -73,70 +86,74 @@ export default function MyUploadFile({
           {isRequired && <span className={"text-red-500 "}>*</span>}
         </label>
       )}
-      <div className="flex flex-col flex-1  cursor-pointer">
-        {(isMultiple || !field.value) && (
-          <label>
-            {!isMultiple && documentType === "image" ? (
-              <div
-                className={
-                  "flex flex-1 items-center justify-center border-2 border-blue-400  w-[160px] h-[160px]  cursor-pointer"
-                }
-              >
+      {(isMultiple || !field.value) && (
+        <div className="flex flex-col flex-1  cursor-pointer">
+          {(isMultiple || !field.value) && (
+            <label>
+              {!isMultiple && documentType === "image" ? (
                 <div
-                  className={"flex items-center justify-center flex-col gap-2"}
+                  className={
+                    "flex flex-1 items-center justify-center border-2 border-blue-400  w-[160px] h-[160px]  cursor-pointer"
+                  }
                 >
-                  <div className={"bg-blue-100 p-3 rounded-full"}>
-                    <UploadIcon className={"text-blue-500 text-[32px]"} />
+                  <div
+                    className={
+                      "flex items-center justify-center flex-col gap-2"
+                    }
+                  >
+                    <div className={"bg-blue-100 p-3 rounded-full"}>
+                      <UploadIcon className={"text-blue-500 text-[32px]"} />
+                    </div>
+                    <span className={"text-[14px] text-blue-400 text-center"}>
+                      {uploadInputLabel}
+                    </span>
                   </div>
-                  <span className={"text-[14px] text-blue-400 text-center"}>
-                    {uploadInputLabel}
-                  </span>
                 </div>
-              </div>
-            ) : (
-              <div
-                className={`flex items-center justify-center gap-2 hover:border-blue-500 ${
-                  isError && "border-red-500"
-                } text-gray-500 cursor-pointer border-dotted border-2 p-2 rounded-md`}
-              >
-                <UploadIcon className={"text-[22px]"} />
-                <b
-                  className={` ${
-                    inputSize === "sm"
-                      ? "text-[12px]"
-                      : inputSize === "md"
-                      ? "text-[14px]"
-                      : "text-[16px]"
-                  }`}
+              ) : (
+                <div
+                  className={`flex items-center justify-center gap-2 hover:border-blue-500 ${
+                    isError && "border-red-500"
+                  } text-gray-500 cursor-pointer border-dotted border-2 p-2 rounded-md`}
                 >
-                  Browse files to attach
-                </b>
-              </div>
-            )}
+                  <UploadIcon className={"text-[22px]"} />
+                  <b
+                    className={` ${
+                      inputSize === "sm"
+                        ? "text-[12px]"
+                        : inputSize === "md"
+                        ? "text-[14px]"
+                        : "text-[16px]"
+                    }`}
+                  >
+                    Browse files to attach
+                  </b>
+                </div>
+              )}
 
-            <input
-              className="hidden"
-              type="file"
-              accept={props?.accept}
-              name={field.name}
-              onChange={changeHandler}
-            />
-          </label>
-        )}
-        {isError && meta?.error?.trim() && (
-          <span
-            className={`input_textError ${
-              inputSize === "sm"
-                ? "text-[12px]"
-                : inputSize === "md"
-                ? "text-[14px]"
-                : "text-[16px]"
-            } `}
-          >
-            * {meta.error}
-          </span>
-        )}
-      </div>
+              <input
+                className="hidden"
+                type="file"
+                accept={props?.accept}
+                name={field.name}
+                onChange={changeHandler}
+              />
+            </label>
+          )}
+          {isError && meta?.error?.trim() && (
+            <span
+              className={`input_textError ${
+                inputSize === "sm"
+                  ? "text-[12px]"
+                  : inputSize === "md"
+                  ? "text-[14px]"
+                  : "text-[16px]"
+              } `}
+            >
+              * {meta.error}
+            </span>
+          )}
+        </div>
+      )}
       {/*selected doc*/}
       <div className="flex flex-1 flex-col gap-2">
         {isMultiple

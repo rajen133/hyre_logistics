@@ -65,6 +65,7 @@ type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &
 export interface MyUploadDocumentInterface extends formikDocumentType {
   documentType: "image" | "document";
   uploadInputLabel?: string;
+  supportedFormat?: string[];
 }
 type formikTextAreaType = React.InputHTMLAttributes<HTMLTextAreaElement> &
   FieldConfig<any> &

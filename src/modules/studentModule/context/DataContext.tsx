@@ -17,6 +17,7 @@ interface ContextInterface {
   handlers: {
     getStudentsHandler(query?: any);
     getStudentDetailsHandler(itemID: string);
+    importStudentDetailsHandler(values);
     editStudentHandler(
       values,
       actions?: FormikHelpers<StudentInterface>,
@@ -36,6 +37,7 @@ export const StudentContext = createContext<ContextInterface>({
     getStudentDetailsHandler(itemID: string) {},
     editStudentHandler(values, actions, callback) {},
     deleteStudentHandler(item, callback) {},
+    importStudentDetailsHandler(values) {},
   },
 });
 
@@ -62,6 +64,18 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    async importStudentDetailsHandler(values) {
+      try {
+        setLoadingState(true);
+        await postApi(ApiUrl.student.post_importStudent, {
+          ...values,
+        });
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoadingState(false);
       }
     },
     async getStudentDetailsHandler(itemID: string) {
