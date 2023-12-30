@@ -29,6 +29,10 @@ export default function MyADDateField({
   const onChangeHandler = async (e) => {
     try {
       let value: any = moment(e).format("YYYY-MM-DD");
+      if (value > new Date("3000-1-1")) {
+        alert("Err");
+        return;
+      }
       helpers?.setValue(value);
       if (bsDateFieldName && !skipUpdateForAnotherDate) {
         //  convert it to bs
@@ -45,6 +49,7 @@ export default function MyADDateField({
       helpers.setError("invalid");
     }
   };
+
   return (
     <div className={`input_container`}>
       {(label || abbreviation) && (
@@ -92,9 +97,12 @@ export default function MyADDateField({
         clearIcon={null}
         onChange={onChangeHandler}
         value={field?.value}
-        maxDate={maxDate}
+        maxDate={
+          maxDate ||
+          new Date(new Date().setFullYear(new Date().getFullYear() + 5))
+        }
         minDate={minDate}
-        calendarIcon={(props1) => <div></div>}
+        calendarIcon={null}
         className={`px-2 ad-date-picker ${isError && "border-red-500"} ${
           inputSize === "sm"
             ? "text-[12px]  h-[30px]"

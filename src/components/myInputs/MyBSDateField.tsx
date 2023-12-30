@@ -1,12 +1,11 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useField, useFormikContext } from "formik";
-import { DatePicker } from "react-nepali-datetime-picker";
-import NepaliDate from "nepali-date-converter";
 import { MyAD_BSDateInterface } from "./inputs.interface";
 import "./styles.css";
 import moment from "moment";
-import "react-nepali-datetime-picker/dist/style.css";
-import { capitalizeAfterSpace } from "../../utils";
+import Calendar from "@sbmdkl/nepali-datepicker-reactjs";
+import "@sbmdkl/nepali-datepicker-reactjs/dist/index.css";
+
 export default function MyBSDateField({
   label,
   isRequired,
@@ -21,22 +20,16 @@ export default function MyBSDateField({
   const { setFieldValue } = useFormikContext();
   let [field, meta, helpers] = useField(props?.name);
   let isError = meta?.touched && meta?.error;
-  const onDateSelectHandler = async (year, month, date) => {
+  const onDateSelectHandler = async ({ bsDate, adDate }) => {
     try {
-      month = month > 9 ? month : `0${month}`;
-      date = date > 9 ? date : `0${date}`;
-      const formattedDate = `${year}-${month}-${date}`;
-      helpers?.setValue(formattedDate);
+      helpers?.setValue(bsDate);
       if (adDateFieldName && !skipUpdateForAnotherDate) {
-        // convert it to AD
-        const adDate = new NepaliDate(formattedDate).getAD();
-        let dateFormat = `${adDate?.year}-${adDate?.month + 1}-${adDate?.date}`;
         await setFieldValue(
           adDateFieldName,
-          moment(dateFormat).format("YYYY-MM-DD")
+          moment(adDate).format("YYYY-MM-DD")
         );
       }
-      typeof changeCB === "function" && changeCB(formattedDate);
+      typeof changeCB === "function" && changeCB(bsDate);
     } catch (err) {
       helpers.setError("invalid");
     }
@@ -70,52 +63,21 @@ export default function MyBSDateField({
           )}
         </label>
       </div>
-
-      <DatePicker
-        calendar={{
-          defaultValue: field?.value,
-        }}
-        defaultValue={field?.value}
-        content={"border-gray-500"}
-        onDateSelect={(e) => {
-          if (e) {
-            onDateSelectHandler(
-              e?.year?.value,
-              e?.month?.value,
-              e?.date?.value
-            );
-          }
-        }}
-        dateInput={{
-          fullWidth: true,
-          input: {
-            nativeInput: {
-              value: field?.value,
-              className: `input_style rounded-md border-gray-200 border-2 outline-none  ${
-                isError && "border-red-500"
-              }    ${
-                inputSize === "sm"
-                  ? "text-[12px]  h-[30px]"
-                  : inputSize === "md"
-                  ? "text-[14px]  min-h-[35px]"
-                  : "text-[16px] min-h-[40px]"
-              }`,
-            },
-            icon: {
-              className: "fill-black outline-0 date-picker-icon  w-full ",
-            },
-          },
-        }}
-        lang={"en"}
-        modal={{
-          modalContentClassName: "text-[12px] date-picker-modal",
-          style: {
-            backgroundColor: "white",
-            borderColor: "gray",
-          },
-        }}
+      <Calendar
+        className={`input_style w-full rounded-md border-gray-200 border-2 outline-none  ${
+          isError && "border-red-500"
+        }    ${
+          inputSize === "sm"
+            ? "text-[12px]  h-[30px]"
+            : inputSize === "md"
+            ? "text-[14px]  min-h-[35px]"
+            : "text-[16px] min-h-[40px]"
+        }`}
+        language="en"
+        theme="deepdark"
+        value={field?.value}
+        onChange={onDateSelectHandler}
       />
-
       {isError && (
         <span
           className={`input_textError ${

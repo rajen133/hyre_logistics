@@ -37,23 +37,6 @@ input::placeholder {
   @apply ring-transparent outline-none
 }
 
-
-.date-picker-icon>button{
-  outline: 0px !important;
-  @apply border-none w-[13px] h-[13px] hidden;
-}
-
-.date-picker-modal>div{
-  @apply border-gray-300 p-1;
-}
-
-.date-picker-modal>div>div>div>button{
-  @apply h-[35px] w-[35px] fill-gray-500
-}
-.date-picker-modal>div:last-child button{
-  @apply h-[25px] w-[25px] text-[12px] p-0 border-0;
-}
-
 input[type="time"],input[type="date"],input[type="datetime-local"] {
   position: relative;
 }
