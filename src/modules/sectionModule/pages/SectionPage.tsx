@@ -3,7 +3,7 @@ import React, { useContext, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { IconTypeEnum, SectionInterface } from "interfaces";
 import { PageTemplate } from "templates";
 import { PageLinks } from "routes";
 
@@ -15,7 +15,7 @@ function SectionPage() {
   const {
     sections,
     isLoading,
-    handlers: { getSectionsHandler },
+    handlers: { getSectionsHandler, setSectionPriorityHandler },
   } = useContext(SectionContext);
   const SectionTable = SectionTableColumns();
 
@@ -43,6 +43,17 @@ function SectionPage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          draggable={{
+            isDraggable: true,
+            onDragEnd(newIndex: number, selectedData: SectionInterface) {
+              setSectionPriorityHandler([
+                {
+                  section_id: selectedData?.id,
+                  priority: newIndex,
+                },
+              ]);
+            },
           }}
           column={SectionTable}
           dataSource={sections}

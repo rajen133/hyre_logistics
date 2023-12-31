@@ -1,11 +1,17 @@
 import React, { useEffect, useState } from "react";
 import Skeleton from "react-loading-skeleton";
+import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 
 import { IconTypeEnum, TableInterface, TableRowInterface } from "interfaces";
 import "./styles.css";
 import { getIconHelper } from "utils";
 
-const TableComponent = ({ loading, column, dataSource }: TableInterface) => {
+const TableComponent = ({
+  loading,
+  column,
+  dataSource,
+  draggable,
+}: TableInterface) => {
   const [tempData, setTempData] = useState([]);
   const [sortStatus, setSortStatus] = useState(0); // 0=unsorted, 1=asc. sorted, 2=desc. sorted
   const SortIcon = getIconHelper(IconTypeEnum.SORT);
@@ -28,57 +34,89 @@ const TableComponent = ({ loading, column, dataSource }: TableInterface) => {
   if (!loading?.isLoading && tempData?.length < 1) {
     return <div className="text-center w-full bg-blue-50 p-1 ">No data</div>;
   }
+  const onDragEnd = (result) => {
+    const destIndex = result?.destination?.index;
+    const srcIndex = result?.source?.index;
+    if (typeof draggable?.onDragEnd === "function") {
+      draggable.onDragEnd(destIndex, tempData?.[srcIndex]);
+    }
+    const newItems = Array.from(tempData);
+    const [removed] = newItems.splice(srcIndex, 1);
+    newItems.splice(destIndex, 0, removed);
+    setTempData(newItems);
+  };
   return (
-    <>
-      <table className="table rounded-full text-left  w-full text-[14px] rounded-md  table-auto ">
-        <thead className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
-          {column.map((e, index) => {
-            const shouldSort = e?.sort?.dataIndex;
-            return (
-              <th
-                onClick={() => shouldSort && onSortHandler(e?.sort?.dataIndex)}
-                scope="col"
-                className={`px-2 py-2 text-gray-700 text-[14px]`}
-                key={index}
-              >
-                <div
-                  className={`flex items-center justify-between  ${
-                    shouldSort && "cursor-pointer  hover:opacity-80"
-                  }`}
-                >
-                  {e?.title}
-                  {shouldSort && <SortIcon className={"text-[22px]"} />}
-                </div>
-              </th>
-            );
-          })}
-        </thead>
-        <tbody>
-          {loading?.isLoading
-            ? Array.apply(0, new Array(loading?.loadingRow || 8)).map(
-                (e, key) => {
-                  return (
-                    <TableRow
-                      key={key}
+    <DragDropContext onDragEnd={onDragEnd}>
+      <Droppable droppableId="droppable">
+        {(provided) => (
+          <table
+            {...provided?.droppableProps}
+            ref={provided?.innerRef}
+            className="table rounded-full text-left  w-full text-[14px] rounded-md  table-auto "
+          >
+            <thead className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
+              {column.map((e, index) => {
+                const shouldSort = e?.sort?.dataIndex;
+                return (
+                  <th
+                    onClick={() =>
+                      shouldSort && onSortHandler(e?.sort?.dataIndex)
+                    }
+                    scope="col"
+                    className={`px-2 py-2 text-gray-700 text-[14px]`}
+                    key={index}
+                  >
+                    <div
+                      className={`flex items-center justify-between  ${
+                        shouldSort && "cursor-pointer  hover:opacity-80"
+                      }`}
+                    >
+                      {e?.title}
+                      {shouldSort && <SortIcon className={"text-[22px]"} />}
+                    </div>
+                  </th>
+                );
+              })}
+            </thead>
+            <tbody>
+              {loading?.isLoading
+                ? Array.apply(0, new Array(loading?.loadingRow || 8)).map(
+                    (e, key) => {
+                      return (
+                        <TableRow
+                          key={key}
+                          index={key}
+                          column={column}
+                          isLoading={true}
+                        />
+                      );
+                    }
+                  )
+                : tempData?.map((item, key) => (
+                    <Draggable
+                      isDragDisabled={!draggable?.isDraggable}
+                      key={item.id}
+                      draggableId={item.id}
                       index={key}
-                      column={column}
-                      isLoading={true}
-                    />
-                  );
-                }
-              )
-            : tempData?.map((item, key) => (
-                <TableRow
-                  key={key}
-                  index={key}
-                  column={column}
-                  isLoading={false}
-                  item={item}
-                />
-              ))}
-        </tbody>
-      </table>
-    </>
+                    >
+                      {(provided, snapshot) => (
+                        <TableRow
+                          key={key}
+                          index={key}
+                          column={column}
+                          isLoading={false}
+                          item={item}
+                          provided={provided}
+                          snapshot={snapshot}
+                        />
+                      )}
+                    </Draggable>
+                  ))}
+            </tbody>
+          </table>
+        )}
+      </Droppable>
+    </DragDropContext>
   );
 };
 
@@ -89,11 +127,19 @@ export const TableRow = ({
   column,
   isLoading,
   item,
+  snapshot,
+  provided,
 }: TableRowInterface) => {
+  const isDragging = snapshot?.isDragging;
   return (
-    <tr className={`table_row `}>
+    <tr
+      ref={provided?.innerRef}
+      {...provided?.draggableProps}
+      {...provided?.dragHandleProps}
+      className={`table_row  ${isDragging && "opacity-50"}`}
+    >
       {column?.map((e, key) => (
-        <td className="px-2 py-3" key={key}>
+        <td className={`px-2 py-3`} key={key}>
           {isLoading ? (
             <div data-testid={"loading-skeleton"}>
               <Skeleton />

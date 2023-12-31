@@ -1,4 +1,5 @@
 import React from "react";
+import { DraggableProvided, DraggableStateSnapshot } from "react-beautiful-dnd";
 
 export interface NavLinkInterface {
   icon?: React.ElementType;
@@ -29,6 +30,10 @@ export interface TableColumnInterface<dataType> {
 export interface TableInterface {
   column: TableColumnInterface<any>[];
   dataSource: any[];
+  draggable?: {
+    isDraggable?: boolean;
+    onDragEnd?(newIndex: number, selectedData: any);
+  };
   loading?: {
     isLoading: boolean;
     loadingRow?: number;
@@ -40,6 +45,8 @@ export interface TableRowInterface {
   column: any;
   isLoading?: boolean;
   item?: any;
+  provided?: DraggableProvided;
+  snapshot?: DraggableStateSnapshot;
 }
 
 export interface SelectOptionInterface {

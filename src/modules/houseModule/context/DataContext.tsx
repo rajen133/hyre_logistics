@@ -15,6 +15,7 @@ interface ContextInterface {
   handlers: {
     getHousesHandler();
     getHouseDetailsHandler(itemId: string);
+    setHousePriorityHandler(values, callback?: HandlerCallbackInterface);
     editHouseHandler(
       values,
       actions?: FormikHelpers<HouseInterface>,
@@ -32,6 +33,7 @@ export const HouseContext = createContext<ContextInterface>({
   handlers: {
     getHousesHandler() {},
     getHouseDetailsHandler(itemId: string) {},
+    setHousePriorityHandler(values, callback) {},
     editHouseHandler(values, actions, callback) {},
     deleteHouseHandler(itemID, callback) {},
   },
@@ -71,6 +73,22 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setDetailsLoading(false);
+      }
+    },
+    setHousePriorityHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        let res = await postApi(ApiUrl.house.post_setHousePriority, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
       }
     },
     editHouseHandler: async (
@@ -115,7 +133,9 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        const isConfirm = await confirm("Are you sure you want to delete this House?");
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this House?"
+        );
         if (!isConfirm) {
           return;
         }

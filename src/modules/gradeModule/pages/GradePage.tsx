@@ -6,14 +6,14 @@ import { MyButton, TableComponent } from "components";
 
 import { GradeContext } from "../context";
 import { GradeTableColumns } from "../components";
-import { IconTypeEnum } from "../../../interfaces";
-import { PageLinks } from "../../../routes";
+import { GradeInterface, IconTypeEnum } from "interfaces";
+import { PageLinks } from "routes";
 
 function GradePage() {
   const {
     grades,
     isLoading,
-    handlers: { getGradeHandler },
+    handlers: { getGradeHandler, setGradePriorityHandler },
   } = useContext(GradeContext);
   const GradeTable = GradeTableColumns();
   const navigate = useNavigate();
@@ -41,6 +41,17 @@ function GradePage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          draggable={{
+            isDraggable: true,
+            onDragEnd(newIndex: number, selectedData: GradeInterface) {
+              setGradePriorityHandler([
+                {
+                  priority: newIndex,
+                  grade_id: selectedData?.id,
+                },
+              ]);
+            },
           }}
           column={GradeTable}
           dataSource={grades}
