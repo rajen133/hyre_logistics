@@ -15,6 +15,7 @@ export const NoticeFormikValues = {
       visibility: values?.visibility || EventVisibilityEnum.OPEN,
       target: values?.target || EventTargetEnum.ALL,
       year_id: values?.year_id || "",
+      thumbnail: values?.thumbnail || "",
       grade_id: values?.grade_id || "",
       section_id: values?.section_id || "",
     };

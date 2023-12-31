@@ -112,6 +112,8 @@ export default {
   },
   year: {
     get_years: "/setting/api/v1/years",
+    get_setActiveYears: (itemID: string) =>
+      `/setting/api/v1/years/${itemID}/set-active`,
     post_addYear: "/setting/api/v1/years",
     get_yearDetails: (yearID: string) => `/setting/api/v1/years/${yearID}`,
     put_editYear: (yearID: string) => `/setting/api/v1/years/${yearID}`,
