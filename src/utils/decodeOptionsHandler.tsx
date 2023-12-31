@@ -2,6 +2,8 @@ import {
   BankInterface,
   BloodGroupTypeEnum,
   EventTargetEnum,
+  EventTypeEnum,
+  EventVisibilityEnum,
   ExamInterface,
   ExamTypesInterface,
   GradeInterface,
@@ -9,6 +11,7 @@ import {
   HouseInterface,
   InformationInterface,
   QuestionCategoryInterface,
+  QuestionTypeEnum,
   RelationshipType,
   SectionInterface,
   SelectOptionInterface,
@@ -197,6 +200,42 @@ export const getEventTargetOptionHandler = (): SelectOptionInterface[] => {
     {
       label: "All Staffs",
       value: EventTargetEnum.ALL_STAFFS,
+    },
+  ];
+};
+export const getEventTypeOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Event",
+      value: EventTypeEnum.EVENTS,
+    },
+    {
+      label: "Holiday",
+      value: EventTypeEnum.HOLIDAY,
+    },
+  ];
+};
+export const getNoticeTypeOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Open",
+      value: EventVisibilityEnum.OPEN,
+    },
+    {
+      label: "Close",
+      value: EventVisibilityEnum.CLOSE,
+    },
+  ];
+};
+export const getQuestionTypeOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Objective",
+      value: QuestionTypeEnum.OBJECTIVE,
+    },
+    {
+      label: "Subjective",
+      value: QuestionTypeEnum.SUBJECTIVE,
     },
   ];
 };

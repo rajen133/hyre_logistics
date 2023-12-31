@@ -10,9 +10,7 @@ const TableComponent = ({ loading, column, dataSource }: TableInterface) => {
   const [sortStatus, setSortStatus] = useState(0); // 0=unsorted, 1=asc. sorted, 2=desc. sorted
   const SortIcon = getIconHelper(IconTypeEnum.SORT);
   useEffect(() => {
-    if (dataSource?.length > 0) {
-      setTempData(dataSource);
-    }
+    setTempData(dataSource || []);
   }, [dataSource]);
   const onSortHandler = (dataIndex) => {
     let data = [...tempData];

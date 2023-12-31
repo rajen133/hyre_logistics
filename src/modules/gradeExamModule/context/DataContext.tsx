@@ -15,7 +15,7 @@ interface ContextInterface {
   lists: GradeExamInterface[];
   details: GradeExamInterface;
   handlers: {
-    getListsHandler();
+    getListsHandler(query: any);
     getDetailsHandler(itemId);
     editDetailsHandler(
       values,
@@ -32,7 +32,7 @@ export const DataContext = createContext<ContextInterface>({
   lists: [],
   details: undefined,
   handlers: {
-    getListsHandler() {},
+    getListsHandler(query) {},
     getDetailsHandler(itemId) {},
     editDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
@@ -51,10 +51,10 @@ const DataContextProvider = () => {
   const [details, setDetails] = useState(null);
 
   const dataHandlers = {
-    getListsHandler: async () => {
+    getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.gradeExam.get_gradeExam);
+        let res = await getApi(ApiUrl.gradeExam.get_gradeExam, query);
         setLists(res.data);
       } catch (err) {
         setErrorState(true, err?.message);

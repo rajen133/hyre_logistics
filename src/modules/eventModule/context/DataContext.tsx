@@ -14,7 +14,7 @@ interface ContextInterface {
   eventsDetails: EventInterface;
   events: EventInterface[];
   handlers: {
-    getEventHandler();
+    getEventHandler(query: any);
     getEventDetailsHandler(itemID: string);
     editEventHandler(
       values,
@@ -30,7 +30,7 @@ export const EventContext = createContext<ContextInterface>({
   eventsDetails: undefined,
   isLoading: false,
   handlers: {
-    getEventHandler() {},
+    getEventHandler(query) {},
     getEventDetailsHandler(itemID) {},
     editEventHandler(values, actions, callback) {},
   },
@@ -48,10 +48,10 @@ const DataContextProvider = () => {
   const [eventsDetails, setEventDetails] = useState();
 
   const dataHandlers = {
-    async getEventHandler() {
+    async getEventHandler(query) {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.events.get_lists);
+        let res = await getApi(ApiUrl.events.get_lists, query);
         let data = res?.data;
         setEvents(data);
       } catch (err) {

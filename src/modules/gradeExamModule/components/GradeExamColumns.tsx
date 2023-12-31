@@ -6,7 +6,9 @@ import { PageLinks } from "routes";
 import { OptionContext } from "context";
 import { DataContext } from "../context";
 
-function GradeExamColumns(): TableColumnInterface<GradeExamInterface>[] {
+function GradeExamColumns(
+  query: any
+): TableColumnInterface<GradeExamInterface>[] {
   const navigate = useNavigate();
   const {
     optionObjects: { gradeOptionsObject, yearOptionsObject, examOptionsObject },
@@ -70,7 +72,7 @@ function GradeExamColumns(): TableColumnInterface<GradeExamInterface>[] {
                 handler() {
                   deleteHandler(renderData?.id, {
                     onSuccess(): any {
-                      getListsHandler();
+                      getListsHandler(query);
                     },
                   });
                 },

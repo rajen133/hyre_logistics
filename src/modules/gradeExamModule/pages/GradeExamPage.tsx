@@ -3,36 +3,44 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
+import { MyButton, TableComponent, FilterComponent } from "components";
 import { IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
+import { usePageQueryHook } from "hooks";
 
 import { GradeExamColumns } from "../components";
 import { DataContext } from "../context";
 
 function GradeExamPage() {
   const navigate = useNavigate();
+  const { year_id, grade_id, exam_id } = usePageQueryHook();
   const {
     lists,
     isLoading,
     handlers: { getListsHandler },
   } = useContext(DataContext);
-  const GradeExamTable = GradeExamColumns();
+  const query = {
+    year_id,
+    grade_id,
+    exam_id,
+  };
+  const GradeExamTable = GradeExamColumns(query);
 
   useEffect(() => {
-    getListsHandler();
-  }, []);
+    getListsHandler(query);
+  }, [exam_id, grade_id, year_id]);
   return (
     <PageTemplate
-      title={"Grade Exam"}
+      title={"Grade wise Exam"}
       breadcrumb={[
         {
-          name: "Grade Exam",
+          name: "Grade wise Exam",
         },
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-end"}>
+        <div className={"flex justify-between items-center"}>
+          <FilterComponent haveExamFilter haveYearFilter haveGradeFilter />
           <MyButton
             colorType={"primary"}
             name={"Create"}

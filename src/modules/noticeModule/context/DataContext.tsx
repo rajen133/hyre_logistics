@@ -15,7 +15,7 @@ interface ContextInterface {
   noticeDetails: NoticeInterface;
   notice: NoticeInterface[];
   handlers: {
-    getNoticeHandler();
+    getNoticeHandler(query);
     getNoticeDetailsHandler(itemID: string);
     editNoticeHandler(
       values,
@@ -32,7 +32,7 @@ export const NoticeContext = createContext<ContextInterface>({
   noticeDetails: undefined,
   isLoading: false,
   handlers: {
-    getNoticeHandler() {},
+    getNoticeHandler(query) {},
     getNoticeDetailsHandler(itemID) {},
     editNoticeHandler(values, actions, callback) {},
     deleteNoticeHandler(itemID, callback) {},
@@ -52,10 +52,10 @@ const DataContextProvider = () => {
   const { confirm } = useConfirm();
 
   const dataHandlers = {
-    async getNoticeHandler() {
+    async getNoticeHandler(query) {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.notices.get_lists);
+        let res = await getApi(ApiUrl.notices.get_lists, query);
         let data = res?.data;
         setNotice(data);
       } catch (err) {
