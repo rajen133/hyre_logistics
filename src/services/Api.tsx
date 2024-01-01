@@ -1,15 +1,17 @@
-import axios from "axios";
+import axios from 'axios';
 
-import { apiConfig } from "configs";
+import { apiConfig } from 'configs';
 
-import { getAuthToken } from "../utils/authUtils";
+import { getAuthToken } from '../utils/authUtils';
 
 function Api() {
-  const handleError = (error) => {
+  const handleError = error => {
     if (error?.response?.status === 401) {
-      throw new Error("Login expired");
+      throw error?.response?.data?.message !== ''
+        ? new Error(error?.response?.data?.message)
+        : new Error('Login expired');
     } else if (error?.response?.status === 404) {
-      throw new Error("Routes not found");
+      throw new Error('Routes not found');
     } else {
       if (error?.response?.data) {
         throw error?.response?.data;
@@ -18,7 +20,7 @@ function Api() {
       }
     }
   };
-  const handleSuccess = (response) => {
+  const handleSuccess = response => {
     if (response?.status === 200) {
       return response?.data;
     }
@@ -30,8 +32,8 @@ function Api() {
       baseURL: apiConfig?.default,
       headers: {
         authorization: getAuthToken(),
-        "Content-Type": "application/json",
-        Accept: "application/json",
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
       },
     });
     axiosInstance.interceptors.response.use(handleSuccess, handleError);
@@ -53,7 +55,7 @@ function Api() {
     try {
       let res: any = await apiAxiosInstance().get(url, {
         params: body,
-        responseType: "blob",
+        responseType: 'blob',
       });
       return res;
     } catch (err: any) {
@@ -94,7 +96,7 @@ function Api() {
     try {
       let res = await apiAxiosInstance().post(url, body, {
         headers: {
-          "Content-Type": "multipart/form-data",
+          'Content-Type': 'multipart/form-data',
         },
       });
 
