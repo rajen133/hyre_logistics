@@ -1,6 +1,6 @@
 const config = {
   development: {
-    default: "http://45.115.219.39",
+    default: 'https://beta.gscaps.com',
   },
 
   production: {
@@ -8,6 +8,6 @@ const config = {
   },
 };
 
-export default import.meta.env.NODE_ENV === "production"
-  ? config["production"]
-  : config["development"];
+export default import.meta.env.NODE_ENV === 'production'
+  ? config['production']
+  : config['development'];
