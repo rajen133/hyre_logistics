@@ -17,6 +17,7 @@ interface ContextInterface {
   handlers: {
     getYearsHandler();
     getYearDetailsHandler(itemId);
+    setActiveYearHandler(itemID, callback?: HandlerCallbackInterface);
     editYearHandler(
       values,
       actions?: FormikHelpers<YearInterface>,
@@ -34,6 +35,7 @@ export const YearContext = createContext<ContextInterface>({
   handlers: {
     getYearsHandler() {},
     getYearDetailsHandler(itemId) {},
+    setActiveYearHandler(itemID, callback) {},
     editYearHandler(values, actions, callback) {},
     deleteYearHandler(itemID, callback) {},
   },
@@ -75,6 +77,25 @@ const DataContextProvider = () => {
         setDetailsLoading(false);
       }
     },
+    setActiveYearHandler: async (
+      itemID,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res = await getApi(ApiUrl.year.get_setActiveYears(itemID));
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
     editYearHandler: async (
       values,
       actions: FormikHelpers<YearInterface>,
@@ -106,16 +127,6 @@ const DataContextProvider = () => {
           true,
           typeof err?.message === "string" ? err?.message : "Validation error"
         );
-        // if (err?.message?.code && err?.message?.code?.length > 0) {
-        //   const message = err?.message?.code[0];
-        //   setErrorState(true, message);
-        //   actions?.setFieldError("code", message);
-        // } else {
-        //   setErrorState(true, err?.message);
-        // }
-        // if (typeof callback.onError === "function") {
-        //   await callback.onError(err);
-        // }
       } finally {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(false);

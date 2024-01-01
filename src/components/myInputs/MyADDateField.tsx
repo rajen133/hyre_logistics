@@ -94,6 +94,9 @@ export default function MyADDateField({
       <DatePicker
         onFocus={() => helpers?.setTouched(true)}
         format={"y-MM-dd"}
+        dayPlaceholder={"DD"}
+        monthPlaceholder={"MM"}
+        yearPlaceholder={"YYYY"}
         clearIcon={null}
         onChange={onChangeHandler}
         value={field?.value}

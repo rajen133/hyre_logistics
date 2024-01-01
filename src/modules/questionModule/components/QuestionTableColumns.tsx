@@ -14,7 +14,9 @@ import {
 
 import { DataContext } from "../context";
 
-function QuestionTableColumns(): TableColumnInterface<QuestionInterface>[] {
+function QuestionTableColumns(
+  query
+): TableColumnInterface<QuestionInterface>[] {
   const navigate = useNavigate();
   const {
     optionObjects: {
@@ -122,7 +124,7 @@ function QuestionTableColumns(): TableColumnInterface<QuestionInterface>[] {
                 handler() {
                   deleteHandler(renderData?.id, {
                     onSuccess(payload?: any): any {
-                      getListsHandler();
+                      getListsHandler(query);
                     },
                   });
                 },

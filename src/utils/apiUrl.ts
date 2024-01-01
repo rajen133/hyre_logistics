@@ -19,6 +19,7 @@ export default {
     get_subjectsByGradeAndYear: (gradeID: string, yearID: string) =>
       `setting/api/v1/grades/${gradeID}/subjects/${yearID}`,
     post_addGrade: "/setting/api/v1/grades",
+    post_setGradePriority: "/setting/api/v1/grades/priority",
     post_assign_subjects: "/setting/api/v1/grades/assign-subjects",
     post_assignSections: "/setting/api/v1/grades/assign-sections",
     put_editGrade: (gradeID: string) => `/setting/api/v1/grades/${gradeID}`,
@@ -26,6 +27,7 @@ export default {
   },
   section: {
     get_sections: "/setting/api/v1/sections",
+    post_setSectionPriority: "/setting/api/v1/sections/priority",
     get_sectionDetails: (sectionID: string) =>
       `/setting/api/v1/sections/${sectionID}`,
     post_addSection: "/setting/api/v1/sections",
@@ -38,6 +40,7 @@ export default {
   house: {
     get_houses: "/setting/api/v1/houses",
     post_addHouse: "/setting/api/v1/houses",
+    post_setHousePriority: "/setting/api/v1/houses/priority",
     get_houseDetails: (houseID: string) => `setting/api/v1/houses/${houseID}`,
     put_editHouseDetails: (houseID: string) =>
       `setting/api/v1/houses/${houseID}`,
@@ -112,6 +115,8 @@ export default {
   },
   year: {
     get_years: "/setting/api/v1/years",
+    get_setActiveYears: (itemID: string) =>
+      `/setting/api/v1/years/${itemID}/set-active`,
     post_addYear: "/setting/api/v1/years",
     get_yearDetails: (yearID: string) => `/setting/api/v1/years/${yearID}`,
     put_editYear: (yearID: string) => `/setting/api/v1/years/${yearID}`,

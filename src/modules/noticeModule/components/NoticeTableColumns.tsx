@@ -12,7 +12,7 @@ import { PageLinks } from "routes";
 import { decodeEventTargetHandler } from "../helpers";
 import { NoticeContext } from "../context";
 
-function NoticeTableColumn(): TableColumnInterface<NoticeInterface>[] {
+function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { getNoticeHandler, deleteNoticeHandler },
@@ -79,7 +79,7 @@ function NoticeTableColumn(): TableColumnInterface<NoticeInterface>[] {
                 handler() {
                   deleteNoticeHandler(renderData?.id, {
                     onSuccess(payload?: any): any {
-                      getNoticeHandler();
+                      getNoticeHandler(query);
                     },
                   });
                 },

@@ -5,6 +5,8 @@ import { AssignmentInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton } from "components";
 import moment from "moment";
 import { PageLinks } from "routes";
+import { OptionContext } from "context";
+
 import { AssignmentContext } from "../context";
 
 function AssignmentTable(
@@ -14,6 +16,13 @@ function AssignmentTable(
   const {
     handlers: { deleteAssignmentHandler, getAssignmentHandler },
   } = useContext(AssignmentContext);
+  const {
+    optionObjects: {
+      gradeOptionsObject,
+      subjectOptionsObject,
+      sectionOptionsObject,
+    },
+  } = useContext(OptionContext);
 
   return [
     {
@@ -26,6 +35,28 @@ function AssignmentTable(
       title: "Title",
       render(renderData) {
         return <span>{renderData?.title}</span>;
+      },
+    },
+    {
+      title: "Grade",
+      render(renderData) {
+        return <span>{gradeOptionsObject[renderData?.grade_id]?.name}</span>;
+      },
+    },
+    {
+      title: "Section",
+      render(renderData) {
+        return (
+          <span>{sectionOptionsObject[renderData?.section_id]?.name}</span>
+        );
+      },
+    },
+    {
+      title: "Subject",
+      render(renderData) {
+        return (
+          <span>{subjectOptionsObject[renderData?.subject_id]?.name}</span>
+        );
       },
     },
     {

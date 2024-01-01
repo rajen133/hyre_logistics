@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import { decodeEventTargetHandler } from "../helpers";
 
-function EventTableColumn(): TableColumnInterface<EventInterface>[] {
+function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
   const navigate = useNavigate();
 
   return [

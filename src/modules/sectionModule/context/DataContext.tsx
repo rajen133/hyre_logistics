@@ -24,6 +24,7 @@ interface ContextInterface {
       actions?: FormikHelpers<SectionInterface>,
       callback?: HandlerCallbackInterface
     );
+    setSectionPriorityHandler(values, callback?: HandlerCallbackInterface);
     deleteSectionHandler(itemID: string, callback?: HandlerCallbackInterface);
     assignGradeHandler(
       values,
@@ -46,6 +47,7 @@ export const SectionContext = createContext<ContextInterface>({
       actions?: FormikHelpers<SectionInterface>,
       callback?: HandlerCallbackInterface
     ) {},
+    setSectionPriorityHandler(values, callback) {},
     editSectionHandler(values, actions, callback) {},
     deleteSectionHandler(itemID: string, callback) {},
   },
@@ -83,6 +85,22 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setDetailsLoading(false);
+      }
+    },
+    setSectionPriorityHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        let res = await postApi(ApiUrl.section.post_setSectionPriority, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
       }
     },
     editSectionHandler: async (
@@ -127,7 +145,9 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        const isConfirm = await confirm("Are you sure you want to delete this Section?");
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this Section?"
+        );
         if (!isConfirm) {
           return;
         }

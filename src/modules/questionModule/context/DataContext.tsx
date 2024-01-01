@@ -15,7 +15,7 @@ interface ContextInterface {
   details: QuestionInterface;
   generatedQuestions: QuestionInterface[];
   handlers: {
-    getListsHandler();
+    getListsHandler(query);
     generateQuestionHandler(query);
     getDetailsHandler(itemId);
     editDetailsHandler(
@@ -34,7 +34,7 @@ export const DataContext = createContext<ContextInterface>({
   generatedQuestions: [],
   details: undefined,
   handlers: {
-    getListsHandler() {},
+    getListsHandler(query) {},
     generateQuestionHandler(query) {},
     getDetailsHandler(itemId) {},
     editDetailsHandler(values, actions, callback) {},
@@ -55,10 +55,10 @@ const DataContextProvider = () => {
   const [generatedQuestions, setGeneratedQuestions] = useState([]);
 
   const dataHandlers = {
-    getListsHandler: async () => {
+    getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.question.get_lists);
+        let res = await getApi(ApiUrl.question.get_lists, query);
         setLists(res.data);
       } catch (err) {
         setErrorState(true, err?.message);

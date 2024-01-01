@@ -8,6 +8,12 @@ export enum QueryStringEnum {
   SUBJECT_ID = "subject_id",
   DATE = "d",
   SEARCH = "q",
+  EXAM = "exam_id",
+  EVENT_TYPE = "event_type",
+  EVENT_TARGET = "event_target",
+  NOTICE_TYPE = "notice_type",
+  QUESTION_TYPE = "question_type",
+  QUESTION_CATEGORY = "question_category",
 }
 
 export enum ParamsStringEnum {

@@ -1,19 +1,23 @@
 import React, { useContext } from "react";
-import { TableColumnInterface, YearInterface } from "interfaces";
+import { IconTypeEnum, TableColumnInterface, YearInterface } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
-import { YearContext } from "../context";
 import { OptionContext } from "context";
+import { getIconHelper } from "utils";
+
+import { YearContext } from "../context";
 
 function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   const navigate = useNavigate();
   const {
-    handlers: { deleteYearHandler, getYearsHandler },
+    handlers: { deleteYearHandler, getYearsHandler, setActiveYearHandler },
   } = useContext(YearContext);
   const {
     optionObjects: { gradeOptionsObject },
   } = useContext(OptionContext);
+  const ToggleOnIcon = getIconHelper(IconTypeEnum.TOGGLE_ON);
+  const ToggleOffIcon = getIconHelper(IconTypeEnum.TOGGLE_OFF);
   return [
     {
       title: "S.N",
@@ -46,14 +50,22 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
 
       render(renderData) {
         const isActive = renderData?.status == 1;
-
         return (
           <div
+            onClick={() =>
+              setActiveYearHandler(renderData?.id, {
+                onSuccess() {
+                  getYearsHandler();
+                },
+              })
+            }
             title={isActive ? "Active Year" : "In-active year"}
-            className={`w-[10px] h-[10px] ${
-              isActive ? "bg-green-500" : "bg-gray-100"
-            }  rounded-full`}
-          ></div>
+            className={` ${
+              isActive ? "text-green-500" : "text-gray-100"
+            } text-[25px]`}
+          >
+            {isActive ? <ToggleOnIcon /> : <ToggleOffIcon />}
+          </div>
         );
       },
     },

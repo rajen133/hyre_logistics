@@ -5,7 +5,7 @@ import { MyButton, TableComponent } from "components";
 
 import { HouseContext } from "../context";
 import { HouseTableColumns } from "../components";
-import { IconTypeEnum } from "interfaces";
+import { HouseInterface, IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
 
@@ -14,7 +14,7 @@ function HousePage() {
   const {
     houses,
     isLoading,
-    handlers: { getHousesHandler },
+    handlers: { getHousesHandler, setHousePriorityHandler },
   } = useContext(HouseContext);
   const HouseTable = HouseTableColumns();
 
@@ -42,6 +42,17 @@ function HousePage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          draggable={{
+            isDraggable: true,
+            onDragEnd(newIndex: number, selectedData: HouseInterface) {
+              setHousePriorityHandler([
+                {
+                  house_id: selectedData?.id,
+                  priority: newIndex,
+                },
+              ]);
+            },
           }}
           column={HouseTable}
           dataSource={houses}

@@ -22,6 +22,7 @@ interface ContextInterface {
       gradeID: string,
       yearID: string
     ): Promise<SubjectDetailsPayloadInterface[]>;
+    setGradePriorityHandler(values, callback?: HandlerCallbackInterface);
     editGradeHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
@@ -52,6 +53,7 @@ export const GradeContext = createContext<ContextInterface>({
     editGradeHandler(values, actions, callback) {},
     assignSubjectHandler(values, actions, callback) {},
     assignSectionsHandler(values, actions, callback) {},
+    setGradePriorityHandler(values, actions) {},
     async getGradeSubjectsByYear(
       gradeID: string,
       yearID: string
@@ -112,6 +114,22 @@ const DataContextProvider = () => {
         setDetailsLoading(false);
       }
       return [];
+    },
+    setGradePriorityHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        let res = await postApi(ApiUrl.grade.post_setGradePriority, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+      }
     },
     editGradeHandler: async (
       values,
@@ -202,7 +220,9 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        const isConfirm = await confirm("Are you sure you want to delete this Grade ?");
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this Grade ?"
+        );
         if (!isConfirm) {
           return;
         }
