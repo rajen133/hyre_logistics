@@ -1,13 +1,13 @@
-import React from "react";
-import { Route } from "react-router-dom";
+import React from 'react';
+import { Route } from 'react-router-dom';
 
-import { ExamSchedulePage } from "./pages";
-import { DataContextProvider } from "./context";
+import { ExamSchedulePage } from './pages';
+import { DataContextProvider } from './context';
 
 function Index() {
   return (
-    <Route path="/exam/schedule" Component={DataContextProvider}>
-      <Route path={""} element={<ExamSchedulePage />} />
+    <Route path="/examinations/schedule" Component={DataContextProvider}>
+      <Route path={''} element={<ExamSchedulePage />} />
     </Route>
   );
 }
