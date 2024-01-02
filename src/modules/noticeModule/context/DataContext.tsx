@@ -1,13 +1,13 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState } from 'react';
 
-import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
-import { Api } from "services";
+import { FormikHelpers } from 'formik';
+import { Outlet } from 'react-router-dom';
+import { Api } from 'services';
 
-import ApiUrl from "utils/apiUrl";
-import { AppContext } from "context";
-import { NoticeInterface, HandlerCallbackInterface } from "interfaces";
-import useConfirm from "../../../hooks/useConfirmHook";
+import ApiUrl from 'utils/apiUrl';
+import { AppContext } from 'context';
+import { NoticeInterface, HandlerCallbackInterface } from 'interfaces';
+import useConfirm from '../../../hooks/useConfirmHook';
 
 interface ContextInterface {
   isLoading: boolean;
@@ -20,7 +20,7 @@ interface ContextInterface {
     editNoticeHandler(
       values,
       actions?: FormikHelpers<NoticeInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     deleteNoticeHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
@@ -61,7 +61,9 @@ const DataContextProvider = () => {
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Cannot get details"
+          typeof err?.message === 'string'
+            ? err?.message
+            : 'Cannot get details',
         );
       } finally {
         setLoading(false);
@@ -76,7 +78,9 @@ const DataContextProvider = () => {
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Cannot get details"
+          typeof err?.message === 'string'
+            ? err?.message
+            : 'Cannot get details',
         );
       } finally {
         setDetailsLoading(false);
@@ -85,7 +89,7 @@ const DataContextProvider = () => {
     editNoticeHandler: async (
       values,
       actions: FormikHelpers<NoticeInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -93,24 +97,25 @@ const DataContextProvider = () => {
         let res, message;
         if (isEdit) {
           res = await putApi(ApiUrl.notices.put_edit(isEdit), values);
-          message = "Notice updated successfully";
+          message = 'Notice updated successfully';
         } else {
+          if (values.thumbnail === '') delete values.thumbnail;
           res = await postApi(ApiUrl.notices.post_add, values);
-          message = "Notice added successfully";
+          message = 'Notice added successfully';
         }
-        if (typeof callback?.onSuccess === "function") {
+        if (typeof callback?.onSuccess === 'function') {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, message);
       } catch (err) {
-        if (typeof err?.message === "object") {
-          Object.keys(err?.message).map((e) => {
-            actions?.setFieldError(e, err?.message[e]?.join(","));
+        if (typeof err?.message === 'object') {
+          Object.keys(err?.message).map(e => {
+            actions?.setFieldError(e, err?.message[e]?.join(','));
           });
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === 'string' ? err?.message : 'Validation error',
         );
       } finally {
         setLoadingState(false);
@@ -118,11 +123,11 @@ const DataContextProvider = () => {
     },
     deleteNoticeHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this item?"
+          'Are you sure you want to delete this item?',
         );
         if (!isConfirm) {
           return;
@@ -130,13 +135,13 @@ const DataContextProvider = () => {
         setLoadingState(true);
         let res = await deleteApi(ApiUrl.notices.delete(itemsID));
 
-        if (typeof callback?.onSuccess === "function") {
+        if (typeof callback?.onSuccess === 'function') {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Notice deleted successfully");
+        setSuccessState(true, 'Notice deleted successfully');
       } catch (err) {
         setErrorState(true, err?.message);
-        if (typeof callback.onError === "function") {
+        if (typeof callback.onError === 'function') {
           await callback.onError(err);
         }
       } finally {
