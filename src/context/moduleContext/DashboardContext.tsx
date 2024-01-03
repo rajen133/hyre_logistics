@@ -1,10 +1,10 @@
-import React, { createContext, useState } from "react";
+import React, { createContext, useState } from 'react';
 
-import moment from "moment";
-import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import moment from 'moment';
+import { Api } from 'services';
+import ApiUrl from 'utils/apiUrl';
 
-import { DashboardContextInterface } from "./interface";
+import { DashboardContextInterface } from './interface';
 
 export const DashboardContext = createContext<DashboardContextInterface>({
   isLoading: false,
@@ -24,12 +24,13 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     getCountHandler() {},
     getEventHandler() {},
     getNoticeHandler() {},
+    getStudentAttendanceHandler() {},
   },
 });
 
 const DataContextProvider = ({ children }) => {
   const [isLoading, setLoading] = useState(false);
-  const [studentAttendance, setStudentAttendance] = useState([]);
+  const [studentAttendance, setStudentAttendance] = useState({});
   const [staffAttendance, setStaffAttendance] = useState([]);
   const [teacherAttendance, setTeacherAttendance] = useState([]);
   const [notices, setNotices] = useState([]);
@@ -49,9 +50,9 @@ const DataContextProvider = ({ children }) => {
           getApi(ApiUrl.count.get_studentCount),
         ]);
         setDetails({
-          totalStaffs: res?.[0]?.count || "-",
-          totalStudents: res?.[2]?.count || "-",
-          totalTeacher: res?.[1]?.count || "-",
+          totalStaffs: res?.[0]?.count || '-',
+          totalStudents: res?.[2]?.count || '-',
+          totalTeacher: res?.[1]?.count || '-',
         });
       } catch (err) {
       } finally {
@@ -62,8 +63,8 @@ const DataContextProvider = ({ children }) => {
         const res = await getApi(ApiUrl.events.get_lists_dashboard);
 
         let events = {};
-        res?.data?.forEach((e) => {
-          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
+        res?.data?.forEach(e => {
+          let dateString = moment(e?.date)?.format('DD MMM YYYY')?.toString();
           if (events[dateString]) {
             events[dateString] = [...events[dateString], e];
           } else {
@@ -84,6 +85,36 @@ const DataContextProvider = ({ children }) => {
       }
     },
 
+    async getStudentAttendanceHandler() {
+      try {
+        const res = await getApi(
+          ApiUrl.studentAttendance.dashboard + '?previous_week=1',
+        );
+        if (res?.data.length > 0) {
+          let data = {
+            present: [],
+            absent: [],
+            late: [],
+          };
+          res?.data?.forEach(e => {
+            if (e.status === 0) {
+              data.absent.push(e.total);
+            }
+            if (e.status === 1) {
+              data.present.push(e.total);
+            }
+            if (e.status === 2) {
+              data.late.push(e.total);
+            }
+          });
+          setStudentAttendance(data);
+        } else {
+          setStudentAttendance([]);
+        }
+      } catch (err) {
+      } finally {
+      }
+    },
   };
 
   const contextValues = {
