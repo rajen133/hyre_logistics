@@ -37,12 +37,19 @@ const TableComponent = ({
   const onDragEnd = (result) => {
     const destIndex = result?.destination?.index;
     const srcIndex = result?.source?.index;
-    if (typeof draggable?.onDragEnd === "function") {
-      draggable.onDragEnd(destIndex, tempData?.[srcIndex]);
-    }
     const newItems = Array.from(tempData);
     const [removed] = newItems.splice(srcIndex, 1);
     newItems.splice(destIndex, 0, removed);
+    if (typeof draggable?.onDragEnd === "function") {
+      draggable?.onDragEnd(
+        newItems?.map((e, key) => {
+          return {
+            priority: key,
+            data: e,
+          };
+        })
+      );
+    }
     setTempData(newItems);
   };
   return (

@@ -45,13 +45,15 @@ function HousePage() {
           }}
           draggable={{
             isDraggable: true,
-            onDragEnd(newIndex: number, selectedData: HouseInterface) {
-              setHousePriorityHandler([
-                {
-                  house_id: selectedData?.id,
-                  priority: newIndex,
-                },
-              ]);
+            onDragEnd(payload) {
+              setHousePriorityHandler(
+                payload?.map((e) => {
+                  return {
+                    priority: e?.priority,
+                    house_id: e?.data?.id,
+                  };
+                })
+              );
             },
           }}
           column={HouseTable}

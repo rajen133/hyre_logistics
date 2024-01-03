@@ -15,8 +15,9 @@ interface ContextInterface {
   lists: ExamInterface[];
   details: ExamInterface;
   handlers: {
-    getListsHandler();
+    getListsHandler(query);
     getDetailsHandler(itemId);
+    setExamPriorityHandler(values, callback?: HandlerCallbackInterface);
     editDetailsHandler(
       values,
       actions?: FormikHelpers<ExamInterface>,
@@ -32,8 +33,9 @@ export const DataContext = createContext<ContextInterface>({
   lists: [],
   details: undefined,
   handlers: {
-    getListsHandler() {},
+    getListsHandler(query) {},
     getDetailsHandler(itemId) {},
+    setExamPriorityHandler(values, callback) {},
     editDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
   },
@@ -51,10 +53,12 @@ const DataContextProvider = () => {
   const [details, setDetails] = useState(null);
 
   const dataHandlers = {
-    getListsHandler: async () => {
+    getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.exam.get_exam);
+        let res = await getApi(ApiUrl.exam.get_exam, {
+          ...query,
+        });
         setLists(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -72,6 +76,22 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setDetailsLoading(false);
+      }
+    },
+    setExamPriorityHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        let res = await postApi(ApiUrl.exam.post_setExamPriority, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
       }
     },
     editDetailsHandler: async (

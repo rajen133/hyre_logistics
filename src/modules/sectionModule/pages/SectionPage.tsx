@@ -46,13 +46,15 @@ function SectionPage() {
           }}
           draggable={{
             isDraggable: true,
-            onDragEnd(newIndex: number, selectedData: SectionInterface) {
-              setSectionPriorityHandler([
-                {
-                  section_id: selectedData?.id,
-                  priority: newIndex,
-                },
-              ]);
+            onDragEnd(payload) {
+              setSectionPriorityHandler(
+                payload?.map((e) => {
+                  return {
+                    priority: e?.priority,
+                    section_id: e?.data?.id,
+                  };
+                })
+              );
             },
           }}
           column={SectionTable}

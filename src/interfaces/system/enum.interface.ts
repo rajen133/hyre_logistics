@@ -9,6 +9,7 @@ export enum QueryStringEnum {
   DATE = "d",
   SEARCH = "q",
   EXAM = "exam_id",
+  EXAM_TYPE = "exam_type_id",
   EVENT_TYPE = "event_type",
   EVENT_TARGET = "event_target",
   NOTICE_TYPE = "notice_type",

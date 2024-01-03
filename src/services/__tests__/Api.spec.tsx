@@ -169,13 +169,15 @@ describe("Api", () => {
     it(" throw an error on status 401", async function () {
       const error = {
         response: {
-          data: "Error response data",
+          data: {
+            message: "Error response data",
+          },
           status: 401,
         },
       };
       expect(() => {
         throw api.utils.handleError(error);
-      }).toThrowError("Login expired");
+      }).toThrowError("Error response data");
     });
     it(" throw an error on status 404", async function () {
       const error = {

@@ -74,6 +74,7 @@ const DataContextProvider = () => {
         await postApi(ApiUrl.staff.post_importStaff, {
           ...values,
         });
+        setSuccessState(true, "Staff file imported successfully.");
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {

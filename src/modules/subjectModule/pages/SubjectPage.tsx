@@ -15,7 +15,7 @@ function SubjectPage() {
   const {
     subjects,
     isLoading,
-    handlers: { getSubjectsHandler },
+    handlers: { getSubjectsHandler, setPriorityHandler },
   } = useContext(SubjectContext);
   const SubjectTable = SubjectTableColumns();
 
@@ -43,6 +43,19 @@ function SubjectPage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          draggable={{
+            isDraggable: true,
+            onDragEnd(payload) {
+              setPriorityHandler(
+                payload?.map((e) => {
+                  return {
+                    priority: e?.priority,
+                    subject_id: e?.data?.id,
+                  };
+                })
+              );
+            },
           }}
           column={SubjectTable}
           dataSource={subjects}

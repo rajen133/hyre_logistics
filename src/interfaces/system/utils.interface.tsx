@@ -32,7 +32,7 @@ export interface TableInterface {
   dataSource: any[];
   draggable?: {
     isDraggable?: boolean;
-    onDragEnd?(newIndex: number, selectedData: any);
+    onDragEnd?(value: { priority: number; data: any }[]);
   };
   loading?: {
     isLoading: boolean;

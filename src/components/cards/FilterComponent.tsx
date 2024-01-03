@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 
 import {
   decodeExamOptionsHandler,
+  decodeExamTypeOptionsHandler,
   decodeGradeOptionsHandler,
   decodeInformationOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
@@ -37,6 +38,7 @@ interface PropsInterface {
   haveNoticeType?: boolean;
   haveQuestionType?: boolean;
   haveQuestionCategory?: boolean;
+  haveExamType?: boolean;
 }
 function FilterComponent({
   haveSectionFilter,
@@ -53,6 +55,7 @@ function FilterComponent({
   haveNoticeType,
   haveQuestionCategory,
   haveQuestionType,
+  haveExamType,
 }: PropsInterface) {
   const {
     options: {
@@ -60,6 +63,7 @@ function FilterComponent({
       gradeOptions,
       subjectOptions,
       examOptions,
+      examTypeOptions,
       questionCategoryOptions,
     },
   } = useContext(OptionContext);
@@ -78,6 +82,7 @@ function FilterComponent({
     question_category,
     notice_type,
     search,
+    exam_type_id,
     event_type,
     event_target,
   } = usePageQueryHook();
@@ -120,6 +125,8 @@ function FilterComponent({
       query.set(QueryStringEnum.NOTICE_TYPE, values?.notice_type || "");
     haveQuestionType &&
       query.set(QueryStringEnum.QUESTION_TYPE, values?.question_type || "");
+    haveExamType &&
+      query.set(QueryStringEnum.EXAM_TYPE, values?.exam_type_id || "");
     haveQuestionCategory &&
       query.set(
         QueryStringEnum.QUESTION_CATEGORY,
@@ -145,6 +152,7 @@ function FilterComponent({
           question_type,
           question_category,
           event_target,
+          exam_type_id,
         }}
         onSubmit={onSubmit}
       >
@@ -214,6 +222,22 @@ function FilterComponent({
                       },
                     }}
                     name={"exam_id"}
+                  />
+                )}
+                {haveExamType && (
+                  <MySelectField
+                    customStyle={{
+                      width: "190px",
+                    }}
+                    option={{
+                      selectOptions:
+                        decodeExamTypeOptionsHandler(examTypeOptions),
+                      defaultLabel: "Select Type",
+                      callbackHandler(value) {
+                        handleSubmit();
+                      },
+                    }}
+                    name={"exam_type_id"}
                   />
                 )}
                 {haveSubjectFilter && (

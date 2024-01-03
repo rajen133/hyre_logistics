@@ -7,7 +7,7 @@ import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, SubjectInterface } from "interfaces";
-import useConfirm from "../../../hooks/useConfirmHook";
+import useConfirm from "hooks/useConfirmHook";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -19,6 +19,7 @@ interface ContextInterface {
   handlers: {
     getSubjectsHandler();
     getSubjectDetailsHandler(itemId: string);
+    setPriorityHandler(values: any, callback?: HandlerCallbackInterface);
     editSubjectHandler(
       values,
       actions?: FormikHelpers<SubjectInterface>,
@@ -36,6 +37,7 @@ export const SubjectContext = createContext<ContextInterface>({
   handlers: {
     getSubjectsHandler() {},
     getSubjectDetailsHandler(itemId: string) {},
+    setPriorityHandler(values, callback) {},
     editSubjectHandler(values, actions, callback) {},
     deleteSubjectHandler(itemID, callback) {},
   },
@@ -75,6 +77,19 @@ const DataContextProvider = () => {
         setErrorState(true, err?.message);
       } finally {
         setDetailsLoading(false);
+      }
+    },
+    setPriorityHandler: async (values, callback: HandlerCallbackInterface) => {
+      try {
+        let res = await postApi(ApiUrl.subject.post_setPriority, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
       }
     },
     editSubjectHandler: async (
@@ -119,7 +134,9 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        const isConfirm = await confirm("Are you sure you want to delete this Subject?");
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this Subject?"
+        );
         if (!isConfirm) {
           return;
         }

@@ -7,7 +7,7 @@ import { OptionContext } from "context";
 
 import { DataContext } from "../context";
 
-function ExamColumns(): TableColumnInterface<ExamInterface>[] {
+function ExamColumns(query): TableColumnInterface<ExamInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteHandler, getListsHandler },
@@ -61,7 +61,7 @@ function ExamColumns(): TableColumnInterface<ExamInterface>[] {
                 handler() {
                   deleteHandler(renderData?.id, {
                     onSuccess(): any {
-                      getListsHandler();
+                      getListsHandler(query);
                     },
                   });
                 },

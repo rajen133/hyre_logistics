@@ -6,7 +6,7 @@ import { MyButton, TableComponent } from "components";
 
 import { GradeContext } from "../context";
 import { GradeTableColumns } from "../components";
-import { GradeInterface, IconTypeEnum } from "interfaces";
+import { IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 function GradePage() {
@@ -44,13 +44,15 @@ function GradePage() {
           }}
           draggable={{
             isDraggable: true,
-            onDragEnd(newIndex: number, selectedData: GradeInterface) {
-              setGradePriorityHandler([
-                {
-                  priority: newIndex,
-                  grade_id: selectedData?.id,
-                },
-              ]);
+            onDragEnd(payload) {
+              setGradePriorityHandler(
+                payload?.map((e) => {
+                  return {
+                    priority: e?.priority,
+                    grade_id: e?.data?.id,
+                  };
+                })
+              );
             },
           }}
           column={GradeTable}

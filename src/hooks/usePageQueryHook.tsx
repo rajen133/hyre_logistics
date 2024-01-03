@@ -18,6 +18,7 @@ function usePageQueryHooks() {
   const notice_type = query.get(QueryStringEnum.NOTICE_TYPE);
   const question_type = query.get(QueryStringEnum.QUESTION_TYPE);
   const question_category = query.get(QueryStringEnum.QUESTION_CATEGORY);
+  const exam_type_id = query.get(QueryStringEnum.EXAM_TYPE);
   return {
     grade_id,
     year_id,
@@ -33,6 +34,7 @@ function usePageQueryHooks() {
     search,
     question_type,
     question_category,
+    exam_type_id,
   };
 }
 

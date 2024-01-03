@@ -3,8 +3,9 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
+import { FilterComponent, MyButton, TableComponent } from "components";
 import { IconTypeEnum } from "interfaces";
+import { usePageQueryHook } from "hooks";
 import { PageLinks } from "routes";
 
 import { ExamColumns } from "../components";
@@ -15,13 +16,17 @@ function ExamPage() {
   const {
     lists,
     isLoading,
-    handlers: { getListsHandler },
+    handlers: { getListsHandler, setExamPriorityHandler },
   } = useContext(DataContext);
-  const ExamTypesTable = ExamColumns();
+  const { exam_type_id } = usePageQueryHook();
+  const query = {
+    exam_type_id,
+  };
+  const ExamTypesTable = ExamColumns(query);
 
   useEffect(() => {
-    getListsHandler();
-  }, []);
+    getListsHandler(query);
+  }, [exam_type_id]);
   return (
     <PageTemplate
       title={"Exam"}
@@ -32,7 +37,8 @@ function ExamPage() {
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-end"}>
+        <div className={"flex justify-between items-center"}>
+          <FilterComponent haveExamType />
           <MyButton
             colorType={"primary"}
             name={"Create"}
@@ -43,6 +49,19 @@ function ExamPage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          draggable={{
+            isDraggable: true,
+            onDragEnd(payload) {
+              setExamPriorityHandler(
+                payload?.map((e) => {
+                  return {
+                    priority: e?.priority,
+                    exam_id: e?.data?.id,
+                  };
+                })
+              );
+            },
           }}
           column={ExamTypesTable}
           dataSource={lists}

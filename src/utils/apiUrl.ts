@@ -65,8 +65,9 @@ export default {
     delete_gradeExam: (itemID: string) => `/exam/api/v1/grade-exams/${itemID}`,
   },
   exam: {
-    get_exam: '/exam/api/v1/exams',
-    post_addExam: '/exam/api/v1/exams',
+    get_exam: "/exam/api/v1/exams",
+    post_addExam: "/exam/api/v1/exams",
+    post_setExamPriority: "/exam/api/v1/exams/priority",
     get_examDetails: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
     put_editExamDetails: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
     delete_exam: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
@@ -108,7 +109,8 @@ export default {
     get_subjects: '/setting/api/v1/subjects',
     get_subjectDetails: (subjectID: string) =>
       `/setting/api/v1/subjects/${subjectID}`,
-    post_addSubject: '/setting/api/v1/subjects',
+    post_addSubject: "/setting/api/v1/subjects",
+    post_setPriority: "/setting/api/v1/subjects/priority",
     put_editSubject: (subjectID: string) =>
       `/setting/api/v1/subjects/${subjectID}`,
     delete_subject: (subjectID: string) =>
