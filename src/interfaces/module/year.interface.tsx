@@ -1,11 +1,14 @@
 import { YearTypeEnum } from "./general.enum";
-
+export enum YearEnumStatus {
+  ACTIVE = 1,
+  IN_ACTIVE = 0,
+}
 export interface YearInterface {
   name: string;
   code: string;
   year_type_id: string;
   grade_id: string;
-  status: 1 | 0;
+  status: YearEnumStatus;
   id: string;
   year_type: YearTypeInterface;
 }

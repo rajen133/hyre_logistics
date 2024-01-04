@@ -1,15 +1,21 @@
 import React, { useContext } from "react";
-import { IconTypeEnum, TableColumnInterface, YearInterface } from "interfaces";
+import {
+  IconTypeEnum,
+  TableColumnInterface,
+  YearEnumStatus,
+  YearInterface,
+} from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { getIconHelper } from "utils";
 
 import { YearContext } from "../context";
 
 function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   const navigate = useNavigate();
+  const { handlers } = useContext(AppContext);
   const {
     handlers: { deleteYearHandler, getYearsHandler, setActiveYearHandler },
   } = useContext(YearContext);
@@ -49,13 +55,14 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
       title: "Status",
 
       render(renderData) {
-        const isActive = renderData?.status == 1;
+        const isActive = renderData?.status == YearEnumStatus.ACTIVE;
         return (
           <div
             onClick={() =>
               setActiveYearHandler(renderData?.id, {
                 onSuccess() {
                   getYearsHandler();
+                  !isActive && handlers?.setActiveYearHandler(renderData?.id);
                 },
               })
             }

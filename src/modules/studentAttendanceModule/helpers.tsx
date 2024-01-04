@@ -3,10 +3,10 @@ import { StudentAttendanceFormInterface } from "./interface";
 import { validateDateHandler } from "../../utils";
 
 export const StudentAttendanceFormik = {
-  initialValues: (values?: StudentAttendanceFormInterface) => {
+  initialValues: (values?: Partial<StudentAttendanceFormInterface>) => {
     return {
+      year_id: values?.year_id,
       grade_id: "",
-      year_id: "",
       section_id: "",
       subject_id: "",
       attendances:

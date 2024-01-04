@@ -1,10 +1,9 @@
-import React, { useContext } from "react";
-import { createContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 import { toast, ToastContainer } from "react-toastify";
 
-import { clearAuthToken, getAuthToken, setAuthToken, apiUrl } from "utils";
-import { AuthTokenENUM, UserInterface } from "interfaces";
+import { apiUrl, clearAuthToken, getAuthToken, setAuthToken } from "utils";
+import { AuthTokenENUM, UserInterface, YearEnumStatus } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { Loader } from "components";
 import { PageLinks } from "routes";
@@ -25,6 +24,7 @@ export const AppContext = createContext<AppContextInterface>({
     isLoading: false,
     isAuthLoading: false,
     isInfo: false,
+    activeYear: "",
   },
   handlers: {
     setAuthLoadingState(status: boolean) {},
@@ -35,6 +35,7 @@ export const AppContext = createContext<AppContextInterface>({
     setLoadingState(status: boolean) {},
     setSuccessState(flag: boolean, message?: string) {},
     loginHandler(token) {},
+    setActiveYearHandler(yearID) {},
   },
 });
 
@@ -48,9 +49,11 @@ const AppProvider = ({ children }) => {
   const [successMessage, setSuccessMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [infoMessage, setInfoMessage] = useState<string>("");
+  const [activeYear, setActiveYear] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const navigate = useNavigate();
   const {
+    options: { yearOptions },
     handlers: {
       getInformationHandler,
       getSectionOptionsHandler,
@@ -113,11 +116,26 @@ const AppProvider = ({ children }) => {
       await authCheckHandler();
     })();
   }, [isAuthenticated]);
+  //set active year
+  useEffect(() => {
+    if (isAuthenticated && yearOptions?.length > 0) {
+      const activeYear = yearOptions?.find(
+        (e) => e?.status === YearEnumStatus.ACTIVE
+      );
+      if (activeYear) {
+        setActiveYear(activeYear?.id);
+      }
+    }
+  }, [isAuthenticated, yearOptions]);
 
   // dispatch handlers
   const loginHandler = async (token: string) => {
     setAuthToken(token);
     await authCheckHandler();
+  };
+  const setActiveYearHandler = (yearID: string) => {
+    if (!yearID) return;
+    setActiveYear(yearID);
   };
 
   useEffect(() => {
@@ -182,6 +200,7 @@ const AppProvider = ({ children }) => {
       successMessage,
       profileDetails,
       isInfo,
+      activeYear,
     },
     handlers: {
       loginHandler,
@@ -192,6 +211,7 @@ const AppProvider = ({ children }) => {
       setErrorState,
       getCurrentProfileHandler,
       setInfoState,
+      setActiveYearHandler,
     },
   };
 

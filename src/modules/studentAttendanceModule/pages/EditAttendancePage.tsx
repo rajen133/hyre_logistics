@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 
 import moment from "moment";
+import { AppContext } from "context";
 import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
 import { Form, Formik, useFormikContext } from "formik";
@@ -14,7 +15,9 @@ function EditAttendancePage() {
   const {
     handlers: { editDetailsHandler },
   } = useContext(DataContext);
-
+  const {
+    state: { activeYear },
+  } = useContext(AppContext);
   const submitHandler = async (
     values: StudentAttendanceFormInterface,
     actions
@@ -47,7 +50,9 @@ function EditAttendancePage() {
       ]}
     >
       <Formik
-        initialValues={StudentAttendanceFormik?.initialValues()}
+        initialValues={StudentAttendanceFormik?.initialValues({
+          year_id: activeYear,
+        })}
         validationSchema={StudentAttendanceFormik.validationSchema}
         onSubmit={submitHandler}
       >

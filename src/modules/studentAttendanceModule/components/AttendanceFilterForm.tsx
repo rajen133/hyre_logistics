@@ -1,20 +1,13 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { OptionContext } from "context";
-import {
-  MyADDateField,
-  MyButton,
-  MySelectField,
-  MyTextField,
-} from "components";
+import { MyADDateField, MySelectField } from "components";
 import {
   decodeGradeOptionsHandler,
   decodeGradeSubjectOptionsHandler,
   decodeSectionOptionsHandler,
-  decodeYearOptionsHandler,
 } from "utils";
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
-import { YearTypeEnum } from "interfaces";
 
 import { DataContext } from "../context";
 import { StudentAttendanceFormInterface } from "../interface";
@@ -24,7 +17,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
   const { values, setFieldValue } =
     useFormikContext<StudentAttendanceFormInterface>();
   const {
-    options: { gradeOptions, yearOptions },
+    options: { gradeOptions },
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
   const {
@@ -37,9 +30,10 @@ function AttendanceFilterForm({ setFilterExecuted }) {
   });
 
   const sectionOptions = getSectionOptionsHandler(values?.grade_id);
-  const onFilterSubmitHandler = () => {
-    const { year_id, section_id, subject_id, date, grade_id } = values;
-    if (year_id && section_id && subject_id && date && grade_id) {
+  const { section_id, subject_id, date, grade_id } = values;
+
+  useEffect(() => {
+    if (section_id && subject_id && date && grade_id) {
       getDetailsHandler({
         grade_id: values?.grade_id,
         year_id: values?.year_id,
@@ -49,27 +43,11 @@ function AttendanceFilterForm({ setFilterExecuted }) {
       });
       setFilterExecuted(true);
     }
-  };
+  }, [section_id, subject_id, date, grade_id]);
 
   return (
     <>
-      <div className={"grid grid-cols-5 gap-2 items-start"}>
-        <MySelectField
-          isRequired
-          inputSize={"sm"}
-          option={{
-            selectOptions: decodeYearOptionsHandler(
-              yearOptions,
-              YearTypeEnum.ACADEMIC
-            ),
-            callbackHandler(value) {
-              setFieldValue("section_id", "");
-              setFieldValue("subject_id", "");
-            },
-          }}
-          label={"Year"}
-          name={"year_id"}
-        />
+      <div className={"grid grid-cols-4 gap-2 items-start"}>
         <MySelectField
           isRequired
           inputSize={"sm"}
@@ -112,14 +90,6 @@ function AttendanceFilterForm({ setFilterExecuted }) {
           label={"Date"}
           name={"date"}
           maxDate={new Date()}
-        />
-      </div>
-      <div className={"flex items-center justify-end gap-2"}>
-        <MyButton
-          size={"md"}
-          type={"button"}
-          onClick={onFilterSubmitHandler}
-          name={"Filter"}
         />
       </div>
     </>

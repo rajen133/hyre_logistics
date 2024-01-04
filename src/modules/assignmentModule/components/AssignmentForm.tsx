@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 import {
   MyADDateField,
   MyCheckInput,
@@ -10,33 +10,24 @@ import {
 import { OptionContext } from "context";
 import {
   decodeGradeOptionsHandler,
+  decodeGradeSubjectOptionsHandler,
   decodeSectionOptionsHandler,
-  decodeSubjectOptionsHandler,
 } from "utils";
 import { useFormikContext } from "formik";
-import {
-  AssignmentInterface,
-  ParamsStringEnum,
-  SectionInterface,
-  YearTypeEnum,
-} from "interfaces";
-import { useParams } from "react-router-dom";
+import { useOptionHook } from "hooks";
+import { AssignmentInterface, SectionInterface } from "interfaces";
 
 function AssignmentForm() {
-  const params = useParams<ParamsStringEnum>();
-  const editID = params?.id;
   const { values, setFieldValue } = useFormikContext<AssignmentInterface>();
+  const { gradeSubjectOptions } = useOptionHook({
+    fetchGradeSubject: true,
+    yearID: values?.year_id,
+    gradeID: values?.grade_id,
+  });
   const {
-    options: { gradeOptions, subjectOptions, yearOptions },
+    options: { gradeOptions },
+    optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
-  useEffect(() => {
-    if (!values?.year_id && !editID) {
-      let activeYear = yearOptions?.find(
-        (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
-      );
-      setFieldValue("year_id", activeYear?.id, false);
-    }
-  }, [yearOptions]);
   const sectionOptions = (): SectionInterface[] => {
     if (values?.grade_id) {
       const sections = gradeOptions?.find(
@@ -54,6 +45,7 @@ function AssignmentForm() {
             selectOptions: decodeGradeOptionsHandler(gradeOptions),
             callbackHandler(value) {
               setFieldValue("section_id", "");
+              setFieldValue("subject_id", []);
             },
           }}
           name={"grade_id"}
@@ -71,7 +63,10 @@ function AssignmentForm() {
         />
         <MySelectField
           option={{
-            selectOptions: decodeSubjectOptionsHandler(subjectOptions),
+            selectOptions: decodeGradeSubjectOptionsHandler(
+              gradeSubjectOptions,
+              subjectOptionsObject
+            ),
           }}
           name={"subject_id"}
           label={"Subject"}

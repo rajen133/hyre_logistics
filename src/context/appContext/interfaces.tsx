@@ -12,6 +12,7 @@ export interface AppContextInterface {
     errorMessage: string;
     infoMessage: string;
     profileDetails: UserInterface;
+    activeYear: string;
   };
   handlers: {
     logoutHandler();
@@ -22,5 +23,6 @@ export interface AppContextInterface {
     setErrorState(flag: boolean, message?: string);
     setInfoState(flag: boolean, message?: string);
     getCurrentProfileHandler();
+    setActiveYearHandler(yearID: string);
   };
 }

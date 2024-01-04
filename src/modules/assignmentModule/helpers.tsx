@@ -4,7 +4,7 @@ import moment from "moment";
 import { validateDateHandler } from "utils";
 
 export const AssignmentFormikValues = {
-  initialValues: (values?: AssignmentInterface) => {
+  initialValues: (values?: Partial<AssignmentInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       ...(values?.description ? { description: values?.description } : {}),
