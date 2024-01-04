@@ -1,6 +1,6 @@
 const config = {
   development: {
-    default: "https://beta.gscaps.com",
+    default: "https://api.gscaps.com",
   },
 
   production: {
