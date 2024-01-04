@@ -1,16 +1,24 @@
-import React from "react";
+import React, { useContext } from "react";
+
+import { useNavigate } from "react-router-dom";
+import moment from "moment";
+
 import {
   EventInterface,
   EventTypeEnum,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
-import { useNavigate } from "react-router-dom";
-import moment from "moment";
+import { PageLinks } from "routes";
+
+import { EventContext } from "../context";
 import { decodeEventTargetHandler } from "../helpers";
 
 function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
   const navigate = useNavigate();
+  const {
+    handlers: { deleteEventHandler, getEventHandler },
+  } = useContext(EventContext);
 
   return [
     {
@@ -71,7 +79,28 @@ function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
     {
       title: "Action",
       render(renderData) {
-        return <MyMoreOptionButton options={[]} />;
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.event.edit(renderData?.id));
+                },
+              },
+              {
+                name: "Delete",
+                handler() {
+                  deleteEventHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getEventHandler(query);
+                    },
+                  });
+                },
+              },
+            ]}
+          />
+        );
       },
     },
   ];

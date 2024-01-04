@@ -28,7 +28,22 @@ function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
     {
       title: "Title",
       render(renderData) {
-        return <span>{renderData?.title}</span>;
+        return (
+          <div className={"flex items-center gap-2"}>
+            <div
+              className={
+                "flex items-center justify-center text-[12px] font-bold bg-gray-50 text-black rounded-full w-[30px] h-[30px]"
+              }
+            >
+              {renderData?.thumbnail !== null ? (
+                <img src={renderData.thumbnail} />
+              ) : (
+                renderData?.added_by_name?.charAt(0)
+              )}
+            </div>
+            <span>{renderData?.title}</span>
+          </div>
+        );
       },
     },
     {

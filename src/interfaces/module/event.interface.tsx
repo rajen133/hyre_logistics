@@ -14,7 +14,7 @@ export enum EventTargetEnum {
   ALL_STAFFS = 5,
 }
 export interface EventInterface {
-  id: number;
+  id: string;
   title: string;
   description: string;
   date: Date;

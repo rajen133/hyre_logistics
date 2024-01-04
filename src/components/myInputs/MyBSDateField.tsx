@@ -36,33 +36,45 @@ export default function MyBSDateField({
   };
   return (
     <div className={`input_container`}>
-      <div className={"flex items-center justify-between"}>
-        <label
-          htmlFor={props?.name}
-          className={`input_label  ${
-            inputSize === "sm"
-              ? "text-[12px]"
-              : inputSize === "md"
-              ? "text-[14px]"
-              : "text-[16px]"
-          }`}
-        >
-          <div>
-            <span>{label} </span>
-            {abbreviation && (
-              <span className={"text-[10px]"}>{`(${abbreviation})`}</span>
-            )}
-          </div>
+      {(label || abbreviation) && (
+        <div className={"flex items-center justify-between"}>
+          <label
+            htmlFor={props?.name}
+            className={`input_label  ${
+              inputSize === "sm"
+                ? "text-[12px]"
+                : inputSize === "md"
+                ? "text-[14px]"
+                : "text-[16px]"
+            }`}
+          >
+            <div>
+              <span>{label} </span>
+              {abbreviation && (
+                <span
+                  className={`  ${
+                    inputSize === "sm"
+                      ? "text-[10px]"
+                      : inputSize === "md"
+                      ? "text-[12px]"
+                      : "text-[14px]"
+                  }`}
+                >{`(${abbreviation})`}</span>
+              )}
+            </div>
 
-          {(isRequired || isNiceToHave) && (
-            <span
-              className={`${isNiceToHave ? "text-blue-500" : "text-red-500"} `}
-            >
-              *
-            </span>
-          )}
-        </label>
-      </div>
+            {(isRequired || isNiceToHave) && (
+              <span
+                className={`${
+                  isNiceToHave ? "text-blue-500" : "text-red-500"
+                } `}
+              >
+                *
+              </span>
+            )}
+          </label>
+        </div>
+      )}
       <Calendar
         className={`input_style w-full rounded-md border-gray-200 border-2 outline-none  ${
           isError && "border-red-500"

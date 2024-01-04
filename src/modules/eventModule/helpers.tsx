@@ -15,6 +15,7 @@ export const EventFormikValues = {
       date: values?.date || "",
       start_time: values?.start_time || "",
       end_time: values?.end_time || "",
+      thumbnail: values?.thumbnail || "",
       visibility: values?.visibility || EventVisibilityEnum.OPEN,
       event_type: values?.event_type || EventTypeEnum.EVENTS,
       compulsory_to_attend: values?.compulsory_to_attend || 0,

@@ -7,6 +7,7 @@ import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import { EventInterface, HandlerCallbackInterface } from "interfaces";
+import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -21,6 +22,7 @@ interface ContextInterface {
       actions?: FormikHelpers<EventInterface>,
       callback?: HandlerCallbackInterface
     );
+    deleteEventHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
 }
 
@@ -33,11 +35,13 @@ export const EventContext = createContext<ContextInterface>({
     getEventHandler(query) {},
     getEventDetailsHandler(itemID) {},
     editEventHandler(values, actions, callback) {},
+    deleteEventHandler(itemID, callback) {},
   },
 });
 
 const DataContextProvider = () => {
-  const { getApi, postApi, putApi } = Api();
+  const { getApi, postApi, putApi, deleteApi } = Api();
+  const { confirm } = useConfirmHook();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
@@ -108,6 +112,33 @@ const DataContextProvider = () => {
           true,
           typeof err?.message === "string" ? err?.message : "Validation error"
         );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    deleteEventHandler: async (
+      itemsID: string,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this item ?"
+        );
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await deleteApi(ApiUrl.events.delete(itemsID));
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Event deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
       } finally {
         setLoadingState(false);
       }

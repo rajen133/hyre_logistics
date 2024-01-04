@@ -8,6 +8,7 @@ import { Api } from "services";
 import { MyUploadDocumentInterface } from "./inputs.interface";
 import { IconTypeEnum } from "interfaces";
 import { DocumentViewCard } from "components";
+import ApiUrl from "../../utils/apiUrl";
 
 export default function MyUploadFile({
   documentType = "document",
@@ -18,7 +19,7 @@ export default function MyUploadFile({
   ...props
 }: MyUploadDocumentInterface) {
   const [field, meta, helpers] = useField(props);
-  const { postFormApi } = Api();
+  const { postFormApi, postApi } = Api();
 
   const { handlers } = useContext(AppContext);
   const UploadIcon = getIconHelper(IconTypeEnum.UPLOAD);
@@ -60,13 +61,21 @@ export default function MyUploadFile({
     }
   };
 
-  const removeFileHandler = (index: number) => {
+  const removeFileHandler = async (index: number) => {
+    let fileName;
     if (typeof field?.value === "string") {
       setValue("");
+      fileName = field?.value;
     } else {
       let value = [...field.value];
+      fileName = value?.[index];
       value.splice(index, 1);
       setValue(value);
+    }
+    if (fileName) {
+      await postApi(ApiUrl.file.post_deleteFile, {
+        file: fileName,
+      });
     }
   };
 

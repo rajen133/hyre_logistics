@@ -29,6 +29,7 @@ function EditEventPage() {
     options: { yearOptions },
   } = useContext(OptionContext);
   const {
+    eventsDetails,
     handlers: { editEventHandler, getEventDetailsHandler },
   } = useContext(EventContext);
 
@@ -89,7 +90,7 @@ function EditEventPage() {
     >
       <Formik
         enableReinitialize
-        initialValues={EventFormikValues.initialValues()}
+        initialValues={EventFormikValues.initialValues(editID && eventsDetails)}
         validationSchema={EventFormikValues.validationSchema}
         onSubmit={submitHandler}
       >
