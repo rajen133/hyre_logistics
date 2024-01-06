@@ -1,10 +1,10 @@
-import React, { createContext, useState } from 'react';
+import React, { createContext, useState } from "react";
 
-import moment from 'moment';
-import { Api } from 'services';
-import ApiUrl from 'utils/apiUrl';
+import moment from "moment";
+import { Api } from "services";
+import ApiUrl from "utils/apiUrl";
 
-import { DashboardContextInterface } from './interface';
+import { DashboardContextInterface } from "./interface";
 
 export const DashboardContext = createContext<DashboardContextInterface>({
   isLoading: false,
@@ -22,7 +22,7 @@ export const DashboardContext = createContext<DashboardContextInterface>({
   events: {},
   handlers: {
     getCountHandler() {},
-    getEventHandler() {},
+    getEventHandler(query) {},
     getNoticeHandler() {},
     getStudentAttendanceHandler() {},
   },
@@ -50,21 +50,23 @@ const DataContextProvider = ({ children }) => {
           getApi(ApiUrl.count.get_studentCount),
         ]);
         setDetails({
-          totalStaffs: res?.[0]?.count || '-',
-          totalStudents: res?.[2]?.count || '-',
-          totalTeacher: res?.[1]?.count || '-',
+          totalStaffs: res?.[0]?.count || "-",
+          totalStudents: res?.[2]?.count || "-",
+          totalTeacher: res?.[1]?.count || "-",
         });
       } catch (err) {
       } finally {
       }
     },
-    async getEventHandler() {
+    async getEventHandler(query) {
       try {
-        const res = await getApi(ApiUrl.events.get_lists_dashboard);
+        const res = await getApi(ApiUrl.events.get_lists_dashboard, {
+          ...query,
+        });
 
         let events = {};
-        res?.data?.forEach(e => {
-          let dateString = moment(e?.date)?.format('DD MMM YYYY')?.toString();
+        res?.data?.forEach((e) => {
+          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
           if (events[dateString]) {
             events[dateString] = [...events[dateString], e];
           } else {
@@ -88,7 +90,7 @@ const DataContextProvider = ({ children }) => {
     async getStudentAttendanceHandler() {
       try {
         const res = await getApi(
-          ApiUrl.studentAttendance.dashboard + '?previous_week=1',
+          ApiUrl.studentAttendance.dashboard + "?previous_week=1"
         );
         if (res?.data.length > 0) {
           let data = {
@@ -96,7 +98,7 @@ const DataContextProvider = ({ children }) => {
             absent: [],
             late: [],
           };
-          res?.data?.forEach(e => {
+          res?.data?.forEach((e) => {
             if (e.status === 0) {
               data.absent.push(e.total);
             }

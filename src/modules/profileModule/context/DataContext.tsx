@@ -1,13 +1,16 @@
-import React, { useContext } from "react";
-import { createContext } from "react";
+import React, { useContext, createContext } from "react";
+
 import { Outlet } from "react-router-dom";
-import { apiUrl } from "utils";
+
 import { Api } from "services";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
+import { HandlerCallbackInterface } from "interfaces";
 
 export const DataContext = createContext({
   changePasswordHandler: (values) => {},
+  editUserPreferenceHandler: (values, callback: HandlerCallbackInterface) => {},
 });
 
 export default function DataContextProvider() {
@@ -29,9 +32,28 @@ export default function DataContextProvider() {
       handlers?.setLoadingState(false);
     }
   };
+  const editUserPreferenceHandler = async (
+    values,
+    callback: HandlerCallbackInterface
+  ) => {
+    try {
+      handlers?.setLoadingState(true);
+      const res = await postApi(apiUrl.auth.post_preference, values);
+      handlers?.setSuccessState(true, "Preference configured successfully");
+
+      if (callback?.onSuccess) {
+        callback?.onSuccess(res?.data);
+      }
+    } catch (error) {
+      handlers?.setErrorState(true, error?.error?.message || error?.message);
+    } finally {
+      handlers?.setLoadingState(false);
+    }
+  };
 
   let contextValue = {
     changePasswordHandler,
+    editUserPreferenceHandler,
   };
   return (
     <DataContext.Provider value={contextValue}>

@@ -3,7 +3,12 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 
 import { apiUrl, clearAuthToken, getAuthToken, setAuthToken } from "utils";
-import { AuthTokenENUM, UserInterface, YearEnumStatus } from "interfaces";
+import {
+  AuthTokenENUM,
+  UserInterface,
+  YearEnumStatus,
+  UserPreferenceInterface,
+} from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { Loader } from "components";
 import { PageLinks } from "routes";
@@ -11,6 +16,7 @@ import { Api } from "services";
 
 import { AppContextInterface } from "./interfaces";
 import { OptionContext } from "../optionContext";
+import { useConfirmHook } from "../../hooks";
 
 export const AppContext = createContext<AppContextInterface>({
   state: {
@@ -25,6 +31,7 @@ export const AppContext = createContext<AppContextInterface>({
     isAuthLoading: false,
     isInfo: false,
     activeYear: "",
+    userPreferences: null,
   },
   handlers: {
     setAuthLoadingState(status: boolean) {},
@@ -36,6 +43,7 @@ export const AppContext = createContext<AppContextInterface>({
     setSuccessState(flag: boolean, message?: string) {},
     loginHandler(token) {},
     setActiveYearHandler(yearID) {},
+    getUserPreferencesHandler() {},
   },
 });
 
@@ -51,6 +59,9 @@ const AppProvider = ({ children }) => {
   const [infoMessage, setInfoMessage] = useState<string>("");
   const [activeYear, setActiveYear] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
+  const [userPreferences, setUserPreferences] =
+    useState<UserPreferenceInterface>(null);
+  const { confirm } = useConfirmHook();
   const navigate = useNavigate();
   const {
     options: { yearOptions },
@@ -73,10 +84,18 @@ const AppProvider = ({ children }) => {
     navigate(PageLinks.auth.login);
   };
 
+  const getUserPreferencesHandler = async () => {
+    try {
+      const res = await getApi(apiUrl?.auth.get_preference);
+      setUserPreferences(res?.data);
+    } catch (error) {
+      setErrorState(true, error?.message);
+    } finally {
+    }
+  };
   const getCurrentProfileHandler = async () => {
     try {
       setAuthLoading(true);
-
       const res = await getApi(apiUrl?.auth?.get_currentUser);
       setProfileDetails(res?.data);
       setAuthenticated(true);
@@ -90,8 +109,9 @@ const AppProvider = ({ children }) => {
   const authCheckHandler = async () => {
     try {
       if (getAuthToken()) {
-        await getCurrentProfileHandler();
         await Promise.all([
+          getUserPreferencesHandler(),
+          getCurrentProfileHandler(),
           getInformationHandler(),
           getSectionOptionsHandler(),
           getGradeOptionsHandler(),
@@ -158,6 +178,10 @@ const AppProvider = ({ children }) => {
 
   const logoutHandler = async () => {
     try {
+      const isConfirm = await confirm("Are you sure?");
+      if (!isConfirm) return;
+      setProfileDetails(null);
+      setUserPreferences(null);
       setLoading(true);
       clearAuthToken(AuthTokenENUM.accessToken);
       setAuthenticated(false);
@@ -201,6 +225,7 @@ const AppProvider = ({ children }) => {
       profileDetails,
       isInfo,
       activeYear,
+      userPreferences,
     },
     handlers: {
       loginHandler,
@@ -211,6 +236,7 @@ const AppProvider = ({ children }) => {
       setErrorState,
       getCurrentProfileHandler,
       setInfoState,
+      getUserPreferencesHandler,
       setActiveYearHandler,
     },
   };

@@ -1,4 +1,4 @@
-import { UserInterface } from "interfaces";
+import { UserInterface, UserPreferenceInterface } from "interfaces";
 
 export interface AppContextInterface {
   state: {
@@ -13,6 +13,7 @@ export interface AppContextInterface {
     infoMessage: string;
     profileDetails: UserInterface;
     activeYear: string;
+    userPreferences: UserPreferenceInterface;
   };
   handlers: {
     logoutHandler();
@@ -23,6 +24,7 @@ export interface AppContextInterface {
     setErrorState(flag: boolean, message?: string);
     setInfoState(flag: boolean, message?: string);
     getCurrentProfileHandler();
+    getUserPreferencesHandler();
     setActiveYearHandler(yearID: string);
   };
 }

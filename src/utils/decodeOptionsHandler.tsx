@@ -1,6 +1,7 @@
 import {
   BankInterface,
   BloodGroupTypeEnum,
+  DateTypeNum,
   EventTargetEnum,
   EventTypeEnum,
   EventVisibilityEnum,
@@ -10,6 +11,7 @@ import {
   HealthStatusType,
   HouseInterface,
   InformationInterface,
+  LanguageTypeNum,
   QuestionCategoryInterface,
   QuestionTypeEnum,
   RelationshipType,
@@ -236,6 +238,30 @@ export const getQuestionTypeOptionHandler = (): SelectOptionInterface[] => {
     {
       label: "Subjective",
       value: QuestionTypeEnum.SUBJECTIVE,
+    },
+  ];
+};
+export const getLanguageTypeOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "English",
+      value: LanguageTypeNum.ENGLISH,
+    },
+    {
+      label: "Nepali",
+      value: LanguageTypeNum.NEPALI,
+    },
+  ];
+};
+export const getDateTypeOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "AD",
+      value: DateTypeNum.ENGLISH,
+    },
+    {
+      label: "BS",
+      value: DateTypeNum.NEPALI,
     },
   ];
 };

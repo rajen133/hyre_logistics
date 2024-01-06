@@ -2,7 +2,7 @@ import {
   AttendanceInterface,
   EventInterface,
   NoticeInterface,
-} from 'interfaces';
+} from "interfaces";
 
 export interface DashboardContextInterface {
   isLoading: boolean;
@@ -22,7 +22,7 @@ export interface DashboardContextInterface {
   notices: NoticeInterface[];
   handlers: {
     getCountHandler();
-    getEventHandler();
+    getEventHandler(query);
     getNoticeHandler();
     getStudentAttendanceHandler();
   };

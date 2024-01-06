@@ -1,6 +1,8 @@
 export default {
   auth: {
     get_currentUser: "/admin/api/v1/current-user",
+    get_preference: "/admin/api/v1/user/preferences",
+    post_preference: "/admin/api/v1/user/preferences",
     post_login: "/admin/api/v1/login",
     post_changePassword: "/admin/api/v1/password/change",
   },
@@ -48,8 +50,8 @@ export default {
     delete_house: (houseID: string) => `setting/api/v1/houses/${houseID}`,
   },
   examType: {
-    get_examTypes: "/exam/api/v1/exam-types",
-    post_addExamTypes: "/exam/api/v1/exam-types",
+    get_examTypes: '/exam/api/v1/exam-types',
+    post_addExamTypes: '/exam/api/v1/exam-types',
     get_examTypesDetails: (itemID: string) =>
       `/exam/api/v1/exam-types/${itemID}`,
     put_editExamTypesDetails: (itemID: string) =>
@@ -57,8 +59,8 @@ export default {
     delete_examTypes: (itemID: string) => `/exam/api/v1/exam-types/${itemID}`,
   },
   gradeExam: {
-    get_gradeExam: "/exam/api/v1/grade-exams",
-    post_addGradeExam: "/exam/api/v1/grade-exams",
+    get_gradeExam: '/exam/api/v1/grade-exams',
+    post_addGradeExam: '/exam/api/v1/grade-exams',
     get_gradeExamDetails: (itemID: string) =>
       `/exam/api/v1/grade-exams/${itemID}`,
     put_editGradeExamDetails: (itemID: string) =>
@@ -74,40 +76,40 @@ export default {
     delete_exam: (itemID: string) => `/exam/api/v1/exams/${itemID}`,
   },
   questionCategory: {
-    get_lists: "/exam/api/v1/question-categories",
-    post_add: "/exam/api/v1/question-categories",
+    get_lists: '/exam/api/v1/question-categories',
+    post_add: '/exam/api/v1/question-categories',
     get_details: (itemID: string) =>
       `/exam/api/v1/question-categories/${itemID}`,
     put_edit: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
     delete: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
   },
   question: {
-    get_lists: "/exam/api/v1/questions",
-    post_add: "/exam/api/v1/questions",
-    post_generate: "/exam/api/v1/questions/generate",
+    get_lists: '/exam/api/v1/questions',
+    post_add: '/exam/api/v1/questions',
+    post_generate: '/exam/api/v1/questions/generate',
     get_details: (itemID: string) => `/exam/api/v1/questions/${itemID}`,
     put_edit: (itemID: string) => `/exam/api/v1/questions/${itemID}`,
     delete: (itemID: string) => `/exam/api/v1/questions/${itemID}`,
   },
   events: {
-    get_lists: "/calendar/api/v1/events",
-    post_add: "/calendar/api/v1/events",
+    get_lists: '/calendar/api/v1/events',
+    post_add: '/calendar/api/v1/events',
     get_details: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
     put_edit: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
     delete: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
-    get_lists_dashboard: "/calendar/api/v1/events/dashboard",
+    get_lists_dashboard: '/calendar/api/v1/events/dashboard',
   },
   studentAttendance: {
-    get_lists: "/attendance/api/v1/student-attendances",
-    post_add: "/attendance/api/v1/student-attendances",
-    dashboard: "/attendance/api/v1/student-attendances/dashboard",
+    get_lists: '/attendance/api/v1/student-attendances',
+    post_add: '/attendance/api/v1/student-attendances',
+    dashboard: '/attendance/api/v1/student-attendances/dashboard',
   },
   result: {
-    get_list: "/exam/api/v1/results",
-    post_add: "/exam/api/v1/results",
+    get_list: '/exam/api/v1/results',
+    post_add: '/exam/api/v1/results',
   },
   subject: {
-    get_subjects: "/setting/api/v1/subjects",
+    get_subjects: '/setting/api/v1/subjects',
     get_subjectDetails: (subjectID: string) =>
       `/setting/api/v1/subjects/${subjectID}`,
     post_addSubject: "/setting/api/v1/subjects",
@@ -118,10 +120,10 @@ export default {
       `/setting/api/v1/subjects/${subjectID}`,
   },
   year: {
-    get_years: "/setting/api/v1/years",
+    get_years: '/setting/api/v1/years',
     get_setActiveYears: (itemID: string) =>
       `/setting/api/v1/years/${itemID}/set-active`,
-    post_addYear: "/setting/api/v1/years",
+    post_addYear: '/setting/api/v1/years',
     get_yearDetails: (yearID: string) => `/setting/api/v1/years/${yearID}`,
     put_editYear: (yearID: string) => `/setting/api/v1/years/${yearID}`,
     delete_year: (yearID: string) => `/setting/api/v1/years/${yearID}`,
@@ -129,7 +131,7 @@ export default {
   assignment: {
     get_assignments: `/assignment/api/v1/assignments`,
     get_details: (id: string) => `/assignment/api/v1/assignments/${id}`,
-    post_add: "/assignment/api/v1/assignments",
+    post_add: '/assignment/api/v1/assignments',
     put_edit: (id: string) => `/assignment/api/v1/assignments/${id}`,
     delete_assignment: (id: string) => `/assignment/api/v1/assignments/${id}`,
   },
@@ -150,22 +152,22 @@ export default {
     put_editStaff: (id: string) => `/record/api/v1/staff/${id}`,
   },
   yearType: {
-    get_yearType: "/setting/api/v1/year-types",
+    get_yearType: '/setting/api/v1/year-types',
   },
   information: {
-    get_information: "/setting/api/v1/information/",
+    get_information: '/setting/api/v1/information/',
   },
   bank: {
-    get_banks: "/setting/api/v1/banks",
-    post_addBank: "/setting/api/v1/banks",
+    get_banks: '/setting/api/v1/banks',
+    post_addBank: '/setting/api/v1/banks',
     delete_bank: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
     get_bankDetails: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
     put_editBank: (bankID: string) => `/setting/api/v1/banks/${bankID}`,
   },
   notices: {
-    get_dashboard_list: "/notice/api/v1/notices/dashboard",
-    get_lists: "/notice/api/v1/notices",
-    post_add: "/notice/api/v1/notices",
+    get_dashboard_list: '/notice/api/v1/notices/dashboard',
+    get_lists: '/notice/api/v1/notices',
+    post_add: '/notice/api/v1/notices',
     get_details: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
     put_edit: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/notices/${itemID}`,

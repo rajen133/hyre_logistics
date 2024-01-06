@@ -1,18 +1,55 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import "./styles.css";
 import { DashboardContext } from "context";
 import { EventTypeEnum } from "interfaces";
+import moment from "moment";
 
 function CalendarComponent() {
-  const { events } = useContext(DashboardContext);
+  const {
+    events,
+    handlers: { getEventHandler },
+  } = useContext(DashboardContext);
+  const eventLists = useMemo(() => {
+    return events;
+  }, [events]);
   return (
     <div
       className={"grid grid-cols-12 flex-col gap-3 bg-white  rounded-md p-5 "}
     >
       <div className={"col-span-7"}>
-        <Calendar className={"border-none w-[95%]"} />
+        <Calendar
+          tileContent={({ date, view }) => {
+            if (Object.keys(eventLists).length > 0 && view === "month") {
+              const value = eventLists?.[moment(date).format("DD MMM YYYY")];
+              if (value) {
+                const haveHoliday = value?.some(
+                  (e) => e?.event_type === EventTypeEnum.HOLIDAY
+                );
+
+                let title = value?.map((e) => e?.title).join(", ");
+                return (
+                  <div
+                    title={title}
+                    className={`flex items-center justify-center border-2 border-white h-full w-full ${
+                      haveHoliday ? "bg-red-500" : "bg-blue-500"
+                    }   overflow-hidden flex-1 gap-1 absolute rounded-md top-0 left-0 right-0 text-white`}
+                  >
+                    {date?.getDay()}
+                  </div>
+                );
+              } else {
+                return null;
+              }
+            }
+          }}
+          onActiveStartDateChange={({ activeStartDate }) => {
+            let date = moment(activeStartDate).format("YYYY-MM-DD");
+            getEventHandler({ date });
+          }}
+          className={"border-none w-[95%]"}
+        />
       </div>
       <div
         className={"col-span-5 flex flex-col gap-5 h-[340px] overflow-y-scroll"}

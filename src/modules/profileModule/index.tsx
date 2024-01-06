@@ -1,6 +1,10 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ChangePasswordPage, ProfileDetailsPage } from "./pages";
+import {
+  ChangePasswordPage,
+  ProfileDetailsPage,
+  UserPreferencePage,
+} from "./pages";
 import { DataContextProvider } from "./context";
 
 function Index() {
@@ -8,6 +12,7 @@ function Index() {
     <Route path="/profile" element={<DataContextProvider />}>
       <Route path={""} element={<ProfileDetailsPage />} />
       <Route path={"change-password"} element={<ChangePasswordPage />} />
+      <Route path={"preference"} element={<UserPreferencePage />} />
     </Route>
   );
 }
