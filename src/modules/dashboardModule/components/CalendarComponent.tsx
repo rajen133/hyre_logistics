@@ -36,7 +36,7 @@ function CalendarComponent() {
                       haveHoliday ? "bg-red-500" : "bg-blue-500"
                     }   overflow-hidden flex-1 gap-1 absolute rounded-md top-0 left-0 right-0 text-white`}
                   >
-                    {date?.getDay()}
+                    {date.getDate()}
                   </div>
                 );
               } else {
