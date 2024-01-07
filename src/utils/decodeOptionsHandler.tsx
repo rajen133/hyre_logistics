@@ -241,27 +241,3 @@ export const getQuestionTypeOptionHandler = (): SelectOptionInterface[] => {
     },
   ];
 };
-export const getLanguageTypeOptionHandler = (): SelectOptionInterface[] => {
-  return [
-    {
-      label: "English",
-      value: LanguageTypeNum.ENGLISH,
-    },
-    {
-      label: "Nepali",
-      value: LanguageTypeNum.NEPALI,
-    },
-  ];
-};
-export const getDateTypeOptionHandler = (): SelectOptionInterface[] => {
-  return [
-    {
-      label: "AD",
-      value: DateTypeNum.ENGLISH,
-    },
-    {
-      label: "BS",
-      value: DateTypeNum.NEPALI,
-    },
-  ];
-};
