@@ -44,6 +44,7 @@ function CalendarComponent() {
               }
             }
           }}
+          calendarType="gregory"
           onActiveStartDateChange={({ activeStartDate }) => {
             let date = moment(activeStartDate).format("YYYY-MM-DD");
             getEventHandler({ date });
