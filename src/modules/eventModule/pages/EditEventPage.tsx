@@ -39,16 +39,23 @@ function EditEventPage() {
       (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
     );
     payload.year_id = activeYear?.id;
-    if (payload?.start_time) {
-      payload["start_time"] = payload?.start_time + ":00";
-    } else {
-      payload["start_time"] = "00:00:00";
+    if (payload?.hasOwnProperty("start_time")) {
+      if (payload?.start_time?.split(":")?.length <= 2) {
+        payload["start_time"] = payload?.start_time + ":00";
+      }
+      if (payload?.all_day_event === 1) {
+        payload.start_time = null;
+      }
     }
-    if (payload?.end_time) {
-      payload["end_time"] = payload?.end_time + ":00";
-    } else {
-      payload["end_time"] = "00:00:00";
+    if (payload?.hasOwnProperty("end_time")) {
+      if (payload?.end_time?.split(":")?.length <= 2) {
+        payload["end_time"] = payload?.end_time + ":00";
+      }
+      if (payload?.all_day_event === 1) {
+        payload.end_time = null;
+      }
     }
+
     if (payload?.hasOwnProperty("grade_id")) {
       delete payload["grade_id"];
     }

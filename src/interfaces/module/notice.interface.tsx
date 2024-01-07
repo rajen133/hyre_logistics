@@ -12,4 +12,5 @@ export interface NoticeInterface {
   year_id: string;
   grade_id: string;
   section_id: string;
+  seen_by: string[];
 }

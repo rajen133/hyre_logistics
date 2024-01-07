@@ -20,7 +20,11 @@ function CalendarComponent() {
     >
       <div className={"col-span-7"}>
         <Calendar
+          tileDisabled={() => true}
           tileContent={({ date, view }) => {
+            const isToday =
+              moment().format("DD MMM YYYY") ==
+              moment(date).format("DD MMM YYYY");
             if (Object.keys(eventLists).length > 0 && view === "month") {
               const value = eventLists?.[moment(date).format("DD MMM YYYY")];
               if (value) {
@@ -32,16 +36,38 @@ function CalendarComponent() {
                 return (
                   <div
                     title={title}
-                    className={`flex items-center justify-center border-2 border-white h-full w-full ${
-                      haveHoliday ? "bg-red-500" : "bg-blue-500"
-                    }   overflow-hidden flex-1 gap-1 absolute rounded-md top-0 left-0 right-0 text-white`}
+                    className={`dashboard_calendar_tile ${
+                      isToday
+                        ? "text-green-500"
+                        : haveHoliday
+                        ? "text-red-500 "
+                        : "text-blue-500 "
+                    } `}
                   >
                     {date.getDate()}
                   </div>
                 );
               } else {
-                return null;
+                return (
+                  <div
+                    className={`dashboard_calendar_tile ${
+                      isToday && "text-green-500"
+                    }`}
+                  >
+                    {date.getDate()}
+                  </div>
+                );
               }
+            } else {
+              return (
+                <div
+                  className={`dashboard_calendar_tile ${
+                    isToday && "text-green-500"
+                  }`}
+                >
+                  {date.getDate()}
+                </div>
+              );
             }
           }}
           calendarType="gregory"

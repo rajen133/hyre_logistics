@@ -13,9 +13,9 @@ export const EventFormikValues = {
       title: values?.title || "",
       ...(values?.description ? { description: values?.description } : {}),
       date: values?.date || "",
-      start_time: values?.start_time || "",
-      end_time: values?.end_time || "",
-      thumbnail: values?.thumbnail || "",
+      ...(values?.start_time ? { start_time: values?.start_time } : {}),
+      ...(values?.end_time ? { end_time: values?.end_time } : {}),
+      ...(values?.thumbnail ? { thumbnail: values?.thumbnail } : {}),
       visibility: values?.visibility || EventVisibilityEnum.OPEN,
       event_type: values?.event_type || EventTypeEnum.EVENTS,
       compulsory_to_attend: values?.compulsory_to_attend || 0,
@@ -24,7 +24,7 @@ export const EventFormikValues = {
       grade_id: values?.grade_id || "",
       section_id: values?.section_id || "",
       invitees: values?.invitees || [],
-      all_day_event: values?.all_day_event || 0,
+      all_day_event: (values?.start_time && values?.end_time ? 0 : 1) || 0,
     };
   },
   validationSchema: yup.object().shape({

@@ -25,26 +25,45 @@
 }
 
 .react-calendar__tile{
-    padding: 2px !important;
     width: 50px;
     height: 50px;
     @apply relative;
 }
 .react-calendar__tile:hover{
-    background-color: lightgray !important;
+    background-color: #01579b !important;
     color: white !important;
-    @apply font-semibold rounded-md
+    @apply font-semibold
 }
 
 .react-calendar__tile--now{
-    background-color: gray !important;
+    background-color: #2E7D32 !important;
     color: white;
-    @apply font-semibold rounded-md
+    @apply font-semibold
 }
 
 .react-calendar__tile--active{
     color: white !important;
     border: none !important;
-    background-color: gray !important;
-    @apply font-semibold rounded-md;
+    background-color: #01579b !important;
+    @apply font-semibold;
+}
+
+.react-calendar__month-view__days>button[disabled]{
+    background-color: #eaeaea !important;
+    color: #a4a2a2 !important;
+    @apply font-semibold ;
+}
+.react-calendar__month-view__days>button[disabled]:hover{
+    background-color: #eaeaea !important;
+    color: #a4a2a2 !important;
+    border-radius: 0px !important;
+    @apply font-semibold ;
+}
+
+.dashboard_calendar_tile{
+    background-color: white !important;
+    @apply flex items-center  justify-center  h-full w-full  absolute top-0 left-0 right-0;
+}
+.dashboard_calendar_tile:hover{
+    background-color: #fcfcfc !important;
 }
