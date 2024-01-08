@@ -110,3 +110,14 @@ export interface StaffInterface extends StaffProfessionalInterface {
   medications: string[];
   notes: string;
 }
+export enum AccessControlAddEnum {
+  ADD = 1,
+  REMOVE = 0,
+}
+
+export interface TeachingDetailsInterface {
+  grade_id: string;
+  section_id?: string;
+  subject_id: string;
+  is_added: AccessControlAddEnum;
+}

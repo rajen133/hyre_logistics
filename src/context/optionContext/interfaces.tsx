@@ -10,6 +10,7 @@ import {
   ExamTypesInterface,
   ExamInterface,
   QuestionCategoryInterface,
+  StaffInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -21,6 +22,7 @@ export interface OptionContextInterface {
     sectionOptions: SectionInterface[];
     houseOptions: HouseInterface[];
     bankOptions: BankInterface[];
+    staffOptions: StaffInterface[];
     informationOptions: InformationInterface[];
     examTypeOptions: ExamTypesInterface[];
     examOptions: ExamInterface[];
@@ -60,6 +62,7 @@ export interface OptionContextInterface {
   };
   handlers: {
     getYearTypeOptionsHandler();
+    getStaffOptionsHandler();
     getYearOptionsHandler();
     getHouseOptionsHandler();
     getSubjectOptionsHandler();

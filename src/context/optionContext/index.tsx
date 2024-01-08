@@ -28,6 +28,7 @@ export const OptionContext = createContext<OptionContextInterface>({
   },
   options: {
     yearType: [],
+    staffOptions: [],
     gradeOptions: [],
     yearOptions: [],
     subjectOptions: [],
@@ -41,6 +42,7 @@ export const OptionContext = createContext<OptionContextInterface>({
   },
   handlers: {
     getYearTypeOptionsHandler() {},
+    getStaffOptionsHandler() {},
     getSubjectOptionsHandler() {},
     getYearOptionsHandler() {},
     getSectionOptionsHandler() {},
@@ -56,6 +58,7 @@ export const OptionContext = createContext<OptionContextInterface>({
 
 const OptionProvider = ({ children }) => {
   const [yearType, setYearType] = useState([]);
+  const [staffOptions, setStaffOptions] = useState([]);
   const [gradeOptions, setGradeOptions] = useState([]);
   const [subjectOptions, setSubjectOptions] = useState([]);
   const [questionCategoryOptions, setQuestionCategoryOptions] = useState([]);
@@ -89,6 +92,15 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.yearType.get_yearType);
         setYearType(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getStaffOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.staff.get_staffs);
+        setStaffOptions(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -287,6 +299,7 @@ const OptionProvider = ({ children }) => {
       examTypeOptions,
       examOptions,
       questionCategoryOptions,
+      staffOptions,
     },
     handlers,
   };

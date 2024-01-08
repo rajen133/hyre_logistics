@@ -6,7 +6,11 @@ import { Api } from "services";
 
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
-import { HandlerCallbackInterface, StaffInterface } from "interfaces";
+import {
+  HandlerCallbackInterface,
+  StaffInterface,
+  TeachingDetailsInterface,
+} from "interfaces";
 import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
@@ -14,11 +18,17 @@ interface ContextInterface {
   isDetailsLoading: boolean;
   staffs: StaffInterface[];
   staffDetails: StaffInterface;
-
+  teachingDetails: TeachingDetailsInterface[];
   handlers: {
     getStaffsHandler(query?: any);
     getStaffDetailsHandler(itemID: string);
     importStaffDetailsHandler(values: any);
+    getTeachingDetailsHandler(staff_id: string, year_id: string);
+    editTeachingDetailsHandler(
+      values,
+      actions?: FormikHelpers<TeachingDetailsInterface>,
+      callback?: HandlerCallbackInterface
+    );
     editStaffHandler(
       values,
       actions?: FormikHelpers<StaffInterface>,
@@ -33,8 +43,11 @@ export const StaffContext = createContext<ContextInterface>({
   staffs: [],
   staffDetails: undefined,
   isDetailsLoading: false,
+  teachingDetails: [],
   handlers: {
     getStaffsHandler(query?: any) {},
+    getTeachingDetailsHandler(staff_id, year_id) {},
+    editTeachingDetailsHandler(values, actions, callback) {},
     editStaffHandler(values, actions, callback) {},
     deleteStaffHandler(itemID, callback) {},
     getStaffDetailsHandler(itemID: string) {},
@@ -48,6 +61,7 @@ const DataContextProvider = () => {
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [staffDetails, setStaffDetails] = useState(null);
+  const [teachingDetails, setTeachingDetails] = useState([]);
 
   const { confirm } = useConfirmHook();
   const {
@@ -62,6 +76,19 @@ const DataContextProvider = () => {
           ...query,
         });
         setStaffs(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    async getTeachingDetailsHandler(staff_id, year_id) {
+      try {
+        setLoading(true);
+        const res = await getApi(
+          ApiUrl.staff.get_teachingDetails(staff_id, year_id)
+        );
+        setTeachingDetails(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -110,7 +137,6 @@ const DataContextProvider = () => {
         setDetailsLoading(false);
       }
     },
-
     editStaffHandler: async (
       values,
       actions: FormikHelpers<StaffInterface>,
@@ -131,6 +157,36 @@ const DataContextProvider = () => {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, message);
+      } catch (err) {
+        if (typeof err?.message === "object") {
+          Object.keys(err?.message).map((e) => {
+            actions?.setFieldError(e, err?.message[e]?.join(","));
+          });
+        }
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    editTeachingDetailsHandler: async (
+      values,
+      actions: FormikHelpers<TeachingDetailsInterface>,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+
+        let res = await postApi(ApiUrl.staff.post_teachingDetails, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.data?.message);
       } catch (err) {
         if (typeof err?.message === "object") {
           Object.keys(err?.message).map((e) => {
@@ -182,6 +238,7 @@ const DataContextProvider = () => {
     isLoading,
     isDetailsLoading,
     staffDetails,
+    teachingDetails,
     handlers: dataHandlers,
   };
 

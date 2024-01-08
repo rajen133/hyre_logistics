@@ -66,6 +66,7 @@ const AppProvider = ({ children }) => {
       getSubjectOptionsHandler,
       getExamTypeOptionsHandler,
       getExamOptionsHandler,
+      getStaffOptionsHandler,
       getQuestionCategoryOptionsHandler,
     },
   } = useContext(OptionContext);
@@ -103,6 +104,7 @@ const AppProvider = ({ children }) => {
           getExamTypeOptionsHandler(),
           getExamOptionsHandler(),
           getQuestionCategoryOptionsHandler(),
+          getStaffOptionsHandler(),
         ]);
       } else {
         logoutRedirectHandler();

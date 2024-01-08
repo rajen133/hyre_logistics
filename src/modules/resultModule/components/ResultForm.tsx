@@ -7,7 +7,7 @@ import {
   decodeGradeOptionsHandler,
   decodeSectionOptionsHandler,
   decodeYearOptionsHandler,
-  getStudentNameHandler,
+  getFullNameHandler,
 } from "utils";
 import {
   ResultsInterface,
@@ -273,7 +273,7 @@ const ResultRowComponent = ({ index }: { index: number }) => {
   return (
     <tr>
       <td>{studentDetails?.roll_no || "-"}</td>
-      <td>{getStudentNameHandler(studentDetails)}</td>
+      <td>{getFullNameHandler(studentDetails)}</td>
       <td>{studentDetails?.symbol_no || "-"}</td>
       {selectedSubjects?.map((e, subjectIndex) => {
         const { prFullMarks, thFullMarks, havePr, haveTh } =

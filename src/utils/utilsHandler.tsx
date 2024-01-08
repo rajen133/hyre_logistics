@@ -63,7 +63,11 @@ export function capitalizeAfterSpace(str: string) {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
-export function getStudentNameHandler(student: StudentInterface) {
+export function getFullNameHandler(student: {
+  first_name;
+  middle_name;
+  last_name;
+}) {
   return `${student?.first_name || ""}${student?.middle_name || ""}${
     student?.last_name || ""
   }`;

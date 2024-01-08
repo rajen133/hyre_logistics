@@ -17,11 +17,13 @@ import {
   RelationshipType,
   SectionInterface,
   SelectOptionInterface,
+  StaffInterface,
   SubjectInterface,
   YearInterface,
   YearTypeEnum,
   YearTypeInterface,
 } from "../interfaces";
+import { getFullNameHandler } from "./utilsHandler";
 
 export const decodeYearTypeOptionsHandler = (
   data: YearTypeInterface[]
@@ -29,6 +31,16 @@ export const decodeYearTypeOptionsHandler = (
   return data?.map((e) => {
     return {
       label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeStaffOptionsHandler = (
+  data: StaffInterface[]
+): SelectOptionInterface[] => {
+  return data?.map((e) => {
+    return {
+      label: getFullNameHandler(e),
       value: e?.id,
     };
   });
