@@ -1,9 +1,5 @@
 import * as yup from "yup";
-import {
-  DateTypeNum,
-  LanguageTypeNum,
-  UserPreferenceInterface,
-} from "../../interfaces";
+import { DateTypeEum, LanguageTypeEnum, PreferenceInterface } from "interfaces";
 
 export const ChangePasswordFormik = {
   initialValues: {
@@ -18,18 +14,17 @@ export const ChangePasswordFormik = {
   }),
 };
 export const UserPreferenceFormik = {
-  initialValues: (values: UserPreferenceInterface) => ({
-    preference: values?.preference?.map((e) => {
-      return {
-        default_date: e?.default_date,
-        default_datepicker: e?.default_datepicker,
-        default_language: e?.default_language,
-      };
-    }) || [
+  initialValues: (values: {
+    preference: PreferenceInterface;
+    user_id: string;
+  }) => ({
+    preference: [
       {
-        default_date: DateTypeNum.ENGLISH,
-        default_datepicker: LanguageTypeNum.ENGLISH,
-        default_language: LanguageTypeNum.ENGLISH,
+        default_date: values?.preference?.default_date || DateTypeEum.ENGLISH,
+        default_datepicker:
+          values?.preference?.default_datepicker || LanguageTypeEnum.ENGLISH,
+        default_language:
+          values?.preference?.default_language || LanguageTypeEnum.ENGLISH,
       },
     ],
     user_id: values?.user_id,

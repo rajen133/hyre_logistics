@@ -20,7 +20,7 @@ import {
 } from "utils";
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
-import { AD_BSForm } from "../../../contents";
+import { AD_BSForm } from "contents";
 
 function EventForm() {
   const { values } = useFormikContext<EventInterface>();

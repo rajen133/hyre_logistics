@@ -1,26 +1,49 @@
-import React, { useState } from "react";
-import { MyBSDateField, MyADDateField } from "components";
+import React, { useContext, useEffect, useState } from "react";
+import { MyADDateField, MyBSDateField } from "components";
+import { AppContext } from "context";
+import { DateTypeEum } from "interfaces";
+import NepaliDate from "nepali-date-converter";
+
 interface PropsInterface {
-  label?: {
-    bsLabel: string;
-    adLabel: string;
-  };
-  size?: "sm" | "lg" | "md";
+  label?:
+    | string
+    | {
+        bsLabel?: string;
+        adLabel?: string;
+      };
+  inputSize?: "sm" | "lg" | "md";
   isRequired?: boolean;
-  name: {
-    bsName: string;
-    adName: string;
-  };
+  name:
+    | string
+    | {
+        bsName?: string;
+        adName?: string;
+      };
   styleType?: "switch" | "show-all";
+  minDate?: Date;
+  maxDate?: Date;
+  changeCB?(value);
 }
 function AdBsForm({
   isRequired,
   name,
   label,
-  size,
-  styleType = "show-all",
+  inputSize,
+  styleType,
+  minDate,
+  maxDate,
+  changeCB,
 }: PropsInterface) {
-  const [defaultActive, setDefaultActive] = useState<"BS" | "AD">("AD");
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  const [bsMinDate, setBsMinDate] = useState();
+  const [bsMaxDate, setBsMaxDate] = useState();
+  const defaultDatePicker = profileDetails?.preference?.default_datepicker;
+  const isDefaultDateBS = defaultDatePicker === DateTypeEum.NEPALI;
+  const [defaultActive, setDefaultActive] = useState<"BS" | "AD">(
+    isDefaultDateBS ? "BS" : "AD"
+  );
   const [changeDateName, setChangeDateName] = useState<"BS" | "AD">(null);
   const onChangeDate = (name: "BS" | "AD") => {
     if (!changeDateName) {
@@ -29,21 +52,35 @@ function AdBsForm({
   };
   const isBSDateChangedInitially = changeDateName === "BS";
   const isADDateChangedInitially = changeDateName === "AD";
-  /*
-    *** implementation logic ***
-        let initialChange = "AD"
-        then
-            on change BS date, AD date should not change
-        onwards
-            on change AD date, BS date should change
-   */
+  const adName = typeof name !== "string" && name?.adName;
+  const bsName = typeof name !== "string" && name?.bsName;
+  const adLabel = typeof label !== "string" && label?.adLabel;
+  const bsLabel = typeof label !== "string" && label?.bsLabel;
+  const defaultName = typeof name === "string" && name;
+  const defaultLabel = typeof label === "string" && label;
+  useEffect(() => {
+    if (minDate) {
+      let bsMinDate: any = NepaliDate.fromAD(minDate).getBS();
+      bsMinDate = `${bsMinDate?.year}-${bsMinDate?.month + 1}-${
+        bsMinDate?.date
+      }`;
+      setBsMinDate(bsMinDate);
+    }
+    if (maxDate) {
+      let bsMaxDate: any = NepaliDate.fromAD(maxDate).getBS();
+      bsMaxDate = `${bsMaxDate?.year}-${bsMaxDate?.month + 1}-${
+        bsMaxDate?.date
+      }`;
+      setBsMaxDate(bsMaxDate);
+    }
+  }, [minDate, maxDate]);
   if (styleType === "switch") {
     const isADActive = defaultActive === "AD";
     return (
       <div className={"input_container"}>
         <div className={"flex items-center justify-between"}>
           <span className={"input_label"}>
-            {isADActive ? `${label?.adLabel} (AD)` : `${label?.bsLabel} (BS)`}
+            {isADActive ? `${adLabel} (AD)` : `${bsLabel} (BS)`}
           </span>
           <div
             className={
@@ -70,13 +107,13 @@ function AdBsForm({
         </div>
         {isADActive ? (
           <MyADDateField
-            inputSize={size}
+            inputSize={inputSize}
             changeCB={() => {
               onChangeDate("AD");
             }}
             skipUpdateForAnotherDate={isBSDateChangedInitially}
-            name={name.adName}
-            bsDateFieldName={name.bsName}
+            name={adName}
+            bsDateFieldName={bsName}
           />
         ) : (
           <MyBSDateField
@@ -84,41 +121,72 @@ function AdBsForm({
             changeCB={() => {
               onChangeDate("BS");
             }}
-            inputSize={size}
-            name={name.bsName}
-            adDateFieldName={name.adName}
+            inputSize={inputSize}
+            name={bsName}
+            adDateFieldName={adName}
           />
         )}
       </div>
     );
+  } else if (styleType === "show-all") {
+    return (
+      <>
+        <MyADDateField
+          inputSize={inputSize}
+          changeCB={() => {
+            onChangeDate("AD");
+          }}
+          skipUpdateForAnotherDate={isBSDateChangedInitially}
+          name={adName}
+          bsDateFieldName={bsName}
+          label={adLabel}
+          abbreviation={"AD"}
+          isRequired={isRequired}
+        />
+        <MyBSDateField
+          skipUpdateForAnotherDate={isADDateChangedInitially}
+          changeCB={() => {
+            onChangeDate("BS");
+          }}
+          inputSize={inputSize}
+          abbreviation={"BS"}
+          name={bsName}
+          adDateFieldName={adName}
+          label={bsLabel}
+          isRequired={isRequired}
+        />
+      </>
+    );
+  }
+  if (isDefaultDateBS) {
+    return (
+      <MyBSDateField
+        skipUpdateForAnotherDate={false}
+        inputSize={inputSize}
+        abbreviation={"BS"}
+        name={"bs_name_default"}
+        adDateFieldName={defaultName}
+        label={defaultLabel}
+        isRequired={isRequired}
+        minDate={bsMinDate}
+        maxDate={bsMaxDate}
+        changeCB={changeCB}
+      />
+    );
   }
   return (
-    <>
-      <MyADDateField
-        inputSize={size}
-        changeCB={() => {
-          onChangeDate("AD");
-        }}
-        skipUpdateForAnotherDate={isBSDateChangedInitially}
-        name={name.adName}
-        bsDateFieldName={name.bsName}
-        label={label.adLabel}
-        abbreviation={"AD"}
-        isRequired={isRequired}
-      />
-      <MyBSDateField
-        skipUpdateForAnotherDate={isADDateChangedInitially}
-        changeCB={() => {
-          onChangeDate("BS");
-        }}
-        inputSize={size}
-        abbreviation={"BS"}
-        name={name.bsName}
-        adDateFieldName={name.adName}
-        label={label.bsLabel}
-        isRequired={isRequired}
-      />
-    </>
+    <MyADDateField
+      maxDate={maxDate}
+      minDate={minDate}
+      skipUpdateForAnotherDate={false}
+      inputSize={inputSize}
+      abbreviation={"AD"}
+      name={defaultName}
+      changeCB={changeCB}
+      adDateFieldName={defaultName}
+      label={defaultLabel}
+      isRequired={isRequired}
+    />
   );
 }
 

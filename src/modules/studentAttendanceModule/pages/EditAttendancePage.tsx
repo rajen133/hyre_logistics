@@ -50,6 +50,7 @@ function EditAttendancePage() {
       ]}
     >
       <Formik
+        enableReinitialize
         initialValues={StudentAttendanceFormik?.initialValues({
           year_id: activeYear,
         })}

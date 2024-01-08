@@ -3,23 +3,23 @@ import { useFormikContext } from "formik";
 import {
   EventInterface,
   EventTargetEnum,
-  EventTypeEnum,
   EventVisibilityEnum,
 } from "interfaces";
 import {
-  MyADDateField,
   MyCheckInput,
   MySelectField,
   MyTextAreaInput,
   MyTextField,
   MyUploadFile,
 } from "components";
+
 import {
   decodeGradeOptionsHandler,
   decodeSectionOptionsHandler,
   getEventTargetOptionHandler,
 } from "utils";
 import { OptionContext } from "context";
+import { AD_BSForm } from "contents";
 import { useOptionHook } from "hooks";
 
 function NoticeForm() {
@@ -45,7 +45,7 @@ function NoticeForm() {
         />
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <MyADDateField isRequired label={"Date"} name={"date"} />
+        <AD_BSForm isRequired label={"Date"} name={"date"} />
         <div className={"flex items-center gap-5 mt-10"}>
           <span>Visibility</span>
           <MyCheckInput

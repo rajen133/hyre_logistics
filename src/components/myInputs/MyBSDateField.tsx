@@ -1,10 +1,14 @@
-import React from "react";
-import { useField, useFormikContext } from "formik";
-import { MyAD_BSDateInterface } from "./inputs.interface";
-import "./styles.css";
+import React, { useEffect, useState } from "react";
+
 import moment from "moment";
+import NepaliDate from "nepali-date-converter";
+import { useField, useFormikContext } from "formik";
 import Calendar from "@sbmdkl/nepali-datepicker-reactjs";
+
+import { MyAD_BSDateInterface } from "./inputs.interface";
+
 import "@sbmdkl/nepali-datepicker-reactjs/dist/index.css";
+import "./styles.css";
 
 export default function MyBSDateField({
   label,
@@ -15,14 +19,40 @@ export default function MyBSDateField({
   skipUpdateForAnotherDate,
   abbreviation,
   isNiceToHave,
+  maxDate,
+  minDate,
   ...props
 }: MyAD_BSDateInterface) {
-  const { setFieldValue } = useFormikContext();
+  const { setFieldValue, errors, touched, setFieldTouched, values } =
+    useFormikContext<any>();
+  const [rerenderKey, setRerenderKey] = useState(0);
   let [field, meta, helpers] = useField(props?.name);
-  let isError = meta?.touched && meta?.error;
+  const haveADError =
+    errors?.hasOwnProperty(adDateFieldName) &&
+    touched?.hasOwnProperty(adDateFieldName);
+  const adErrorMessage: any = errors?.[adDateFieldName];
+  const adFieldName = values?.[adDateFieldName];
+  let isError = (meta?.touched && meta?.error) || haveADError;
+  const setBsDateAsPerAdDate = () => {
+    const adDateValue: any = String(adFieldName);
+    if (!adDateValue) return;
+    let bsDate: any = NepaliDate.fromAD(new Date(adDateValue)).getBS();
+    bsDate = `${bsDate?.year}-${bsDate?.month + 1}-${bsDate?.date}`;
+    helpers?.setValue(bsDate);
+    setRerenderKey((e) => e + 1);
+  };
+  useEffect(() => {
+    if (!field?.value && adFieldName) {
+      setBsDateAsPerAdDate();
+    }
+  }, [adFieldName]);
+
   const onDateSelectHandler = async ({ bsDate, adDate }) => {
     try {
       helpers?.setValue(bsDate);
+      if (adDateFieldName) {
+        setFieldTouched(adDateFieldName, true);
+      }
       if (adDateFieldName && !skipUpdateForAnotherDate) {
         await setFieldValue(
           adDateFieldName,
@@ -34,6 +64,7 @@ export default function MyBSDateField({
       helpers.setError("invalid");
     }
   };
+
   return (
     <div className={`input_container`}>
       {(label || abbreviation) && (
@@ -76,6 +107,7 @@ export default function MyBSDateField({
         </div>
       )}
       <Calendar
+        key={rerenderKey}
         className={`input_style w-full rounded-md border-gray-200 border-2 outline-none  ${
           isError && "border-red-500"
         }    ${
@@ -85,11 +117,16 @@ export default function MyBSDateField({
             ? "text-[14px]  min-h-[35px]"
             : "text-[16px] min-h-[40px]"
         }`}
+        maxDate={maxDate}
+        minDate={minDate}
         language="en"
+        placeholder={"YYYY-MM-DD"}
         theme="deepdark"
-        value={field?.value}
+        defaultDate={field?.value}
         onChange={onDateSelectHandler}
+        hideDefaultValue={!field?.value}
       />
+
       {isError && (
         <span
           className={`input_textError ${
@@ -100,7 +137,7 @@ export default function MyBSDateField({
               : "text-[16px]"
           } `}
         >
-          * {meta?.error}
+          * {adErrorMessage?.toString() || meta?.error}
         </span>
       )}
     </div>

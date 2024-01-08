@@ -21,8 +21,8 @@ import { OptionContext } from "context";
 import { Form, Formik } from "formik";
 import { useOptionHook, usePageQueryHook } from "hooks";
 
-import { MyADDateField, MySearchInput, MySelectField } from "../myInputs";
-
+import { MySearchInput, MySelectField } from "components";
+import { AD_BSForm } from "contents";
 interface PropsInterface {
   haveGradeFilter?: boolean;
   haveSectionFilter?: boolean;
@@ -367,10 +367,11 @@ function FilterComponent({
                 )}
                 {haveDateFilter && (
                   <div className={"w-[190px]"}>
-                    <MyADDateField
+                    <AD_BSForm
                       changeCB={() => {
                         handleSubmit();
                       }}
+                      inputSize={"sm"}
                       name={"date"}
                     />
                   </div>

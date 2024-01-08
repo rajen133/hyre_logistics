@@ -1,3 +1,5 @@
+import { PreferenceInterface } from "./preference.interface";
+
 export interface Role {
   id: string;
   role: string;
@@ -26,4 +28,5 @@ export interface UserInterface {
   status: number;
   tenant: Partial<Tenant>;
   tenant_id: string;
+  preference?: PreferenceInterface;
 }

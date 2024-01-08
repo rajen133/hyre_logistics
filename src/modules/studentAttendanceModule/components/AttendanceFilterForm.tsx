@@ -1,6 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { OptionContext } from "context";
-import { MyADDateField, MySelectField } from "components";
+import { MySelectField } from "components";
+import { AD_BSForm } from "contents";
 import {
   decodeGradeOptionsHandler,
   decodeGradeSubjectOptionsHandler,
@@ -84,7 +85,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
           name={"subject_id"}
           disabled={!values?.grade_id}
         />
-        <MyADDateField
+        <AD_BSForm
           isRequired
           inputSize={"sm"}
           label={"Date"}

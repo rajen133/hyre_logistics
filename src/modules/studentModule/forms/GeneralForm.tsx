@@ -172,8 +172,9 @@ function GeneralForm() {
           abbreviation={"in Nepali"}
         />
         <AD_BSForm
-          size={"sm"}
+          inputSize={"sm"}
           isRequired
+          styleType={"show-all"}
           name={{
             adName: "dob_ad",
             bsName: "dob_bs",

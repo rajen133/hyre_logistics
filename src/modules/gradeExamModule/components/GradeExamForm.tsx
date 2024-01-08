@@ -4,12 +4,9 @@ import { useFormikContext } from "formik";
 import { GradeExamInterface } from "interfaces";
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
-import {
-  MyADDateField,
-  MyCheckInput,
-  MySelectField,
-  MyTextField,
-} from "components";
+import { MyCheckInput, MySelectField, MyTextField } from "components";
+import { AD_BSForm } from "contents";
+
 import {
   decodeGradeOptionsHandler,
   decodeYearOptionsHandler,
@@ -289,7 +286,7 @@ function GradeExamForm({ isEdit }) {
                         <td rowSpan={2}>
                           <div className={"flex justify-center "}>
                             <div className={"w-[120px]"}>
-                              <MyADDateField
+                              <AD_BSForm
                                 changeCB={(value) => onDateChanged(value, key)}
                                 inputSize={"sm"}
                                 name={`details.${key}.date`}

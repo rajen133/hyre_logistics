@@ -6,7 +6,6 @@ import CreatableSelect from "react-select/creatable";
 import { MySelectFieldInterface } from "./inputs.interface";
 import "./styles.css";
 import { SelectOptionInterface } from "interfaces";
-import { capitalizeAfterSpace } from "../../utils";
 
 export default function MySelectField({
   label,

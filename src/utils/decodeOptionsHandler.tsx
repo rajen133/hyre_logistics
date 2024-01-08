@@ -1,7 +1,7 @@
 import {
   BankInterface,
   BloodGroupTypeEnum,
-  DateTypeNum,
+  DateTypeEum,
   EventTargetEnum,
   EventTypeEnum,
   EventVisibilityEnum,
@@ -11,7 +11,7 @@ import {
   HealthStatusType,
   HouseInterface,
   InformationInterface,
-  LanguageTypeNum,
+  LanguageTypeEnum,
   QuestionCategoryInterface,
   QuestionTypeEnum,
   RelationshipType,

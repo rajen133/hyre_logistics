@@ -1,18 +1,13 @@
-export enum LanguageTypeNum {
-  ENGLISH = "english",
-  NEPALI = "nepali",
+export enum LanguageTypeEnum {
+  ENGLISH = "en",
+  NEPALI = "np",
 }
-export enum DateTypeNum {
-  ENGLISH = "AD",
-  NEPALI = "BS",
+export enum DateTypeEum {
+  ENGLISH = "ad",
+  NEPALI = "bs",
 }
 export interface PreferenceInterface {
-  default_datepicker: DateTypeNum;
-  default_date: LanguageTypeNum;
-  default_language: LanguageTypeNum;
-}
-
-export interface UserPreferenceInterface {
-  user_id: string;
-  preference: PreferenceInterface[];
+  default_datepicker: DateTypeEum;
+  default_date: DateTypeEum;
+  default_language: LanguageTypeEnum;
 }

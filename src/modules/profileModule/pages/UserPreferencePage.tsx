@@ -3,7 +3,7 @@ import { Form, Formik } from "formik";
 
 import { AppContext } from "context";
 import { PageTemplate } from "templates";
-import { DateTypeNum, IconTypeEnum, LanguageTypeNum } from "interfaces";
+import { DateTypeEum, IconTypeEnum, LanguageTypeEnum } from "interfaces";
 import { FormSubmitButtonsComponent, MyCheckInput } from "components";
 
 import { DataContext } from "../context";
@@ -11,14 +11,14 @@ import { UserPreferenceFormik } from "../helpers";
 
 function UserPreferencePage() {
   const {
-    state: { userPreferences, profileDetails },
-    handlers: { getUserPreferencesHandler },
+    state: { profileDetails },
+    handlers: { getCurrentProfileHandler },
   } = useContext(AppContext);
   const { editUserPreferenceHandler } = useContext(DataContext);
-  const onSubmitHandler = (values, props) => {
+  const onSubmitHandler = (values) => {
     editUserPreferenceHandler(values, {
       onSuccess() {
-        getUserPreferencesHandler();
+        getCurrentProfileHandler();
       },
     });
   };
@@ -35,7 +35,7 @@ function UserPreferencePage() {
         enableReinitialize
         onSubmit={onSubmitHandler}
         initialValues={UserPreferenceFormik.initialValues({
-          ...userPreferences,
+          preference: profileDetails?.preference,
           user_id: profileDetails?.id,
         })}
         validationSchema={UserPreferenceFormik.validationSchema}
@@ -49,14 +49,14 @@ function UserPreferencePage() {
               <MyCheckInput
                 valueMustCheck
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={DateTypeNum.ENGLISH}
+                defaultValue={DateTypeEum.ENGLISH}
                 label={"AD"}
                 name={"preference.0.default_date"}
               />
               <MyCheckInput
                 valueMustCheck
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={DateTypeNum.NEPALI}
+                defaultValue={DateTypeEum.NEPALI}
                 label={"BS"}
                 name={"preference.0.default_date"}
               />
@@ -70,14 +70,14 @@ function UserPreferencePage() {
               <MyCheckInput
                 valueMustCheck
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={LanguageTypeNum.ENGLISH}
+                defaultValue={DateTypeEum.ENGLISH}
                 label={"AD"}
                 name={"preference.0.default_datepicker"}
               />
               <MyCheckInput
                 valueMustCheck
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={LanguageTypeNum.NEPALI}
+                defaultValue={DateTypeEum.NEPALI}
                 label={"BS"}
                 name={"preference.0.default_datepicker"}
               />
@@ -91,14 +91,14 @@ function UserPreferencePage() {
               <MyCheckInput
                 valueMustCheck
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={LanguageTypeNum.ENGLISH}
+                defaultValue={LanguageTypeEnum.ENGLISH}
                 label={"English"}
                 name={"preference.0.default_language"}
               />
               <MyCheckInput
                 valueMustCheck
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={LanguageTypeNum.NEPALI}
+                defaultValue={LanguageTypeEnum.NEPALI}
                 label={"Nepali"}
                 name={"preference.0.default_language"}
               />

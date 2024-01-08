@@ -1,6 +1,5 @@
 import React, { useContext } from "react";
 import {
-  MyADDateField,
   MyCheckInput,
   MySelectField,
   MyTextAreaInput,
@@ -16,6 +15,7 @@ import {
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
 import { AssignmentInterface, SectionInterface } from "interfaces";
+import { AD_BSForm } from "contents";
 
 function AssignmentForm() {
   const { values, setFieldValue } = useFormikContext<AssignmentInterface>();
@@ -95,7 +95,7 @@ function AssignmentForm() {
         </div>
       </div>
       <div className={"grid grid-cols-3 items-start gap-5"}>
-        <MyADDateField
+        <AD_BSForm
           minDate={new Date()}
           isRequired
           name={"due_date"}
