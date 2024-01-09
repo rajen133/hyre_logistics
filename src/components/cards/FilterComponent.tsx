@@ -14,7 +14,7 @@ import {
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
   getNoticeTypeOptionHandler,
-  getQuestionTypeOptionHandler,
+  getWeekendOptionHandler,
 } from "utils";
 import { InformationEnum, QueryStringEnum, SectionInterface } from "interfaces";
 import { OptionContext } from "context";
@@ -89,7 +89,7 @@ function FilterComponent({
   const eventTargetOptions = getEventTargetOptionHandler();
   const eventTypeOptions = getEventTypeOptionHandler();
   const noticeTypeOptions = getNoticeTypeOptionHandler();
-  const questionTypeOptions = getQuestionTypeOptionHandler();
+  const questionTypeOptions = getWeekendOptionHandler();
   const staffTypeOptions = getInformationOptionHandler(
     InformationEnum["STAFF-TYPE"]
   );
@@ -366,12 +366,11 @@ function FilterComponent({
                   />
                 )}
                 {haveDateFilter && (
-                  <div className={"w-[190px]"}>
+                  <div className={"w-[300px]"}>
                     <AD_BSForm
                       changeCB={() => {
                         handleSubmit();
                       }}
-                      inputSize={"sm"}
                       name={"date"}
                     />
                   </div>

@@ -86,15 +86,12 @@ function EventForm() {
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
         <AD_BSForm
-          styleType={"switch"}
           name={{
             bsName: "bs_date",
             adName: "date",
           }}
-          label={{
-            bsLabel: "Date",
-            adLabel: "Date",
-          }}
+          label={"Date"}
+          isRequired
         />
         {!values?.all_day_event &&
         values?.event_type !== EventTypeEnum.HOLIDAY ? (

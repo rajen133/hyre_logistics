@@ -25,6 +25,7 @@ export const UserPreferenceFormik = {
           values?.preference?.default_datepicker || LanguageTypeEnum.ENGLISH,
         default_language:
           values?.preference?.default_language || LanguageTypeEnum.ENGLISH,
+        weekend: values?.preference?.weekend || [],
       },
     ],
     user_id: values?.user_id,

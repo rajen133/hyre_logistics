@@ -60,7 +60,7 @@ function EditGradeExamPage() {
       >
         {({ isSubmitting, values }) => {
           return (
-            <Form className={"flex flex-col gap-5 overflow-x-scroll"}>
+            <Form className={"flex flex-col gap-5 "}>
               <GradeExamForm isEdit={editID ? true : false} />
               {values?.details?.length > 0 && values?.exam_id && (
                 <FormSubmitButtonsComponent

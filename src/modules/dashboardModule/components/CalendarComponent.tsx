@@ -2,7 +2,7 @@ import React, { useContext, useMemo } from "react";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import "./styles.css";
-import { DashboardContext } from "context";
+import { AppContext, DashboardContext } from "context";
 import { EventTypeEnum } from "interfaces";
 import moment from "moment";
 
@@ -11,6 +11,10 @@ function CalendarComponent() {
     events,
     handlers: { getEventHandler },
   } = useContext(DashboardContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  const weedEnds = profileDetails?.preference?.weekend;
   const eventLists = useMemo(() => {
     return events;
   }, [events]);
@@ -21,7 +25,15 @@ function CalendarComponent() {
       <div className={"col-span-7"}>
         <Calendar
           tileDisabled={() => true}
-          tileContent={({ date, view }) => {
+          tileContent={({ date, view, ...props }) => {
+            if (view !== "month") return;
+            const selectedDay = moment(date).format("ddd")?.toLowerCase();
+            const isWeekend = weedEnds?.some(
+              (e) => e?.toLowerCase() == selectedDay
+            );
+            const isThisMonthDate =
+              moment(date).format("MM") ==
+              moment(props?.activeStartDate).format("MM");
             const isToday =
               moment().format("DD MMM YYYY") ==
               moment(date).format("DD MMM YYYY");
@@ -36,13 +48,11 @@ function CalendarComponent() {
                 return (
                   <div
                     title={title}
-                    className={`dashboard_calendar_tile ${
+                    className={`${
                       isToday
-                        ? "text-green-500"
-                        : haveHoliday
-                        ? "text-red-500 "
-                        : "text-blue-500 "
-                    } `}
+                        ? "dashboard_calendar_tile__active"
+                        : "dashboard_calendar_tile"
+                    }  ${haveHoliday ? "text-red-500 " : "text-blue-500"} `}
                   >
                     {date.getDate()}
                   </div>
@@ -50,24 +60,24 @@ function CalendarComponent() {
               } else {
                 return (
                   <div
-                    className={`dashboard_calendar_tile ${
-                      isToday && "text-green-500"
+                    className={`${
+                      isToday
+                        ? "dashboard_calendar_tile__active"
+                        : "dashboard_calendar_tile"
+                    } ${
+                      !isThisMonthDate
+                        ? "text-gray-300"
+                        : isWeekend
+                        ? "text-red-500"
+                        : isToday
+                        ? "text-green-500"
+                        : "text-black"
                     }`}
                   >
                     {date.getDate()}
                   </div>
                 );
               }
-            } else {
-              return (
-                <div
-                  className={`dashboard_calendar_tile ${
-                    isToday && "text-green-500"
-                  }`}
-                >
-                  {date.getDate()}
-                </div>
-              );
             }
           }}
           calendarType="gregory"

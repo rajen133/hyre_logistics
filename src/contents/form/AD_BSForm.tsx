@@ -163,7 +163,7 @@ function AdBsForm({
       <MyBSDateField
         skipUpdateForAnotherDate={false}
         inputSize={inputSize}
-        abbreviation={"BS"}
+        abbreviation={defaultLabel && "BS"}
         name={"bs_name_default"}
         adDateFieldName={defaultName}
         label={defaultLabel}
@@ -180,7 +180,7 @@ function AdBsForm({
       minDate={minDate}
       skipUpdateForAnotherDate={false}
       inputSize={inputSize}
-      abbreviation={"AD"}
+      abbreviation={defaultLabel && "AD"}
       name={defaultName}
       changeCB={changeCB}
       adDateFieldName={defaultName}

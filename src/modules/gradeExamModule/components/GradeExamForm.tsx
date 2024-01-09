@@ -117,7 +117,7 @@ function GradeExamForm({ isEdit }) {
   };
   const isUpdateSubject = values?.isUpdateSubject;
   return (
-    <div className={"flex flex-col gap-5 overflow-x-scroll"}>
+    <div className={"flex flex-col gap-5 "}>
       <div className={"grid items-start grid-cols-3 gap-5"}>
         <MySelectField
           isRequired
@@ -223,7 +223,7 @@ function GradeExamForm({ isEdit }) {
                         <td rowSpan={2}>
                           <div>
                             {subjectOptionsObject[e?.subject_id]?.name}
-                            {isUpdateSubject && (
+                            {isUpdateSubject ? (
                               <div className={"w-[120px]"}>
                                 <MyTextField
                                   inputSize={"sm"}
@@ -231,6 +231,8 @@ function GradeExamForm({ isEdit }) {
                                   placeholder={"Subject Code"}
                                 />
                               </div>
+                            ) : (
+                              <></>
                             )}
                           </div>
                         </td>
@@ -285,7 +287,7 @@ function GradeExamForm({ isEdit }) {
                         )}
                         <td rowSpan={2}>
                           <div className={"flex justify-center "}>
-                            <div className={"w-[120px]"}>
+                            <div className={"w-[300px]"}>
                               <AD_BSForm
                                 changeCB={(value) => onDateChanged(value, key)}
                                 inputSize={"sm"}

@@ -3,8 +3,13 @@ import { Form, Formik } from "formik";
 
 import { AppContext } from "context";
 import { PageTemplate } from "templates";
+import { getWeekendOptionHandler } from "utils";
 import { DateTypeEum, IconTypeEnum, LanguageTypeEnum } from "interfaces";
-import { FormSubmitButtonsComponent, MyCheckInput } from "components";
+import {
+  FormSubmitButtonsComponent,
+  MyCheckInput,
+  MySelectField,
+} from "components";
 
 import { DataContext } from "../context";
 import { UserPreferenceFormik } from "../helpers";
@@ -83,7 +88,7 @@ function UserPreferencePage() {
               />
             </div>
           </div>
-          <div className={"grid grid-cols-3  py-4"}>
+          <div className={"grid grid-cols-3 border-b-[1px]  py-4"}>
             <div className={""}>
               <span>Default Date Language</span>
             </div>
@@ -101,6 +106,19 @@ function UserPreferencePage() {
                 defaultValue={LanguageTypeEnum.NEPALI}
                 label={"Nepali"}
                 name={"preference.0.default_language"}
+              />
+            </div>
+          </div>
+          <div className={"grid grid-cols-3  py-4"}>
+            <div className={""}>
+              <span>Weekend</span>
+            </div>
+            <div className={"flex items-center gap-10 col-span-2"}>
+              <MySelectField
+                option={{
+                  selectOptions: getWeekendOptionHandler(),
+                }}
+                name={"preference.0.weekend"}
               />
             </div>
           </div>

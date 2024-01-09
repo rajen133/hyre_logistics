@@ -19,6 +19,7 @@ import {
   SelectOptionInterface,
   StaffInterface,
   SubjectInterface,
+  WeekEnum,
   YearInterface,
   YearTypeEnum,
   YearTypeInterface,
@@ -250,6 +251,38 @@ export const getQuestionTypeOptionHandler = (): SelectOptionInterface[] => {
     {
       label: "Subjective",
       value: QuestionTypeEnum.SUBJECTIVE,
+    },
+  ];
+};
+export const getWeekendOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Sunday",
+      value: WeekEnum.SUN,
+    },
+    {
+      label: "Monday",
+      value: WeekEnum.MON,
+    },
+    {
+      label: "Tuesday",
+      value: WeekEnum.TUE,
+    },
+    {
+      label: "Wednesday",
+      value: WeekEnum.WED,
+    },
+    {
+      label: "Thursday",
+      value: WeekEnum.THUR,
+    },
+    {
+      label: "Friday",
+      value: WeekEnum.FRI,
+    },
+    {
+      label: "Saturday",
+      value: WeekEnum.SAT,
     },
   ];
 };
