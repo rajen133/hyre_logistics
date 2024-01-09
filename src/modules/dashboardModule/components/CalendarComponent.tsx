@@ -37,7 +37,6 @@ function CalendarComponent() {
             const isToday =
               moment().format("DD MMM YYYY") ==
               moment(date).format("DD MMM YYYY");
-            if (Object.keys(eventLists).length > 0 && view === "month") {
               const value = eventLists?.[moment(date).format("DD MMM YYYY")];
               if (value) {
                 const haveHoliday = value?.some(
@@ -78,7 +77,6 @@ function CalendarComponent() {
                   </div>
                 );
               }
-            }
           }}
           calendarType="gregory"
           onActiveStartDateChange={({ activeStartDate }) => {
