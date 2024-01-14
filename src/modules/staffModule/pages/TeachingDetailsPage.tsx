@@ -3,7 +3,11 @@ import React, { useContext } from "react";
 import { Form, Formik } from "formik";
 
 import { PageTemplate } from "templates";
-import { AccessControlAddEnum, TeachingDetailsInterface } from "interfaces";
+import {
+  AccessControlAddEnum,
+  QueryStringEnum,
+  TeachingDetailsInterface,
+} from "interfaces";
 import { FormSubmitButtonsComponent } from "components";
 
 import { StaffContext } from "../context";
@@ -11,8 +15,11 @@ import { TeachingDetailsForm } from "../components";
 import { TeachingDetailsFormikValues } from "../helpers";
 import { TeachingDetailsFormInterface } from "../interface";
 import { AppContext } from "context";
+import { useSearchParams } from "react-router-dom";
 
 function TeachingDetailsPage() {
+  const [query] = useSearchParams();
+  const staffID = query?.get(QueryStringEnum.STAFF_ID);
   const {
     state: { activeYear },
   } = useContext(AppContext);
@@ -80,6 +87,7 @@ function TeachingDetailsPage() {
         enableReinitialize
         initialValues={TeachingDetailsFormikValues.initialValues({
           year_id: activeYear,
+          staff_id: staffID,
         })}
         validationSchema={TeachingDetailsFormikValues.validationSchema}
         onSubmit={submitHandler}

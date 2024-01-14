@@ -28,6 +28,7 @@ export default function MoreOptionsButton({
     >
       <div className={"flex flex-col "}>
         {options?.map((e, key) => {
+          if (!e) return;
           const isLastItem = options?.length - 1 === key;
           return (
             <div

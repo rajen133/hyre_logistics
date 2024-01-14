@@ -1,7 +1,11 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { StaffInterface, TableColumnInterface } from "interfaces";
+import {
+  QueryStringEnum,
+  StaffInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
 import { OptionContext } from "context";
 import { PageLinks } from "routes";
@@ -10,7 +14,15 @@ import { StaffContext } from "../context";
 function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const {
     optionObjects: { informationOptionsObject },
+    options: { informationOptions },
   } = useContext(OptionContext);
+  const teacherIDs = informationOptions
+    ?.filter(
+      (e) =>
+        e?.category === "teacher-type" &&
+        e?.sub_category?.toLowerCase()?.includes("teacher")
+    )
+    ?.map((e) => e?.id);
   const {
     handlers: { deleteStaffHandler, getStaffsHandler },
   } = useContext(StaffContext);
@@ -89,6 +101,9 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
     {
       title: "Action",
       render(renderData) {
+        const isTeacher = teacherIDs?.some(
+          (e) => e == renderData?.staff_type_id
+        );
         return (
           <MyMoreOptionButton
             options={[
@@ -96,6 +111,15 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
                 name: "View Profile",
                 handler() {
                   navigate(PageLinks.staff.viewStaffDetails(renderData?.id));
+                },
+              },
+              isTeacher && {
+                name: "Teaching Details",
+                handler() {
+                  navigate(
+                    PageLinks.staff.teachingDetails +
+                      `?${QueryStringEnum.STAFF_ID}=${renderData?.id}`
+                  );
                 },
               },
               {

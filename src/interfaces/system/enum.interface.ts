@@ -2,6 +2,7 @@ export enum QueryStringEnum {
   GRADE_ID = "grade_id",
   YEAR_ID = "year_id",
   SECTION_ID = "section_id",
+  STAFF_ID = "staff_id",
   ACTIVE_TAB = "active_tab",
   STAFF_TYPE_ID = "staff_type_id",
   POSITION_ID = "position_id",
