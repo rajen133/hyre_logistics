@@ -28,16 +28,7 @@ function DashboardPage() {
     getStudentAttendanceHandler();
   }, []);
   return (
-    <PageTemplate
-      transparentBg
-      isFloatingLogButton
-      title={"Dashboard"}
-      breadcrumb={[
-        {
-          name: "Dashboard",
-        },
-      ]}
-    >
+    <PageTemplate transparentBg isFloatingLogButton title={"Dashboard"}>
       <div className={"flex flex-col gap-5"}>
         <div className={"grid grid-cols-12 gap-5"}>
           <div className={"flex flex-col gap-5  col-span-8"}>
