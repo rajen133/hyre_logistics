@@ -33,10 +33,11 @@ function TeachingDetailsForm() {
     useFormikContext<TeachingDetailsFormInterface>();
   useEffect(() => {
     if (values?.staff_id && values?.year_id) {
+      setFieldValue("data", []);
       getTeachingDetailsHandler(values?.staff_id, values?.year_id);
     }
   }, [values?.year_id, values?.staff_id]);
-  const groupTeachingDetailsHandler = () => {
+  const groupTeachingDetailsHandler = async () => {
     let gradeGroupData: {
       [grade_id: string]: TeachingDetailsRowFormInterface;
     } = {};
@@ -63,7 +64,7 @@ function TeachingDetailsForm() {
         };
       }
     });
-    setFieldValue("data", Object.values(gradeGroupData));
+    await setFieldValue("data", Object.values(gradeGroupData));
   };
   useEffect(() => {
     if (!teachingDetails?.length) return;

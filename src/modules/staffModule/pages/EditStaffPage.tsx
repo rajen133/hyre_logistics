@@ -79,13 +79,13 @@ function EditStaffPage() {
   return (
     <PageTemplate
       transparentBg={true}
-      title={editID ? "Edit Staff" : "Create Staff"}
+      title={editID ? "Edit Staff" : "Add Staff"}
       breadcrumb={[
         {
           name: "Staff",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

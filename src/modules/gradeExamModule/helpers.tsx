@@ -44,16 +44,16 @@ export const GradeExamFormikValue = {
         start_time: yup.string().required(" "),
         end_time: yup.string().required(" "),
         credit_hour: yup.object().shape({
-          th_credit_hour: yup.string().required(" "),
-          pr_credit_hour: yup.string().required(" "),
+          th_credit_hour: yup.string(),
+          pr_credit_hour: yup.string(),
         }),
         pass_marks: yup.object().shape({
-          th_pass_marks: yup.string().required(" "),
-          pr_pass_marks: yup.string().required(" "),
+          th_pass_marks: yup.string(),
+          pr_pass_marks: yup.string(),
         }),
         full_marks: yup.object().shape({
-          th_full_marks: yup.string().required(" "),
-          pr_full_marks: yup.string().required(" "),
+          th_full_marks: yup.string(),
+          pr_full_marks: yup.string(),
         }),
       })
     ),

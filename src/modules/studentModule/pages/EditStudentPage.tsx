@@ -80,13 +80,13 @@ function EditStudentPage() {
   return (
     <PageTemplate
       transparentBg={true}
-      title={editID ? "Edit Student" : "Create Student"}
+      title={editID ? "Edit Student" : "Add Student"}
       breadcrumb={[
         {
           name: "Student",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

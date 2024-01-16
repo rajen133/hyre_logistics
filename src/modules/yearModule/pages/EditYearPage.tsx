@@ -53,13 +53,13 @@ function EditYearPage() {
   };
   return (
     <PageTemplate
-      title={editID ? "Edit Year" : "Create Year"}
+      title={editID ? "Edit Year" : "Add Year"}
       breadcrumb={[
         {
           name: "Year",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

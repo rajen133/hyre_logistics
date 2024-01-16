@@ -46,13 +46,13 @@ function EditHousePage() {
   }, [editID]);
   return (
     <PageTemplate
-      title={editID ? "Edit House" : "Create House"}
+      title={editID ? "Edit House" : "Add House"}
       breadcrumb={[
         {
           name: "House",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

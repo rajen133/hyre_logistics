@@ -47,13 +47,13 @@ function EditBankPage() {
   };
   return (
     <PageTemplate
-      title={editID ? "Edit Bank" : "Create Bank"}
+      title={editID ? "Edit Bank" : "Add Bank"}
       breadcrumb={[
         {
           name: "Bank",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

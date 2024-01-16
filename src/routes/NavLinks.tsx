@@ -16,7 +16,7 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         path: PageLinks?.student?.createStudent,
-        name: "Create",
+        name: "Add",
         id: "student-create",
       },
       {
@@ -38,8 +38,8 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         path: PageLinks?.staff?.createStaff,
-        name: "Create",
-        id: "staff-create",
+        name: "Add",
+        id: "staff-Add",
       },
       {
         path: PageLinks?.staff?.viewStaff,
@@ -65,7 +65,7 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         path: PageLinks?.assignments?.createAssignment,
-        name: "Create",
+        name: "Add",
         id: "assignment-create",
       },
       {
@@ -94,8 +94,8 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         path: PageLinks?.question?.create,
-        name: "Create",
-        id: "question-create",
+        name: "Add",
+        id: "question-Add",
       },
       {
         path: PageLinks?.question?.list,
@@ -140,7 +140,7 @@ export const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.result?.create,
         name: "Grade wise Marks",
-        id: "result-create",
+        id: "grade-wise-marks",
       },
     ],
   },

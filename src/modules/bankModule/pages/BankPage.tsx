@@ -34,7 +34,7 @@ function BankPage() {
         <div className={"flex justify-end"}>
           <MyButton
             colorType={"primary"}
-            name={"Create"}
+            name={"Add"}
             iconType={IconTypeEnum.ADD}
             onClick={() => navigate(PageLinks.bank.createBank)}
           />

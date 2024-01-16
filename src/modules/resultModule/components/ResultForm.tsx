@@ -99,6 +99,14 @@ function ResultForm() {
     setFieldValue("marks", newMarks);
   }, [values?.subject_id]);
   const tempMarks = useMemo(() => [...values?.marks], [values?.marks]);
+  const showLists =
+    values?.grade_id &&
+    values?.year_id &&
+    values?.exam_id &&
+    values?.marks?.length > 0 &&
+    subjectOptions?.length > 0;
+  const showNoExamMessage =
+    values?.year_id && values?.exam_id && !subjectOptions?.length;
   return (
     <>
       <div className={"grid grid-cols-3 gap-4 items-start"}>
@@ -158,7 +166,7 @@ function ResultForm() {
           name={"subject_id"}
           disabled={!values?.exam_id}
         />
-        <div className={"flex items-center gap-5 pt-7"}>
+        <div className={"flex items-center gap-5 col-span-2"}>
           <span className={"input_label text-[14px]"}>Marks Category</span>
           <MyCheckInput
             name={"haveTheoryMarks"}
@@ -172,7 +180,7 @@ function ResultForm() {
           />
         </div>
       </div>
-      {values?.marks?.length > 0 && (
+      {showLists && (
         <div className={"w-full overflow-y-scroll"}>
           <table
             className={
@@ -241,6 +249,11 @@ function ResultForm() {
               })}
             </tbody>
           </table>
+        </div>
+      )}
+      {showNoExamMessage && (
+        <div className={"text-center text-[14px] text-gray-300"}>
+          Grade exam not found
         </div>
       )}
     </>
