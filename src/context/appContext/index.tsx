@@ -57,6 +57,8 @@ const AppProvider = ({ children }) => {
   const {
     options: { yearOptions },
     handlers: {
+      getRackOptionsHandler,
+      getRoomOptionsHandler,
       getInformationHandler,
       getSectionOptionsHandler,
       getGradeOptionsHandler,
@@ -93,6 +95,8 @@ const AppProvider = ({ children }) => {
     try {
       if (getAuthToken()) {
         await Promise.all([
+          getRoomOptionsHandler(),
+          getRackOptionsHandler(),
           getCurrentProfileHandler(),
           getInformationHandler(),
           getSectionOptionsHandler(),

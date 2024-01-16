@@ -6,6 +6,7 @@ import { AppContext, OptionContext } from "context";
 import {
   InformationEnum,
   InformationInterface,
+  RackInterface,
   SectionInterface,
   SubjectInterface,
 } from "interfaces";
@@ -15,10 +16,10 @@ interface PropsInterface {
   yearID?: string;
   fetchGradeSubject?: boolean;
 }
-function UseOptionHook(params?: PropsInterface) {
-  const gradeID = params?.gradeID;
-  const yearID = params?.yearID;
-  const fetchGradeSubject = params?.fetchGradeSubject;
+function UseOptionHook(props?: PropsInterface) {
+  const gradeID = props?.gradeID;
+  const yearID = props?.yearID;
+  const fetchGradeSubject = props?.fetchGradeSubject;
   const { getApi } = Api();
   const {
     handlers: { setErrorState },
@@ -27,7 +28,7 @@ function UseOptionHook(params?: PropsInterface) {
     SubjectInterface[]
   >([]);
   const {
-    options: { informationOptions, gradeOptions },
+    options: { informationOptions, gradeOptions, rackOptions },
   } = useContext(OptionContext);
 
   useEffect(() => {
@@ -50,6 +51,13 @@ function UseOptionHook(params?: PropsInterface) {
     }
     return [];
   };
+  const getRackOptionsHandler = (room_id: string): RackInterface[] => {
+    if (room_id) {
+      const racks = rackOptions?.filter((e) => e?.room_id === room_id);
+      return racks;
+    }
+    return [];
+  };
   const getGradeSubjectsByYear = async (gradeID: string, yearID: string) => {
     try {
       setGradeSubjectOptions([]);
@@ -66,6 +74,7 @@ function UseOptionHook(params?: PropsInterface) {
     gradeSubjectOptions,
     getInformationOptionHandler,
     getSectionOptionsHandler,
+    getRackOptionsHandler,
   };
 }
 

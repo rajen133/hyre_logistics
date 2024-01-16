@@ -104,6 +104,11 @@ const PageLinks = {
     create: "/result/create",
     edit: (id: string) => `/result/edit/${id}`,
   },
+  book: {
+    list: "/library/book",
+    create: "/library/book/create",
+    edit: (id: string) => `/library/book/edit/${id}`,
+  },
   studentAttendance: {
     list: "/students/attendance",
   },

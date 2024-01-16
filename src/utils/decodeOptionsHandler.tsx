@@ -1,6 +1,7 @@
 import {
   BankInterface,
   BloodGroupTypeEnum,
+  BookConditionEnum,
   DateTypeEum,
   EventTargetEnum,
   EventTypeEnum,
@@ -14,7 +15,9 @@ import {
   LanguageTypeEnum,
   QuestionCategoryInterface,
   QuestionTypeEnum,
+  RackInterface,
   RelationshipType,
+  RoomInterface,
   SectionInterface,
   SelectOptionInterface,
   StaffInterface,
@@ -194,6 +197,26 @@ export const decodeInformationOptionsHandler = (
     };
   });
 };
+export const decodeRoomOptionsHandler = (
+  options: RoomInterface[]
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeRackOptionsHandler = (
+  options: RackInterface[]
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
 export const getEventTargetOptionHandler = (): SelectOptionInterface[] => {
   return [
     {
@@ -251,6 +274,22 @@ export const getQuestionTypeOptionHandler = (): SelectOptionInterface[] => {
     {
       label: "Subjective",
       value: QuestionTypeEnum.SUBJECTIVE,
+    },
+  ];
+};
+export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Good",
+      value: BookConditionEnum.GOOD,
+    },
+    {
+      label: "Readable",
+      value: BookConditionEnum.readable,
+    },
+    {
+      label: "Discarded",
+      value: BookConditionEnum.discarded,
     },
   ];
 };

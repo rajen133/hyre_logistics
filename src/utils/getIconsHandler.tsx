@@ -55,6 +55,7 @@ import {
   IoRadioButtonOffSharp,
   IoRadioButtonOnSharp,
   IoDuplicateOutline,
+  IoLibraryOutline,
 } from "react-icons/io5";
 import { RiKey2Line, RiListCheck3, RiLockPasswordLine } from "react-icons/ri";
 import { TbCirclesRelation, TbMail, TbReportAnalytics } from "react-icons/tb";
@@ -69,6 +70,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.DUPLICATE:
       return IoDuplicateOutline;
+    case IconTypeEnum.LIBRARY:
+      return IoLibraryOutline;
     case IconTypeEnum.RESULT:
       return TbReportAnalytics;
     case IconTypeEnum.EXAM:

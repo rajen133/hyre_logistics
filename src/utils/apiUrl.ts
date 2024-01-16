@@ -175,4 +175,25 @@ export default {
     put_edit: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
   },
+  book: {
+    get_lists: "/library/api/v1/books",
+    post_add: "/library/api/v1/books",
+    get_details: (itemID: string) => `/library/api/v1/books/${itemID}`,
+    put_edit: (itemID: string) => `/library/api/v1/books/${itemID}`,
+    delete: (itemID: string) => `/library/api/v1/books/${itemID}`,
+  },
+  rack: {
+    get_lists: "/library/api/v1/racks",
+    post_add: "/library/api/v1/racks",
+    get_details: (itemID: string) => `/library/api/v1/racks/${itemID}`,
+    put_edit: (itemID: string) => `/library/api/v1/racks/${itemID}`,
+    delete: (itemID: string) => `/library/api/v1/racks/${itemID}`,
+  },
+  room: {
+    get_lists: "/library/api/v1/rooms",
+    post_add: "/library/api/v1/rooms",
+    get_details: (itemID: string) => `/library/api/v1/rooms/${itemID}`,
+    put_edit: (itemID: string) => `/library/api/v1/rooms/${itemID}`,
+    delete: (itemID: string) => `/library/api/v1/rooms/${itemID}`,
+  },
 };

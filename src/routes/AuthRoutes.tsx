@@ -25,6 +25,7 @@ import {
   EventRoutes,
   ResultRoutes,
   NoticeRoutes,
+  BookRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -55,6 +56,7 @@ export default function AuthRoute() {
         {EventRoutes()}
         {NoticeRoutes()}
         {ResultRoutes()}
+        {BookRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

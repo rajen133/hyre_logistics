@@ -145,6 +145,23 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum?.LIBRARY),
+    name: "Library",
+    id: "menu-library",
+    children: [
+      {
+        name: "Add",
+        id: "submenu-addBook",
+        path: PageLinks?.book?.create,
+      },
+      {
+        name: "List",
+        id: "submenu-listBook",
+        path: PageLinks?.book?.list,
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.CALENDER),
     name: "Calendar",
     id: "menu-calendar",

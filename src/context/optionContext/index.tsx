@@ -25,6 +25,8 @@ export const OptionContext = createContext<OptionContextInterface>({
     examTypeOptionsObject: {},
     examOptionsObject: {},
     questionCategoryOptionsObject: {},
+    roomOptionsObject: {},
+    rackOptionsObject: {},
   },
   options: {
     yearType: [],
@@ -39,8 +41,12 @@ export const OptionContext = createContext<OptionContextInterface>({
     examTypeOptions: [],
     examOptions: [],
     questionCategoryOptions: [],
+    rackOptions: [],
+    roomOptions: [],
   },
   handlers: {
+    getRoomOptionsHandler() {},
+    getRackOptionsHandler() {},
     getYearTypeOptionsHandler() {},
     getStaffOptionsHandler() {},
     getSubjectOptionsHandler() {},
@@ -69,6 +75,10 @@ const OptionProvider = ({ children }) => {
   const [examOptions, setExamOptions] = useState([]);
   const [informationOptions, setInformationOptions] = useState([]);
   const [bankOptions, setBankOptions] = useState([]);
+  const [roomOptions, setRoomOptions] = useState([]);
+  const [rackOptions, setRackOptions] = useState([]);
+  const [roomOptionsObject, setRoomOptionsObject] = useState({});
+  const [rackOptionsObject, setRackOptionsObject] = useState({});
   const [gradeOptionsObject, setGradeOptionsObject] = useState({});
   const [houseOptionsObject, setHouseOptionsObject] = useState({});
   const [sectionOptionsObject, setSectionOptionsObject] = useState({});
@@ -117,6 +127,38 @@ const OptionProvider = ({ children }) => {
           }
         });
         setExamOptionsObject(object);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getRoomOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.room.get_lists);
+        setRoomOptions(res?.data);
+        let object = {};
+        res?.data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setRoomOptionsObject(object);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getRackOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.rack.get_lists);
+        setRackOptions(res?.data);
+        let object = {};
+        res?.data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setRackOptionsObject(object);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -285,6 +327,8 @@ const OptionProvider = ({ children }) => {
       subjectOptionsObject,
       examTypeOptionsObject,
       examOptionsObject,
+      roomOptionsObject,
+      rackOptionsObject,
       questionCategoryOptionsObject,
     },
     options: {
@@ -300,6 +344,8 @@ const OptionProvider = ({ children }) => {
       examOptions,
       questionCategoryOptions,
       staffOptions,
+      roomOptions,
+      rackOptions,
     },
     handlers,
   };

@@ -11,6 +11,8 @@ import {
   ExamInterface,
   QuestionCategoryInterface,
   StaffInterface,
+  RoomInterface,
+  RackInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -27,8 +29,16 @@ export interface OptionContextInterface {
     examTypeOptions: ExamTypesInterface[];
     examOptions: ExamInterface[];
     questionCategoryOptions: QuestionCategoryInterface[];
+    roomOptions: RoomInterface[];
+    rackOptions: RackInterface[];
   };
   optionObjects: {
+    roomOptionsObject: {
+      [roomId: string]: RoomInterface;
+    };
+    rackOptionsObject: {
+      [rackId: string]: RackInterface;
+    };
     informationOptionsObject: {
       [informationID: string]: InformationInterface;
     };
@@ -62,6 +72,8 @@ export interface OptionContextInterface {
   };
   handlers: {
     getYearTypeOptionsHandler();
+    getRoomOptionsHandler();
+    getRackOptionsHandler();
     getStaffOptionsHandler();
     getYearOptionsHandler();
     getHouseOptionsHandler();
