@@ -28,6 +28,7 @@ const PageLinks = {
     createGrade: "/setup/grades/create",
     editGrade: (id: string) => `/setup/grades/edit/${id}`,
     assignSubject: "/setup/grades/assign-subjects",
+    replicateSubject: "/setup/grades/replicate-subjects",
     assignSection: (id: string) => `/setup/grades/assign-section/${id}`,
   },
   section: {

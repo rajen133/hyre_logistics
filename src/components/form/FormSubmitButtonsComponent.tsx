@@ -20,7 +20,7 @@ function FormConcludeButtons({
           <MyButton
             size={size}
             isOutline
-            colorType={"blue"}
+            colorType={"white"}
             type={cancelButton?.type || "button"}
             name={cancelButton?.title || "Cancel"}
             onClick={() => {

@@ -30,7 +30,13 @@ function GradePage() {
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-end"}>
+        <div className={"flex justify-end gap-4"}>
+          <MyButton
+            colorType={"white"}
+            name={"Replicate Subject"}
+            iconType={IconTypeEnum.COPY}
+            onClick={() => navigate(PageLinks.grade.replicateSubject)}
+          />
           <MyButton
             colorType={"primary"}
             name={"Add"}

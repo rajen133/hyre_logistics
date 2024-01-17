@@ -1,2 +1,3 @@
 import AssignSectionModal from "./AssignSectionModal";
-export { AssignSectionModal };
+import ReplicateSubjectModal from "./ReplicateSubjectModal";
+export { AssignSectionModal, ReplicateSubjectModal };

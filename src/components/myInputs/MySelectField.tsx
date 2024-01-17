@@ -117,7 +117,7 @@ export default function MySelectField({
         // height:
         //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
       }),
-      menuPortal: (base) => ({ ...base, zIndex: 999 }),
+      menuPortal: (base) => ({ ...base, zIndex: 9999 }),
     },
     value: field?.value ? getSelectedValue() : isMultiple ? [] : "",
     options: option?.selectOptions,

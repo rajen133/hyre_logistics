@@ -41,18 +41,6 @@ function AssignSubjectForm() {
               data?.map((e) => {
                 return AssignSubjectFormikValue.subjectsInitialValues({
                   ...e,
-                  credit_hour:
-                    typeof e?.credit_hour === "string"
-                      ? JSON.parse(e?.credit_hour)
-                      : e?.credit_hour,
-                  full_marks:
-                    typeof e?.full_marks === "string"
-                      ? JSON.parse(e?.full_marks)
-                      : e?.full_marks,
-                  pass_marks:
-                    typeof e?.pass_marks === "string"
-                      ? JSON.parse(e?.pass_marks)
-                      : e?.pass_marks,
                 });
               })
             );

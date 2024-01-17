@@ -52,7 +52,12 @@ export const AssignSubjectFormikValue = {
     return {
       grade_id: values?.grade_id,
       year_id: values?.year_id,
-      subjects: [],
+      subjects:
+        values?.subjects?.length > 0
+          ? values?.subjects?.map((e) =>
+              AssignSubjectFormikValue?.subjectsInitialValues(e)
+            )
+          : [],
       copy_previous_field: 1,
     };
   },
@@ -86,4 +91,20 @@ export const AssignSectionFormikValue = {
       sections: values?.sections?.map((e) => e?.id),
     };
   },
+};
+export const ReplicateFormikValue = {
+  initialValues: () => {
+    return {
+      from_year_id: "",
+      from_grade_id: "",
+      to_year_id: "",
+      to_grade_id: "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    from_year_id: yup.string().required("Year is required"),
+    from_grade_id: yup.string().required("Grade is required"),
+    to_year_id: yup.string().required("Year is required"),
+    to_grade_id: yup.string().required("Grade is required"),
+  }),
 };

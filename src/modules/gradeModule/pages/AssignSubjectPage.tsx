@@ -15,7 +15,7 @@ import { AssignSubjectPayloadInterface } from "../interfaces";
 
 function AssignSubjectPage() {
   const {
-    handlers: { setErrorState },
+    handlers: { setErrorState, setSuccessState },
   } = useContext(AppContext);
   const [query] = useSearchParams();
   const gradeId = query.get(QueryStringEnum.GRADE_ID);
@@ -38,6 +38,7 @@ function AssignSubjectPage() {
             subjects: [AssignSubjectFormikValue.subjectsInitialValues()],
           },
         });
+        setSuccessState(true, "Subject assigned successfully");
       },
     });
   };

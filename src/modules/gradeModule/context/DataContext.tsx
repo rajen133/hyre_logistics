@@ -107,7 +107,26 @@ const DataContextProvider = () => {
         let res = await getApi(
           ApiUrl.grade.get_subjectsByGradeAndYear(gradeID, yearID)
         );
-        return res?.data;
+        let data = res?.data;
+        data = data?.map((e) => {
+          return {
+            ...e,
+            credit_hour:
+              typeof e?.credit_hour === "string"
+                ? JSON.parse(e?.credit_hour)
+                : e?.credit_hour,
+            full_marks:
+              typeof e?.full_marks === "string"
+                ? JSON.parse(e?.full_marks)
+                : e?.full_marks,
+            pass_marks:
+              typeof e?.pass_marks === "string"
+                ? JSON.parse(e?.pass_marks)
+                : e?.pass_marks,
+          };
+        });
+
+        return data;
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -181,7 +200,6 @@ const DataContextProvider = () => {
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Subject assigned successfully");
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {
