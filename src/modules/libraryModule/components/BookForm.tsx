@@ -37,6 +37,7 @@ function BookForm() {
           option={{
             selectOptions: decodeGradeOptionsHandler(gradeOptions),
           }}
+          abbreviation={"For textbooks, and study materials"}
           name={"grade_id"}
           label={"Grade"}
         />
@@ -65,13 +66,11 @@ function BookForm() {
           name={"rack_id"}
           label={"Rack"}
         />
-      </div>
-      <div className={"grid grid-cols-3 items-start gap-2"}>
         <MyTextField
           name={"isbn_no"}
           label={"ISBN"}
           abbreviation={"International Standard Book Number"}
-          isRequired
+          isNiceToHave
           placeholder={"eg: 9783161484100"}
         />
         <MyTextField
@@ -82,11 +81,13 @@ function BookForm() {
         <MyTextField
           name={"author"}
           label={"Author"}
+          isNiceToHave
           placeholder={"eg: Govinda Prasad "}
         />
         <MyTextField
           name={"published_year"}
           label={"Published Year"}
+          isNiceToHave
           placeholder={"eg: 2018"}
         />{" "}
         <MyTextField

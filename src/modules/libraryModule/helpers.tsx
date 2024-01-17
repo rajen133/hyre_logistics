@@ -27,12 +27,11 @@ export const BookFormikValue = {
     condition: yup.string().required("Condition is required"),
     isbn_no: yup
       .string()
-      .min(13, "Invalid book number")
-      .max(13, "Invalid book number")
-      .required("ISBN is required"),
+      .min(13, "Invalid ISBN number")
+      .max(13, "Invalid ISBN number"),
     quantity: yup
       .number()
-      .min(0, "Invalid quantity")
+      .min(1, "Quantity must be 1 or more")
       .required("Quantity is required"),
   }),
 };
