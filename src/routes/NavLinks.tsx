@@ -150,13 +150,8 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-library",
     children: [
       {
-        name: "Add",
-        id: "submenu-addBook",
-        path: PageLinks?.book?.create,
-      },
-      {
-        name: "List",
-        id: "submenu-listBook",
+        name: "Book",
+        id: "submenu-list-book",
         path: PageLinks?.book?.list,
       },
     ],
