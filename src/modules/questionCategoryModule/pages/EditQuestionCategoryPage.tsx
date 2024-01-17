@@ -42,20 +42,20 @@ function EditQuestionCategoryPage() {
   };
   return (
     <PageTemplate
-      title={editID ? "Edit Question Category" : "Create Question Category"}
+      title={editID ? "Edit Question Category" : "Add Question Category"}
       breadcrumb={[
         {
           name: "Question Category",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >
       <Formik
         enableReinitialize
         initialValues={QuestionCategoryFormikValue.initialValues(
-          editID && details
+          editID && details,
         )}
         validationSchema={QuestionCategoryFormikValue.validationSchema}
         onSubmit={submitHandler}

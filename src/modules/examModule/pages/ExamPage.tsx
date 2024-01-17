@@ -41,7 +41,7 @@ function ExamPage() {
           <FilterComponent haveExamType />
           <MyButton
             colorType={"primary"}
-            name={"Create"}
+            name={"Add"}
             iconType={IconTypeEnum.ADD}
             onClick={() => navigate(PageLinks.exam.createExam)}
           />
@@ -59,7 +59,7 @@ function ExamPage() {
                     priority: e?.priority,
                     exam_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

@@ -49,7 +49,7 @@ function QuestionPage() {
           />
           <MyButton
             colorType={"primary"}
-            name={"Create"}
+            name={"Add"}
             iconType={IconTypeEnum.ADD}
             onClick={() => navigate(PageLinks.question.create)}
           />

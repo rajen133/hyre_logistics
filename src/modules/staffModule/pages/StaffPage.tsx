@@ -48,7 +48,7 @@ function StaffPage() {
           <FilterComponent haveSearch havePosition haveStaffType />
           <MyButton
             colorType={"primary"}
-            name={"Create"}
+            name={"Add"}
             iconType={IconTypeEnum.ADD}
             onClick={() => navigate(PageLinks.staff.createStaff)}
           />

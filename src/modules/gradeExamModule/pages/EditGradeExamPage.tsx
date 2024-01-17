@@ -42,13 +42,13 @@ function EditGradeExamPage() {
   };
   return (
     <PageTemplate
-      title={editID ? "Edit Grade Exam" : "Create Grade Exam"}
+      title={editID ? "Edit Grade Exam" : "Add Grade Exam"}
       breadcrumb={[
         {
           name: "Grade Exam",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

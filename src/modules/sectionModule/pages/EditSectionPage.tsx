@@ -46,20 +46,20 @@ function EditSectionPage() {
   };
   return (
     <PageTemplate
-      title={editID ? "Edit Section" : "Create Section"}
+      title={editID ? "Edit Section" : "Add Section"}
       breadcrumb={[
         {
           name: "Section",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >
       <Formik
         enableReinitialize
         initialValues={SectionFormikValue.initialValues(
-          editID && sectionDetails
+          editID && sectionDetails,
         )}
         validationSchema={SectionFormikValue.validationSchema}
         onSubmit={submitHandler}

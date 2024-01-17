@@ -36,7 +36,7 @@ function EditEventPage() {
   const submitHandler = async (values, actions) => {
     let payload: EventInterface = { ...values };
     let activeYear = yearOptions?.find(
-      (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
+      (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1,
     );
     payload.year_id = activeYear?.id;
     if (payload?.hasOwnProperty("start_time")) {
@@ -85,13 +85,13 @@ function EditEventPage() {
   }, [editID]);
   return (
     <PageTemplate
-      title={editID ? "Edit Event" : "Create Event"}
+      title={editID ? "Edit Event" : "Add Event"}
       breadcrumb={[
         {
           name: "Event",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

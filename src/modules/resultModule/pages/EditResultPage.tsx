@@ -51,7 +51,7 @@ function EditResultPage() {
           name: "Question",
         },
         {
-          name: "Create",
+          name: "Add",
         },
       ]}
     >

@@ -46,7 +46,7 @@ function EditAssignmentPage() {
           name: "Assignment",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >
@@ -57,7 +57,7 @@ function EditAssignmentPage() {
             ? assignmentDetails
             : {
                 year_id: activeYear,
-              }
+              },
         )}
         validationSchema={AssignmentFormikValues.validationSchema}
         onSubmit={submitHandler}

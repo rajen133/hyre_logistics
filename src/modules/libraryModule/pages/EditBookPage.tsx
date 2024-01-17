@@ -49,7 +49,7 @@ function EditBookPage() {
           name: "Book",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >

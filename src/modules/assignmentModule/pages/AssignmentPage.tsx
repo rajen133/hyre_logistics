@@ -48,7 +48,7 @@ function AssignmentPage() {
           />
           <MyButton
             colorType={"primary"}
-            name={"Create"}
+            name={"Add"}
             iconType={IconTypeEnum.ADD}
             onClick={() => navigate(PageLinks.assignments.createAssignment)}
           />

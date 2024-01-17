@@ -54,7 +54,7 @@ function EditRoomPage() {
           name: "Room",
         },
         {
-          name: editID ? "Edit" : "Create",
+          name: editID ? "Edit" : "Add",
         },
       ]}
     >
