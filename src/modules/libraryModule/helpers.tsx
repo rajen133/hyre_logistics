@@ -1,4 +1,4 @@
-import { BookInterface } from "interfaces";
+import { BookInterface, RoomInterface } from "interfaces";
 import * as yup from "yup";
 
 export const BookFormikValue = {
@@ -34,5 +34,16 @@ export const BookFormikValue = {
       .number()
       .min(0, "Invalid quantity")
       .required("Quantity is required"),
+  }),
+};
+export const RoomFormikValue = {
+  initialValues: (values?: RoomInterface) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      name: values?.name || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required("Name is required"),
   }),
 };

@@ -7,28 +7,34 @@ import { MyButton, TableComponent } from "components";
 import { IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 
-import { BookColumns } from "../components";
-import { DataContext } from "../context";
+import { RoomColumns } from "../components";
+import { RoomDataContext } from "../context";
 
-function BookPage() {
+function RoomPage() {
   const navigate = useNavigate();
   const {
     lists,
     isLoading,
     handlers: { getListsHandler },
-  } = useContext(DataContext);
+  } = useContext(RoomDataContext);
 
-  const ExamTypesTable = BookColumns({});
+  const TableColumns = RoomColumns({});
 
   useEffect(() => {
     getListsHandler({});
   }, []);
   return (
     <PageTemplate
-      title={"Book"}
+      title={"Room"}
       breadcrumb={[
         {
+          name: "Setup",
+        },
+        {
           name: "Library",
+        },
+        {
+          name: "Room",
         },
       ]}
     >
@@ -39,14 +45,14 @@ function BookPage() {
             colorType={"primary"}
             name={"Add"}
             iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.book.create)}
+            onClick={() => navigate(PageLinks.room.create)}
           />
         </div>
         <TableComponent
           loading={{
             isLoading: isLoading,
           }}
-          column={ExamTypesTable}
+          column={TableColumns}
           dataSource={lists}
         />
       </div>
@@ -54,4 +60,4 @@ function BookPage() {
   );
 }
 
-export default BookPage;
+export default RoomPage;

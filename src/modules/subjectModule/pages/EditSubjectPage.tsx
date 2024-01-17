@@ -22,6 +22,7 @@ function EditSubjectPage() {
 
   const {
     subjectDetails,
+    subjects,
     handlers: { editSubjectHandler, getSubjectDetailsHandler },
   } = useContext(SubjectContext);
   const {
@@ -48,6 +49,9 @@ function EditSubjectPage() {
       title={editID ? "Edit Subject" : "Create Subject"}
       breadcrumb={[
         {
+          name: "Setup",
+        },
+        {
           name: "Subject",
         },
         {
@@ -58,7 +62,12 @@ function EditSubjectPage() {
       <Formik
         enableReinitialize
         initialValues={SubjectFormikValue.initialValues(
-          editID && subjectDetails
+          editID
+            ? subjectDetails
+            : {
+                credit_hour: 4,
+                ...(subjects?.length > 0 ? { priority: subjects?.length } : {}),
+              }
         )}
         validationSchema={SubjectFormikValue.validationSchema}
         onSubmit={submitHandler}

@@ -10,7 +10,7 @@ import { FormSubmitButtonsComponent } from "components";
 import { ParamsStringEnum } from "interfaces";
 
 import { BookFormikValue } from "../helpers";
-import { DataContext } from "../context";
+import { BookDataContext } from "../context";
 import { BookForm } from "../components";
 
 function EditBookPage() {
@@ -22,7 +22,7 @@ function EditBookPage() {
   const {
     details,
     handlers: { editDetailsHandler, getDetailsHandler },
-  } = useContext(DataContext);
+  } = useContext(BookDataContext);
 
   const editID = params.id;
 

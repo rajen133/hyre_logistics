@@ -2,14 +2,14 @@ import React from "react";
 
 import { render } from "utils/test-utils";
 
-import { DataContext } from "../../context";
+import { RoomDataContext } from "../../context";
 
 import BookPage from "../BookPage";
 
 describe("Book Page", () => {
   it("should render the page ", async function () {
     render(
-      <DataContext.Provider
+      <RoomDataContext.Provider
         value={{
           lists: [],
           isDetailsLoading: false,
@@ -24,7 +24,7 @@ describe("Book Page", () => {
         }}
       >
         <BookPage />
-      </DataContext.Provider>
+      </RoomDataContext.Provider>
     );
   });
 });

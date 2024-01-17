@@ -1,32 +1,31 @@
 import React, { createContext, useContext, useState } from "react";
 
 import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
-import { HandlerCallbackInterface, BookInterface } from "interfaces";
 import { useConfirmHook } from "hooks";
+import { HandlerCallbackInterface, RoomInterface } from "interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
   isDetailsLoading: boolean;
-  lists: BookInterface[];
-  details: BookInterface;
+  lists: RoomInterface[];
+  details: RoomInterface;
   handlers: {
     getListsHandler(query);
     getDetailsHandler(itemId);
     editDetailsHandler(
       values,
-      actions?: FormikHelpers<BookInterface>,
+      actions?: FormikHelpers<RoomInterface>,
       callback?: HandlerCallbackInterface
     );
     deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
 }
 
-export const DataContext = createContext<ContextInterface>({
+export const RoomDataContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
   lists: [],
@@ -39,7 +38,7 @@ export const DataContext = createContext<ContextInterface>({
   },
 });
 
-const DataContextProvider = () => {
+const DataContextProvider = ({ children }) => {
   const { postApi, getApi, putApi, deleteApi } = Api();
   const { confirm } = useConfirmHook();
   const {
@@ -54,11 +53,11 @@ const DataContextProvider = () => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.book.get_lists, {
+        let res = await getApi(ApiUrl.room.get_lists, {
           ...query,
         });
         const data = res?.data;
-        setLists(Array.isArray(data) ? data : Object.values(data));
+        setLists(data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -69,7 +68,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.book.get_details(itemId));
+        let res = await getApi(ApiUrl.room.get_details(itemId));
         setDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -79,7 +78,7 @@ const DataContextProvider = () => {
     },
     editDetailsHandler: async (
       values,
-      actions: FormikHelpers<BookInterface>,
+      actions: FormikHelpers<RoomInterface>,
       callback: HandlerCallbackInterface
     ) => {
       try {
@@ -87,11 +86,11 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.book.put_edit(isEdit), values);
-          message = "Book updated successfully";
+          res = await putApi(ApiUrl.room.put_edit(isEdit), values);
+          message = "Room updated successfully";
         } else {
-          res = await postApi(ApiUrl.book.post_add, values);
-          message = "Book added successfully";
+          res = await postApi(ApiUrl.room.post_add, values);
+          message = "Room added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -114,17 +113,17 @@ const DataContextProvider = () => {
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this book?"
+          "Are you sure you want to delete this room?"
         );
         if (!isConfirm) {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.book.delete(itemsID));
+        let res = await deleteApi(ApiUrl.room.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "Book deleted successfully");
+        setSuccessState(true, "Room deleted successfully");
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {
@@ -145,9 +144,9 @@ const DataContextProvider = () => {
   };
 
   return (
-    <DataContext.Provider value={contextValues}>
-      <Outlet />
-    </DataContext.Provider>
+    <RoomDataContext.Provider value={contextValues}>
+      {children}
+    </RoomDataContext.Provider>
   );
 };
 

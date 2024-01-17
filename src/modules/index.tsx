@@ -20,10 +20,10 @@ import StudentAttendanceRoutes from "./studentAttendanceModule";
 import EventRoutes from "./eventModule";
 import ResultRoutes from "./resultModule";
 import NoticeRoutes from "./noticeModule";
-import BookRoutes from "./bookModule";
+import LibraryRoutes from "./libraryModule";
 
 export {
-  BookRoutes,
+  LibraryRoutes,
   NoticeRoutes,
   ResultRoutes,
   AuthRoutes,

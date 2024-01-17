@@ -27,6 +27,9 @@ function SubjectPage() {
       title={"Subject"}
       breadcrumb={[
         {
+          name: "Setup",
+        },
+        {
           name: "Subject",
         },
       ]}

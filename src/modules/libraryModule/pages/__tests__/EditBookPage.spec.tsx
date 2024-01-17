@@ -3,12 +3,12 @@ import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
 import { EditBookPage } from "../";
-import { DataContext } from "../../context";
+import { RoomDataContext } from "../../context";
 
 describe("<EditBookPage/>", () => {
   it("should render page", () => {
     const { container } = render(
-      <DataContext.Provider
+      <RoomDataContext.Provider
         value={{
           lists: [],
           isDetailsLoading: false,
@@ -23,7 +23,7 @@ describe("<EditBookPage/>", () => {
         }}
       >
         <EditBookPage />
-      </DataContext.Provider>
+      </RoomDataContext.Provider>
     );
     expect(container).toBeInTheDocument();
   });

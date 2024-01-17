@@ -2,7 +2,7 @@ import { SubjectInterface } from "interfaces";
 import * as yup from "yup";
 
 export const SubjectFormikValue = {
-  initialValues: (values?: SubjectInterface) => {
+  initialValues: (values?: Partial<SubjectInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",

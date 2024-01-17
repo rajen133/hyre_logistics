@@ -6,13 +6,13 @@ import { MyMoreOptionButton } from "components";
 import { OptionContext } from "context";
 import { PageLinks } from "routes";
 
-import { DataContext } from "../context";
+import { RoomDataContext } from "../context";
 
 function BookColumns(query): TableColumnInterface<BookInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteHandler, getListsHandler },
-  } = useContext(DataContext);
+  } = useContext(RoomDataContext);
   const {
     optionObjects: { gradeOptionsObject, rackOptionsObject, roomOptionsObject },
   } = useContext(OptionContext);
