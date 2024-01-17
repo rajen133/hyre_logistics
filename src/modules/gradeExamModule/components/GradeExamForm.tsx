@@ -39,15 +39,15 @@ function GradeExamForm({ isEdit }) {
           });
           if (examRes?.data?.length > 0) {
             const values = GradeExamFormikValue?.initialValues(
-              examRes?.data?.[0]
+              examRes?.data?.[0],
             );
             setFieldValue("details", values?.details, true);
           } else {
             const res = await getApi(
               ApiUrl.grade.get_subjectsByGradeAndYear(
                 values?.grade_id,
-                values?.year_id
-              )
+                values?.year_id,
+              ),
             );
             let data = res?.data;
             data = data?.map((e) => {
@@ -110,7 +110,7 @@ function GradeExamForm({ isEdit }) {
         setFieldValue(
           `details.${key}.date`,
           newDate?.format("YYYY-MM-DD"),
-          false
+          false,
         );
       }
     });
@@ -339,7 +339,7 @@ function GradeExamForm({ isEdit }) {
                                     type={"number"}
                                     inputSize={"sm"}
                                     name={`details.${key}.credit_hour.pr_credit_hour`}
-                                    placeholder={"TH"}
+                                    placeholder={"PR"}
                                   />
                                 </div>
                               </div>
