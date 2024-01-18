@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 function usePageQueryHooks() {
   const [query] = useSearchParams();
   const grade_id = query.get(QueryStringEnum.GRADE_ID);
+  const book_id = query.get(QueryStringEnum.BOOK_ID);
   const year_id = query.get(QueryStringEnum.YEAR_ID);
   const section_id = query.get(QueryStringEnum.SECTION_ID);
   const staff_type_id = query.get(QueryStringEnum.STAFF_TYPE_ID);
@@ -20,6 +21,7 @@ function usePageQueryHooks() {
   const question_category = query.get(QueryStringEnum.QUESTION_CATEGORY);
   const exam_type_id = query.get(QueryStringEnum.EXAM_TYPE);
   return {
+    book_id,
     grade_id,
     year_id,
     section_id,

@@ -67,7 +67,7 @@ function EditSubjectPage() {
             : {
                 credit_hour: 4,
                 ...(subjects?.length > 0 ? { priority: subjects?.length } : {}),
-              },
+              }
         )}
         validationSchema={SubjectFormikValue.validationSchema}
         onSubmit={submitHandler}

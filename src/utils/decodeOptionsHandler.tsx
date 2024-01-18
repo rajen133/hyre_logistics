@@ -2,6 +2,7 @@ import {
   BankInterface,
   BloodGroupTypeEnum,
   BookConditionEnum,
+  BookInterface,
   DateTypeEum,
   EventTargetEnum,
   EventTypeEnum,
@@ -45,6 +46,16 @@ export const decodeStaffOptionsHandler = (
   return data?.map((e) => {
     return {
       label: getFullNameHandler(e),
+      value: e?.id,
+    };
+  });
+};
+export const decodeBookOptionsHandler = (
+  data: BookInterface[]
+): SelectOptionInterface[] => {
+  return data?.map((e) => {
+    return {
+      label: e?.name,
       value: e?.id,
     };
   });

@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
 import { MyButton, TableComponent } from "components";
@@ -18,7 +18,7 @@ function BookPage() {
     handlers: { getListsHandler },
   } = useContext(BookDataContext);
 
-  const ExamTypesTable = BookColumns({});
+  const tableColumn = BookColumns({});
 
   useEffect(() => {
     getListsHandler({});
@@ -35,20 +35,29 @@ function BookPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <div></div>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.book.create)}
-          />
+          <div className={"flex items-center gap-5"}>
+            <MyButton
+              colorType={"white"}
+              isOutline
+              name={"Add Quantity"}
+              onClick={() => navigate(PageLinks.book.quantity())}
+            />
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.book.create)}
+            />
+          </div>
         </div>
         <TableComponent
           loading={{
             isLoading: isLoading,
           }}
-          column={ExamTypesTable}
+          column={tableColumn}
           dataSource={lists}
         />
+        <Outlet />
       </div>
     </PageTemplate>
   );

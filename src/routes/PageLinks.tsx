@@ -1,3 +1,5 @@
+import { QueryStringEnum } from "../interfaces";
+
 const PageLinks = {
   auth: {
     login: "/auth/login",
@@ -108,6 +110,8 @@ const PageLinks = {
   book: {
     list: "/library/book",
     create: "/library/book/create",
+    quantity: (id?: string) =>
+      `/library/book/quantity${id ? `?${QueryStringEnum.BOOK_ID}=${id}` : ""}`,
     edit: (id: string) => `/library/book/edit/${id}`,
   },
   room: {

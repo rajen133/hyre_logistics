@@ -90,6 +90,12 @@ function BookColumns(query): TableColumnInterface<BookInterface>[] {
           <MyMoreOptionButton
             options={[
               {
+                name: "Add Quantity",
+                handler() {
+                  navigate(PageLinks.book.quantity(renderData?.id));
+                },
+              },
+              {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.book.edit(renderData?.id));

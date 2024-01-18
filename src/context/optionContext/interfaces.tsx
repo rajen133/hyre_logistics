@@ -13,6 +13,7 @@ import {
   StaffInterface,
   RoomInterface,
   RackInterface,
+  BookInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -31,10 +32,14 @@ export interface OptionContextInterface {
     questionCategoryOptions: QuestionCategoryInterface[];
     roomOptions: RoomInterface[];
     rackOptions: RackInterface[];
+    bookOptions: BookInterface[];
   };
   optionObjects: {
     roomOptionsObject: {
       [roomId: string]: RoomInterface;
+    };
+    bookOptionsObject: {
+      [roomId: string]: BookInterface;
     };
     rackOptionsObject: {
       [rackId: string]: RackInterface;
@@ -73,6 +78,7 @@ export interface OptionContextInterface {
   handlers: {
     getYearTypeOptionsHandler();
     getRoomOptionsHandler();
+    getBookOptionsHandler();
     getRackOptionsHandler();
     getStaffOptionsHandler();
     getYearOptionsHandler();

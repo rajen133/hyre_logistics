@@ -1,4 +1,5 @@
 export enum QueryStringEnum {
+  BOOK_ID = "book_id",
   GRADE_ID = "grade_id",
   YEAR_ID = "year_id",
   SECTION_ID = "section_id",

@@ -10,8 +10,9 @@ import {
   EditRackPage,
   RackPage,
 } from "./pages";
-
 import ContextProvider from "./context";
+import { AddBookQuantityModal } from "./modal";
+
 function Index() {
   return (
     <Route path="/library" Component={ContextProvider}>
@@ -21,8 +22,10 @@ function Index() {
           path={`edit/:${ParamsStringEnum.ID}`}
           element={<EditBookPage />}
         />
-        <Route path={""} element={<BookPage />} />
-      </Route>{" "}
+        <Route path={""} element={<BookPage />}>
+          <Route path={"quantity"} element={<AddBookQuantityModal />} />
+        </Route>
+      </Route>
       <Route path={"room"}>
         <Route path={"create"} element={<EditRoomPage />} />
         <Route
