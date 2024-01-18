@@ -233,6 +233,11 @@ export const NavLinks: NavLinkInterface[] = [
             id: "submenu-library-rack",
             path: PageLinks?.rack?.list,
           },
+          {
+            name: "Setting",
+            id: "submenu-library",
+            path: PageLinks?.library?.settings,
+          },
         ],
       },
     ],

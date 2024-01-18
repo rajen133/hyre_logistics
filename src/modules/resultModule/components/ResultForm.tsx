@@ -201,7 +201,7 @@ function ResultForm() {
                     <th
                       style={{ textAlign: "center" }}
                       colSpan={colSpan}
-                      key={key + Math.random()}
+                      key={key + subjectOptionsObject[e]?.id + e}
                     >
                       {subjectOptionsObject[e]?.name}
                     </th>
@@ -218,7 +218,7 @@ function ResultForm() {
                         {values?.haveTheoryMarks ? (
                           <th
                             style={{ textAlign: "center", width: "80px" }}
-                            key={key + Math.random()}
+                            key={key + e + "th"}
                           >
                             TH <span className={` text-red-500 `}>*</span>
                           </th>
@@ -228,11 +228,17 @@ function ResultForm() {
                         {values?.havePracticalMarks ? (
                           <th
                             style={{ textAlign: "center", width: "80px" }}
-                            key={key + Math.random()}
+                            key={key + e + "pr"}
                           >
                             PR
                             <span className={` text-red-500 `}>*</span>
                           </th>
+                        ) : (
+                          <></>
+                        )}
+                        {!values?.haveTheoryMarks &&
+                        !values?.havePracticalMarks ? (
+                          <td key={key + e + "empty"}></td>
                         ) : (
                           <></>
                         )}
@@ -273,8 +279,8 @@ const ResultRowComponent = ({ index }: { index: number }) => {
     const subjectExamDetails = examRoutine?.details?.find(
       (e) => e?.subject_id === subjectId
     );
-    const havePr = subjectExamDetails?.full_marks?.pr_full_marks ? true : false;
-    const haveTh = subjectExamDetails?.full_marks?.th_full_marks ? true : false;
+    const havePr = !!subjectExamDetails?.full_marks?.pr_full_marks;
+    const haveTh = !!subjectExamDetails?.full_marks?.th_full_marks;
     return {
       prFullMarks: subjectExamDetails?.full_marks?.pr_full_marks,
       thFullMarks: subjectExamDetails?.full_marks?.th_full_marks,
@@ -294,7 +300,7 @@ const ResultRowComponent = ({ index }: { index: number }) => {
         return (
           <>
             {values?.haveTheoryMarks && haveTh ? (
-              <td key={subjectIndex + "a"}>
+              <td key={e + studentDetails?.id + subjectIndex + "th"}>
                 <div
                   style={{
                     width: "80px",
@@ -310,10 +316,10 @@ const ResultRowComponent = ({ index }: { index: number }) => {
                 </div>
               </td>
             ) : (
-              <></>
+              <td key={e + studentDetails?.id + subjectIndex + "th"}></td>
             )}
             {values?.havePracticalMarks && havePr ? (
-              <td key={subjectIndex + "b"}>
+              <td key={e + studentDetails?.id + subjectIndex + "pr"}>
                 <div
                   style={{
                     width: "80px",
@@ -329,10 +335,10 @@ const ResultRowComponent = ({ index }: { index: number }) => {
                 </div>
               </td>
             ) : (
-              <></>
+              <td key={e + studentDetails?.id + subjectIndex + "pr"}></td>
             )}
             {!values?.haveTheoryMarks && !values?.havePracticalMarks ? (
-              <td></td>
+              <td key={e + studentDetails?.id + subjectIndex + "empty"}></td>
             ) : (
               <></>
             )}

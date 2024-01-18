@@ -175,6 +175,10 @@ export default {
     put_edit: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
   },
+  librarySettings: {
+    get_setting: "/library/api/v1/setting",
+    post_setting: "/library/api/v1/setting",
+  },
   book: {
     get_lists: "/library/api/v1/books",
     post_add: "/library/api/v1/books",

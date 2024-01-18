@@ -5,20 +5,31 @@ import { Api } from "services";
 
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
-import { HandlerCallbackInterface, BookInterface } from "interfaces";
+import {
+  HandlerCallbackInterface,
+  BookInterface,
+  LibrarySettingInterface,
+} from "interfaces";
 import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
   isLoading: boolean;
   isDetailsLoading: boolean;
+  librarySettings: LibrarySettingInterface;
   lists: BookInterface[];
   details: BookInterface;
   handlers: {
     getListsHandler(query);
     getDetailsHandler(itemId);
+    getLibrarySettingDetailsHandler();
     editDetailsHandler(
       values,
       actions?: FormikHelpers<BookInterface>,
+      callback?: HandlerCallbackInterface
+    );
+    editLibraryDetailsHandler(
+      values,
+      actions?: FormikHelpers<LibrarySettingInterface>,
       callback?: HandlerCallbackInterface
     );
     deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
@@ -30,10 +41,13 @@ export const BookDataContext = createContext<ContextInterface>({
   isLoading: false,
   lists: [],
   details: undefined,
+  librarySettings: undefined,
   handlers: {
     getListsHandler(query) {},
+    getLibrarySettingDetailsHandler() {},
     getDetailsHandler(itemId) {},
     editDetailsHandler(values, actions, callback) {},
+    editLibraryDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
   },
 });
@@ -48,7 +62,7 @@ const DataContextProvider = ({ children }) => {
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
   const [details, setDetails] = useState(null);
-
+  const [librarySettings, setLibrarySettings] = useState(null);
   const dataHandlers = {
     getListsHandler: async (query) => {
       try {
@@ -62,6 +76,22 @@ const DataContextProvider = ({ children }) => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    getLibrarySettingDetailsHandler: async () => {
+      try {
+        let res = await getApi(ApiUrl.librarySettings.get_setting, {});
+        const data = res?.data;
+        let payload = {};
+        data?.forEach((e) => {
+          payload[e?.title] =
+            typeof e?.value === "string" ? parseInt(e?.value) : e?.value;
+        });
+
+        setLibrarySettings(payload);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
       }
     },
     getDetailsHandler: async (itemId) => {
@@ -110,6 +140,33 @@ const DataContextProvider = ({ children }) => {
         setLoadingState(false);
       }
     },
+    editLibraryDetailsHandler: async (
+      values,
+      actions: FormikHelpers<LibrarySettingInterface>,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res = await postApi(ApiUrl.librarySettings.post_setting, values);
+        let message = "Setting updated successfully";
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, message);
+      } catch (err) {
+        if (typeof err?.message === "object") {
+          Object.keys(err?.message).map((e) => {
+            actions?.setFieldError(e, err?.message[e]?.join(","));
+          });
+        }
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
@@ -140,6 +197,7 @@ const DataContextProvider = ({ children }) => {
     isDetailsLoading,
     details,
     lists,
+    librarySettings,
     handlers: dataHandlers,
   };
 

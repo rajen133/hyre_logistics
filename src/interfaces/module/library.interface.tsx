@@ -27,3 +27,10 @@ export interface BookInterface {
   edition?: string;
   publisher?: string;
 }
+export interface LibrarySettingInterface {
+  default_validity_day: number;
+  base_fine_student: number;
+  per_day_fine_student: number;
+  base_fine_staff: number;
+  per_day_fine_staff: number;
+}

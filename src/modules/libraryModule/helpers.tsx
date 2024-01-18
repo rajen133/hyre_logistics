@@ -1,4 +1,9 @@
-import { BookInterface, RackInterface, RoomInterface } from "interfaces";
+import {
+  BookInterface,
+  LibrarySettingInterface,
+  RackInterface,
+  RoomInterface,
+} from "interfaces";
 import * as yup from "yup";
 
 export const BookFormikValue = {
@@ -73,5 +78,24 @@ export const RackFormikValue = {
   validationSchema: yup.object().shape({
     name: yup.string().required("Name is required"),
     room_id: yup.string().required("Room is required"),
+  }),
+};
+
+export const LibrarySettingFormikValue = {
+  initialValues: (values?: LibrarySettingInterface) => {
+    return {
+      default_validity_day: values?.default_validity_day || "",
+      base_fine_student: values?.base_fine_student || "",
+      per_day_fine_student: values?.per_day_fine_student || "",
+      base_fine_staff: values?.base_fine_staff || "",
+      per_day_fine_staff: values?.per_day_fine_staff || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    default_validity_day: yup.number().min(0, "Invalid validity day"),
+    base_fine_student: yup.number().min(0, "Invalid base fine"),
+    per_day_fine_student: yup.number().min(0, "Invalid per day fine"),
+    base_fine_staff: yup.number().min(0, "Invalid base fine staff"),
+    per_day_fine_staff: yup.number().min(0, "Invalid per day staff fine"),
   }),
 };
