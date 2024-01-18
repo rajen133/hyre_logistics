@@ -33,7 +33,7 @@ function TeachingDetailsForm() {
     useFormikContext<TeachingDetailsFormInterface>();
   useEffect(() => {
     if (values?.staff_id && values?.year_id) {
-      setFieldValue("data", []);
+      setFieldValue("data", [TeachingDetailsFormikValues.rowsValues()]);
       getTeachingDetailsHandler(values?.staff_id, values?.year_id);
     }
   }, [values?.year_id, values?.staff_id]);
@@ -45,10 +45,10 @@ function TeachingDetailsForm() {
       const value = gradeGroupData?.[e?.grade_id];
       if (value) {
         let isSectionAlready = value?.section_id?.some(
-          (f) => f === e?.section_id,
+          (f) => f === e?.section_id
         );
         let isSubjectAlready = value?.subject_id?.some(
-          (f) => f === e?.subject_id,
+          (f) => f === e?.subject_id
         );
         if (!isSectionAlready) {
           value.section_id.push(e?.section_id);
@@ -91,7 +91,7 @@ function TeachingDetailsForm() {
         render={({ insert, remove }) => {
           return (
             <>
-              {values?.data?.length === 0 && (
+              {values?.data?.length === 0 && values?.staff_id && (
                 <div>
                   <MyButton
                     onClick={() =>
@@ -104,36 +104,34 @@ function TeachingDetailsForm() {
                   />
                 </div>
               )}
-              {values?.staff_id &&
-                values?.year_id &&
-                values?.data?.length > 0 && (
-                  <table
-                    className={
-                      "table rounded-full text-left  w-full text-[14px] rounded-md  table-auto "
-                    }
-                  >
-                    <thead className={"table_head"}>
-                      <th>SN</th>
-                      <th>Grade</th>
-                      <th>Section</th>
-                      <th>Subject</th>
-                      <th></th>
-                    </thead>
-                    <tbody>
-                      {values?.data.map((e, key) => {
-                        return (
-                          <DataRowComponent
-                            rowDetails={e}
-                            insert={insert}
-                            remove={remove}
-                            index={key}
-                            key={key}
-                          />
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                )}
+              {values?.staff_id && values?.year_id && values?.data?.length > 0 && (
+                <table
+                  className={
+                    "table rounded-full text-left  w-full text-[14px] rounded-md  table-auto "
+                  }
+                >
+                  <thead className={"table_head"}>
+                    <th>SN</th>
+                    <th>Grade</th>
+                    <th>Section</th>
+                    <th>Subject</th>
+                    <th></th>
+                  </thead>
+                  <tbody>
+                    {values?.data.map((e, key) => {
+                      return (
+                        <DataRowComponent
+                          rowDetails={e}
+                          insert={insert}
+                          remove={remove}
+                          index={key}
+                          key={key}
+                        />
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
             </>
           );
         }}
@@ -169,10 +167,10 @@ const DataRowComponent = ({
   const getRemainingGradesOptionsHandler = (): GradeInterface[] => {
     const currentRowValue = values?.data?.[index]?.grade_id;
     let tempValues = values?.data?.filter(
-      (e) => e?.grade_id !== currentRowValue,
+      (e) => e?.grade_id !== currentRowValue
     );
     const remainingOptions = gradeOptions?.filter(
-      (e) => !tempValues?.some((_e) => _e?.grade_id === e?.id),
+      (e) => !tempValues?.some((_e) => _e?.grade_id === e?.id)
     );
     return remainingOptions;
   };
@@ -210,7 +208,7 @@ const DataRowComponent = ({
           option={{
             selectOptions: decodeGradeSubjectOptionsHandler(
               gradeSubjectOptions,
-              subjectOptionsObject,
+              subjectOptionsObject
             ),
             defaultLabel: "Select subject",
           }}
@@ -226,14 +224,16 @@ const DataRowComponent = ({
             onClick={() =>
               insert(index + 1, TeachingDetailsFormikValues.rowsValues())
             }
-          />{" "}
-          <MyButton
-            isOutline
-            colorType={"danger"}
-            size={"sm"}
-            iconType={IconTypeEnum.DELETE}
-            onClick={() => remove(index)}
           />
+          {index !== 0 && (
+            <MyButton
+              isOutline
+              colorType={"danger"}
+              size={"sm"}
+              iconType={IconTypeEnum.DELETE}
+              onClick={() => remove(index)}
+            />
+          )}
         </div>
       </td>
     </tr>
