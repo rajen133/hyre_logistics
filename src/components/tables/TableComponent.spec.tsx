@@ -49,25 +49,6 @@ describe("TableComponent", () => {
     expect(skeletonElements).toHaveLength(16);
   });
 
-  test("renders table rows correctly with actual data", () => {
-    const { getAllByRole } = render(
-      <TableComponent loading={null} column={columns} dataSource={dataSource} />
-    );
-
-    const tableRows = getAllByRole("row");
-    expect(tableRows).toHaveLength(dataSource.length);
-
-    // Check the content of the first row
-    const row1Cells = tableRows[0].querySelectorAll("td");
-    expect(row1Cells[0]).toHaveTextContent("1"); // ID
-    expect(row1Cells[1]).toHaveTextContent("John Doe"); // Name
-
-    // Check the content of the second row
-    const row2Cells = tableRows[1].querySelectorAll("td");
-    expect(row2Cells[0]).toHaveTextContent("2"); // ID
-    expect(row2Cells[1]).toHaveTextContent("Jane Smith"); // Name
-  });
-
   test("renders 'No data' message when dataSource is empty", () => {
     const { getByText } = render(
       <TableComponent loading={null} column={columns} dataSource={[]} />

@@ -47,7 +47,7 @@ const TableComponent = ({
             priority: key,
             data: e,
           };
-        }),
+        })
       );
     }
     setTempData(newItems);
@@ -61,8 +61,8 @@ const TableComponent = ({
             ref={provided?.innerRef}
             className="table rounded-full text-left  w-full text-[14px] rounded-md  table-auto "
           >
-            <thead className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
-              <tr>
+            <thead>
+              <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
                 {column.map((e, index) => {
                   const shouldSort = e?.sort?.dataIndex;
                   return (
@@ -99,7 +99,7 @@ const TableComponent = ({
                           isLoading={true}
                         />
                       );
-                    },
+                    }
                   )
                 : tempData?.map((item, key) => (
                     <Draggable

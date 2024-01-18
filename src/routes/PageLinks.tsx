@@ -115,6 +115,11 @@ const PageLinks = {
     create: "/library/room/create",
     edit: (id: string) => `/library/room/edit/${id}`,
   },
+  rack: {
+    list: "/library/rack",
+    create: "/library/rack/create",
+    edit: (id: string) => `/library/rack/edit/${id}`,
+  },
   studentAttendance: {
     list: "/students/attendance",
   },

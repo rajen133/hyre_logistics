@@ -2,7 +2,15 @@ import React from "react";
 import { Route } from "react-router-dom";
 import { ParamsStringEnum } from "interfaces";
 
-import { EditBookPage, BookPage, EditRoomPage, RoomPage } from "./pages";
+import {
+  EditBookPage,
+  BookPage,
+  EditRoomPage,
+  RoomPage,
+  EditRackPage,
+  RackPage,
+} from "./pages";
+
 import ContextProvider from "./context";
 function Index() {
   return (
@@ -22,6 +30,14 @@ function Index() {
           element={<EditRoomPage />}
         />
         <Route path={""} element={<RoomPage />} />
+      </Route>
+      <Route path={"rack"}>
+        <Route path={"create"} element={<EditRackPage />} />
+        <Route
+          path={`edit/:${ParamsStringEnum.ID}`}
+          element={<EditRackPage />}
+        />
+        <Route path={""} element={<RackPage />} />
       </Route>
     </Route>
   );

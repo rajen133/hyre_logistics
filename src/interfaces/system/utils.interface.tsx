@@ -1,5 +1,7 @@
 import React from "react";
 import { DraggableProvided, DraggableStateSnapshot } from "react-beautiful-dnd";
+import { RoomInterface } from "../module";
+import { FormikHelpers } from "formik";
 
 export interface NavLinkInterface {
   icon?: React.ElementType;
@@ -60,5 +62,22 @@ export interface FormStepperInterface {
   step: number;
   formValues: {
     [key: string]: any;
+  };
+}
+
+export interface ModuleDataContextInterface<t> {
+  isLoading: boolean;
+  isDetailsLoading: boolean;
+  lists: t[];
+  details: t;
+  handlers: {
+    getListsHandler(query?: any);
+    getDetailsHandler(itemId?: string);
+    editDetailsHandler(
+      values,
+      actions?: FormikHelpers<t>,
+      callback?: HandlerCallbackInterface
+    );
+    deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
 }
