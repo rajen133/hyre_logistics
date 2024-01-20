@@ -154,6 +154,21 @@ export const NavLinks: NavLinkInterface[] = [
         id: "submenu-list-book",
         path: PageLinks?.book?.list,
       },
+      {
+        name: "Room",
+        id: "submenu-library-room",
+        path: PageLinks?.room?.list,
+      },
+      {
+        name: "Rack",
+        id: "submenu-library-rack",
+        path: PageLinks?.rack?.list,
+      },
+      {
+        name: "Setting",
+        id: "submenu-library",
+        path: PageLinks?.library?.settings,
+      },
     ],
   },
   {
@@ -218,27 +233,6 @@ export const NavLinks: NavLinkInterface[] = [
         name: "Question Category",
         id: "submenu-question",
         path: PageLinks?.questionCategory?.list,
-      },
-      {
-        name: "Library",
-        id: "submenu-library",
-        children: [
-          {
-            name: "Room",
-            id: "submenu-library-room",
-            path: PageLinks?.room?.list,
-          },
-          {
-            name: "Rack",
-            id: "submenu-library-rack",
-            path: PageLinks?.rack?.list,
-          },
-          {
-            name: "Setting",
-            id: "submenu-library",
-            path: PageLinks?.library?.settings,
-          },
-        ],
       },
     ],
   },
