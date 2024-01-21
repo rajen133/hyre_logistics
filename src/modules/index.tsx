@@ -19,12 +19,12 @@ import QuestionRoutes from "./questionModule";
 import StudentAttendanceRoutes from "./studentAttendanceModule";
 import EventRoutes from "./eventModule";
 import ResultRoutes from "./resultModule";
-import NoticeRoutes from "./noticeModule";
+import NotificationRoutes from "./notificationModule";
 import LibraryRoutes from "./libraryModule";
 
 export {
   LibraryRoutes,
-  NoticeRoutes,
+  NotificationRoutes,
   ResultRoutes,
   AuthRoutes,
   DashboardRoutes,

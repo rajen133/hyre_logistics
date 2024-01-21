@@ -98,9 +98,14 @@ const PageLinks = {
     edit: (id: number | string) => `/event/edit/${id}`,
   },
   notice: {
-    list: "/notices",
-    create: "/notices/create",
-    edit: (id: string) => `/notices/edit/${id}`,
+    list: "/notification/notices",
+    create: "/notification/notices/create",
+    edit: (id: string) => `/notification/notices/edit/${id}`,
+  },
+  sms: {
+    list: "/notification/sms",
+    create: "/notification/sms/create",
+    edit: (id: string) => `/notification/sms/edit/${id}`,
   },
   result: {
     list: "/result",

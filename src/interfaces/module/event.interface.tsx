@@ -6,7 +6,7 @@ export enum EventTypeEnum {
   HOLIDAY = 1,
   EVENTS = 2,
 }
-export enum EventTargetEnum {
+export enum TargetEnum {
   ALL = 1,
   STUDENTS = 2,
   TEACHERS = 3,
@@ -23,7 +23,7 @@ export interface EventInterface {
   visibility: EventVisibilityEnum;
   event_type: EventTypeEnum;
   compulsory_to_attend: number;
-  target: EventTargetEnum;
+  target: TargetEnum;
   year_id: string;
   grade_id: string;
   section_id: string;

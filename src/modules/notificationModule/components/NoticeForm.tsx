@@ -1,10 +1,6 @@
 import React, { useContext } from "react";
 import { useFormikContext } from "formik";
-import {
-  EventInterface,
-  EventTargetEnum,
-  EventVisibilityEnum,
-} from "interfaces";
+import { EventInterface, TargetEnum, EventVisibilityEnum } from "interfaces";
 import {
   MyCheckInput,
   MySelectField,
@@ -80,7 +76,7 @@ function NoticeForm() {
           name={"target"}
         />
       </div>
-      {values?.target === EventTargetEnum.STUDENTS && (
+      {values?.target === TargetEnum.STUDENTS && (
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MySelectField
             option={{

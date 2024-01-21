@@ -24,7 +24,7 @@ import {
   QuestionRoutes,
   EventRoutes,
   ResultRoutes,
-  NoticeRoutes,
+  NotificationRoutes,
   LibraryRoutes,
 } from "../modules";
 
@@ -54,7 +54,7 @@ export default function AuthRoute() {
         {StudentAttendanceRoutes()}
         {QuestionRoutes()}
         {EventRoutes()}
-        {NoticeRoutes()}
+        {NotificationRoutes()}
         {ResultRoutes()}
         {LibraryRoutes()}
       </Route>

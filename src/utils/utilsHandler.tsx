@@ -1,4 +1,4 @@
-import { StudentInterface } from "../interfaces";
+import { TargetEnum } from "../interfaces";
 
 export function getImageFileDetails(filename: string) {
   const imageExtensions = [
@@ -139,4 +139,21 @@ export const searchArrayObjectHandler = (data: any[], searchText: string) => {
     return isFound;
   });
   return result;
+};
+
+export const decodeTargetNameHandler = (target: TargetEnum) => {
+  switch (target) {
+    case TargetEnum.ALL:
+      return "All";
+    case TargetEnum.ALL_STAFFS:
+      return "Staffs";
+    case TargetEnum.OTHER_STAFFS:
+      return "Other Staffs";
+    case TargetEnum.STUDENTS:
+      return "Students";
+    case TargetEnum.TEACHERS:
+      return "Teachers";
+    default:
+      return "Unknown";
+  }
 };

@@ -9,7 +9,7 @@ import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
 import {
   EventInterface,
-  EventTargetEnum,
+  TargetEnum,
   ParamsStringEnum,
   YearTypeEnum,
 } from "interfaces";
@@ -36,13 +36,13 @@ function EditNoticePage() {
   const submitHandler = async (values, actions) => {
     let payload: EventInterface = { ...values };
     let activeYear = yearOptions?.find(
-      (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1,
+      (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
     );
     payload.year_id = activeYear?.id;
     if (payload?.hasOwnProperty("grade_id")) {
       delete payload["grade_id"];
     }
-    if (payload?.target !== EventTargetEnum.STUDENTS) {
+    if (payload?.target !== TargetEnum.STUDENTS) {
       if (payload?.hasOwnProperty("grade_id")) {
         delete payload["grade_id"];
       }
@@ -81,7 +81,7 @@ function EditNoticePage() {
       <Formik
         enableReinitialize
         initialValues={NoticeFormikValues.initialValues(
-          editID && noticeDetails,
+          editID && noticeDetails
         )}
         validationSchema={NoticeFormikValues.validationSchema}
         onSubmit={submitHandler}

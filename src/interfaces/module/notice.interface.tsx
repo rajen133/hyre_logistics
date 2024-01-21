@@ -1,4 +1,4 @@
-import { EventTargetEnum, EventVisibilityEnum } from "./event.interface";
+import { TargetEnum, EventVisibilityEnum } from "./event.interface";
 
 export interface NoticeInterface {
   id: any;
@@ -8,9 +8,21 @@ export interface NoticeInterface {
   thumbnail: string;
   description: string;
   visibility: EventVisibilityEnum;
-  target: EventTargetEnum;
+  target: TargetEnum;
   year_id: string;
   grade_id: string;
   section_id: string;
   seen_by: string[];
+}
+
+export interface SMSInterface {
+  id: string;
+  message: string;
+  date: string;
+  target: TargetEnum;
+  delay: number;
+  grade_id?: string;
+  section_id?: string;
+  invitees?: string[];
+  recipients?: string;
 }

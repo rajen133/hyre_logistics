@@ -12,7 +12,7 @@ import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 
 import { EventContext } from "../context";
-import { decodeEventTargetHandler } from "../helpers";
+import { decodeTargetNameHandler } from "utils";
 
 function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
   const navigate = useNavigate();
@@ -42,7 +42,7 @@ function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
     {
       title: "Target",
       render(renderData) {
-        return <span>{decodeEventTargetHandler(renderData?.target)}</span>;
+        return <span>{decodeTargetNameHandler(renderData?.target)}</span>;
       },
     },
     {

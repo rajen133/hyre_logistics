@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { useFormikContext } from "formik";
 import {
   EventInterface,
-  EventTargetEnum,
+  TargetEnum,
   EventTypeEnum,
   EventVisibilityEnum,
 } from "interfaces";
@@ -131,7 +131,7 @@ function EventForm() {
           />
         </div>
       </div>
-      {values?.target === EventTargetEnum.STUDENTS && (
+      {values?.target === TargetEnum.STUDENTS && (
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MySelectField
             option={{
