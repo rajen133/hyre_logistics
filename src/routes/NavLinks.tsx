@@ -185,10 +185,22 @@ export const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
-    name: "Notice",
-    id: "menu-notice",
-    path: PageLinks?.notice?.list,
+    name: "Notification",
+    id: "menu-notification",
+    children: [
+      {
+        name: "Notice",
+        id: "submenu-notice",
+        path: PageLinks?.notice?.list,
+      },
+      {
+        name: "SMS",
+        id: "submenu-sms",
+        path: PageLinks?.sms?.list,
+      },
+    ],
   },
+
   {
     icon: getIconHelper(IconTypeEnum?.SETTING),
     name: "Setup",

@@ -200,4 +200,11 @@ export default {
     put_edit: (itemID: string) => `/library/api/v1/rooms/${itemID}`,
     delete: (itemID: string) => `/library/api/v1/rooms/${itemID}`,
   },
+  sms: {
+    get_lists: "/notice/api/v1/sms",
+    post_add: "/notice/api/v1/sms",
+    get_details: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
+    put_edit: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
+    delete: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
+  },
 };

@@ -1,6 +1,6 @@
 import {
   EventInterface,
-  EventTargetEnum,
+  TargetEnum,
   EventTypeEnum,
   EventVisibilityEnum,
 } from "interfaces";
@@ -19,7 +19,7 @@ export const EventFormikValues = {
       visibility: values?.visibility || EventVisibilityEnum.OPEN,
       event_type: values?.event_type || EventTypeEnum.EVENTS,
       compulsory_to_attend: values?.compulsory_to_attend || 0,
-      target: values?.target || EventTargetEnum.ALL,
+      target: values?.target || TargetEnum.ALL,
       year_id: values?.year_id || "",
       grade_id: values?.grade_id || "",
       section_id: values?.section_id || "",
@@ -32,21 +32,4 @@ export const EventFormikValues = {
     date: yup.string().required("Date is required"),
     description: yup.string(),
   }),
-};
-
-export const decodeEventTargetHandler = (target: EventTargetEnum) => {
-  switch (target) {
-    case EventTargetEnum.ALL:
-      return "All";
-    case EventTargetEnum.ALL_STAFFS:
-      return "Staffs";
-    case EventTargetEnum.OTHER_STAFFS:
-      return "Other Staffs";
-    case EventTargetEnum.STUDENTS:
-      return "Students";
-    case EventTargetEnum.TEACHERS:
-      return "Teachers";
-    default:
-      return "Unknown";
-  }
 };

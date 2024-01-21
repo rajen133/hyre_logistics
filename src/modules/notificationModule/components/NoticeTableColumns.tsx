@@ -8,8 +8,8 @@ import { MyMoreOptionButton } from "components";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import { PageLinks } from "routes";
+import { decodeTargetNameHandler } from "utils";
 
-import { decodeEventTargetHandler } from "../helpers";
 import { NoticeContext } from "../context";
 
 function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
@@ -61,7 +61,7 @@ function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
     {
       title: "Target",
       render(renderData) {
-        return <span>{decodeEventTargetHandler(renderData?.target)}</span>;
+        return <span>{decodeTargetNameHandler(renderData?.target)}</span>;
       },
     },
     {

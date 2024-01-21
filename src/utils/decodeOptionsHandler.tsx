@@ -4,7 +4,7 @@ import {
   BookConditionEnum,
   BookInterface,
   DateTypeEum,
-  EventTargetEnum,
+  TargetEnum,
   EventTypeEnum,
   EventVisibilityEnum,
   ExamInterface,
@@ -232,23 +232,23 @@ export const getEventTargetOptionHandler = (): SelectOptionInterface[] => {
   return [
     {
       label: "All",
-      value: EventTargetEnum.ALL,
+      value: TargetEnum.ALL,
     },
     {
       label: "Students",
-      value: EventTargetEnum.STUDENTS,
+      value: TargetEnum.STUDENTS,
     },
     {
       label: "Teachers",
-      value: EventTargetEnum.TEACHERS,
+      value: TargetEnum.TEACHERS,
     },
     {
       label: "Other Staffs",
-      value: EventTargetEnum.OTHER_STAFFS,
+      value: TargetEnum.OTHER_STAFFS,
     },
     {
       label: "All Staffs",
-      value: EventTargetEnum.ALL_STAFFS,
+      value: TargetEnum.ALL_STAFFS,
     },
   ];
 };

@@ -29,10 +29,6 @@ export default function MyADDateField({
   const onChangeHandler = async (e) => {
     try {
       let value: any = moment(e).format("YYYY-MM-DD");
-      if (value > new Date("3000-1-1")) {
-        alert("Err");
-        return;
-      }
       helpers?.setValue(value);
       if (bsDateFieldName && !skipUpdateForAnotherDate) {
         //  convert it to bs
