@@ -248,6 +248,12 @@ export const NavLinks: NavLinkInterface[] = [
       },
     ],
   },
+  {
+    icon: getIconHelper(IconTypeEnum.SETTING),
+    name: "Preference",
+    path: PageLinks?.profile?.preference,
+    id: "preference",
+  },
 ];
 export const TopNavLinks: NavLinkInterface[] = [
   {
@@ -260,12 +266,6 @@ export const TopNavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum.PASSWORD),
     name: "Change Password",
     path: PageLinks?.profile?.changePassword,
-    id: "change-password",
-  },
-  {
-    icon: getIconHelper(IconTypeEnum.SETTING),
-    name: "Configure Preference",
-    path: PageLinks?.profile?.preference,
     id: "change-password",
   },
 ];

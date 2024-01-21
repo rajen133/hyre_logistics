@@ -49,15 +49,15 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
         )}
       </div>
       <div className={"flex items-center gap-6"}>
-        <MyButton
+        {/* <MyButton
           size={"md"}
           name={"Change Logs"}
           isOutline
           onClick={() => {}}
-        />
-        <div className={"relative"} data-testid={"topNav-notification"}>
+        /> */}
+        {/* <div className={"relative"} data-testid={"topNav-notification"}>
           <NotificationIcon className={"text-[30px] text-black"} />
-        </div>
+        </div> */}
         <div>
           <Popup
             key={`tp-sd`}
