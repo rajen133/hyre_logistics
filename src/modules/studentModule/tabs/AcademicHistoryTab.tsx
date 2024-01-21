@@ -1,10 +1,10 @@
-import React, { useContext } from 'react';
-import { OptionContext } from 'context';
-import { TableComponent } from 'components';
+import React, { useContext } from "react";
+import { OptionContext } from "context";
+import { TableComponent } from "components";
 
-import { AcademicHistoryInterface, TableColumnInterface } from 'interfaces';
+import { AcademicHistoryInterface, TableColumnInterface } from "interfaces";
 
-import { StudentContext } from '../context';
+import { StudentContext } from "../context";
 
 function AcademicHistoryTab() {
   const {
@@ -19,71 +19,65 @@ function AcademicHistoryTab() {
   function AcademicHistoryColumn(): TableColumnInterface<AcademicHistoryInterface>[] {
     return [
       {
-        title: 'S.N',
+        title: "S.N",
         render(renderData, key) {
           return <span>{key + 1}.</span>;
         },
       },
       {
-        title: 'Year',
+        title: "Year",
         render(renderData) {
-          return <>{yearOptionsObject[renderData?.year_id]?.name || '-'}</>;
+          return <>{yearOptionsObject[renderData?.year_id]?.name || "-"}</>;
         },
       },
       {
-        title: 'Grade',
+        title: "Grade",
         render(renderData) {
-          return <>{gradeOptionsObject[renderData?.grade_id]?.name || '-'}</>;
+          return <>{gradeOptionsObject[renderData?.grade_id]?.name || "-"}</>;
         },
       },
       {
-        title: 'Section',
+        title: "Section",
         render(renderData) {
           return (
-            <>{sectionOptionsObject[renderData?.section_id]?.name || '-'}</>
+            <>{sectionOptionsObject[renderData?.section_id]?.name || "-"}</>
           );
         },
       },
       {
-        title: 'House',
+        title: "House",
         render(renderData) {
-          return <>{houseOptionsObject[renderData?.house_id]?.name || '-'}</>;
+          return <>{houseOptionsObject[renderData?.house_id]?.name || "-"}</>;
         },
       },
       {
-        title: 'Roll No.',
+        title: "Roll No.",
         render(renderData) {
-          return <>{renderData?.roll_no || '-'}</>;
+          return <>{renderData?.roll_no || "-"}</>;
         },
       },
       {
-        title: 'Symbol No.',
+        title: "Symbol No.",
         render(renderData) {
-          return <>{renderData?.symbol_no || '-'}</>;
+          return <>{renderData?.symbol_no || "-"}</>;
         },
       },
       {
-        title: 'Schooling source',
+        title: "Total Attendance",
         render(renderData) {
-          return <>{renderData?.schooling_source || '-'}</>;
+          return <>{renderData?.total_attendance || "-"}</>;
         },
       },
       {
-        title: 'Total Attendance',
+        title: "GPA",
         render(renderData) {
-          return <>{renderData?.total_attendance || '-'}</>;
+          return <>{renderData?.gpa || "-"}</>;
         },
       },
       {
-        title: 'GPA',
+        title: "Percentage",
         render(renderData) {
-          return <>{renderData?.gpa || '-'}</>;
-        },
-      },
-      {
-        title: 'Percentage',
-        render(renderData) {
-          return <>{renderData?.percentage || '-'}</>;
+          return <>{renderData?.percentage || "-"}</>;
         },
       },
     ];
