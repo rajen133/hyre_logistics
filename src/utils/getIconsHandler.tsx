@@ -62,7 +62,7 @@ import { RiKey2Line, RiListCheck3, RiLockPasswordLine } from "react-icons/ri";
 import { TbCirclesRelation, TbMail, TbReportAnalytics } from "react-icons/tb";
 import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 import { GoDotFill } from "react-icons/go";
-import { LiaPenSolid } from "react-icons/lia";
+import { LiaBookReaderSolid } from "react-icons/lia";
 import { RxCaretSort } from "react-icons/rx";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
@@ -78,7 +78,7 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
     case IconTypeEnum.RESULT:
       return TbReportAnalytics;
     case IconTypeEnum.EXAM:
-      return LiaPenSolid;
+      return LiaBookReaderSolid;
     case IconTypeEnum.TEACHER:
       return PiChalkboardTeacher;
     case IconTypeEnum.SORT:
