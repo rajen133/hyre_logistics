@@ -44,6 +44,8 @@ export default function MyBSDateField({
   useEffect(() => {
     if (!field?.value && adFieldName) {
       setBsDateAsPerAdDate();
+    } else {
+      setRerenderKey((e) => e + 1);
     }
   }, [adFieldName]);
 

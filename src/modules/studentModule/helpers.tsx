@@ -141,8 +141,8 @@ export const StudentFormikValue = {
 
     image: yup.string(),
 
-    dob_bs: yup.string().required("Date of birth (BS) field is required"),
-    dob_ad: yup.string().required("Date of birth (AD) field is required"),
+    dob_bs: yup.string().required("Date of birth field is required"),
+    dob_ad: yup.string().required("Date of birth field is required"),
     status: yup.string().required("Health status field is required"),
 
     caste_id: yup.string(),
