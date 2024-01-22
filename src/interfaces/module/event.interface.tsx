@@ -32,3 +32,6 @@ export interface EventInterface {
   all_day_event: number;
   thumbnail: string;
 }
+export enum DefaultHoliday {
+  SAT = "SAT",
+}

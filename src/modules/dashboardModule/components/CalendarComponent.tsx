@@ -3,7 +3,7 @@ import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import "./styles.css";
 import { AppContext, DashboardContext } from "context";
-import { EventTypeEnum } from "interfaces";
+import { DefaultHoliday, EventTypeEnum } from "interfaces";
 import moment from "moment";
 
 function CalendarComponent() {
@@ -14,7 +14,10 @@ function CalendarComponent() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
-  const weedEnds = profileDetails?.preference?.weekend;
+  const weedEnds =
+    profileDetails?.preference?.weekend.length > 0
+      ? profileDetails?.preference?.weekend
+      : [DefaultHoliday.SAT];
   const eventLists = useMemo(() => {
     return events;
   }, [events]);
@@ -29,7 +32,7 @@ function CalendarComponent() {
             if (view !== "month") return;
             const selectedDay = moment(date).format("ddd")?.toLowerCase();
             const isWeekend = weedEnds?.some(
-              (e) => e?.toLowerCase() == selectedDay
+              (e) => e?.toLowerCase() == selectedDay,
             );
             const isThisMonthDate =
               moment(date).format("MM") ==
@@ -37,46 +40,46 @@ function CalendarComponent() {
             const isToday =
               moment().format("DD MMM YYYY") ==
               moment(date).format("DD MMM YYYY");
-              const value = eventLists?.[moment(date).format("DD MMM YYYY")];
-              if (value) {
-                const haveHoliday = value?.some(
-                  (e) => e?.event_type === EventTypeEnum.HOLIDAY
-                );
+            const value = eventLists?.[moment(date).format("DD MMM YYYY")];
+            if (value) {
+              const haveHoliday = value?.some(
+                (e) => e?.event_type === EventTypeEnum.HOLIDAY,
+              );
 
-                let title = value?.map((e) => e?.title).join(", ");
-                return (
-                  <div
-                    title={title}
-                    className={`${
-                      isToday
-                        ? "dashboard_calendar_tile__active"
-                        : "dashboard_calendar_tile"
-                    }  ${haveHoliday ? "text-red-500 " : "text-blue-500"} `}
-                  >
-                    {date.getDate()}
-                  </div>
-                );
-              } else {
-                return (
-                  <div
-                    className={`${
-                      isToday
-                        ? "dashboard_calendar_tile__active"
-                        : "dashboard_calendar_tile"
-                    } ${
-                      !isThisMonthDate
-                        ? "text-gray-300"
-                        : isWeekend
+              let title = value?.map((e) => e?.title).join(", ");
+              return (
+                <div
+                  title={title}
+                  className={`${
+                    isToday
+                      ? "dashboard_calendar_tile__active"
+                      : "dashboard_calendar_tile"
+                  }  ${haveHoliday ? "text-red-500 " : "text-blue-500"} `}
+                >
+                  {date.getDate()}
+                </div>
+              );
+            } else {
+              return (
+                <div
+                  className={`${
+                    isToday
+                      ? "dashboard_calendar_tile__active"
+                      : "dashboard_calendar_tile"
+                  } ${
+                    !isThisMonthDate
+                      ? "text-gray-300"
+                      : isWeekend
                         ? "text-red-500"
                         : isToday
-                        ? "text-green-500"
-                        : "text-black"
-                    }`}
-                  >
-                    {date.getDate()}
-                  </div>
-                );
-              }
+                          ? "text-green-500"
+                          : "text-black"
+                  }`}
+                >
+                  {date.getDate()}
+                </div>
+              );
+            }
           }}
           calendarType="gregory"
           onActiveStartDateChange={({ activeStartDate }) => {
