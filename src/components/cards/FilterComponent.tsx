@@ -14,6 +14,7 @@ import {
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
   getNoticeTypeOptionHandler,
+  getQuestionTypeOptionHandler,
   getWeekendOptionHandler,
 } from "utils";
 import { InformationEnum, QueryStringEnum, SectionInterface } from "interfaces";
@@ -89,12 +90,14 @@ function FilterComponent({
   const eventTargetOptions = getEventTargetOptionHandler();
   const eventTypeOptions = getEventTypeOptionHandler();
   const noticeTypeOptions = getNoticeTypeOptionHandler();
-  const questionTypeOptions = getWeekendOptionHandler();
+  // const questionTypeOptions = getWeekendOptionHandler();
+  const questionTypeOptions = getQuestionTypeOptionHandler();
+
   const staffTypeOptions = getInformationOptionHandler(
-    InformationEnum["STAFF-TYPE"]
+    InformationEnum["STAFF-TYPE"],
   );
   const positionOptions = getInformationOptionHandler(
-    InformationEnum["POSITION"]
+    InformationEnum["POSITION"],
   );
   let sectionOptions = (): SectionInterface[] => {
     if (grade_id) {
@@ -130,7 +133,7 @@ function FilterComponent({
     haveQuestionCategory &&
       query.set(
         QueryStringEnum.QUESTION_CATEGORY,
-        values?.question_category || ""
+        values?.question_category || "",
       );
     setQuery(query);
   };
@@ -198,9 +201,8 @@ function FilterComponent({
                     }}
                     disabled={!values?.grade}
                     option={{
-                      selectOptions: decodeSectionOptionsHandler(
-                        sectionOptions()
-                      ),
+                      selectOptions:
+                        decodeSectionOptionsHandler(sectionOptions()),
                       defaultLabel: "Select Section",
                       callbackHandler(value) {
                         handleSubmit();
@@ -263,7 +265,7 @@ function FilterComponent({
                     }}
                     option={{
                       selectOptions: decodeQuestionCategoryOptionsHandler(
-                        questionCategoryOptions
+                        questionCategoryOptions,
                       ),
                       defaultLabel: "Select Category",
                       callbackHandler(value) {
