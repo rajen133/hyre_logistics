@@ -13,7 +13,7 @@ function ChangePasswordPage() {
     if (values?.password !== values?.confirmation) {
       props?.setFieldError(
         "confirmation",
-        "Your password and confirmation password do not match."
+        "Your password and confirmation password do not match.",
       );
       return;
     }
@@ -35,7 +35,7 @@ function ChangePasswordPage() {
               <div className={"flex flex-col gap-5"}>
                 <MyPasswordInput
                   name={"old_password"}
-                  label={"Old password"}
+                  label={"Current password"}
                   isRequired
                   placeholder={"*****"}
                 />

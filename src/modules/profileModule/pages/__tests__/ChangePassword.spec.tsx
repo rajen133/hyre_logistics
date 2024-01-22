@@ -14,7 +14,7 @@ describe("<ChangePasswordPage/>", () => {
 
   it("should render form inputs: Old password, New password, Confirm password", () => {
     render(<ChangePasswordPage />);
-    const oldPassword = screen.getByText(/Old password/i);
+    const oldPassword = screen.getByText(/Current password/i);
     const newPassword = screen.getByText(/New password/i);
     const confirmPassword = screen.getByText(/Confirm password/i);
     const submitBtn = screen.getByRole("button", {
@@ -37,7 +37,7 @@ describe("<ChangePasswordPage/>", () => {
           }}
         >
           <ChangePasswordPage />
-        </DataContext.Provider>
+        </DataContext.Provider>,
       );
       const submitBtn = screen.getByRole("button", {
         name: "Change Password",
@@ -55,9 +55,9 @@ describe("<ChangePasswordPage/>", () => {
           }}
         >
           <ChangePasswordPage />
-        </DataContext.Provider>
+        </DataContext.Provider>,
       );
-      const oldPassword = screen.getByText(/Old password/i);
+      const oldPassword = screen.getByText(/Current password/i);
       const newPassword = screen.getByText(/New password/i);
       const confirmPassword = screen.getByText(/Confirm password/i);
 

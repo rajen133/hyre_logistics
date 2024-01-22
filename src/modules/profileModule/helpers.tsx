@@ -8,7 +8,7 @@ export const ChangePasswordFormik = {
     confirmation: "",
   },
   validationSchema: yup.object().shape({
-    old_password: yup.string().required("Old password is required"),
+    old_password: yup.string().required("Current password is required"),
     confirmation: yup.string().required("Confirm password is required"),
     password: yup.string().required("New password is required"),
   }),
