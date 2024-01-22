@@ -200,6 +200,16 @@ export default {
     put_edit: (itemID: string) => `/library/api/v1/rooms/${itemID}`,
     delete: (itemID: string) => `/library/api/v1/rooms/${itemID}`,
   },
+  userLevel: {
+    get_lists: "/access-control/api/v1/user-levels",
+    post_add: "/access-control/api/v1/user-levels",
+    post_setPriority: "/access-control/api/v1/user-levels/priority",
+    get_details: (itemID: string) =>
+      `/access-control/api/v1/user-levels/${itemID}`,
+    put_edit: (itemID: string) =>
+      `/access-control/api/v1/user-levels/${itemID}`,
+    delete: (itemID: string) => `/access-control/api/v1/user-levels/${itemID}`,
+  },
   sms: {
     get_lists: "/notice/api/v1/sms",
     post_add: "/notice/api/v1/sms",

@@ -183,6 +183,7 @@ export const NavLinks: NavLinkInterface[] = [
       },
     ],
   },
+
   {
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
     name: "Notification",
@@ -245,6 +246,18 @@ export const NavLinks: NavLinkInterface[] = [
         name: "Question Category",
         id: "submenu-question",
         path: PageLinks?.questionCategory?.list,
+      },
+    ],
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.CONFIGURATION),
+    name: "Platform Setting",
+    id: "menu-platform-setting",
+    children: [
+      {
+        name: "User Level",
+        id: "submenu-user-level",
+        path: PageLinks?.userLevel?.list,
       },
     ],
   },

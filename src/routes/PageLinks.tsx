@@ -132,6 +132,11 @@ const PageLinks = {
     create: "/library/rack/create",
     edit: (id: string) => `/library/rack/edit/${id}`,
   },
+  userLevel: {
+    list: "/platform-settings/user-levels",
+    create: "/platform-settings/user-levels/create",
+    edit: (id: string) => `/platform-settings/user-levels/edit/${id}`,
+  },
   studentAttendance: {
     list: "/students/attendance",
   },

@@ -76,8 +76,9 @@ export interface ModuleDataContextInterface<t> {
     editDetailsHandler(
       values,
       actions?: FormikHelpers<t>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
+    setPriorityHandler?(values, callback?: HandlerCallbackInterface);
     deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
 }
