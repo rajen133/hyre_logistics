@@ -21,8 +21,10 @@ import EventRoutes from "./eventModule";
 import ResultRoutes from "./resultModule";
 import NotificationRoutes from "./notificationModule";
 import LibraryRoutes from "./libraryModule";
+import AccessControlRoutes from "./accessControlModule";
 
 export {
+  AccessControlRoutes,
   LibraryRoutes,
   NotificationRoutes,
   ResultRoutes,

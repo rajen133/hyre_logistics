@@ -7,13 +7,13 @@ export enum DateTypeEum {
   NEPALI = "bs",
 }
 export enum WeekEnum {
-  SUN = "SUN",
-  MON = "MON",
-  TUE = "TUE",
-  WED = "WED",
-  THUR = "THUR",
-  FRI = "FRI",
-  SAT = "SAT",
+  SUN,
+  MON,
+  TUE,
+  WED,
+  THUR,
+  FRI,
+  SAT,
 }
 export interface PreferenceInterface {
   default_datepicker: DateTypeEum;

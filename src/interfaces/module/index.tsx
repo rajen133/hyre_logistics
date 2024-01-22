@@ -21,3 +21,4 @@ export * from "./utils.interface";
 export * from "./notice.interface";
 export * from "./preference.interface";
 export * from "./library.interface";
+export * from "./platformSetting.interface";

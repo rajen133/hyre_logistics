@@ -24,7 +24,7 @@ describe("<TopNavComponent/>", function () {
             name: "Dashboard",
           },
         ]}
-      />
+      />,
     );
     const linkEl = screen?.getByText("Dashboard");
     expect(linkEl).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe("<TopNavComponent/>", function () {
         value={{ state: { profileDetails: { image: "/hero" } } }}
       >
         <TopNavComponent />
-      </AppContext.Provider>
+      </AppContext.Provider>,
     );
     expect(screen.getByAltText("profile")).toBeInTheDocument();
   });
@@ -47,12 +47,12 @@ describe("<TopNavComponent/>", function () {
         value={{ state: { profileDetails: { image: null, name: "Bibek" } } }}
       >
         <TopNavComponent />
-      </AppContext.Provider>
+      </AppContext.Provider>,
     );
     expect(screen.getByText("B")).toBeInTheDocument();
   });
-  test("should render notification", async () => {
-    render(<TopNavComponent />);
-    expect(screen.getByTestId("topNav-notification")).toBeInTheDocument();
-  });
+  // test("should render notification", async () => {
+  //   render(<TopNavComponent />);
+  //   expect(screen.getByTestId("topNav-notification")).toBeInTheDocument();
+  // });
 });

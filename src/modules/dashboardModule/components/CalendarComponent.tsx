@@ -1,10 +1,18 @@
 import React, { useContext, useMemo } from "react";
-import Calendar from "react-calendar";
+import Calendar from "react-ad-bs-calendar";
+import "react-ad-bs-calendar/dist/style.css";
 import "react-calendar/dist/Calendar.css";
 import "./styles.css";
 import { AppContext, DashboardContext } from "context";
-import { DefaultHoliday, EventTypeEnum } from "interfaces";
+import {
+  DateTypeEum,
+  EventInterface,
+  EventTypeEnum,
+  LanguageTypeEnum,
+  WeekEnum,
+} from "interfaces";
 import moment from "moment";
+import NepaliDate from "nepali-date-converter";
 
 function CalendarComponent() {
   const {
@@ -17,9 +25,11 @@ function CalendarComponent() {
   const weedEnds =
     profileDetails?.preference?.weekend.length > 0
       ? profileDetails?.preference?.weekend
-      : [DefaultHoliday.SAT];
-  const eventLists = useMemo(() => {
-    return events;
+      : [WeekEnum.SAT];
+  const calendarLanguage = profileDetails?.preference?.default_language;
+  const calendarMode = profileDetails?.preference?.default_datepicker;
+  const eventLists: EventInterface[] = useMemo(() => {
+    return [].concat(...Object.values(events));
   }, [events]);
   return (
     <div
@@ -27,66 +37,25 @@ function CalendarComponent() {
     >
       <div className={"col-span-7"}>
         <Calendar
-          tileDisabled={() => true}
-          tileContent={({ date, view, ...props }) => {
-            if (view !== "month") return;
-            const selectedDay = moment(date).format("ddd")?.toLowerCase();
-            const isWeekend = weedEnds?.some(
-              (e) => e?.toLowerCase() == selectedDay,
-            );
-            const isThisMonthDate =
-              moment(date).format("MM") ==
-              moment(props?.activeStartDate).format("MM");
-            const isToday =
-              moment().format("DD MMM YYYY") ==
-              moment(date).format("DD MMM YYYY");
-            const value = eventLists?.[moment(date).format("DD MMM YYYY")];
-            if (value) {
-              const haveHoliday = value?.some(
-                (e) => e?.event_type === EventTypeEnum.HOLIDAY,
-              );
-
-              let title = value?.map((e) => e?.title).join(", ");
-              return (
-                <div
-                  title={title}
-                  className={`${
-                    isToday
-                      ? "dashboard_calendar_tile__active"
-                      : "dashboard_calendar_tile"
-                  }  ${haveHoliday ? "text-red-500 " : "text-blue-500"} `}
-                >
-                  {date.getDate()}
-                </div>
-              );
-            } else {
-              return (
-                <div
-                  className={`${
-                    isToday
-                      ? "dashboard_calendar_tile__active"
-                      : "dashboard_calendar_tile"
-                  } ${
-                    !isThisMonthDate
-                      ? "text-gray-300"
-                      : isWeekend
-                        ? "text-red-500"
-                        : isToday
-                          ? "text-green-500"
-                          : "text-black"
-                  }`}
-                >
-                  {date.getDate()}
-                </div>
-              );
-            }
-          }}
-          calendarType="gregory"
-          onActiveStartDateChange={({ activeStartDate }) => {
-            let date = moment(activeStartDate).format("YYYY-MM-DD");
+          language={calendarLanguage === LanguageTypeEnum.NEPALI ? "NP" : "EN"}
+          mode={calendarMode == DateTypeEum.NEPALI ? "BS" : "AD"}
+          events={eventLists?.map((e) => {
+            return {
+              title: e?.title,
+              date: e?.date,
+              type:
+                e?.event_type === EventTypeEnum.HOLIDAY ? "holiday" : "event",
+            };
+          })}
+          onChangeMonth={(date_ad) => {
+            let date = moment(date_ad).format("YYYY-MM-DD");
             getEventHandler({ date });
           }}
-          className={"border-none w-[95%]"}
+          onChangeYear={(date_ad) => {
+            let date = moment(date_ad).format("YYYY-MM-DD");
+            getEventHandler({ date });
+          }}
+          weekends={weedEnds}
         />
       </div>
       <div
@@ -102,9 +71,19 @@ function CalendarComponent() {
           </div>
         )}
         {Object?.keys(events).map((e, key) => {
+          const eventDate = new Date(e);
+
+          const dateString =
+            calendarMode === DateTypeEum.NEPALI
+              ? NepaliDate.fromAD(eventDate).format(
+                  "DD MMMM YYYY",
+                  calendarLanguage,
+                )
+              : e;
+
           return (
             <div className={"flex flex-col gap-2"} key={key}>
-              <span className={"text-gray-500 text-[12px]"}>{e} </span>
+              <span className={"text-gray-500 text-[12px]"}>{dateString} </span>
               <div className={"flex flex-col gap-1"}>
                 {events?.[e]?.map((_e, _key) => {
                   const isHoliday = _e?.event_type === EventTypeEnum.HOLIDAY;

@@ -12,6 +12,7 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     studentAttendance: [],
     staffAttendance: [],
     teacherAttendance: [],
+    studentTodaysAttendance: [],
   },
   details: {
     totalStaffs: 0,
@@ -25,12 +26,15 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     getEventHandler(query) {},
     getNoticeHandler() {},
     getStudentAttendanceHandler() {},
+    getTodaysAttendanceHandler(query) {},
   },
 });
 
 const DataContextProvider = ({ children }) => {
   const [isLoading, setLoading] = useState(false);
   const [studentAttendance, setStudentAttendance] = useState({});
+  const [studentTodaysAttendance, setStudentTodaysAttendance] = useState({});
+
   const [staffAttendance, setStaffAttendance] = useState([]);
   const [teacherAttendance, setTeacherAttendance] = useState([]);
   const [notices, setNotices] = useState([]);
@@ -66,7 +70,9 @@ const DataContextProvider = ({ children }) => {
 
         let events = {};
         res?.data?.forEach((e) => {
-          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
+          let dateString = moment(e?.date)
+            ?.format("DD MMM YYYY")
+            ?.toString();
           if (events[dateString]) {
             events[dateString] = [...events[dateString], e];
           } else {
@@ -90,7 +96,7 @@ const DataContextProvider = ({ children }) => {
     async getStudentAttendanceHandler() {
       try {
         const res = await getApi(
-          ApiUrl.studentAttendance.dashboard + "?previous_week=1"
+          ApiUrl.studentAttendance.dashboard + "?previous_week=1",
         );
         if (res?.data.length > 0) {
           let data = {
@@ -117,6 +123,36 @@ const DataContextProvider = ({ children }) => {
       } finally {
       }
     },
+    async getTodaysAttendanceHandler(query) {
+      try {
+        const res = await getApi(ApiUrl.studentAttendance.dashboard, {
+          ...query,
+        });
+        let data = {
+          absent: 0,
+          present: 0,
+          late: 0,
+        };
+        if (res?.data.length > 0) {
+          res?.data?.forEach((e) => {
+            if (e.status === 0) {
+              data.absent = e.total;
+            }
+            if (e.status === 1) {
+              data.present = e.total;
+            }
+            if (e.status === 2) {
+              data.late = e.total;
+            }
+          });
+          setStudentTodaysAttendance(data);
+        } else {
+          setStudentTodaysAttendance({});
+        }
+      } catch (err) {
+      } finally {
+      }
+    },
   };
 
   const contextValues = {
@@ -124,6 +160,7 @@ const DataContextProvider = ({ children }) => {
       studentAttendance,
       staffAttendance,
       teacherAttendance,
+      studentTodaysAttendance,
     },
     notices,
     events,

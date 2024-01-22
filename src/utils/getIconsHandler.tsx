@@ -64,6 +64,7 @@ import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 import { GoDotFill } from "react-icons/go";
 import { LiaBookReaderSolid } from "react-icons/lia";
 import { RxCaretSort } from "react-icons/rx";
+import { LuSettings2 } from "react-icons/lu";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
@@ -75,6 +76,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return IoDuplicateOutline;
     case IconTypeEnum.LIBRARY:
       return IoLibraryOutline;
+    case IconTypeEnum.CONFIGURATION:
+      return LuSettings2;
     case IconTypeEnum.RESULT:
       return TbReportAnalytics;
     case IconTypeEnum.EXAM:
