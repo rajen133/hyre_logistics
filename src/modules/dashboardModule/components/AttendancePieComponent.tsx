@@ -28,7 +28,7 @@ function AttendancePieComponent({
           attendanceData.absent,
           attendanceData.late,
         ],
-        backgroundColor: ["#10D183", "#4583E7", "#EB5D53"],
+        backgroundColor: ["#10D183", "#EB5D53", "#4583E7"],
       },
     ],
   };
