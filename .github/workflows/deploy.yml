@@ -1,8 +1,8 @@
-name: 'Deploy to Dev'
+name: "Deploy to Dev"
 
 env:
-  APP_NAME: 'react'
-  COMPONENT_NAME: 'frontend'
+  APP_NAME: "react"
+  COMPONENT_NAME: "frontend"
 on:
   push:
     branches:
@@ -33,12 +33,12 @@ jobs:
             git pull origin main 
             rm package-lock.json
             npm install && npm run build
-      - name: Start Server
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.REMOTE_SERVER }}
-          username: ${{ secrets.REMOTE_USER }}
-          key: ${{ secrets.REMOTE_KEY }}
-          script: |
-            cd ${{ secrets.BUILD_PATH }}
-            ${{ secrets.SERVE }}
+      # - name: Start Server
+      #   uses: appleboy/ssh-action@master
+      #   with:
+      #     host: ${{ secrets.REMOTE_SERVER }}
+      #     username: ${{ secrets.REMOTE_USER }}
+      #     key: ${{ secrets.REMOTE_KEY }}
+      #     script: |
+      #       cd ${{ secrets.BUILD_PATH }}
+      #       ${{ secrets.SERVE }}
