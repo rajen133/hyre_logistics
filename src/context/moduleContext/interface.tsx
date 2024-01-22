@@ -15,6 +15,7 @@ export interface DashboardContextInterface {
     teacherAttendance: AttendanceInterface[];
     staffAttendance: AttendanceInterface[];
     studentAttendance: {};
+    studentTodaysAttendance: {};
   };
   events: {
     [date: string]: EventInterface[];
@@ -25,5 +26,6 @@ export interface DashboardContextInterface {
     getEventHandler(query);
     getNoticeHandler();
     getStudentAttendanceHandler();
+    getTodaysAttendanceHandler(query);
   };
 }

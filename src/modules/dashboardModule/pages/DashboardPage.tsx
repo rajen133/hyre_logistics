@@ -4,7 +4,8 @@ import {
   TotalCardComponent,
   NoticeBoardComponent,
   CalendarComponent,
-  AttendanceComponent,
+  AttendanceBarComponent,
+  AttendancePieComponent,
 } from "../components";
 import { DashboardContext } from "context";
 import moment from "moment";
@@ -17,6 +18,7 @@ function DashboardPage() {
       getEventHandler,
       getNoticeHandler,
       getStudentAttendanceHandler,
+      getTodaysAttendanceHandler,
     },
   } = useContext(DashboardContext);
   useEffect(() => {
@@ -26,6 +28,9 @@ function DashboardPage() {
     });
     getNoticeHandler();
     getStudentAttendanceHandler();
+    getTodaysAttendanceHandler({
+      date: moment().format("YYYY-MM-DD"),
+    });
   }, []);
   return (
     <PageTemplate transparentBg title={"Dashboard"}>
@@ -44,25 +49,26 @@ function DashboardPage() {
               <TotalCardComponent type={"staff"} count={details?.totalStaffs} />
             </div>
             <div>
-              {/*    calendar*/}
               <CalendarComponent />
             </div>
           </div>
           <div className={"col-span-4 h-full"}>
-            {/*    notice board*/}
             <NoticeBoardComponent />
           </div>
         </div>
-        <div className={"grid grid-cols-3 gap-5"}>
-          <AttendanceComponent
-            title={"Student Attendance"}
-            attendanceData={attendance.studentAttendance}
-          />
-          <AttendanceComponent
-            title={"Teacher Attendance"}
-            attendanceData={[]}
-          />
-          <AttendanceComponent title={"Staff Attendance"} attendanceData={[]} />
+        <div className={"grid grid-cols-12 gap-5"}>
+          <div className="col-span-4">
+            <AttendancePieComponent
+              title={"Student Attendance - Today "}
+              attendanceData={attendance.studentTodaysAttendance}
+            />
+          </div>
+          <div className="col-span-8">
+            <AttendanceBarComponent
+              title={"Student Attendance - Last week"}
+              attendanceData={attendance.studentAttendance}
+            />
+          </div>
         </div>
       </div>
     </PageTemplate>
