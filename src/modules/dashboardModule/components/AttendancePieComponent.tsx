@@ -19,16 +19,16 @@ function AttendancePieComponent({
     },
   };
   const data = {
-    labels: ["Present", "Absent", "Late"],
+    labels: ["Present", "Late", "Absent"],
     datasets: [
       {
         label: "Today's Attendance",
         data: [
           attendanceData.present,
-          attendanceData.absent,
           attendanceData.late,
+          attendanceData.absent,
         ],
-        backgroundColor: ["#10D183", "#EB5D53", "#4583E7"],
+        backgroundColor: ["#10D183", "#4583E7", "#EB5D53"],
       },
     ],
   };
