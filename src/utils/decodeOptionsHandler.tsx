@@ -27,6 +27,7 @@ import {
   YearInterface,
   YearTypeEnum,
   YearTypeInterface,
+  UserLevelInterface,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
@@ -214,6 +215,16 @@ export const decodeRoomOptionsHandler = (
   return options?.map((e) => {
     return {
       label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeUserLevelOptionsHandler = (
+  options: UserLevelInterface[]
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.level,
       value: e?.id,
     };
   });

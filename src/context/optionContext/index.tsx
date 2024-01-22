@@ -15,6 +15,7 @@ import { OptionContextInterface } from "./interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
   optionObjects: {
+    userLevelOptionsObject: {},
     gradeOptionsObject: {},
     houseOptionsObject: {},
     sectionOptionsObject: {},
@@ -30,6 +31,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptionsObject: {},
   },
   options: {
+    userLevels: [],
     yearType: [],
     staffOptions: [],
     gradeOptions: [],
@@ -47,6 +49,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptions: [],
   },
   handlers: {
+    getUserLevelOptionHandler() {},
     getBookOptionsHandler() {},
     getRoomOptionsHandler() {},
     getRackOptionsHandler() {},
@@ -81,6 +84,8 @@ const OptionProvider = ({ children }) => {
   const [roomOptions, setRoomOptions] = useState([]);
   const [rackOptions, setRackOptions] = useState([]);
   const [bookOptions, setBookOptions] = useState([]);
+  const [userLevels, setUserLevels] = useState([]);
+  const [userLevelOptionsObject, setUserLevelOptionsObject] = useState({});
   const [bookOptionsObject, setBookOptionsObject] = useState({});
   const [roomOptionsObject, setRoomOptionsObject] = useState({});
   const [rackOptionsObject, setRackOptionsObject] = useState({});
@@ -107,6 +112,23 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.yearType.get_yearType);
         setYearType(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getUserLevelOptionHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.userLevel.get_lists);
+        const data = res?.data;
+        setUserLevels(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setUserLevelOptionsObject(object);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -355,8 +377,10 @@ const OptionProvider = ({ children }) => {
       rackOptionsObject,
       bookOptionsObject,
       questionCategoryOptionsObject,
+      userLevelOptionsObject,
     },
     options: {
+      userLevels,
       yearType,
       subjectOptions,
       gradeOptions,

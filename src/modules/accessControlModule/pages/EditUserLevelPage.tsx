@@ -4,7 +4,7 @@ import { Form, Formik } from "formik";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
 import { ParamsStringEnum } from "interfaces";
@@ -24,6 +24,9 @@ function EditUserLevelPage() {
     lists,
     handlers: { editDetailsHandler, getDetailsHandler },
   } = useContext(UserLevelDataContext);
+  const {
+    handlers: { getUserLevelOptionHandler },
+  } = useContext(OptionContext);
 
   const editID = params.id;
 
@@ -38,6 +41,7 @@ function EditUserLevelPage() {
   const submitHandler = async (values, actions) => {
     editDetailsHandler(values, actions, {
       onSuccess(): any {
+        getUserLevelOptionHandler();
         navigate(PageLinks.userLevel.list);
       },
     });

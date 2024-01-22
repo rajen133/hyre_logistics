@@ -57,6 +57,7 @@ const AppProvider = ({ children }) => {
   const {
     options: { yearOptions },
     handlers: {
+      getUserLevelOptionHandler,
       getBookOptionsHandler,
       getRackOptionsHandler,
       getRoomOptionsHandler,
@@ -111,6 +112,7 @@ const AppProvider = ({ children }) => {
           getQuestionCategoryOptionsHandler(),
           getStaffOptionsHandler(),
           getBookOptionsHandler(),
+          getUserLevelOptionHandler(),
         ]);
       } else {
         logoutRedirectHandler();

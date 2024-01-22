@@ -10,19 +10,28 @@ import {
   HandlerCallbackInterface,
   ModuleDataContextInterface,
   UserLevelInterface,
+  BusinessPermissionInterface,
 } from "interfaces";
 
-export const UserLevelDataContext = createContext<
-  ModuleDataContextInterface<UserLevelInterface>
->({
+interface UserLevelContextInterface
+  extends ModuleDataContextInterface<UserLevelInterface> {
+  getPermissionHandler?(): Promise<BusinessPermissionInterface>;
+  setPermissionDetailsHandler?(values, callback?: HandlerCallbackInterface);
+}
+
+export const UserLevelDataContext = createContext<UserLevelContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
   lists: [],
   details: undefined,
+  setPermissionDetailsHandler(values, callback?) {},
+  getPermissionHandler: async (): Promise<any> => {
+    return [];
+  },
   handlers: {
     getListsHandler(query) {},
     getDetailsHandler(itemId) {},
-    setPriorityHandler(values, callback?: HandlerCallbackInterface) {},
+    setPriorityHandler(values, callback) {},
     editDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
   },
@@ -40,6 +49,16 @@ const DataContextProvider = ({ children }) => {
   const [details, setDetails] = useState(null);
 
   const dataHandlers = {
+    getPermissionHandler: async () => {
+      try {
+        let res = await getApi(ApiUrl.assignPermission.get_permissions);
+        const data = res?.data;
+        return data;
+      } catch (err) {
+        setErrorState(true, err?.message);
+        return [];
+      }
+    },
     getListsHandler: async (query) => {
       try {
         setLoading(true);
@@ -79,10 +98,31 @@ const DataContextProvider = ({ children }) => {
       } finally {
       }
     },
+    setPermissionDetailsHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res = await postApi(
+          ApiUrl.assignPermission.post_setPermission,
+          values
+        );
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<UserLevelInterface>,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         setLoadingState(true);
@@ -107,7 +147,7 @@ const DataContextProvider = ({ children }) => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string" ? err?.message : "Validation error"
         );
       } finally {
         setLoadingState(false);
@@ -116,7 +156,7 @@ const DataContextProvider = ({ children }) => {
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this level?",
+          "Are you sure you want to delete this level?"
         );
         if (!isConfirm) {
           return;
@@ -143,6 +183,8 @@ const DataContextProvider = ({ children }) => {
     isDetailsLoading,
     details,
     lists,
+    setPermissionDetailsHandler: dataHandlers?.setPermissionDetailsHandler,
+    getPermissionHandler: dataHandlers?.getPermissionHandler,
     handlers: dataHandlers,
   };
 

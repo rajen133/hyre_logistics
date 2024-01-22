@@ -15,3 +15,9 @@ export const UserLevelFormikValue = {
     priority: yup.number().required("Priority is required"),
   }),
 };
+export const AssignPermissionFormikValue = {
+  initialValues: () => {
+    return {};
+  },
+  validationSchema: yup.object().shape({}),
+};

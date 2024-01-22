@@ -27,6 +27,12 @@ function UserLevelColumns(query): TableColumnInterface<UserLevelInterface>[] {
       },
     },
     {
+      title: "Priority",
+      render(renderData) {
+        return <span>{renderData?.priority}</span>;
+      },
+    },
+    {
       title: "Action",
       render(renderData) {
         return (

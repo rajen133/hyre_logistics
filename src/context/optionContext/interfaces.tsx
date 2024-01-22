@@ -14,6 +14,7 @@ import {
   RoomInterface,
   RackInterface,
   BookInterface,
+  UserLevelInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -33,8 +34,12 @@ export interface OptionContextInterface {
     roomOptions: RoomInterface[];
     rackOptions: RackInterface[];
     bookOptions: BookInterface[];
+    userLevels: UserLevelInterface[];
   };
   optionObjects: {
+    userLevelOptionsObject: {
+      [userLevelID: string]: UserLevelInterface;
+    };
     roomOptionsObject: {
       [roomId: string]: RoomInterface;
     };
@@ -91,5 +96,6 @@ export interface OptionContextInterface {
     getExamTypeOptionsHandler();
     getExamOptionsHandler();
     getQuestionCategoryOptionsHandler();
+    getUserLevelOptionHandler();
   };
 }

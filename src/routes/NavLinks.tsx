@@ -183,7 +183,6 @@ export const NavLinks: NavLinkInterface[] = [
       },
     ],
   },
-
   {
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
     name: "Notification",
@@ -258,6 +257,11 @@ export const NavLinks: NavLinkInterface[] = [
         name: "User Level",
         id: "submenu-user-level",
         path: PageLinks?.userLevel?.list,
+      },
+      {
+        name: "Permissions",
+        id: "submenu-assign-permission",
+        path: PageLinks?.userLevel?.assignPermission,
       },
     ],
   },

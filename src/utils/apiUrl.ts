@@ -210,6 +210,11 @@ export default {
       `/access-control/api/v1/user-levels/${itemID}`,
     delete: (itemID: string) => `/access-control/api/v1/user-levels/${itemID}`,
   },
+  assignPermission: {
+    get_permissions: "/access-control/api/v1/business-permissions",
+    get_details: `/access-control/api/v1/user-levels/assign-business-permission`,
+    post_setPermission: `/access-control/api/v1/user-levels/assign-business-permissions`,
+  },
   sms: {
     get_lists: "/notice/api/v1/sms",
     post_add: "/notice/api/v1/sms",

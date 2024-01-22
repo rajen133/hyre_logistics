@@ -1,4 +1,5 @@
 import EditUserLevelPage from "./EditUserLevelPage";
 import UserLevelPage from "./UserLevelPage";
+import AssignPermissionPage from "./AssignPermissionPage";
 
-export { EditUserLevelPage, UserLevelPage };
+export { EditUserLevelPage, UserLevelPage, AssignPermissionPage };
