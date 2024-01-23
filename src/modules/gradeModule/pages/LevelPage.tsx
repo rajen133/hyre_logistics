@@ -1,0 +1,54 @@
+import React, { useContext, useEffect } from "react";
+import { Outlet, useNavigate } from "react-router-dom";
+
+import { PageLinks } from "routes";
+import { PageTemplate } from "templates";
+import { IconTypeEnum } from "interfaces";
+import { MyButton, TableComponent } from "components";
+
+import { LevelContext } from "../context";
+import { LevelTableColumns } from "../components";
+
+function LevelPage() {
+  const {
+    lists,
+    isLoading,
+    handlers: { getListsHandler },
+  } = useContext(LevelContext);
+  const table = LevelTableColumns();
+  const navigate = useNavigate();
+  useEffect(() => {
+    getListsHandler();
+  }, []);
+  return (
+    <PageTemplate
+      title={"Level"}
+      breadcrumb={[
+        {
+          name: "Setup",
+        },
+      ]}
+    >
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-end gap-4"}>
+          <MyButton
+            colorType={"primary"}
+            name={"Add"}
+            iconType={IconTypeEnum.ADD}
+            onClick={() => navigate(PageLinks.gradeLevel.create)}
+          />
+        </div>
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={table}
+          dataSource={lists}
+        />
+        <Outlet />
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default LevelPage;

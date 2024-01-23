@@ -64,7 +64,7 @@ export const GradeContext = createContext<ContextInterface>({
   },
 });
 
-const DataContextProvider = () => {
+const DataContextProvider = ({ children }) => {
   const { postApi, getApi, putApi, deleteApi } = Api();
   const { confirm } = useConfirm();
   const {
@@ -272,7 +272,7 @@ const DataContextProvider = () => {
 
   return (
     <GradeContext.Provider value={contextValues}>
-      <Outlet />
+      {children}
     </GradeContext.Provider>
   );
 };

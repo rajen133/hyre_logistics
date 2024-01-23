@@ -139,6 +139,11 @@ const PageLinks = {
     assignPermission: "/platform-settings/user-levels/assign-permission",
     edit: (id: string) => `/platform-settings/user-levels/edit/${id}`,
   },
+  gradeLevel: {
+    list: "/setup/levels",
+    create: "/setup/levels/create",
+    edit: (id: string) => `/setup/levels/edit/${id}`,
+  },
   studentAttendance: {
     list: "/students/attendance",
   },

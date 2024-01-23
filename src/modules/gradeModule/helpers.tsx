@@ -1,4 +1,4 @@
-import { GradeInterface } from "interfaces";
+import { GradeInterface, LevelInterface } from "interfaces";
 import * as yup from "yup";
 import {
   AssignSubjectPayloadInterface,
@@ -22,6 +22,19 @@ export const GradeFormikValue = {
       .string()
       .max(20, "Code should be less than 21 character long")
       .required("Name is required"),
+  }),
+};
+export const LevelFormikValues = {
+  initialValues: (values?: LevelInterface) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      name: values?.name || "",
+      grades: values?.grades || [],
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required("Name is required"),
+    grades: yup.array().min(1, "Grade is required"),
   }),
 };
 

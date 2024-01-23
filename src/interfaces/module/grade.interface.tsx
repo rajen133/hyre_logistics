@@ -6,3 +6,9 @@ export interface GradeInterface {
   id: string;
   sections?: SectionInterface[];
 }
+
+export interface LevelInterface {
+  id: string;
+  name: string;
+  grades: string[];
+}

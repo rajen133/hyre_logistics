@@ -194,6 +194,13 @@ export default {
     put_edit: (itemID: string) => `/library/api/v1/racks/${itemID}`,
     delete: (itemID: string) => `/library/api/v1/racks/${itemID}`,
   },
+  level: {
+    get_lists: "/setting/api/v1/levels",
+    post_add: "/setting/api/v1/levels",
+    get_details: (itemID: string) => `/setting/api/v1/levels/${itemID}`,
+    put_edit: (itemID: string) => `/setting/api/v1/levels/${itemID}`,
+    delete: (itemID: string) => `/setting/api/v1/levels/${itemID}`,
+  },
   room: {
     get_lists: "/library/api/v1/rooms",
     post_add: "/library/api/v1/rooms",

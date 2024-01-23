@@ -212,6 +212,11 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-setup",
     children: [
       {
+        name: "Level",
+        id: "submenu-level",
+        path: PageLinks?.gradeLevel?.list,
+      },
+      {
         name: "Grade",
         id: "submenu-grade",
         path: PageLinks?.grade?.viewGrade,
