@@ -13,7 +13,6 @@ import { StaffContext } from "../context";
 
 function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const {
-    optionObjects: { informationOptionsObject },
     options: { informationOptions },
   } = useContext(OptionContext);
   const teacherIDs = informationOptions
@@ -42,6 +41,9 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
       render(renderData) {
         return (
           <UserTableProfile
+            onClick={() =>
+              navigate(PageLinks.staff.viewStaffDetails(renderData?.id))
+            }
             details={{
               firstName: renderData?.first_name,
               middleName: renderData?.middle_name,
@@ -53,36 +55,21 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
       },
     },
     {
-      title: "Nationality",
-      render(renderData) {
-        return (
-          <>
-            {informationOptionsObject[renderData?.nationality]?.sub_category ||
-              "-"}
-          </>
-        );
-      },
-    },
-    {
       title: "Staff Type",
+      sort: {
+        dataIndex: "staff_type_id",
+      },
       render(renderData) {
-        return (
-          <>
-            {informationOptionsObject[renderData?.staff_type_id]
-              ?.sub_category || "-"}
-          </>
-        );
+        return <>{renderData?.staff_type_id || "-"}</>;
       },
     },
     {
       title: "Position",
+      sort: {
+        dataIndex: "position_id",
+      },
       render(renderData) {
-        return (
-          <>
-            {informationOptionsObject[renderData?.position_id]?.sub_category ||
-              "-"}
-          </>
-        );
+        return <>{renderData?.position_id || "-"}</>;
       },
     },
     {

@@ -26,10 +26,6 @@ function AssignSubjectPage() {
     values: AssignSubjectPayloadInterface,
     actions
   ) => {
-    if (values?.subjects?.length < 1) {
-      setErrorState(true, "Should have at least one subject");
-      return;
-    }
     assignSubjectHandler(values, actions, {
       onSuccess(payload) {
         actions?.resetForm({

@@ -1,15 +1,16 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
+import { OptionContext } from "context";
+import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
-import { IconTypeEnum } from "interfaces";
+import { searchArrayObjectHandler } from "utils";
+import { IconTypeEnum, StudentInterface } from "interfaces";
 import { FilterComponent, MyButton, TableComponent } from "components";
 
 import { StudentTableColumns } from "../components";
 import { StudentContext } from "../context";
-import { usePageQueryHook } from "hooks";
-import { searchArrayObjectHandler } from "utils";
 
 function StudentPage() {
   const navigate = useNavigate();
@@ -19,6 +20,14 @@ function StudentPage() {
     isLoading,
     handlers: { getStudentsHandler },
   } = useContext(StudentContext);
+  const {
+    optionObjects: {
+      informationOptionsObject,
+      sectionOptionsObject,
+      gradeOptionsObject,
+      houseOptionsObject,
+    },
+  } = useContext(OptionContext);
   const pageQuery = {
     year_id,
     grade_id,
@@ -30,7 +39,16 @@ function StudentPage() {
     getStudentsHandler(pageQuery);
   }, [year_id, grade_id, section_id]);
 
-  let tempData = [...students];
+  let tempData: StudentInterface[] = useMemo(() => {
+    return [
+      ...students?.map((e) => ({
+        ...e,
+        section_id: sectionOptionsObject[e?.section_id]?.name,
+        house_id: houseOptionsObject[e?.house_id]?.name,
+        grade_id: gradeOptionsObject[e?.grade_id]?.name,
+      })),
+    ];
+  }, [students]);
   if (search) {
     tempData = searchArrayObjectHandler(tempData, search);
   }

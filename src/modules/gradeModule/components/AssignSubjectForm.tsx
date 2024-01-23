@@ -59,6 +59,7 @@ function AssignSubjectForm() {
           isClearable
           inputSize={"md"}
           label={"Year"}
+          isRequired
           name={"year_id"}
           option={{
             selectOptions: decodeYearOptionsHandler(yearOptions),

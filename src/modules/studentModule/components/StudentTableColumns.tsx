@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 
 import { StudentInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
-import { OptionContext } from "context";
 import { PageLinks } from "routes";
+
 import { StudentContext } from "../context";
 
 function StudentTableColumns(
@@ -14,13 +14,7 @@ function StudentTableColumns(
   const {
     handlers: { deleteStudentHandler, getStudentsHandler },
   } = useContext(StudentContext);
-  const {
-    optionObjects: {
-      houseOptionsObject,
-      sectionOptionsObject,
-      gradeOptionsObject,
-    },
-  } = useContext(OptionContext);
+
   return [
     {
       title: "S.N",
@@ -36,6 +30,9 @@ function StudentTableColumns(
       render(renderData) {
         return (
           <UserTableProfile
+            onClick={() =>
+              navigate(PageLinks.student.viewStudentDetails(renderData?.id))
+            }
             details={{
               firstName: renderData?.first_name,
               middleName: renderData?.middle_name,
@@ -48,32 +45,44 @@ function StudentTableColumns(
     },
     {
       title: "Class",
+      sort: {
+        dataIndex: "grade_id",
+      },
       render(renderData) {
-        return <>{gradeOptionsObject[renderData?.grade_id]?.name || "-"}</>;
+        return <>{renderData?.grade_id || "-"}</>;
       },
     },
     {
       title: "Section",
+      sort: {
+        dataIndex: "section_id",
+      },
       render(renderData) {
-        return <>{sectionOptionsObject[renderData?.section_id]?.name || "-"}</>;
+        return <>{renderData?.section_id || "-"}</>;
       },
     },
     {
       title: "House",
+      sort: {
+        dataIndex: "house_id",
+      },
       render(renderData) {
-        return <>{houseOptionsObject[renderData?.house_id]?.name || "-"}</>;
+        return <>{renderData?.house_id || "-"}</>;
       },
     },
     {
       title: "Roll No.",
+      sort: {
+        dataIndex: "roll_no",
+      },
       render(renderData) {
-        return <>{renderData?.roll_no}</>;
+        return <>{renderData?.roll_no || "-"}</>;
       },
     },
     {
       title: "Emergency Contact No.",
       render(renderData) {
-        return <>{renderData?.emergency_contact_person_contact_no}</>;
+        return <>{renderData?.emergency_contact_person_contact_no || "-"}</>;
       },
     },
 
