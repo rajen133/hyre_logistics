@@ -155,6 +155,11 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.book?.list,
       },
       {
+        name: "Import Book",
+        id: "submenu-list-import",
+        path: PageLinks?.book?.import,
+      },
+      {
         name: "Room",
         id: "submenu-library-room",
         path: PageLinks?.room?.list,

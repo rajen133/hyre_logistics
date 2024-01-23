@@ -1,5 +1,6 @@
 import EditBookPage from "./EditBookPage";
 import BookPage from "./BookPage";
+import ImportBookPage from "./ImportBookPage";
 import EditRoomPage from "./EditRoomPage";
 import RoomPage from "./RoomPage";
 import RackPage from "./RackPage";
@@ -14,4 +15,5 @@ export {
   RackPage,
   EditRackPage,
   EditLibrarySettingPage,
+  ImportBookPage,
 };

@@ -10,6 +10,7 @@ import {
   EditRackPage,
   RackPage,
   EditLibrarySettingPage,
+  ImportBookPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { AddBookQuantityModal } from "./modal";
@@ -27,6 +28,7 @@ function Index() {
         <Route path={""} element={<BookPage />}>
           <Route path={"quantity"} element={<AddBookQuantityModal />} />
         </Route>
+        <Route element={<ImportBookPage />} path={"import"} />
       </Route>
       <Route path={"room"}>
         <Route path={"create"} element={<EditRoomPage />} />

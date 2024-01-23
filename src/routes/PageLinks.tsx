@@ -118,6 +118,7 @@ const PageLinks = {
   book: {
     list: "/library/book",
     create: "/library/book/create",
+    import: "/library/book/import",
     quantity: (id?: string) =>
       `/library/book/quantity${id ? `?${QueryStringEnum.BOOK_ID}=${id}` : ""}`,
     edit: (id: string) => `/library/book/edit/${id}`,

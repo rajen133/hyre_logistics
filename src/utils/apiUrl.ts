@@ -183,6 +183,7 @@ export default {
     get_lists: "/library/api/v1/books",
     post_add: "/library/api/v1/books",
     get_details: (itemID: string) => `/library/api/v1/books/${itemID}`,
+    post_importBook: `/library/api/v1/books/import`,
     put_edit: (itemID: string) => `/library/api/v1/books/${itemID}`,
     delete: (itemID: string) => `/library/api/v1/books/${itemID}`,
   },

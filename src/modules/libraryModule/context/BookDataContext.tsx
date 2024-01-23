@@ -20,6 +20,7 @@ interface ContextInterface {
   details: BookInterface;
   handlers: {
     getListsHandler(query);
+    importBookHandler(values, callback?: HandlerCallbackInterface);
     getDetailsHandler(itemId);
     getLibrarySettingDetailsHandler();
     editDetailsHandler(
@@ -49,6 +50,7 @@ export const BookDataContext = createContext<ContextInterface>({
     editDetailsHandler(values, actions, callback) {},
     editLibraryDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
+    importBookHandler(values, callback) {},
   },
 });
 
@@ -181,6 +183,23 @@ const DataContextProvider = ({ children }) => {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, "Book deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    importBookHandler: async (values, callback: HandlerCallbackInterface) => {
+      try {
+        setLoadingState(true);
+        let res = await postApi(ApiUrl.book.post_importBook, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Book uploaded successfully");
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {
