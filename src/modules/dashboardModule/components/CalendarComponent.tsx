@@ -47,13 +47,17 @@ function CalendarComponent() {
                 e?.event_type === EventTypeEnum.HOLIDAY ? "holiday" : "event",
             };
           })}
-          onChangeMonth={(date_ad) => {
-            let date = moment(date_ad).format("YYYY-MM-DD");
-            getEventHandler({ date });
+          onChangeMonth={(date_ad, start_date_ad, end_date_ad) => {
+            let from =
+              start_date_ad && moment(start_date_ad).format("YYYY-MM-DD");
+            let to = start_date_ad && moment(end_date_ad).format("YYYY-MM-DD");
+            getEventHandler({ from, to });
           }}
-          onChangeYear={(date_ad) => {
-            let date = moment(date_ad).format("YYYY-MM-DD");
-            getEventHandler({ date });
+          onChangeYear={(date_ad, start_date_ad, end_date_ad) => {
+            let from =
+              start_date_ad && moment(start_date_ad).format("YYYY-MM-DD");
+            let to = start_date_ad && moment(end_date_ad).format("YYYY-MM-DD");
+            getEventHandler({ from, to });
           }}
           weekends={weedEnds}
         />
@@ -77,7 +81,7 @@ function CalendarComponent() {
             calendarMode === DateTypeEum.NEPALI
               ? NepaliDate.fromAD(eventDate).format(
                   "DD MMMM YYYY",
-                  calendarLanguage,
+                  calendarLanguage
                 )
               : e;
 
