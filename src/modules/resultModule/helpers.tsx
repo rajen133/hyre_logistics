@@ -41,11 +41,7 @@ export const ResultFormikValue = {
         subjects: yup.array().of(
           yup.object().shape({
             subject_id: yup.string().required("Subject is required"),
-            obtained_marks: yup.object().shape({
-              th: yup.number(),
-              pr: yup.number(),
-              cas: yup.number(),
-            }),
+            obtained_marks: yup.object().shape({}),
           })
         ),
       })

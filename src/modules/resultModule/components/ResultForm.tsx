@@ -83,6 +83,7 @@ function ResultForm() {
       })
     );
   }, [students, lists]);
+
   useEffect(() => {
     let newMarks: Partial<ResultsInterface[]> = [...values?.marks];
     newMarks = newMarks?.map((e) => {
@@ -98,6 +99,19 @@ function ResultForm() {
     });
     setFieldValue("marks", newMarks);
   }, [values?.subject_id]);
+  const getSubjectFullMarks = (subjectId: string) => {
+    const subjectExamDetails = examRoutine?.details?.find(
+      (e) => e?.subject_id === subjectId
+    );
+    const havePr = !!subjectExamDetails?.full_marks?.pr_full_marks;
+    const haveTh = !!subjectExamDetails?.full_marks?.th_full_marks;
+    return {
+      prFullMarks: subjectExamDetails?.full_marks?.pr_full_marks,
+      thFullMarks: subjectExamDetails?.full_marks?.th_full_marks,
+      havePr,
+      haveTh,
+    };
+  };
   const tempMarks = useMemo(() => [...values?.marks], [values?.marks]);
   const showLists =
     values?.grade_id &&
@@ -193,8 +207,13 @@ function ResultForm() {
               <th rowSpan={2}>Symbol Number</th>
               <>
                 {values?.subject_id?.map((e, key) => {
+                  const { havePr, haveTh } = getSubjectFullMarks(e);
+
                   const colSpan =
-                    values?.haveTheoryMarks && values?.havePracticalMarks
+                    values?.haveTheoryMarks &&
+                    havePr &&
+                    haveTh &&
+                    values?.havePracticalMarks
                       ? 2
                       : 1;
                   return (
@@ -213,25 +232,25 @@ function ResultForm() {
               <tr>
                 <>
                   {values?.subject_id?.map((e, key) => {
+                    const { havePr, haveTh } = getSubjectFullMarks(e);
                     return (
                       <>
-                        {values?.haveTheoryMarks ? (
+                        {values?.haveTheoryMarks && haveTh ? (
                           <th
                             style={{ textAlign: "center", width: "80px" }}
                             key={key + e + "th"}
                           >
-                            TH <span className={` text-red-500 `}>*</span>
+                            TH
                           </th>
                         ) : (
                           <></>
                         )}
-                        {values?.havePracticalMarks ? (
+                        {values?.havePracticalMarks && havePr ? (
                           <th
                             style={{ textAlign: "center", width: "80px" }}
                             key={key + e + "pr"}
                           >
                             PR
-                            <span className={` text-red-500 `}>*</span>
                           </th>
                         ) : (
                           <></>
@@ -251,7 +270,13 @@ function ResultForm() {
 
             <tbody>
               {tempMarks?.map((e, key) => {
-                return <ResultRowComponent key={key} index={key} />;
+                return (
+                  <ResultRowComponent
+                    getSubjectFullMarks={getSubjectFullMarks}
+                    key={key}
+                    index={key}
+                  />
+                );
               })}
             </tbody>
           </table>
@@ -265,9 +290,20 @@ function ResultForm() {
     </>
   );
 }
-const ResultRowComponent = ({ index }: { index: number }) => {
+const ResultRowComponent = ({
+  index,
+  getSubjectFullMarks,
+}: {
+  index: number;
+  getSubjectFullMarks(id: string): {
+    prFullMarks: number;
+    thFullMarks: number;
+    havePr: boolean;
+    haveTh: boolean;
+  };
+}) => {
   const { values } = useFormikContext<ResultFormikInterface>();
-  const { examRoutine, students } = useContext(DataContext);
+  const { students } = useContext(DataContext);
   const studentDetails = students?.find(
     (e) => e?.id == values?.marks[index]?.student_id
   );
@@ -275,20 +311,6 @@ const ResultRowComponent = ({ index }: { index: number }) => {
     () => [...values?.subject_id],
     [values?.subject_id]
   );
-  const getSubjectFullMarks = (subjectId: string) => {
-    const subjectExamDetails = examRoutine?.details?.find(
-      (e) => e?.subject_id === subjectId
-    );
-    const havePr = !!subjectExamDetails?.full_marks?.pr_full_marks;
-    const haveTh = !!subjectExamDetails?.full_marks?.th_full_marks;
-    return {
-      prFullMarks: subjectExamDetails?.full_marks?.pr_full_marks,
-      thFullMarks: subjectExamDetails?.full_marks?.th_full_marks,
-      havePr,
-      haveTh,
-    };
-  };
-
   return (
     <tr>
       <td>{studentDetails?.roll_no || "-"}</td>
@@ -316,7 +338,7 @@ const ResultRowComponent = ({ index }: { index: number }) => {
                 </div>
               </td>
             ) : (
-              <td key={e + studentDetails?.id + subjectIndex + "th"}></td>
+              <></>
             )}
             {values?.havePracticalMarks && havePr ? (
               <td key={e + studentDetails?.id + subjectIndex + "pr"}>
@@ -335,7 +357,7 @@ const ResultRowComponent = ({ index }: { index: number }) => {
                 </div>
               </td>
             ) : (
-              <td key={e + studentDetails?.id + subjectIndex + "pr"}></td>
+              <></>
             )}
             {!values?.haveTheoryMarks && !values?.havePracticalMarks ? (
               <td key={e + studentDetails?.id + subjectIndex + "empty"}></td>
