@@ -28,6 +28,8 @@ import {
   YearTypeEnum,
   YearTypeInterface,
   UserLevelInterface,
+  StreamInterface,
+  LevelInterface,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
@@ -231,6 +233,26 @@ export const decodeUserLevelOptionsHandler = (
 };
 export const decodeRackOptionsHandler = (
   options: RackInterface[]
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeStreamOptionsHandler = (
+  options: StreamInterface[]
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeGradeLevelOptionsHandler = (
+  options: LevelInterface[]
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {

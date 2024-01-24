@@ -15,6 +15,8 @@ import { OptionContextInterface } from "./interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
   optionObjects: {
+    gradeLevelOptionsObject: {},
+    streamOptionsObject: {},
     userLevelOptionsObject: {},
     gradeOptionsObject: {},
     houseOptionsObject: {},
@@ -31,6 +33,8 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptionsObject: {},
   },
   options: {
+    streamOptions: [],
+    gradeLevelOptions: [],
     userLevels: [],
     yearType: [],
     staffOptions: [],
@@ -49,6 +53,8 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptions: [],
   },
   handlers: {
+    getStreamOptionsHandler() {},
+    getGradeLevelOptionsHandler() {},
     getUserLevelOptionHandler() {},
     getBookOptionsHandler() {},
     getRoomOptionsHandler() {},
@@ -85,6 +91,10 @@ const OptionProvider = ({ children }) => {
   const [rackOptions, setRackOptions] = useState([]);
   const [bookOptions, setBookOptions] = useState([]);
   const [userLevels, setUserLevels] = useState([]);
+  const [streamOptions, setStreamOptions] = useState([]);
+  const [gradeLevelOptions, setGradeLevelOptions] = useState([]);
+  const [gradeLevelOptionsObject, setGradeLevelOptionsObject] = useState({});
+  const [streamOptionsObject, setStreamOptionsObject] = useState({});
   const [userLevelOptionsObject, setUserLevelOptionsObject] = useState({});
   const [bookOptionsObject, setBookOptionsObject] = useState({});
   const [roomOptionsObject, setRoomOptionsObject] = useState({});
@@ -112,6 +122,40 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.yearType.get_yearType);
         setYearType(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getStreamOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.stream.get_lists);
+        const data = res?.data;
+        setStreamOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setStreamOptionsObject(object);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+      }
+    },
+    getGradeLevelOptionsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.level.get_lists);
+        const data = res?.data;
+        setGradeLevelOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setGradeLevelOptionsObject(object);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -378,8 +422,12 @@ const OptionProvider = ({ children }) => {
       bookOptionsObject,
       questionCategoryOptionsObject,
       userLevelOptionsObject,
+      gradeLevelOptionsObject,
+      streamOptionsObject,
     },
     options: {
+      streamOptions,
+      gradeLevelOptions,
       userLevels,
       yearType,
       subjectOptions,

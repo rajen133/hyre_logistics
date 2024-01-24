@@ -5,15 +5,20 @@ import { PageTemplate } from "templates";
 import {
   FormSubmitButtonsComponent,
   FormWrapperComponent,
+  MySelectField,
   MyTextField,
 } from "components";
 import { ParamsStringEnum } from "interfaces";
 import { useNavigate, useParams } from "react-router-dom";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
+import { PageLinks } from "routes";
 
 import { GradeFormikValue } from "../helpers";
 import { GradeContext } from "../context";
-import { PageLinks } from "../../../routes";
+import {
+  decodeGradeLevelOptionsHandler,
+  decodeStreamOptionsHandler,
+} from "utils";
 
 function EditGradePage() {
   const params = useParams<ParamsStringEnum>();
@@ -22,6 +27,9 @@ function EditGradePage() {
     gradeDetails,
     handlers: { editGradeHandler, getGradeDetailsHandler },
   } = useContext(GradeContext);
+  const {
+    options: { streamOptions, gradeLevelOptions },
+  } = useContext(OptionContext);
   const {
     handlers: { setLoadingState },
   } = useContext(AppContext);
@@ -66,22 +74,37 @@ function EditGradePage() {
         {({ isSubmitting }) => {
           return (
             <Form className={"flex flex-col gap-5"}>
-              <FormWrapperComponent>
-                <div className={"grid grid-cols-2 gap-5"}>
-                  <MyTextField
-                    isRequired
-                    label={"Name"}
-                    name={"name"}
-                    placeholder={"eg: Grade 5"}
-                  />
-                  <MyTextField
-                    isRequired
-                    label={"Code"}
-                    name={"code"}
-                    placeholder={"eg: V"}
-                  />
-                </div>
-              </FormWrapperComponent>
+              <div className={"grid grid-cols-2 gap-5"}>
+                <MyTextField
+                  isRequired
+                  label={"Name"}
+                  name={"name"}
+                  placeholder={"eg: Grade 5"}
+                />
+                <MyTextField
+                  isRequired
+                  label={"Code"}
+                  name={"code"}
+                  placeholder={"eg: V"}
+                />
+              </div>
+              <div className={"grid grid-cols-2 gap-5"}>
+                <MySelectField
+                  option={{
+                    selectOptions: decodeStreamOptionsHandler(streamOptions),
+                  }}
+                  label={"Stream"}
+                  name={"stream_id"}
+                />
+                <MySelectField
+                  option={{
+                    selectOptions:
+                      decodeGradeLevelOptionsHandler(gradeLevelOptions),
+                  }}
+                  label={"Level"}
+                  name={"level_id"}
+                />
+              </div>
               <FormSubmitButtonsComponent
                 isEdit={editID ? true : false}
                 submitButton={{

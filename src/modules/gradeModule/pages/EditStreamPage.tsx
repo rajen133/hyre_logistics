@@ -11,7 +11,7 @@ import {
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
 import { ParamsStringEnum } from "interfaces";
-import { decodeGradeOptionsHandler } from "utils";
+import { decodeGradeLevelOptionsHandler } from "utils";
 import { AppContext, OptionContext } from "context";
 
 import { StreamFormikValues } from "../helpers";
@@ -25,7 +25,7 @@ function EditStreamPage() {
     handlers: { editDetailsHandler, getDetailsHandler },
   } = useContext(StreamContext);
   const {
-    options: { gradeOptions },
+    options: { gradeLevelOptions },
   } = useContext(OptionContext);
   const {
     handlers: { setLoadingState },
@@ -83,7 +83,8 @@ function EditStreamPage() {
               <div className={"grid grid-cols-2 gap-5"}>
                 <MySelectField
                   option={{
-                    selectOptions: decodeGradeOptionsHandler(gradeOptions),
+                    selectOptions:
+                      decodeGradeLevelOptionsHandler(gradeLevelOptions),
                   }}
                   isRequired
                   label={"Levels"}

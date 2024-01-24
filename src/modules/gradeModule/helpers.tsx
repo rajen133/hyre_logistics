@@ -11,6 +11,8 @@ export const GradeFormikValue = {
       ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       code: values?.code || "",
+      stream_id: values?.stream_id,
+      level_id: values?.level_id,
     };
   },
   validationSchema: yup.object().shape({
@@ -47,7 +49,7 @@ export const StreamFormikValues = {
   },
   validationSchema: yup.object().shape({
     name: yup.string().required("Name is required"),
-    grades: yup.array().min(1, "Grade is required"),
+    level_id: yup.array().min(1, "Level is required"),
   }),
 };
 

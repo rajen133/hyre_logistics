@@ -15,6 +15,8 @@ import {
   RackInterface,
   BookInterface,
   UserLevelInterface,
+  StreamInterface,
+  LevelInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -35,8 +37,16 @@ export interface OptionContextInterface {
     rackOptions: RackInterface[];
     bookOptions: BookInterface[];
     userLevels: UserLevelInterface[];
+    streamOptions: StreamInterface[];
+    gradeLevelOptions: LevelInterface[];
   };
   optionObjects: {
+    streamOptionsObject: {
+      [streamID: string]: StreamInterface;
+    };
+    gradeLevelOptionsObject: {
+      [levelID: string]: LevelInterface;
+    };
     userLevelOptionsObject: {
       [userLevelID: string]: UserLevelInterface;
     };
@@ -83,6 +93,8 @@ export interface OptionContextInterface {
   handlers: {
     getYearTypeOptionsHandler();
     getRoomOptionsHandler();
+    getGradeLevelOptionsHandler();
+    getStreamOptionsHandler();
     getBookOptionsHandler();
     getRackOptionsHandler();
     getStaffOptionsHandler();

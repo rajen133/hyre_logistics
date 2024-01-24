@@ -15,7 +15,7 @@ function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
     handlers: { deleteHandler, getListsHandler },
   } = useContext(StreamContext);
   const {
-    optionObjects: {},
+    optionObjects: { gradeLevelOptionsObject },
   } = useContext(OptionContext);
   return [
     {
@@ -37,7 +37,9 @@ function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
           <span>
             {Array.isArray(renderData?.level_id) &&
             renderData?.level_id?.length > 0
-              ? renderData?.level_id?.map((e) => e || "")?.join(", ")
+              ? renderData?.level_id
+                  ?.map((e) => gradeLevelOptionsObject?.[e]?.name || "")
+                  ?.join(", ")
               : ""}
           </span>
         );

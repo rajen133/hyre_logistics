@@ -72,6 +72,8 @@ const AppProvider = ({ children }) => {
       getExamOptionsHandler,
       getStaffOptionsHandler,
       getQuestionCategoryOptionsHandler,
+      getGradeLevelOptionsHandler,
+      getStreamOptionsHandler,
     },
   } = useContext(OptionContext);
   const { getApi } = Api();
@@ -113,6 +115,8 @@ const AppProvider = ({ children }) => {
           getStaffOptionsHandler(),
           getBookOptionsHandler(),
           getUserLevelOptionHandler(),
+          getStreamOptionsHandler(),
+          getGradeLevelOptionsHandler(),
         ]);
       } else {
         logoutRedirectHandler();
