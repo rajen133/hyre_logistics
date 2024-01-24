@@ -217,6 +217,11 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.gradeLevel?.list,
       },
       {
+        name: "Stream",
+        id: "submenu-stream",
+        path: PageLinks?.stream?.list,
+      },
+      {
         name: "Grade",
         id: "submenu-grade",
         path: PageLinks?.grade?.viewGrade,

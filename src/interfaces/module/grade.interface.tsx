@@ -12,3 +12,8 @@ export interface LevelInterface {
   name: string;
   grades: string[];
 }
+export interface StreamInterface {
+  id: string;
+  name: string;
+  level_id: string[];
+}

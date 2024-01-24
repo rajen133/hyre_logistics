@@ -144,6 +144,11 @@ const PageLinks = {
     create: "/setup/levels/create",
     edit: (id: string) => `/setup/levels/edit/${id}`,
   },
+  stream: {
+    list: "/setup/streams",
+    create: "/setup/streams/create",
+    edit: (id: string) => `/setup/streams/edit/${id}`,
+  },
   studentAttendance: {
     list: "/students/attendance",
   },

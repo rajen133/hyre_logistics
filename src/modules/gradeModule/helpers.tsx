@@ -1,4 +1,4 @@
-import { GradeInterface, LevelInterface } from "interfaces";
+import { GradeInterface, LevelInterface, StreamInterface } from "interfaces";
 import * as yup from "yup";
 import {
   AssignSubjectPayloadInterface,
@@ -30,6 +30,19 @@ export const LevelFormikValues = {
       ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       grades: values?.grades || [],
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required("Name is required"),
+    grades: yup.array().min(1, "Grade is required"),
+  }),
+};
+export const StreamFormikValues = {
+  initialValues: (values?: StreamInterface) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      name: values?.name || "",
+      level_id: values?.level_id || [],
     };
   },
   validationSchema: yup.object().shape({

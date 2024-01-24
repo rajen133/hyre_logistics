@@ -8,6 +8,8 @@ import {
   AssignSubjectPage,
   LevelPage,
   EditLevelPage,
+  StreamPage,
+  EditStreamPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { AssignSectionModal, ReplicateSubjectModal } from "./modal";
@@ -38,6 +40,14 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={<EditLevelPage />}
+        />
+      </Route>
+      <Route path={"streams"}>
+        <Route path={""} element={<StreamPage />} />
+        <Route path={"create"} element={<EditStreamPage />} />
+        <Route
+          path={`edit/:${ParamsStringEnum.ID}`}
+          element={<EditStreamPage />}
         />
       </Route>
     </Route>
