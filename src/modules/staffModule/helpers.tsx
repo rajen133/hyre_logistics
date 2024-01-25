@@ -9,7 +9,7 @@ import {
 } from "interfaces";
 import * as yup from "yup";
 import {
-  AssignStaffRoleFormInterface,
+  AssignLevelFormInterface,
   TeachingDetailsFormInterface,
   TeachingDetailsRowFormInterface,
 } from "./interface";
@@ -264,6 +264,7 @@ export const TeachingDetailsFormikValues = {
     ),
   }),
 };
+
 export const StaffFormStepper: FormStepperInterface[] = [
   {
     name: "Personal Information",
@@ -296,9 +297,23 @@ export const StaffFormStepper: FormStepperInterface[] = [
     formValues: StepperFormValues.healthDetails(),
   },
 ];
+export const AssignUserLevelFormikValues = {
+  initialValues: (values?: Partial<AssignLevelFormInterface>) => {
+    return {
+      user_level_id: values?.user_level_id,
+      staff_id: values?.staff_id,
+      tenant_id: values?.tenant_id,
+    };
+  },
+  validationSchema: yup.object().shape({
+    user_level_id: yup.string().required("User level is required"),
+    staff_id: yup.string().required("Staff is required"),
+    tenant_id: yup.string().required("Tenant is required"),
+  }),
+};
 
-export const AssignStaffRoleFormikValue = {
-  initialValues: (values?: AssignStaffRoleFormInterface[]) => {
+export const AssignLevelBulkFormikValue = {
+  initialValues: (values?: AssignLevelFormInterface[]) => {
     return (
       values?.map((e) => ({
         user_level_id: e?.user_level_id || "",

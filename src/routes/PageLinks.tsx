@@ -24,6 +24,8 @@ const PageLinks = {
     teachingDetails: "/staff/teaching-details",
     assignRole: "/staff/assign-role",
     viewStaffDetails: (id: string) => `/staff/profile/${id}`,
+    assignUserLevel: (id: string) =>
+      `/staff/assign/user-level?${QueryStringEnum.STAFF_ID}=${id}`,
     editStaffDetails: (id: string) => `/staff/edit/${id}`,
   },
   grade: {

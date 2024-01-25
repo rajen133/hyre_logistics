@@ -2,12 +2,12 @@ import React, { useContext, useMemo } from "react";
 import { OptionContext } from "context";
 import { decodeUserLevelOptionsHandler, getFullNameHandler } from "utils";
 import { useFormikContext } from "formik";
-import { AssignStaffRoleFormInterface } from "../interface";
+import { AssignLevelFormInterface } from "../interface";
 import { MyCheckInput } from "components";
 import { IconTypeEnum } from "interfaces";
 
 const AssignStaffForm = () => {
-  const { values } = useFormikContext<AssignStaffRoleFormInterface[]>();
+  const { values } = useFormikContext<AssignLevelFormInterface[]>();
   const {
     options: { userLevels },
     optionObjects: { informationOptionsObject, staffOptionsObject },

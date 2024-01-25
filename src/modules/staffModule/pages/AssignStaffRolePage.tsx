@@ -8,8 +8,8 @@ import { PageTemplate } from "templates";
 
 import { StaffContext } from "../context";
 import { AssignStaffForm } from "../components";
-import { AssignStaffRoleFormikValue } from "../helpers";
-import { AssignStaffRoleFormInterface } from "../interface";
+import { AssignLevelBulkFormikValue } from "../helpers";
+import { AssignLevelFormInterface } from "../interface";
 
 function AssignStaffRolePage() {
   const {
@@ -23,7 +23,7 @@ function AssignStaffRolePage() {
   } = useContext(AppContext);
 
   const submitHandler = (values) => {
-    let payload: Partial<AssignStaffRoleFormInterface[]> = [];
+    let payload: Partial<AssignLevelFormInterface[]> = [];
     values?.forEach((e) => {
       if (e?.user_level_id?.length > 0) {
         if (e?.position_id) {
@@ -53,7 +53,7 @@ function AssignStaffRolePage() {
       <div className={"flex flex-col gap-5"}>
         <Formik
           enableReinitialize
-          initialValues={AssignStaffRoleFormikValue?.initialValues(
+          initialValues={AssignLevelBulkFormikValue?.initialValues(
             staffOptions?.map((e) => {
               return {
                 staff_id: e?.id,
@@ -63,7 +63,7 @@ function AssignStaffRolePage() {
               };
             })
           )}
-          validationSchema={AssignStaffRoleFormikValue?.validationSchema}
+          validationSchema={AssignLevelBulkFormikValue?.validationSchema}
           onSubmit={submitHandler}
         >
           {({ values }) => {

@@ -9,9 +9,9 @@ export interface TeachingDetailsFormInterface {
   data: TeachingDetailsRowFormInterface[];
 }
 
-export interface AssignStaffRoleFormInterface {
+export interface AssignLevelFormInterface {
   user_level_id: string;
   staff_id: string;
   tenant_id: string;
-  position_id: string;
+  position_id?: string;
 }

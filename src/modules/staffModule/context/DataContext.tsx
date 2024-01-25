@@ -24,6 +24,7 @@ interface ContextInterface {
     getStaffDetailsHandler(itemID: string);
     bulkAssignUserLevelHandler(values, callback?: HandlerCallbackInterface);
     importStaffDetailsHandler(values: any);
+    assignUserLevelHandler(values, callback?: HandlerCallbackInterface);
     getTeachingDetailsHandler(staff_id: string, year_id: string);
     editTeachingDetailsHandler(
       values,
@@ -47,6 +48,7 @@ export const StaffContext = createContext<ContextInterface>({
   teachingDetails: [],
   handlers: {
     getStaffsHandler(query?: any) {},
+    assignUserLevelHandler(values, callback?: HandlerCallbackInterface) {},
     bulkAssignUserLevelHandler(values, callback?: HandlerCallbackInterface) {},
     getTeachingDetailsHandler(staff_id, year_id) {},
     editTeachingDetailsHandler(values, actions, callback) {},
@@ -233,20 +235,50 @@ const DataContextProvider = () => {
         setLoadingState(false);
       }
     },
+    assignUserLevelHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        const isConfirm = await confirm(
+          "Are you sure you want to change the access level?"
+        );
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await postApi(ApiUrl.userLevel.post_assign, values);
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Level accessed successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
     bulkAssignUserLevelHandler: async (
       values,
       callback: HandlerCallbackInterface
     ) => {
       try {
         setLoadingState(true);
-        let res = await postApi(
+        let res: any = await postApi(
           ApiUrl.userLevel?.post_assignUserLevelBulk,
           values
         );
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, "User assigned successfully");
+        setSuccessState(
+          true,
+          res?.message || "User Level assigned successfully"
+        );
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {

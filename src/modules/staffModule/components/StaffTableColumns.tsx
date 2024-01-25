@@ -116,6 +116,12 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
                 },
               },
               {
+                name: "Assign user level",
+                handler() {
+                  navigate(PageLinks.staff.assignUserLevel(renderData?.id));
+                },
+              },
+              {
                 name: "Delete",
                 handler() {
                   deleteStaffHandler(renderData?.id, {

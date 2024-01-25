@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate ,Outlet} from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
@@ -27,6 +27,7 @@ function StaffPage() {
     staff_type: staff_type_id,
     position: position_id,
   };
+
   useEffect(() => {
     getStaffsHandler(pageQuery);
   }, [position_id, staff_type_id]);
@@ -75,6 +76,7 @@ function StaffPage() {
           column={StaffTable}
           dataSource={tempData}
         />
+        <Outlet />
       </div>
     </PageTemplate>
   );

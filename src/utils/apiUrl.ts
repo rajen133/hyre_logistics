@@ -220,6 +220,7 @@ export default {
     post_add: "/access-control/api/v1/user-levels",
     post_assignUserLevelBulk: "/access-control/api/v1/user-levels/assign/bulk",
     post_setPriority: "/access-control/api/v1/user-levels/priority",
+    post_assign: "/access-control/api/v1/user-levels/assign",
     get_details: (itemID: string) =>
       `/access-control/api/v1/user-levels/${itemID}`,
     put_edit: (itemID: string) =>

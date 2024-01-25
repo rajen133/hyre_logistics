@@ -19,11 +19,14 @@ import {
 } from "./tabs";
 
 import { StudentContextProvider } from "./context";
+import { AssignUserLevelModal } from "./modal";
 
 function Index() {
   return (
     <Route path="/staff" Component={StudentContextProvider}>
-      <Route path={""} element={<StaffPage />} />
+      <Route path={""} element={<StaffPage />}>
+        <Route path={"assign/user-level"} element={<AssignUserLevelModal />} />
+      </Route>
       <Route path={"create"} element={<EditStaffPage />} />
       <Route path={"import"} element={<ImportStaffDetailsPage />} />
       <Route path={"teaching-details"} element={<TeachingDetailsPage />} />
