@@ -224,12 +224,14 @@ export const decodeRoomOptionsHandler = (
 export const decodeUserLevelOptionsHandler = (
   options: UserLevelInterface[]
 ): SelectOptionInterface[] => {
-  return options?.map((e) => {
-    return {
-      label: e?.level,
-      value: e?.id,
-    };
-  });
+  return options
+    ?.sort((a, b) => a?.priority - b?.priority)
+    ?.map((e) => {
+      return {
+        label: e?.level,
+        value: e?.id,
+      };
+    });
 };
 export const decodeRackOptionsHandler = (
   options: RackInterface[]

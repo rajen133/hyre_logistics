@@ -22,6 +22,7 @@ interface ContextInterface {
   handlers: {
     getStaffsHandler(query?: any);
     getStaffDetailsHandler(itemID: string);
+    bulkAssignUserLevelHandler(values, callback?: HandlerCallbackInterface);
     importStaffDetailsHandler(values: any);
     getTeachingDetailsHandler(staff_id: string, year_id: string);
     editTeachingDetailsHandler(
@@ -46,6 +47,7 @@ export const StaffContext = createContext<ContextInterface>({
   teachingDetails: [],
   handlers: {
     getStaffsHandler(query?: any) {},
+    bulkAssignUserLevelHandler(values, callback?: HandlerCallbackInterface) {},
     getTeachingDetailsHandler(staff_id, year_id) {},
     editTeachingDetailsHandler(values, actions, callback) {},
     editStaffHandler(values, actions, callback) {},
@@ -222,6 +224,29 @@ const DataContextProvider = () => {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, "Staff deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    bulkAssignUserLevelHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res = await postApi(
+          ApiUrl.userLevel?.post_assignUserLevelBulk,
+          values
+        );
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "User assigned successfully");
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {

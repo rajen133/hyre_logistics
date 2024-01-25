@@ -78,7 +78,16 @@ const DataContextProvider = ({ children }) => {
         setDetailsLoading(true);
         setDetails(undefined);
         let res = await getApi(ApiUrl.userLevel.get_details(itemId));
-        setDetails(res.data);
+
+        let data = res?.data;
+        data = {
+          ...data,
+          level_ids:
+            typeof data?.level_ids == "string"
+              ? JSON.parse(data?.level_ids)
+              : data?.level_ids,
+        };
+        setDetails(data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {

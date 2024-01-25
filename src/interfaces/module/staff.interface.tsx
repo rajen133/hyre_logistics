@@ -109,6 +109,9 @@ export interface StaffInterface extends StaffProfessionalInterface {
   disease: string[];
   medications: string[];
   notes: string;
+
+  //  access_control
+  user_level_id: string;
 }
 export enum AccessControlAddEnum {
   ADD = 1,

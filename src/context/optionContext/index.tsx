@@ -16,6 +16,7 @@ import { OptionContextInterface } from "./interfaces";
 export const OptionContext = createContext<OptionContextInterface>({
   optionObjects: {
     gradeLevelOptionsObject: {},
+    staffOptionsObject: {},
     streamOptionsObject: {},
     userLevelOptionsObject: {},
     gradeOptionsObject: {},
@@ -108,6 +109,7 @@ const OptionProvider = ({ children }) => {
   const [subjectOptionsObject, setSubjectOptionsObject] = useState({});
   const [examTypeOptionsObject, setExamTypeOptionsObject] = useState({});
   const [examOptionsObject, setExamOptionsObject] = useState({});
+  const [staffOptionsObject, setStaffOptionsObject] = useState({});
   const [questionCategoryOptionsObject, setQuestionCategoryOptionsObject] =
     useState({});
 
@@ -164,7 +166,16 @@ const OptionProvider = ({ children }) => {
     getUserLevelOptionHandler: async () => {
       try {
         const res = await getApi(ApiUrl.userLevel.get_lists);
-        const data = res?.data;
+        let data = res?.data;
+        data = data?.map((e) => {
+          return {
+            ...e,
+            level_ids:
+              typeof e?.level_ids == "string"
+                ? JSON.parse(e?.level_ids)
+                : e?.level_ids,
+          };
+        });
         setUserLevels(data);
         let object = {};
         data?.map((e) => {
@@ -201,6 +212,13 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.staff.get_staffs);
         setStaffOptions(res?.data);
+        let object = {};
+        res?.data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setStaffOptionsObject(object);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -424,6 +442,7 @@ const OptionProvider = ({ children }) => {
       userLevelOptionsObject,
       gradeLevelOptionsObject,
       streamOptionsObject,
+      staffOptionsObject,
     },
     options: {
       streamOptions,

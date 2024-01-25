@@ -52,6 +52,11 @@ export const NavLinks: NavLinkInterface[] = [
         id: "staff-teaching-details",
       },
       {
+        path: PageLinks?.staff?.assignRole,
+        name: "Assign User Role",
+        id: "staff-assign-user-role",
+      },
+      {
         path: PageLinks?.staff?.importData,
         name: "Import",
         id: "student-import",

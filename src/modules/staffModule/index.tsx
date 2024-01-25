@@ -6,6 +6,7 @@ import {
   StaffDetailsPage,
   TeachingDetailsPage,
   ImportStaffDetailsPage,
+  AssignStaffRolePage,
 } from "./pages";
 import { ParamsStringEnum } from "interfaces";
 import {
@@ -26,6 +27,7 @@ function Index() {
       <Route path={"create"} element={<EditStaffPage />} />
       <Route path={"import"} element={<ImportStaffDetailsPage />} />
       <Route path={"teaching-details"} element={<TeachingDetailsPage />} />
+      <Route path={"assign-role"} element={<AssignStaffRolePage />} />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={<EditStaffPage />}

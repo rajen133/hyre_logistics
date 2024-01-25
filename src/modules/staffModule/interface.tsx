@@ -8,3 +8,10 @@ export interface TeachingDetailsFormInterface {
   year_id: string;
   data: TeachingDetailsRowFormInterface[];
 }
+
+export interface AssignStaffRoleFormInterface {
+  user_level_id: string;
+  staff_id: string;
+  tenant_id: string;
+  position_id: string;
+}

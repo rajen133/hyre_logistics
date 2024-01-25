@@ -218,6 +218,7 @@ export default {
   userLevel: {
     get_lists: "/access-control/api/v1/user-levels",
     post_add: "/access-control/api/v1/user-levels",
+    post_assignUserLevelBulk: "/access-control/api/v1/user-levels/assign/bulk",
     post_setPriority: "/access-control/api/v1/user-levels/priority",
     get_details: (itemID: string) =>
       `/access-control/api/v1/user-levels/${itemID}`,

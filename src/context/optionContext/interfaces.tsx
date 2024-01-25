@@ -41,6 +41,9 @@ export interface OptionContextInterface {
     gradeLevelOptions: LevelInterface[];
   };
   optionObjects: {
+    staffOptionsObject: {
+      [staffID: string]: StaffInterface;
+    };
     streamOptionsObject: {
       [streamID: string]: StreamInterface;
     };

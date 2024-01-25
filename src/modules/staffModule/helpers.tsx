@@ -9,6 +9,7 @@ import {
 } from "interfaces";
 import * as yup from "yup";
 import {
+  AssignStaffRoleFormInterface,
   TeachingDetailsFormInterface,
   TeachingDetailsRowFormInterface,
 } from "./interface";
@@ -263,7 +264,6 @@ export const TeachingDetailsFormikValues = {
     ),
   }),
 };
-
 export const StaffFormStepper: FormStepperInterface[] = [
   {
     name: "Personal Information",
@@ -296,3 +296,17 @@ export const StaffFormStepper: FormStepperInterface[] = [
     formValues: StepperFormValues.healthDetails(),
   },
 ];
+
+export const AssignStaffRoleFormikValue = {
+  initialValues: (values?: AssignStaffRoleFormInterface[]) => {
+    return (
+      values?.map((e) => ({
+        user_level_id: e?.user_level_id || "",
+        staff_id: e?.staff_id || "",
+        tenant_id: e?.staff_id || "",
+        position_id: e?.staff_id || "",
+      })) || []
+    );
+  },
+  validationSchema: yup.object().shape({}),
+};
