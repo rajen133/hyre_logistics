@@ -67,12 +67,7 @@ function MarksheetPage() {
                 {hasReportData &&
                   report?.results &&
                   Object.values(report?.results)?.map((e, key) => (
-                    <div
-                      key={key}
-                      style={{
-                        minHeight: "287mm",
-                      }}
-                    >
+                    <div key={key} className="marksheet">
                       <MarksheetComponent details={report} result={e} />
                     </div>
                   ))}

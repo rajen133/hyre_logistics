@@ -45,3 +45,15 @@
 .marksheet__table>thead>tr>th:last-child,.marksheet__table>tbody>tr>td:last-child,.marksheet__table>tbody>tr>th:last-child{
     border-right: 2px solid black;
 }
+
+
+.marksheet {
+    margin-top: 10px;
+    @media print {
+        margin: auto !important;
+        html, body {
+            height: 99%;
+        }
+    }
+    page-break-after: always;
+}
