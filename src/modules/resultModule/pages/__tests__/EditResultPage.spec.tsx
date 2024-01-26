@@ -3,12 +3,12 @@ import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
 import { EditResultPage } from "../";
-import { DataContext } from "../../context";
+import { ResultDataContext } from "../../context";
 
 describe("<EditQuestionCategoryPage/>", () => {
   it("should render edit page", () => {
     const { container } = render(
-      <DataContext.Provider
+      <ResultDataContext.Provider
         value={{
           lists: [],
           examRoutine: undefined,
@@ -23,7 +23,7 @@ describe("<EditQuestionCategoryPage/>", () => {
         }}
       >
         <EditResultPage />
-      </DataContext.Provider>
+      </ResultDataContext.Provider>
     );
     expect(container).toBeInTheDocument();
   });

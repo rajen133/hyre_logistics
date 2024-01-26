@@ -112,6 +112,7 @@ const PageLinks = {
   },
   result: {
     list: "/result",
+    marksheet: "/result/marksheet",
     create: "/result/create",
     edit: (id: string) => `/result/edit/${id}`,
   },

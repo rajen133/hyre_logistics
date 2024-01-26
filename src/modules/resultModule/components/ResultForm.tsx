@@ -17,7 +17,7 @@ import {
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
 
-import { DataContext } from "../context";
+import { ResultDataContext } from "../context";
 import { ResultFormikValue } from "../helpers";
 import { ResultFormikInterface } from "../interfaces";
 import "./styles.css";
@@ -29,7 +29,7 @@ function ResultForm() {
     students,
     lists,
     examRoutine,
-  } = useContext(DataContext);
+  } = useContext(ResultDataContext);
   const {
     options: { gradeOptions, yearOptions, examOptions },
     optionObjects: { subjectOptionsObject },
@@ -303,7 +303,7 @@ const ResultRowComponent = ({
   };
 }) => {
   const { values } = useFormikContext<ResultFormikInterface>();
-  const { students } = useContext(DataContext);
+  const { students } = useContext(ResultDataContext);
   const studentDetails = students?.find(
     (e) => e?.id == values?.marks[index]?.student_id
   );

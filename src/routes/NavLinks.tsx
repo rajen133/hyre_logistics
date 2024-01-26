@@ -147,6 +147,11 @@ export const NavLinks: NavLinkInterface[] = [
         name: "Grade wise Marks",
         id: "grade-wise-marks",
       },
+      {
+        path: PageLinks?.result?.marksheet,
+        name: "Grade-sheet",
+        id: "submenu-grade-sheet",
+      },
     ],
   },
   {

@@ -30,6 +30,7 @@ import {
   UserLevelInterface,
   StreamInterface,
   LevelInterface,
+  GradeExamInterface,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
@@ -83,6 +84,17 @@ export const decodeExamOptionsHandler = (
   return data?.map((e) => {
     return {
       label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeGradeExamOptionsHandler = (
+  data: GradeExamInterface[],
+  examOptionObject: { [exam_id: string]: ExamInterface }
+): SelectOptionInterface[] => {
+  return data?.map((e) => {
+    return {
+      label: examOptionObject?.[e?.exam_id]?.name || "Unknown",
       value: e?.id,
     };
   });

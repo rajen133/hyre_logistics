@@ -106,6 +106,7 @@ export default {
   },
   result: {
     get_list: "/exam/api/v1/results",
+    post_reportCard: "/exam/api/v1/results/report-card",
     post_add: "/exam/api/v1/results",
   },
   subject: {

@@ -4,6 +4,7 @@ import { Api } from "services";
 
 import { AppContext, OptionContext } from "context";
 import {
+  GradeExamInterface,
   InformationEnum,
   InformationInterface,
   RackInterface,
@@ -15,17 +16,22 @@ interface PropsInterface {
   gradeID?: string;
   yearID?: string;
   fetchGradeSubject?: boolean;
+  fetchGradeExam?: boolean;
 }
 function UseOptionHook(props?: PropsInterface) {
   const gradeID = props?.gradeID;
   const yearID = props?.yearID;
   const fetchGradeSubject = props?.fetchGradeSubject;
+  const fetchGradeExam = props?.fetchGradeExam;
   const { getApi } = Api();
   const {
     handlers: { setErrorState },
   } = useContext(AppContext);
   const [gradeSubjectOptions, setGradeSubjectOptions] = useState<
     SubjectInterface[]
+  >([]);
+  const [gradeExamOptions, setGradeExamOptions] = useState<
+    GradeExamInterface[]
   >([]);
   const {
     options: { informationOptions, gradeOptions, rackOptions },
@@ -38,6 +44,13 @@ function UseOptionHook(props?: PropsInterface) {
       }
     })();
   }, [gradeID, yearID, fetchGradeSubject]);
+  useEffect(() => {
+    (async () => {
+      if (fetchGradeExam && gradeID && yearID) {
+        await getGradeExamHandler(gradeID, yearID);
+      }
+    })();
+  }, [gradeID, yearID, fetchGradeExam]);
 
   const getInformationOptionHandler = (
     type: InformationEnum
@@ -69,12 +82,26 @@ function UseOptionHook(props?: PropsInterface) {
       setErrorState(true, err?.message);
     }
   };
+  const getGradeExamHandler = async (gradeID: string, yearID: string) => {
+    try {
+      setGradeExamOptions([]);
+      let res = await getApi(apiUrl.gradeExam.get_gradeExam, {
+        grade_id: gradeID,
+        year_id: yearID,
+      });
+      setGradeExamOptions(res?.data);
+    } catch (err) {
+      setErrorState(true, err?.message);
+    }
+  };
 
   return {
     gradeSubjectOptions,
+    gradeExamOptions,
     getInformationOptionHandler,
     getSectionOptionsHandler,
     getRackOptionsHandler,
+    getGradeExamHandler,
   };
 }
 

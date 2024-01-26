@@ -13,6 +13,7 @@ export interface Tenant {
   logo: string;
   email: string;
   contact_number: string;
+  address?: string;
   // Add more properties as needed
 }
 

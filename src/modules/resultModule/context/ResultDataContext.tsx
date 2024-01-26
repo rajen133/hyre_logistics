@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState } from "react";
 
 import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
@@ -31,7 +30,7 @@ interface ContextInterface {
   };
 }
 
-export const DataContext = createContext<ContextInterface>({
+export const ResultDataContext = createContext<ContextInterface>({
   isLoading: false,
   isDetailsLoading: false,
   students: [],
@@ -43,7 +42,7 @@ export const DataContext = createContext<ContextInterface>({
   },
 });
 
-const DataContextProvider = () => {
+const DataContextProvider = ({ children }) => {
   const { postApi, getApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
@@ -146,9 +145,9 @@ const DataContextProvider = () => {
   };
 
   return (
-    <DataContext.Provider value={contextValues}>
-      <Outlet />
-    </DataContext.Provider>
+    <ResultDataContext.Provider value={contextValues}>
+      {children}
+    </ResultDataContext.Provider>
   );
 };
 

@@ -3,7 +3,7 @@ import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
 
-import { DataContext } from "../context";
+import { ResultDataContext } from "../context";
 import { ResultForm } from "../components";
 import { ResultFormikValue } from "../helpers";
 import { ResultFormikInterface } from "../interfaces";
@@ -11,7 +11,7 @@ import { ResultFormikInterface } from "../interfaces";
 function EditResultPage() {
   const {
     handlers: { editDetailsHandler },
-  } = useContext(DataContext);
+  } = useContext(ResultDataContext);
 
   const submitHandler = (value, actions) => {
     let payload: ResultFormikInterface = { ...value };
