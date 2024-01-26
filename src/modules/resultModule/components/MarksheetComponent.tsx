@@ -8,14 +8,15 @@ import "./styles.css";
 function MarksheetComponent({
   result,
   details,
+  showSchoolDetails,
 }: {
   details: Partial<ReportCardInterface>;
-  result: StudentResultInterface | any | undefined;
+  result: StudentResultInterface;
+  showSchoolDetails?: boolean;
 }) {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
-  let count = 0;
   return (
     <div
       className={"rounded-sm"}
@@ -27,22 +28,30 @@ function MarksheetComponent({
         color: "black",
       }}
     >
-      <div className={"relative flex items-center justify-center mt-2 mb-5"}>
-        <img
-          alt={"school"}
-          className={"absolute top-0 left-8 w-[80px] h-[80px] object-cover"}
-          src={profileDetails?.tenant?.logo}
-        />
-        <div className={"flex flex-col items-center"}>
-          <span className={"text-[28px]"} style={{ fontWeight: 800 }}>
-            {profileDetails?.tenant?.name}
-          </span>
-          <span className={"text-[18px] font-medium"}>
-            {profileDetails?.tenant?.address}
-          </span>
+      {showSchoolDetails ? (
+        <div className={"relative flex items-center justify-center mt-2 mb-5"}>
+          <img
+            alt={"school"}
+            className={"absolute top-0 left-8 w-[80px] h-[80px] object-cover"}
+            src={profileDetails?.tenant?.logo}
+          />
+          <div className={"flex flex-col items-center"}>
+            <span className={"text-[28px]"} style={{ fontWeight: 800 }}>
+              {profileDetails?.tenant?.name}
+            </span>
+            <span className={"text-[18px] font-medium"}>
+              {profileDetails?.tenant?.address}
+            </span>
+          </div>
         </div>
-      </div>
-      <div className={"flex flex-col gap-5 px-5"}>
+      ) : (
+        <div
+          style={{
+            height: "3cm",
+          }}
+        ></div>
+      )}
+      <div className={"flex flex-col gap-4 px-5"}>
         <div className={"flex flex-col uppercase text-center"}>
           <b className={" text-[18px]"}>
             {result?.exam_name} {result?.year}
@@ -51,7 +60,7 @@ function MarksheetComponent({
         </div>
         <div className={"uppercase marksheet__details_container"}>
           <div className={"marksheet__details_value_wrapper"}>
-            <span>The following are the grade(S) obtained by:</span>
+            <span>The grade(S) obtained by:</span>
             <div className={"marksheet__details_value"}>
               {result?.full_name}
             </div>
@@ -80,20 +89,18 @@ function MarksheetComponent({
             </div>
           </div>
           <div className={"marksheet__details_value_wrapper"}>
-            <span>
-              in the {result?.exam_name} conducted by school/campus in{" "}
-              <span className={"border-b-2  border-gray-500  border-dashed"}>
-                {result?.year} B.S.
-              </span>{" "}
-              are given below.
-            </span>
+            <span>in the {result?.exam_name} conducted in </span>
+            <span className={"marksheet__details_value"}>
+              {result?.year} B.S.
+            </span>{" "}
+            <span>are given below.</span>
           </div>
         </div>
         <table className={"marksheet__table"}>
           <thead>
             <tr>
-              <th style={{ width: "8%" }}>SN</th>
-              <th style={{ width: "38%" }}>Subjects</th>
+              <th style={{ width: "11%" }}>code</th>
+              <th style={{ width: "35%" }}>Subjects</th>
               <th style={{ width: "12%" }}>Credit Hour</th>
               <th style={{ width: "12%" }}>Grade Point</th>
               <th style={{ width: "12%" }}>Grade</th>
@@ -109,9 +116,9 @@ function MarksheetComponent({
                 <>
                   {haveTH && (
                     <tr key={key + "th"}>
-                      <td>{++count}</td>
+                      <td>{e?.subject?.code?.th || "-"}</td>
                       <td style={{ textAlign: "left", paddingLeft: 10 }}>
-                        {e?.subject_name || "-"} (TH)
+                        {e?.subject?.name || "-"} (TH)
                       </td>
                       <td>{e?.credit_hours?.th || "-"}</td>
                       <td>{e?.grade_points?.th || "-"}</td>
@@ -122,9 +129,9 @@ function MarksheetComponent({
                   )}
                   {havePR && (
                     <tr key={key + "pr"}>
-                      <td>{++count}</td>
+                      <td>{e?.subject?.code?.pr || "-"}</td>
                       <td style={{ textAlign: "left", paddingLeft: 10 }}>
-                        {e?.subject_name || "-"} (PR)
+                        {e?.subject?.name || "-"} (PR)
                       </td>
                       <td>{e?.credit_hours?.pr || "-"}</td>
                       <td>{e?.grade_points?.pr || "-"}</td>
@@ -138,25 +145,56 @@ function MarksheetComponent({
             })}
             <tr>
               <th></th>
-              <th style={{ textAlign: "right" }}></th>
               <th></th>
-              {/* <th></th> */}
-              <th colSpan={4}>Grade Point Average(GPA): {result?.gpa}</th>
+              <th colSpan={3}>Grade Point Average(GPA):</th>
+              <th>{result?.gpa}</th>
+              <th></th>
+            </tr>
+            <tr>
+              <th style={{ textAlign: "left", paddingLeft: "5px" }} colSpan={7}>
+                Extra Credit Subject
+              </th>
+            </tr>{" "}
+            <tr>
+              <th></th>
+              <th style={{ textAlign: "left", paddingLeft: "5px" }}>
+                Subject (TH)
+              </th>
+              <th></th>
+              <th></th>
+              <th></th>
+              <th></th>
+              <th></th>
+            </tr>
+            <tr>
+              <th></th>
+              <th style={{ textAlign: "left", paddingLeft: "5px" }}>
+                Subject (PR)
+              </th>
+              <th></th>
+              <th></th>
+              <th></th>
+              <th></th>
+              <th></th>
             </tr>
           </tbody>
         </table>
-        <div className={"flex flex-col items-start gap-8 mt-5 uppercase"}>
-          <div className={"flex flex-col text-center"}>
+        <div className={"flex flex-col items-start mt-5 uppercase"}>
+          <div
+            className={
+              "flex flex-col text-center  border-gray-500 border-t-2 border-dashed"
+            }
+          >
             <b>Prepared By:</b>
           </div>
-          <div className={"flex w-full items-start justify-between"}>
+          <div className={"flex w-full items-start mt-7 justify-between"}>
             <div
               className={
                 "flex flex-col text-center  border-gray-500 border-t-2 border-dashed"
               }
             >
               <b>Checked By</b>
-              <b>(class teacher)</b>
+              {/*<b>(class teacher)</b>*/}
             </div>
             <div
               className={
@@ -166,21 +204,33 @@ function MarksheetComponent({
               <b>Head Master/Campus Chief</b>
             </div>
           </div>
-        </div>
-        <div className={"flex items-start"}>
-          <div className={"marksheet__details_value_wrapper"}>
-            Date of Issue: {details?.issue_date}
+          <div className={"flex items-start"}>
+            <div className={"marksheet__details_value_wrapper"}>
+              Date of Issue: {details?.issue_date}
+            </div>
           </div>
         </div>
       </div>
-      <div className={" border-t-2 border-black mt-2 py-4 px-5 "}>
+      <div
+        className={
+          " border-t-2 border-black mt-2 py-4 px-5 uppercase text-[12px]"
+        }
+      >
         <div className={"flex flex-col gap-2 "}>
-          <div className={"font-bold uppercase"}>
+          <div className={"font-bold "}>
             Note: One credit hour equals 32 working Hours.
           </div>
           <div className={"grid grid-cols-2 font-bold"}>
-            <div>TH= THEORY</div>
-            <div className={""}>PR= PRACTICAL</div>
+            <div className={"flex col-span-2"}>
+              <span>Internal (IN): </span>
+              <div className={"flex-1"}>
+                This covers the participation, practicle/project works,
+                community works, internship, Presentation terminal examination.
+              </div>
+            </div>
+            <div className={"col-span-2"}>
+              THEORY (TH): This Covers written examination
+            </div>
             <div className={""}>ABS= ABSENT</div>
             <div className={""}>W= WITHHELD</div>
           </div>

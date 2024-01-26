@@ -12,7 +12,7 @@
     align-items: center;
     font-weight: bold;
     font-size: 14px;
-    line-height: 30px;
+    line-height: 25px;
     gap: 5px;
     text-transform: uppercase;
 }
@@ -21,7 +21,6 @@
     display: flex;
     flex: 1;
     justify-content: center;
-    /*border-bottom:2px dotted black;*/
     text-align: center;
     @apply border-b-2  border-gray-500  border-dashed
 }
@@ -32,7 +31,8 @@
 }
 .marksheet__table>tbody>tr>td{
     border-left: 2px solid black;
-    text-align: center;
+    text-align: left;
+    @apply px-2 font-displaySemiBold
 }
 
 
@@ -40,6 +40,8 @@
     border-left: 2px solid black;
     border-top: 2px solid black;
     border-bottom: 2px solid black;
+    text-align: left;
+    @apply px-2
 }
 
 .marksheet__table>thead>tr>th:last-child,.marksheet__table>tbody>tr>td:last-child,.marksheet__table>tbody>tr>th:last-child{

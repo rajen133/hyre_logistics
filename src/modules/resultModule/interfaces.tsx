@@ -21,6 +21,13 @@ interface ResultInterface {
   gp: string;
   grade: string;
   subject_name: string;
+  subject: {
+    code: {
+      th: string;
+      pr: string;
+    };
+    name: string;
+  };
   full_marks: MarksInterface;
   pass_marks: MarksInterface;
   credit_hour: MarksInterface;

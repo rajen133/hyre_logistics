@@ -1,32 +1,28 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useRef, useState } from "react";
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
 
 import { LedgerFormikValue } from "../helpers";
 import { LedgerFilterComponent, MarksheetComponent } from "../components";
 import { ReportDataContext } from "../context";
+import { useReactToPrint } from "react-to-print";
 function MarksheetPage() {
   const [isLoading, setLoading] = useState(false);
+  const marksheetRef = useRef();
   const [isSubmittedBefore, setSubmittedBefore] = useState(false);
   const {
     report,
     handlers: { generateReportCardHandler },
   } = useContext(ReportDataContext);
+  const handlePrint = useReactToPrint({
+    content: () => marksheetRef.current,
+  });
   const submitHandler = async (values) => {
     setLoading(true);
-    generateReportCardHandler(values);
+    await generateReportCardHandler(values);
     setSubmittedBefore(true);
     setLoading(false);
   };
-
-  const PrintMarkSheet = () => {
-    let printContents = document.getElementById("marksheet").innerHTML;
-    let originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
-  };
-
   const hasReportData =
     typeof report === "object" && Object.values(report)?.length > 0;
   return (
@@ -41,39 +37,53 @@ function MarksheetPage() {
       <div>
         <Formik
           onSubmit={submitHandler}
-          initialValues={LedgerFormikValue?.initialValues()}
+          initialValues={{
+            showSchoolDetails: false,
+          }}
           validationSchema={LedgerFormikValue?.validationSchema}
         >
-          <Form>
-            <LedgerFilterComponent
-              printHandler={hasReportData && PrintMarkSheet}
-            />
-            {isLoading ? (
-              <div className={"text-center mt-5 text-gray-500"}>
-                Please wait...
-              </div>
-            ) : isSubmittedBefore && !hasReportData ? (
-              <div className={"text-center mt-5 text-gray-500"}>
-                Reports Not found
-              </div>
-            ) : (
-              <div
-                style={{
-                  width: "200mm",
-                }}
-                id="marksheet"
-                className={"flex flex-col"}
-              >
-                {hasReportData &&
-                  report?.results &&
-                  Object.values(report?.results)?.map((e, key) => (
-                    <div key={key} className="marksheet">
-                      <MarksheetComponent details={report} result={e} />
-                    </div>
-                  ))}
-              </div>
-            )}
-          </Form>
+          {({ values }) => {
+            return (
+              <Form className={"flex flex-col gap-5"}>
+                <LedgerFilterComponent
+                  printHandler={hasReportData && handlePrint}
+                />
+                {isLoading ? (
+                  <div className={"text-center mt-5 text-gray-500"}>
+                    Please wait...
+                  </div>
+                ) : isSubmittedBefore && !hasReportData ? (
+                  <div className={"text-center mt-5 text-gray-500"}>
+                    Reports Not found
+                  </div>
+                ) : (
+                  <div
+                    ref={marksheetRef}
+                    style={{
+                      width: "210mm",
+                    }}
+                    id="marksheet"
+                    className={"flex flex-col gap-2"}
+                  >
+                    {hasReportData &&
+                      report?.results &&
+                      Object.values(report?.results)?.map((e, key) => (
+                        <>
+                          <div key={key}>
+                            <MarksheetComponent
+                              showSchoolDetails={values?.showSchoolDetails}
+                              details={report}
+                              result={e}
+                            />
+                          </div>
+                          <div className={"page-break"} />
+                        </>
+                      ))}
+                  </div>
+                )}
+              </Form>
+            );
+          }}
         </Formik>
       </div>
     </PageTemplate>

@@ -3,9 +3,9 @@ import React, { createContext, useContext, useState } from "react";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-
+import { ReportCardInterface } from "../interfaces";
 interface ContextInterface {
-  report: any;
+  report: Partial<ReportCardInterface>;
   handlers: { generateReportCardHandler(query: any) };
 }
 

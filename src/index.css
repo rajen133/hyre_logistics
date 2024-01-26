@@ -53,3 +53,31 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #e2dfd2;
 }
+
+
+@media all {
+    .page-break {
+        display: none;
+    }
+}
+
+@media print {
+    html,
+    body {
+        height: initial !important;
+        overflow: initial !important;
+        -webkit-print-color-adjust: exact;
+    }
+}
+
+@media print {
+    .page-break {
+        display: block;
+        page-break-after: always;
+    }
+}
+
+@page {
+    size: auto;
+    margin: auto;
+}

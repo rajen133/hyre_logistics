@@ -90,12 +90,13 @@ export const decodeExamOptionsHandler = (
 };
 export const decodeGradeExamOptionsHandler = (
   data: GradeExamInterface[],
-  examOptionObject: { [exam_id: string]: ExamInterface }
+  examOptionObject: { [exam_id: string]: ExamInterface },
+  selectExamID?: boolean
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
       label: examOptionObject?.[e?.exam_id]?.name || "Unknown",
-      value: e?.id,
+      value: selectExamID ? e?.exam_id : e?.id,
     };
   });
 };
