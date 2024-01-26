@@ -5,7 +5,6 @@ import { PageTemplate } from "templates";
 import { LedgerFormikValue } from "../helpers";
 import { LedgerFilterComponent, MarksheetComponent } from "../components";
 import { ReportDataContext } from "../context";
-import { Margin, Resolution, usePDF } from "react-to-pdf";
 function MarksheetPage() {
   const [isLoading, setLoading] = useState(false);
   const [isSubmittedBefore, setSubmittedBefore] = useState(false);
@@ -19,13 +18,15 @@ function MarksheetPage() {
     setSubmittedBefore(true);
     setLoading(false);
   };
-  const { toPDF, targetRef } = usePDF({
-    filename: `ledger-${Date.now()}.pdf`,
-    resolution: Resolution.MEDIUM,
-    page: {
-      margin: Margin.SMALL,
-    },
-  });
+
+  const PrintMarksheet = () => {
+    let printContents = document.getElementById("marksheet").innerHTML;
+    let originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+  };
+
   const hasReportData =
     typeof report === "object" && Object.values(report)?.length > 0;
   return (
@@ -44,7 +45,9 @@ function MarksheetPage() {
           validationSchema={LedgerFormikValue?.validationSchema}
         >
           <Form>
-            <LedgerFilterComponent printHandler={hasReportData && toPDF} />
+            <LedgerFilterComponent
+              printHandler={hasReportData && PrintMarksheet}
+            />
             {isLoading ? (
               <div className={"text-center mt-5 text-gray-500"}>
                 Please wait...
@@ -58,8 +61,8 @@ function MarksheetPage() {
                 style={{
                   width: "200mm",
                 }}
+                id="marksheet"
                 className={"flex flex-col"}
-                ref={targetRef}
               >
                 {hasReportData &&
                   report?.results &&

@@ -85,7 +85,7 @@ function LedgerFilterComponent({ printHandler }: { printHandler?() }) {
             isOutline
             onClick={onExportHandler}
             disabled={isExporting}
-            name={isExporting ? "Please wait..." : "Download PDF"}
+            name={isExporting ? "Please wait..." : "Print"}
           />
         )}
 
