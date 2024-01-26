@@ -19,7 +19,7 @@ function MarksheetPage() {
     setLoading(false);
   };
 
-  const PrintMarksheet = () => {
+  const PrintMarkSheet = () => {
     let printContents = document.getElementById("marksheet").innerHTML;
     let originalContents = document.body.innerHTML;
     document.body.innerHTML = printContents;
@@ -46,7 +46,7 @@ function MarksheetPage() {
         >
           <Form>
             <LedgerFilterComponent
-              printHandler={hasReportData && PrintMarksheet}
+              printHandler={hasReportData && PrintMarkSheet}
             />
             {isLoading ? (
               <div className={"text-center mt-5 text-gray-500"}>
