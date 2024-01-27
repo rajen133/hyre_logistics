@@ -47,7 +47,7 @@ function MarksheetComponent({
       ) : (
         <div
           style={{
-            height: "3cm",
+            height: "5.4cm",
           }}
         ></div>
       )}
