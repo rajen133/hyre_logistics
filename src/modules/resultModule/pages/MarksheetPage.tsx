@@ -61,7 +61,7 @@ function MarksheetPage() {
                     ref={marksheetRef}
                     style={{
                       width: "210mm",
-                      height: "290mm",
+                      height: "297mm",
                     }}
                     id="marksheet"
                     className={"flex flex-col gap-2"}
