@@ -7,8 +7,10 @@ import {
   GradeExamInterface,
   InformationEnum,
   InformationInterface,
+  LevelInterface,
   RackInterface,
   SectionInterface,
+  StreamInterface,
   SubjectInterface,
 } from "interfaces";
 
@@ -35,6 +37,7 @@ function UseOptionHook(props?: PropsInterface) {
   >([]);
   const {
     options: { informationOptions, gradeOptions, rackOptions },
+    optionObjects: { gradeLevelOptionsObject, streamOptionsObject },
   } = useContext(OptionContext);
 
   useEffect(() => {
@@ -61,6 +64,24 @@ function UseOptionHook(props?: PropsInterface) {
     if (grade_id) {
       const sections = gradeOptions?.find((e) => e?.id === grade_id)?.sections;
       return sections;
+    }
+    return [];
+  };
+  const getGradeLevelOptionsHandler = (grade_id: string): LevelInterface[] => {
+    if (grade_id) {
+      const levelIds = gradeOptions?.find((e) => e?.id === grade_id)?.level_ids;
+      let levels = levelIds?.map((e) => gradeLevelOptionsObject?.[e]);
+      return levels;
+    }
+    return [];
+  };
+  const getStreamOptionsHandler = (grade_id: string): StreamInterface[] => {
+    if (grade_id) {
+      const streamIds = gradeOptions?.find(
+        (e) => e?.id === grade_id
+      )?.stream_ids;
+      let streams = streamIds?.map((e) => streamOptionsObject?.[e]);
+      return streams;
     }
     return [];
   };
@@ -102,6 +123,8 @@ function UseOptionHook(props?: PropsInterface) {
     getSectionOptionsHandler,
     getRackOptionsHandler,
     getGradeExamHandler,
+    getStreamOptionsHandler,
+    getGradeLevelOptionsHandler,
   };
 }
 

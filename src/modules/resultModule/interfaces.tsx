@@ -1,9 +1,6 @@
-import { ResultsInterface } from "interfaces";
+import { GradeGroupFieldInterface, ResultsInterface } from "interfaces";
 
-export interface ResultFormikInterface {
-  year_id: string;
-  grade_id: string;
-  section_id: string;
+export interface ResultFormikInterface extends GradeGroupFieldInterface {
   subject_id: string[];
   exam_id: string;
   marks_category: string;

@@ -1,3 +1,5 @@
+import { GradeGroupFieldInterface } from "./utils.interface";
+
 export interface RoomInterface {
   id: string;
   name: string;
@@ -13,14 +15,13 @@ export enum BookConditionEnum {
   readable = 2,
   discarded = 3,
 }
-export interface BookInterface {
+export interface BookInterface extends GradeGroupFieldInterface {
   id: string;
   name: string;
   condition: BookConditionEnum;
   quantity: number;
   rack_id: string;
   room_id: string;
-  grade_id: string;
   isbn_no: string;
   author?: string;
   published_year?: string;

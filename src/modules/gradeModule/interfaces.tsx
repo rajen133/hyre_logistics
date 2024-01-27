@@ -1,10 +1,11 @@
 type marksType = {
-  th: number;
-  pr: number;
+  th: number | string;
+  pr: number | string;
 };
 export interface SubjectDetailsPayloadInterface {
   subject_id: string;
-  code: string;
+  code: Partial<marksType> | string;
+  is_optional?: number;
   credit_hour: Partial<marksType>;
   pass_marks: Partial<marksType>;
   full_marks: Partial<marksType>;

@@ -5,19 +5,21 @@ export interface GradeInterface {
   code: string;
   id: string;
   sections?: SectionInterface[];
-  stream_id?: string;
-  level_id?: string;
+  stream_ids?: string[];
+  level_ids?: string[];
 }
 
 export interface LevelInterface {
   id: string;
   name: string;
   grades: string[];
+  priority?: number;
 }
 export interface StreamInterface {
   id: string;
   name: string;
   grades: string[];
+  priority?: number;
 }
 
 export interface LevelInterface {

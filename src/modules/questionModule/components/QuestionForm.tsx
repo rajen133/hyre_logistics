@@ -9,10 +9,8 @@ import {
   MyUploadFile,
 } from "components";
 import {
-  decodeGradeOptionsHandler,
   decodeGradeSubjectOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
-  decodeYearOptionsHandler,
 } from "utils";
 import { FieldArray, useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
@@ -20,16 +18,15 @@ import {
   IconTypeEnum,
   QuestionTextTypeEnum,
   QuestionTypeEnum,
-  YearTypeEnum,
 } from "interfaces";
+import { GradeGroupForm } from "contents";
 import { QuestionFormikInterface } from "../interface";
 import { QuestionFormikValue } from "../helpers";
 
 function QuestionForm() {
-  const { values, setFieldValue, errors } =
-    useFormikContext<QuestionFormikInterface>();
+  const { values } = useFormikContext<QuestionFormikInterface>();
   const {
-    options: { gradeOptions, yearOptions, questionCategoryOptions },
+    options: { questionCategoryOptions },
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
 
@@ -42,31 +39,7 @@ function QuestionForm() {
   return (
     <>
       <div className={"grid grid-cols-3 gap-4 items-start"}>
-        <MySelectField
-          isRequired
-          option={{
-            selectOptions: decodeYearOptionsHandler(
-              yearOptions,
-              YearTypeEnum.ACADEMIC
-            ),
-            callbackHandler(value) {
-              setFieldValue("subject_id", "");
-            },
-          }}
-          label={"Year"}
-          name={"year_id"}
-        />
-        <MySelectField
-          isRequired
-          option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-            callbackHandler(value) {
-              setFieldValue("subject_id", "");
-            },
-          }}
-          label={"Grade"}
-          name={"grade_id"}
-        />
+        <GradeGroupForm showLabel />
         <MySelectField
           isRequired
           option={{

@@ -15,7 +15,7 @@ import { AssignSubjectPayloadInterface } from "../interfaces";
 
 function AssignSubjectPage() {
   const {
-    handlers: { setErrorState, setSuccessState },
+    handlers: { setSuccessState },
   } = useContext(AppContext);
   const [query] = useSearchParams();
   const gradeId = query.get(QueryStringEnum.GRADE_ID);

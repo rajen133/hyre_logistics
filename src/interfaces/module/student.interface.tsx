@@ -1,4 +1,4 @@
-import { DocumentInterface } from "./general.interface";
+import { GradeGroupFieldInterface } from "./utils.interface";
 
 export interface StudentDocumentInterface {
   document_type_id: string;
@@ -33,7 +33,7 @@ export interface AcademicHistoryInterface {
   gpa: number;
   percentage: number;
 }
-export interface StudentInterface {
+export interface StudentInterface extends GradeGroupFieldInterface {
   id: string;
   // general details
   first_name: string;
@@ -62,9 +62,6 @@ export interface StudentInterface {
   contact_no: string;
   academic_histories: AcademicHistoryInterface[];
   // academic details
-  year_id: string;
-  grade_id: string;
-  section_id: string;
   house_id: string;
   stream: string;
   symbol_no: string;

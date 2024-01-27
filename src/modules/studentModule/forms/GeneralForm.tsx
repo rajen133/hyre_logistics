@@ -6,38 +6,31 @@ import {
   MyTextField,
   MyUploadFile,
 } from "components";
-import { AD_BSForm } from "contents";
+import { AD_BSForm, GradeGroupForm } from "contents";
 import {
   ConstantEnum,
   GenderTypeEnum,
   IconTypeEnum,
   InformationEnum,
-  ParamsStringEnum,
   StudentInterface,
   YearTypeEnum,
 } from "interfaces";
 import { useOptionHook } from "hooks";
 import {
-  decodeGradeOptionsHandler,
   decodeHouseOptionsHandler,
   decodeInformationOptionsHandler,
-  decodeSectionOptionsHandler,
   decodeYearOptionsHandler,
   getBloodGroupOptionsHandler,
 } from "utils";
 import { OptionContext } from "context";
 import { useFormikContext } from "formik";
-import { useParams } from "react-router-dom";
 
 function GeneralForm() {
-  const params = useParams<ParamsStringEnum>();
-  const editID = params?.id;
   const { values, setFieldValue } = useFormikContext<StudentInterface>();
   const {
-    options: { yearOptions, gradeOptions, sectionOptions, houseOptions },
+    options: { yearOptions, houseOptions },
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
-  // const {studentDetails} = useContext(StudentContext)
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
     InformationEnum.NATIONALITY
@@ -94,23 +87,12 @@ function GeneralForm() {
               label={"Academic Year"}
               name={"year_id"}
             />{" "}
-            <MySelectField
-              inputSize={"sm"}
-              isRequired
-              option={{
-                selectOptions: decodeGradeOptionsHandler(gradeOptions),
+            <GradeGroupForm
+              year={{
+                hide: true,
               }}
-              label={"Grade"}
-              name={"grade_id"}
-            />{" "}
-            <MySelectField
+              showLabel
               inputSize={"sm"}
-              option={{
-                selectOptions: decodeSectionOptionsHandler(sectionOptions),
-              }}
-              isRequired
-              label={"Section"}
-              name={"section_id"}
             />
             <MySelectField
               inputSize={"sm"}

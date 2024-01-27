@@ -51,7 +51,7 @@ export default function MySelectField({
     helpers?.setValue(isMultiple ? tempValues : value);
   };
 
-  let SelectProps: Props = {
+  const SelectProps: Props = {
     isClearable: true,
     isMulti: isMultiple,
     isDisabled: props?.disabled,
@@ -125,6 +125,7 @@ export default function MySelectField({
     placeholder:
       option?.defaultLabel || (isMultiple ? "Select options" : "Select option"),
     onChange: (newValue: SelectOptionInterface[] | SelectOptionInterface) => {
+      helpers?.setTouched(true);
       if (Array.isArray(newValue)) {
         helpers.setValue(newValue?.map((e) => e?.value));
         if (typeof option?.callbackHandler === "function") {
@@ -136,6 +137,9 @@ export default function MySelectField({
           option?.callbackHandler(newValue?.value);
         }
       }
+    },
+    onFocus: () => {
+      helpers?.setTouched(true);
     },
   };
 

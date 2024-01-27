@@ -21,6 +21,7 @@ function EditStreamPage() {
   const params = useParams<ParamsStringEnum>();
   const navigate = useNavigate();
   const {
+    lists,
     details,
     handlers: { editDetailsHandler, getDetailsHandler },
   } = useContext(StreamContext);
@@ -65,7 +66,13 @@ function EditStreamPage() {
     >
       <Formik
         enableReinitialize
-        initialValues={StreamFormikValues.initialValues(editID && details)}
+        initialValues={StreamFormikValues.initialValues(
+          editID
+            ? details
+            : {
+                priority: lists?.length,
+              }
+        )}
         validationSchema={StreamFormikValues.validationSchema}
         onSubmit={submitHandler}
       >

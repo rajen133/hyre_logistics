@@ -5,13 +5,9 @@ import { GradeExamInterface } from "interfaces";
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { MyCheckInput, MySelectField, MyTextField } from "components";
-import { AD_BSForm } from "contents";
+import { AD_BSForm, GradeGroupForm } from "contents";
 
-import {
-  decodeGradeOptionsHandler,
-  decodeYearOptionsHandler,
-  decodeExamOptionsHandler,
-} from "utils";
+import { decodeExamOptionsHandler } from "utils";
 import "./styles.css";
 import moment from "moment";
 import { GradeExamFormikValue } from "../helpers";
@@ -20,7 +16,7 @@ function GradeExamForm({ isEdit }) {
   const { getApi } = Api();
   const {
     optionObjects: { subjectOptionsObject },
-    options: { yearOptions, gradeOptions, examOptions },
+    options: { examOptions },
   } = useContext(OptionContext);
   const {
     handlers: { setLoadingState, setErrorState },
@@ -31,23 +27,32 @@ function GradeExamForm({ isEdit }) {
       if (values?.grade_id && values?.year_id && values?.exam_id && !isEdit) {
         try {
           setLoadingState(true);
-          setFieldValue("details", []);
-          let examRes = await getApi(ApiUrl.gradeExam.get_gradeExam, {
+          await setFieldValue("details", []);
+          if (
+            (values?.shouldHaveStreamID && !values?.stream_id) ||
+            (values?.shouldHaveLevelID && !values?.level_id)
+          ) {
+            return;
+          }
+          let query = {
             exam_id: values?.exam_id,
             grade_id: values?.grade_id,
             year_id: values?.year_id,
-          });
+            level_id: values?.level_id,
+            stream_id: values?.stream_id,
+          };
+          let examRes = await getApi(ApiUrl.gradeExam.get_gradeExam, query);
           if (examRes?.data?.length > 0) {
             const values = GradeExamFormikValue?.initialValues(
-              examRes?.data?.[0],
+              examRes?.data?.[0]
             );
-            setFieldValue("details", values?.details, true);
+            await setFieldValue("details", values?.details, true);
           } else {
             const res = await getApi(
               ApiUrl.grade.get_subjectsByGradeAndYear(
                 values?.grade_id,
-                values?.year_id,
-              ),
+                values?.year_id
+              )
             );
             let data = res?.data;
             data = data?.map((e) => {
@@ -79,7 +84,7 @@ function GradeExamForm({ isEdit }) {
                 },
               };
             });
-            setFieldValue("details", data, true);
+            await setFieldValue("details", data, true);
           }
         } catch (err) {
           setErrorState(true, err?.message);
@@ -88,7 +93,14 @@ function GradeExamForm({ isEdit }) {
         }
       }
     })();
-  }, [values?.grade_id, values?.year_id, values?.exam_id, isEdit]);
+  }, [
+    values?.grade_id,
+    values?.year_id,
+    values?.exam_id,
+    values?.stream_id,
+    values?.level_id,
+    isEdit,
+  ]);
   const onTimeChanged = (value, isEndTime) => {
     values?.details?.forEach((e, key) => {
       if (values?.isSameTime && !isEndTime) {
@@ -110,31 +122,21 @@ function GradeExamForm({ isEdit }) {
         setFieldValue(
           `details.${key}.date`,
           newDate?.format("YYYY-MM-DD"),
-          false,
+          false
         );
       }
     });
   };
   const isUpdateSubject = values?.isUpdateSubject;
+  const isNoSubject =
+    values?.grade_id &&
+    values?.year_id &&
+    values?.details?.length < 1 &&
+    values?.exam_id;
   return (
     <div className={"flex flex-col gap-5 "}>
-      <div className={"grid items-start grid-cols-3 gap-5"}>
-        <MySelectField
-          isRequired
-          option={{
-            selectOptions: decodeYearOptionsHandler(yearOptions),
-          }}
-          label={"Year"}
-          name={"year_id"}
-        />
-        <MySelectField
-          isRequired
-          option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-          }}
-          label={"Grade"}
-          name={"grade_id"}
-        />
+      <div className={"grid items-start grid-cols-4 gap-2"}>
+        <GradeGroupForm showLabel />
         <MySelectField
           isRequired
           option={{
@@ -144,14 +146,11 @@ function GradeExamForm({ isEdit }) {
           name={"exam_id"}
         />
       </div>
-      {values?.grade_id &&
-        values?.year_id &&
-        values?.details?.length < 1 &&
-        values?.exam_id && (
-          <div className={"text-center text-gray-200 text-[17px] mt-10"}>
-            No subjects found
-          </div>
-        )}
+      {isNoSubject && (
+        <div className={"text-center text-gray-200 text-[17px] mt-10"}>
+          No subjects found
+        </div>
+      )}
       {values?.grade_id &&
         values?.year_id &&
         values?.details?.length > 0 &&
@@ -182,6 +181,10 @@ function GradeExamForm({ isEdit }) {
                   {isUpdateSubject ? (
                     <>
                       <th rowSpan={2} className={"text-center "}></th>
+                      <th rowSpan={2} className={"text-center "}>
+                        Code
+                        <span className={"text-red-500 text-[12px]"}>*</span>
+                      </th>{" "}
                       <th rowSpan={2} className={"text-center "}>
                         Credit Hours{" "}
                         <span className={"text-red-500 text-[12px]"}>*</span>
@@ -221,24 +224,24 @@ function GradeExamForm({ isEdit }) {
                     <>
                       <tr className={""} key={key + "a"}>
                         <td rowSpan={2}>
-                          <div>
-                            {subjectOptionsObject[e?.subject_id]?.name}
-                            {isUpdateSubject ? (
-                              <div className={"w-[120px]"}>
-                                <MyTextField
-                                  inputSize={"sm"}
-                                  name={`details.${key}.code`}
-                                  placeholder={"Subject Code"}
-                                />
-                              </div>
-                            ) : (
-                              <></>
-                            )}
-                          </div>
+                          <div>{subjectOptionsObject[e?.subject_id]?.name}</div>
                         </td>
                         {isUpdateSubject ? (
                           <>
                             <td>TH</td>
+                            <td className={"w-[10%]"}>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    inputSize={"sm"}
+                                    name={`details.${key}.code.th`}
+                                    placeholder={"Subject Code"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
                             <td className={"w-[10%]"}>
                               <div
                                 className={"flex items-center justify-center"}
@@ -295,7 +298,7 @@ function GradeExamForm({ isEdit }) {
                               />
                             </div>
                           </div>
-                        </td>{" "}
+                        </td>
                         <td rowSpan={2}>
                           <div className={"flex justify-center "}>
                             <div className={"w-[120px]"}>
@@ -330,6 +333,19 @@ function GradeExamForm({ isEdit }) {
                         {isUpdateSubject ? (
                           <>
                             <td>PR</td>
+                            <td className={"w-[10%]"}>
+                              <div
+                                className={"flex items-center justify-center"}
+                              >
+                                <div className={"w-[80px]"}>
+                                  <MyTextField
+                                    inputSize={"sm"}
+                                    name={`details.${key}.code.pr`}
+                                    placeholder={"Subject Code"}
+                                  />
+                                </div>
+                              </div>
+                            </td>
                             <td>
                               <div
                                 className={"flex items-center justify-center"}

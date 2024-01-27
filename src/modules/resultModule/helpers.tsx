@@ -1,5 +1,6 @@
 import { ResultsInterface } from "interfaces";
 import * as yup from "yup";
+import { GradeGroupFormik } from "../../utils";
 
 export const ResultFormikValue = {
   marksValues: (values: Partial<ResultsInterface>) => {
@@ -21,9 +22,7 @@ export const ResultFormikValue = {
   initialValues: (values) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
-      year_id: "",
-      grade_id: "",
-      section_id: "",
+      ...GradeGroupFormik.initialValue(values),
       subject_id: [],
       exam_id: "",
       marks: [],
@@ -31,22 +30,25 @@ export const ResultFormikValue = {
       havePracticalMarks: true,
     };
   },
-  validationSchema: yup.object().shape({
-    year_id: yup.string().required("Year is required"),
-    grade_id: yup.string().required("Grade is required"),
-    exam_id: yup.string().required("Exam is required"),
-    marks: yup.array().of(
-      yup.object().shape({
-        student_id: yup.string().required("Exam is required"),
-        subjects: yup.array().of(
-          yup.object().shape({
-            subject_id: yup.string().required("Subject is required"),
-            obtained_marks: yup.object().shape({}),
-          })
-        ),
-      })
-    ),
-  }),
+  validationSchema: yup
+    .object()
+    .shape({
+      year_id: yup.string().required("Year is required"),
+      grade_id: yup.string().required("Grade is required"),
+      exam_id: yup.string().required("Exam is required"),
+      marks: yup.array().of(
+        yup.object().shape({
+          student_id: yup.string().required("Exam is required"),
+          subjects: yup.array().of(
+            yup.object().shape({
+              subject_id: yup.string().required("Subject is required"),
+              obtained_marks: yup.object().shape({}),
+            })
+          ),
+        })
+      ),
+    })
+    .concat(GradeGroupFormik?.validationSchema),
 };
 
 export const LedgerFormikValue = {
@@ -79,7 +81,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -113,7 +115,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -147,7 +149,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -172,7 +174,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -206,7 +208,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -240,7 +242,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -299,7 +301,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -333,7 +335,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -367,7 +369,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -392,7 +394,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -426,7 +428,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -460,7 +462,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -519,7 +521,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -553,7 +555,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.6",
-          grade: "A",
+          grade_id: "A",
           full_marks: {
             pr: 25,
             th: 75,
@@ -587,7 +589,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -612,7 +614,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -646,7 +648,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -680,7 +682,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -739,7 +741,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -773,7 +775,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -807,7 +809,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -832,7 +834,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -866,7 +868,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -900,7 +902,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -959,7 +961,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -993,7 +995,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1027,7 +1029,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -1052,7 +1054,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1086,7 +1088,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1120,7 +1122,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1179,7 +1181,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1213,7 +1215,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1247,7 +1249,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -1272,7 +1274,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1306,7 +1308,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1340,7 +1342,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1399,7 +1401,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1433,7 +1435,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1467,7 +1469,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -1492,7 +1494,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.6",
-          grade: "A",
+          grade_id: "A",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1526,7 +1528,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1560,7 +1562,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1619,7 +1621,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "3.6",
-          grade: "A",
+          grade_id: "A",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1653,7 +1655,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1687,7 +1689,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -1716,7 +1718,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1744,7 +1746,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1778,7 +1780,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1835,7 +1837,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1869,7 +1871,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.6",
-          grade: "A",
+          grade_id: "A",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1903,7 +1905,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -1928,7 +1930,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1962,7 +1964,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -1996,7 +1998,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2055,7 +2057,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2089,7 +2091,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2123,7 +2125,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -2148,7 +2150,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2182,7 +2184,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2216,7 +2218,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2275,7 +2277,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2309,7 +2311,7 @@ export const tempReport: any = {
         },
         {
           gp: "3.2",
-          grade: "B+",
+          grade_id: "B+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2343,7 +2345,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -2368,7 +2370,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2402,7 +2404,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2436,7 +2438,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2495,7 +2497,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2529,7 +2531,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2563,7 +2565,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -2588,7 +2590,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2622,7 +2624,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2656,7 +2658,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2715,7 +2717,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2749,7 +2751,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2783,7 +2785,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -2808,7 +2810,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2842,7 +2844,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2876,7 +2878,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2935,7 +2937,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -2969,7 +2971,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3003,7 +3005,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -3032,7 +3034,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3060,7 +3062,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3094,7 +3096,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3153,7 +3155,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3187,7 +3189,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3221,7 +3223,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -3250,7 +3252,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3278,7 +3280,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3312,7 +3314,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3371,7 +3373,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3405,7 +3407,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3439,7 +3441,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -3464,7 +3466,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3498,7 +3500,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3532,7 +3534,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3591,7 +3593,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3625,7 +3627,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3659,7 +3661,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -3684,7 +3686,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3718,7 +3720,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3752,7 +3754,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3811,7 +3813,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3845,7 +3847,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.8",
-          grade: "B",
+          grade_id: "B",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3879,7 +3881,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -3904,7 +3906,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3938,7 +3940,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -3972,7 +3974,7 @@ export const tempReport: any = {
         },
         {
           gp: "-",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             pr: 25,
             th: 75,
@@ -4031,7 +4033,7 @@ export const tempReport: any = {
       result: [
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -4065,7 +4067,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -4099,7 +4101,7 @@ export const tempReport: any = {
         },
         {
           gp: "0.0",
-          grade: "NG",
+          grade_id: "NG",
           full_marks: {
             th: 100,
             total: 100,
@@ -4124,7 +4126,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.4",
-          grade: "C+",
+          grade_id: "C+",
           full_marks: {
             pr: 25,
             th: 75,
@@ -4158,7 +4160,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,
@@ -4192,7 +4194,7 @@ export const tempReport: any = {
         },
         {
           gp: "2.0",
-          grade: "C",
+          grade_id: "C",
           full_marks: {
             pr: 25,
             th: 75,

@@ -13,14 +13,10 @@ import {
   MyTextField,
   MyUploadFile,
 } from "components";
-import {
-  decodeGradeOptionsHandler,
-  decodeSectionOptionsHandler,
-  getEventTargetOptionHandler,
-} from "utils";
+import { getEventTargetOptionHandler } from "utils";
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
-import { AD_BSForm } from "contents";
+import { AD_BSForm, GradeGroupForm } from "contents";
 
 function EventForm() {
   const { values } = useFormikContext<EventInterface>();
@@ -85,14 +81,7 @@ function EventForm() {
         />
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <AD_BSForm
-          name={{
-            bsName: "bs_date",
-            adName: "date",
-          }}
-          label={"Date"}
-          isRequired
-        />
+        <AD_BSForm name={"date"} label={"Date"} isRequired />
         {!values?.all_day_event &&
         values?.event_type !== EventTypeEnum.HOLIDAY ? (
           <>
@@ -133,20 +122,14 @@ function EventForm() {
       </div>
       {values?.target === TargetEnum.STUDENTS && (
         <div className={"grid grid-cols-3 gap-3 items-start"}>
-          <MySelectField
-            option={{
-              selectOptions: decodeGradeOptionsHandler(gradeOptions),
+          <GradeGroupForm
+            showLabel
+            year={{
+              hide: true,
             }}
-            label={"Grade"}
-            name={"grade_id"}
-          />
-          <MySelectField
-            disabled={!values?.grade_id}
-            option={{
-              selectOptions: decodeSectionOptionsHandler(sectionOptions),
+            grade={{
+              isNotRequired: true,
             }}
-            label={"Section"}
-            name={"section_id"}
           />
         </div>
       )}

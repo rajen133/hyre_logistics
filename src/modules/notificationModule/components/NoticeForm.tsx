@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 import { useFormikContext } from "formik";
 import { EventInterface, TargetEnum, EventVisibilityEnum } from "interfaces";
 import {
@@ -9,22 +9,11 @@ import {
   MyUploadFile,
 } from "components";
 
-import {
-  decodeGradeOptionsHandler,
-  decodeSectionOptionsHandler,
-  getEventTargetOptionHandler,
-} from "utils";
-import { OptionContext } from "context";
-import { AD_BSForm } from "contents";
-import { useOptionHook } from "hooks";
+import { getEventTargetOptionHandler } from "utils";
+import { AD_BSForm, GradeGroupForm } from "contents";
 
 function NoticeForm() {
   const { values } = useFormikContext<EventInterface>();
-  const {
-    options: { gradeOptions },
-  } = useContext(OptionContext);
-  const { getSectionOptionsHandler } = useOptionHook();
-  const sectionOptions = getSectionOptionsHandler(values?.grade_id);
   return (
     <>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
@@ -78,21 +67,7 @@ function NoticeForm() {
       </div>
       {values?.target === TargetEnum.STUDENTS && (
         <div className={"grid grid-cols-3 gap-3 items-start"}>
-          <MySelectField
-            option={{
-              selectOptions: decodeGradeOptionsHandler(gradeOptions),
-            }}
-            label={"Grade"}
-            name={"grade_id"}
-          />
-          <MySelectField
-            disabled={!values?.grade_id}
-            option={{
-              selectOptions: decodeSectionOptionsHandler(sectionOptions),
-            }}
-            label={"Section"}
-            name={"section_id"}
-          />
+          <GradeGroupForm year={{ hide: true }} showLabel />
         </div>
       )}
     </>

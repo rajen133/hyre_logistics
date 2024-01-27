@@ -1,3 +1,5 @@
+import { GradeGroupFieldInterface } from "./utils.interface";
+
 export interface GradeExamDetailsInterface {
   subject_id: string;
   date: string;
@@ -17,11 +19,9 @@ export interface GradeExamDetailsInterface {
     pr_full_marks: number;
   };
 }
-export interface GradeExamInterface {
+export interface GradeExamInterface extends GradeGroupFieldInterface {
   id: string;
   exam_id: string;
-  grade_id: string;
-  year_id: string;
   details: GradeExamDetailsInterface[];
   // just flag for FE
   isSameTime: boolean;

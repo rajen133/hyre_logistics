@@ -11,6 +11,7 @@ import {
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
 import { getValidPhoneNumbersHandler } from "../helpers";
+import { GradeGroupForm } from "../../../contents";
 
 function SMSForm() {
   const { values, setFieldValue } = useFormikContext<SMSInterface>();
@@ -50,21 +51,7 @@ function SMSForm() {
         />
         {values?.target === TargetEnum.STUDENTS && (
           <>
-            <MySelectField
-              option={{
-                selectOptions: decodeGradeOptionsHandler(gradeOptions),
-              }}
-              label={"Grade"}
-              name={"grade_id"}
-            />
-            <MySelectField
-              disabled={!values?.grade_id}
-              option={{
-                selectOptions: decodeSectionOptionsHandler(sectionOptions),
-              }}
-              label={"Section"}
-              name={"section_id"}
-            />
+            <GradeGroupForm year={{ hide: true }} showLabel />
           </>
         )}
       </div>

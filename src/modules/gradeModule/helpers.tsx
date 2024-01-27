@@ -6,13 +6,13 @@ import {
 } from "./interfaces";
 
 export const GradeFormikValue = {
-  initialValues: (values?: GradeInterface) => {
+  initialValues: (values?: Partial<GradeInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       code: values?.code || "",
-      stream_id: values?.stream_id,
-      level_id: values?.level_id,
+      stream_ids: values?.stream_ids || [],
+      level_ids: values?.level_ids || [],
     };
   },
   validationSchema: yup.object().shape({
@@ -23,15 +23,16 @@ export const GradeFormikValue = {
     code: yup
       .string()
       .max(20, "Code should be less than 21 character long")
-      .required("Name is required"),
+      .required("Code is required"),
   }),
 };
 export const LevelFormikValues = {
-  initialValues: (values?: LevelInterface) => {
+  initialValues: (values?: Partial<LevelInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       grades: values?.grades || [],
+      priority: values?.priority,
     };
   },
   validationSchema: yup.object().shape({
@@ -40,11 +41,12 @@ export const LevelFormikValues = {
   }),
 };
 export const StreamFormikValues = {
-  initialValues: (values?: StreamInterface) => {
+  initialValues: (values?: Partial<StreamInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       name: values?.name || "",
       level_id: values?.level_id || [],
+      priority: values?.priority,
     };
   },
   validationSchema: yup.object().shape({
@@ -59,7 +61,11 @@ export const AssignSubjectFormikValue = {
   ): SubjectDetailsPayloadInterface => {
     return {
       subject_id: values?.subject_id,
-      code: values?.code,
+      is_optional: values?.is_optional || 0,
+      code: {
+        th: typeof values?.code == "string" && values?.code,
+        pr: typeof values?.code == "string" && values?.code,
+      },
       credit_hour: {
         th: values?.credit_hour?.th,
         pr: values?.credit_hour?.pr,
@@ -95,7 +101,6 @@ export const AssignSubjectFormikValue = {
     subjects: yup.array().of(
       yup.object().shape({
         subject_id: yup.string().required("Subject is required"),
-        code: yup.string().required("Code is required"),
         credit_hour: yup.object().shape({
           th: yup.number().min(0, "invalid"),
           pr: yup.number().min(0, "invalid"),

@@ -166,77 +166,103 @@ function SubjectFormComponent({ index }: { index: number }) {
   };
   const filterSubjectOptions = getRemainingSubjectOptionsHandler();
   return (
-    <div className={"grid grid-cols-4 gap-2 items-start"}>
-      <MySelectField
-        isRequired
-        inputSize={"sm"}
-        isClearable
-        option={{
-          selectOptions: decodeSubjectOptionsHandler(filterSubjectOptions),
-          defaultLabel: "Select subject",
-          callbackHandler(value) {
-            const res = filterSubjectOptions?.find((e) => e?.id === value);
-            setFieldValue(`subjects.${index}.code`, res?.code ? res?.code : "");
-          },
-        }}
-        name={`subjects.${index}.subject_id`}
-        placeholder={"Subject"}
-        label={"Subject"}
-      />{" "}
-      <MyTextField
-        inputSize={"sm"}
-        name={`subjects.${index}.credit_hour.th`}
-        type={"number"}
-        placeholder={"Credit Hour (TH)"}
-        label={"Credit Hour"}
-        abbreviation={"TH"}
-      />
-      <MyTextField
-        inputSize={"sm"}
-        name={`subjects.${index}.full_marks.th`}
-        type={"number"}
-        placeholder={"Full Marks (TH)"}
-        label={"Full Marks"}
-        abbreviation={"TH"}
-      />
-      <MyTextField
-        inputSize={"sm"}
-        type={"number"}
-        name={`subjects.${index}.pass_marks.th`}
-        placeholder={"Pass Marks (TH)"}
-        label={"Pass Marks"}
-        abbreviation={"TH"}
-      />
-      <MyTextField
-        inputSize={"sm"}
-        name={`subjects.${index}.code`}
-        placeholder={"Code"}
-        label={"Code"}
-      />
-      <MyTextField
-        inputSize={"sm"}
-        type={"number"}
-        name={`subjects.${index}.credit_hour.pr`}
-        placeholder={"Credit Hour (PR)"}
-        label={"Credit Hour"}
-        abbreviation={"PR"}
-      />
-      <MyTextField
-        inputSize={"sm"}
-        type={"number"}
-        name={`subjects.${index}.full_marks.pr`}
-        placeholder={"Full Marks (PR)"}
-        label={"Full Marks"}
-        abbreviation={"PR"}
-      />
-      <MyTextField
-        inputSize={"sm"}
-        type={"number"}
-        name={`subjects.${index}.pass_marks.pr`}
-        placeholder={"Pass Marks (PR)"}
-        label={"Pass Marks"}
-        abbreviation={"PR"}
-      />
+    <div className={"flex flex-col gap-2"}>
+      <div className={"grid grid-cols-4 gap-2 items-center"}>
+        <MySelectField
+          isRequired
+          inputSize={"sm"}
+          isClearable
+          option={{
+            selectOptions: decodeSubjectOptionsHandler(filterSubjectOptions),
+            defaultLabel: "Select subject",
+            callbackHandler(value) {
+              const res = filterSubjectOptions?.find((e) => e?.id === value);
+              setFieldValue(
+                `subjects.${index}.code.pr`,
+                res?.code ? res?.code : ""
+              );
+              setFieldValue(
+                `subjects.${index}.code.th`,
+                res?.code ? res?.code : ""
+              );
+            },
+          }}
+          name={`subjects.${index}.subject_id`}
+          placeholder={"Subject"}
+          label={"Subject"}
+        />
+        <div className={"mt-5"}>
+          <MyCheckInput
+            inputSize={"sm"}
+            label={"Optional"}
+            name={`subjects.${index}.is_optional`}
+          />
+        </div>
+      </div>
+      <div className={"grid grid-cols-4 gap-2 items-start"}>
+        <MyTextField
+          inputSize={"sm"}
+          name={`subjects.${index}.code.th`}
+          placeholder={"Code"}
+          abbreviation={"TH"}
+          label={"Code"}
+        />{" "}
+        <MyTextField
+          inputSize={"sm"}
+          name={`subjects.${index}.credit_hour.th`}
+          type={"number"}
+          placeholder={"Credit Hour (TH)"}
+          label={"Credit Hour"}
+          abbreviation={"TH"}
+        />
+        <MyTextField
+          inputSize={"sm"}
+          name={`subjects.${index}.full_marks.th`}
+          type={"number"}
+          placeholder={"Full Marks (TH)"}
+          label={"Full Marks"}
+          abbreviation={"TH"}
+        />
+        <MyTextField
+          inputSize={"sm"}
+          type={"number"}
+          name={`subjects.${index}.pass_marks.th`}
+          placeholder={"Pass Marks (TH)"}
+          label={"Pass Marks"}
+          abbreviation={"TH"}
+        />
+        <MyTextField
+          inputSize={"sm"}
+          name={`subjects.${index}.code.pr`}
+          placeholder={"Code"}
+          abbreviation={"PR"}
+          label={"Code"}
+        />
+        <MyTextField
+          inputSize={"sm"}
+          type={"number"}
+          name={`subjects.${index}.credit_hour.pr`}
+          placeholder={"Credit Hour (PR)"}
+          label={"Credit Hour"}
+          abbreviation={"PR"}
+        />
+        <MyTextField
+          inputSize={"sm"}
+          type={"number"}
+          name={`subjects.${index}.full_marks.pr`}
+          placeholder={"Full Marks (PR)"}
+          label={"Full Marks"}
+          abbreviation={"PR"}
+        />
+        <MyTextField
+          inputSize={"sm"}
+          type={"number"}
+          name={`subjects.${index}.pass_marks.pr`}
+          placeholder={"Pass Marks (PR)"}
+          label={"Pass Marks"}
+          abbreviation={"PR"}
+        />
+      </div>
     </div>
   );
 }

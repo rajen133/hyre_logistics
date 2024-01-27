@@ -2,7 +2,6 @@ import React from "react";
 import { useField } from "formik";
 import { MyTextFieldInterface } from "./inputs.interface";
 import "./styles.css";
-import { capitalizeAfterSpace } from "utils";
 
 export default function MyTextField({
   label,
@@ -19,8 +18,13 @@ export default function MyTextField({
   const onChangeHandler = (e) => {
     let value = e?.target?.value;
     if (props?.type === "number") {
-      if (value != 0) {
-        value = typeof value === "string" ? parseInt(value) : value;
+      // Remove leading zeros
+      value = value.replace(/^0+/, "");
+      // Check if the remaining value is a valid number
+      const isNumeric = /^[+-]?\d+(\.\d+)?$/.test(value);
+      if (isNumeric) {
+        // Convert the valid number to a JavaScript number
+        value = parseFloat(value);
       }
     }
     if (maxNumber < value && props?.type === "number") {

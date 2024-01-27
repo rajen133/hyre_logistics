@@ -45,6 +45,8 @@ function EditQuestionPage() {
       ...(values?.id && { id: values?.id }),
       year_id: values?.year_id,
       grade_id: values?.grade_id,
+      level_id: values?.level_id,
+      stream_id: values?.stream_id,
       subject_id: values?.subject_id,
       type: values?.type,
       unit:

@@ -59,7 +59,7 @@ const studentDetails: any = {
       section_id: "64ac1062-265f-4eff-9cd1-2fbae2b56c4d",
       registration_no: "1700005",
       house_id: "c63f4ad0-f003-4716-a916-19da2a623734",
-      stream: null,
+      stream_id: null,
       symbol_no: null,
       roll_no: "12",
       schooling_source: null,

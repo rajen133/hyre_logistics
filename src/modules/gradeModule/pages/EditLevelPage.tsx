@@ -21,6 +21,7 @@ function EditLevelPage() {
   const params = useParams<ParamsStringEnum>();
   const navigate = useNavigate();
   const {
+    lists,
     details,
     handlers: { editDetailsHandler, getDetailsHandler },
   } = useContext(LevelContext);
@@ -65,7 +66,13 @@ function EditLevelPage() {
     >
       <Formik
         enableReinitialize
-        initialValues={LevelFormikValues.initialValues(editID && details)}
+        initialValues={LevelFormikValues.initialValues(
+          editID
+            ? details
+            : {
+                priority: lists?.length,
+              }
+        )}
         validationSchema={LevelFormikValues.validationSchema}
         onSubmit={submitHandler}
       >

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import { Margin, Resolution, usePDF } from "react-to-pdf";
 
 import { PageTemplate } from "templates";
@@ -6,18 +6,17 @@ import { PageTemplate } from "templates";
 import { DataContext } from "../context";
 import { QuestionDetailsComponent } from "../components";
 import { Form, Formik, useFormikContext } from "formik";
-import { MyButton, MySelectField, MyTextField } from "../../../components";
+import { MyButton, MySelectField, MyTextField } from "components";
 import {
   decodeExamOptionsHandler,
   decodeGradeOptionsHandler,
   decodeGradeSubjectOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
-  decodeSubjectOptionsHandler,
   decodeYearOptionsHandler,
-} from "../../../utils";
-import { IconTypeEnum } from "../../../interfaces";
-import { OptionContext } from "../../../context";
-import { useOptionHook } from "../../../hooks";
+} from "utils";
+import { IconTypeEnum } from "interfaces";
+import { OptionContext } from "context";
+import { useOptionHook } from "hooks";
 
 function GenerateQuestionPage() {
   const {

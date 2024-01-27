@@ -15,7 +15,7 @@ import {
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
 import { AssignmentInterface, SectionInterface } from "interfaces";
-import { AD_BSForm } from "contents";
+import { AD_BSForm, GradeGroupForm } from "contents";
 
 function AssignmentForm() {
   const { values, setFieldValue } = useFormikContext<AssignmentInterface>();
@@ -40,27 +40,7 @@ function AssignmentForm() {
   return (
     <div className={"flex flex-col gap-5"}>
       <div className={"grid grid-cols-3 items-start gap-5"}>
-        <MySelectField
-          option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-            callbackHandler(value) {
-              setFieldValue("section_id", "");
-              setFieldValue("subject_id", []);
-            },
-          }}
-          name={"grade_id"}
-          label={"Grade"}
-          isRequired
-        />
-        <MySelectField
-          option={{
-            selectOptions: decodeSectionOptionsHandler(sectionOptions()),
-          }}
-          disabled={!values?.grade_id}
-          name={"section_id"}
-          label={"Section"}
-          isRequired
-        />
+        <GradeGroupForm year={{ hide: true }} showLabel />
         <MySelectField
           option={{
             selectOptions: decodeGradeSubjectOptionsHandler(
@@ -86,6 +66,8 @@ function AssignmentForm() {
           isNiceToHave
           abbreviation={"Weight of the assignment"}
         />{" "}
+      </div>
+      <div className={"grid grid-cols-3"}>
         <div className={"col-span-2"}>
           <MyTextAreaInput
             isNiceToHave

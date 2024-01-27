@@ -107,11 +107,11 @@ export const NavLinks: NavLinkInterface[] = [
         name: "List",
         id: "question-list",
       },
-      {
-        path: PageLinks?.question?.generateQuestion,
-        name: "Generate",
-        id: "question-generate",
-      },
+      // {
+      //   path: PageLinks?.question?.generateQuestion,
+      //   name: "Generate",
+      //   id: "question-generate",
+      // },
     ],
   },
   {

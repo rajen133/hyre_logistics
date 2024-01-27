@@ -1,3 +1,5 @@
+import { GradeGroupFieldInterface } from "./utils.interface";
+
 export interface QuestionCategoryInterface {
   id: string;
   name: string;
@@ -18,18 +20,16 @@ export interface AnswersInterface {
   answer_image?: string;
 }
 
-export interface QuestionInterface {
+export interface QuestionInterface extends GradeGroupFieldInterface {
   id: string;
   type: QuestionTextTypeEnum;
-  year_id: string;
-  grade_id: string;
   subject_id: string;
   question: string;
   question_type: QuestionTypeEnum;
   question_category_id: string;
   marks: number;
   unit: number;
-  answers:AnswersInterface[];
+  answers: AnswersInterface[];
   answer: string; // for handing subjective
   correct_answer: number;
 }

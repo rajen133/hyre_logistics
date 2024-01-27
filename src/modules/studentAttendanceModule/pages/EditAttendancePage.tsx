@@ -27,6 +27,8 @@ function EditAttendancePage() {
       year_id: values?.year_id,
       section_id: values?.section_id,
       subject_id: values?.subject_id,
+      level_id: values?.level_id,
+      stream_id: values?.stream_id,
       attendances: values?.attendances?.map((e) => {
         return {
           student_id: e?.student_id,

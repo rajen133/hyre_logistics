@@ -1,4 +1,5 @@
-import { TargetEnum } from "../interfaces";
+import * as yup from "yup";
+import { GradeGroupFieldInterface, TargetEnum } from "../interfaces";
 
 export function getImageFileDetails(filename: string) {
   const imageExtensions = [
@@ -156,4 +157,34 @@ export const decodeTargetNameHandler = (target: TargetEnum) => {
     default:
       return "Unknown";
   }
+};
+
+export const GradeGroupFormik = {
+  initialValue: (
+    values: Partial<GradeGroupFieldInterface>
+  ): GradeGroupFieldInterface => {
+    return {
+      year_id: values?.year_id || "",
+      grade_id: values?.grade_id || "",
+      level_id: values?.level_id || "",
+      section_id: values?.section_id || "",
+      stream_id: values?.stream_id || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    level_id: yup
+      .string()
+      .when("shouldHaveLevelID", ([shouldHaveLevelID], schema) => {
+        if (shouldHaveLevelID)
+          return schema.required("Level field is required");
+        return schema;
+      }),
+    stream_id: yup
+      .string()
+      .when("shouldHaveStreamID", ([shouldHaveStreamID], schema) => {
+        if (shouldHaveStreamID)
+          return schema.required("Stream field is required");
+        return schema;
+      }),
+  }),
 };

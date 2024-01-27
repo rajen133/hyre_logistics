@@ -4,7 +4,6 @@ import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
 import {
   FormSubmitButtonsComponent,
-  FormWrapperComponent,
   MySelectField,
   MyTextField,
 } from "components";
@@ -29,6 +28,7 @@ function EditGradePage() {
   } = useContext(GradeContext);
   const {
     options: { streamOptions, gradeLevelOptions },
+    handlers: { getGradeOptionsHandler },
   } = useContext(OptionContext);
   const {
     handlers: { setLoadingState },
@@ -37,6 +37,7 @@ function EditGradePage() {
     editGradeHandler(values, actions, {
       onSuccess(): any {
         navigate(PageLinks.grade.viewGrade);
+        getGradeOptionsHandler();
       },
     });
   };
@@ -94,7 +95,7 @@ function EditGradePage() {
                     selectOptions: decodeStreamOptionsHandler(streamOptions),
                   }}
                   label={"Stream"}
-                  name={"stream_id"}
+                  name={"stream_ids"}
                 />
                 <MySelectField
                   option={{
@@ -102,7 +103,7 @@ function EditGradePage() {
                       decodeGradeLevelOptionsHandler(gradeLevelOptions),
                   }}
                   label={"Level"}
-                  name={"level_id"}
+                  name={"level_ids"}
                 />
               </div>
               <FormSubmitButtonsComponent

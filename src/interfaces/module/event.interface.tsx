@@ -1,3 +1,5 @@
+import { GradeGroupFieldInterface } from "./utils.interface";
+
 export enum EventVisibilityEnum {
   OPEN = 1,
   CLOSE = 2,
@@ -13,7 +15,7 @@ export enum TargetEnum {
   OTHER_STAFFS = 4,
   ALL_STAFFS = 5,
 }
-export interface EventInterface {
+export interface EventInterface extends GradeGroupFieldInterface {
   id: string;
   title: string;
   description: string;
@@ -24,9 +26,6 @@ export interface EventInterface {
   event_type: EventTypeEnum;
   compulsory_to_attend: number;
   target: TargetEnum;
-  year_id: string;
-  grade_id: string;
-  section_id: string;
   invitees: string[];
 
   all_day_event: number;

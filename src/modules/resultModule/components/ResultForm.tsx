@@ -4,23 +4,18 @@ import { useFormikContext } from "formik";
 import { MyCheckInput, MySelectField, MyTextField } from "components";
 import {
   decodeExamOptionsHandler,
-  decodeGradeOptionsHandler,
-  decodeSectionOptionsHandler,
-  decodeYearOptionsHandler,
+  decodeGradeExamOptionsHandler,
   getFullNameHandler,
 } from "utils";
-import {
-  ResultsInterface,
-  SelectOptionInterface,
-  YearTypeEnum,
-} from "interfaces";
+import { ResultsInterface, SelectOptionInterface } from "interfaces";
+import { GradeGroupForm } from "contents";
 import { OptionContext } from "context";
-import { useOptionHook } from "hooks";
 
 import { ResultDataContext } from "../context";
 import { ResultFormikValue } from "../helpers";
 import { ResultFormikInterface } from "../interfaces";
 import "./styles.css";
+import { useOptionHook } from "hooks";
 
 function ResultForm() {
   const { values, setFieldValue } = useFormikContext<ResultFormikInterface>();
@@ -31,14 +26,9 @@ function ResultForm() {
     examRoutine,
   } = useContext(ResultDataContext);
   const {
-    options: { gradeOptions, yearOptions, examOptions },
-    optionObjects: { subjectOptionsObject },
+    optionObjects: { subjectOptionsObject, examOptionsObject },
   } = useContext(OptionContext);
-  const { getSectionOptionsHandler } = useOptionHook({
-    yearID: values?.year_id,
-    gradeID: values?.grade_id,
-  });
-  const sectionOptions = getSectionOptionsHandler(values?.grade_id);
+
   const subjectOptions: SelectOptionInterface[] = examRoutine?.details
     ?.sort((a, b) => {
       let aSubPriority = subjectOptionsObject[a?.subject_id]?.priority;
@@ -54,6 +44,12 @@ function ResultForm() {
   useEffect(() => {
     (async () => {
       if (
+        (values?.shouldHaveStreamID && !values?.stream_id) ||
+        (values?.shouldHaveLevelID && !values?.level_id)
+      ) {
+        return;
+      }
+      if (
         values?.grade_id &&
         values?.section_id &&
         values?.year_id &&
@@ -68,7 +64,14 @@ function ResultForm() {
         await getDetailsHandler(query);
       }
     })();
-  }, [values?.grade_id, values?.year_id, values?.section_id, values?.exam_id]);
+  }, [
+    values?.grade_id,
+    values?.year_id,
+    values?.section_id,
+    values?.exam_id,
+    values?.stream_id,
+    values?.level_id,
+  ]);
   useEffect(() => {
     setFieldValue(
       "marks",
@@ -83,7 +86,6 @@ function ResultForm() {
       })
     );
   }, [students, lists]);
-
   useEffect(() => {
     let newMarks: Partial<ResultsInterface[]> = [...values?.marks];
     newMarks = newMarks?.map((e) => {
@@ -99,6 +101,12 @@ function ResultForm() {
     });
     setFieldValue("marks", newMarks);
   }, [values?.subject_id]);
+  const { gradeExamOptions } = useOptionHook({
+    yearID: values?.year_id,
+    gradeID: values?.grade_id,
+    fetchGradeExam: true,
+  });
+
   const getSubjectFullMarks = (subjectId: string) => {
     const subjectExamDetails = examRoutine?.details?.find(
       (e) => e?.subject_id === subjectId
@@ -123,49 +131,17 @@ function ResultForm() {
     values?.year_id && values?.exam_id && !subjectOptions?.length;
   return (
     <>
-      <div className={"grid grid-cols-3 gap-4 items-start"}>
+      <div className={"grid grid-cols-4 gap-2 items-start"}>
+        <GradeGroupForm showLabel inputSize={"sm"} />
         <MySelectField
           inputSize={"sm"}
           isRequired
           option={{
-            selectOptions: decodeYearOptionsHandler(
-              yearOptions,
-              YearTypeEnum.ACADEMIC
+            selectOptions: decodeGradeExamOptionsHandler(
+              gradeExamOptions,
+              examOptionsObject,
+              true
             ),
-            callbackHandler(value) {
-              setFieldValue("subject_id", []);
-            },
-          }}
-          label={"Year"}
-          name={"year_id"}
-        />
-        <MySelectField
-          inputSize={"sm"}
-          isRequired
-          option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-            callbackHandler(value) {
-              setFieldValue("subject_id", []);
-              setFieldValue("section_id", "");
-            },
-          }}
-          label={"Grade"}
-          name={"grade_id"}
-        />
-        <MySelectField
-          inputSize={"sm"}
-          isRequired
-          option={{
-            selectOptions: decodeSectionOptionsHandler(sectionOptions),
-          }}
-          label={"Section"}
-          name={"section_id"}
-        />
-        <MySelectField
-          inputSize={"sm"}
-          isRequired
-          option={{
-            selectOptions: decodeExamOptionsHandler(examOptions),
           }}
           disabled={!values?.year_id || !values?.grade_id}
           label={"Exam"}
@@ -180,19 +156,15 @@ function ResultForm() {
           name={"subject_id"}
           disabled={!values?.exam_id}
         />
-        <div className={"flex items-center gap-5 col-span-2"}>
-          <span className={"input_label text-[14px]"}>Marks Category</span>
-          <MyCheckInput
-            name={"haveTheoryMarks"}
-            inputSize={"md"}
-            label={"TH"}
-          />
-          <MyCheckInput
-            name={"havePracticalMarks"}
-            inputSize={"md"}
-            label={"PR"}
-          />
-        </div>
+      </div>
+      <div className={"flex items-center gap-5 col-span-2 "}>
+        <span className={"input_label text-[14px]"}>Marks Category</span>
+        <MyCheckInput name={"haveTheoryMarks"} inputSize={"md"} label={"TH"} />
+        <MyCheckInput
+          name={"havePracticalMarks"}
+          inputSize={"md"}
+          label={"PR"}
+        />
       </div>
       {showLists && (
         <div className={"w-full overflow-y-scroll"}>
@@ -202,7 +174,9 @@ function ResultForm() {
             }
           >
             <tr>
-              <th rowSpan={2}>Roll No.</th>
+              <th rowSpan={2} className={"w-[80px]"}>
+                Roll No.
+              </th>
               <th rowSpan={2}>Student Name</th>
               <th rowSpan={2}>Symbol Number</th>
               <>
@@ -232,10 +206,9 @@ function ResultForm() {
               <tr>
                 <>
                   {values?.subject_id?.map((e, key) => {
-                    const { havePr, haveTh } = getSubjectFullMarks(e);
                     return (
                       <>
-                        {values?.haveTheoryMarks && haveTh ? (
+                        {values?.haveTheoryMarks ? (
                           <th
                             style={{ textAlign: "center", width: "80px" }}
                             key={key + e + "th"}
@@ -245,7 +218,7 @@ function ResultForm() {
                         ) : (
                           <></>
                         )}
-                        {values?.havePracticalMarks && havePr ? (
+                        {values?.havePracticalMarks ? (
                           <th
                             style={{ textAlign: "center", width: "80px" }}
                             key={key + e + "pr"}
@@ -321,7 +294,7 @@ const ResultRowComponent = ({
           getSubjectFullMarks(e);
         return (
           <>
-            {values?.haveTheoryMarks && haveTh ? (
+            {values?.haveTheoryMarks ? (
               <td key={e + studentDetails?.id + subjectIndex + "th"}>
                 <div
                   style={{
@@ -329,6 +302,7 @@ const ResultRowComponent = ({
                   }}
                 >
                   <MyTextField
+                    disabled={!haveTh}
                     type={"number"}
                     maxNumber={thFullMarks}
                     inputSize={"sm"}
@@ -340,7 +314,7 @@ const ResultRowComponent = ({
             ) : (
               <></>
             )}
-            {values?.havePracticalMarks && havePr ? (
+            {values?.havePracticalMarks ? (
               <td key={e + studentDetails?.id + subjectIndex + "pr"}>
                 <div
                   style={{
@@ -349,6 +323,7 @@ const ResultRowComponent = ({
                 >
                   <MyTextField
                     type={"number"}
+                    disabled={!havePr}
                     maxNumber={prFullMarks}
                     inputSize={"sm"}
                     placeholder={"00.00"}

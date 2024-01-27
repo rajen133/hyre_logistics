@@ -1,77 +1,76 @@
 import React, { useContext, useEffect } from "react";
+import moment from "moment";
+
 import { OptionContext } from "context";
 import { MySelectField } from "components";
-import { AD_BSForm } from "contents";
-import {
-  decodeGradeOptionsHandler,
-  decodeGradeSubjectOptionsHandler,
-  decodeSectionOptionsHandler,
-} from "utils";
+import { AD_BSForm, GradeGroupForm } from "contents";
+import { decodeGradeSubjectOptionsHandler } from "utils";
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
 
 import { DataContext } from "../context";
 import { StudentAttendanceFormInterface } from "../interface";
-import moment from "moment";
 
 function AttendanceFilterForm({ setFilterExecuted }) {
-  const { values, setFieldValue } =
-    useFormikContext<StudentAttendanceFormInterface>();
+  const { values } = useFormikContext<StudentAttendanceFormInterface>();
   const {
-    options: { gradeOptions },
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
   const {
     handlers: { getDetailsHandler },
   } = useContext(DataContext);
-  const { getSectionOptionsHandler, gradeSubjectOptions } = useOptionHook({
+  const { gradeSubjectOptions } = useOptionHook({
     yearID: values?.year_id,
     gradeID: values?.grade_id,
     fetchGradeSubject: true,
   });
 
-  const sectionOptions = getSectionOptionsHandler(values?.grade_id);
-  const { section_id, subject_id, date, grade_id } = values;
+  const {
+    section_id,
+    subject_id,
+    date,
+    grade_id,
+    shouldHaveStreamID,
+    shouldHaveLevelID,
+    level_id,
+    stream_id,
+    year_id,
+  } = values;
 
   useEffect(() => {
+    if (
+      (shouldHaveStreamID && !level_id) ||
+      (shouldHaveStreamID && !stream_id)
+    ) {
+      return;
+    }
     if (section_id && subject_id && date && grade_id) {
       getDetailsHandler({
-        grade_id: values?.grade_id,
-        year_id: values?.year_id,
-        section_id: values?.section_id,
-        subject_id: values?.subject_id,
+        grade_id,
+        year_id,
+        section_id,
+        subject_id,
+        stream_id,
+        level_id,
         date: moment(values?.date).format("YYYY-MM-DD"),
       });
       setFilterExecuted(true);
     }
-  }, [section_id, subject_id, date, grade_id]);
+  }, [
+    section_id,
+    subject_id,
+    date,
+    grade_id,
+    level_id,
+    stream_id,
+    shouldHaveStreamID,
+    shouldHaveLevelID,
+  ]);
 
   return (
     <>
       <div className={"grid grid-cols-4 gap-2 items-start"}>
-        <MySelectField
-          isRequired
-          inputSize={"sm"}
-          option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-            callbackHandler(value) {
-              setFieldValue("section_id", "");
-              setFieldValue("subject_id", "");
-            },
-          }}
-          label={"Grade"}
-          name={"grade_id"}
-        />
-        <MySelectField
-          isRequired
-          inputSize={"sm"}
-          option={{
-            selectOptions: decodeSectionOptionsHandler(sectionOptions),
-          }}
-          label={"Section"}
-          disabled={!values?.grade_id}
-          name={"section_id"}
-        />
+        <GradeGroupForm year={{ hide: true }} inputSize={"sm"} showLabel />
         <MySelectField
           isRequired
           inputSize={"sm"}

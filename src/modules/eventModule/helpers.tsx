@@ -5,9 +5,11 @@ import {
   EventVisibilityEnum,
 } from "interfaces";
 import * as yup from "yup";
+import { GradeFormikValue } from "../gradeModule/helpers";
+import { GradeGroupFormik } from "../../utils";
 
 export const EventFormikValues = {
-  initialValues: (values?: EventInterface) => {
+  initialValues: (values?: Partial<EventInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       title: values?.title || "",
@@ -20,16 +22,17 @@ export const EventFormikValues = {
       event_type: values?.event_type || EventTypeEnum.EVENTS,
       compulsory_to_attend: values?.compulsory_to_attend || 0,
       target: values?.target || TargetEnum.ALL,
-      year_id: values?.year_id || "",
-      grade_id: values?.grade_id || "",
-      section_id: values?.section_id || "",
+      ...GradeGroupFormik.initialValue(values),
       invitees: values?.invitees || [],
       all_day_event: (values?.start_time && values?.end_time ? 0 : 1) || 0,
     };
   },
-  validationSchema: yup.object().shape({
-    title: yup.string().required("Title is required"),
-    date: yup.string().required("Date is required"),
-    description: yup.string(),
-  }),
+  validationSchema: yup
+    .object()
+    .shape({
+      title: yup.string().required("Title is required"),
+      date: yup.string().required("Date is required"),
+      description: yup.string(),
+    })
+    .concat(GradeGroupFormik.validationSchema),
 };

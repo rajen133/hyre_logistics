@@ -3,10 +3,12 @@ import { FieldArray, useFormikContext } from "formik";
 
 import { MyButton, MySelectField } from "components";
 import {
+  decodeGradeLevelOptionsHandler,
   decodeGradeOptionsHandler,
   decodeGradeSubjectOptionsHandler,
   decodeSectionOptionsHandler,
   decodeStaffOptionsHandler,
+  decodeStreamOptionsHandler,
   decodeYearOptionsHandler,
 } from "utils";
 import { OptionContext } from "context";
@@ -113,6 +115,8 @@ function TeachingDetailsForm() {
                   <thead className={"table_head"}>
                     <th>SN</th>
                     <th>Grade</th>
+                    <th>Level</th>
+                    <th>Stream</th>
                     <th>Section</th>
                     <th>Subject</th>
                     <th></th>
@@ -158,11 +162,18 @@ const DataRowComponent = ({
   const { values, setFieldValue } =
     useFormikContext<TeachingDetailsFormInterface>();
 
-  const { getSectionOptionsHandler, gradeSubjectOptions } = useOptionHook({
+  const {
+    getSectionOptionsHandler,
+    getStreamOptionsHandler,
+    getGradeLevelOptionsHandler,
+    gradeSubjectOptions,
+  } = useOptionHook({
     gradeID: rowDetails?.grade_id,
     yearID: values?.year_id,
     fetchGradeSubject: true,
   });
+  const streamOptions = getStreamOptionsHandler(rowDetails?.grade_id);
+  const levelOptions = getGradeLevelOptionsHandler(rowDetails?.grade_id);
   const sectionOptions = getSectionOptionsHandler(rowDetails?.grade_id);
   const getRemainingGradesOptionsHandler = (): GradeInterface[] => {
     const currentRowValue = values?.data?.[index]?.grade_id;
@@ -190,6 +201,26 @@ const DataRowComponent = ({
             },
           }}
           name={`data.${index}.grade_id`}
+        />
+      </td>
+      <td>
+        <MySelectField
+          inputSize={"sm"}
+          option={{
+            selectOptions: decodeGradeLevelOptionsHandler(levelOptions),
+            defaultLabel: "Select level",
+          }}
+          name={`data.${index}.level_id`}
+        />
+      </td>
+      <td>
+        <MySelectField
+          inputSize={"sm"}
+          option={{
+            selectOptions: decodeStreamOptionsHandler(streamOptions),
+            defaultLabel: "Select stream",
+          }}
+          name={`data.${index}.stream_id`}
         />
       </td>
       <td>

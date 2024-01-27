@@ -9,17 +9,18 @@ import {
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
 import { useFormikContext } from "formik";
+import { GradeGroupForm } from "../../../contents";
 
 function BookForm() {
   const {
-    options: { gradeOptions, roomOptions },
+    options: { roomOptions },
   } = useContext(OptionContext);
   const { values } = useFormikContext<any>();
   const { getRackOptionsHandler } = useOptionHook();
   const rackOptions = getRackOptionsHandler(values?.room_id);
   return (
     <div className={"flex flex-col gap-10"}>
-      <div className={"grid grid-cols-3 items-start gap-2"}>
+      <div className={"grid grid-cols-3 items-start gap-4"}>
         <MyTextField
           isRequired
           name={"name"}
@@ -35,20 +36,13 @@ function BookForm() {
         />
         <MySelectField
           option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-          }}
-          abbreviation={"For textbooks, and study materials"}
-          name={"grade_id"}
-          label={"Grade"}
-        />
-        <MySelectField
-          option={{
             selectOptions: getBookConditionOptionHandler(),
           }}
           name={"condition"}
           isRequired
           label={"Book Condition"}
         />
+        <GradeGroupForm year={{ hide: true }} showLabel />
         <MySelectField
           option={{
             selectOptions: decodeRoomOptionsHandler(roomOptions),

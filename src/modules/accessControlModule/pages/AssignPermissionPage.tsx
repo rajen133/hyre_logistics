@@ -23,7 +23,7 @@ function AssignPermissionPage() {
     Object.keys(values)?.forEach((e) => {
       if (values[e]?.length > 0) {
         payload.push({
-          level: e,
+          level_id: e,
           business_permissions: values[e],
         });
       }

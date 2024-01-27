@@ -137,7 +137,7 @@ export const StaffFormikValue = {
       from: values?.from || undefined,
       to: values?.to || undefined,
 
-      level: values?.level || undefined,
+      level_id: values?.level || undefined,
       rank: values?.rank || undefined,
       organizer: values?.organizer || undefined,
     };
@@ -160,7 +160,7 @@ export const StaffFormikValue = {
       qualification: values?.qualification || undefined,
       university_or_board: values?.university_or_board || undefined,
       passed_year: values?.passed_year || undefined,
-      stream: values?.stream || undefined,
+      stream_id: values?.stream || undefined,
       division: values?.division || undefined,
     };
   },
