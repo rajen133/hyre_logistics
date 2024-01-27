@@ -20,10 +20,6 @@ function Index() {
       <Route path="sms">
         <Route path={""} element={<SMSPage />} />
         <Route path={"create"} element={<EditSMSPage />} />
-        <Route
-          path={`edit/:${ParamsStringEnum.ID}`}
-          element={<EditSMSPage />}
-        />
       </Route>
     </Route>
   );

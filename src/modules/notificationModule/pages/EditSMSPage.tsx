@@ -35,7 +35,7 @@ function EditSMSPage() {
       delete payload["section_id"];
     }
     if (payload?.recipients) {
-      payload.invitees = getValidPhoneNumbersHandler(payload?.recipients);
+      payload.recipient = getValidPhoneNumbersHandler(payload?.recipients);
       delete payload["recipients"];
     }
     editDetailsHandler(payload, actions, {

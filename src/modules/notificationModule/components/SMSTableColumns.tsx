@@ -48,12 +48,6 @@ function SMSTableColumn(query): TableColumnInterface<SMSInterface>[] {
           <MyMoreOptionButton
             options={[
               {
-                name: "Edit",
-                handler() {
-                  navigate(PageLinks.sms.edit(renderData?.id));
-                },
-              },
-              {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

@@ -49,7 +49,7 @@ export const SMSFormikValues = {
       date: values?.date || moment().format("YYYY-MM-DD"), // static
       target: values?.target || TargetEnum.ALL,
       delay: 2, // static
-      invitees: values?.invitees || [],
+      recipient: values?.recipient || [],
       ...GradeGroupFormik.initialValue(values),
     };
   },

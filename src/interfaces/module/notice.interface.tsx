@@ -22,6 +22,6 @@ export interface SMSInterface extends GradeGroupFieldInterface {
   date: string;
   target: TargetEnum;
   delay: number;
-  invitees?: string[];
+  recipient?: string[];
   recipients?: string;
 }
