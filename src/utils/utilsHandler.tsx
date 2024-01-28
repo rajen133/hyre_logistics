@@ -69,7 +69,7 @@ export function getFullNameHandler(student: {
   middle_name;
   last_name;
 }) {
-  return `${student?.first_name || ""}${student?.middle_name || ""}${
+  return `${student?.first_name || ""} ${student?.middle_name || ""} ${
     student?.last_name || ""
   }`;
 }
@@ -82,7 +82,7 @@ export function validateDateHandler(
     pastOnly?: boolean;
     futureOnly?: boolean;
     todayAlso?: boolean;
-  }
+  },
 ) {
   const selectedDate = new Date(dateInput);
   const currentDate = new Date();
@@ -161,7 +161,7 @@ export const decodeTargetNameHandler = (target: TargetEnum) => {
 
 export const GradeGroupFormik = {
   initialValue: (
-    values: Partial<GradeGroupFieldInterface>
+    values: Partial<GradeGroupFieldInterface>,
   ): GradeGroupFieldInterface => {
     return {
       year_id: values?.year_id || "",

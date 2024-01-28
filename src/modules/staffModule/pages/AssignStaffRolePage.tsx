@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 
 import { Form, Formik } from "formik";
 
-import { FormSubmitButtonsComponent } from "components";
+import { EmptyMessageComponent, FormSubmitButtonsComponent } from "components";
 import { AppContext, OptionContext } from "context";
 import { PageTemplate } from "templates";
 
@@ -22,6 +22,11 @@ function AssignStaffRolePage() {
     state: { profileDetails },
   } = useContext(AppContext);
 
+  const {
+    options: { userLevels },
+    optionObjects: { informationOptionsObject, staffOptionsObject },
+  } = useContext(OptionContext);
+
   const submitHandler = (values) => {
     let payload: Partial<AssignLevelFormInterface[]> = [];
     values?.forEach((e) => {
@@ -38,7 +43,7 @@ function AssignStaffRolePage() {
       { data: payload },
       {
         onSuccess(payload?: any): any {},
-      }
+      },
     );
   };
   return (
@@ -50,38 +55,46 @@ function AssignStaffRolePage() {
         },
       ]}
     >
-      <div className={"flex flex-col gap-5"}>
-        <Formik
-          enableReinitialize
-          initialValues={AssignLevelBulkFormikValue?.initialValues(
-            staffOptions?.map((e) => {
-              return {
-                staff_id: e?.id,
-                user_level_id: e?.user_level_id,
-                position_id: e?.position_id,
-                tenant_id: profileDetails?.tenant_id,
-              };
-            })
-          )}
-          validationSchema={AssignLevelBulkFormikValue?.validationSchema}
-          onSubmit={submitHandler}
-        >
-          {({ values }) => {
-            return (
-              <Form className={"flex flex-col gap-2"}>
-                {values?.length > 0 && (
-                  <>
-                    <div className={"overflow-x-scroll"}>
-                      <AssignStaffForm />
-                    </div>
-                    <FormSubmitButtonsComponent />
-                  </>
-                )}
-              </Form>
-            );
-          }}
-        </Formik>
-      </div>
+      {userLevels.length > 0 ? (
+        <div className={"flex flex-col gap-5"}>
+          <Formik
+            enableReinitialize
+            initialValues={AssignLevelBulkFormikValue?.initialValues(
+              staffOptions?.map((e) => {
+                return {
+                  staff_id: e?.id,
+                  user_level_id: e?.user_level_id,
+                  position_id: e?.position_id,
+                  tenant_id: profileDetails?.tenant_id,
+                };
+              }),
+            )}
+            validationSchema={AssignLevelBulkFormikValue?.validationSchema}
+            onSubmit={submitHandler}
+          >
+            {({ values }) => {
+              return (
+                <Form className={"flex flex-col gap-2"}>
+                  {values?.length > 0 && (
+                    <>
+                      <div className={"overflow-x-scroll"}>
+                        <AssignStaffForm
+                          informationOptionsObject={informationOptionsObject}
+                          staffOptionsObject={staffOptionsObject}
+                          userLevels={userLevels}
+                        />
+                      </div>
+                      <FormSubmitButtonsComponent />
+                    </>
+                  )}
+                </Form>
+              );
+            }}
+          </Formik>
+        </div>
+      ) : (
+        <EmptyMessageComponent message="User Levels not found. Please add User Level first" />
+      )}
     </PageTemplate>
   );
 }

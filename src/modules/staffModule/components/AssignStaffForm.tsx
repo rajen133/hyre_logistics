@@ -6,15 +6,16 @@ import { AssignLevelFormInterface } from "../interface";
 import { MyCheckInput } from "components";
 import { IconTypeEnum } from "interfaces";
 
-const AssignStaffForm = () => {
+const AssignStaffForm = ({
+  informationOptionsObject,
+  staffOptionsObject,
+  userLevels,
+}) => {
   const { values } = useFormikContext<AssignLevelFormInterface[]>();
-  const {
-    options: { userLevels },
-    optionObjects: { informationOptionsObject, staffOptionsObject },
-  } = useContext(OptionContext);
   const userLevelOptions = useMemo(() => {
     return decodeUserLevelOptionsHandler(userLevels);
   }, [userLevels]);
+
   return (
     <table className={"table w-full text-left"}>
       <thead>
@@ -42,8 +43,9 @@ const AssignStaffForm = () => {
               <td>{key + 1}</td>
               <td>{getFullNameHandler(staffOptionsObject?.[e?.staff_id])}</td>
               <td>
-                {informationOptionsObject?.[e?.position_id]?.sub_category ||
-                  "-"}
+                {informationOptionsObject?.[
+                  staffOptionsObject?.[e?.staff_id].position_id
+                ]?.sub_category || "-"}
               </td>
               {userLevelOptions?.map((_e, _key) => {
                 return (
