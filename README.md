@@ -1,4 +1,4 @@
-# GS Caps - Complete School Management System README ✨
+# GS Caps - Complete School Management System ✨
 
 ### Project Description ️🕵
 
