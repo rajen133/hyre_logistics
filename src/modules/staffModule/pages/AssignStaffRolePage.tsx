@@ -34,6 +34,7 @@ function AssignStaffRolePage() {
         if (e?.position_id) {
           delete e["position_id"];
         }
+        e.tenant_id = profileDetails.tenant_id;
         payload.push({
           ...e,
         });
@@ -64,7 +65,6 @@ function AssignStaffRolePage() {
                 return {
                   staff_id: e?.id,
                   user_level_id: e?.user_level_id,
-                  position_id: e?.position_id,
                   tenant_id: profileDetails?.tenant_id,
                 };
               }),
