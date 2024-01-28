@@ -21,7 +21,7 @@ interface ContextInterface {
     editStudentHandler(
       values,
       actions?: FormikHelpers<StudentInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     deleteStudentHandler(item: string, callback?: HandlerCallbackInterface);
   };
@@ -69,10 +69,10 @@ const DataContextProvider = () => {
     async importStudentDetailsHandler(values) {
       try {
         setLoadingState(true);
-        await postApi(ApiUrl.student.post_importStudent, {
+        const res = await postApi(ApiUrl.student.post_importStudent, {
           ...values,
         });
-        setSuccessState(true, "Staff file imported successfully.");
+        setSuccessState(true, res?.data.message);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -120,7 +120,7 @@ const DataContextProvider = () => {
     editStudentHandler: async (
       values,
       actions: FormikHelpers<StudentInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -129,7 +129,7 @@ const DataContextProvider = () => {
         if (isEdit) {
           res = await putApi(
             ApiUrl.student.put_editStudent(values?.id),
-            values
+            values,
           );
           message = "Student updated successfully";
         } else {
@@ -149,7 +149,7 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
@@ -160,11 +160,11 @@ const DataContextProvider = () => {
     },
     deleteStudentHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this Student?"
+          "Are you sure you want to delete this Student?",
         );
         if (!isConfirm) {
           return;
