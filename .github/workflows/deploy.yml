@@ -1,7 +1,7 @@
 name: "Deploy"
 
 env:
-  APP_NAME: "react"
+  APP_NAME: "GS Caps"
   COMPONENT_NAME: "frontend"
 on:
   push:
@@ -87,6 +87,7 @@ jobs:
             rm package-lock.json
             npm install && npm run build
       - name: Send Completed notification
+        if: ${{ success() }}
         id: completed
         uses: slackapi/slack-github-action@v1.25.0
         with:
@@ -97,6 +98,50 @@ jobs:
                 {
                   "pretext": ":white_check_mark: Deployment completed",
                   "color": "#0D9276",
+                  "fields": [
+                    {
+                      "title": "Author",
+                      "short": true,
+                      "value": "${{github.actor}}"
+                    },
+                    {
+                      "title": "Platform",
+                      "short": true,
+                      "value": "GS Caps"
+                    },
+                    {
+                      "title": "Environment",
+                      "short": true,
+                      "value": "${{ github.event.inputs.ENV_LABEL }}"
+                    },
+                    {
+                      "title": "Component Type",
+                      "short": true,
+                      "value": "Interface"
+                    },
+                    {
+                      "title": "Component Name",
+                      "short": true,
+                      "value": "Frontend"
+                    }
+                  ]
+                }
+              ]
+            }
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT }}
+      - name: Send Failed notification
+        if: ${{ failure() }}
+        id: failed
+        uses: slackapi/slack-github-action@v1.25.0
+        with:
+          channel-id: ${{ secrets.SLACK_CHANNEL }}
+          payload: |
+            {
+              "attachments": [
+                {
+                  "pretext": ":red_circle: Deployment failed",
+                  "color": "#BF3131",
                   "fields": [
                     {
                       "title": "Author",
