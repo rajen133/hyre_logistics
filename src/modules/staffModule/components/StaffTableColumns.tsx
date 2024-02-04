@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
+  PermissionEnum,
   QueryStringEnum,
   StaffInterface,
   TableColumnInterface,
@@ -9,7 +10,9 @@ import {
 import { MyMoreOptionButton, UserTableProfile } from "components";
 import { OptionContext } from "context";
 import { PageLinks } from "routes";
+
 import { StaffContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const {
@@ -26,6 +29,13 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
     handlers: { deleteStaffHandler, getStaffsHandler },
   } = useContext(StaffContext);
   const navigate = useNavigate();
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.STAFF_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.STAFF_UPDATE);
+  const canTeachingDetails = checkHaveAccess(
+    PermissionEnum.STAFF_TEACHING_DETAILS
+  );
+
   return [
     {
       title: "S.N",
@@ -100,28 +110,30 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
                   navigate(PageLinks.staff.viewStaffDetails(renderData?.id));
                 },
               },
-              isTeacher && {
-                name: "Teaching Details",
-                handler() {
-                  navigate(
-                    PageLinks.staff.teachingDetails +
-                      `?${QueryStringEnum.STAFF_ID}=${renderData?.id}`
-                  );
+              canTeachingDetails &&
+                isTeacher && {
+                  name: "Teaching Details",
+                  handler() {
+                    navigate(
+                      PageLinks.staff.teachingDetails +
+                        `?${QueryStringEnum.STAFF_ID}=${renderData?.id}`
+                    );
+                  },
                 },
-              },
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.staff.editStaffDetails(renderData?.id));
                 },
               },
+              // TODO: assign user level
               {
                 name: "Assign user level",
                 handler() {
                   navigate(PageLinks.staff.assignUserLevel(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteStaffHandler(renderData?.id, {

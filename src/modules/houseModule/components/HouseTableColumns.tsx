@@ -3,14 +3,22 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { MyMoreOptionButton } from "components";
-import { HouseInterface, TableColumnInterface } from "interfaces";
+import {
+  HouseInterface,
+  PermissionEnum,
+  TableColumnInterface,
+} from "interfaces";
 import { HouseContext } from "../context";
+import { useAuthorizationHook } from "../../../hooks";
 
 function HouseTableColumns(): TableColumnInterface<HouseInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteHouseHandler, getHousesHandler },
   } = useContext(HouseContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.HOUSE_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.HOUSE_UPDATE);
   return [
     {
       title: "S.N",
@@ -36,13 +44,13 @@ function HouseTableColumns(): TableColumnInterface<HouseInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.house.editHouse(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHouseHandler(renderData?.id, {

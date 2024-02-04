@@ -2,12 +2,17 @@ import React, { useContext } from "react";
 
 import { useNavigate } from "react-router-dom";
 
-import { LevelInterface, TableColumnInterface } from "interfaces";
+import {
+  LevelInterface,
+  PermissionEnum,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { OptionContext } from "context";
 
 import { LevelContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function LevelTableColumns(): TableColumnInterface<LevelInterface>[] {
   const navigate = useNavigate();
@@ -17,6 +22,9 @@ function LevelTableColumns(): TableColumnInterface<LevelInterface>[] {
   const {
     optionObjects: { gradeOptionsObject },
   } = useContext(OptionContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.LEVEL_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.LEVEL_UPDATE);
   return [
     {
       title: "S.N",
@@ -50,13 +58,13 @@ function LevelTableColumns(): TableColumnInterface<LevelInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.gradeLevel.edit(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

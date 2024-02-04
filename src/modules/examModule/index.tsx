@@ -1,15 +1,37 @@
-import React from 'react';
-import { Route } from 'react-router-dom';
-import { ParamsStringEnum } from 'interfaces';
+import React from "react";
+import { Route } from "react-router-dom";
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { AuthWrapper } from "components";
 
-import { EditExamPage, ExamPage } from './pages';
-import { DataContextProvider } from './context';
+import { EditExamPage, ExamPage } from "./pages";
+import { DataContextProvider } from "./context";
 function Index() {
   return (
     <Route path="/examinations/exams" Component={DataContextProvider}>
-      <Route path={'create'} element={<EditExamPage />} />
-      <Route path={`edit/:${ParamsStringEnum.ID}`} element={<EditExamPage />} />
-      <Route path={''} element={<ExamPage />} />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.EXAMINATION_CREATE}>
+            <EditExamPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={`edit/:${ParamsStringEnum.ID}`}
+        element={
+          <AuthWrapper permission={PermissionEnum.EXAMINATION_UPDATE}>
+            <EditExamPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.EXAMINATION_VIEW}>
+            <ExamPage />
+          </AuthWrapper>
+        }
+      />
     </Route>
   );
 }

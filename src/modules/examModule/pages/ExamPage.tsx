@@ -3,8 +3,13 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { FilterComponent, MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  TableComponent,
+} from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { usePageQueryHook } from "hooks";
 import { PageLinks } from "routes";
 
@@ -39,12 +44,14 @@ function ExamPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <FilterComponent haveExamType />
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.exam.createExam)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.EXAMINATION_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.exam.createExam)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{
@@ -59,7 +66,7 @@ function ExamPage() {
                     priority: e?.priority,
                     exam_id: e?.data?.id,
                   };
-                }),
+                })
               );
             },
           }}

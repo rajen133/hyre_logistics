@@ -1,9 +1,14 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { StudentInterface, TableColumnInterface } from "interfaces";
+import {
+  PermissionEnum,
+  StudentInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
 import { PageLinks } from "routes";
+import { useAuthorizationHook } from "hooks";
 
 import { StudentContext } from "../context";
 
@@ -14,6 +19,9 @@ function StudentTableColumns(
   const {
     handlers: { deleteStudentHandler, getStudentsHandler },
   } = useContext(StudentContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.STUDENT_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.STUDENT_UPDATE);
 
   return [
     {
@@ -100,13 +108,13 @@ function StudentTableColumns(
                   );
                 },
               },
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.student.editStudent(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteStudentHandler(renderData?.id, {

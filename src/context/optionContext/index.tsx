@@ -1,4 +1,4 @@
-import React, { useContext, createContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
@@ -7,8 +7,11 @@ import {
   ExamTypesInterface,
   HouseInterface,
   InformationInterface,
+  PermissionEnum,
+  YearEnumStatus,
   YearInterface,
 } from "interfaces";
+import { useAuthorizationHook } from "hooks";
 
 import { AppContext } from "../appContext";
 import { OptionContextInterface } from "./interfaces";
@@ -76,6 +79,11 @@ export const OptionContext = createContext<OptionContextInterface>({
 });
 
 const OptionProvider = ({ children }) => {
+  const {
+    state: { isAuthenticated, profileDetails },
+    handlers: { setActiveYearHandler },
+  } = useContext(AppContext);
+  const { checkHaveAccess } = useAuthorizationHook();
   const [yearType, setYearType] = useState([]);
   const [staffOptions, setStaffOptions] = useState([]);
   const [gradeOptions, setGradeOptions] = useState([]);
@@ -112,7 +120,62 @@ const OptionProvider = ({ children }) => {
   const [staffOptionsObject, setStaffOptionsObject] = useState({});
   const [questionCategoryOptionsObject, setQuestionCategoryOptionsObject] =
     useState({});
+  useEffect(() => {
+    (async () => {
+      if (!isAuthenticated) return;
+      const haveRoomAccess = checkHaveAccess(PermissionEnum.ROOM_VIEW);
+      const haveRackAccess = checkHaveAccess(PermissionEnum.RACK_VIEW);
+      const haveSectionAccess = checkHaveAccess(PermissionEnum.SECTION_VIEW);
+      const haveGradeAccess = checkHaveAccess(PermissionEnum.GRADE_VIEW);
+      const haveHouseAccess = checkHaveAccess(PermissionEnum.HOUSE_VIEW);
+      const haveYearAccess = checkHaveAccess(PermissionEnum.YEAR_VIEW);
+      const haveBankAccess = checkHaveAccess(PermissionEnum.BANK_VIEW);
+      const haveSubjectAccess = checkHaveAccess(PermissionEnum.SUBJECT_VIEW);
+      const haveExamTypeAccess = checkHaveAccess(PermissionEnum.EXAM_TYPE_VIEW);
+      const haveExaminationAccess = checkHaveAccess(
+        PermissionEnum.EXAMINATION_VIEW
+      );
+      const haveQuestionCategoryAccess = checkHaveAccess(
+        PermissionEnum.QUESTION_CATEGORY_VIEW
+      );
+      const haveStaffAccess = checkHaveAccess(PermissionEnum.STAFF_VIEW);
+      const haveBookAccess = checkHaveAccess(PermissionEnum.BOOK_VIEW);
+      const isOnlyAdmin = checkHaveAccess(null, true);
+      const haveStreamAccess = checkHaveAccess(PermissionEnum.STREAM_VIEW);
+      const haveLevelAccess = checkHaveAccess(PermissionEnum.LEVEL_VIEW);
+      await Promise.all([
+        haveRoomAccess && handlers.getRoomOptionsHandler(),
+        haveRackAccess && handlers.getRackOptionsHandler(),
+        handlers.getInformationHandler(),
+        haveSectionAccess && handlers.getSectionOptionsHandler(),
+        haveGradeAccess && handlers.getGradeOptionsHandler(),
+        haveHouseAccess && handlers.getHouseOptionsHandler(),
+        haveYearAccess && handlers.getYearOptionsHandler(),
+        haveBankAccess && handlers.getBankOptionsHandler(),
+        haveSubjectAccess && handlers.getSubjectOptionsHandler(),
+        haveExamTypeAccess && handlers.getExamTypeOptionsHandler(),
+        haveExaminationAccess && handlers.getExamOptionsHandler(),
+        haveQuestionCategoryAccess &&
+          handlers.getQuestionCategoryOptionsHandler(),
+        haveStaffAccess && handlers.getStaffOptionsHandler(),
+        haveBookAccess && handlers.getBookOptionsHandler(),
+        isOnlyAdmin && handlers.getUserLevelOptionHandler(),
+        haveStreamAccess && handlers.getStreamOptionsHandler(),
+        haveLevelAccess && handlers.getGradeLevelOptionsHandler(),
+      ]);
+    })();
+  }, [isAuthenticated]);
 
+  useEffect(() => {
+    if (isAuthenticated && yearOptions?.length > 0) {
+      const activeYear = yearOptions?.find(
+        (e) => e?.status === YearEnumStatus.ACTIVE
+      );
+      if (activeYear) {
+        setActiveYearHandler(activeYear?.id);
+      }
+    }
+  }, [isAuthenticated, yearOptions]);
   const {
     handlers: { setErrorState },
   } = useContext(AppContext);
@@ -359,7 +422,13 @@ const OptionProvider = ({ children }) => {
     getGradeOptionsHandler: async () => {
       try {
         const res = await getApi(ApiUrl.grade.get_grades);
-        const data = res?.data;
+        let data = res?.data;
+        let teachingDetails = profileDetails?.teaching_details;
+        if (teachingDetails) {
+          data = data.filter((e) => {
+            return teachingDetails?.some((_e) => _e?.id == e?.id);
+          });
+        }
         setGradeOptions(data);
         let gradeOptionsObject = {};
         data?.map((e) => {

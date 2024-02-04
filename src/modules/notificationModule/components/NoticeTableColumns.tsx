@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import {
   EventVisibilityEnum,
   NoticeInterface,
+  PermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
@@ -11,13 +12,16 @@ import { PageLinks } from "routes";
 import { decodeTargetNameHandler } from "utils";
 
 import { NoticeContext } from "../context";
+import { useAuthorizationHook } from "../../../hooks";
 
 function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { getNoticeHandler, deleteNoticeHandler },
   } = useContext(NoticeContext);
-
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.NOTICE_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.NOTICE_UPDATE);
   return [
     {
       title: "S.N",
@@ -83,13 +87,13 @@ function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.notice.edit(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteNoticeHandler(renderData?.id, {

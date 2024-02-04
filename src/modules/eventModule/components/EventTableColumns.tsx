@@ -6,6 +6,7 @@ import moment from "moment";
 import {
   EventInterface,
   EventTypeEnum,
+  PermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
@@ -13,13 +14,16 @@ import { PageLinks } from "routes";
 
 import { EventContext } from "../context";
 import { decodeTargetNameHandler } from "utils";
+import { useAuthorizationHook } from "hooks";
 
 function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteEventHandler, getEventHandler },
   } = useContext(EventContext);
-
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.EVENT_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.EVENT_UPDATE);
   return [
     {
       title: "S.N",
@@ -82,13 +86,13 @@ function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.event.edit(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteEventHandler(renderData?.id, {

@@ -1,15 +1,23 @@
 import React, { useContext } from "react";
-import { BankInterface, TableColumnInterface } from "interfaces";
-import { BankContext } from "../context";
+import {
+  BankInterface,
+  PermissionEnum,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
+import { useAuthorizationHook } from "hooks";
+import { BankContext } from "../context";
 
 function BankTableColumns(): TableColumnInterface<BankInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteBankHandler, getBanksHandler },
   } = useContext(BankContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.BANK_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.BANK_UPDATE);
   return [
     {
       title: "S.N",
@@ -35,13 +43,13 @@ function BankTableColumns(): TableColumnInterface<BankInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.bank.editBank(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteBankHandler(renderData?.id, {

@@ -1,4 +1,4 @@
-import { IconTypeEnum, NavLinkInterface } from "interfaces";
+import { IconTypeEnum, NavLinkInterface, PermissionEnum } from "interfaces";
 import { PageLinks } from "./index";
 import { getIconHelper } from "utils";
 
@@ -17,16 +17,19 @@ export const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.student?.createStudent,
         name: "Add",
+        slug: PermissionEnum.STUDENT_CREATE,
         id: "student-create",
       },
       {
         path: PageLinks?.student?.viewStudent,
         name: "List",
+        slug: PermissionEnum.STUDENT_VIEW,
         id: "student-list",
       },
       {
         path: PageLinks?.student?.importData,
         name: "Import",
+        slug: PermissionEnum.STUDENT_IMPORT,
         id: "student-import",
       },
     ],
@@ -39,26 +42,31 @@ export const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.staff?.createStaff,
         name: "Add",
+        slug: PermissionEnum.STAFF_CREATE,
         id: "staff-Add",
       },
       {
         path: PageLinks?.staff?.viewStaff,
         name: "List",
+        slug: PermissionEnum.STAFF_VIEW,
         id: "staff-list",
       },
       {
         path: PageLinks?.staff?.teachingDetails,
         name: "Teaching Details",
+        slug: PermissionEnum.STAFF_TEACHING_DETAILS,
         id: "staff-teaching-details",
       },
       {
         path: PageLinks?.staff?.assignRole,
         name: "Assign User Role",
+        slug: PermissionEnum.STAFF_USER_ROLE,
         id: "staff-assign-user-role",
       },
       {
         path: PageLinks?.staff?.importData,
         name: "Import",
+        slug: PermissionEnum.STAFF_IMPORT,
         id: "student-import",
       },
     ],
@@ -71,11 +79,13 @@ export const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.assignments?.createAssignment,
         name: "Add",
+        slug: PermissionEnum.ASSIGNMENT_CREATE,
         id: "assignment-create",
       },
       {
         path: PageLinks?.assignments?.listAssignment,
         name: "List",
+        slug: PermissionEnum.ASSIGNMENT_VIEW,
         id: "assignment-list",
       },
     ],
@@ -87,6 +97,7 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         name: "Student",
+        slug: PermissionEnum.ATTENDANCE_UPDATE,
         id: "submenu-student-attendance",
         path: PageLinks?.studentAttendance?.list,
       },
@@ -101,11 +112,13 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.question?.create,
         name: "Add",
         id: "question-Add",
+        slug: PermissionEnum.QUESTION_CREATE,
       },
       {
         path: PageLinks?.question?.list,
         name: "List",
         id: "question-list",
+        slug: PermissionEnum.QUESTION_VIEW,
       },
       // {
       //   path: PageLinks?.question?.generateQuestion,
@@ -123,17 +136,19 @@ export const NavLinks: NavLinkInterface[] = [
         name: "Exam",
         id: "submenu-exam",
         path: PageLinks?.exam?.listExam,
+        slug: PermissionEnum.EXAMINATION_VIEW,
       },
       {
         name: "Grade wise Exam",
         id: "submenu-grade-exam",
+        slug: PermissionEnum.GRADE_WISE_EXAM_VIEW,
         path: PageLinks?.gradeExam?.listGradeExam,
       },
       {
         name: "Exam Schedule",
         path: PageLinks?.gradeExam?.examSchedule,
         id: "submenu-schedule",
-        children: [],
+        slug: PermissionEnum.GRADE_WISE_EXAM_EXAM_SCHEDULE,
       },
     ],
   },
@@ -146,11 +161,13 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.result?.create,
         name: "Grade wise Marks",
         id: "grade-wise-marks",
+        slug: PermissionEnum.RESULT_GRADE_WISE_MARKS,
       },
       {
         path: PageLinks?.result?.marksheet,
         name: "Grade-Sheet",
         id: "submenu-grade-sheet",
+        slug: PermissionEnum.MARKSHEET_GRADE_WISE_MARKS,
       },
       {
         path: PageLinks?.result?.publish,
@@ -166,26 +183,31 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         name: "Book",
+        slug: PermissionEnum.BOOK_VIEW,
         id: "submenu-list-book",
         path: PageLinks?.book?.list,
       },
       {
         name: "Import Book",
+        slug: PermissionEnum.BOOK_IMPORT,
         id: "submenu-list-import",
         path: PageLinks?.book?.import,
       },
       {
         name: "Room",
+        slug: PermissionEnum.ROOM_VIEW,
         id: "submenu-library-room",
         path: PageLinks?.room?.list,
       },
       {
         name: "Rack",
+        slug: PermissionEnum.RACK_VIEW,
         id: "submenu-library-rack",
         path: PageLinks?.rack?.list,
       },
       {
         name: "Setting",
+        slug: PermissionEnum.LIBRARY_SETTING,
         id: "submenu-library",
         path: PageLinks?.library?.settings,
       },
@@ -199,6 +221,7 @@ export const NavLinks: NavLinkInterface[] = [
       {
         name: "Event",
         id: "submenu-event",
+        slug: PermissionEnum.EVENT_VIEW,
         path: PageLinks?.event?.list,
       },
     ],
@@ -211,11 +234,14 @@ export const NavLinks: NavLinkInterface[] = [
       {
         name: "Notice",
         id: "submenu-notice",
+        slug: PermissionEnum.NOTICE_VIEW,
         path: PageLinks?.notice?.list,
       },
       {
         name: "SMS",
         id: "submenu-sms",
+        slug: PermissionEnum.SMS_VIEW,
+
         path: PageLinks?.sms?.list,
       },
     ],
@@ -229,51 +255,65 @@ export const NavLinks: NavLinkInterface[] = [
       {
         name: "Level",
         id: "submenu-level",
+        slug: PermissionEnum.LEVEL_VIEW,
         path: PageLinks?.gradeLevel?.list,
       },
       {
         name: "Stream",
         id: "submenu-stream",
+        slug: PermissionEnum.STREAM_VIEW,
+
         path: PageLinks?.stream?.list,
       },
       {
         name: "Grade",
         id: "submenu-grade",
+        slug: PermissionEnum.GRADE_VIEW,
+
         path: PageLinks?.grade?.viewGrade,
       },
       {
         name: "Section",
         id: "submenu-section",
+        slug: PermissionEnum.SECTION_VIEW,
+
         path: PageLinks?.section?.viewSection,
       },
       {
         name: "House",
         id: "submenu-house",
+        slug: PermissionEnum.HOUSE_VIEW,
+
         path: PageLinks?.house?.viewHouse,
       },
       {
         name: "Subject",
         id: "submenu-subject",
+        slug: PermissionEnum.SUBJECT_VIEW,
         path: PageLinks?.subject?.viewSubject,
       },
       {
         name: "Year",
         id: "submenu-year",
+        slug: PermissionEnum.YEAR_VIEW,
         path: PageLinks?.year?.viewYear,
       },
       {
         name: "Bank",
         id: "submenu-bank",
+        slug: PermissionEnum.BANK_VIEW,
         path: PageLinks?.bank?.listBank,
       },
       {
         name: "Exam Type",
         id: "submenu-exam-type",
+        slug: PermissionEnum.EXAM_TYPE_VIEW,
         path: PageLinks?.examTypes?.listExamTypes,
       },
       {
         name: "Question Category",
         id: "submenu-question",
+        slug: PermissionEnum.QUESTION_CATEGORY_VIEW,
         path: PageLinks?.questionCategory?.list,
       },
     ],
@@ -282,14 +322,17 @@ export const NavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum?.CONFIGURATION),
     name: "Platform Setting",
     id: "menu-platform-setting",
+
     children: [
       {
         name: "User Level",
         id: "submenu-user-level",
+        isAdminOnly: true,
         path: PageLinks?.userLevel?.list,
       },
       {
         name: "Permissions",
+        isAdminOnly: true,
         id: "submenu-assign-permission",
         path: PageLinks?.userLevel?.assignPermission,
       },

@@ -1,16 +1,21 @@
 import React, { useContext, useEffect, useMemo } from "react";
-import { useNavigate ,Outlet} from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, StaffInterface } from "interfaces";
-import { FilterComponent, MyButton, TableComponent } from "components";
+import { OptionContext } from "context";
+import { searchArrayObjectHandler } from "utils";
+import { IconTypeEnum, PermissionEnum, StaffInterface } from "interfaces";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  TableComponent,
+} from "components";
 
 import { StaffTableColumns } from "../components";
 import { StaffContext } from "../context";
-import { searchArrayObjectHandler } from "utils";
-import { OptionContext } from "../../../context";
 
 function StaffPage() {
   const navigate = useNavigate();
@@ -62,12 +67,14 @@ function StaffPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between"}>
           <FilterComponent haveSearch havePosition haveStaffType />
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.staff.createStaff)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.STAFF_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.staff.createStaff)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

@@ -2,12 +2,12 @@ import React, { useContext, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { PageLinks } from "routes";
+import { AuthWrapper, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 
 import { BankContext } from "../context";
 import { BankTableColumns } from "../components";
-import { PageLinks } from "../../../routes";
 
 function BankPage() {
   const navigate = useNavigate();
@@ -32,12 +32,14 @@ function BankPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.bank.createBank)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.BANK_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.bank.createBank)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

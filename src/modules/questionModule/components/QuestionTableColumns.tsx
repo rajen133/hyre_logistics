@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { MyMoreOptionButton } from "components";
 import {
+  PermissionEnum,
   QuestionInterface,
   QuestionTextTypeEnum,
   QuestionTypeEnum,
@@ -13,6 +14,7 @@ import {
 } from "interfaces";
 
 import { DataContext } from "../context";
+import { useAuthorizationHook } from "../../../hooks";
 
 function QuestionTableColumns(
   query
@@ -28,6 +30,10 @@ function QuestionTableColumns(
   const {
     handlers: { deleteHandler, getListsHandler },
   } = useContext(DataContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.QUESTION_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.QUESTION_UPDATE);
+
   return [
     {
       title: "S.N",
@@ -112,14 +118,13 @@ function QuestionTableColumns(
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.question.edit(renderData?.id));
                 },
               },
-
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

@@ -1,9 +1,9 @@
-import { PreferenceInterface } from "./preference.interface";
+import { PermissionEnum, PreferenceInterface } from "interfaces";
 
 export interface Role {
   id: string;
   role: string;
-  slug: string;
+  slug: "admin" | "staff" | "student";
 }
 
 export interface Tenant {
@@ -16,18 +16,26 @@ export interface Tenant {
   address?: string;
   // Add more properties as needed
 }
-
+export interface UserTeachingDetailsInterface {
+  id: string;
+  sections: {
+    id: string;
+    subjects: string[];
+  }[];
+}
 export interface UserInterface {
   email: string;
   id: string;
   image: string;
   is_admin: number;
   name: string;
-  permissions: any[]; // Change 'any[]' to the appropriate type if you have more information about this property.
+  permissions: PermissionEnum[];
+  business_permission: PermissionEnum[];
   role: Role;
   role_id: string;
   status: number;
   tenant: Partial<Tenant>;
   tenant_id: string;
   preference?: PreferenceInterface;
+  teaching_details: UserTeachingDetailsInterface[];
 }

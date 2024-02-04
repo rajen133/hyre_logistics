@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import {
   IconTypeEnum,
+  PermissionEnum,
   TableColumnInterface,
   YearEnumStatus,
   YearInterface,
@@ -12,6 +13,7 @@ import { AppContext, OptionContext } from "context";
 import { getIconHelper } from "utils";
 
 import { YearContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   const navigate = useNavigate();
@@ -24,6 +26,11 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   } = useContext(OptionContext);
   const ToggleOnIcon = getIconHelper(IconTypeEnum.TOGGLE_ON);
   const ToggleOffIcon = getIconHelper(IconTypeEnum.TOGGLE_OFF);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.YEAR_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.YEAR_UPDATE);
+  const canSetActiveYear = checkHaveAccess(null, true);
+
   return [
     {
       title: "S.N",
@@ -59,6 +66,7 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
         return (
           <div
             onClick={() =>
+              canSetActiveYear &&
               setActiveYearHandler(renderData?.id, {
                 onSuccess() {
                   getYearsHandler();
@@ -82,13 +90,13 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.year.editYear(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteYearHandler(renderData?.id, {

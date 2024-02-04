@@ -4,9 +4,14 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum } from "interfaces";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { usePageQueryHook } from "hooks";
-import { FilterComponent, MyButton, TableComponent } from "components";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  TableComponent,
+} from "components";
 
 import { NoticeContext } from "../context";
 import { EventTableColumns } from "../components";
@@ -34,12 +39,14 @@ function NoticePage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <FilterComponent haveEventTarget haveNoticeType haveDateFilter />
-          <MyButton
-            colorType={"primary"}
-            name={"New Notice"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.notice.create)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.NOTICE_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"New Notice"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.notice.create)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

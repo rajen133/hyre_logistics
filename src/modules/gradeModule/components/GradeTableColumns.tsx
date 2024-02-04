@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import {
   GradeInterface,
+  PermissionEnum,
   QueryStringEnum,
   TableColumnInterface,
 } from "interfaces";
@@ -8,12 +9,18 @@ import { MyMoreOptionButton } from "components";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 import { GradeContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteGradeHandler, getGradeHandler },
   } = useContext(GradeContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.GRADE_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.GRADE_UPDATE);
+  const canAssignSection = checkHaveAccess(PermissionEnum.GRADE_ASSIGN_SECTION);
+  const canAssignSubject = checkHaveAccess(PermissionEnum.GRADE_ASSIGN_SUBJECT);
   return [
     {
       title: "S.N",
@@ -39,13 +46,13 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.grade.editGrade(renderData?.id));
                 },
               },
-              {
+              canAssignSubject && {
                 name: "Assign Subject",
                 handler() {
                   navigate({
@@ -54,13 +61,13 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
                   });
                 },
               },
-              {
+              canAssignSection && {
                 name: "Assign Section",
                 handler() {
                   navigate(PageLinks.grade.assignSection(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteGradeHandler(renderData?.id, {

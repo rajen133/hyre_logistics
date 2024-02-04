@@ -1,15 +1,25 @@
 import React, { useContext } from "react";
-import { SectionInterface, TableColumnInterface } from "interfaces";
-import { MyButton, MyMoreOptionButton } from "components";
+import {
+  PermissionEnum,
+  SectionInterface,
+  TableColumnInterface,
+} from "interfaces";
+import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
 import { SectionContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteSectionHandler, getSectionsHandler },
   } = useContext(SectionContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.SECTION_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.SECTION_UPDATE);
+  const canAssignGrade = checkHaveAccess(PermissionEnum.GRADE_ASSIGN_SECTION);
+
   return [
     {
       title: "S.N",
@@ -35,19 +45,19 @@ function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.section.editSection(renderData?.id));
                 },
               },
-              {
+              canAssignGrade && {
                 name: "Associate Class",
                 handler() {
                   navigate(PageLinks.section.assignGrade(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteSectionHandler(renderData?.id, {

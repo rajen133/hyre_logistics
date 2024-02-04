@@ -2,8 +2,8 @@ import React, { useContext, useEffect } from "react";
 
 import { Outlet, useNavigate } from "react-router-dom";
 
-import { MyButton, TableComponent } from "components";
-import { IconTypeEnum, SectionInterface } from "interfaces";
+import { AuthWrapper, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum, SectionInterface } from "interfaces";
 import { PageTemplate } from "templates";
 import { PageLinks } from "routes";
 
@@ -33,12 +33,14 @@ function SectionPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.section.createSection)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.SECTION_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.section.createSection)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

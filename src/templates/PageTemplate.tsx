@@ -5,6 +5,8 @@ import { AppContext } from "../context";
 import getIconsHandler from "../utils/getIconsHandler";
 import { IconTypeEnum } from "../interfaces";
 import { useNavigate } from "react-router-dom";
+import { UnAuthorizeCard } from "../components";
+import { useAuthorizationHook } from "../hooks";
 
 function PageTemplate({
   children,
@@ -13,12 +15,14 @@ function PageTemplate({
   isFloatingLogButton,
   transparentBg,
   haveBackPath,
+  permission,
 }: PageTemplateInterface) {
   const navigate = useNavigate();
   const {
     state: { isAuthenticated },
   } = useContext(AppContext);
   const LeftArrow = getIconsHandler(IconTypeEnum.LEFT_ARROW);
+
   return (
     <div
       className={"grid overflow-y-scroll hideScroll px-5"}
@@ -44,7 +48,6 @@ function PageTemplate({
           </div>
         )}
       </div>
-
       <div
         className={`${
           !transparentBg ? "bg-white  p-5" : " py-2"

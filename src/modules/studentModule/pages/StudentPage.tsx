@@ -6,8 +6,13 @@ import { OptionContext } from "context";
 import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
 import { searchArrayObjectHandler } from "utils";
-import { IconTypeEnum, StudentInterface } from "interfaces";
-import { FilterComponent, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum, StudentInterface } from "interfaces";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  TableComponent,
+} from "components";
 
 import { StudentTableColumns } from "../components";
 import { StudentContext } from "../context";
@@ -69,12 +74,14 @@ function StudentPage() {
             haveYearFilter
             haveSectionFilter
           />
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.student.createStudent)}
-          />
+          <AuthWrapper permission={PermissionEnum.STUDENT_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.student.createStudent)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

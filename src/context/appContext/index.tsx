@@ -1,14 +1,13 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useEffect, useState } from "react";
 
 import { toast, ToastContainer } from "react-toastify";
 
 import { apiUrl, clearAuthToken, getAuthToken, setAuthToken } from "utils";
-import { AuthTokenENUM, UserInterface, YearEnumStatus } from "interfaces";
+import { AuthTokenENUM, UserInterface } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { Loader } from "components";
 import { PageLinks } from "routes";
 import { Api } from "services";
-import { OptionContext } from "context";
 import { useConfirmHook } from "hooks";
 
 import { AppContextInterface } from "./interfaces";
@@ -54,28 +53,7 @@ const AppProvider = ({ children }) => {
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const { confirm } = useConfirmHook();
   const navigate = useNavigate();
-  const {
-    options: { yearOptions },
-    handlers: {
-      getUserLevelOptionHandler,
-      getBookOptionsHandler,
-      getRackOptionsHandler,
-      getRoomOptionsHandler,
-      getInformationHandler,
-      getSectionOptionsHandler,
-      getGradeOptionsHandler,
-      getHouseOptionsHandler,
-      getYearOptionsHandler,
-      getBankOptionsHandler,
-      getSubjectOptionsHandler,
-      getExamTypeOptionsHandler,
-      getExamOptionsHandler,
-      getStaffOptionsHandler,
-      getQuestionCategoryOptionsHandler,
-      getGradeLevelOptionsHandler,
-      getStreamOptionsHandler,
-    },
-  } = useContext(OptionContext);
+
   const { getApi } = Api();
 
   const logoutRedirectHandler = () => {
@@ -84,64 +62,34 @@ const AppProvider = ({ children }) => {
 
   const getCurrentProfileHandler = async () => {
     try {
-      setAuthLoading(true);
       const res = await getApi(apiUrl?.auth?.get_currentUser);
-      setProfileDetails(res?.data);
+      const data = res?.data;
+      setProfileDetails(data);
       setAuthenticated(true);
     } catch (error) {
       setErrorState(true, error?.message);
-    } finally {
-      setAuthLoading(false);
     }
   };
 
   const authCheckHandler = async () => {
     try {
       if (getAuthToken()) {
-        await Promise.all([
-          getRoomOptionsHandler(),
-          getRackOptionsHandler(),
-          getCurrentProfileHandler(),
-          getInformationHandler(),
-          getSectionOptionsHandler(),
-          getGradeOptionsHandler(),
-          getHouseOptionsHandler(),
-          getYearOptionsHandler(),
-          getBankOptionsHandler(),
-          getSubjectOptionsHandler(),
-          getExamTypeOptionsHandler(),
-          getExamOptionsHandler(),
-          getQuestionCategoryOptionsHandler(),
-          getStaffOptionsHandler(),
-          getBookOptionsHandler(),
-          getUserLevelOptionHandler(),
-          getStreamOptionsHandler(),
-          getGradeLevelOptionsHandler(),
-        ]);
+        setAuthLoading(true);
+        await getCurrentProfileHandler();
       } else {
         logoutRedirectHandler();
       }
     } catch (err) {
       // setErrorState(true, err?.message);
     } finally {
+      setAuthLoading(false);
     }
   };
   useEffect(() => {
     (async () => {
       await authCheckHandler();
     })();
-  }, [isAuthenticated]);
-  //set active year
-  useEffect(() => {
-    if (isAuthenticated && yearOptions?.length > 0) {
-      const activeYear = yearOptions?.find(
-        (e) => e?.status === YearEnumStatus.ACTIVE
-      );
-      if (activeYear) {
-        setActiveYear(activeYear?.id);
-      }
-    }
-  }, [isAuthenticated, yearOptions]);
+  }, []);
 
   // dispatch handlers
   const loginHandler = async (token: string) => {

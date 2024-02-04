@@ -27,6 +27,7 @@ function UseOptionHook(props?: PropsInterface) {
   const fetchGradeExam = props?.fetchGradeExam;
   const { getApi } = Api();
   const {
+    state: { profileDetails },
     handlers: { setErrorState },
   } = useContext(AppContext);
   const [gradeSubjectOptions, setGradeSubjectOptions] = useState<
@@ -62,7 +63,15 @@ function UseOptionHook(props?: PropsInterface) {
   };
   const getSectionOptionsHandler = (grade_id: string): SectionInterface[] => {
     if (grade_id) {
-      const sections = gradeOptions?.find((e) => e?.id === grade_id)?.sections;
+      let sections = gradeOptions?.find((e) => e?.id === grade_id)?.sections;
+      if (profileDetails?.teaching_details) {
+        const assignSections =
+          profileDetails?.teaching_details?.find((e) => e?.id == grade_id)
+            ?.sections || [];
+        sections = sections.filter((e) => {
+          return assignSections?.some((_e) => _e?.id == e?.id);
+        });
+      }
       return sections;
     }
     return [];
@@ -92,13 +101,30 @@ function UseOptionHook(props?: PropsInterface) {
     }
     return [];
   };
-  const getGradeSubjectsByYear = async (gradeID: string, yearID: string) => {
+  const getGradeSubjectsByYear = async (
+    grade_id: string,
+    year_id: string,
+    section_id?: string
+  ) => {
     try {
       setGradeSubjectOptions([]);
       let res = await getApi(
-        apiUrl.grade.get_subjectsByGradeAndYear(gradeID, yearID)
+        apiUrl.grade.get_subjectsByGradeAndYear(grade_id, year_id)
       );
-      setGradeSubjectOptions(res?.data);
+      let subjects = res?.data;
+      if (profileDetails?.teaching_details && section_id) {
+        const assignSections =
+          profileDetails?.teaching_details?.find((e) => e?.id == grade_id)
+            ?.sections || [];
+        const assignSubjects = assignSections?.find(
+          (e) => e?.id == section_id
+        )?.subjects;
+
+        subjects = subjects.filter((e) => {
+          return assignSubjects?.some((_e) => _e == e?.id);
+        });
+      }
+      setGradeSubjectOptions(subjects);
     } catch (err) {
       setErrorState(true, err?.message);
     }

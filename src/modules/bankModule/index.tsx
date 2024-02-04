@@ -1,14 +1,37 @@
-import React from 'react';
-import { Route } from 'react-router-dom';
-import { ParamsStringEnum } from 'interfaces';
-import { BankPage, EditBankPage } from './pages';
-import { BankContextProvider } from './context';
+import React from "react";
+import { Route } from "react-router-dom";
+import { AuthWrapper } from "components";
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { BankPage, EditBankPage } from "./pages";
+import { BankContextProvider } from "./context";
+
 function Index() {
   return (
     <Route path="/setup/banks" Component={BankContextProvider}>
-      <Route path={''} element={<BankPage />} />
-      <Route path={'create'} element={<EditBankPage />} />
-      <Route path={`edit/:${ParamsStringEnum.ID}`} element={<EditBankPage />} />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.BANK_VIEW}>
+            <BankPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.BANK_CREATE}>
+            <EditBankPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={`edit/:${ParamsStringEnum.ID}`}
+        element={
+          <AuthWrapper permission={PermissionEnum.BANK_UPDATE}>
+            <EditBankPage />
+          </AuthWrapper>
+        }
+      />
     </Route>
   );
 }

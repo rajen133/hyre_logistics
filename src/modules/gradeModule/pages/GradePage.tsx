@@ -2,11 +2,11 @@ import React, { useContext, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
+import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { GradeContext } from "../context";
 import { GradeTableColumns } from "../components";
-import { IconTypeEnum } from "interfaces";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 function GradePage() {
@@ -31,18 +31,25 @@ function GradePage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end gap-4"}>
-          <MyButton
-            colorType={"white"}
-            name={"Replicate Subject"}
-            iconType={IconTypeEnum.COPY}
-            onClick={() => navigate(PageLinks.grade.replicateSubject)}
-          />
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.grade.createGrade)}
-          />
+          <AuthWrapper
+            hideChild
+            permission={PermissionEnum.GRADE_ASSIGN_SUBJECT}
+          >
+            <MyButton
+              colorType={"white"}
+              name={"Replicate Subject"}
+              iconType={IconTypeEnum.COPY}
+              onClick={() => navigate(PageLinks.grade.replicateSubject)}
+            />
+          </AuthWrapper>
+          <AuthWrapper hideChild permission={PermissionEnum.GRADE_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.grade.createGrade)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

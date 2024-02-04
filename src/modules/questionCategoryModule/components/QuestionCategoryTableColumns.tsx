@@ -1,15 +1,24 @@
 import React, { useContext } from "react";
-import { QuestionCategoryInterface, TableColumnInterface } from "interfaces";
+import {
+  PermissionEnum,
+  QuestionCategoryInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
 import { DataContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function QuestionCategoryTableColumns(): TableColumnInterface<QuestionCategoryInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteHandler, getListsHandler },
   } = useContext(DataContext);
+
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.QUESTION_CATEGORY_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.QUESTION_CATEGORY_UPDATE);
   return [
     {
       title: "S.N",
@@ -30,14 +39,14 @@ function QuestionCategoryTableColumns(): TableColumnInterface<QuestionCategoryIn
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.questionCategory.edit(renderData?.id));
                 },
               },
 
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

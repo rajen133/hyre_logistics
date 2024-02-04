@@ -3,8 +3,8 @@ import React, { useContext, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { AuthWrapper, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { BookColumns } from "../components";
@@ -36,18 +36,22 @@ function BookPage() {
         <div className={"flex justify-between items-center"}>
           <div></div>
           <div className={"flex items-center gap-5"}>
-            <MyButton
-              colorType={"white"}
-              isOutline
-              name={"Add Quantity"}
-              onClick={() => navigate(PageLinks.book.quantity())}
-            />
-            <MyButton
-              colorType={"primary"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.book.create)}
-            />
+            <AuthWrapper permission={PermissionEnum.BOOK_UPDATE}>
+              <MyButton
+                colorType={"white"}
+                isOutline
+                name={"Add Quantity"}
+                onClick={() => navigate(PageLinks.book.quantity())}
+              />
+            </AuthWrapper>
+            <AuthWrapper hideChild permission={PermissionEnum.BOOK_CREATE}>
+              <MyButton
+                colorType={"primary"}
+                name={"Add"}
+                iconType={IconTypeEnum.ADD}
+                onClick={() => navigate(PageLinks.book.create)}
+              />
+            </AuthWrapper>
           </div>
         </div>
         <TableComponent

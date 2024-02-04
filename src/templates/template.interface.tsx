@@ -1,5 +1,5 @@
 import React from "react";
-import { BreadcrumbInterface } from "interfaces";
+import { BreadcrumbInterface, PermissionEnum } from "interfaces";
 
 export interface PageTemplateInterface {
   title: string;
@@ -11,4 +11,5 @@ export interface PageTemplateInterface {
     name: string;
     path?: string;
   };
+  permission?: PermissionEnum;
 }

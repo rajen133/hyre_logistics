@@ -1,27 +1,50 @@
-import React from 'react';
-import { Route } from 'react-router-dom';
-import { ParamsStringEnum } from 'interfaces';
+import React from "react";
+import { Route } from "react-router-dom";
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
 
 import {
   EditGradeExamPage,
   GradeExamPage,
   GradeExamDetailsPage,
-} from './pages';
-import { DataContextProvider } from './context';
+} from "./pages";
+import { DataContextProvider } from "./context";
+import { AuthWrapper } from "../../components";
 
 function Index() {
   return (
     <Route path="/examinations/grade-exam" Component={DataContextProvider}>
-      <Route path={'create'} element={<EditGradeExamPage />} />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.GRADE_WISE_EXAM_CREATE}>
+            <EditGradeExamPage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
-        element={<EditGradeExamPage />}
-      />{' '}
+        element={
+          <AuthWrapper permission={PermissionEnum.GRADE_WISE_EXAM_UPDATE}>
+            <EditGradeExamPage />
+          </AuthWrapper>
+        }
+      />{" "}
       <Route
         path={`details/:${ParamsStringEnum.ID}`}
-        element={<GradeExamDetailsPage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.GRADE_WISE_EXAM_VIEW}>
+            <GradeExamDetailsPage />
+          </AuthWrapper>
+        }
       />
-      <Route path={''} element={<GradeExamPage />} />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.GRADE_WISE_EXAM_VIEW}>
+            <GradeExamPage />
+          </AuthWrapper>
+        }
+      />
     </Route>
   );
 }

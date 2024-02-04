@@ -1,6 +1,6 @@
 import React from "react";
 import { DraggableProvided, DraggableStateSnapshot } from "react-beautiful-dnd";
-import { RoomInterface } from "../module";
+import { PermissionEnum, RoomInterface } from "../module";
 import { FormikHelpers } from "formik";
 
 export interface NavLinkInterface {
@@ -8,6 +8,8 @@ export interface NavLinkInterface {
   name: string;
   path?: string;
   id?: string;
+  slug?: PermissionEnum;
+  isAdminOnly?: boolean;
   children?: NavLinkInterface[];
 }
 
@@ -76,7 +78,7 @@ export interface ModuleDataContextInterface<t> {
     editDetailsHandler(
       values,
       actions?: FormikHelpers<t>,
-      callback?: HandlerCallbackInterface,
+      callback?: HandlerCallbackInterface
     );
     setPriorityHandler?(values, callback?: HandlerCallbackInterface);
     deleteHandler(itemID: string, callback?: HandlerCallbackInterface);

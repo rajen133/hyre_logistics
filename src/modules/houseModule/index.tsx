@@ -1,19 +1,38 @@
-import React from 'react';
-import { Route } from 'react-router-dom';
+import React from "react";
+import { Route } from "react-router-dom";
 
-import { ParamsStringEnum } from 'interfaces';
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { AuthWrapper } from "components";
 
-import { EditHousePage, HousePage } from './pages';
-import { HouseContextProvider } from './context';
+import { EditHousePage, HousePage } from "./pages";
+import { HouseContextProvider } from "./context";
 function Index() {
   return (
     <Route path="/setup/houses" Component={HouseContextProvider}>
-      <Route path={'create'} element={<EditHousePage />} />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.HOUSE_CREATE}>
+            <EditHousePage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
-        element={<EditHousePage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.HOUSE_UPDATE}>
+            <EditHousePage />
+          </AuthWrapper>
+        }
       />
-      <Route path={''} element={<HousePage />} />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.HOUSE_VIEW}>
+            <HousePage />
+          </AuthWrapper>
+        }
+      />
     </Route>
   );
 }

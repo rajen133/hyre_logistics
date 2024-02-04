@@ -1,21 +1,23 @@
 import React from "react";
 import { Route } from "react-router-dom";
+import { AuthWrapper } from "components";
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
+
 import {
-  EditStaffPage,
-  StaffPage,
-  StaffDetailsPage,
-  TeachingDetailsPage,
-  ImportStaffDetailsPage,
   AssignStaffRolePage,
+  EditStaffPage,
+  ImportStaffDetailsPage,
+  StaffDetailsPage,
+  StaffPage,
+  TeachingDetailsPage,
 } from "./pages";
-import { ParamsStringEnum } from "interfaces";
 import {
-  GeneralTab,
   DocumentTab,
   ExperienceTab,
-  QualificationTrainingTab,
+  GeneralTab,
   HealthTab,
   ProfessionalTab,
+  QualificationTrainingTab,
 } from "./tabs";
 
 import { StudentContextProvider } from "./context";
@@ -24,20 +26,70 @@ import { AssignUserLevelModal } from "./modal";
 function Index() {
   return (
     <Route path="/staff" Component={StudentContextProvider}>
-      <Route path={""} element={<StaffPage />}>
-        <Route path={"assign/user-level"} element={<AssignUserLevelModal />} />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.STAFF_VIEW}>
+            <StaffPage />
+          </AuthWrapper>
+        }
+      >
+        <Route
+          path={"assign/user-level"}
+          element={
+            <AuthWrapper permission={PermissionEnum.STAFF_USER_ROLE}>
+              <AssignUserLevelModal />
+            </AuthWrapper>
+          }
+        />
       </Route>
-      <Route path={"create"} element={<EditStaffPage />} />
-      <Route path={"import"} element={<ImportStaffDetailsPage />} />
-      <Route path={"teaching-details"} element={<TeachingDetailsPage />} />
-      <Route path={"assign-role"} element={<AssignStaffRolePage />} />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.STAFF_CREATE}>
+            <EditStaffPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"import"}
+        element={
+          <AuthWrapper permission={PermissionEnum.STAFF_IMPORT}>
+            <ImportStaffDetailsPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"teaching-details"}
+        element={
+          <AuthWrapper permission={PermissionEnum.STAFF_TEACHING_DETAILS}>
+            <TeachingDetailsPage />{" "}
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"assign-role"}
+        element={
+          <AuthWrapper permission={PermissionEnum.STAFF_USER_ROLE}>
+            <AssignStaffRolePage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
-        element={<EditStaffPage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.STAFF_UPDATE}>
+            <EditStaffPage />
+          </AuthWrapper>
+        }
       />
       <Route
         path={`profile/:${ParamsStringEnum.ID}/*`}
-        element={<StaffDetailsPage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.STAFF_VIEW}>
+            <StaffDetailsPage />
+          </AuthWrapper>
+        }
       >
         <Route path={""} element={<GeneralTab />} />
         <Route path={"health"} element={<HealthTab />} />

@@ -1,7 +1,8 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { AuthWrapper } from "components";
 
 import { EditEventPage, EventPage } from "./pages";
 import { EventContextProvider } from "./context";
@@ -9,11 +10,29 @@ import { EventContextProvider } from "./context";
 function Index() {
   return (
     <Route path="/event" Component={EventContextProvider}>
-      <Route path={""} element={<EventPage />} />
-      <Route path={"create"} element={<EditEventPage />} />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.EVENT_VIEW}>
+            <EventPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.EVENT_CREATE}>
+            <EditEventPage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
-        element={<EditEventPage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.EVENT_UPDATE}>
+            <EditEventPage />
+          </AuthWrapper>
+        }
       />
     </Route>
   );

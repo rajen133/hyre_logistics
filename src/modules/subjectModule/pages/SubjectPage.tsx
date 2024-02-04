@@ -3,8 +3,8 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { AuthWrapper, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { SubjectContext } from "../context";
@@ -36,12 +36,14 @@ function SubjectPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.subject.createSubject)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.SUBJECT_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.subject.createSubject)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

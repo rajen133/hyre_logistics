@@ -3,8 +3,8 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { AuthWrapper, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { QuestionCategoryTableColumns } from "../components";
@@ -33,12 +33,17 @@ function QuestionCategoryPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.questionCategory.create)}
-          />
+          <AuthWrapper
+            hideChild
+            permission={PermissionEnum.QUESTION_CATEGORY_CREATE}
+          >
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.questionCategory.create)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

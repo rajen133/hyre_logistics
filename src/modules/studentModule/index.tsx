@@ -14,21 +14,37 @@ import {
   FamilyTab,
   AdditionalTab,
 } from "./tabs";
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { AuthWrapper } from "components";
 
 function Index() {
   return (
     <Route path="/students" Component={StudentContextProvider}>
-      <Route path={""} element={<StudentPage />} />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.STUDENT_VIEW}>
+            <StudentPage />
+          </AuthWrapper>
+        }
+      />
       <Route path={"create"} element={<EditStudentPage />} />
       <Route path={"import"} element={<ImportStudentDetailsPage />} />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
-        element={<EditStudentPage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.STUDENT_UPDATE}>
+            <EditStudentPage />
+          </AuthWrapper>
+        }
       />
       <Route
         path={`profile/:${ParamsStringEnum.ID}/*`}
-        element={<StudentDetailsPage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.STUDENT_VIEW}>
+            <StudentDetailsPage />
+          </AuthWrapper>
+        }
       >
         <Route path={""} element={<GeneralTab />} />
         <Route path={"academicHistory"} element={<AcademicHistoryTab />} />

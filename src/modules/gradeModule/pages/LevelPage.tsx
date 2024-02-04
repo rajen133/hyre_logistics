@@ -3,8 +3,8 @@ import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum } from "interfaces";
-import { MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { LevelContext } from "../context";
 import { LevelTableColumns } from "../components";
@@ -31,12 +31,14 @@ function LevelPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end gap-4"}>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.gradeLevel.create)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.LEVEL_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.gradeLevel.create)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

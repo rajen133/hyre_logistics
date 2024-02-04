@@ -1,19 +1,38 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, PermissionEnum } from "interfaces";
 
 import { EditQuestionCategoryPage, QuestionCategoryPage } from "./pages";
 import { DataContextProvider } from "./context";
+import { AuthWrapper } from "components";
 
 function Index() {
   return (
     <Route path="/question/category" Component={DataContextProvider}>
-      <Route path={"create"} element={<EditQuestionCategoryPage />} />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.QUESTION_CATEGORY_CREATE}>
+            <EditQuestionCategoryPage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
-        element={<EditQuestionCategoryPage />}
+        element={
+          <AuthWrapper permission={PermissionEnum.QUESTION_CATEGORY_UPDATE}>
+            <EditQuestionCategoryPage />
+          </AuthWrapper>
+        }
       />{" "}
-      <Route path={""} element={<QuestionCategoryPage />} />
+      <Route
+        path={""}
+        element={
+          <AuthWrapper permission={PermissionEnum.QUESTION_CATEGORY_VIEW}>
+            <QuestionCategoryPage />
+          </AuthWrapper>
+        }
+      />
     </Route>
   );
 }

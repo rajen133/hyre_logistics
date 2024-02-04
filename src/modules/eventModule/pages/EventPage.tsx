@@ -3,8 +3,13 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent, FilterComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import {
+  MyButton,
+  TableComponent,
+  FilterComponent,
+  AuthWrapper,
+} from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
 
@@ -40,12 +45,14 @@ function EventPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <FilterComponent haveEventTarget haveEventType haveDateFilter />
-          <MyButton
-            colorType={"primary"}
-            name={"New Event"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.event.create)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.EVENT_VIEW}>
+            <MyButton
+              colorType={"primary"}
+              name={"New Event"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.event.create)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

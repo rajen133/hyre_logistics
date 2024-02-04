@@ -1,11 +1,16 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { AssignmentInterface, TableColumnInterface } from "interfaces";
-import { MyMoreOptionButton } from "components";
+import {
+  AssignmentInterface,
+  PermissionEnum,
+  TableColumnInterface,
+} from "interfaces";
 import moment from "moment";
 import { PageLinks } from "routes";
 import { OptionContext } from "context";
+import { useAuthorizationHook } from "hooks";
+import { MyMoreOptionButton } from "components";
 
 import { AssignmentContext } from "../context";
 
@@ -23,6 +28,9 @@ function AssignmentTable(
       sectionOptionsObject,
     },
   } = useContext(OptionContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canEdit = checkHaveAccess(PermissionEnum.ASSIGNMENT_UPDATE);
+  const canDelete = checkHaveAccess(PermissionEnum.ASSIGNMENT_DELETE);
 
   return [
     {
@@ -77,7 +85,7 @@ function AssignmentTable(
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(
@@ -85,7 +93,7 @@ function AssignmentTable(
                   );
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteAssignmentHandler(renderData?.id, {

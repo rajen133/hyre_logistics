@@ -3,8 +3,8 @@ import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum } from "interfaces";
-import { MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { StreamContext } from "../context";
 import { StreamTableColumns } from "../components";
@@ -31,12 +31,14 @@ function StreamPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end gap-4"}>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.stream.create)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.STREAM_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.stream.create)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

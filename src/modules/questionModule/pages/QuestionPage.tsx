@@ -3,8 +3,13 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { FilterComponent, MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  TableComponent,
+} from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
 
@@ -47,12 +52,14 @@ function QuestionPage() {
             haveQuestionCategory
             haveQuestionType
           />
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.question.create)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.QUESTION_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.question.create)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

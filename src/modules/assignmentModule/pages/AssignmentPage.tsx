@@ -3,8 +3,13 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum } from "interfaces";
-import { FilterComponent, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  TableComponent,
+} from "components";
 
 import { AssignmentTableColumns } from "../components";
 import { AssignmentContext } from "../context";
@@ -46,12 +51,14 @@ function AssignmentPage() {
             haveSubjectFilter
             haveDateFilter
           />
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.assignments.createAssignment)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.ASSIGNMENT_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.assignments.createAssignment)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

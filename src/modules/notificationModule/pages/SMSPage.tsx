@@ -4,8 +4,8 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum } from "interfaces";
-import { MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { SMSDataContext } from "../context";
 import { SMSTableColumns } from "../components";
@@ -37,12 +37,14 @@ function SMSPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <div></div>
-          <MyButton
-            colorType={"primary"}
-            name={"New SMS"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.sms.create)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.SMS_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"New SMS"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.sms.create)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

@@ -1,17 +1,25 @@
 import React, { useContext, useState } from "react";
+
 import { NavLink, useNavigate } from "react-router-dom";
+
 import Logo from "assets/images/gsLogo.png";
+
 import { IconTypeEnum, NavLinkInterface } from "interfaces";
-import { getIconHelper } from "utils";
 import { NavLinks, PageLinks } from "routes";
-import "./styles.css";
+import { useAuthorizationHook } from "hooks";
+import { getIconHelper } from "utils";
 import { AppContext } from "context";
+
+import "./styles.css";
+
 function SideNavComponent() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
   const navigate = useNavigate();
   const [globalActiveState, setGlobalActiveState] = useState(null);
+  const { getAuthorizeNavLinks } = useAuthorizationHook();
+  const authorizedNavLinks = getAuthorizeNavLinks(NavLinks);
   return (
     <div
       data-testid={"sideNav-tId"}
@@ -38,7 +46,7 @@ function SideNavComponent() {
           </div>
         </div>
         <div className={"flex flex-col gap-1"}>
-          {NavLinks?.map((e) => {
+          {authorizedNavLinks?.map((e) => {
             if (e?.children?.length > 0) {
               const isActive = e?.name == globalActiveState;
               return (

@@ -1,13 +1,14 @@
 import React, { useContext, useEffect } from "react";
 
+import { useNavigate } from "react-router-dom";
+
+import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { MyButton, TableComponent } from "components";
+import { AuthWrapper, MyButton, TableComponent } from "components";
+import { IconTypeEnum, PermissionEnum } from "interfaces";
 
 import { YearTableColumns } from "../components";
 import { YearContext } from "../context";
-import { IconTypeEnum } from "../../../interfaces";
-import { PageLinks } from "../../../routes";
-import { useNavigate } from "react-router-dom";
 
 function YearPage() {
   const navigate = useNavigate();
@@ -32,12 +33,14 @@ function YearPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <MyButton
-            colorType={"primary"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            onClick={() => navigate(PageLinks.year.createYear)}
-          />
+          <AuthWrapper hideChild permission={PermissionEnum.YEAR_CREATE}>
+            <MyButton
+              colorType={"primary"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              onClick={() => navigate(PageLinks.year.createYear)}
+            />
+          </AuthWrapper>
         </div>
         <TableComponent
           loading={{

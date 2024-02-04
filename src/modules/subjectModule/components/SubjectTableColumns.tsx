@@ -1,15 +1,24 @@
 import React, { useContext } from "react";
-import { SubjectInterface, TableColumnInterface } from "interfaces";
+import {
+  PermissionEnum,
+  SubjectInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 import { MyMoreOptionButton } from "components";
 import { SubjectContext } from "../context";
+import { useAuthorizationHook } from "../../../hooks";
 
 function SubjectTableColumns(): TableColumnInterface<SubjectInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteSubjectHandler, getSubjectsHandler },
   } = useContext(SubjectContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.SUBJECT_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.SUBJECT_UPDATE);
+
   return [
     {
       title: "S.N",
@@ -47,13 +56,13 @@ function SubjectTableColumns(): TableColumnInterface<SubjectInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.subject.editSubject(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteSubjectHandler(renderData?.id, {

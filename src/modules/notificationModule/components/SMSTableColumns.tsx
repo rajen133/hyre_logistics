@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { SMSInterface, TableColumnInterface } from "interfaces";
+import { PermissionEnum, SMSInterface, TableColumnInterface } from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
@@ -7,12 +7,17 @@ import { PageLinks } from "routes";
 
 import { decodeTargetNameHandler } from "utils";
 import { SMSDataContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function SMSTableColumn(query): TableColumnInterface<SMSInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { getListsHandler, deleteHandler },
   } = useContext(SMSDataContext);
+
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.SMS_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.SMS_UPDATE);
 
   return [
     {
@@ -47,7 +52,7 @@ function SMSTableColumn(query): TableColumnInterface<SMSInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

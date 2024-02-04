@@ -2,12 +2,17 @@ import React, { useContext } from "react";
 
 import { useNavigate } from "react-router-dom";
 
-import { StreamInterface, TableColumnInterface } from "interfaces";
+import {
+  PermissionEnum,
+  StreamInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { OptionContext } from "context";
 
 import { StreamContext } from "../context";
+import { useAuthorizationHook } from "../../../hooks";
 
 function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
   const navigate = useNavigate();
@@ -17,6 +22,9 @@ function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
   const {
     optionObjects: { gradeLevelOptionsObject },
   } = useContext(OptionContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(PermissionEnum.STREAM_DELETE);
+  const canEdit = checkHaveAccess(PermissionEnum.STREAM_UPDATE);
   return [
     {
       title: "S.N",
@@ -51,13 +59,13 @@ function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.stream.edit(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {
