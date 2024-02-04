@@ -50,6 +50,24 @@ export const ResultFormikValue = {
     })
     .concat(GradeGroupFormik?.validationSchema),
 };
+export const PublishResultFormikValue = {
+  initialValues: () => {
+    return {
+      ...GradeGroupFormik.initialValue({}),
+      exam_id: "",
+      issue_date: "",
+    };
+  },
+  validationSchema: yup
+    .object()
+    .shape({
+      year_id: yup.string().required("Year is required"),
+      grade_id: yup.string().required("Grade is required"),
+      exam_id: yup.string().required("Exam is required"),
+      issue_date: yup.string().required("Issue date is required"),
+    })
+    .concat(GradeGroupFormik?.validationSchema),
+};
 
 export const LedgerFormikValue = {
   initialValues: () => {

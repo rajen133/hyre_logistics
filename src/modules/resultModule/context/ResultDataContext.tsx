@@ -27,6 +27,7 @@ interface ContextInterface {
       actions?: FormikHelpers<ResultsInterface>,
       callback?: HandlerCallbackInterface
     );
+    publishResultHandler(query, callback?: HandlerCallbackInterface);
   };
 }
 
@@ -39,6 +40,7 @@ export const ResultDataContext = createContext<ContextInterface>({
   handlers: {
     getDetailsHandler(query) {},
     editDetailsHandler(values, actions, callback) {},
+    publishResultHandler(query) {},
   },
 });
 
@@ -125,6 +127,28 @@ const DataContextProvider = ({ children }) => {
             actions?.setFieldError(e, err?.message[e]?.join(","));
           });
         }
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    publishResultHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res, message;
+        res = await postApi(apiUrl.result.post_publish, values);
+        message = "Result published successfully";
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, message);
+      } catch (err) {
         setErrorState(
           true,
           typeof err?.message === "string" ? err?.message : "Validation error"

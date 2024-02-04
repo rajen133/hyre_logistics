@@ -152,6 +152,11 @@ export const NavLinks: NavLinkInterface[] = [
         name: "Grade-Sheet",
         id: "submenu-grade-sheet",
       },
+      {
+        path: PageLinks?.result?.publish,
+        name: "Publish",
+        id: "submenu-publish",
+      },
     ],
   },
   {

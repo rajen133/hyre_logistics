@@ -114,6 +114,7 @@ const PageLinks = {
     list: "/result",
     marksheet: "/result/marksheet",
     create: "/result/create",
+    publish: "/result/publish",
     edit: (id: string) => `/result/edit/${id}`,
   },
   library: {
