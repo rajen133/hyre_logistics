@@ -173,6 +173,8 @@ export default {
     get_dashboard_list: "/notice/api/v1/notices/dashboard",
     get_lists: "/notice/api/v1/notices",
     post_add: "/notice/api/v1/notices",
+    post_notice_seen: (notice_id: string) =>
+      `/notice/api/v1/notices/${notice_id}/seen`,
     get_details: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
     put_edit: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/notices/${itemID}`,

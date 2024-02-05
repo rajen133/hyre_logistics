@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import moment from "moment";
 
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { MySelectField } from "components";
 import { AD_BSForm, GradeGroupForm } from "contents";
 import { decodeGradeSubjectOptionsHandler } from "utils";
@@ -10,6 +10,7 @@ import { useOptionHook } from "hooks";
 
 import { DataContext } from "../context";
 import { StudentAttendanceFormInterface } from "../interface";
+import { DateTypeEum } from "../../../interfaces";
 
 function AttendanceFilterForm({ setFilterExecuted }) {
   const { values } = useFormikContext<StudentAttendanceFormInterface>();
@@ -66,7 +67,11 @@ function AttendanceFilterForm({ setFilterExecuted }) {
     shouldHaveStreamID,
     shouldHaveLevelID,
   ]);
-
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  const isBs =
+    profileDetails?.preference?.default_datepicker == DateTypeEum.NEPALI;
   return (
     <>
       <div className={"grid grid-cols-4 gap-2 items-start"}>
@@ -89,7 +94,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
           inputSize={"sm"}
           label={"Date"}
           name={"date"}
-          maxDate={new Date()}
+          maxDate={isBs ? moment().add(1, "day").toDate() : new Date()}
         />
       </div>
     </>
