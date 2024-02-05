@@ -223,7 +223,6 @@ export const StudentFormikValue = {
     })
     .concat(GradeGroupFormik.validationSchema),
 };
-
 export const StudentFormStepper: FormStepperInterface[] = [
   {
     name: "Personal Information",
@@ -246,3 +245,33 @@ export const StudentFormStepper: FormStepperInterface[] = [
     formValues: StepperFormValues.documentDetails(),
   },
 ];
+export const AssignStudentRollFormikValues = {
+  studentFieldInitialValues: (values: StudentInterface) => {
+    return {
+      ...values,
+    };
+  },
+  initialValues: () => ({
+    prefix: "",
+    autoGenerateRollNo: 0,
+    ...GradeGroupFormik.initialValue({}),
+    students: [],
+  }),
+  validationSchema: yup
+    .object()
+    .shape({
+      year_id: yup.string().required("Year is required"),
+      grade_id: yup.string().required("Grade is required"),
+    })
+    .concat(GradeGroupFormik.validationSchema),
+};
+
+export const generateRollNumberHandler = (
+  startSerial: number,
+  endSerial: number,
+  currentSerial: number,
+  prefix: string
+): string => {
+  const formattedNumber = currentSerial.toString().padStart(3, "0"); // Ensure 3-digit numerical component
+  return prefix ? `${prefix}-${formattedNumber}` : formattedNumber;
+};

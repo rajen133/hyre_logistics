@@ -15,14 +15,15 @@ interface ContextInterface {
   students: StudentInterface[];
   studentDetails: StudentInterface;
   handlers: {
-    getStudentsHandler(query?: any);
+    getStudentsHandler(query?: any): Promise<StudentInterface[]>;
     getStudentDetailsHandler(itemID: string);
     importStudentDetailsHandler(values);
     editStudentHandler(
       values,
       actions?: FormikHelpers<StudentInterface>,
-      callback?: HandlerCallbackInterface,
+      callback?: HandlerCallbackInterface
     );
+    assignRollNumberHandler(values, callback?: HandlerCallbackInterface);
     deleteStudentHandler(item: string, callback?: HandlerCallbackInterface);
   };
 }
@@ -33,9 +34,12 @@ export const StudentContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
   handlers: {
-    getStudentsHandler(query?: any) {},
+    async getStudentsHandler(query?: any) {
+      return [];
+    },
     getStudentDetailsHandler(itemID: string) {},
     editStudentHandler(values, actions, callback) {},
+    assignRollNumberHandler(values, callback) {},
     deleteStudentHandler(item, callback) {},
     importStudentDetailsHandler(values) {},
   },
@@ -60,8 +64,10 @@ const DataContextProvider = () => {
           ...query,
         });
         setStudents(res?.data);
+        return res?.data;
       } catch (err) {
         setErrorState(true, err?.message);
+        return [];
       } finally {
         setLoading(false);
       }
@@ -120,7 +126,7 @@ const DataContextProvider = () => {
     editStudentHandler: async (
       values,
       actions: FormikHelpers<StudentInterface>,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         setLoadingState(true);
@@ -129,7 +135,7 @@ const DataContextProvider = () => {
         if (isEdit) {
           res = await putApi(
             ApiUrl.student.put_editStudent(values?.id),
-            values,
+            values
           );
           message = "Student updated successfully";
         } else {
@@ -149,7 +155,33 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    assignRollNumberHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        const res: any = await postApi(
+          ApiUrl.student.post_assignRollNumber,
+          values
+        );
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message);
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
         );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
@@ -160,11 +192,11 @@ const DataContextProvider = () => {
     },
     deleteStudentHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this Student?",
+          "Are you sure you want to delete this Student?"
         );
         if (!isConfirm) {
           return;

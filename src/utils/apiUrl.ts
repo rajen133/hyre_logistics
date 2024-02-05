@@ -141,6 +141,7 @@ export default {
     get_students: `/record/api/v1/students`,
     get_studentDetails: (sID: string) => `/record/api/v1/students/${sID}`,
     post_addStudent: `/record/api/v1/students`,
+    post_assignRollNumber: `/record/api/v1/students/class-records`,
     post_importStudent: `/record/api/v1/students/import`,
     put_editStudent: (sID: string) => `/record/api/v1/students/${sID}`,
     delete_student: (sID: string) => `/record/api/v1/students/${sID}`,

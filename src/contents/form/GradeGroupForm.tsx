@@ -82,10 +82,12 @@ function GradeGroupForm({
   }, [values?.[fieldFormikName?.grade], sectionOptions, showSection]);
   // set active year
   useEffect(() => {
-    if (!values?.[fieldFormikName?.year] && activeYear) {
-      setFieldValue(fieldFormikName?.year, activeYear);
-    }
-  }, []);
+    (async () => {
+      if (!values?.[fieldFormikName?.year] && activeYear) {
+        await setFieldValue(fieldFormikName?.year, activeYear);
+      }
+    })();
+  }, [activeYear]);
   // update shouldHaveStreamID status to check required
   useEffect(() => {
     (async () => {

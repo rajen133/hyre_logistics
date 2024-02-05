@@ -5,6 +5,7 @@ import {
   StudentPage,
   StudentDetailsPage,
   ImportStudentDetailsPage,
+  AssignStudentRollNumberPage,
 } from "./pages";
 import { StudentContextProvider } from "./context";
 import {
@@ -28,8 +29,30 @@ function Index() {
           </AuthWrapper>
         }
       />
-      <Route path={"create"} element={<EditStudentPage />} />
-      <Route path={"import"} element={<ImportStudentDetailsPage />} />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper permission={PermissionEnum.STUDENT_CREATE}>
+            <EditStudentPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"assign-roll"}
+        element={
+          <AuthWrapper permission={PermissionEnum.STUDENT_UPDATE}>
+            <AssignStudentRollNumberPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"import"}
+        element={
+          <AuthWrapper permission={PermissionEnum.STUDENT_IMPORT}>
+            <ImportStudentDetailsPage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={

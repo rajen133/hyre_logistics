@@ -27,6 +27,12 @@ export const NavLinks: NavLinkInterface[] = [
         id: "student-list",
       },
       {
+        path: PageLinks?.student?.assignRoll,
+        name: "Assign Roll Number",
+        slug: PermissionEnum.STUDENT_UPDATE,
+        id: "student-assign-roll",
+      },
+      {
         path: PageLinks?.student?.importData,
         name: "Import",
         slug: PermissionEnum.STUDENT_IMPORT,

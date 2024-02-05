@@ -14,6 +14,7 @@ const PageLinks = {
     viewStudent: "/students",
     importData: "/students/import",
     createStudent: "/students/create",
+    assignRoll: "/students/assign-roll",
     editStudent: (id: string) => `/students/edit/${id}`,
     viewStudentDetails: (id: string) => `/students/profile/${id}`,
   },
