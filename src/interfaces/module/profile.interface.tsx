@@ -1,4 +1,8 @@
-import { PermissionEnum, PreferenceInterface } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  PermissionEnum,
+  PreferenceInterface,
+} from "interfaces";
 
 export interface Role {
   id: string;
@@ -30,7 +34,7 @@ export interface UserInterface {
   is_admin: number;
   name: string;
   permissions: PermissionEnum[];
-  business_permission: PermissionEnum[];
+  business_permission: BusinessPermissionEnum[];
   role: Role;
   role_id: string;
   status: number;

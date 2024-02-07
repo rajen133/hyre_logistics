@@ -1,7 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 
 import { EditSubjectPage, SubjectPage } from "./pages";
 import { SubjectContextProvider } from "./context";
@@ -12,7 +12,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_VIEW}>
             <EditSubjectPage />
           </AuthWrapper>
         }
@@ -20,7 +20,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_VIEW}>
             <EditSubjectPage />
           </AuthWrapper>
         }
@@ -28,7 +28,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_VIEW}>
             <SubjectPage />
           </AuthWrapper>
         }

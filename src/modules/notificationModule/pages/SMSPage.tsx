@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { SMSDataContext } from "../context";
@@ -37,7 +37,7 @@ function SMSPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <div></div>
-          <AuthWrapper hideChild permission={PermissionEnum.SMS_CREATE}>
+          <AuthWrapper hideChild permission={BusinessPermissionEnum.SMS_CREATE}>
             <MyButton
               colorType={"primary"}
               name={"New SMS"}

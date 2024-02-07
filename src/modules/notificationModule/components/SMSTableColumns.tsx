@@ -1,5 +1,9 @@
 import React, { useContext } from "react";
-import { PermissionEnum, SMSInterface, TableColumnInterface } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  SMSInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
@@ -16,8 +20,8 @@ function SMSTableColumn(query): TableColumnInterface<SMSInterface>[] {
   } = useContext(SMSDataContext);
 
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.SMS_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.SMS_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.SMS_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.SMS_UPDATE);
 
   return [
     {

@@ -1,10 +1,10 @@
 import React from "react";
 import { useAuthorizationHook } from "hooks";
-import { PermissionEnum } from "interfaces";
+import { BusinessPermissionEnum } from "interfaces";
 import { UnAuthorizeCard } from "components";
 
 interface PropsInterface {
-  permission?: PermissionEnum;
+  permission?: BusinessPermissionEnum;
   hideChild?: boolean;
   children?: any;
   adminOnly?: boolean;

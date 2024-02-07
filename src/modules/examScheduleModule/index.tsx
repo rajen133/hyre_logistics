@@ -3,7 +3,7 @@ import { Route } from "react-router-dom";
 
 import { ExamSchedulePage } from "./pages";
 import { DataContextProvider } from "./context";
-import { PermissionEnum } from "../../interfaces";
+import { BusinessPermissionEnum } from "../../interfaces";
 import { AuthWrapper } from "../../components";
 
 function Index() {
@@ -13,7 +13,7 @@ function Index() {
         path={""}
         element={
           <AuthWrapper
-            permission={PermissionEnum.GRADE_WISE_EXAM_EXAM_SCHEDULE}
+            permission={BusinessPermissionEnum.GRADE_WISE_EXAM_EXAM_SCHEDULE}
           >
             <ExamSchedulePage />
           </AuthWrapper>

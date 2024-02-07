@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { MyMoreOptionButton } from "components";
 import {
-  PermissionEnum,
+  BusinessPermissionEnum,
   QuestionInterface,
   QuestionTextTypeEnum,
   QuestionTypeEnum,
@@ -31,8 +31,8 @@ function QuestionTableColumns(
     handlers: { deleteHandler, getListsHandler },
   } = useContext(DataContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.QUESTION_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.QUESTION_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.QUESTION_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.QUESTION_UPDATE);
 
   return [
     {

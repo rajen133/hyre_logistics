@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import {
   GradeInterface,
-  PermissionEnum,
+  BusinessPermissionEnum,
   QueryStringEnum,
   TableColumnInterface,
 } from "interfaces";
@@ -17,10 +17,14 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
     handlers: { deleteGradeHandler, getGradeHandler },
   } = useContext(GradeContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.GRADE_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.GRADE_UPDATE);
-  const canAssignSection = checkHaveAccess(PermissionEnum.GRADE_ASSIGN_SECTION);
-  const canAssignSubject = checkHaveAccess(PermissionEnum.GRADE_ASSIGN_SUBJECT);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.GRADE_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.GRADE_UPDATE);
+  const canAssignSection = checkHaveAccess(
+    BusinessPermissionEnum.GRADE_ASSIGN_SECTION
+  );
+  const canAssignSubject = checkHaveAccess(
+    BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT
+  );
   return [
     {
       title: "S.N",

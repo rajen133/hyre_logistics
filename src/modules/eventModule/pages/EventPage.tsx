@@ -9,7 +9,7 @@ import {
   FilterComponent,
   AuthWrapper,
 } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
 
@@ -45,7 +45,7 @@ function EventPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <FilterComponent haveEventTarget haveEventType haveDateFilter />
-          <AuthWrapper hideChild permission={PermissionEnum.EVENT_VIEW}>
+          <AuthWrapper hideChild permission={BusinessPermissionEnum.EVENT_VIEW}>
             <MyButton
               colorType={"primary"}
               name={"New Event"}

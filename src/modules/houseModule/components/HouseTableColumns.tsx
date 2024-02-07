@@ -5,7 +5,7 @@ import { PageLinks } from "routes";
 import { MyMoreOptionButton } from "components";
 import {
   HouseInterface,
-  PermissionEnum,
+  BusinessPermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import { HouseContext } from "../context";
@@ -17,8 +17,8 @@ function HouseTableColumns(): TableColumnInterface<HouseInterface>[] {
     handlers: { deleteHouseHandler, getHousesHandler },
   } = useContext(HouseContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.HOUSE_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.HOUSE_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.HOUSE_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.HOUSE_UPDATE);
   return [
     {
       title: "S.N",

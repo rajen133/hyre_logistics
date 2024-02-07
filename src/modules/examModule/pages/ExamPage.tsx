@@ -9,7 +9,7 @@ import {
   MyButton,
   TableComponent,
 } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { usePageQueryHook } from "hooks";
 import { PageLinks } from "routes";
 
@@ -44,7 +44,10 @@ function ExamPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <FilterComponent haveExamType />
-          <AuthWrapper hideChild permission={PermissionEnum.EXAMINATION_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.EXAMINATION_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

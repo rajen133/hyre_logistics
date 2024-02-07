@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import {
-  PermissionEnum,
+  BusinessPermissionEnum,
   SectionInterface,
   TableColumnInterface,
 } from "interfaces";
@@ -16,9 +16,11 @@ function SectionTableColumns(): TableColumnInterface<SectionInterface>[] {
     handlers: { deleteSectionHandler, getSectionsHandler },
   } = useContext(SectionContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.SECTION_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.SECTION_UPDATE);
-  const canAssignGrade = checkHaveAccess(PermissionEnum.GRADE_ASSIGN_SECTION);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.SECTION_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.SECTION_UPDATE);
+  const canAssignGrade = checkHaveAccess(
+    BusinessPermissionEnum.GRADE_ASSIGN_SECTION
+  );
 
   return [
     {

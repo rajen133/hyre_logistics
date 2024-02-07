@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import {
-  PermissionEnum,
+  BusinessPermissionEnum,
   QuestionCategoryInterface,
   TableColumnInterface,
 } from "interfaces";
@@ -17,8 +17,12 @@ function QuestionCategoryTableColumns(): TableColumnInterface<QuestionCategoryIn
   } = useContext(DataContext);
 
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.QUESTION_CATEGORY_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.QUESTION_CATEGORY_UPDATE);
+  const canDelete = checkHaveAccess(
+    BusinessPermissionEnum.QUESTION_CATEGORY_DELETE
+  );
+  const canEdit = checkHaveAccess(
+    BusinessPermissionEnum.QUESTION_CATEGORY_UPDATE
+  );
   return [
     {
       title: "S.N",

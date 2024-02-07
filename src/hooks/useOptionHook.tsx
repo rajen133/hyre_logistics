@@ -8,11 +8,13 @@ import {
   InformationEnum,
   InformationInterface,
   LevelInterface,
+  PermissionEnum,
   RackInterface,
   SectionInterface,
   StreamInterface,
   SubjectInterface,
 } from "interfaces";
+import { useAuthorizationHook } from "./index";
 
 interface PropsInterface {
   gradeID?: string;
@@ -40,17 +42,28 @@ function UseOptionHook(props?: PropsInterface) {
     options: { informationOptions, gradeOptions, rackOptions },
     optionObjects: { gradeLevelOptionsObject, streamOptionsObject },
   } = useContext(OptionContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canViewSubject = checkHaveAccess(
+    PermissionEnum.VIEW_SUBJECT,
+    false,
+    "api_level_permission"
+  );
+  const canViewGradeExam = checkHaveAccess(
+    PermissionEnum.VIEW_GRADE_WISE_EXAM,
+    false,
+    "api_level_permission"
+  );
 
   useEffect(() => {
     (async () => {
-      if (fetchGradeSubject && gradeID && yearID) {
+      if (fetchGradeSubject && gradeID && yearID && canViewSubject) {
         await getGradeSubjectsByYear(gradeID, yearID);
       }
     })();
   }, [gradeID, yearID, fetchGradeSubject]);
   useEffect(() => {
     (async () => {
-      if (fetchGradeExam && gradeID && yearID) {
+      if (fetchGradeExam && gradeID && yearID && canViewGradeExam) {
         await getGradeExamHandler(gradeID, yearID);
       }
     })();

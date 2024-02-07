@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { RoomColumns } from "../components";
@@ -41,7 +41,10 @@ function RoomPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <div></div>
-          <AuthWrapper hideChild permission={PermissionEnum.RACK_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.RACK_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

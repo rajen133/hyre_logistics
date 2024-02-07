@@ -1,5 +1,9 @@
 import React, { useContext } from "react";
-import { NavLinkInterface, PermissionEnum } from "interfaces";
+import {
+  NavLinkInterface,
+  BusinessPermissionEnum,
+  PermissionEnum,
+} from "interfaces";
 import { AppContext } from "../context";
 
 function useAuthorizationHook() {
@@ -8,8 +12,11 @@ function useAuthorizationHook() {
   } = useContext(AppContext);
 
   function checkHaveAccess(
-    permissionKey?: PermissionEnum,
-    isAdminOnly?: boolean
+    permissionKey?: BusinessPermissionEnum | PermissionEnum,
+    isAdminOnly?: boolean,
+    checkType:
+      | "business_level_permission"
+      | "api_level_permission" = "business_level_permission"
   ): boolean {
     if (isAdminOnly && profileDetails?.role?.slug !== "admin") {
       return false;
@@ -20,7 +27,14 @@ function useAuthorizationHook() {
     if (!permissionKey) {
       return true;
     }
-    return !!profileDetails?.business_permission?.includes(permissionKey);
+    if (checkType === "api_level_permission") {
+      return !!profileDetails?.permissions?.includes(
+        permissionKey as PermissionEnum
+      );
+    }
+    return !!profileDetails?.business_permission?.includes(
+      permissionKey as BusinessPermissionEnum
+    );
   }
 
   function getAuthorizeNavLinks(

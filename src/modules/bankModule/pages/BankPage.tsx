@@ -4,7 +4,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { PageTemplate } from "templates";
 import { PageLinks } from "routes";
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 
 import { BankContext } from "../context";
 import { BankTableColumns } from "../components";
@@ -32,7 +32,10 @@ function BankPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <AuthWrapper hideChild permission={PermissionEnum.BANK_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.BANK_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

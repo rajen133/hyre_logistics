@@ -5,7 +5,11 @@ import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { HouseContext } from "../context";
 import { HouseTableColumns } from "../components";
-import { HouseInterface, IconTypeEnum, PermissionEnum } from "interfaces";
+import {
+  HouseInterface,
+  IconTypeEnum,
+  BusinessPermissionEnum,
+} from "interfaces";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
 
@@ -32,7 +36,10 @@ function HousePage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <AuthWrapper hideChild permission={PermissionEnum.HOUSE_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.HOUSE_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

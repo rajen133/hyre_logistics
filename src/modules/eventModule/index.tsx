@@ -1,7 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 import { EditEventPage, EventPage } from "./pages";
@@ -13,7 +13,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.EVENT_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.EVENT_VIEW}>
             <EventPage />
           </AuthWrapper>
         }
@@ -21,7 +21,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.EVENT_CREATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.EVENT_CREATE}>
             <EditEventPage />
           </AuthWrapper>
         }
@@ -29,7 +29,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.EVENT_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.EVENT_UPDATE}>
             <EditEventPage />
           </AuthWrapper>
         }

@@ -2,7 +2,7 @@ import React from "react";
 import { Route } from "react-router-dom";
 
 import { AuthWrapper } from "components";
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 
 import { EditNoticePage, NoticePage, SMSPage, EditSMSPage } from "./pages";
 import ContextProvider from "./context";
@@ -14,7 +14,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={PermissionEnum.NOTICE_VIEW}>
+            <AuthWrapper permission={BusinessPermissionEnum.NOTICE_VIEW}>
               <NoticePage />{" "}
             </AuthWrapper>
           }
@@ -22,7 +22,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={PermissionEnum.NOTICE_CREATE}>
+            <AuthWrapper permission={BusinessPermissionEnum.NOTICE_CREATE}>
               <EditNoticePage />{" "}
             </AuthWrapper>
           }
@@ -30,7 +30,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={PermissionEnum.NOTICE_UPDATE}>
+            <AuthWrapper permission={BusinessPermissionEnum.NOTICE_UPDATE}>
               <EditNoticePage />{" "}
             </AuthWrapper>
           }
@@ -40,7 +40,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={PermissionEnum.SMS_VIEW}>
+            <AuthWrapper permission={BusinessPermissionEnum.SMS_VIEW}>
               <SMSPage />{" "}
             </AuthWrapper>
           }
@@ -48,7 +48,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={PermissionEnum.SMS_CREATE}>
+            <AuthWrapper permission={BusinessPermissionEnum.SMS_CREATE}>
               <EditSMSPage />{" "}
             </AuthWrapper>
           }

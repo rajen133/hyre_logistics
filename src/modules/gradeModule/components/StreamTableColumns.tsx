@@ -3,7 +3,7 @@ import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
-  PermissionEnum,
+  BusinessPermissionEnum,
   StreamInterface,
   TableColumnInterface,
 } from "interfaces";
@@ -23,8 +23,8 @@ function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
     optionObjects: { gradeLevelOptionsObject },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.STREAM_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.STREAM_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.STREAM_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.STREAM_UPDATE);
   return [
     {
       title: "S.N",

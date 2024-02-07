@@ -4,7 +4,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { BookColumns } from "../components";
@@ -36,7 +36,7 @@ function BookPage() {
         <div className={"flex justify-between items-center"}>
           <div></div>
           <div className={"flex items-center gap-5"}>
-            <AuthWrapper permission={PermissionEnum.BOOK_UPDATE}>
+            <AuthWrapper permission={BusinessPermissionEnum.BOOK_UPDATE}>
               <MyButton
                 colorType={"white"}
                 isOutline
@@ -44,7 +44,10 @@ function BookPage() {
                 onClick={() => navigate(PageLinks.book.quantity())}
               />
             </AuthWrapper>
-            <AuthWrapper hideChild permission={PermissionEnum.BOOK_CREATE}>
+            <AuthWrapper
+              hideChild
+              permission={BusinessPermissionEnum.BOOK_CREATE}
+            >
               <MyButton
                 colorType={"primary"}
                 name={"Add"}

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { usePageQueryHook } from "hooks";
 import {
   AuthWrapper,
@@ -39,7 +39,10 @@ function NoticePage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between items-center"}>
           <FilterComponent haveEventTarget haveNoticeType haveDateFilter />
-          <AuthWrapper hideChild permission={PermissionEnum.NOTICE_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.NOTICE_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"New Notice"}

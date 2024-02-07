@@ -1,7 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 import { EditSectionPage, SectionPage } from "./pages";
@@ -14,7 +14,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.SECTION_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.SECTION_VIEW}>
             <SectionPage />
           </AuthWrapper>
         }
@@ -22,7 +22,9 @@ function Index() {
         <Route
           path={`assign-grade/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={PermissionEnum.GRADE_ASSIGN_SECTION}>
+            <AuthWrapper
+              permission={BusinessPermissionEnum.GRADE_ASSIGN_SECTION}
+            >
               <AssignGradeModal />
             </AuthWrapper>
           }
@@ -31,7 +33,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.SECTION_CREATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.SECTION_CREATE}>
             <EditSectionPage />
           </AuthWrapper>
         }
@@ -39,7 +41,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.SECTION_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.SECTION_UPDATE}>
             <EditSectionPage />
           </AuthWrapper>
         }
