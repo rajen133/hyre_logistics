@@ -40,6 +40,7 @@ import {
   MdOutlineBloodtype,
   MdOutlineAssignment,
   MdContentCopy,
+  MdFilterList,
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { FiFileText } from "react-icons/fi";
@@ -70,6 +71,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.FILTER:
+      return MdFilterList;
     case IconTypeEnum.COPY:
       return MdContentCopy;
     case IconTypeEnum.DUPLICATE:

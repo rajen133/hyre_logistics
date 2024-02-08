@@ -6,23 +6,29 @@ import { Api } from "services";
 import ApiUrl from "utils/apiUrl";
 import { AppContext } from "context";
 import {
-  HandlerCallbackInterface,
   BookInterface,
+  HandlerCallbackInterface,
   LibrarySettingInterface,
 } from "interfaces";
 import { useConfirmHook } from "hooks";
+import { CheckoutBookInterface } from "../interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
+  isSearchLoading: boolean;
   isDetailsLoading: boolean;
-  librarySettings: LibrarySettingInterface;
   lists: BookInterface[];
+  searchLists: BookInterface[];
   details: BookInterface;
   handlers: {
     getListsHandler(query);
+    searchBookHandler(searchText: string);
+    checkoutBookHandler(
+      values: CheckoutBookInterface,
+      callback?: HandlerCallbackInterface
+    );
     importBookHandler(values, callback?: HandlerCallbackInterface);
     getDetailsHandler(itemId);
-    getLibrarySettingDetailsHandler();
     editDetailsHandler(
       values,
       actions?: FormikHelpers<BookInterface>,
@@ -40,12 +46,14 @@ interface ContextInterface {
 export const BookDataContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
+  isSearchLoading: false,
   lists: [],
+  searchLists: [],
   details: undefined,
-  librarySettings: undefined,
   handlers: {
+    checkoutBookHandler(values, callback) {},
     getListsHandler(query) {},
-    getLibrarySettingDetailsHandler() {},
+    searchBookHandler(searchText: string) {},
     getDetailsHandler(itemId) {},
     editDetailsHandler(values, actions, callback) {},
     editLibraryDetailsHandler(values, actions, callback) {},
@@ -60,40 +68,48 @@ const DataContextProvider = ({ children }) => {
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
-  const [isLoading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(true);
+  const [isSearchLoading, setSearchLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
+  const [searchLists, setSearchLists] = useState<BookInterface[]>([]);
   const [details, setDetails] = useState(null);
-  const [librarySettings, setLibrarySettings] = useState(null);
   const dataHandlers = {
-    getListsHandler: async (query) => {
+    searchBookHandler: async (searchText: string) => {
+      try {
+        setSearchLoading(true);
+        if (searchText) {
+          let res = await getApi(ApiUrl.book.get_bookSearch, {
+            search_text: searchText,
+          });
+          const data = res?.data;
+          setSearchLists(Array.isArray(data) ? data : Object.values(data));
+        } else {
+          setSearchLists([]);
+        }
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setSearchLoading(false);
+      }
+    },
+    getListsHandler: async (query: any) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.book.get_lists, {
-          ...query,
-        });
+        let res = await getApi(
+          query?.search_text
+            ? ApiUrl.book.get_bookSearch
+            : ApiUrl.book.get_lists,
+          {
+            ...query,
+          }
+        );
         const data = res?.data;
         setLists(Array.isArray(data) ? data : Object.values(data));
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
-      }
-    },
-    getLibrarySettingDetailsHandler: async () => {
-      try {
-        let res = await getApi(ApiUrl.librarySettings.get_setting, {});
-        const data = res?.data;
-        let payload = {};
-        data?.forEach((e) => {
-          payload[e?.title] =
-            typeof e?.value === "string" ? parseInt(e?.value) : e?.value;
-        });
-
-        setLibrarySettings(payload);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
       }
     },
     getDetailsHandler: async (itemId) => {
@@ -149,12 +165,14 @@ const DataContextProvider = ({ children }) => {
     ) => {
       try {
         setLoadingState(true);
-        let res = await postApi(ApiUrl.librarySettings.post_setting, values);
-        let message = "Setting updated successfully";
+        let res: any = await postApi(
+          ApiUrl.librarySettings.post_setting,
+          values
+        );
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, message);
+        setSuccessState(true, res?.message);
       } catch (err) {
         if (typeof err?.message === "object") {
           Object.keys(err?.message).map((e) => {
@@ -209,14 +227,36 @@ const DataContextProvider = ({ children }) => {
         setLoadingState(false);
       }
     },
+    checkoutBookHandler: async (
+      values: CheckoutBookInterface,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res: any = await postApi(ApiUrl.book.post_checkoutBook, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSearchLists([]);
+        setSuccessState(true, res?.message);
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
   };
 
   const contextValues = {
     isLoading,
+    isSearchLoading,
     isDetailsLoading,
     details,
     lists,
-    librarySettings,
+    searchLists,
     handlers: dataHandlers,
   };
 

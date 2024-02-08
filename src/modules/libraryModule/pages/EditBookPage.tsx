@@ -4,7 +4,7 @@ import { Form, Formik } from "formik";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
 import { ParamsStringEnum } from "interfaces";
@@ -19,6 +19,9 @@ function EditBookPage() {
   const {
     handlers: { setLoadingState },
   } = useContext(AppContext);
+  const {
+    handlers: { getBookOptionsHandler },
+  } = useContext(OptionContext);
   const {
     details,
     handlers: { editDetailsHandler, getDetailsHandler },
@@ -38,6 +41,7 @@ function EditBookPage() {
     editDetailsHandler(values, actions, {
       onSuccess(): any {
         navigate(PageLinks.book.list);
+        getBookOptionsHandler();
       },
     });
   };

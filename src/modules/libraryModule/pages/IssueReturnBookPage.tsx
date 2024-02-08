@@ -1,0 +1,146 @@
+import React, { useContext } from "react";
+
+import moment from "moment";
+import { Form, Formik, FormikBag } from "formik";
+
+import { PageTemplate } from "templates";
+import { MyTextField } from "components";
+import { BookStatusEnum, BookTypeEnum } from "interfaces";
+
+import { BookDataContext } from "../context";
+import { IssueReturnBookForm } from "../components";
+import { CheckoutBookFormikValue } from "../helpers";
+import { CheckoutBookInterface } from "../interfaces";
+
+function IssueReturnBookPage() {
+  const {
+    searchLists,
+    isSearchLoading,
+    handlers: { searchBookHandler, checkoutBookHandler },
+  } = useContext(BookDataContext);
+
+  const onSearchHandler = (values, formikHelpers: FormikBag<any, any>) => {
+    searchBookHandler(values?.search_text);
+    formikHelpers.resetForm({});
+  };
+  const bookDetails = searchLists.length > 0 && searchLists[0];
+  const onSubmitHandler = async (
+    values,
+    formikHelpers: FormikBag<any, any>
+  ) => {
+    try {
+      let payload: CheckoutBookInterface = {
+        ...values,
+      };
+      let dateFormat = "YYYY-MM-DD hh:mm:ss";
+      if (payload?.type === BookTypeEnum.ISSUE) {
+        delete payload.reserved_on;
+        delete payload.reserved_till;
+        delete payload.returned_on;
+      }
+      if (payload.type === BookTypeEnum.RETURN) {
+        delete payload.reserved_till;
+        delete payload.reserved_on;
+        delete payload.expired_on;
+      }
+      if (payload.type === BookTypeEnum.RESERVE) {
+        delete payload.returned_on;
+        delete payload.expired_on;
+        delete payload.issued_on;
+      }
+
+      if (payload?.issued_on) {
+        payload.issued_on = moment(payload?.issued_on).format(dateFormat);
+      }
+      if (payload?.expired_on) {
+        payload.expired_on = moment(payload?.expired_on).format(dateFormat);
+      }
+      if (payload?.returned_on) {
+        payload.returned_on = moment(payload?.returned_on).format(dateFormat);
+      }
+      if (payload?.reserved_till) {
+        payload.reserved_till = moment(payload?.reserved_till).format(
+          dateFormat
+        );
+      }
+      if (payload?.reserved_on) {
+        payload.reserved_on = moment(payload?.reserved_on).format(dateFormat);
+      }
+
+      payload.type =
+        typeof payload.type === "string"
+          ? parseInt(payload?.type)
+          : payload?.type;
+      if (payload?.type == BookTypeEnum.RETURN) {
+        payload.status = 1;
+      }
+      await checkoutBookHandler(payload, {
+        onSuccess() {
+          formikHelpers.resetForm({});
+        },
+      });
+    } catch (err) {}
+  };
+  return (
+    <PageTemplate
+      title={"Issue Return Book"}
+      transparentBg
+      breadcrumb={[
+        {
+          name: "Library",
+        },
+      ]}
+    >
+      <div className={"w-full flex justify-center items-start mt-10"}>
+        <div
+          className={
+            "flex bg-white flex-col gap-5 w-[800px] min-h-[400px] px-5 py-4 rounded-md"
+          }
+        >
+          <Formik
+            initialValues={{ search_text: "" }}
+            onSubmit={onSearchHandler}
+          >
+            <Form>
+              <MyTextField
+                autoFocus
+                name={"search_text"}
+                placeholder={"Enter book name"}
+              />
+            </Form>
+          </Formik>
+          {!isSearchLoading && !bookDetails && (
+            <div className={"text-center text-[14px] text-gray-500"}>
+              No Book details
+            </div>
+          )}
+          {isSearchLoading && (
+            <div className={"text-center text-[14px] text-gray-500"}>
+              Loading...
+            </div>
+          )}
+          {bookDetails && (
+            <Formik
+              enableReinitialize
+              initialValues={CheckoutBookFormikValue.initialValues({
+                book_id: bookDetails?.id,
+                type:
+                  bookDetails?.status == BookStatusEnum.AVAILABLE
+                    ? BookTypeEnum.ISSUE
+                    : BookTypeEnum.RETURN,
+              })}
+              validationSchema={CheckoutBookFormikValue.validationSchema}
+              onSubmit={onSubmitHandler}
+            >
+              <Form>
+                <IssueReturnBookForm bookDetails={bookDetails} />
+              </Form>
+            </Formik>
+          )}
+        </div>
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default IssueReturnBookPage;

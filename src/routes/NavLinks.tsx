@@ -194,6 +194,12 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.book?.list,
       },
       {
+        name: "Issue Return Book",
+        slug: PermissionEnum.BOOK_VIEW,
+        id: "submenu-issue-reserve",
+        path: PageLinks?.book?.issueReturn,
+      },
+      {
         name: "Import Book",
         slug: PermissionEnum.BOOK_IMPORT,
         id: "submenu-list-import",

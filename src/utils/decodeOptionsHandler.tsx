@@ -3,7 +3,6 @@ import {
   BloodGroupTypeEnum,
   BookConditionEnum,
   BookInterface,
-  DateTypeEum,
   TargetEnum,
   EventTypeEnum,
   EventVisibilityEnum,
@@ -13,11 +12,9 @@ import {
   HealthStatusType,
   HouseInterface,
   InformationInterface,
-  LanguageTypeEnum,
   QuestionCategoryInterface,
   QuestionTypeEnum,
   RackInterface,
-  RelationshipType,
   RoomInterface,
   SectionInterface,
   SelectOptionInterface,
@@ -31,6 +28,7 @@ import {
   StreamInterface,
   LevelInterface,
   GradeExamInterface,
+  UserInterface,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
@@ -56,6 +54,16 @@ export const decodeStaffOptionsHandler = (
 };
 export const decodeBookOptionsHandler = (
   data: BookInterface[]
+): SelectOptionInterface[] => {
+  return data?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeUserOptionsHandler = (
+  data: UserInterface[]
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -344,11 +352,11 @@ export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
     },
     {
       label: "Readable",
-      value: BookConditionEnum.readable,
+      value: BookConditionEnum.READABLE,
     },
     {
       label: "Discarded",
-      value: BookConditionEnum.discarded,
+      value: BookConditionEnum.NEED_TO_DISCARD,
     },
   ];
 };

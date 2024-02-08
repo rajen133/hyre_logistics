@@ -1,11 +1,12 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 
 import { Form, Formik } from "formik";
 import { useParams } from "react-router-dom";
 
+import { AppContext } from "context";
 import { PageTemplate } from "templates";
-import { FormSubmitButtonsComponent, MyTextField } from "components";
 import { ParamsStringEnum } from "interfaces";
+import { FormSubmitButtonsComponent, MyTextField } from "components";
 
 import { LibrarySettingFormikValue } from "../helpers";
 import { BookDataContext } from "../context";
@@ -13,8 +14,11 @@ import { BookDataContext } from "../context";
 function EditLibrarySettingPage() {
   const params = useParams<ParamsStringEnum>();
   const {
-    librarySettings,
-    handlers: { editLibraryDetailsHandler, getLibrarySettingDetailsHandler },
+    state: { librarySettings },
+    handlers: { getLibrarySettingHandler },
+  } = useContext(AppContext);
+  const {
+    handlers: { editLibraryDetailsHandler },
   } = useContext(BookDataContext);
   const editID = params.id;
   const submitHandler = async (values, actions) => {
@@ -22,12 +26,12 @@ function EditLibrarySettingPage() {
       return { title: e, value: String(values[e]), type: "number" };
     });
     editLibraryDetailsHandler({ data: payload }, actions, {
-      onSuccess(): any {},
+      onSuccess(): any {
+        getLibrarySettingHandler();
+      },
     });
   };
-  useEffect(() => {
-    getLibrarySettingDetailsHandler();
-  }, []);
+
   return (
     <PageTemplate
       title={"Library Setting"}

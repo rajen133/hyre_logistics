@@ -1,19 +1,21 @@
-import EditBookPage from "./EditBookPage";
 import BookPage from "./BookPage";
-import ImportBookPage from "./ImportBookPage";
-import EditRoomPage from "./EditRoomPage";
 import RoomPage from "./RoomPage";
 import RackPage from "./RackPage";
+import EditBookPage from "./EditBookPage";
+import EditRoomPage from "./EditRoomPage";
 import EditRackPage from "./EditRackPage";
+import ImportBookPage from "./ImportBookPage";
+import IssueReturnBookPage from "./IssueReturnBookPage";
 import EditLibrarySettingPage from "./EditLibrarySettingPage";
 
 export {
-  EditBookPage,
   BookPage,
-  EditRoomPage,
   RoomPage,
   RackPage,
+  EditBookPage,
+  EditRoomPage,
   EditRackPage,
   EditLibrarySettingPage,
+  IssueReturnBookPage,
   ImportBookPage,
 };

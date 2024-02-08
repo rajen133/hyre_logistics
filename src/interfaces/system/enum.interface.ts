@@ -2,6 +2,7 @@ export enum QueryStringEnum {
   BOOK_ID = "book_id",
   GRADE_ID = "grade_id",
   YEAR_ID = "year_id",
+  STATUS = "status",
   SECTION_ID = "section_id",
   STAFF_ID = "staff_id",
   ACTIVE_TAB = "active_tab",
@@ -21,11 +22,13 @@ export enum QueryStringEnum {
 
 export enum ParamsStringEnum {
   ID = "id",
+  STATUS = "status",
 }
 
 export enum IconTypeEnum {
   ADD = "ADD",
   COPY = "COPY",
+  FILTER = "FILTER",
   CONFIGURATION = "CONFIGURATION",
   RESULT = "RESULT",
   DUPLICATE = "DUPLICATE",

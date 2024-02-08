@@ -35,8 +35,10 @@ export const OptionContext = createContext<OptionContextInterface>({
     roomOptionsObject: {},
     rackOptionsObject: {},
     bookOptionsObject: {},
+    usersOptionsObject: {},
   },
   options: {
+    usersOptions: [],
     streamOptions: [],
     gradeLevelOptions: [],
     userLevels: [],
@@ -57,6 +59,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptions: [],
   },
   handlers: {
+    getUserOptionHandler() {},
     getStreamOptionsHandler() {},
     getGradeLevelOptionsHandler() {},
     getUserLevelOptionHandler() {},
@@ -100,9 +103,11 @@ const OptionProvider = ({ children }) => {
   const [rackOptions, setRackOptions] = useState([]);
   const [bookOptions, setBookOptions] = useState([]);
   const [userLevels, setUserLevels] = useState([]);
+  const [usersOptions, setUsersOptions] = useState([]);
   const [streamOptions, setStreamOptions] = useState([]);
   const [gradeLevelOptions, setGradeLevelOptions] = useState([]);
   const [gradeLevelOptionsObject, setGradeLevelOptionsObject] = useState({});
+  const [usersOptionsObject, setUsersOptionsObject] = useState({});
   const [streamOptionsObject, setStreamOptionsObject] = useState({});
   const [userLevelOptionsObject, setUserLevelOptionsObject] = useState({});
   const [bookOptionsObject, setBookOptionsObject] = useState({});
@@ -162,6 +167,7 @@ const OptionProvider = ({ children }) => {
         isOnlyAdmin && handlers.getUserLevelOptionHandler(),
         haveStreamAccess && handlers.getStreamOptionsHandler(),
         haveLevelAccess && handlers.getGradeLevelOptionsHandler(),
+        handlers?.getUserOptionHandler(),
       ]);
     })();
   }, [isAuthenticated]);
@@ -176,9 +182,6 @@ const OptionProvider = ({ children }) => {
       }
     }
   }, [isAuthenticated, yearOptions]);
-  const {
-    handlers: { setErrorState },
-  } = useContext(AppContext);
 
   const { getApi } = Api();
 
@@ -187,10 +190,23 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(ApiUrl.yearType.get_yearType);
         setYearType(res?.data);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
+    },
+    getUserOptionHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.auth.get_users, {
+          tenant_id: profileDetails?.tenant_id,
+        });
+        const data = res?.data;
+        setUsersOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setUsersOptionsObject(object);
+      } catch (err) {}
     },
     getStreamOptionsHandler: async () => {
       try {
@@ -204,10 +220,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setStreamOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getGradeLevelOptionsHandler: async () => {
       try {
@@ -221,10 +234,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setGradeLevelOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getUserLevelOptionHandler: async () => {
       try {
@@ -247,10 +257,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setUserLevelOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getBookOptionsHandler: async () => {
       try {
@@ -266,10 +273,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setBookOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getStaffOptionsHandler: async () => {
       try {
@@ -282,10 +286,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setStaffOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getExamOptionsHandler: async () => {
       try {
@@ -298,10 +299,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setExamOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getRoomOptionsHandler: async () => {
       try {
@@ -314,10 +312,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setRoomOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getRackOptionsHandler: async () => {
       try {
@@ -330,10 +325,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setRackOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getQuestionCategoryOptionsHandler: async () => {
       try {
@@ -346,10 +338,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setQuestionCategoryOptionsObject(object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getHouseOptionsHandler: async () => {
       try {
@@ -363,10 +352,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setHouseOptionsObject(houseObject);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getInformationHandler: async () => {
       try {
@@ -380,10 +366,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setInformationOptionsObject(informationObject);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getExamTypeOptionsHandler: async () => {
       try {
@@ -397,10 +380,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setExamTypeOptionsObject(Object);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getYearOptionsHandler: async () => {
       try {
@@ -414,10 +394,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setYearOptionsObject(yearObject);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getGradeOptionsHandler: async () => {
       try {
@@ -437,10 +414,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setGradeOptionsObject(gradeOptionsObject);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getSubjectOptionsHandler: async () => {
       try {
@@ -453,10 +427,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setSubjectOptionsObject(subjectOptionObject);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getBankOptionsHandler: async () => {
       try {
@@ -469,10 +440,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setBankOptionsObject(bankOptionObject);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
     getSectionOptionsHandler: async () => {
       try {
@@ -486,10 +454,7 @@ const OptionProvider = ({ children }) => {
           }
         });
         setSectionOptionsObject(sectionOptionsObject);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-      }
+      } catch (err) {}
     },
   };
 
@@ -512,8 +477,10 @@ const OptionProvider = ({ children }) => {
       gradeLevelOptionsObject,
       streamOptionsObject,
       staffOptionsObject,
+      usersOptionsObject,
     },
     options: {
+      usersOptions,
       streamOptions,
       gradeLevelOptions,
       userLevels,

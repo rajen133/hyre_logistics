@@ -118,7 +118,7 @@ export default function MyBSDateField({
             : inputSize === "md"
             ? "text-[14px]  min-h-[35px]"
             : "text-[16px] min-h-[40px]"
-        }`}
+        } `}
         maxDate={maxDate}
         minDate={minDate}
         language="en"

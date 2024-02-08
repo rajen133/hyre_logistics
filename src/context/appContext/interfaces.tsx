@@ -1,4 +1,4 @@
-import { UserInterface } from "interfaces";
+import { LibrarySettingInterface, UserInterface } from "interfaces";
 
 export interface AppContextInterface {
   state: {
@@ -13,6 +13,7 @@ export interface AppContextInterface {
     infoMessage: string;
     profileDetails: UserInterface;
     activeYear: string;
+    librarySettings: Partial<LibrarySettingInterface>;
   };
   handlers: {
     logoutHandler();
@@ -24,5 +25,6 @@ export interface AppContextInterface {
     setInfoState(flag: boolean, message?: string);
     getCurrentProfileHandler();
     setActiveYearHandler(yearID: string);
+    getLibrarySettingHandler();
   };
 }

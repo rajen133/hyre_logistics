@@ -33,7 +33,7 @@ function BookColumns(query): TableColumnInterface<BookInterface>[] {
       title: "Room",
       render(renderData) {
         return (
-          <span>{roomOptionsObject?.[renderData?.room_id].name || "-"}</span>
+          <span>{roomOptionsObject?.[renderData?.room_id]?.name || "-"}</span>
         );
       },
     },

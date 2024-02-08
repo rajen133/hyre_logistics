@@ -1,7 +1,6 @@
 import React, { useContext } from "react";
 import { MySelectField, MyTextField } from "components";
 import {
-  decodeGradeOptionsHandler,
   decodeRackOptionsHandler,
   decodeRoomOptionsHandler,
   getBookConditionOptionHandler,
@@ -9,7 +8,7 @@ import {
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
 import { useFormikContext } from "formik";
-import { GradeGroupForm } from "../../../contents";
+import { GradeGroupForm } from "contents";
 
 function BookForm() {
   const {
