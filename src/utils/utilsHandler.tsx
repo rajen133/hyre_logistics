@@ -1,5 +1,9 @@
 import * as yup from "yup";
-import { GradeGroupFieldInterface, TargetEnum } from "../interfaces";
+import {
+  BookStatusEnum,
+  TargetEnum,
+  GradeGroupFieldInterface,
+} from "interfaces";
 
 export function getImageFileDetails(filename: string) {
   const imageExtensions = [
@@ -82,7 +86,7 @@ export function validateDateHandler(
     pastOnly?: boolean;
     futureOnly?: boolean;
     todayAlso?: boolean;
-  },
+  }
 ) {
   const selectedDate = new Date(dateInput);
   const currentDate = new Date();
@@ -161,7 +165,7 @@ export const decodeTargetNameHandler = (target: TargetEnum) => {
 
 export const GradeGroupFormik = {
   initialValue: (
-    values: Partial<GradeGroupFieldInterface>,
+    values: Partial<GradeGroupFieldInterface>
   ): GradeGroupFieldInterface => {
     return {
       year_id: values?.year_id || "",
@@ -187,4 +191,29 @@ export const GradeGroupFormik = {
         return schema;
       }),
   }),
+};
+
+export const decodeBookStatusHandler = (status: BookStatusEnum) => {
+  let label, color, bgColor;
+  switch (status) {
+    case BookStatusEnum.ISSUED:
+      label = "Issued";
+      color = "text-blue-500";
+      bgColor = "bg-blue-100";
+      break;
+    case BookStatusEnum.RESERVED:
+      label = "Reserved";
+      color = "text-yellow-500";
+      bgColor = "bg-yellow-100";
+      break;
+    default:
+      label = "Available";
+      color = "text-green-500";
+      bgColor = "bg-green-100";
+  }
+  return {
+    label,
+    color,
+    bgColor,
+  };
 };

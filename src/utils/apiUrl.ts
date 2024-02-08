@@ -1,6 +1,7 @@
 export default {
   auth: {
     get_currentUser: "/admin/api/v1/current-user",
+    get_users: "/admin/api/v1/users",
     get_preference: "/admin/api/v1/user/preferences",
     post_preference: "/admin/api/v1/user/preferences",
     post_login: "/admin/api/v1/login",
@@ -186,9 +187,11 @@ export default {
   },
   book: {
     get_lists: "/library/api/v1/books",
+    get_bookSearch: "/library/api/v1/books/search",
     post_add: "/library/api/v1/books",
     get_details: (itemID: string) => `/library/api/v1/books/${itemID}`,
     post_importBook: `/library/api/v1/books/import`,
+    post_checkoutBook: `/library/api/v1/books/issue-return`,
     put_edit: (itemID: string) => `/library/api/v1/books/${itemID}`,
     delete: (itemID: string) => `/library/api/v1/books/${itemID}`,
   },

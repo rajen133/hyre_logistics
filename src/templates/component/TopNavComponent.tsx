@@ -1,11 +1,10 @@
-import React, { useContext } from "react";
+import React, { useContext, useRef } from "react";
 
 import Popup from "reactjs-popup";
 import { NavLink, useNavigate } from "react-router-dom";
 
 import { TopNavLinks } from "routes";
 import { getIconHelper } from "utils";
-import { MyButton } from "components";
 import { AppContext } from "context";
 import Logo from "assets/images/gsLogo.png";
 import { BreadcrumbInterface, IconTypeEnum } from "interfaces";
@@ -21,10 +20,10 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
     handlers,
     state: { profileDetails },
   } = useContext(AppContext);
-  const NotificationIcon = getIconHelper(IconTypeEnum.NOTIFICATION);
   const RightIcon = getIconHelper(IconTypeEnum.RIGHT);
   const LogoutIcon = getIconHelper(IconTypeEnum.LOG_OUT);
   const navigate = useNavigate();
+  const imageRef = useRef(null);
   return (
     <div className={"flex items-center justify-between py-4 "}>
       <div className={"flex flex-col"}>
@@ -81,6 +80,12 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
                       }
                     >
                       <img
+                        ref={imageRef}
+                        onError={() => {
+                          if (imageRef?.current) {
+                            imageRef.current.src = Logo;
+                          }
+                        }}
                         src={profileDetails?.image || Logo}
                         className={"h-full w-full object-contain rounded-full"}
                         alt={"profile"}

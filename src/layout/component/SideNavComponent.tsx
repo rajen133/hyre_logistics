@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useRef, useState } from "react";
 
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -20,6 +20,7 @@ function SideNavComponent() {
   const [globalActiveState, setGlobalActiveState] = useState(null);
   const { getAuthorizeNavLinks } = useAuthorizationHook();
   const authorizedNavLinks = getAuthorizeNavLinks(NavLinks);
+  const imageRef = useRef(null);
   return (
     <div
       data-testid={"sideNav-tId"}
@@ -33,6 +34,12 @@ function SideNavComponent() {
           className={"flex items-center gap-3 w-full cursor-pointer"}
         >
           <img
+            ref={imageRef}
+            onError={() => {
+              if (imageRef?.current) {
+                imageRef.current.src = Logo;
+              }
+            }}
             src={profileDetails?.tenant?.logo || Logo}
             className={"w-[40px] h-[40px] object-contain bg-white rounded-md"}
           />

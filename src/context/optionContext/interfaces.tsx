@@ -17,6 +17,7 @@ import {
   UserLevelInterface,
   StreamInterface,
   LevelInterface,
+  UserInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -39,10 +40,14 @@ export interface OptionContextInterface {
     userLevels: UserLevelInterface[];
     streamOptions: StreamInterface[];
     gradeLevelOptions: LevelInterface[];
+    usersOptions: UserInterface[];
   };
   optionObjects: {
     staffOptionsObject: {
       [staffID: string]: StaffInterface;
+    };
+    usersOptionsObject: {
+      [userID: string]: UserInterface;
     };
     streamOptionsObject: {
       [streamID: string]: StreamInterface;
@@ -112,5 +117,6 @@ export interface OptionContextInterface {
     getExamOptionsHandler();
     getQuestionCategoryOptionsHandler();
     getUserLevelOptionHandler();
+    getUserOptionHandler();
   };
 }

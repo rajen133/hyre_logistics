@@ -3,7 +3,11 @@ import React, { createContext, useEffect, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 
 import { apiUrl, clearAuthToken, getAuthToken, setAuthToken } from "utils";
-import { AuthTokenENUM, UserInterface } from "interfaces";
+import {
+  AuthTokenENUM,
+  LibrarySettingInterface,
+  UserInterface,
+} from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { Loader } from "components";
 import { PageLinks } from "routes";
@@ -25,6 +29,7 @@ export const AppContext = createContext<AppContextInterface>({
     isAuthLoading: false,
     isInfo: false,
     activeYear: "",
+    librarySettings: undefined,
   },
   handlers: {
     setAuthLoadingState(status: boolean) {},
@@ -36,6 +41,7 @@ export const AppContext = createContext<AppContextInterface>({
     setSuccessState(flag: boolean, message?: string) {},
     loginHandler(token) {},
     setActiveYearHandler(yearID) {},
+    getLibrarySettingHandler() {},
   },
 });
 
@@ -51,6 +57,8 @@ const AppProvider = ({ children }) => {
   const [infoMessage, setInfoMessage] = useState<string>("");
   const [activeYear, setActiveYear] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
+  const [librarySettings, setLibrarySettings] =
+    useState<Partial<LibrarySettingInterface>>(undefined);
   const { confirm } = useConfirmHook();
   const navigate = useNavigate();
 
@@ -70,12 +78,30 @@ const AppProvider = ({ children }) => {
       setErrorState(true, error?.message);
     }
   };
+  const getLibrarySettingHandler = async () => {
+    try {
+      let res = await getApi(apiUrl.librarySettings.get_setting, {});
+      const data = res?.data;
+      let payload = {};
+      data?.forEach((e) => {
+        payload[e?.title] =
+          typeof e?.value === "string" ? parseInt(e?.value) : e?.value;
+      });
+      setLibrarySettings(payload);
+    } catch (err) {
+      setErrorState(true, err?.message);
+    } finally {
+    }
+  };
 
   const authCheckHandler = async () => {
     try {
       if (getAuthToken()) {
         setAuthLoading(true);
-        await getCurrentProfileHandler();
+        await Promise.all([
+          getCurrentProfileHandler(),
+          getLibrarySettingHandler(),
+        ]);
       } else {
         logoutRedirectHandler();
       }
@@ -90,7 +116,6 @@ const AppProvider = ({ children }) => {
       await authCheckHandler();
     })();
   }, []);
-
   // dispatch handlers
   const loginHandler = async (token: string) => {
     setAuthToken(token);
@@ -167,6 +192,7 @@ const AppProvider = ({ children }) => {
       profileDetails,
       isInfo,
       activeYear,
+      librarySettings,
     },
     handlers: {
       loginHandler,
@@ -178,6 +204,7 @@ const AppProvider = ({ children }) => {
       getCurrentProfileHandler,
       setInfoState,
       setActiveYearHandler,
+      getLibrarySettingHandler,
     },
   };
 

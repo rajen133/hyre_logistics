@@ -9,6 +9,7 @@ import {
   EditRackPage,
   EditRoomPage,
   ImportBookPage,
+  IssueReturnBookPage,
   RackPage,
   RoomPage,
 } from "./pages";
@@ -28,6 +29,14 @@ function Index() {
         }
       />
       <Route path={"book"}>
+        <Route
+          path={"issue-return"}
+          element={
+            <AuthWrapper permission={PermissionEnum.BOOK_VIEW}>
+              <IssueReturnBookPage />
+            </AuthWrapper>
+          }
+        />
         <Route
           path={"create"}
           element={
