@@ -3,7 +3,11 @@ import React, { useContext, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum, PermissionEnum, SectionInterface } from "interfaces";
+import {
+  IconTypeEnum,
+  BusinessPermissionEnum,
+  SectionInterface,
+} from "interfaces";
 import { PageTemplate } from "templates";
 import { PageLinks } from "routes";
 
@@ -33,7 +37,10 @@ function SectionPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <AuthWrapper hideChild permission={PermissionEnum.SECTION_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.SECTION_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

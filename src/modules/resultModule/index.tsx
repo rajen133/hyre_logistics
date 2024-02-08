@@ -4,7 +4,7 @@ import { Route } from "react-router-dom";
 import { EditResultPage, MarksheetPage, ResultPublishPage } from "./pages";
 import ContextProvider from "./context";
 import { AuthWrapper } from "components";
-import { PermissionEnum } from "interfaces";
+import { BusinessPermissionEnum } from "interfaces";
 
 function Index() {
   return (
@@ -12,7 +12,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.RESULT_GRADE_WISE_MARKS}>
+          <AuthWrapper
+            permission={BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS}
+          >
             <EditResultPage />
           </AuthWrapper>
         }
@@ -20,7 +22,9 @@ function Index() {
       <Route
         path={"marksheet"}
         element={
-          <AuthWrapper permission={PermissionEnum.MARKSHEET_GRADE_WISE_MARKS}>
+          <AuthWrapper
+            permission={BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS}
+          >
             <MarksheetPage />
           </AuthWrapper>
         }

@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 
 import { YearTableColumns } from "../components";
 import { YearContext } from "../context";
@@ -33,7 +33,10 @@ function YearPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <AuthWrapper hideChild permission={PermissionEnum.YEAR_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.YEAR_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

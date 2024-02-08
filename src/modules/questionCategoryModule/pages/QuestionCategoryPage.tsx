@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { QuestionCategoryTableColumns } from "../components";
@@ -35,7 +35,7 @@ function QuestionCategoryPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={PermissionEnum.QUESTION_CATEGORY_CREATE}
+            permission={BusinessPermissionEnum.QUESTION_CATEGORY_CREATE}
           >
             <MyButton
               colorType={"primary"}

@@ -15,7 +15,7 @@ import {
   FamilyTab,
   AdditionalTab,
 } from "./tabs";
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 function Index() {
@@ -24,7 +24,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_VIEW}>
             <StudentPage />
           </AuthWrapper>
         }
@@ -32,7 +32,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_CREATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_CREATE}>
             <EditStudentPage />
           </AuthWrapper>
         }
@@ -40,7 +40,7 @@ function Index() {
       <Route
         path={"assign-roll"}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_UPDATE}>
             <AssignStudentRollNumberPage />
           </AuthWrapper>
         }
@@ -48,7 +48,7 @@ function Index() {
       <Route
         path={"import"}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_IMPORT}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_IMPORT}>
             <ImportStudentDetailsPage />
           </AuthWrapper>
         }
@@ -56,7 +56,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_UPDATE}>
             <EditStudentPage />
           </AuthWrapper>
         }
@@ -64,7 +64,7 @@ function Index() {
       <Route
         path={`profile/:${ParamsStringEnum.ID}/*`}
         element={
-          <AuthWrapper permission={PermissionEnum.STUDENT_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_VIEW}>
             <StudentDetailsPage />
           </AuthWrapper>
         }

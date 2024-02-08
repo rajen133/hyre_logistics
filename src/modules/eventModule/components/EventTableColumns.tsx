@@ -6,7 +6,7 @@ import moment from "moment";
 import {
   EventInterface,
   EventTypeEnum,
-  PermissionEnum,
+  BusinessPermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
@@ -22,8 +22,8 @@ function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
     handlers: { deleteEventHandler, getEventHandler },
   } = useContext(EventContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.EVENT_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.EVENT_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.EVENT_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.EVENT_UPDATE);
   return [
     {
       title: "S.N",

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { SubjectContext } from "../context";
@@ -36,7 +36,10 @@ function SubjectPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <AuthWrapper hideChild permission={PermissionEnum.SUBJECT_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.SUBJECT_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

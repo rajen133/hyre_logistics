@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import {
   LevelInterface,
-  PermissionEnum,
+  BusinessPermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
@@ -23,8 +23,8 @@ function LevelTableColumns(): TableColumnInterface<LevelInterface>[] {
     optionObjects: { gradeOptionsObject },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.LEVEL_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.LEVEL_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.LEVEL_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.LEVEL_UPDATE);
   return [
     {
       title: "S.N",

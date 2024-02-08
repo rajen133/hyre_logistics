@@ -1,6 +1,6 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 
 import { EditQuestionCategoryPage, QuestionCategoryPage } from "./pages";
 import { DataContextProvider } from "./context";
@@ -12,7 +12,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.QUESTION_CATEGORY_CREATE}>
+          <AuthWrapper
+            permission={BusinessPermissionEnum.QUESTION_CATEGORY_CREATE}
+          >
             <EditQuestionCategoryPage />
           </AuthWrapper>
         }
@@ -20,7 +22,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.QUESTION_CATEGORY_UPDATE}>
+          <AuthWrapper
+            permission={BusinessPermissionEnum.QUESTION_CATEGORY_UPDATE}
+          >
             <EditQuestionCategoryPage />
           </AuthWrapper>
         }
@@ -28,7 +32,9 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.QUESTION_CATEGORY_VIEW}>
+          <AuthWrapper
+            permission={BusinessPermissionEnum.QUESTION_CATEGORY_VIEW}
+          >
             <QuestionCategoryPage />
           </AuthWrapper>
         }

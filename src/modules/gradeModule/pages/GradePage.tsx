@@ -6,7 +6,7 @@ import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { GradeContext } from "../context";
 import { GradeTableColumns } from "../components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 function GradePage() {
@@ -33,7 +33,7 @@ function GradePage() {
         <div className={"flex justify-end gap-4"}>
           <AuthWrapper
             hideChild
-            permission={PermissionEnum.GRADE_ASSIGN_SUBJECT}
+            permission={BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT}
           >
             <MyButton
               colorType={"white"}
@@ -42,7 +42,10 @@ function GradePage() {
               onClick={() => navigate(PageLinks.grade.replicateSubject)}
             />
           </AuthWrapper>
-          <AuthWrapper hideChild permission={PermissionEnum.GRADE_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.GRADE_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

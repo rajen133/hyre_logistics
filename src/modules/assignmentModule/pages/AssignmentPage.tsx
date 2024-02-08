@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import {
   AuthWrapper,
   FilterComponent,
@@ -51,7 +51,10 @@ function AssignmentPage() {
             haveSubjectFilter
             haveDateFilter
           />
-          <AuthWrapper hideChild permission={PermissionEnum.ASSIGNMENT_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

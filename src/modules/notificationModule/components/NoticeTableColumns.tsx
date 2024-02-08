@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import {
   EventVisibilityEnum,
   NoticeInterface,
-  PermissionEnum,
+  BusinessPermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
@@ -20,8 +20,8 @@ function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
     handlers: { getNoticeHandler, deleteNoticeHandler },
   } = useContext(NoticeContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.NOTICE_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.NOTICE_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.NOTICE_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.NOTICE_UPDATE);
   return [
     {
       title: "S.N",

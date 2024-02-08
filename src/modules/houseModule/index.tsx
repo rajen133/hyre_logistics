@@ -1,7 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 import { EditHousePage, HousePage } from "./pages";
@@ -12,7 +12,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.HOUSE_CREATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.HOUSE_CREATE}>
             <EditHousePage />
           </AuthWrapper>
         }
@@ -20,7 +20,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.HOUSE_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.HOUSE_UPDATE}>
             <EditHousePage />
           </AuthWrapper>
         }
@@ -28,7 +28,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.HOUSE_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.HOUSE_VIEW}>
             <HousePage />
           </AuthWrapper>
         }

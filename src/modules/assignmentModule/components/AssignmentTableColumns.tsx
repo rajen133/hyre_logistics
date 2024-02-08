@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import {
   AssignmentInterface,
-  PermissionEnum,
+  BusinessPermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import moment from "moment";
@@ -29,8 +29,8 @@ function AssignmentTable(
     },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canEdit = checkHaveAccess(PermissionEnum.ASSIGNMENT_UPDATE);
-  const canDelete = checkHaveAccess(PermissionEnum.ASSIGNMENT_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_DELETE);
 
   return [
     {

@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
-  PermissionEnum,
+  BusinessPermissionEnum,
   QueryStringEnum,
   StaffInterface,
   TableColumnInterface,
@@ -30,10 +30,10 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   } = useContext(StaffContext);
   const navigate = useNavigate();
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.STAFF_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.STAFF_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.STAFF_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.STAFF_UPDATE);
   const canTeachingDetails = checkHaveAccess(
-    PermissionEnum.STAFF_TEACHING_DETAILS
+    BusinessPermissionEnum.STAFF_TEACHING_DETAILS
   );
 
   return [

@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import {
-  PermissionEnum,
+  BusinessPermissionEnum,
   SubjectInterface,
   TableColumnInterface,
 } from "interfaces";
@@ -16,8 +16,8 @@ function SubjectTableColumns(): TableColumnInterface<SubjectInterface>[] {
     handlers: { deleteSubjectHandler, getSubjectsHandler },
   } = useContext(SubjectContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.SUBJECT_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.SUBJECT_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.SUBJECT_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.SUBJECT_UPDATE);
 
   return [
     {

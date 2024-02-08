@@ -9,7 +9,7 @@ import {
   FilterComponent,
   AuthWrapper,
 } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
 
@@ -48,7 +48,7 @@ function GradeExamPage() {
           <FilterComponent haveExamFilter haveYearFilter haveGradeFilter />
           <AuthWrapper
             hideChild
-            permission={PermissionEnum.GRADE_WISE_EXAM_CREATE}
+            permission={BusinessPermissionEnum.GRADE_WISE_EXAM_CREATE}
           >
             <MyButton
               colorType={"primary"}

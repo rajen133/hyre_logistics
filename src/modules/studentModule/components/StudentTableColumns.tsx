@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
-  PermissionEnum,
+  BusinessPermissionEnum,
   StudentInterface,
   TableColumnInterface,
 } from "interfaces";
@@ -20,8 +20,8 @@ function StudentTableColumns(
     handlers: { deleteStudentHandler, getStudentsHandler },
   } = useContext(StudentContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.STUDENT_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.STUDENT_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.STUDENT_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.STUDENT_UPDATE);
 
   return [
     {

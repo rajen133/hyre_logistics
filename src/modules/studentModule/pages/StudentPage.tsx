@@ -6,7 +6,11 @@ import { OptionContext } from "context";
 import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
 import { searchArrayObjectHandler } from "utils";
-import { IconTypeEnum, PermissionEnum, StudentInterface } from "interfaces";
+import {
+  IconTypeEnum,
+  BusinessPermissionEnum,
+  StudentInterface,
+} from "interfaces";
 import {
   AuthWrapper,
   FilterComponent,
@@ -74,7 +78,7 @@ function StudentPage() {
             haveYearFilter
             haveSectionFilter
           />
-          <AuthWrapper permission={PermissionEnum.STUDENT_CREATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_CREATE}>
             <MyButton
               colorType={"primary"}
               name={"Add"}

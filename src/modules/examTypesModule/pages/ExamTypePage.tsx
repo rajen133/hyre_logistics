@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { ExamTypesColumns } from "../components";
@@ -33,7 +33,10 @@ function ExamTypePage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          <AuthWrapper hideChild permission={PermissionEnum.EXAM_TYPE_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.EXAM_TYPE_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

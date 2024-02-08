@@ -1,7 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
 import { AuthWrapper } from "components";
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 import { BankPage, EditBankPage } from "./pages";
 import { BankContextProvider } from "./context";
 
@@ -11,7 +11,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.BANK_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.BANK_VIEW}>
             <BankPage />
           </AuthWrapper>
         }
@@ -19,7 +19,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.BANK_CREATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.BANK_CREATE}>
             <EditBankPage />
           </AuthWrapper>
         }
@@ -27,7 +27,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.BANK_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.BANK_UPDATE}>
             <EditBankPage />
           </AuthWrapper>
         }

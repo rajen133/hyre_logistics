@@ -4,7 +4,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import {
   AuthWrapper,
   MyButton,
@@ -14,7 +14,7 @@ import {
 
 import { BookDataContext } from "../context";
 import { BookColumns } from "../components";
-import usePageQueryHooks from "../../../hooks/usePageQueryHook";
+import { usePageQueryHook } from "hooks";
 
 function BookPage() {
   const navigate = useNavigate();
@@ -23,7 +23,7 @@ function BookPage() {
     isLoading,
     handlers: { getListsHandler },
   } = useContext(BookDataContext);
-  const { search } = usePageQueryHooks();
+  const { search } = usePageQueryHook();
   const tableColumn = BookColumns({});
 
   useEffect(() => {
@@ -42,7 +42,7 @@ function BookPage() {
         <div className={"flex items-center justify-between"}>
           <FilterComponent haveSearch />
           <div className={"flex items-center gap-2"}>
-            <AuthWrapper permission={PermissionEnum.BOOK_UPDATE}>
+            <AuthWrapper permission={BusinessPermissionEnum.BOOK_UPDATE}>
               <MyButton
                 colorType={"white"}
                 isOutline
@@ -50,7 +50,10 @@ function BookPage() {
                 onClick={() => navigate(PageLinks.book.quantity())}
               />
             </AuthWrapper>
-            <AuthWrapper hideChild permission={PermissionEnum.BOOK_CREATE}>
+            <AuthWrapper
+              hideChild
+              permission={BusinessPermissionEnum.BOOK_CREATE}
+            >
               <MyButton
                 colorType={"primary"}
                 name={"Add"}
@@ -59,11 +62,6 @@ function BookPage() {
               />
             </AuthWrapper>
           </div>
-        </div>
-
-        <div className={"flex justify-between items-center"}>
-          <div></div>
-          <div className={"flex items-center gap-2"}></div>
         </div>
         <TableComponent
           loading={{

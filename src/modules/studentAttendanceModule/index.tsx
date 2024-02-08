@@ -3,7 +3,7 @@ import { Route } from "react-router-dom";
 
 import { EditAttendancePage } from "./pages";
 import { DataContextProvider } from "./context";
-import { PermissionEnum } from "interfaces";
+import { BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 function Index() {
@@ -12,7 +12,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.ATTENDANCE_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.ATTENDANCE_UPDATE}>
             <EditAttendancePage />
           </AuthWrapper>
         }

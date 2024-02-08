@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import {
   BankInterface,
-  PermissionEnum,
+  BusinessPermissionEnum,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
@@ -16,8 +16,8 @@ function BankTableColumns(): TableColumnInterface<BankInterface>[] {
     handlers: { deleteBankHandler, getBanksHandler },
   } = useContext(BankContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const canDelete = checkHaveAccess(PermissionEnum.BANK_DELETE);
-  const canEdit = checkHaveAccess(PermissionEnum.BANK_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.BANK_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.BANK_UPDATE);
   return [
     {
       title: "S.N",

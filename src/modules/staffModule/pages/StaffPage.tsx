@@ -6,7 +6,11 @@ import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
 import { OptionContext } from "context";
 import { searchArrayObjectHandler } from "utils";
-import { IconTypeEnum, PermissionEnum, StaffInterface } from "interfaces";
+import {
+  IconTypeEnum,
+  BusinessPermissionEnum,
+  StaffInterface,
+} from "interfaces";
 import {
   AuthWrapper,
   FilterComponent,
@@ -67,7 +71,10 @@ function StaffPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-between"}>
           <FilterComponent haveSearch havePosition haveStaffType />
-          <AuthWrapper hideChild permission={PermissionEnum.STAFF_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.STAFF_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}

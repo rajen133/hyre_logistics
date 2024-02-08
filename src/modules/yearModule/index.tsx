@@ -2,7 +2,7 @@ import React from "react";
 import { Route } from "react-router-dom";
 import { EditYearPage, YearPage } from "./pages";
 import { YearContextProvider } from "./context";
-import { ParamsStringEnum, PermissionEnum } from "interfaces";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 function Index() {
   return (
@@ -10,7 +10,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={PermissionEnum.YEAR_CREATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.YEAR_CREATE}>
             <EditYearPage />
           </AuthWrapper>
         }
@@ -18,7 +18,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={PermissionEnum.YEAR_UPDATE}>
+          <AuthWrapper permission={BusinessPermissionEnum.YEAR_UPDATE}>
             <EditYearPage />
           </AuthWrapper>
         }
@@ -26,7 +26,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={PermissionEnum.YEAR_VIEW}>
+          <AuthWrapper permission={BusinessPermissionEnum.YEAR_VIEW}>
             <YearPage />
           </AuthWrapper>
         }

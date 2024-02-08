@@ -9,7 +9,7 @@ import {
   MyButton,
   TableComponent,
 } from "components";
-import { IconTypeEnum, PermissionEnum } from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
 
@@ -52,7 +52,10 @@ function QuestionPage() {
             haveQuestionCategory
             haveQuestionType
           />
-          <AuthWrapper hideChild permission={PermissionEnum.QUESTION_CREATE}>
+          <AuthWrapper
+            hideChild
+            permission={BusinessPermissionEnum.QUESTION_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"Add"}
