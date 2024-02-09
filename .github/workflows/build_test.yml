@@ -1,8 +1,6 @@
 name: Build and Test
 
 on:
-  # push:
-  #   branches: ['main']
   pull_request:
     branches: ['*']
 
@@ -34,6 +32,12 @@ jobs:
         node-version: [18.x]
     steps:
       - uses: actions/checkout@v3
+      - name: Create JSON File
+        id: create-json
+        uses: jsdaniell/create-json@1.1.2
+        with:
+          name: "secrets.json"
+          json: ${{ secrets.SECRETS_JSON }}
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v3
         if: failure()
