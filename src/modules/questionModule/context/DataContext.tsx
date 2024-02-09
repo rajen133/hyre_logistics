@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 import { HandlerCallbackInterface, QuestionInterface } from "interfaces";
@@ -58,7 +58,7 @@ const DataContextProvider = () => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.question.get_lists, query);
+        let res = await getApi(apiUrl.question.get_lists, query);
         setLists(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -70,7 +70,7 @@ const DataContextProvider = () => {
       try {
         setLoadingState(true);
         setGeneratedQuestions([]);
-        let res = await postApi(ApiUrl.question.post_generate, query);
+        let res = await postApi(apiUrl.question.post_generate, query);
         setGeneratedQuestions(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -82,7 +82,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.question.get_details(itemId));
+        let res = await getApi(apiUrl.question.get_details(itemId));
         let data = res?.data;
         let payload = { ...data };
         if (typeof payload?.answers === "string") {
@@ -105,10 +105,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.question.put_edit(isEdit), values);
+          res = await putApi(apiUrl.question.put_edit(isEdit), values);
           message = "Question updated successfully";
         } else {
-          res = await postApi(ApiUrl.question.post_add, values);
+          res = await postApi(apiUrl.question.post_add, values);
           message = "Question added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -138,7 +138,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.question.delete(itemsID));
+        let res = await deleteApi(apiUrl.question.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { FormikHelpers } from "formik";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { NoticeInterface, HandlerCallbackInterface } from "interfaces";
 import useConfirm from "../../../hooks/useConfirmHook";
@@ -54,7 +54,7 @@ const DataContextProvider = ({ children }) => {
     async getNoticeHandler(query) {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.notices.get_lists, query);
+        let res = await getApi(apiUrl.notices.get_lists, query);
         let data = res?.data;
         setNotice(data);
       } catch (err) {
@@ -69,7 +69,7 @@ const DataContextProvider = ({ children }) => {
     async getNoticeDetailsHandler(itemID: string) {
       try {
         setDetailsLoading(true);
-        let res = await getApi(ApiUrl.notices.get_details(itemID));
+        let res = await getApi(apiUrl.notices.get_details(itemID));
         let data = res?.data;
         setNoticeDetails(data);
       } catch (err) {
@@ -91,11 +91,11 @@ const DataContextProvider = ({ children }) => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.notices.put_edit(isEdit), values);
+          res = await putApi(apiUrl.notices.put_edit(isEdit), values);
           message = "Notice updated successfully";
         } else {
           if (values.thumbnail === "") delete values.thumbnail;
-          res = await postApi(ApiUrl.notices.post_add, values);
+          res = await postApi(apiUrl.notices.post_add, values);
           message = "Notice added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -128,7 +128,7 @@ const DataContextProvider = ({ children }) => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.notices.delete(itemsID));
+        let res = await deleteApi(apiUrl.notices.delete(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

@@ -32,7 +32,7 @@ function Index() {
         <Route
           path={"issue-return"}
           element={
-            <AuthWrapper permission={PermissionEnum.BOOK_VIEW}>
+            <AuthWrapper permission={BusinessPermissionEnum.BOOK_VIEW}>
               <IssueReturnBookPage />
             </AuthWrapper>
           }

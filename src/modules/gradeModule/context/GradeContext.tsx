@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 
 import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, GradeInterface } from "interfaces";
 import { SubjectDetailsPayloadInterface } from "../interfaces";
@@ -78,7 +78,7 @@ const DataContextProvider = ({ children }) => {
     async getGradeHandler() {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.grade.get_grades);
+        let res = await getApi(apiUrl.grade.get_grades);
         setGrades(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -90,7 +90,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setDetailsLoading(true);
         setGradeDetails(undefined);
-        let res = await getApi(ApiUrl.grade.get_gradeDetails(itemId));
+        let res = await getApi(apiUrl.grade.get_gradeDetails(itemId));
         setGradeDetails(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -105,7 +105,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setDetailsLoading(true);
         let res = await getApi(
-          ApiUrl.grade.get_subjectsByGradeAndYear(gradeID, yearID)
+          apiUrl.grade.get_subjectsByGradeAndYear(gradeID, yearID)
         );
         let data = res?.data;
         data = data?.map((e) => {
@@ -139,7 +139,7 @@ const DataContextProvider = ({ children }) => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        let res = await postApi(ApiUrl.grade.post_setGradePriority, values);
+        let res = await postApi(apiUrl.grade.post_setGradePriority, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -161,10 +161,10 @@ const DataContextProvider = ({ children }) => {
         const isEdit = values?.id;
         let res, successMessage;
         if (isEdit) {
-          res = await putApi(ApiUrl.grade.put_editGrade(isEdit), values);
+          res = await putApi(apiUrl.grade.put_editGrade(isEdit), values);
           successMessage = "Grade updated successfully";
         } else {
-          res = await postApi(ApiUrl.grade.post_addGrade, values);
+          res = await postApi(apiUrl.grade.post_addGrade, values);
           successMessage = "Grade added successfully";
         }
 
@@ -196,7 +196,7 @@ const DataContextProvider = ({ children }) => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.grade.post_assign_subjects, values);
+        let res = await postApi(apiUrl.grade.post_assign_subjects, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -218,7 +218,7 @@ const DataContextProvider = ({ children }) => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.grade.post_assignSections, values);
+        let res = await postApi(apiUrl.grade.post_assignSections, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -245,7 +245,7 @@ const DataContextProvider = ({ children }) => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.grade.delete_grade(itemsID));
+        let res = await deleteApi(apiUrl.grade.delete_grade(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

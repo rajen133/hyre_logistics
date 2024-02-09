@@ -26,6 +26,7 @@ export default defineConfig({
       templates: path.resolve(__dirname, "src/templates"),
       utils: path.resolve(__dirname, "src/utils"),
       layout: path.resolve(__dirname, "src/layout"),
+      secrets: path.resolve(__dirname, "./secrets.json"),
     },
   },
   setupFiles: "src/setupTests.ts",

@@ -28,5 +28,6 @@ export interface DashboardContextInterface {
     getStudentAttendanceHandler();
     getTodaysAttendanceHandler(query);
     noticeSeenHandler(notice_id: string);
+    addNoticeHandler(notice: NoticeInterface);
   };
 }

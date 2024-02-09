@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, ExamInterface } from "interfaces";
 import { useConfirmHook } from "hooks";
@@ -56,7 +56,7 @@ const DataContextProvider = () => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.exam.get_exam, {
+        let res = await getApi(apiUrl.exam.get_exam, {
           ...query,
         });
         setLists(res.data);
@@ -70,7 +70,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.exam.get_examDetails(itemId));
+        let res = await getApi(apiUrl.exam.get_examDetails(itemId));
         setDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -83,7 +83,7 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        let res = await postApi(ApiUrl.exam.post_setExamPriority, values);
+        let res = await postApi(apiUrl.exam.post_setExamPriority, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -104,10 +104,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.exam.put_editExamDetails(isEdit), values);
+          res = await putApi(apiUrl.exam.put_editExamDetails(isEdit), values);
           message = "Exam updated successfully";
         } else {
-          res = await postApi(ApiUrl.exam.post_addExam, values);
+          res = await postApi(apiUrl.exam.post_addExam, values);
           message = "Exam added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -137,7 +137,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.exam.delete_exam(itemsID));
+        let res = await deleteApi(apiUrl.exam.delete_exam(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

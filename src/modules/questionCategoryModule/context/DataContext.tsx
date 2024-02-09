@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import {
   HandlerCallbackInterface,
@@ -57,7 +57,7 @@ const DataContextProvider = () => {
     getListsHandler: async () => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.questionCategory.get_lists);
+        let res = await getApi(apiUrl.questionCategory.get_lists);
         setLists(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -69,7 +69,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.questionCategory.get_details(itemId));
+        let res = await getApi(apiUrl.questionCategory.get_details(itemId));
         let data = res?.data;
         setDetails(data);
       } catch (err) {
@@ -88,10 +88,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.questionCategory.put_edit(isEdit), values);
+          res = await putApi(apiUrl.questionCategory.put_edit(isEdit), values);
           message = "Question category updated successfully";
         } else {
-          res = await postApi(ApiUrl.questionCategory.post_add, values);
+          res = await postApi(apiUrl.questionCategory.post_add, values);
           message = "Question category added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -121,7 +121,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.questionCategory.delete(itemsID));
+        let res = await deleteApi(apiUrl.questionCategory.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

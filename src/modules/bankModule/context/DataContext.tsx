@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { BankInterface, HandlerCallbackInterface } from "interfaces";
 import useConfirm from "../../../hooks/useConfirmHook";
@@ -55,7 +55,7 @@ const DataContextProvider = () => {
     getBanksHandler: async () => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.bank.get_banks);
+        let res = await getApi(apiUrl.bank.get_banks);
         setBanks(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -67,7 +67,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setBankDetails(undefined);
-        let res = await getApi(ApiUrl.bank.get_bankDetails(itemId));
+        let res = await getApi(apiUrl.bank.get_bankDetails(itemId));
         setBankDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -86,10 +86,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.bank.put_editBank(isEdit), values);
+          res = await putApi(apiUrl.bank.put_editBank(isEdit), values);
           message = "Bank updated successfully";
         } else {
-          res = await postApi(ApiUrl.bank.post_addBank, values);
+          res = await postApi(apiUrl.bank.post_addBank, values);
           message = "Bank added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -124,7 +124,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.bank.delete_bank(itemsID));
+        let res = await deleteApi(apiUrl.bank.delete_bank(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

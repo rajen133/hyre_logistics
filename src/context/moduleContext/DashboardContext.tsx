@@ -2,12 +2,11 @@ import React, { createContext, useContext, useState } from "react";
 
 import moment from "moment";
 import { Api } from "services";
+import { apiUrl } from "utils";
+import { AppContext } from "context";
 import { NoticeInterface } from "interfaces";
 
-import ApiUrl from "utils/apiUrl";
-
 import { DashboardContextInterface } from "./interface";
-import { AppContext } from "../appContext";
 
 export const DashboardContext = createContext<DashboardContextInterface>({
   isLoading: false,
@@ -31,6 +30,7 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     getStudentAttendanceHandler() {},
     getTodaysAttendanceHandler(query) {},
     noticeSeenHandler(notice_id: string) {},
+    addNoticeHandler(newNotice) {},
   },
 });
 
@@ -56,9 +56,9 @@ const DataContextProvider = ({ children }) => {
     async getCountHandler() {
       try {
         const res = await Promise.all([
-          getApi(ApiUrl.count.get_staffCount),
-          getApi(ApiUrl.count.get_teacherCount),
-          getApi(ApiUrl.count.get_studentCount),
+          getApi(apiUrl.count.get_staffCount),
+          getApi(apiUrl.count.get_teacherCount),
+          getApi(apiUrl.count.get_studentCount),
         ]);
         setDetails({
           totalStaffs: res?.[0]?.count || "-",
@@ -71,7 +71,7 @@ const DataContextProvider = ({ children }) => {
     },
     async getEventHandler(query) {
       try {
-        const res = await getApi(ApiUrl.events.get_lists_dashboard, {
+        const res = await getApi(apiUrl.events.get_lists_dashboard, {
           ...query,
         });
 
@@ -91,7 +91,7 @@ const DataContextProvider = ({ children }) => {
     },
     async getNoticeHandler() {
       try {
-        const res = await getApi(ApiUrl.notices.get_dashboard_list);
+        const res = await getApi(apiUrl.notices.get_dashboard_list);
         setNotices(res.data);
       } catch (err) {
       } finally {
@@ -105,7 +105,7 @@ const DataContextProvider = ({ children }) => {
           tempNotice[noticeIndex].seen_by.push(profileDetails?.id);
         }
         setNotices(tempNotice);
-        await postApi(ApiUrl.notices.post_notice_seen(notice_id), {});
+        await postApi(apiUrl.notices.post_notice_seen(notice_id), {});
       } catch (err) {
       } finally {
       }
@@ -114,7 +114,7 @@ const DataContextProvider = ({ children }) => {
     async getStudentAttendanceHandler() {
       try {
         const res = await getApi(
-          ApiUrl.studentAttendance.dashboard + "?previous_week=1"
+          apiUrl.studentAttendance.dashboard + "?previous_week=1"
         );
         if (res?.data.length > 0) {
           let data = {
@@ -143,7 +143,7 @@ const DataContextProvider = ({ children }) => {
     },
     async getTodaysAttendanceHandler(query) {
       try {
-        const res = await getApi(ApiUrl.studentAttendance.dashboard, {
+        const res = await getApi(apiUrl.studentAttendance.dashboard, {
           ...query,
         });
         let data = {
@@ -170,6 +170,9 @@ const DataContextProvider = ({ children }) => {
       } catch (err) {
       } finally {
       }
+    },
+    addNoticeHandler: (newNotice: NoticeInterface) => {
+      setNotices((e) => [newNotice, ...e]);
     },
   };
 

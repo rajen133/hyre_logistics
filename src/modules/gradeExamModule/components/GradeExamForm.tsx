@@ -3,7 +3,7 @@ import { AppContext, OptionContext } from "context";
 import { useFormikContext } from "formik";
 import { GradeExamInterface } from "interfaces";
 import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { MyCheckInput, MySelectField, MyTextField } from "components";
 import { AD_BSForm, GradeGroupForm } from "contents";
 
@@ -41,7 +41,7 @@ function GradeExamForm({ isEdit }) {
             level_id: values?.level_id,
             stream_id: values?.stream_id,
           };
-          let examRes = await getApi(ApiUrl.gradeExam.get_gradeExam, query);
+          let examRes = await getApi(apiUrl.gradeExam.get_gradeExam, query);
           if (examRes?.data?.length > 0) {
             const values = GradeExamFormikValue?.initialValues(
               examRes?.data?.[0]
@@ -49,7 +49,7 @@ function GradeExamForm({ isEdit }) {
             await setFieldValue("details", values?.details, true);
           } else {
             const res = await getApi(
-              ApiUrl.grade.get_subjectsByGradeAndYear(
+              apiUrl.grade.get_subjectsByGradeAndYear(
                 values?.grade_id,
                 values?.year_id
               )

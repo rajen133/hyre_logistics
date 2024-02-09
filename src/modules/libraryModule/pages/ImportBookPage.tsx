@@ -6,6 +6,7 @@ import { PageTemplate } from "templates";
 import { Form, Formik } from "formik";
 import { AppContext } from "context";
 import { downloadFileHandler } from "utils";
+import secrets from "secrets";
 
 import { BookDataContext } from "../context";
 
@@ -23,7 +24,7 @@ function ImportBookPage() {
     });
   };
   const downloadLinkHandler = () => {
-    const fileURL = import.meta.env.VITE_BOOK_FILE_TEMPLATE;
+    const fileURL = secrets.BOOK_FILE_TEMPLATE;
     if (!fileURL) return;
     downloadFileHandler(fileURL, "book-file-template");
   };

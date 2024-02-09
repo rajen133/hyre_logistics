@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { FormikHelpers } from "formik";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 import {
@@ -42,7 +42,7 @@ const StreamDataContextProvider = ({ children }) => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.stream.get_lists, {
+        let res = await getApi(apiUrl.stream.get_lists, {
           ...query,
         });
         const data = res?.data;
@@ -57,7 +57,7 @@ const StreamDataContextProvider = ({ children }) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.stream.get_details(itemId));
+        let res = await getApi(apiUrl.stream.get_details(itemId));
         setDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -75,10 +75,10 @@ const StreamDataContextProvider = ({ children }) => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.stream.put_edit(isEdit), values);
+          res = await putApi(apiUrl.stream.put_edit(isEdit), values);
           message = "Stream updated successfully";
         } else {
-          res = await postApi(ApiUrl.stream.post_add, values);
+          res = await postApi(apiUrl.stream.post_add, values);
           message = "Stream added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -108,7 +108,7 @@ const StreamDataContextProvider = ({ children }) => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.stream.delete(itemsID));
+        let res = await deleteApi(apiUrl.stream.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

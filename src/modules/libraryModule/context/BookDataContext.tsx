@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { FormikHelpers } from "formik";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import {
   BookInterface,
@@ -79,7 +79,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setSearchLoading(true);
         if (searchText) {
-          let res = await getApi(ApiUrl.book.get_bookSearch, {
+          let res = await getApi(apiUrl.book.get_bookSearch, {
             search_text: searchText,
           });
           const data = res?.data;
@@ -98,8 +98,8 @@ const DataContextProvider = ({ children }) => {
         setLoading(true);
         let res = await getApi(
           query?.search_text
-            ? ApiUrl.book.get_bookSearch
-            : ApiUrl.book.get_lists,
+            ? apiUrl.book.get_bookSearch
+            : apiUrl.book.get_lists,
           {
             ...query,
           }
@@ -116,7 +116,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.book.get_details(itemId));
+        let res = await getApi(apiUrl.book.get_details(itemId));
         setDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -134,10 +134,10 @@ const DataContextProvider = ({ children }) => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.book.put_edit(isEdit), values);
+          res = await putApi(apiUrl.book.put_edit(isEdit), values);
           message = "Book updated successfully";
         } else {
-          res = await postApi(ApiUrl.book.post_add, values);
+          res = await postApi(apiUrl.book.post_add, values);
           message = "Book added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -166,7 +166,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setLoadingState(true);
         let res: any = await postApi(
-          ApiUrl.librarySettings.post_setting,
+          apiUrl.librarySettings.post_setting,
           values
         );
         if (typeof callback?.onSuccess === "function") {
@@ -196,7 +196,7 @@ const DataContextProvider = ({ children }) => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.book.delete(itemsID));
+        let res = await deleteApi(apiUrl.book.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -213,7 +213,7 @@ const DataContextProvider = ({ children }) => {
     importBookHandler: async (values, callback: HandlerCallbackInterface) => {
       try {
         setLoadingState(true);
-        let res = await postApi(ApiUrl.book.post_importBook, values);
+        let res = await postApi(apiUrl.book.post_importBook, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -233,7 +233,7 @@ const DataContextProvider = ({ children }) => {
     ) => {
       try {
         setLoadingState(true);
-        let res: any = await postApi(ApiUrl.book.post_checkoutBook, values);
+        let res: any = await postApi(apiUrl.book.post_checkoutBook, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

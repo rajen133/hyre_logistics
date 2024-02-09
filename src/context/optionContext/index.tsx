@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 
 import {
   ExamTypesInterface,
@@ -245,13 +245,13 @@ const OptionProvider = ({ children }) => {
   const handlers = {
     getYearTypeOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.yearType.get_yearType);
+        const res = await getApi(apiUrl.yearType.get_yearType);
         setYearType(res?.data);
       } catch (err) {}
     },
     getUserOptionHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.auth.get_users, {
+        const res = await getApi(apiUrl.auth.get_users, {
           tenant_id: profileDetails?.tenant_id,
         });
         const data = res?.data;
@@ -267,7 +267,7 @@ const OptionProvider = ({ children }) => {
     },
     getStreamOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.stream.get_lists);
+        const res = await getApi(apiUrl.stream.get_lists);
         const data = res?.data;
         setStreamOptions(data);
         let object = {};
@@ -281,7 +281,7 @@ const OptionProvider = ({ children }) => {
     },
     getGradeLevelOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.level.get_lists);
+        const res = await getApi(apiUrl.level.get_lists);
         const data = res?.data;
         setGradeLevelOptions(data);
         let object = {};
@@ -295,7 +295,7 @@ const OptionProvider = ({ children }) => {
     },
     getUserLevelOptionHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.userLevel.get_lists);
+        const res = await getApi(apiUrl.userLevel.get_lists);
         let data = res?.data;
         data = data?.map((e) => {
           return {
@@ -318,7 +318,7 @@ const OptionProvider = ({ children }) => {
     },
     getBookOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.book.get_lists);
+        const res = await getApi(apiUrl.book.get_lists);
         const data = Array.isArray(res?.data)
           ? res?.data
           : Object.values(res?.data);
@@ -334,7 +334,7 @@ const OptionProvider = ({ children }) => {
     },
     getStaffOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.staff.get_staffs);
+        const res = await getApi(apiUrl.staff.get_staffs);
         setStaffOptions(res?.data);
         let object = {};
         res?.data?.map((e) => {
@@ -347,7 +347,7 @@ const OptionProvider = ({ children }) => {
     },
     getExamOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.exam.get_exam);
+        const res = await getApi(apiUrl.exam.get_exam);
         setExamOptions(res?.data);
         let object = {};
         res?.data?.map((e) => {
@@ -360,7 +360,7 @@ const OptionProvider = ({ children }) => {
     },
     getRoomOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.room.get_lists);
+        const res = await getApi(apiUrl.room.get_lists);
         setRoomOptions(res?.data);
         let object = {};
         res?.data?.map((e) => {
@@ -373,7 +373,7 @@ const OptionProvider = ({ children }) => {
     },
     getRackOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.rack.get_lists);
+        const res = await getApi(apiUrl.rack.get_lists);
         setRackOptions(res?.data);
         let object = {};
         res?.data?.map((e) => {
@@ -386,7 +386,7 @@ const OptionProvider = ({ children }) => {
     },
     getQuestionCategoryOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.questionCategory.get_lists);
+        const res = await getApi(apiUrl.questionCategory.get_lists);
         setQuestionCategoryOptions(res?.data);
         let object = {};
         res?.data?.map((e) => {
@@ -399,7 +399,7 @@ const OptionProvider = ({ children }) => {
     },
     getHouseOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.house.get_houses);
+        const res = await getApi(apiUrl.house.get_houses);
         const data: HouseInterface[] = res?.data;
         setHouseOptions(data);
         let houseObject = {};
@@ -413,7 +413,7 @@ const OptionProvider = ({ children }) => {
     },
     getInformationHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.information.get_information);
+        const res = await getApi(apiUrl.information.get_information);
         const data: InformationInterface[] = res?.data;
         setInformationOptions(data);
         let informationObject = {};
@@ -427,7 +427,7 @@ const OptionProvider = ({ children }) => {
     },
     getExamTypeOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.examType.get_examTypes);
+        const res = await getApi(apiUrl.examType.get_examTypes);
         const data: ExamTypesInterface[] = res?.data;
         setExamTypeOptions(data);
         let Object = {};
@@ -441,7 +441,7 @@ const OptionProvider = ({ children }) => {
     },
     getYearOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.year.get_years);
+        const res = await getApi(apiUrl.year.get_years);
         const data: YearInterface[] = res?.data;
         setYearOptions(data);
         let yearObject = {};
@@ -455,7 +455,7 @@ const OptionProvider = ({ children }) => {
     },
     getGradeOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.grade.get_grades);
+        const res = await getApi(apiUrl.grade.get_grades);
         let data = res?.data;
         let teachingDetails = profileDetails?.teaching_details;
         if (teachingDetails) {
@@ -475,7 +475,7 @@ const OptionProvider = ({ children }) => {
     },
     getSubjectOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.subject.get_subjects);
+        const res = await getApi(apiUrl.subject.get_subjects);
         setSubjectOptions(res?.data);
         let subjectOptionObject = {};
         res?.data?.map((e) => {
@@ -488,7 +488,7 @@ const OptionProvider = ({ children }) => {
     },
     getBankOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.bank.get_banks);
+        const res = await getApi(apiUrl.bank.get_banks);
         setBankOptions(res?.data);
         let bankOptionObject = {};
         res?.data?.map((e) => {
@@ -501,7 +501,7 @@ const OptionProvider = ({ children }) => {
     },
     getSectionOptionsHandler: async () => {
       try {
-        const res = await getApi(ApiUrl.section.get_sections);
+        const res = await getApi(apiUrl.section.get_sections);
         const data = res?.data;
         setSectionOptions(data);
         let sectionOptionsObject = {};

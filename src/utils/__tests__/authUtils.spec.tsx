@@ -2,7 +2,8 @@ import CryptoJs from "crypto-js";
 
 import { clearAuthToken, setAuthToken, getAuthToken } from "../authUtils";
 import { AuthTokenENUM } from "interfaces";
-const KEY = import.meta.env.VITE_API_ENCRYPT_KEY || "hero";
+import secrets from "secrets.json";
+const KEY = secrets.APP_ENCRYPT_KEY || "hero";
 
 describe("AuthUtils", function () {
   beforeEach(() => {

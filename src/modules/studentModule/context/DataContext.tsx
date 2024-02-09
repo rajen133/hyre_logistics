@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, StudentInterface } from "interfaces";
 import { useConfirmHook } from "hooks";
@@ -60,7 +60,7 @@ const DataContextProvider = () => {
     async getStudentsHandler(query?: any) {
       try {
         setLoading(true);
-        const res = await getApi(ApiUrl.student.get_students, {
+        const res = await getApi(apiUrl.student.get_students, {
           ...query,
         });
         setStudents(res?.data);
@@ -75,7 +75,7 @@ const DataContextProvider = () => {
     async importStudentDetailsHandler(values) {
       try {
         setLoadingState(true);
-        const res = await postApi(ApiUrl.student.post_importStudent, {
+        const res = await postApi(apiUrl.student.post_importStudent, {
           ...values,
         });
         setSuccessState(true, res?.data.message);
@@ -88,7 +88,7 @@ const DataContextProvider = () => {
     async getStudentDetailsHandler(itemID: string) {
       try {
         setDetailsLoading(true);
-        const res = await getApi(ApiUrl.student.get_studentDetails(itemID));
+        const res = await getApi(apiUrl.student.get_studentDetails(itemID));
         let data: StudentInterface = res?.data;
         data.families = data?.families?.map((e) => {
           return {
@@ -134,12 +134,12 @@ const DataContextProvider = () => {
         let res, message;
         if (isEdit) {
           res = await putApi(
-            ApiUrl.student.put_editStudent(values?.id),
+            apiUrl.student.put_editStudent(values?.id),
             values
           );
           message = "Student updated successfully";
         } else {
-          res = await postApi(ApiUrl.student.post_addStudent, values);
+          res = await postApi(apiUrl.student.post_addStudent, values);
           message = "Student added successfully";
         }
 
@@ -171,7 +171,7 @@ const DataContextProvider = () => {
       try {
         setLoadingState(true);
         const res: any = await postApi(
-          ApiUrl.student.post_assignRollNumber,
+          apiUrl.student.post_assignRollNumber,
           values
         );
         if (typeof callback?.onSuccess === "function") {
@@ -202,7 +202,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.student.delete_student(itemsID));
+        let res = await deleteApi(apiUrl.student.delete_student(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

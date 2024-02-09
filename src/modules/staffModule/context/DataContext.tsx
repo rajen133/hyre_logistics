@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import {
   HandlerCallbackInterface,
@@ -29,12 +29,12 @@ interface ContextInterface {
     editTeachingDetailsHandler(
       values,
       actions?: FormikHelpers<TeachingDetailsInterface>,
-      callback?: HandlerCallbackInterface,
+      callback?: HandlerCallbackInterface
     );
     editStaffHandler(
       values,
       actions?: FormikHelpers<StaffInterface>,
-      callback?: HandlerCallbackInterface,
+      callback?: HandlerCallbackInterface
     );
     deleteStaffHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
@@ -76,7 +76,7 @@ const DataContextProvider = () => {
     async getStaffsHandler(query?: any) {
       try {
         setLoading(true);
-        const res = await getApi(ApiUrl.staff.get_staffs, {
+        const res = await getApi(apiUrl.staff.get_staffs, {
           ...query,
         });
         setStaffs(res?.data);
@@ -90,7 +90,7 @@ const DataContextProvider = () => {
       try {
         setLoading(true);
         const res = await getApi(
-          ApiUrl.staff.get_teachingDetails(staff_id, year_id),
+          apiUrl.staff.get_teachingDetails(staff_id, year_id)
         );
         setTeachingDetails(res?.data);
       } catch (err) {
@@ -102,7 +102,7 @@ const DataContextProvider = () => {
     async importStaffDetailsHandler(values) {
       try {
         setLoadingState(true);
-        const res = await postApi(ApiUrl.staff.post_importStaff, {
+        const res = await postApi(apiUrl.staff.post_importStaff, {
           ...values,
         });
         setSuccessState(true, res?.data.message);
@@ -115,7 +115,7 @@ const DataContextProvider = () => {
     async getStaffDetailsHandler(itemID: string) {
       try {
         setDetailsLoading(true);
-        const res = await getApi(ApiUrl.staff.get_staffDetails(itemID));
+        const res = await getApi(apiUrl.staff.get_staffDetails(itemID));
         let data: StaffInterface = res?.data;
         data.documents = data?.documents?.map((e) => {
           return {
@@ -144,17 +144,17 @@ const DataContextProvider = () => {
     editStaffHandler: async (
       values,
       actions: FormikHelpers<StaffInterface>,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         setLoadingState(true);
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.staff.put_editStaff(isEdit), values);
+          res = await putApi(apiUrl.staff.put_editStaff(isEdit), values);
           message = "Staff updated successfully";
         } else {
-          res = await postApi(ApiUrl.staff.post_addStaff, values);
+          res = await postApi(apiUrl.staff.post_addStaff, values);
           message = "Staff added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -169,7 +169,7 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string" ? err?.message : "Validation error"
         );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
@@ -181,12 +181,12 @@ const DataContextProvider = () => {
     editTeachingDetailsHandler: async (
       values,
       actions: FormikHelpers<TeachingDetailsInterface>,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         setLoadingState(true);
 
-        let res = await postApi(ApiUrl.staff.post_teachingDetails, values);
+        let res = await postApi(apiUrl.staff.post_teachingDetails, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -199,7 +199,7 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string" ? err?.message : "Validation error"
         );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
@@ -210,17 +210,17 @@ const DataContextProvider = () => {
     },
     deleteStaffHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this Staff?",
+          "Are you sure you want to delete this Staff?"
         );
         if (!isConfirm) {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.staff.delete_staff(itemsID));
+        let res = await deleteApi(apiUrl.staff.delete_staff(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -237,17 +237,17 @@ const DataContextProvider = () => {
     },
     assignUserLevelHandler: async (
       values,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to change the access level?",
+          "Are you sure you want to change the access level?"
         );
         if (!isConfirm) {
           return;
         }
         setLoadingState(true);
-        let res = await postApi(ApiUrl.userLevel.post_assign, values);
+        let res = await postApi(apiUrl.userLevel.post_assign, values);
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -264,20 +264,20 @@ const DataContextProvider = () => {
     },
     bulkAssignUserLevelHandler: async (
       values,
-      callback: HandlerCallbackInterface,
+      callback: HandlerCallbackInterface
     ) => {
       try {
         setLoadingState(true);
         let res: any = await postApi(
-          ApiUrl.userLevel?.post_assignUserLevelBulk,
-          values,
+          apiUrl.userLevel?.post_assignUserLevelBulk,
+          values
         );
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(
           true,
-          res?.message || "User Level assigned successfully",
+          res?.message || "User Level assigned successfully"
         );
       } catch (err) {
         setErrorState(true, err?.message);

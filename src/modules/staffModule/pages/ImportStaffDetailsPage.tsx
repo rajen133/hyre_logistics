@@ -6,7 +6,7 @@ import { PageTemplate } from "templates";
 import { Form, Formik } from "formik";
 import { AppContext } from "context";
 import { downloadFileHandler } from "utils";
-
+import secrets from "secrets";
 import { StaffContext } from "../context";
 
 function ImportStudentDetailsPage() {
@@ -20,7 +20,7 @@ function ImportStudentDetailsPage() {
     importStaffDetailsHandler(values);
   };
   const downloadLinkHandler = () => {
-    const fileURL = import.meta.env.VITE_STAFF_FILE_TEMPLATE;
+    const fileURL = secrets.STAFF_FILE_TEMPLATE;
     if (!fileURL) return;
     downloadFileHandler(fileURL, "staff-file-template");
   };

@@ -3,7 +3,7 @@ import { HandlerCallbackInterface, HouseInterface } from "interfaces";
 import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import useConfirm from "../../../hooks/useConfirmHook";
 
@@ -55,7 +55,7 @@ const DataContextProvider = () => {
     async getHousesHandler() {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.house.get_houses);
+        let res = await getApi(apiUrl.house.get_houses);
         setHouses(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -67,7 +67,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setHouseDetails(undefined);
-        let res = await getApi(ApiUrl.house.get_houseDetails(itemId));
+        let res = await getApi(apiUrl.house.get_houseDetails(itemId));
         setHouseDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -80,7 +80,7 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        let res = await postApi(ApiUrl.house.post_setHousePriority, values);
+        let res = await postApi(apiUrl.house.post_setHousePriority, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -102,10 +102,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.house.put_editHouseDetails(isEdit), values);
+          res = await putApi(apiUrl.house.put_editHouseDetails(isEdit), values);
           message = "House updated successfully";
         } else {
-          res = await postApi(ApiUrl.house.post_addHouse, values);
+          res = await postApi(apiUrl.house.post_addHouse, values);
           message = "House added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -140,7 +140,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.house.delete_house(itemsID));
+        let res = await deleteApi(apiUrl.house.delete_house(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

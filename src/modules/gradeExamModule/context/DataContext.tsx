@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, GradeExamInterface } from "interfaces";
 import { useConfirmHook } from "hooks";
@@ -54,7 +54,7 @@ const DataContextProvider = () => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.gradeExam.get_gradeExam, query);
+        let res = await getApi(apiUrl.gradeExam.get_gradeExam, query);
         setLists(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -66,7 +66,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.gradeExam.get_gradeExamDetails(itemId));
+        let res = await getApi(apiUrl.gradeExam.get_gradeExamDetails(itemId));
         let data = res?.data;
         data.details =
           typeof data?.details === "string"
@@ -110,12 +110,12 @@ const DataContextProvider = () => {
         });
         if (isEdit) {
           res = await putApi(
-            ApiUrl.gradeExam.put_editGradeExamDetails(isEdit),
+            apiUrl.gradeExam.put_editGradeExamDetails(isEdit),
             payload
           );
           message = "Grade exam updated successfully";
         } else {
-          res = await postApi(ApiUrl.gradeExam.post_addGradeExam, payload);
+          res = await postApi(apiUrl.gradeExam.post_addGradeExam, payload);
           message = "Grade exam type added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -145,7 +145,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.gradeExam.delete_gradeExam(itemsID));
+        let res = await deleteApi(apiUrl.gradeExam.delete_gradeExam(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

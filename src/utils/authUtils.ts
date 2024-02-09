@@ -1,7 +1,8 @@
 import CryptoJs from "crypto-js";
 import { AuthTokenENUM } from "interfaces";
+import secrets from "secrets";
 
-const KEY = import.meta.env.VITE_API_ENCRYPT_KEY;
+const KEY = secrets.APP_ENCRYPT_KEY;
 
 export const getAuthToken = (
   type: AuthTokenENUM = AuthTokenENUM.accessToken

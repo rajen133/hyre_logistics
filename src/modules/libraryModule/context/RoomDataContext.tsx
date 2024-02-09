@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { FormikHelpers } from "formik";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 import { HandlerCallbackInterface, RoomInterface } from "interfaces";
@@ -53,7 +53,7 @@ const DataContextProvider = ({ children }) => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.room.get_lists, {
+        let res = await getApi(apiUrl.room.get_lists, {
           ...query,
         });
         const data = res?.data;
@@ -68,7 +68,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.room.get_details(itemId));
+        let res = await getApi(apiUrl.room.get_details(itemId));
         setDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -86,10 +86,10 @@ const DataContextProvider = ({ children }) => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.room.put_edit(isEdit), values);
+          res = await putApi(apiUrl.room.put_edit(isEdit), values);
           message = "Room updated successfully";
         } else {
-          res = await postApi(ApiUrl.room.post_add, values);
+          res = await postApi(apiUrl.room.post_add, values);
           message = "Room added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -119,7 +119,7 @@ const DataContextProvider = ({ children }) => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.room.delete(itemsID));
+        let res = await deleteApi(apiUrl.room.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

@@ -4,10 +4,10 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, YearInterface } from "interfaces";
-import useConfirm from "../../../hooks/useConfirmHook";
+import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -43,7 +43,7 @@ export const YearContext = createContext<ContextInterface>({
 
 const DataContextProvider = () => {
   const { postApi, getApi, putApi, deleteApi } = Api();
-  const { confirm } = useConfirm();
+  const { confirm } = useConfirmHook();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
@@ -57,7 +57,7 @@ const DataContextProvider = () => {
     async getYearsHandler() {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.year.get_years);
+        let res = await getApi(apiUrl.year.get_years);
         setYears(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -69,7 +69,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setYearDetails(undefined);
-        let res = await getApi(ApiUrl.year.get_yearDetails(itemId));
+        let res = await getApi(apiUrl.year.get_yearDetails(itemId));
         setYearDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -83,7 +83,7 @@ const DataContextProvider = () => {
     ) => {
       try {
         setLoadingState(true);
-        let res = await getApi(ApiUrl.year.get_setActiveYears(itemID));
+        let res = await getApi(apiUrl.year.get_setActiveYears(itemID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -107,10 +107,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.year.put_editYear(isEdit), values);
+          res = await putApi(apiUrl.year.put_editYear(isEdit), values);
           message = "Year updated successfully";
         } else {
-          res = await postApi(ApiUrl.year.post_addYear, values);
+          res = await postApi(apiUrl.year.post_addYear, values);
           message = "Year added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -141,7 +141,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.year.delete_year(itemsID));
+        let res = await deleteApi(apiUrl.year.delete_year(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

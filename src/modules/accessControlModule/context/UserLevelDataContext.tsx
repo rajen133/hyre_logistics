@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { FormikHelpers } from "formik";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 import {
@@ -51,7 +51,7 @@ const DataContextProvider = ({ children }) => {
   const dataHandlers = {
     getPermissionHandler: async () => {
       try {
-        let res = await getApi(ApiUrl.assignPermission.get_permissions);
+        let res = await getApi(apiUrl.assignPermission.get_permissions);
         const data = res?.data;
         return data;
       } catch (err) {
@@ -62,7 +62,7 @@ const DataContextProvider = ({ children }) => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.userLevel.get_lists, {
+        let res = await getApi(apiUrl.userLevel.get_lists, {
           ...query,
         });
         const data = res?.data;
@@ -77,7 +77,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.userLevel.get_details(itemId));
+        let res = await getApi(apiUrl.userLevel.get_details(itemId));
 
         let data = res?.data;
         data = {
@@ -96,7 +96,7 @@ const DataContextProvider = ({ children }) => {
     },
     setPriorityHandler: async (values, callback: HandlerCallbackInterface) => {
       try {
-        let res = await postApi(ApiUrl.userLevel.post_setPriority, values);
+        let res = await postApi(apiUrl.userLevel.post_setPriority, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -114,7 +114,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setLoadingState(true);
         let res = await postApi(
-          ApiUrl.assignPermission.post_setPermission,
+          apiUrl.assignPermission.post_setPermission,
           values
         );
         if (typeof callback?.onSuccess === "function") {
@@ -138,10 +138,10 @@ const DataContextProvider = ({ children }) => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.userLevel.put_edit(isEdit), values);
+          res = await putApi(apiUrl.userLevel.put_edit(isEdit), values);
           message = "User level updated successfully";
         } else {
-          res = await postApi(ApiUrl.userLevel.post_add, values);
+          res = await postApi(apiUrl.userLevel.post_add, values);
           message = "User level added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -171,7 +171,7 @@ const DataContextProvider = ({ children }) => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.userLevel.delete(itemsID));
+        let res = await deleteApi(apiUrl.userLevel.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

@@ -199,7 +199,7 @@ export const NavLinks: NavLinkInterface[] = [
       },
       {
         name: "Issue Return Book",
-        slug: PermissionEnum.BOOK_VIEW,
+        slug: BusinessPermissionEnum.BOOK_VIEW,
         id: "submenu-issue-reserve",
         path: PageLinks?.book?.issueReturn,
       },

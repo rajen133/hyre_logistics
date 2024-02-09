@@ -14,3 +14,7 @@ export interface GradeGroupFieldInterface {
   shouldHaveStreamID?: boolean;
   shouldHaveLevelID?: boolean;
 }
+
+export enum PusherEventEnum {
+  NOTICE = "notice",
+}

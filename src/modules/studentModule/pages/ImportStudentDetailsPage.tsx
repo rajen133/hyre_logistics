@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-
+import secrets from "secrets";
 import { MyButton, MyUploadFile } from "components";
 import { IconTypeEnum } from "interfaces";
 import { PageTemplate } from "templates";
@@ -20,7 +20,7 @@ function ImportStudentDetailsPage() {
     importStudentDetailsHandler(values);
   };
   const downloadLinkHandler = () => {
-    const fileURL = import.meta.env.VITE_STUDENT_FILE_TEMPLATE;
+    const fileURL = secrets.STUDENT_FILE_TEMPLATE;
     if (!fileURL) return;
     downloadFileHandler(fileURL, "student-file-template");
   };

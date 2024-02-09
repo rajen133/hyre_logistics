@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { EventInterface, HandlerCallbackInterface } from "interfaces";
 import { useConfirmHook } from "hooks";
@@ -55,7 +55,7 @@ const DataContextProvider = () => {
     async getEventHandler(query) {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.events.get_lists, query);
+        let res = await getApi(apiUrl.events.get_lists, query);
         let data = res?.data;
         setEvents(data);
       } catch (err) {
@@ -70,7 +70,7 @@ const DataContextProvider = () => {
     async getEventDetailsHandler(itemID: string) {
       try {
         setDetailsLoading(true);
-        let res = await getApi(ApiUrl.events.get_details(itemID));
+        let res = await getApi(apiUrl.events.get_details(itemID));
         let data = res?.data;
         setEventDetails(data);
       } catch (err) {
@@ -92,10 +92,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.events.put_edit(isEdit), values);
+          res = await putApi(apiUrl.events.put_edit(isEdit), values);
           message = "Event updated successfully";
         } else {
-          res = await postApi(ApiUrl.events.post_add, values);
+          res = await postApi(apiUrl.events.post_add, values);
           message = "Event added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -128,7 +128,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.events.delete(itemsID));
+        let res = await deleteApi(apiUrl.events.delete(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

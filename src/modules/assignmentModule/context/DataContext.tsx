@@ -4,7 +4,7 @@ import { FormikHelpers } from "formik";
 import { Outlet, useNavigate } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { AssignmentInterface, HandlerCallbackInterface } from "interfaces";
 import moment from "moment";
@@ -61,7 +61,7 @@ const DataContextProvider = () => {
     getAssignmentHandler: async (query) => {
       try {
         setLoading(true);
-        const res = await getApi(ApiUrl.assignment.get_assignments, query);
+        const res = await getApi(apiUrl.assignment.get_assignments, query);
         setAssignments(res?.data);
       } catch (err) {
         setErrorState(
@@ -75,7 +75,7 @@ const DataContextProvider = () => {
     async getAssignmentDetailsHandler(itemID: string) {
       try {
         setDetailsLoading(true);
-        let res = await getApi(ApiUrl.assignment.get_details(itemID));
+        let res = await getApi(apiUrl.assignment.get_details(itemID));
         let data = res?.data;
         if (typeof data?.file === "string") {
           data.file = JSON.parse(data?.file);
@@ -114,10 +114,10 @@ const DataContextProvider = () => {
           delete payload["link"];
         }
         if (isEdit) {
-          res = await putApi(ApiUrl.assignment.put_edit(isEdit), payload);
+          res = await putApi(apiUrl.assignment.put_edit(isEdit), payload);
           message = "Assignment updated successfully";
         } else {
-          res = await postApi(ApiUrl.assignment.post_add, payload);
+          res = await postApi(apiUrl.assignment.post_add, payload);
           message = "Assignment added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -151,7 +151,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.assignment.delete_assignment(itemsID));
+        let res = await deleteApi(apiUrl.assignment.delete_assignment(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

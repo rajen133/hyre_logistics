@@ -73,7 +73,7 @@ export default function MyUploadFile({
       setValue(value);
     }
     if (fileName) {
-      await postApi(ApiUrl.file.post_deleteFile, {
+      await postApi(apiUrl.file.post_deleteFile, {
         file: fileName,
       });
     }

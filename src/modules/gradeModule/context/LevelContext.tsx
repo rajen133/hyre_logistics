@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { FormikHelpers } from "formik";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 import {
@@ -42,7 +42,7 @@ const LevelDataContextProvider = ({ children }) => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.level.get_lists, {
+        let res = await getApi(apiUrl.level.get_lists, {
           ...query,
         });
         const data = res?.data;
@@ -57,7 +57,7 @@ const LevelDataContextProvider = ({ children }) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
-        let res = await getApi(ApiUrl.level.get_details(itemId));
+        let res = await getApi(apiUrl.level.get_details(itemId));
         setDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -76,10 +76,10 @@ const LevelDataContextProvider = ({ children }) => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.level.put_edit(isEdit), values);
+          res = await putApi(apiUrl.level.put_edit(isEdit), values);
           message = "Level updated successfully";
         } else {
-          res = await postApi(ApiUrl.level.post_add, values);
+          res = await postApi(apiUrl.level.post_add, values);
           message = "Level added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -109,7 +109,7 @@ const LevelDataContextProvider = ({ children }) => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.level.delete(itemsID));
+        let res = await deleteApi(apiUrl.level.delete(itemsID));
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }

@@ -1,24 +1,31 @@
 import React, { useContext, useEffect } from "react";
 import { PageTemplate } from "templates";
+
+import { DashboardContext, PusherContext } from "context";
+import moment from "moment";
+import { PusherEventEnum } from "interfaces";
+
 import {
-  TotalCardComponent,
-  NoticeBoardComponent,
-  CalendarComponent,
   AttendanceBarComponent,
   AttendancePieComponent,
+  CalendarComponent,
+  NoticeBoardComponent,
+  TotalCardComponent,
 } from "../components";
-import { DashboardContext } from "context";
-import moment from "moment";
+
 function DashboardPage() {
+  const { channel } = useContext(PusherContext);
   const {
     details,
     attendance,
+    notices,
     handlers: {
       getCountHandler,
       getEventHandler,
       getNoticeHandler,
       getStudentAttendanceHandler,
       getTodaysAttendanceHandler,
+      addNoticeHandler,
     },
   } = useContext(DashboardContext);
   useEffect(() => {
@@ -32,6 +39,22 @@ function DashboardPage() {
       date: moment().format("YYYY-MM-DD"),
     });
   }, []);
+  useEffect(() => {
+    const eventName = PusherEventEnum.NOTICE;
+    if (channel) {
+      channel?.bind(eventName, function (data) {
+        if (data?.message) {
+          addNoticeHandler(data?.message);
+        }
+      });
+    }
+    return () => {
+      if (channel) {
+        channel?.unbind(eventName);
+      }
+    };
+  }, [channel]);
+
   return (
     <PageTemplate transparentBg title={"Dashboard"}>
       <div className={"flex flex-col gap-5"}>

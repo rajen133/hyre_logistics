@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { GradeExamInterface } from "interfaces";
 
@@ -35,7 +35,7 @@ const DataContextProvider = () => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.gradeExam.get_gradeExam, query);
+        let res = await getApi(apiUrl.gradeExam.get_gradeExam, query);
         setLists(res.data);
       } catch (err) {
         setErrorState(true, err?.message);

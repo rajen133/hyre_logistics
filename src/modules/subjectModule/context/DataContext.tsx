@@ -4,10 +4,10 @@ import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
 
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, SubjectInterface } from "interfaces";
-import useConfirm from "hooks/useConfirmHook";
+import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -45,7 +45,7 @@ export const SubjectContext = createContext<ContextInterface>({
 
 const DataContextProvider = () => {
   const { postApi, getApi, putApi, deleteApi } = Api();
-  const { confirm } = useConfirm();
+  const { confirm } = useConfirmHook();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
@@ -59,7 +59,7 @@ const DataContextProvider = () => {
     async getSubjectsHandler() {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.subject.get_subjects);
+        let res = await getApi(apiUrl.subject.get_subjects);
         setSubjects(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -71,7 +71,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setSubjectDetails(undefined);
-        let res = await getApi(ApiUrl.subject.get_subjectDetails(itemId));
+        let res = await getApi(apiUrl.subject.get_subjectDetails(itemId));
         setSubjectDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -81,7 +81,7 @@ const DataContextProvider = () => {
     },
     setPriorityHandler: async (values, callback: HandlerCallbackInterface) => {
       try {
-        let res = await postApi(ApiUrl.subject.post_setPriority, values);
+        let res = await postApi(apiUrl.subject.post_setPriority, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -103,10 +103,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.subject.put_editSubject(isEdit), values);
+          res = await putApi(apiUrl.subject.put_editSubject(isEdit), values);
           message = "Subject updated successfully";
         } else {
-          res = await postApi(ApiUrl.subject.post_addSubject, values);
+          res = await postApi(apiUrl.subject.post_addSubject, values);
           message = "Subject added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -141,7 +141,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.subject.delete_subject(itemsID));
+        let res = await deleteApi(apiUrl.subject.delete_subject(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

@@ -28,6 +28,7 @@ function NoticeBoardComponent() {
           const isBottom = notices?.length === key + 1;
           return (
             <NoticeCard
+              key={key}
               isBottom={isBottom}
               isTop={isTop}
               notice={e}
@@ -80,13 +81,14 @@ function NoticeCard({
           {notice?.thumbnail !== null ? (
             <img src={notice?.thumbnail} />
           ) : (
-            notice?.added_by_name?.charAt(0)
+            notice?.added_by_name?.charAt(0) || "N"
           )}
         </div>
         <div className={"flex flex-col"}>
           <span className={"text-[14px] "}>{notice?.title}</span>
           <span className={"text-[12px] text-gray-500"}>
-            {notice?.date}, {notice?.added_by_name}
+            {notice?.date}
+            {notice?.added_by_name && ","} {notice?.added_by_name}
           </span>
           <span className={"text-[12px] text-gray-400"}>
             {notice?.description?.length > 35

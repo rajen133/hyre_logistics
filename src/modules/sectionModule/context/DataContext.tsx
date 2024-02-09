@@ -7,7 +7,7 @@ import {
 import { FormikHelpers } from "formik";
 import { Outlet } from "react-router-dom";
 import { Api } from "services";
-import ApiUrl from "utils/apiUrl";
+import { apiUrl } from "utils";
 import { AppContext } from "context";
 import useConfirm from "../../../hooks/useConfirmHook";
 
@@ -67,7 +67,7 @@ const DataContextProvider = () => {
     async getSectionsHandler() {
       try {
         setLoading(true);
-        let res = await getApi(ApiUrl.section.get_sections);
+        let res = await getApi(apiUrl.section.get_sections);
         setSections(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -79,7 +79,7 @@ const DataContextProvider = () => {
       try {
         setDetailsLoading(true);
         setSectionDetails(undefined);
-        let res = await getApi(ApiUrl.section.get_sectionDetails(itemId));
+        let res = await getApi(apiUrl.section.get_sectionDetails(itemId));
         setSectionDetails(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -92,7 +92,7 @@ const DataContextProvider = () => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        let res = await postApi(ApiUrl.section.post_setSectionPriority, values);
+        let res = await postApi(apiUrl.section.post_setSectionPriority, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -114,10 +114,10 @@ const DataContextProvider = () => {
         const isEdit = values?.id;
         let res, message;
         if (isEdit) {
-          res = await putApi(ApiUrl.section.put_editSection(isEdit), values);
+          res = await putApi(apiUrl.section.put_editSection(isEdit), values);
           message = "Section updated successfully";
         } else {
-          res = await postApi(ApiUrl.section.post_addSection, values);
+          res = await postApi(apiUrl.section.post_addSection, values);
           message = "Section added successfully";
         }
         if (typeof callback?.onSuccess === "function") {
@@ -152,7 +152,7 @@ const DataContextProvider = () => {
           return;
         }
         setLoadingState(true);
-        let res = await deleteApi(ApiUrl.section.delete_section(itemsID));
+        let res = await deleteApi(apiUrl.section.delete_section(itemsID));
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -175,7 +175,7 @@ const DataContextProvider = () => {
       try {
         typeof actions?.setSubmitting === "function" &&
           actions?.setSubmitting(true);
-        let res = await postApi(ApiUrl.section.post_assignGrades, values);
+        let res = await postApi(apiUrl.section.post_assignGrades, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
