@@ -41,7 +41,7 @@
     "pusher-js": "^8.4.0-rc2",
     "query-string": "^8.1.0",
     "react": "^18.2.0",
-    "react-ad-bs-calendar": "^0.0.38",
+    "react-ad-bs-calendar": "^0.0.41",
     "react-beautiful-dnd": "^13.1.1",
     "react-calendar": "^4.7.0",
     "react-chartjs-2": "^5.2.0",

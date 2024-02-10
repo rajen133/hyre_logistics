@@ -2,11 +2,7 @@ import React, { useContext, useEffect, useMemo } from "react";
 import { useFormikContext } from "formik";
 
 import { MyCheckInput, MySelectField, MyTextField } from "components";
-import {
-  decodeExamOptionsHandler,
-  decodeGradeExamOptionsHandler,
-  getFullNameHandler,
-} from "utils";
+import { decodeGradeExamOptionsHandler, getFullNameHandler } from "utils";
 import { ResultsInterface, SelectOptionInterface } from "interfaces";
 import { GradeGroupForm } from "contents";
 import { OptionContext } from "context";

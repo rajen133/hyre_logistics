@@ -18,7 +18,7 @@ function AttendancePieComponent({
       },
     },
   };
-  const data = {
+  const data: any = {
     labels: ["Present", "Late", "Absent"],
     datasets: [
       {

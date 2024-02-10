@@ -26,7 +26,7 @@ function AttendanceBarComponent({
       },
     },
   };
-  const data = {
+  const data: any = {
     labels,
     datasets: [
       {

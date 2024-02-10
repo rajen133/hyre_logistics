@@ -36,16 +36,16 @@ function Index({ children }) {
     });
     if (!channelName) return;
     if (!isAuthLoading && isAuthenticated) {
-      const channel = pusher.subscribe(channelName);
+      const channel = pusher?.subscribe(channelName);
       setChannel(channel);
     } else {
       if (pusher?.channel(channelName)) {
-        pusher.unsubscribe(channelName);
+        pusher?.unsubscribe(channelName);
       }
     }
     return () => {
       if (pusher?.channel(channelName) && channelName) {
-        pusher.unsubscribe(channelName);
+        pusher?.unsubscribe(channelName);
       }
     };
   }, [isAuthenticated, isAuthLoading]);

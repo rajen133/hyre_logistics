@@ -13,12 +13,15 @@ import {
 
 import { DataContext } from "../context";
 import { UserPreferenceFormik } from "../helpers";
+import { useAuthorizationHook } from "hooks";
 
 function UserPreferencePage() {
   const {
     state: { profileDetails },
     handlers: { getCurrentProfileHandler },
   } = useContext(AppContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const isAdmin = checkHaveAccess(null, true);
   const { editUserPreferenceHandler } = useContext(DataContext);
   const onSubmitHandler = (values) => {
     editUserPreferenceHandler(values, {
@@ -109,19 +112,21 @@ function UserPreferencePage() {
               />
             </div>
           </div>
-          <div className={"grid grid-cols-3  py-4"}>
-            <div className={""}>
-              <span>Weekend</span>
+          {isAdmin && (
+            <div className={"grid grid-cols-3  py-4"}>
+              <div className={""}>
+                <span>Weekend</span>
+              </div>
+              <div className={"flex items-center gap-10 col-span-2"}>
+                <MySelectField
+                  option={{
+                    selectOptions: getWeekendOptionHandler(),
+                  }}
+                  name={"preference.0.weekend"}
+                />
+              </div>
             </div>
-            <div className={"flex items-center gap-10 col-span-2"}>
-              <MySelectField
-                option={{
-                  selectOptions: getWeekendOptionHandler(),
-                }}
-                name={"preference.0.weekend"}
-              />
-            </div>
-          </div>
+          )}
           <div className={"mt-8"}>
             <FormSubmitButtonsComponent
               submitButton={{

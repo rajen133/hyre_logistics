@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useField } from "formik";
 import Select, { Props } from "react-select";
 import CreatableSelect from "react-select/creatable";
@@ -23,7 +23,14 @@ export default function MySelectField({
   let isError = meta.touched && meta.error;
 
   const isMultiple = Array.isArray(field?.value);
-
+  const selectOptions = useMemo(() => {
+    if (!isMultiple) return option?.selectOptions;
+    if (field?.value?.length === option?.selectOptions?.length) {
+      return [...(option?.selectOptions || [])];
+    } else {
+      return [{ label: "All", value: "all" }, ...(option?.selectOptions || [])];
+    }
+  }, [option?.selectOptions, field?.value]);
   const getSelectedValue = () => {
     let value;
     if (isMultiple) {
@@ -120,14 +127,20 @@ export default function MySelectField({
       menuPortal: (base) => ({ ...base, zIndex: 9999 }),
     },
     value: field?.value ? getSelectedValue() : isMultiple ? [] : "",
-    options: option?.selectOptions,
+    options: selectOptions,
     name: props.name,
     placeholder:
       option?.defaultLabel || (isMultiple ? "Select options" : "Select option"),
     onChange: (newValue: SelectOptionInterface[] | SelectOptionInterface) => {
       helpers?.setTouched(true);
       if (Array.isArray(newValue)) {
-        helpers.setValue(newValue?.map((e) => e?.value));
+        const isAllSelected = newValue?.find((e) => e?.value == "all");
+        if (isAllSelected) {
+          helpers.setValue(option?.selectOptions?.map((e) => e?.value));
+        } else {
+          helpers.setValue(newValue?.map((e) => e?.value));
+        }
+
         if (typeof option?.callbackHandler === "function") {
           option?.callbackHandler(newValue?.map((e) => e?.value));
         }

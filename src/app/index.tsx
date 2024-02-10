@@ -9,7 +9,6 @@ import {
 import { AuthRoutes } from "../routes";
 import Layout from "layout";
 import "./index.css";
-
 const App = () => {
   return (
     <ConfirmContextProvider>

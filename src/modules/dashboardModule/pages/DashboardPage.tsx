@@ -1,10 +1,10 @@
 import React, { useContext, useEffect } from "react";
 import { PageTemplate } from "templates";
 
-import { DashboardContext, PusherContext } from "context";
+import { AppContext, DashboardContext, PusherContext } from "context";
 import moment from "moment";
-import { PusherEventEnum } from "interfaces";
-
+import { DateTypeEum, PusherEventEnum } from "interfaces";
+import { getMonthFirstLastDateHandler } from "react-ad-bs-calendar";
 import {
   AttendanceBarComponent,
   AttendancePieComponent,
@@ -14,11 +14,25 @@ import {
 } from "../components";
 
 function DashboardPage() {
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const { channel } = useContext(PusherContext);
+  const { lastDate: monthLastDate, firstDate: monthFirstDate } =
+    getMonthFirstLastDateHandler({
+      ad_date: {
+        year: new Date().getFullYear(),
+        day: new Date().getDay(),
+        month: new Date().getMonth() + 1,
+      },
+      mode:
+        profileDetails?.preference?.default_date == DateTypeEum.NEPALI
+          ? "BS"
+          : "AD",
+    });
   const {
     details,
     attendance,
-    notices,
     handlers: {
       getCountHandler,
       getEventHandler,
@@ -31,7 +45,8 @@ function DashboardPage() {
   useEffect(() => {
     getCountHandler();
     getEventHandler({
-      date: moment().format("YYYY-MM-DD"),
+      to: moment(new Date(monthLastDate)).format("YYYY-MM-DD"),
+      from: moment(new Date(monthFirstDate)).format("YYYY-MM-DD"),
     });
     getNoticeHandler();
     getStudentAttendanceHandler();
