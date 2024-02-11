@@ -18,7 +18,8 @@ import { DataContext } from "../context";
 
 function GradeExamPage() {
   const navigate = useNavigate();
-  const { year_id, grade_id, exam_id } = usePageQueryHook();
+  const { year_id, grade_id, exam_id, level_id, stream_id, section_id } =
+    usePageQueryHook();
   const {
     lists,
     isLoading,
@@ -28,36 +29,49 @@ function GradeExamPage() {
     year_id,
     grade_id,
     exam_id,
+    level_id,
+    stream_id,
+    section_id,
   };
   const GradeExamTable = GradeExamColumns(query);
 
   useEffect(() => {
     getListsHandler(query);
-  }, [exam_id, grade_id, year_id]);
+  }, [exam_id, grade_id, year_id, level_id, stream_id, section_id]);
   return (
     <PageTemplate
       title={"Grade wise Exam"}
       breadcrumb={[
         {
-          name: "Grade wise Exam",
+          name: "Examination",
         },
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between items-center"}>
-          <FilterComponent haveExamFilter haveYearFilter haveGradeFilter />
-          <AuthWrapper
-            hideChild
-            permission={BusinessPermissionEnum.GRADE_WISE_EXAM_CREATE}
-          >
-            <MyButton
-              colorType={"primary"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.gradeExam.createGradeExam)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          inputFields={{
+            haveExamFilter: true,
+            haveYearFilter: true,
+            haveGradeGroupFilter: true,
+          }}
+          configuration={{
+            inputNumberColumns: 4,
+            filterRightChildren: (
+              <AuthWrapper
+                hideChild
+                permission={BusinessPermissionEnum.GRADE_WISE_EXAM_CREATE}
+              >
+                <MyButton
+                  colorType={"primary"}
+                  name={"Add"}
+                  size={"sm"}
+                  iconType={IconTypeEnum.ADD}
+                  onClick={() => navigate(PageLinks.gradeExam.createGradeExam)}
+                />
+              </AuthWrapper>
+            ),
+          }}
+        />
         <TableComponent
           loading={{
             isLoading: isLoading,

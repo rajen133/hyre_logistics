@@ -43,12 +43,12 @@ export default function MySelectField({
         });
       } else {
         value = option?.selectOptions?.filter((e) => {
-          return field.value?.some((value) => e?.value === value);
+          return field.value?.some((value) => e?.value == value);
         });
       }
     } else {
       value = option?.selectOptions?.find((e) => {
-        return e?.value === field.value;
+        return e?.value == field.value;
       });
     }
     return value;

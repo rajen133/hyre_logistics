@@ -160,10 +160,6 @@ export const StudentFormikValue = {
         if (!id) return schema.required("Grade field is required");
         return schema;
       }),
-      section_id: yup.string().when("id", ([id], schema) => {
-        if (!id) return schema.required("Section field is required");
-        return schema;
-      }),
       house_id: yup.string(),
       roll_no: yup.string(),
       admitted_year: yup

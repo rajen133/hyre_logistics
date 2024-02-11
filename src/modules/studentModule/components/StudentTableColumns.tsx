@@ -52,12 +52,30 @@ function StudentTableColumns(
       },
     },
     {
-      title: "Class",
+      title: "Grade",
       sort: {
         dataIndex: "grade_id",
       },
       render(renderData) {
         return <>{renderData?.grade_id || "-"}</>;
+      },
+    },
+    {
+      title: "Level",
+      sort: {
+        dataIndex: "level_id",
+      },
+      render(renderData) {
+        return <>{renderData?.level_id || "-"}</>;
+      },
+    },
+    {
+      title: "Stream",
+      sort: {
+        dataIndex: "stream_id",
+      },
+      render(renderData) {
+        return <>{renderData?.stream_id || "-"}</>;
       },
     },
     {

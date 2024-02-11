@@ -49,7 +49,7 @@ function TotalCardComponent({
   }
   return (
     <div
-      onClick={() => navigateLink && navigate(navigateLink)}
+      // onClick={() => navigateLink && navigate(navigateLink)}
       className={`flex items-center gap-3 justify-start pl-4 py-2 ${bgColor} rounded-md cursor-pointer hover:bg-opacity-60`}
     >
       <div className={`${iconColor} text-white p-3 text-[20px] rounded-md`}>

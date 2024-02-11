@@ -92,7 +92,7 @@ function QuestionTableColumns(
       render(renderData) {
         return (
           <span>
-            {renderData?.question_type === QuestionTypeEnum.OBJECTIVE
+            {renderData?.question_type_id === QuestionTypeEnum.OBJECTIVE
               ? "Objective"
               : "Subjective"}
           </span>

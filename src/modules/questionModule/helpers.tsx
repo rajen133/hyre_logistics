@@ -26,17 +26,17 @@ export const QuestionFormikValue = {
       question: values?.question, // for text
       question_image: values?.question, // for image
       unit: values?.unit,
-      question_type: values?.question_type || QuestionTypeEnum.OBJECTIVE,
+      question_type_id: values?.question_type_id || QuestionTypeEnum.OBJECTIVE,
       question_category_id: values?.question_category_id,
       marks: values?.marks,
       answers:
-        values?.question_type == QuestionTypeEnum.OBJECTIVE
+        values?.question_type_id == QuestionTypeEnum.OBJECTIVE
           ? (Array.isArray(values?.answers) &&
               values?.answers?.map((e) => QuestionFormikValue.answers(e))) ||
             []
           : [], // for handling objective
       answer:
-        values?.question_type == QuestionTypeEnum.SUBJECTIVE
+        values?.question_type_id == QuestionTypeEnum.SUBJECTIVE
           ? values?.answers || ""
           : "", // for handing subjective
       correct_answer: values?.correct_answer || 0,

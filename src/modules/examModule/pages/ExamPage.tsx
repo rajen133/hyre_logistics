@@ -37,25 +37,33 @@ function ExamPage() {
       title={"Exam"}
       breadcrumb={[
         {
-          name: "Exam",
+          name: "Examination",
         },
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between items-center"}>
-          <FilterComponent haveExamType />
-          <AuthWrapper
-            hideChild
-            permission={BusinessPermissionEnum.EXAMINATION_CREATE}
-          >
-            <MyButton
-              colorType={"primary"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.exam.createExam)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          inputFields={{
+            haveExamTypeFilter: true,
+          }}
+          configuration={{
+            showInLineFilterButton: true,
+            filterRightChildren: (
+              <AuthWrapper
+                hideChild
+                permission={BusinessPermissionEnum.EXAMINATION_CREATE}
+              >
+                <MyButton
+                  size={"sm"}
+                  colorType={"primary"}
+                  name={"Add"}
+                  iconType={IconTypeEnum.ADD}
+                  onClick={() => navigate(PageLinks.exam.createExam)}
+                />
+              </AuthWrapper>
+            ),
+          }}
+        />
         <TableComponent
           loading={{
             isLoading: isLoading,

@@ -53,7 +53,7 @@ function EditQuestionPage() {
         typeof values?.unit === "string"
           ? parseInt(values?.unit)
           : values?.unit,
-      question_type: values?.question_type,
+      question_type_id: values?.question_type_id,
       question_category_id: values?.question_category_id,
       marks:
         typeof values?.marks === "string"
@@ -63,7 +63,7 @@ function EditQuestionPage() {
         values?.type === QuestionTextTypeEnum.TEXT
           ? values?.question
           : values?.question_image,
-      ...(values?.question_type === QuestionTypeEnum.SUBJECTIVE
+      ...(values?.question_type_id === QuestionTypeEnum.SUBJECTIVE
         ? { answer: values?.answer }
         : {
             answers: Array?.isArray(values?.answers)
@@ -80,7 +80,7 @@ function EditQuestionPage() {
           }),
 
       // only if objective
-      ...(values?.question_type === QuestionTypeEnum.OBJECTIVE
+      ...(values?.question_type_id === QuestionTypeEnum.OBJECTIVE
         ? { correct_answer: values?.correct_answer }
         : {}),
     };

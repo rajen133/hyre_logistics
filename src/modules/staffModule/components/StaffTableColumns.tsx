@@ -65,6 +65,15 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
       },
     },
     {
+      title: "User level",
+      sort: {
+        dataIndex: "user_level_id",
+      },
+      render(renderData) {
+        return <>{renderData?.user_level_id || "-"}</>;
+      },
+    },
+    {
       title: "Staff Type",
       sort: {
         dataIndex: "staff_type_id",
@@ -126,9 +135,9 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
                   navigate(PageLinks.staff.editStaffDetails(renderData?.id));
                 },
               },
-              // TODO: assign user level
+              // TODO: permission assign user level
               {
-                name: "Assign user level",
+                name: "Assign User Role",
                 handler() {
                   navigate(PageLinks.staff.assignUserLevel(renderData?.id));
                 },

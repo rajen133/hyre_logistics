@@ -44,7 +44,9 @@ function CalendarComponent() {
               title: e?.title,
               date: e?.date,
               type:
-                e?.event_type === EventTypeEnum.HOLIDAY ? "holiday" : "event",
+                e?.event_type_id === EventTypeEnum.HOLIDAY
+                  ? "holiday"
+                  : "event",
             };
           })}
           onChangeMonth={(date_ad, start_date_ad, end_date_ad) => {
@@ -90,7 +92,7 @@ function CalendarComponent() {
               <span className={"text-gray-500 text-[12px]"}>{dateString} </span>
               <div className={"flex flex-col gap-1"}>
                 {events?.[e]?.map((_e, _key) => {
-                  const isHoliday = _e?.event_type === EventTypeEnum.HOLIDAY;
+                  const isHoliday = _e?.event_type_id === EventTypeEnum.HOLIDAY;
                   return (
                     <div
                       className={`text-justify border-l-4 ${

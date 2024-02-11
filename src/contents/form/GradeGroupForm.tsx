@@ -58,7 +58,7 @@ function GradeGroupForm({
   const gradeValue = values?.grade_id;
   const showYear = !year?.hide;
   const showGrade = !grade?.hide;
-  const showSection = !section?.hide;
+  const showSection = !section?.hide && sectionOptions?.length > 0;
   const showStream = !stream?.hide && streamOptions?.length > 0;
   const showLevel = !level?.hide && levelOptions?.length > 0;
   const fieldFormikName = {
@@ -69,6 +69,7 @@ function GradeGroupForm({
     level: "level_id",
     shouldHaveStreamID: "shouldHaveStreamID",
     shouldHaveLevelID: "shouldHaveLevelID",
+    shouldHaveSectionID: "shouldHaveSectionID",
   };
   // set section default value
   useEffect(() => {
@@ -115,50 +116,47 @@ function GradeGroupForm({
       }
     })();
   }, [values?.[fieldFormikName?.grade], showStream]);
+  useEffect(() => {
+    (async () => {
+      if (
+        showSection &&
+        values?.[fieldFormikName?.grade] &&
+        sectionOptions?.length > 0
+      ) {
+        await setFieldValue(fieldFormikName?.shouldHaveSectionID, true);
+      } else {
+        await setFieldValue(fieldFormikName?.shouldHaveSectionID, false);
+      }
+    })();
+  }, [values?.[fieldFormikName?.grade], showSection]);
   return (
     <>
-      {showYear && (
+      {showGrade && (
         <MySelectField
           inputSize={inputSize}
-          isRequired={!year?.isNotRequired}
+          isRequired={!grade?.isNotRequired}
           customStyle={{
             width: customInputStyle?.width,
           }}
           option={{
-            selectOptions: decodeYearOptionsHandler(yearOptions),
-            defaultLabel: "Select Year",
+            selectOptions: decodeGradeOptionsHandler(gradeOptions),
+            defaultLabel: "Select Grade",
             callbackHandler(value) {
+              showSection && setFieldValue(fieldFormikName?.section, "");
+              showStream && setFieldValue(fieldFormikName?.stream, "");
+              showLabel && setFieldValue(fieldFormikName?.level, "");
               typeof year?.onChange === "function" && year?.onChange(value);
             },
           }}
-          label={showLabel ? "Year" : ""}
-          name={fieldFormikName.year}
+          label={showLabel ? "Grade" : ""}
+          name={fieldFormikName?.grade}
         />
       )}
-      <MySelectField
-        inputSize={inputSize}
-        isRequired={!grade?.isNotRequired}
-        customStyle={{
-          width: customInputStyle?.width,
-        }}
-        option={{
-          selectOptions: decodeGradeOptionsHandler(gradeOptions),
-          defaultLabel: "Select Grade",
-          callbackHandler(value) {
-            showSection && setFieldValue(fieldFormikName?.section, "");
-            showStream && setFieldValue(fieldFormikName?.stream, "");
-            showLabel && setFieldValue(fieldFormikName?.level, "");
-            typeof year?.onChange === "function" && year?.onChange(value);
-          },
-        }}
-        label={showLabel ? "Grade" : ""}
-        name={fieldFormikName?.grade}
-      />{" "}
       {showLevel && (
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
-          isRequired={!level?.isNotRequired}
+          isRequired={!level?.isNotRequired || showLabel}
           customStyle={{
             width: customInputStyle?.width,
           }}
@@ -177,7 +175,7 @@ function GradeGroupForm({
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
-          isRequired={!stream?.isNotRequired}
+          isRequired={!stream?.isNotRequired || showLabel}
           customStyle={{
             width: customInputStyle?.width,
           }}
@@ -192,23 +190,44 @@ function GradeGroupForm({
           name={fieldFormikName?.stream}
         />
       )}
-      <MySelectField
-        inputSize={inputSize}
-        disabled={!gradeValue}
-        isRequired={!section?.isNotRequired}
-        customStyle={{
-          width: customInputStyle?.width,
-        }}
-        option={{
-          selectOptions: decodeSectionOptionsHandler(sectionOptions),
-          defaultLabel: "Select Section",
-          callbackHandler(value) {
-            typeof section?.onChange === "function" && section?.onChange(value);
-          },
-        }}
-        label={showLabel ? "Section" : ""}
-        name={fieldFormikName?.section}
-      />
+      {showSection && (
+        <MySelectField
+          inputSize={inputSize}
+          disabled={!gradeValue}
+          isRequired={!section?.isNotRequired}
+          customStyle={{
+            width: customInputStyle?.width,
+          }}
+          option={{
+            selectOptions: decodeSectionOptionsHandler(sectionOptions),
+            defaultLabel: "Select Section",
+            callbackHandler(value) {
+              typeof section?.onChange === "function" &&
+                section?.onChange(value);
+            },
+          }}
+          label={showLabel ? "Section" : ""}
+          name={fieldFormikName?.section}
+        />
+      )}
+      {showYear && (
+        <MySelectField
+          inputSize={inputSize}
+          isRequired={!year?.isNotRequired}
+          customStyle={{
+            width: customInputStyle?.width,
+          }}
+          option={{
+            selectOptions: decodeYearOptionsHandler(yearOptions),
+            defaultLabel: "Select Year",
+            callbackHandler(value) {
+              typeof year?.onChange === "function" && year?.onChange(value);
+            },
+          }}
+          label={showLabel ? "Year" : ""}
+          name={fieldFormikName.year}
+        />
+      )}
     </>
   );
 }

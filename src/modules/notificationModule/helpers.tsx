@@ -32,11 +32,6 @@ export const NoticeFormikValues = {
           return schema.required("Grade field is required");
         return schema;
       }),
-      section_id: yup.string().when("target", ([target], schema) => {
-        if (target === TargetEnum.STUDENTS)
-          return schema.required("Section field is required");
-        return schema;
-      }),
     })
     .concat(GradeGroupFormik.validationSchema),
 };
@@ -60,11 +55,6 @@ export const SMSFormikValues = {
       grade_id: yup.string().when("target", ([target], schema) => {
         if (target === TargetEnum.STUDENTS)
           return schema.required("Grade field is required");
-        return schema;
-      }),
-      section_id: yup.string().when("target", ([target], schema) => {
-        if (target === TargetEnum.STUDENTS)
-          return schema.required("Section field is required");
         return schema;
       }),
     })

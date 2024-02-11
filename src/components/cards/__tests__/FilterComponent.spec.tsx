@@ -5,7 +5,11 @@ import FilterComponent from "../FilterComponent";
 describe("FilterComponent", () => {
   it("should render component", () => {
     render(
-      <FilterComponent haveGradeFilter haveSectionFilter haveYearFilter />
+      <FilterComponent
+        inputFields={{
+          haveSearchFilter: true,
+        }}
+      />
     );
   });
 });

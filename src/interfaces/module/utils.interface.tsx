@@ -13,6 +13,7 @@ export interface GradeGroupFieldInterface {
   // just to validate stream and level
   shouldHaveStreamID?: boolean;
   shouldHaveLevelID?: boolean;
+  shouldHaveSectionID?: boolean;
 }
 
 export enum PusherEventEnum {

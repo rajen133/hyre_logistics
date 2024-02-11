@@ -24,7 +24,7 @@ import { StaffContext } from "../context";
 function StaffPage() {
   const navigate = useNavigate();
   const {
-    optionObjects: { informationOptionsObject },
+    optionObjects: { informationOptionsObject, userLevelOptionsObject },
   } = useContext(OptionContext);
   const { staff_type_id, position_id, search } = usePageQueryHook();
   const {
@@ -49,6 +49,7 @@ function StaffPage() {
           ...e,
           staff_type_id:
             informationOptionsObject[e?.staff_type_id]?.sub_category,
+          user_level_id: userLevelOptionsObject[e?.user_level_id]?.level,
           position_id: informationOptionsObject[e?.position_id]?.sub_category,
         };
       }),
@@ -60,29 +61,32 @@ function StaffPage() {
   }
 
   return (
-    <PageTemplate
-      title={"Staff"}
-      breadcrumb={[
-        {
-          name: "Staff",
-        },
-      ]}
-    >
+    <PageTemplate title={"Staff"}>
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between"}>
-          <FilterComponent haveSearch havePosition haveStaffType />
-          <AuthWrapper
-            hideChild
-            permission={BusinessPermissionEnum.STAFF_CREATE}
-          >
-            <MyButton
-              colorType={"primary"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.staff.createStaff)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          configuration={{
+            filterRightChildren: (
+              <AuthWrapper
+                hideChild
+                permission={BusinessPermissionEnum.STAFF_CREATE}
+              >
+                <MyButton
+                  size={"sm"}
+                  colorType={"primary"}
+                  name={"Add"}
+                  iconType={IconTypeEnum.ADD}
+                  onClick={() => navigate(PageLinks.staff.createStaff)}
+                />
+              </AuthWrapper>
+            ),
+          }}
+          inputFields={{
+            haveSearchFilter: true,
+            havePositionFilter: true,
+            haveStaffTypeFilter: true,
+          }}
+        />
+
         <TableComponent
           loading={{
             isLoading: isLoading,

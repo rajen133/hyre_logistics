@@ -18,42 +18,55 @@ import { EventTableColumns } from "../components";
 
 function EventPage() {
   const navigate = useNavigate();
-  const { event_type, event_target, date } = usePageQueryHook();
+  const { event_type_id, event_target_id, date } = usePageQueryHook();
   const {
     events,
     isLoading,
     handlers: { getEventHandler },
   } = useContext(EventContext);
   const query = {
-    event_type: event_type,
-    target: event_target,
+    event_type_id: event_type_id,
+    target: event_target_id,
     date: date,
   };
   useEffect(() => {
     getEventHandler(query);
-  }, [event_target, event_type, date]);
+  }, [event_target_id, event_type_id, date]);
 
   return (
     <PageTemplate
-      title={"Calendar"}
+      title={"Event"}
       breadcrumb={[
         {
-          name: "Event",
+          name: "Calendar",
         },
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between items-center"}>
-          <FilterComponent haveEventTarget haveEventType haveDateFilter />
-          <AuthWrapper hideChild permission={BusinessPermissionEnum.EVENT_VIEW}>
-            <MyButton
-              colorType={"primary"}
-              name={"New Event"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.event.create)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          configuration={{
+            inputNumberColumns: 3,
+            filterRightChildren: (
+              <AuthWrapper
+                hideChild
+                permission={BusinessPermissionEnum.EVENT_VIEW}
+              >
+                <MyButton
+                  colorType={"primary"}
+                  name={"New Event"}
+                  size={"sm"}
+                  iconType={IconTypeEnum.ADD}
+                  onClick={() => navigate(PageLinks.event.create)}
+                />
+              </AuthWrapper>
+            ),
+          }}
+          inputFields={{
+            haveEventTargetFilter: true,
+            haveEventTypeFilter: true,
+            haveDateFilter: true,
+          }}
+        />
         <TableComponent
           loading={{
             isLoading: isLoading,

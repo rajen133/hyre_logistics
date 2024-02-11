@@ -42,7 +42,7 @@ function EventForm() {
             defaultValue={EventTypeEnum.EVENTS}
           />
         </div>
-        {values.event_type !== EventTypeEnum.HOLIDAY && (
+        {values.event_type_id !== EventTypeEnum.HOLIDAY && (
           <>
             <div className={"flex items-center gap-5"}>
               <span>All Day Event</span>
@@ -83,7 +83,7 @@ function EventForm() {
       <div className={"grid grid-cols-3 gap-3 items-start"}>
         <AD_BSForm name={"date"} label={"Date"} isRequired />
         {!values?.all_day_event &&
-        values?.event_type !== EventTypeEnum.HOLIDAY ? (
+        values?.event_type_id !== EventTypeEnum.HOLIDAY ? (
           <>
             <MyTextField
               type={"time"}

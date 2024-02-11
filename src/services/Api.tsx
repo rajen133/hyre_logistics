@@ -2,13 +2,11 @@ import axios from "axios";
 
 import { apiConfig } from "configs";
 
-import { clearAuthToken, getAuthToken } from "utils";
-import { AuthTokenENUM } from "interfaces";
+import { getAuthToken } from "utils";
 
 function Api() {
   const handleError = (error) => {
     if (error?.response?.status === 401) {
-      clearAuthToken(AuthTokenENUM.accessToken);
       throw error?.response?.data?.message !== ""
         ? new Error(error?.response?.data?.message)
         : new Error("Login expired");

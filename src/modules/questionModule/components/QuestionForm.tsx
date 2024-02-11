@@ -137,7 +137,7 @@ function QuestionForm() {
         </div>
       </div>
       <div>
-        {values?.question_type === QuestionTypeEnum.SUBJECTIVE ? (
+        {values?.question_type_id === QuestionTypeEnum.SUBJECTIVE ? (
           <div className={"grid grid-cols-3 gap-4"}>
             <div className={"col-span-2"}>
               <MyTextAreaInput

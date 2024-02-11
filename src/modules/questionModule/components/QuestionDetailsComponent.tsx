@@ -38,7 +38,7 @@ function QuestionDetailsComponent({
             alignDirection={"row"}
             name={"Question Type :"}
             value={
-              details?.question_type === QuestionTypeEnum.OBJECTIVE
+              details?.question_type_id === QuestionTypeEnum.OBJECTIVE
                 ? "Objective"
                 : "Subjective"
             }
@@ -62,7 +62,7 @@ function QuestionDetailsComponent({
             <span className={"text-[16px]"}>{details?.question}</span>
           )}
         </div>
-        {details?.question_type === QuestionTypeEnum.OBJECTIVE &&
+        {details?.question_type_id === QuestionTypeEnum.OBJECTIVE &&
           Array.isArray(details?.answers) && (
             <div>
               {details?.answers?.map((e, key) => {

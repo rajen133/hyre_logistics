@@ -176,6 +176,13 @@ export const GradeGroupFormik = {
     };
   },
   validationSchema: yup.object().shape({
+    section_id: yup
+      .string()
+      .when("shouldHaveSectionID", ([shouldHaveSectionID], schema) => {
+        if (shouldHaveSectionID)
+          return schema.required("Section field is required");
+        return schema;
+      }),
     level_id: yup
       .string()
       .when("shouldHaveLevelID", ([shouldHaveLevelID], schema) => {

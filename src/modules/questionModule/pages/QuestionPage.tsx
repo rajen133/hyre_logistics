@@ -23,47 +23,62 @@ function QuestionPage() {
     isLoading,
     handlers: { getListsHandler },
   } = useContext(DataContext);
-  const { grade_id, subject_id, question_category, question_type } =
-    usePageQueryHook();
+  const {
+    grade_id,
+    subject_id,
+    level_id,
+    stream_id,
+    question_category_id,
+    question_type_id,
+  } = usePageQueryHook();
   const query = {
     grade_id,
     subject_id,
-    question_type,
-    question_category_id: question_category,
+    question_type_id,
+    question_category_id,
+    level_id,
+    stream_id,
   };
   const QuestionCategoryTable = QuestionTableColumns(query);
   useEffect(() => {
     getListsHandler(query);
-  }, [grade_id, subject_id, question_category, question_type]);
+  }, [
+    grade_id,
+    subject_id,
+    level_id,
+    stream_id,
+    question_category_id,
+    question_type_id,
+  ]);
   return (
-    <PageTemplate
-      title={"Question"}
-      breadcrumb={[
-        {
-          name: "Question",
-        },
-      ]}
-    >
+    <PageTemplate title={"Question"}>
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between items-center"}>
-          <FilterComponent
-            haveGradeFilter
-            haveSubjectFilter
-            haveQuestionCategory
-            haveQuestionType
-          />
-          <AuthWrapper
-            hideChild
-            permission={BusinessPermissionEnum.QUESTION_CREATE}
-          >
-            <MyButton
-              colorType={"primary"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.question.create)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          inputFields={{
+            haveGradeGroupFilter: true,
+            haveSubjectFilter: true,
+            haveQuestionCategoryFilter: true,
+            haveQuestionTypeFilter: true,
+          }}
+          configuration={{
+            inputNumberColumns: 4,
+            filterRightChildren: (
+              <AuthWrapper
+                hideChild
+                permission={BusinessPermissionEnum.QUESTION_CREATE}
+              >
+                <MyButton
+                  colorType={"primary"}
+                  name={"Add"}
+                  size={"sm"}
+                  iconType={IconTypeEnum.ADD}
+                  onClick={() => navigate(PageLinks.question.create)}
+                />
+              </AuthWrapper>
+            ),
+          }}
+        />
+
         <TableComponent
           loading={{
             isLoading: isLoading,

@@ -1,389 +1,347 @@
 import React, { useContext } from "react";
-
+import * as yup from "yup";
 import { useSearchParams } from "react-router-dom";
 
 import {
   decodeExamOptionsHandler,
   decodeExamTypeOptionsHandler,
-  decodeGradeOptionsHandler,
   decodeInformationOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
-  decodeSectionOptionsHandler,
   decodeSubjectOptionsHandler,
-  decodeYearOptionsHandler,
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
   getNoticeTypeOptionHandler,
   getQuestionTypeOptionHandler,
-  getWeekendOptionHandler,
+  GradeGroupFormik,
 } from "utils";
-import { InformationEnum, QueryStringEnum, SectionInterface } from "interfaces";
-import { OptionContext } from "context";
 import { Form, Formik } from "formik";
+import { OptionContext } from "context";
+import { AD_BSForm, GradeGroupForm } from "contents";
 import { useOptionHook, usePageQueryHook } from "hooks";
+import { MyButton, MySelectField, MyTextField } from "components";
+import { IconTypeEnum, InformationEnum, QueryStringEnum } from "interfaces";
 
-import { MySearchInput, MySelectField } from "components";
-import { AD_BSForm } from "contents";
-interface PropsInterface {
-  haveGradeFilter?: boolean;
-  haveSectionFilter?: boolean;
-  haveYearFilter?: boolean;
-  haveStaffType?: boolean;
-  havePosition?: boolean;
-  haveSubjectFilter?: boolean;
-  haveDateFilter?: boolean;
-  haveExamFilter?: boolean;
-  haveSearch?: boolean;
-  haveEventType?: boolean;
-  haveEventTarget?: boolean;
-  haveNoticeType?: boolean;
-  haveQuestionType?: boolean;
-  haveQuestionCategory?: boolean;
-  haveExamType?: boolean;
-}
+import { FilterComponentInterface } from "./interfaces";
+
 function FilterComponent({
-  haveSectionFilter,
-  haveYearFilter,
-  haveGradeFilter,
-  haveStaffType,
-  havePosition,
-  haveSubjectFilter,
-  haveDateFilter,
-  haveSearch,
-  haveExamFilter,
-  haveEventTarget,
-  haveEventType,
-  haveNoticeType,
-  haveQuestionCategory,
-  haveQuestionType,
-  haveExamType,
-}: PropsInterface) {
+  inputFields: {
+    haveExamFilter,
+    havePositionFilter,
+    haveQuestionCategoryFilter,
+    haveDateFilter,
+    haveEventTargetFilter,
+    haveEventTypeFilter,
+    haveExamTypeFilter,
+    haveNoticeTypeFilter,
+    haveQuestionTypeFilter,
+    haveSubjectFilter,
+    haveStaffTypeFilter,
+    haveYearFilter,
+    haveGradeGroupFilter,
+    haveSearchFilter,
+  },
+  configuration,
+}: FilterComponentInterface) {
   const {
     options: {
-      yearOptions,
-      gradeOptions,
       subjectOptions,
       examOptions,
       examTypeOptions,
       questionCategoryOptions,
     },
   } = useContext(OptionContext);
+
   const { getInformationOptionHandler } = useOptionHook();
   const [query, setQuery] = useSearchParams();
   const {
-    grade_id,
     year_id,
+    grade_id,
     section_id,
+    level_id,
+    stream_id,
     staff_type_id,
     position_id,
     subject_id,
     date,
     exam_id,
-    question_type,
-    question_category,
-    notice_type,
+    question_type_id,
+    question_category_id,
+    notice_type_id,
     search,
     exam_type_id,
-    event_type,
-    event_target,
+    event_type_id,
+    event_target_id,
   } = usePageQueryHook();
   const eventTargetOptions = getEventTargetOptionHandler();
   const eventTypeOptions = getEventTypeOptionHandler();
   const noticeTypeOptions = getNoticeTypeOptionHandler();
-  // const questionTypeOptions = getWeekendOptionHandler();
   const questionTypeOptions = getQuestionTypeOptionHandler();
 
   const staffTypeOptions = getInformationOptionHandler(
-    InformationEnum["STAFF-TYPE"],
+    InformationEnum["STAFF-TYPE"]
   );
   const positionOptions = getInformationOptionHandler(
-    InformationEnum["POSITION"],
+    InformationEnum["POSITION"]
   );
-  let sectionOptions = (): SectionInterface[] => {
-    if (grade_id) {
-      const sections = gradeOptions?.find((e) => e?.id === grade_id)?.sections;
-      return sections;
-    }
-    return [];
-  };
 
   const onSubmit = (values) => {
-    haveGradeFilter && query.set(QueryStringEnum.GRADE_ID, values?.grade || "");
-    haveYearFilter && query.set(QueryStringEnum.YEAR_ID, values?.year || "");
-    haveSectionFilter &&
-      query.set(QueryStringEnum.SECTION_ID, values?.section || "");
-    haveStaffType &&
-      query.set(QueryStringEnum.STAFF_TYPE_ID, values?.staffType || "");
-    havePosition &&
-      query.set(QueryStringEnum.POSITION_ID, values?.position || "");
+    if (typeof configuration?.onSubmitHandler === "function") {
+      configuration.onSubmitHandler(values);
+    }
+    if (configuration?.hideSubmitValuesInQuery) return;
+    haveYearFilter && query.set(QueryStringEnum.YEAR_ID, values?.year_id || "");
+    if (haveGradeGroupFilter) {
+      query.set(QueryStringEnum.GRADE_ID, values?.grade_id || "");
+      values?.level_id &&
+        query.set(QueryStringEnum.LEVEL_ID, values?.level_id || "");
+      values?.stream_id &&
+        query.set(QueryStringEnum.STREAM_ID, values?.stream_id || "");
+      values?.section_id &&
+        query.set(QueryStringEnum.SECTION_ID, values?.section_id || "");
+    }
+    haveStaffTypeFilter &&
+      query.set(QueryStringEnum.STAFF_TYPE_ID, values?.staff_type_id || "");
+    havePositionFilter &&
+      query.set(QueryStringEnum.POSITION_ID, values?.position_id || "");
     haveDateFilter && query.set(QueryStringEnum.DATE, values?.date || "");
     haveSubjectFilter &&
-      query.set(QueryStringEnum.SUBJECT_ID, values?.subject || "");
-    haveExamFilter && query.set(QueryStringEnum.EXAM, values?.exam_id || "");
-    haveEventTarget &&
-      query.set(QueryStringEnum.EVENT_TARGET, values?.event_target || "");
-    haveEventType &&
-      query.set(QueryStringEnum.EVENT_TYPE, values?.event_type || "");
-    haveNoticeType &&
-      query.set(QueryStringEnum.NOTICE_TYPE, values?.notice_type || "");
-    haveQuestionType &&
-      query.set(QueryStringEnum.QUESTION_TYPE, values?.question_type || "");
-    haveExamType &&
-      query.set(QueryStringEnum.EXAM_TYPE, values?.exam_type_id || "");
-    haveQuestionCategory &&
+      query.set(QueryStringEnum.SUBJECT_ID, values?.subject_id || "");
+    haveExamFilter && query.set(QueryStringEnum.EXAM_ID, values?.exam_id || "");
+    haveEventTargetFilter &&
+      query.set(QueryStringEnum.EVENT_TARGET_ID, values?.event_target_id || "");
+    haveEventTypeFilter &&
+      query.set(QueryStringEnum.EVENT_TYPE_ID, values?.event_type_id || "");
+    haveQuestionCategoryFilter &&
+      query.set(QueryStringEnum.NOTICE_TYPE_ID, values?.notice_type_id || "");
+    haveQuestionTypeFilter &&
       query.set(
-        QueryStringEnum.QUESTION_CATEGORY,
-        values?.question_category || "",
+        QueryStringEnum.QUESTION_TYPE_ID,
+        values?.question_type_id || ""
       );
+    haveNoticeTypeFilter &&
+      query.set(QueryStringEnum.NOTICE_TYPE_ID, values?.notice_type_id || "");
+    haveExamTypeFilter &&
+      query.set(QueryStringEnum.EXAM_TYPE_ID, values?.exam_type_id || "");
+    haveQuestionCategoryFilter &&
+      query.set(
+        QueryStringEnum.QUESTION_CATEGORY_ID,
+        values?.question_category_id || ""
+      );
+    haveSearchFilter && query.set(QueryStringEnum.SEARCH, values?.search || "");
     setQuery(query);
   };
 
   return (
-    <div>
-      <Formik
-        initialValues={{
-          year: year_id,
-          grade: grade_id,
-          section: section_id,
-          staffType: staff_type_id,
-          position: position_id,
-          subject: subject_id,
-          exam_id: exam_id,
-          date: date,
-          event_type,
-          notice_type,
-          question_type,
-          question_category,
-          event_target,
-          exam_type_id,
-        }}
-        onSubmit={onSubmit}
-      >
-        {({ handleSubmit, setFieldValue, values }) => {
-          return (
-            <Form className={"flex items-start gap-2"}>
-              <>
-                {haveYearFilter && (
-                  <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
-                    option={{
-                      selectOptions: decodeYearOptionsHandler(yearOptions),
-                      defaultLabel: "Select Year",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
-                    }}
-                    name={"year"}
-                  />
-                )}
-                {haveGradeFilter && (
-                  <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
-                    option={{
-                      selectOptions: decodeGradeOptionsHandler(gradeOptions),
-                      defaultLabel: "Select Grade",
-                      callbackHandler(value) {
-                        setFieldValue("section", "");
-                        handleSubmit();
-                      },
-                    }}
-                    name={"grade"}
-                  />
-                )}{" "}
-                {haveSectionFilter && (
-                  <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
-                    disabled={!values?.grade}
-                    option={{
-                      selectOptions:
-                        decodeSectionOptionsHandler(sectionOptions()),
-                      defaultLabel: "Select Section",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
-                    }}
-                    name={"section"}
-                  />
-                )}
+    <Formik
+      validationSchema={yup
+        .object()
+        .shape({})
+        .concat(GradeGroupFormik.validationSchema)}
+      initialValues={{
+        year_id: year_id || "",
+        grade_id: grade_id || "",
+        section_id: section_id || "",
+        level_id: level_id || "",
+        stream_id: stream_id || "",
+        staff_type_id: staff_type_id || "",
+        position_id: position_id || "",
+        subject_id: subject_id || "",
+        date: date || "",
+        exam_id: exam_id || "",
+        question_type_id: question_type_id || "",
+        question_category_id: question_category_id || "",
+        notice_type_id: notice_type_id || "",
+        search: search || "",
+        exam_type_id: exam_type_id || "",
+        event_type_id: event_type_id || "",
+        event_target_id: event_target_id || "",
+      }}
+      onSubmit={onSubmit}
+    >
+      {() => {
+        return (
+          <Form className={"flex items-start gap-2"}>
+            <div
+              className={`w-full flex ${
+                configuration?.showInLineFilterButton
+                  ? "flex-row justify-between"
+                  : "flex-col"
+              } gap-2`}
+            >
+              <div
+                className={`w-full grid items-start grid-cols-${
+                  configuration?.inputNumberColumns || 3
+                } gap-2`}
+              >
+                <GradeGroupForm
+                  year={{
+                    hide: !haveYearFilter,
+                    isNotRequired: true,
+                  }}
+                  grade={{
+                    hide: !haveGradeGroupFilter,
+                    isNotRequired: true,
+                  }}
+                  section={{
+                    hide: !haveGradeGroupFilter,
+                  }}
+                  level={{
+                    hide: !haveGradeGroupFilter,
+                  }}
+                  stream={{
+                    hide: !haveGradeGroupFilter,
+                  }}
+                  inputSize={"sm"}
+                  showLabel={true}
+                />
                 {haveExamFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions: decodeExamOptionsHandler(examOptions),
                       defaultLabel: "Select Exam",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
                     }}
-                    name={"exam_id"}
+                    label={"Exam"}
+                    name={QueryStringEnum.EXAM_TYPE_ID}
                   />
                 )}
-                {haveExamType && (
+                {haveExamTypeFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
+                    label={"Exam Type"}
                     option={{
                       selectOptions:
                         decodeExamTypeOptionsHandler(examTypeOptions),
                       defaultLabel: "Select Type",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
                     }}
-                    name={"exam_type_id"}
+                    name={QueryStringEnum.EXAM_TYPE_ID}
                   />
                 )}
                 {haveSubjectFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions:
                         decodeSubjectOptionsHandler(subjectOptions),
                       defaultLabel: "Select Subject",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
                     }}
-                    name={"subject"}
+                    name={QueryStringEnum.SUBJECT_ID}
+                    label={"Subject"}
                   />
                 )}
-                {haveQuestionCategory && (
+                {haveQuestionCategoryFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions: decodeQuestionCategoryOptionsHandler(
-                        questionCategoryOptions,
+                        questionCategoryOptions
                       ),
                       defaultLabel: "Select Category",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
                     }}
-                    name={"question_category"}
+                    label={"Question Category"}
+                    name={QueryStringEnum.QUESTION_CATEGORY_ID}
                   />
                 )}{" "}
-                {haveQuestionType && (
+                {haveQuestionTypeFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions: questionTypeOptions,
                       defaultLabel: "Select Type",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
                     }}
-                    name={"question_type"}
+                    label={"Question Type"}
+                    name={QueryStringEnum.QUESTION_TYPE_ID}
                   />
                 )}
-                {haveStaffType && (
+                {haveStaffTypeFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions:
                         decodeInformationOptionsHandler(staffTypeOptions),
                       defaultLabel: "Select Staff Type",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
                     }}
-                    name={"staffType"}
+                    label={"Staff Type"}
+                    name={QueryStringEnum.STAFF_TYPE_ID}
                   />
                 )}{" "}
-                {havePosition && (
+                {havePositionFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions:
                         decodeInformationOptionsHandler(positionOptions),
                       defaultLabel: "Select Position",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
                     }}
-                    name={"position"}
+                    label={"Position"}
+                    name={QueryStringEnum.POSITION_ID}
                   />
                 )}{" "}
-                {haveEventType && (
+                {haveEventTypeFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions: eventTypeOptions,
-                      defaultLabel: "Select Type",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
+                      defaultLabel: "Select Event Type",
                     }}
-                    name={"event_type"}
+                    label={"Event Type"}
+                    name={QueryStringEnum.EVENT_TYPE_ID}
                   />
                 )}
-                {haveNoticeType && (
+                {haveNoticeTypeFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions: noticeTypeOptions,
-                      defaultLabel: "Select Type",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
+                      defaultLabel: "Select Notice Type",
                     }}
-                    name={"notice_type"}
+                    label={"Notice Type"}
+                    name={QueryStringEnum.NOTICE_TYPE_ID}
                   />
                 )}
-                {haveEventTarget && (
+                {haveEventTargetFilter && (
                   <MySelectField
-                    customStyle={{
-                      width: "190px",
-                    }}
+                    inputSize={"sm"}
                     option={{
                       selectOptions: eventTargetOptions,
-                      defaultLabel: "Select Target",
-                      callbackHandler(value) {
-                        handleSubmit();
-                      },
+                      defaultLabel: "Select Event Target",
                     }}
-                    name={"event_target"}
+                    label={"Event Target"}
+                    name={"event_target_id"}
                   />
                 )}
                 {haveDateFilter && (
-                  <div className={"w-[300px]"}>
-                    <AD_BSForm
-                      changeCB={() => {
-                        handleSubmit();
-                      }}
-                      name={"date"}
-                    />
-                  </div>
+                  <AD_BSForm label={"Date"} inputSize={"sm"} name={"date"} />
                 )}
-                {haveSearch && <MySearchInput />}
-              </>
-            </Form>
-          );
-        }}
-      </Formik>
-    </div>
+                {haveSearchFilter && (
+                  <MyTextField
+                    placeholder={"Search"}
+                    inputSize={"sm"}
+                    name={QueryStringEnum.SEARCH}
+                    label={"Search"}
+                  />
+                )}
+              </div>
+              <div
+                className={`flex items-end ${
+                  !configuration?.showInLineFilterButton &&
+                  "justify-end border-t-[1px] mt-2 pt-2"
+                } gap-2`}
+              >
+                <MyButton
+                  type={"submit"}
+                  isOutline
+                  name={"Filter"}
+                  iconType={IconTypeEnum.FILTER}
+                  size={"sm"}
+                />
+                {configuration?.filterRightChildren}
+              </div>
+            </div>
+          </Form>
+        );
+      }}
+    </Formik>
   );
 }
 

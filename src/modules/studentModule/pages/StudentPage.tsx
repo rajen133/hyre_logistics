@@ -23,7 +23,8 @@ import { StudentContext } from "../context";
 
 function StudentPage() {
   const navigate = useNavigate();
-  const { year_id, grade_id, section_id, search } = usePageQueryHook();
+  const { year_id, grade_id, section_id, level_id, stream_id, search } =
+    usePageQueryHook();
   const {
     students,
     isLoading,
@@ -31,9 +32,10 @@ function StudentPage() {
   } = useContext(StudentContext);
   const {
     optionObjects: {
-      informationOptionsObject,
       sectionOptionsObject,
       gradeOptionsObject,
+      gradeLevelOptionsObject,
+      streamOptionsObject,
       houseOptionsObject,
     },
   } = useContext(OptionContext);
@@ -41,12 +43,14 @@ function StudentPage() {
     year_id,
     grade_id,
     section_id,
+    level_id,
+    stream_id,
   };
   const StudentTable = StudentTableColumns(pageQuery);
 
   useEffect(() => {
     getStudentsHandler(pageQuery);
-  }, [year_id, grade_id, section_id]);
+  }, [year_id, grade_id, section_id, level_id, stream_id]);
 
   let tempData: StudentInterface[] = useMemo(() => {
     return [
@@ -55,6 +59,8 @@ function StudentPage() {
         section_id: sectionOptionsObject[e?.section_id]?.name,
         house_id: houseOptionsObject[e?.house_id]?.name,
         grade_id: gradeOptionsObject[e?.grade_id]?.name,
+        level_id: gradeLevelOptionsObject[e?.level_id]?.name,
+        stream_id: streamOptionsObject[e?.stream_id]?.name,
       })),
     ];
   }, [students]);
@@ -62,31 +68,30 @@ function StudentPage() {
     tempData = searchArrayObjectHandler(tempData, search);
   }
   return (
-    <PageTemplate
-      title={"Student"}
-      breadcrumb={[
-        {
-          name: "Student",
-        },
-      ]}
-    >
+    <PageTemplate title={"Student"}>
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between"}>
-          <FilterComponent
-            haveSearch
-            haveGradeFilter
-            haveYearFilter
-            haveSectionFilter
-          />
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_CREATE}>
-            <MyButton
-              colorType={"primary"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.student.createStudent)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          inputFields={{
+            haveSearchFilter: true,
+            haveGradeGroupFilter: true,
+            haveYearFilter: true,
+          }}
+          configuration={{
+            inputNumberColumns: 4,
+            filterRightChildren: (
+              <AuthWrapper permission={BusinessPermissionEnum.STUDENT_CREATE}>
+                <MyButton
+                  size={"sm"}
+                  colorType={"primary"}
+                  name={"Add"}
+                  iconType={IconTypeEnum.ADD}
+                  onClick={() => navigate(PageLinks.student.createStudent)}
+                />
+              </AuthWrapper>
+            ),
+          }}
+        />
+
         <TableComponent
           loading={{
             isLoading: isLoading,

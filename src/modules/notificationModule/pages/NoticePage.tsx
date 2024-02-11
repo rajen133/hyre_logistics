@@ -23,34 +23,51 @@ function NoticePage() {
     isLoading,
     handlers: { getNoticeHandler },
   } = useContext(NoticeContext);
-  const { notice_type, event_target, date } = usePageQueryHook();
+  const { notice_type_id, event_target_id, date } = usePageQueryHook();
   const query = {
-    visibility: notice_type,
-    target: event_target,
+    visibility: notice_type_id,
+    target: event_target_id,
     date: date,
   };
 
   useEffect(() => {
     getNoticeHandler(query);
-  }, [event_target, notice_type, date]);
+  }, [event_target_id, notice_type_id, date]);
 
   return (
-    <PageTemplate title={"Notice"}>
+    <PageTemplate
+      title={"Notice"}
+      breadcrumb={[
+        {
+          name: "Notification",
+        },
+      ]}
+    >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between items-center"}>
-          <FilterComponent haveEventTarget haveNoticeType haveDateFilter />
-          <AuthWrapper
-            hideChild
-            permission={BusinessPermissionEnum.NOTICE_CREATE}
-          >
-            <MyButton
-              colorType={"primary"}
-              name={"New Notice"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.notice.create)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          inputFields={{
+            haveEventTargetFilter: true,
+            haveNoticeTypeFilter: true,
+            haveDateFilter: true,
+          }}
+          configuration={{
+            inputNumberColumns: 3,
+            filterRightChildren: (
+              <AuthWrapper
+                hideChild
+                permission={BusinessPermissionEnum.NOTICE_CREATE}
+              >
+                <MyButton
+                  size={"sm"}
+                  colorType={"primary"}
+                  name={"New Notice"}
+                  iconType={IconTypeEnum.ADD}
+                  onClick={() => navigate(PageLinks.notice.create)}
+                />
+              </AuthWrapper>
+            ),
+          }}
+        />
         <TableComponent
           loading={{
             isLoading: isLoading,

@@ -75,7 +75,8 @@ const AppProvider = ({ children }) => {
       setProfileDetails(data);
       setAuthenticated(true);
     } catch (error) {
-      setErrorState(true, error?.message);
+      logoutHandler();
+      // setErrorState(true, error?.message);
     }
   };
   const getLibrarySettingHandler = async () => {
@@ -103,7 +104,7 @@ const AppProvider = ({ children }) => {
           getLibrarySettingHandler(),
         ]);
       } else {
-        logoutRedirectHandler();
+        await logoutRedirectHandler();
       }
     } catch (err) {
       // setErrorState(true, err?.message);
@@ -144,10 +145,13 @@ const AppProvider = ({ children }) => {
     }
   }, [isError, isActionSuccess, isInfo]);
 
-  const logoutHandler = async () => {
+  const logoutHandler = async (askConfirm: boolean = true) => {
     try {
-      const isConfirm = await confirm("Are you sure?");
-      if (!isConfirm) return;
+      if (askConfirm) {
+        const isConfirm = await confirm("Are you sure?");
+        if (!isConfirm) return;
+      }
+
       setProfileDetails(null);
       setLoading(true);
       clearAuthToken(AuthTokenENUM.accessToken);
