@@ -2,6 +2,6 @@ import React from "react";
 
 export interface BoxModalInterface {
   title: string;
-  closeHandler();
+  closeHandler?();
   children?: React.ReactElement;
 }

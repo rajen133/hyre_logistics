@@ -9,6 +9,7 @@ import {
 import { AuthRoutes } from "../routes";
 import Layout from "layout";
 import "./index.css";
+import AppStartup from "./AppStartup";
 const App = () => {
   return (
     <ConfirmContextProvider>
@@ -18,6 +19,7 @@ const App = () => {
             <DashboardContextProvider>
               <Layout>
                 <AuthRoutes />
+                <AppStartup />
               </Layout>
             </DashboardContextProvider>
           </PusherContextProvider>

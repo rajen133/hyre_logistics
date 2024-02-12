@@ -9,11 +9,13 @@ import { DataContextProvider } from "./context";
 
 function Index() {
   return (
-    <Route path="/profile" element={<DataContextProvider />}>
-      <Route path={""} element={<ProfileDetailsPage />} />
-      <Route path={"change-password"} element={<ChangePasswordPage />} />
-      <Route path={"preference"} element={<UserPreferencePage />} />
-    </Route>
+    <>
+      <Route path="/profile" element={<DataContextProvider />}>
+        <Route path={""} element={<ProfileDetailsPage />} />
+        <Route path={"change-password"} element={<ChangePasswordPage />} />
+        <Route path={"preference"} element={<UserPreferencePage />} />
+      </Route>
+    </>
   );
 }
 

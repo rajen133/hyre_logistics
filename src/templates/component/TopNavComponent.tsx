@@ -57,7 +57,7 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
         {/* <div className={"relative"} data-testid={"topNav-notification"}>
           <NotificationIcon className={"text-[30px] text-black"} />
         </div> */}
-        <div>
+        <div className={"flex items-center gap-2 "}>
           <Popup
             key={`tp-sd`}
             position={"bottom right"}
@@ -141,16 +141,16 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
                     </NavLink>
                   );
                 })}
-                <div
-                  className="flex items-center gap-2 p-3 hover:bg-gray-50 text-[14px] cursor-pointer text-gray-500 border-t-[1px]"
-                  onClick={handlers?.logoutHandler}
-                >
-                  <LogoutIcon />
-                  <span>Log Out</span>
-                </div>
               </div>
             </div>
           </Popup>
+          <div
+            className="flex items-center gap-1 p-3 text-[18px] cursor-pointer text-gray-500"
+            onClick={handlers?.logoutHandler}
+          >
+            <LogoutIcon />
+            <span className={"text-[14px]"}>Logout</span>
+          </div>
         </div>
       </div>
     </div>

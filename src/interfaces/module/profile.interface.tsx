@@ -37,6 +37,7 @@ export interface UserInterface {
   business_permission: BusinessPermissionEnum[];
   role: Role;
   type: "admin" | "teacher" | "other_staff" | "student";
+  change_password?: "force" | "recommended";
   role_id: string;
   status: number;
   tenant: Partial<Tenant>;

@@ -1,0 +1,45 @@
+import * as yup from "yup";
+import { GradeGroupFieldInterface } from "interfaces";
+
+export const ChangePasswordFormik = {
+  initialValues: {
+    old_password: "",
+    password: "",
+    confirmation: "",
+  },
+  validationSchema: yup.object().shape({
+    old_password: yup.string().required("Current password is required"),
+    confirmation: yup.string().required("Confirm password is required"),
+    password: yup.string().required("New password is required"),
+  }),
+};
+
+export const GradeGroupFormik = {
+  initialValue: (
+    values: Partial<GradeGroupFieldInterface>
+  ): GradeGroupFieldInterface => {
+    return {
+      year_id: values?.year_id || "",
+      grade_id: values?.grade_id || "",
+      level_id: values?.level_id || "",
+      section_id: values?.section_id || "",
+      stream_id: values?.stream_id || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    level_id: yup
+      .string()
+      .when("shouldHaveLevelID", ([shouldHaveLevelID], schema) => {
+        if (shouldHaveLevelID)
+          return schema.required("Level field is required");
+        return schema;
+      }),
+    stream_id: yup
+      .string()
+      .when("shouldHaveStreamID", ([shouldHaveStreamID], schema) => {
+        if (shouldHaveStreamID)
+          return schema.required("Stream field is required");
+        return schema;
+      }),
+  }),
+};

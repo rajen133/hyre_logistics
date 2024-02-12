@@ -1,4 +1,8 @@
-import { LibrarySettingInterface, UserInterface } from "interfaces";
+import {
+  HandlerCallbackInterface,
+  LibrarySettingInterface,
+  UserInterface,
+} from "interfaces";
 
 export interface AppContextInterface {
   state: {
@@ -26,5 +30,6 @@ export interface AppContextInterface {
     getCurrentProfileHandler();
     setActiveYearHandler(yearID: string);
     getLibrarySettingHandler();
+    changePasswordHandler(values, callback: HandlerCallbackInterface);
   };
 }

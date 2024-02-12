@@ -43,11 +43,17 @@ function DashboardPage() {
     },
   } = useContext(DashboardContext);
   useEffect(() => {
+    let dateQuery: any = {
+      date: moment().format("YYYY-MM-DD"),
+    };
+    if (monthLastDate && monthFirstDate) {
+      dateQuery = {
+        to: moment(new Date(monthLastDate)).format("YYYY-MM-DD"),
+        from: moment(new Date(monthFirstDate)).format("YYYY-MM-DD"),
+      };
+    }
     getCountHandler();
-    getEventHandler({
-      to: moment(new Date(monthLastDate)).format("YYYY-MM-DD"),
-      from: moment(new Date(monthFirstDate)).format("YYYY-MM-DD"),
-    });
+    getEventHandler(dateQuery);
     getNoticeHandler();
     getStudentAttendanceHandler();
     getTodaysAttendanceHandler({

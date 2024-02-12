@@ -1,18 +1,6 @@
 import * as yup from "yup";
 import { DateTypeEum, LanguageTypeEnum, PreferenceInterface } from "interfaces";
 
-export const ChangePasswordFormik = {
-  initialValues: {
-    old_password: "",
-    password: "",
-    confirmation: "",
-  },
-  validationSchema: yup.object().shape({
-    old_password: yup.string().required("Current password is required"),
-    confirmation: yup.string().required("Confirm password is required"),
-    password: yup.string().required("New password is required"),
-  }),
-};
 export const UserPreferenceFormik = {
   initialValues: (values: {
     preference: PreferenceInterface;

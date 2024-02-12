@@ -5,6 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { apiUrl, clearAuthToken, getAuthToken, setAuthToken } from "utils";
 import {
   AuthTokenENUM,
+  HandlerCallbackInterface,
   LibrarySettingInterface,
   UserInterface,
 } from "interfaces";
@@ -42,6 +43,7 @@ export const AppContext = createContext<AppContextInterface>({
     loginHandler(token) {},
     setActiveYearHandler(yearID) {},
     getLibrarySettingHandler() {},
+    changePasswordHandler(payload, callback) {},
   },
 });
 
@@ -62,7 +64,7 @@ const AppProvider = ({ children }) => {
   const { confirm } = useConfirmHook();
   const navigate = useNavigate();
 
-  const { getApi } = Api();
+  const { getApi, postApi } = Api();
 
   const logoutRedirectHandler = () => {
     navigate(PageLinks.auth.login);
@@ -112,6 +114,28 @@ const AppProvider = ({ children }) => {
       setAuthLoading(false);
     }
   };
+  const changePasswordHandler = async (
+    values,
+    callback: HandlerCallbackInterface
+  ) => {
+    try {
+      setLoadingState(true);
+      const isConfirm = await confirm("Do you want to change your password?");
+      if (!isConfirm) {
+        return;
+      }
+      const res = await postApi(apiUrl.auth.post_changePassword, values);
+      setAuthToken(res?.data?.token, AuthTokenENUM.accessToken);
+      if (callback?.onSuccess) {
+        callback?.onSuccess({});
+      }
+    } catch (error) {
+      setErrorState(true, error?.error?.message || error?.message);
+    } finally {
+      setLoadingState(false);
+    }
+  };
+
   useEffect(() => {
     (async () => {
       await authCheckHandler();
@@ -209,6 +233,7 @@ const AppProvider = ({ children }) => {
       setInfoState,
       setActiveYearHandler,
       getLibrarySettingHandler,
+      changePasswordHandler,
     },
   };
 
