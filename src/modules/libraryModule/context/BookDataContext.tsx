@@ -81,6 +81,9 @@ const DataContextProvider = ({ children }) => {
         if (searchText) {
           let res = await getApi(apiUrl.book.get_bookSearch, {
             search_text: searchText,
+            borrower: true,
+            reservation: true,
+            fine: true,
           });
           const data = res?.data;
           setSearchLists(Array.isArray(data) ? data : Object.values(data));

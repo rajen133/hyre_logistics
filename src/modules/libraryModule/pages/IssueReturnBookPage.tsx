@@ -84,7 +84,6 @@ function IssueReturnBookPage() {
   return (
     <PageTemplate
       title={"Issue Return Book"}
-      transparentBg
       breadcrumb={[
         {
           name: "Library",
@@ -127,7 +126,21 @@ function IssueReturnBookPage() {
                 type:
                   bookDetails?.status == BookStatusEnum.AVAILABLE
                     ? BookTypeEnum.ISSUE
+                    : bookDetails?.status === BookStatusEnum.RESERVED
+                    ? BookTypeEnum.ISSUE
                     : BookTypeEnum.RETURN,
+                issued_on:
+                  bookDetails?.status == BookStatusEnum.RESERVED
+                    ? bookDetails?.reservation?.issued_on
+                    : bookDetails?.borrower?.issued_on,
+                expired_on:
+                  bookDetails?.status == BookStatusEnum.RESERVED
+                    ? bookDetails?.reservation?.expired_on
+                    : bookDetails?.borrower?.expired_on,
+                user_id:
+                  bookDetails?.status == BookStatusEnum.RESERVED
+                    ? bookDetails?.reservation?.user_id
+                    : bookDetails?.borrower?.user_id,
               })}
               validationSchema={CheckoutBookFormikValue.validationSchema}
               onSubmit={onSubmitHandler}

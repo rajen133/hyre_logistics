@@ -22,6 +22,7 @@ interface PropsInterface {
   styleType?: "switch" | "show-all";
   minDate?: Date;
   maxDate?: Date;
+  disabled?: boolean;
   changeCB?(value);
 }
 function AdBsForm({
@@ -33,6 +34,7 @@ function AdBsForm({
   minDate,
   maxDate,
   changeCB,
+  disabled,
 }: PropsInterface) {
   const {
     state: { profileDetails },
@@ -107,6 +109,7 @@ function AdBsForm({
         </div>
         {isADActive ? (
           <MyADDateField
+            disabled={disabled}
             inputSize={inputSize}
             changeCB={() => {
               onChangeDate("AD");
@@ -117,6 +120,7 @@ function AdBsForm({
           />
         ) : (
           <MyBSDateField
+            disabled={disabled}
             skipUpdateForAnotherDate={isADDateChangedInitially}
             changeCB={() => {
               onChangeDate("BS");
@@ -132,6 +136,7 @@ function AdBsForm({
     return (
       <>
         <MyADDateField
+          disabled={disabled}
           inputSize={inputSize}
           changeCB={() => {
             onChangeDate("AD");
@@ -144,6 +149,7 @@ function AdBsForm({
           isRequired={isRequired}
         />
         <MyBSDateField
+          disabled={disabled}
           skipUpdateForAnotherDate={isADDateChangedInitially}
           changeCB={() => {
             onChangeDate("BS");
@@ -161,6 +167,7 @@ function AdBsForm({
   if (isDefaultDateBS) {
     return (
       <MyBSDateField
+        disabled={disabled}
         skipUpdateForAnotherDate={false}
         inputSize={inputSize}
         abbreviation={defaultLabel && "BS"}
@@ -177,6 +184,7 @@ function AdBsForm({
   return (
     <MyADDateField
       maxDate={maxDate}
+      disabled={disabled}
       minDate={minDate}
       skipUpdateForAnotherDate={false}
       inputSize={inputSize}

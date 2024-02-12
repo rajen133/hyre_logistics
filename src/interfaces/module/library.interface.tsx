@@ -24,6 +24,15 @@ export enum BookTypeEnum {
   RETURN = 2,
   RESERVE = 3,
 }
+interface BookReserveReturnInterface {
+  expired_on: string;
+  returned_on?: string;
+  issued_on?: string;
+  fine: number;
+  image?: string; // user image
+  user_id?: string;
+  user_name?: string;
+}
 export interface BookInterface extends GradeGroupFieldInterface {
   id: string;
   name: string;
@@ -37,6 +46,8 @@ export interface BookInterface extends GradeGroupFieldInterface {
   edition?: string;
   publisher?: string;
   status?: BookStatusEnum;
+  borrower?: BookReserveReturnInterface;
+  reservation?: BookReserveReturnInterface;
 }
 export interface LibrarySettingInterface {
   default_validity_day: number;

@@ -21,6 +21,7 @@ export default function MyBSDateField({
   isNiceToHave,
   maxDate,
   minDate,
+  disabled,
   ...props
 }: MyAD_BSDateInterface) {
   const { setFieldValue, errors, touched, setFieldTouched, values } =
@@ -51,6 +52,7 @@ export default function MyBSDateField({
 
   const onDateSelectHandler = async ({ bsDate, adDate }) => {
     try {
+      if (disabled) return;
       helpers?.setValue(bsDate);
       if (adDateFieldName) {
         setFieldTouched(adDateFieldName, true);
@@ -110,7 +112,7 @@ export default function MyBSDateField({
       )}
       <Calendar
         key={rerenderKey}
-        className={`input_style w-full rounded-md border-gray-200 border-2 outline-none  ${
+        className={`input_style  w-full rounded-md border-gray-200 border-2 outline-none  ${
           isError && "border-red-500"
         }    ${
           inputSize === "sm"

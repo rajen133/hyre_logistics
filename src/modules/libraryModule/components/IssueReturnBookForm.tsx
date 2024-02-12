@@ -1,11 +1,16 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 
 import moment from "moment";
-import { useFormikContext } from "formik";
 
 import { AD_BSForm } from "contents";
+import { useFormikContext } from "formik";
 import { AppContext, OptionContext } from "context";
-import { MyButton, MyCheckInput, MySelectField } from "components";
+import {
+  MyButton,
+  MyCheckInput,
+  MySelectField,
+  NameValueComponent,
+} from "components";
 import { BookInterface, BookTypeEnum, IconTypeEnum } from "interfaces";
 import { decodeBookStatusHandler, decodeUserOptionsHandler } from "utils";
 
@@ -13,6 +18,7 @@ import { CheckoutBookInterface } from "../interfaces";
 
 function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
   const { values, setFieldValue } = useFormikContext<CheckoutBookInterface>();
+  const userInputRef = useRef<HTMLElement>(null);
   const {
     options: { usersOptions },
     optionObjects: { gradeOptionsObject, rackOptionsObject, roomOptionsObject },
@@ -52,7 +58,6 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
       );
     }
   }
-
   async function set1DateHandler() {
     if (isTypeReturn && !values?.returned_on) {
       await setFieldValue("returned_on", moment().format("YYYY-MM-DD"));
@@ -65,21 +70,143 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
     }
   }
   useEffect(() => {
+    if (values?.type != BookTypeEnum.RETURN) userInputRef?.current?.focus();
+  }, [values?.book_id]);
+  useEffect(() => {
     (async () => {
       await set1DateHandler();
     })();
-  }, [values?.type]);
+  }, [values?.type, values?.book_id]);
   useEffect(() => {
     (async () => {
       await set2DateHandler();
     })();
-  }, [values?.issued_on, values?.reserved_on]);
+  }, [values?.issued_on, values?.reserved_on, values?.book_id]);
 
   return (
     <div className={"flex flex-col gap-2"}>
-      <b className={"text-[16px]"}>Book Details</b>
       <div className={"grid grid-cols-2 gap-5 "}>
+        <div className={"col-span-1 flex flex-col gap-3"}>
+          <>
+            {!isTypeReturn && (
+              <MySelectField
+                inputSize={"sm"}
+                name={"user_id"}
+                option={{
+                  selectOptions: decodeUserOptionsHandler(usersOptions),
+                }}
+                ref={userInputRef}
+                isRequired
+                disabled={isTypeReturn}
+                label={"User"}
+              />
+            )}
+
+            {values?.type != BookTypeEnum.RETURN && (
+              <div className={"flex items-center gap-4"}>
+                <MyCheckInput
+                  name={"type"}
+                  label={"Issue"}
+                  inputSize={"sm"}
+                  iconType={IconTypeEnum.RADIO}
+                  defaultValue={BookTypeEnum.ISSUE}
+                />
+                <MyCheckInput
+                  name={"type"}
+                  inputSize={"sm"}
+                  label={"Reserve"}
+                  iconType={IconTypeEnum.RADIO}
+                  defaultValue={BookTypeEnum.RESERVE}
+                />
+              </div>
+            )}
+
+            {isTypeReturn ? (
+              <div className={"flex flex-col gap-2"}>
+                <NameValueComponent
+                  nameStyle={"text-[12px] text-gray-500"}
+                  name={"User Name"}
+                  value={bookDetails?.borrower?.user_name}
+                />
+                <div className={"grid grid-cols-2 gap-2"}>
+                  <NameValueComponent
+                    nameStyle={"text-[12px] text-gray-500"}
+                    name={"Issued on"}
+                    value={moment(bookDetails?.borrower?.issued_on).format(
+                      "YYYY-MM-DD"
+                    )}
+                  />
+                  <NameValueComponent
+                    nameStyle={"text-[12px] text-gray-500"}
+                    name={"Return on"}
+                    value={
+                      moment(values?.returned_on).format("YYYY-MM-DD") || "-"
+                    }
+                  />
+                </div>
+
+                <div
+                  className={
+                    "flex flex-col items-center border-t-2 border-dotted  py-2"
+                  }
+                >
+                  <span className={"text-[18px] font-bold"}>
+                    <span className={"text-[12px]"}>Rs. </span>
+                    {bookDetails?.borrower?.fine || 0}
+                  </span>
+                  <div className={"text-gray-500 text-[14px]"}>
+                    Total Fine amount
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className={"flex flex-col gap-2"} key={values?.type}>
+                  <AD_BSForm
+                    inputSize={"sm"}
+                    isRequired
+                    disabled={isTypeReturn}
+                    name={isTypeReserve ? "reserved_on" : "issued_on"}
+                    label={isTypeReserve ? "Reserved on" : "Issued on"}
+                  />
+                  <AD_BSForm
+                    inputSize={"sm"}
+                    isRequired
+                    name={
+                      isTypeReserve
+                        ? "reserved_till"
+                        : isTypeIssue
+                        ? "expired_on"
+                        : "returned_on"
+                    }
+                    minDate={
+                      (isTypeIssue || isTypeReturn) && values?.issued_on
+                        ? moment(values?.issued_on).add(1, "day").toDate()
+                        : isTypeReserve && values?.reserved_on
+                        ? moment(values?.reserved_on).add(1, "day").toDate()
+                        : null
+                    }
+                    label={
+                      isTypeReserve
+                        ? "Reserved till"
+                        : isTypeIssue
+                        ? "Expired on"
+                        : "Returned on"
+                    }
+                  />
+                </div>
+              </>
+            )}
+            <MyButton
+              size={"md"}
+              colorType={"blue"}
+              type={"submit"}
+              name={"Confirm"}
+            />
+          </>
+        </div>
         <div className={"flex flex-col gap-2"}>
+          <b className={"text-[16px]"}>Book Details</b>
           <div className={`${color} ${bgColor} rounded-sm text-center`}>
             {label}
           </div>
@@ -99,75 +226,6 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
               );
             })}
           </div>
-        </div>
-        <div className={"col-span-1 flex flex-col gap-3"}>
-          <>
-            {values?.type != BookTypeEnum.RETURN && (
-              <div className={"flex items-center gap-4"}>
-                <MyCheckInput
-                  name={"type"}
-                  label={"Issue"}
-                  iconType={IconTypeEnum.RADIO}
-                  defaultValue={BookTypeEnum.ISSUE}
-                />
-                <MyCheckInput
-                  name={"type"}
-                  label={"Reserve"}
-                  iconType={IconTypeEnum.RADIO}
-                  defaultValue={BookTypeEnum.RESERVE}
-                />
-              </div>
-            )}
-            <MySelectField
-              inputSize={"sm"}
-              name={"user_id"}
-              option={{
-                selectOptions: decodeUserOptionsHandler(usersOptions),
-              }}
-              isRequired
-              label={"User"}
-            />
-            <div className={"flex flex-col gap-2"} key={values?.type}>
-              <AD_BSForm
-                inputSize={"sm"}
-                isRequired
-                name={isTypeReserve ? "reserved_on" : "issued_on"}
-                label={isTypeReserve ? "Reserved on" : "Issued on"}
-              />
-              <AD_BSForm
-                inputSize={"sm"}
-                isRequired
-                name={
-                  isTypeReserve
-                    ? "reserved_till"
-                    : isTypeIssue
-                    ? "expired_on"
-                    : "returned_on"
-                }
-                minDate={
-                  (isTypeIssue || isTypeReturn) && values?.issued_on
-                    ? moment(values?.issued_on).add(1, "day").toDate()
-                    : isTypeReserve && values?.reserved_on
-                    ? moment(values?.reserved_on).add(1, "day").toDate()
-                    : null
-                }
-                label={
-                  isTypeReserve
-                    ? "Reserved till"
-                    : isTypeIssue
-                    ? "Expired on"
-                    : "Returned on"
-                }
-              />
-            </div>
-
-            <MyButton
-              size={"md"}
-              colorType={"blue"}
-              type={"submit"}
-              name={"Confirm"}
-            />
-          </>
         </div>
       </div>
     </div>

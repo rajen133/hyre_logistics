@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, forwardRef, ForwardedRef } from "react";
 import { useField } from "formik";
 import Select, { Props } from "react-select";
 import CreatableSelect from "react-select/creatable";
@@ -7,18 +7,21 @@ import { MySelectFieldInterface } from "./inputs.interface";
 import "./styles.css";
 import { SelectOptionInterface } from "interfaces";
 
-export default function MySelectField({
-  label,
-  option,
-  isRequired,
-  isClearable,
-  inputSize,
-  customStyle,
-  isCreatable,
-  abbreviation,
-  isNiceToHave,
-  ...props
-}: MySelectFieldInterface) {
+function MySelectField(
+  {
+    label,
+    option,
+    isRequired,
+    isClearable,
+    inputSize,
+    customStyle,
+    isCreatable,
+    abbreviation,
+    isNiceToHave,
+    ...props
+  }: MySelectFieldInterface,
+  ref?: ForwardedRef<any>
+) {
   const [field, meta, helpers] = useField(props);
   let isError = meta.touched && meta.error;
 
@@ -194,12 +197,14 @@ export default function MySelectField({
       )}
       {isCreatable ? (
         <CreatableSelect
+          ref={ref}
           maxMenuHeight={200}
           onCreateOption={onCreateChange}
           {...SelectProps}
         />
       ) : (
         <Select
+          ref={ref}
           menuPortalTarget={document.body}
           maxMenuHeight={200}
           {...SelectProps}
@@ -221,3 +226,5 @@ export default function MySelectField({
     </div>
   );
 }
+
+export default forwardRef(MySelectField);
