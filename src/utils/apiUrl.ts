@@ -150,8 +150,8 @@ export default {
   staff: {
     get_staffs: `/record/api/v1/staff`,
     get_staffDetails: (id: string) => `/record/api/v1/staff/${id}`,
-    get_teachingDetails: (staff_id: string, year_id: string) =>
-      `/record/api/v1/staff/teaching-details/${staff_id}/${year_id}`,
+    get_teachingDetails: (year_id: string) =>
+      `/record/api/v1/staff/teaching-details/${year_id}`,
     post_teachingDetails: `/record/api/v1/staff/teaching-details`,
     post_addStaff: `/record/api/v1/staff`,
     post_importStaff: `/record/api/v1/staff/import`,

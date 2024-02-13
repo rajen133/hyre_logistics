@@ -40,6 +40,7 @@ function FilterComponent({
     haveGradeGroupFilter,
     haveSearchFilter,
   },
+  submitValidation,
   configuration,
 }: FilterComponentInterface) {
   const {
@@ -50,6 +51,8 @@ function FilterComponent({
       questionCategoryOptions,
     },
   } = useContext(OptionContext);
+  const isYearRequired = submitValidation?.isYearRequired;
+  const isGradeRequired = submitValidation?.isGradeRequired;
 
   const { getInformationOptionHandler } = useOptionHook();
   const [query, setQuery] = useSearchParams();
@@ -130,13 +133,21 @@ function FilterComponent({
     haveSearchFilter && query.set(QueryStringEnum.SEARCH, values?.search || "");
     setQuery(query);
   };
+  const validationSchema = yup
+    .object()
+    .shape({
+      ...(haveGradeGroupFilter && isGradeRequired
+        ? { grade_id: yup?.string().required("Grade is required") }
+        : {}),
+      ...(haveYearFilter && isYearRequired
+        ? { year_id: yup?.string().required("Year is required") }
+        : {}),
+    })
+    .concat(GradeGroupFormik.validationSchema);
 
   return (
     <Formik
-      validationSchema={yup
-        .object()
-        .shape({})
-        .concat(GradeGroupFormik.validationSchema)}
+      validationSchema={validationSchema}
       initialValues={{
         year_id: year_id || "",
         grade_id: grade_id || "",
@@ -176,11 +187,11 @@ function FilterComponent({
                 <GradeGroupForm
                   year={{
                     hide: !haveYearFilter,
-                    isNotRequired: true,
+                    isNotRequired: !isYearRequired,
                   }}
                   grade={{
                     hide: !haveGradeGroupFilter,
-                    isNotRequired: true,
+                    isNotRequired: !isGradeRequired,
                   }}
                   section={{
                     hide: !haveGradeGroupFilter,

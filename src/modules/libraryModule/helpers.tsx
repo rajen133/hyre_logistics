@@ -160,29 +160,11 @@ export const CheckoutBookFormikValue = {
           })
         );
       }),
-    returned_on: yup
-      .string()
-      .when("type", ([type], schema) => {
-        if (type == BookTypeEnum.RETURN)
-          return schema.required("Returned on is required");
-        return schema;
-      })
-      .test("custom-validation", "Invalid field value", function (value) {
-        const { message, isError } = validateDateHandler(value, {
-          todayAlso: true,
-          minDate: this.parent.issued_on,
-        });
-        if (this.parent.type != BookTypeEnum.RETURN) {
-          return true;
-        }
-        return (
-          !isError ||
-          this.createError({
-            path: "returned_on",
-            message: message,
-          })
-        );
-      }),
+    returned_on: yup.string().when("type", ([type], schema) => {
+      if (type == BookTypeEnum.RETURN)
+        return schema.required("Returned on is required");
+      return schema;
+    }),
   }),
 };
 export const LibrarySettingFormikValue = {

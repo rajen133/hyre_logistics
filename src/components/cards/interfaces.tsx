@@ -17,6 +17,10 @@ export interface FilterComponentInterface {
     haveQuestionCategoryFilter?: boolean;
     haveExamTypeFilter?: boolean;
   };
+  submitValidation?: {
+    isYearRequired?: boolean;
+    isGradeRequired?: boolean;
+  };
   configuration: {
     inputNumberColumns?: number;
     showInLineFilterButton?: boolean;

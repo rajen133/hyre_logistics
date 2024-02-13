@@ -1,4 +1,5 @@
 import { DocumentInterface } from "./general.interface";
+import { GradeGroupFieldInterface } from "./utils.interface";
 
 export interface StaffQualificationsInterface {
   qualification: string;
@@ -118,9 +119,9 @@ export enum AccessControlAddEnum {
   REMOVE = 0,
 }
 
-export interface TeachingDetailsInterface {
-  grade_id: string;
-  section_id?: string;
+export interface TeachingDetailsInterface extends GradeGroupFieldInterface {
+  staff_id?: string;
   subject_id: string;
+  class_teacher?: number;
   is_added: AccessControlAddEnum;
 }

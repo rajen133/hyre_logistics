@@ -13,6 +13,7 @@ import {
   TeachingDetailsFormInterface,
   TeachingDetailsRowFormInterface,
 } from "./interface";
+import { GradeGroupFormik } from "utils";
 
 export const StepperFormValues = {
   generalDetails: (values?: StaffInterface) => {
@@ -235,31 +236,24 @@ export const StaffFormikValue = {
 export const TeachingDetailsFormikValues = {
   rowsValues: (values?: Partial<TeachingDetailsRowFormInterface>) => {
     return {
-      grade_id: values?.grade_id,
-      section_id: values?.section_id || [],
+      staff_id: values?.staff_id || "",
       subject_id: values?.subject_id || [],
     };
   },
   initialValues: (values?: Partial<TeachingDetailsFormInterface>) => {
     return {
-      staff_id: values?.staff_id || "",
-      year_id: values?.year_id || "",
+      ...GradeGroupFormik.initialValue(values),
+      class_teacher: values?.class_teacher || "",
       data: values?.data?.map((e) =>
         TeachingDetailsFormikValues.rowsValues(e)
       ) || [TeachingDetailsFormikValues.rowsValues()],
     };
   },
   validationSchema: yup.object().shape({
-    staff_id: yup.string().required("Staff is required"),
-    year_id: yup.string().required("Year is required"),
     data: yup.array().of(
       yup.object().shape({
-        grade_id: yup.string().required("Grade is required"),
-        section_id: yup.array().min(1, "Section is required"),
-        subject_id: yup
-          .array()
-          .min(1, "Subject is required")
-          .required("Subject is required"),
+        staff_id: yup.string().required(""),
+        subject_id: yup.array().required(""),
       })
     ),
   }),

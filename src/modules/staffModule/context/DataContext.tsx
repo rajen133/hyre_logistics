@@ -25,7 +25,7 @@ interface ContextInterface {
     bulkAssignUserLevelHandler(values, callback?: HandlerCallbackInterface);
     importStaffDetailsHandler(values: any);
     assignUserLevelHandler(values, callback?: HandlerCallbackInterface);
-    getTeachingDetailsHandler(staff_id: string, year_id: string);
+    getTeachingDetailsHandler(year_id: string, query?: any);
     editTeachingDetailsHandler(
       values,
       actions?: FormikHelpers<TeachingDetailsInterface>,
@@ -50,7 +50,7 @@ export const StaffContext = createContext<ContextInterface>({
     getStaffsHandler(query?: any) {},
     assignUserLevelHandler(values, callback?: HandlerCallbackInterface) {},
     bulkAssignUserLevelHandler(values, callback?: HandlerCallbackInterface) {},
-    getTeachingDetailsHandler(staff_id, year_id) {},
+    getTeachingDetailsHandler(year_id, query) {},
     editTeachingDetailsHandler(values, actions, callback) {},
     editStaffHandler(values, actions, callback) {},
     deleteStaffHandler(itemID, callback) {},
@@ -86,11 +86,12 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    async getTeachingDetailsHandler(staff_id, year_id) {
+    async getTeachingDetailsHandler(year_id, query) {
       try {
         setLoading(true);
         const res = await getApi(
-          apiUrl.staff.get_teachingDetails(staff_id, year_id)
+          apiUrl.staff.get_teachingDetails(year_id),
+          query
         );
         setTeachingDetails(res?.data);
       } catch (err) {

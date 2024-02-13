@@ -11,13 +11,19 @@ import {
   MySelectField,
   NameValueComponent,
 } from "components";
-import { BookInterface, BookTypeEnum, IconTypeEnum } from "interfaces";
+import {
+  BookInterface,
+  BookStatusEnum,
+  BookTypeEnum,
+  IconTypeEnum,
+} from "interfaces";
 import { decodeBookStatusHandler, decodeUserOptionsHandler } from "utils";
 
 import { CheckoutBookInterface } from "../interfaces";
 
 function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
-  const { values, setFieldValue } = useFormikContext<CheckoutBookInterface>();
+  const { values, errors, setFieldValue } =
+    useFormikContext<CheckoutBookInterface>();
   const userInputRef = useRef<HTMLElement>(null);
   const {
     options: { usersOptions },
@@ -97,12 +103,15 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
                 }}
                 ref={userInputRef}
                 isRequired
-                disabled={isTypeReturn}
+                disabled={
+                  isTypeReturn ||
+                  bookDetails?.status === BookStatusEnum.RESERVED
+                }
                 label={"User"}
               />
             )}
 
-            {values?.type != BookTypeEnum.RETURN && (
+            {values?.status === BookStatusEnum?.AVAILABLE && (
               <div className={"flex items-center gap-4"}>
                 <MyCheckInput
                   name={"type"}
@@ -145,19 +154,23 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
                   />
                 </div>
 
-                <div
-                  className={
-                    "flex flex-col items-center border-t-2 border-dotted  py-2"
-                  }
-                >
-                  <span className={"text-[18px] font-bold"}>
-                    <span className={"text-[12px]"}>Rs. </span>
-                    {bookDetails?.borrower?.fine || 0}
-                  </span>
-                  <div className={"text-gray-500 text-[14px]"}>
-                    Total Fine amount
+                {bookDetails?.borrower?.fine ? (
+                  <div
+                    className={
+                      "flex flex-col items-center border-t-2 border-dotted  py-2"
+                    }
+                  >
+                    <span className={"text-[18px] font-bold"}>
+                      <span className={"text-[12px]"}>Rs. </span>
+                      {bookDetails?.borrower?.fine || 0}
+                    </span>
+                    <div className={"text-gray-500 text-[14px]"}>
+                      Total Fine amount
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <></>
+                )}
               </div>
             ) : (
               <>

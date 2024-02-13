@@ -1,18 +1,13 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 import { FieldArray, useFormikContext } from "formik";
 
-import { MyButton, MySelectField } from "components";
+import { MyButton, MyCheckInput, MySelectField } from "components";
 import {
-  decodeGradeLevelOptionsHandler,
-  decodeGradeOptionsHandler,
   decodeGradeSubjectOptionsHandler,
-  decodeSectionOptionsHandler,
   decodeStaffOptionsHandler,
-  decodeStreamOptionsHandler,
-  decodeYearOptionsHandler,
 } from "utils";
 import { OptionContext } from "context";
-import { GradeInterface, IconTypeEnum } from "interfaces";
+import { IconTypeEnum, StaffInterface } from "interfaces";
 import { useOptionHook } from "hooks";
 
 import {
@@ -20,93 +15,18 @@ import {
   TeachingDetailsRowFormInterface,
 } from "../interface";
 import { TeachingDetailsFormikValues } from "../helpers";
-import { StaffContext } from "../context";
 
 function TeachingDetailsForm() {
-  const {
-    options: { staffOptions, yearOptions },
-  } = useContext(OptionContext);
-  const {
-    teachingDetails,
-    handlers: { getTeachingDetailsHandler },
-  } = useContext(StaffContext);
+  const { values } = useFormikContext<TeachingDetailsFormInterface>();
 
-  const { values, setFieldValue } =
-    useFormikContext<TeachingDetailsFormInterface>();
-  useEffect(() => {
-    if (values?.staff_id && values?.year_id) {
-      setFieldValue("data", [TeachingDetailsFormikValues.rowsValues()]);
-      getTeachingDetailsHandler(values?.staff_id, values?.year_id);
-    }
-  }, [values?.year_id, values?.staff_id]);
-  const groupTeachingDetailsHandler = async () => {
-    let gradeGroupData: {
-      [grade_id: string]: TeachingDetailsRowFormInterface;
-    } = {};
-    teachingDetails?.forEach((e) => {
-      const value = gradeGroupData?.[e?.grade_id];
-      if (value) {
-        let isSectionAlready = value?.section_id?.some(
-          (f) => f === e?.section_id
-        );
-        let isSubjectAlready = value?.subject_id?.some(
-          (f) => f === e?.subject_id
-        );
-        if (!isSectionAlready) {
-          value.section_id.push(e?.section_id);
-        }
-        if (!isSubjectAlready) {
-          value.subject_id.push(e?.subject_id);
-        }
-      } else {
-        gradeGroupData[e?.grade_id] = {
-          section_id: [e?.section_id],
-          grade_id: e?.grade_id,
-          subject_id: [e?.subject_id],
-        };
-      }
-    });
-    await setFieldValue("data", Object.values(gradeGroupData));
-  };
-  useEffect(() => {
-    if (!teachingDetails?.length) setFieldValue("data", []);
-    groupTeachingDetailsHandler();
-  }, [teachingDetails]);
   return (
     <div className={"flex flex-col gap-5"}>
-      <div className={"grid grid-cols-4 gap-3 items-start"}>
-        <MySelectField
-          option={{ selectOptions: decodeYearOptionsHandler(yearOptions) }}
-          name={"year_id"}
-          label={"Year"}
-          inputSize={"sm"}
-        />
-        <MySelectField
-          option={{ selectOptions: decodeStaffOptionsHandler(staffOptions) }}
-          name={"staff_id"}
-          label={"Staff"}
-          inputSize={"sm"}
-        />
-      </div>
       <FieldArray
         name={"data"}
         render={({ insert, remove }) => {
           return (
             <>
-              {values?.data?.length === 0 && values?.staff_id && (
-                <div>
-                  <MyButton
-                    onClick={() =>
-                      insert(0, TeachingDetailsFormikValues.rowsValues())
-                    }
-                    size={"sm"}
-                    isOutline
-                    iconType={IconTypeEnum.ADD}
-                    name={"Assign Subjects"}
-                  />
-                </div>
-              )}
-              {values?.staff_id && values?.year_id && values?.data?.length > 0 && (
+              {values?.year_id && values?.grade_id && values?.data?.length > 0 && (
                 <table
                   className={
                     "table rounded-full text-left  w-full text-[14px] rounded-md  table-auto "
@@ -114,22 +34,20 @@ function TeachingDetailsForm() {
                 >
                   <thead className={"table_head"}>
                     <th>SN</th>
-                    <th>Grade</th>
-                    <th>Level</th>
-                    <th>Stream</th>
-                    <th>Section</th>
+                    <th>Staff</th>
                     <th>Subject</th>
+                    <th>Class Teacher</th>
                     <th></th>
                   </thead>
                   <tbody>
                     {values?.data.map((e, key) => {
                       return (
                         <DataRowComponent
-                          rowDetails={e}
                           insert={insert}
                           remove={remove}
                           index={key}
                           key={key}
+                          rowDetails={e}
                         />
                       );
                     })}
@@ -153,39 +71,31 @@ const DataRowComponent = ({
   index: number;
   insert: any;
   remove(index: number);
-  rowDetails: TeachingDetailsRowFormInterface;
+  rowDetails?: TeachingDetailsRowFormInterface;
 }) => {
   const {
-    options: { gradeOptions },
+    options: { staffOptions },
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
-  const { values, setFieldValue } =
-    useFormikContext<TeachingDetailsFormInterface>();
+  const { values } = useFormikContext<TeachingDetailsFormInterface>();
 
-  const {
-    getSectionOptionsHandler,
-    getStreamOptionsHandler,
-    getGradeLevelOptionsHandler,
-    gradeSubjectOptions,
-  } = useOptionHook({
-    gradeID: rowDetails?.grade_id,
+  const { gradeSubjectOptions } = useOptionHook({
+    gradeID: values?.grade_id,
     yearID: values?.year_id,
     fetchGradeSubject: true,
   });
-  const streamOptions = getStreamOptionsHandler(rowDetails?.grade_id);
-  const levelOptions = getGradeLevelOptionsHandler(rowDetails?.grade_id);
-  const sectionOptions = getSectionOptionsHandler(rowDetails?.grade_id);
-  const getRemainingGradesOptionsHandler = (): GradeInterface[] => {
-    const currentRowValue = values?.data?.[index]?.grade_id;
+
+  const getRemainingStaffOptionsHandler = (): StaffInterface[] => {
+    const currentRowValue = values?.data?.[index]?.staff_id;
     let tempValues = values?.data?.filter(
-      (e) => e?.grade_id !== currentRowValue
+      (e) => e?.staff_id !== currentRowValue
     );
-    const remainingOptions = gradeOptions?.filter(
-      (e) => !tempValues?.some((_e) => _e?.grade_id === e?.id)
+    const remainingOptions = staffOptions?.filter(
+      (e) => !tempValues?.some((_e) => _e?.staff_id === e?.id)
     );
     return remainingOptions;
   };
-  const remainingGradeOptions = getRemainingGradesOptionsHandler();
+  const remainingStaffOptions = getRemainingStaffOptionsHandler();
   return (
     <tr className={"table_row"}>
       <td>{index + 1}.</td>
@@ -193,47 +103,13 @@ const DataRowComponent = ({
         <MySelectField
           inputSize={"sm"}
           option={{
-            selectOptions: decodeGradeOptionsHandler(remainingGradeOptions),
-            defaultLabel: "Select grade",
-            callbackHandler(value) {
-              setFieldValue(`data.${index}.section_id`, []);
-              setFieldValue(`data.${index}.subject_id`, []);
-            },
+            selectOptions: decodeStaffOptionsHandler(remainingStaffOptions),
+            defaultLabel: "Select staff",
           }}
-          name={`data.${index}.grade_id`}
+          name={`data.${index}.staff_id`}
         />
       </td>
-      <td>
-        <MySelectField
-          inputSize={"sm"}
-          option={{
-            selectOptions: decodeGradeLevelOptionsHandler(levelOptions),
-            defaultLabel: "Select level",
-          }}
-          name={`data.${index}.level_id`}
-        />
-      </td>
-      <td>
-        <MySelectField
-          inputSize={"sm"}
-          option={{
-            selectOptions: decodeStreamOptionsHandler(streamOptions),
-            defaultLabel: "Select stream",
-          }}
-          name={`data.${index}.stream_id`}
-        />
-      </td>
-      <td>
-        <MySelectField
-          inputSize={"sm"}
-          option={{
-            selectOptions: decodeSectionOptionsHandler(sectionOptions),
-            defaultLabel: "Select section",
-          }}
-          name={`data.${index}.section_id`}
-        />
-      </td>
-      <td>
+      <td className={"w-[60%]"}>
         <MySelectField
           inputSize={"sm"}
           option={{
@@ -245,6 +121,16 @@ const DataRowComponent = ({
           }}
           name={`data.${index}.subject_id`}
         />
+      </td>
+      <td>
+        <div className={"flex justify-center"}>
+          <MyCheckInput
+            disabled={rowDetails?.staff_id ? false : true}
+            name={"class_teacher"}
+            defaultValue={rowDetails?.staff_id}
+            iconType={IconTypeEnum.RADIO}
+          />
+        </div>
       </td>
       <td>
         <div className={"flex items-center gap-2"}>

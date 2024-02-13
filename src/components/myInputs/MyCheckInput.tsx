@@ -11,6 +11,7 @@ export default function MyCheckInput({
   iconType,
   inputSize,
   valueMustCheck,
+  disabled,
   ...props
 }: MyCheckFieldInterface) {
   const [field, meta, helpers] = useField(props);
@@ -42,6 +43,7 @@ export default function MyCheckInput({
     return status;
   };
   const onClickHandler = () => {
+    if (disabled) return;
     if (isMultiple) {
       let tempField = [...field?.value];
       let isAlready = tempField?.some((e) => e == defaultValue);
@@ -67,7 +69,9 @@ export default function MyCheckInput({
 
   return (
     <div
-      className={"flex items-center gap-2 cursor-pointer select-none"}
+      className={`flex items-center gap-2 ${
+        disabled ? "cursor-not-allowed " : "cursor-pointer"
+      }  select-none`}
       onClick={onClickHandler}
     >
       <div

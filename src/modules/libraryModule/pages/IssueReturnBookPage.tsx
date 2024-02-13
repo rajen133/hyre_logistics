@@ -90,11 +90,9 @@ function IssueReturnBookPage() {
         },
       ]}
     >
-      <div className={"w-full flex justify-center items-start mt-10"}>
+      <div className={"w-full flex "}>
         <div
-          className={
-            "flex bg-white flex-col gap-5 w-[800px] min-h-[400px] px-5 py-4 rounded-md"
-          }
+          className={"flex min-w-[800px] bg-white flex-col gap-5 rounded-md"}
         >
           <Formik
             initialValues={{ search_text: "" }}

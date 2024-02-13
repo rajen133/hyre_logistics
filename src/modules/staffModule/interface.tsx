@@ -1,12 +1,13 @@
+import { GradeGroupFieldInterface } from "interfaces";
+
 export interface TeachingDetailsRowFormInterface {
-  grade_id: string;
-  section_id: string[];
-  subject_id: string[];
-}
-export interface TeachingDetailsFormInterface {
   staff_id: string;
-  year_id: string;
+  subject_id: string[];
+  class_teacher?: number;
+}
+export interface TeachingDetailsFormInterface extends GradeGroupFieldInterface {
   data: TeachingDetailsRowFormInterface[];
+  class_teacher?: string;
 }
 
 export interface AssignLevelFormInterface {
