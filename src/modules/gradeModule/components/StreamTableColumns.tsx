@@ -12,7 +12,7 @@ import { PageLinks } from "routes";
 import { OptionContext } from "context";
 
 import { StreamContext } from "../context";
-import { useAuthorizationHook } from "../../../hooks";
+import { useAuthorizationHook } from "hooks";
 
 function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
   const navigate = useNavigate();
@@ -43,9 +43,9 @@ function StreamTableColumns(): TableColumnInterface<StreamInterface>[] {
       render(renderData) {
         return (
           <span>
-            {Array.isArray(renderData?.level_id) &&
-            renderData?.level_id?.length > 0
-              ? renderData?.level_id
+            {Array.isArray(renderData?.level_ids) &&
+            renderData?.level_ids?.length > 0
+              ? renderData?.level_ids
                   ?.map((e) => gradeLevelOptionsObject?.[e]?.name || "")
                   ?.join(", ")
               : ""}

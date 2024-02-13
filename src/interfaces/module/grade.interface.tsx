@@ -7,6 +7,9 @@ export interface GradeInterface {
   sections?: SectionInterface[];
   stream_ids?: string[];
   level_ids?: string[];
+  show_levels?: number;
+  show_streams?: number;
+  subject_wise_attendance?: number;
 }
 
 export interface LevelInterface {
@@ -20,15 +23,5 @@ export interface StreamInterface {
   name: string;
   grades: string[];
   priority?: number;
-}
-
-export interface LevelInterface {
-  id: string;
-  name: string;
-  grades: string[];
-}
-export interface StreamInterface {
-  id: string;
-  name: string;
-  level_id: string[];
+  level_ids: string[];
 }

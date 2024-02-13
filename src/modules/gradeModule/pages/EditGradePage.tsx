@@ -4,6 +4,7 @@ import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
 import {
   FormSubmitButtonsComponent,
+  MyCheckInput,
   MySelectField,
   MyTextField,
 } from "components";
@@ -104,6 +105,14 @@ function EditGradePage() {
                   }}
                   label={"Level"}
                   name={"level_ids"}
+                />
+              </div>
+              <div className={"grid grid-cols-3 gap-5"}>
+                <MyCheckInput name={"show_levels"} label={"Show levels"} />
+                <MyCheckInput name={"show_streams"} label={"Show streams"} />
+                <MyCheckInput
+                  name={"subject_wise_attendance"}
+                  label={"Subject wise attendance"}
                 />
               </div>
               <FormSubmitButtonsComponent

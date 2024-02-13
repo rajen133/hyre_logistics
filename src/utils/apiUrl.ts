@@ -205,6 +205,7 @@ export default {
   level: {
     get_lists: "/setting/api/v1/levels",
     post_add: "/setting/api/v1/levels",
+    post_setPriority: "/setting/api/v1/levels/priority",
     get_details: (itemID: string) => `/setting/api/v1/levels/${itemID}`,
     put_edit: (itemID: string) => `/setting/api/v1/levels/${itemID}`,
     delete: (itemID: string) => `/setting/api/v1/levels/${itemID}`,
@@ -212,6 +213,7 @@ export default {
   stream: {
     get_lists: "/setting/api/v1/streams",
     post_add: "/setting/api/v1/streams",
+    post_setPriority: "/setting/api/v1/streams/priority",
     get_details: (itemID: string) => `/setting/api/v1/streams/${itemID}`,
     put_edit: (itemID: string) => `/setting/api/v1/streams/${itemID}`,
     delete: (itemID: string) => `/setting/api/v1/streams/${itemID}`,

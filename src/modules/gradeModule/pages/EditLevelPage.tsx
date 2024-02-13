@@ -92,7 +92,6 @@ function EditLevelPage() {
                   option={{
                     selectOptions: decodeGradeOptionsHandler(gradeOptions),
                   }}
-                  isRequired
                   label={"Grades"}
                   name={"grades"}
                 />

@@ -13,7 +13,7 @@ function StreamPage() {
   const {
     lists,
     isLoading,
-    handlers: { getListsHandler },
+    handlers: { getListsHandler, setPriorityHandler },
   } = useContext(StreamContext);
   const table = StreamTableColumns();
   const navigate = useNavigate();
@@ -46,6 +46,19 @@ function StreamPage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          draggable={{
+            isDraggable: true,
+            onDragEnd(payload) {
+              setPriorityHandler(
+                payload?.map((e) => {
+                  return {
+                    priority: e?.priority,
+                    stream_id: e?.data?.id,
+                  };
+                })
+              );
+            },
           }}
           column={table}
           dataSource={lists}

@@ -40,38 +40,36 @@ function AssignmentPage() {
   return (
     <PageTemplate title={"Assignment"}>
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between"}>
-          <FilterComponent
-            inputFields={{
-              haveGradeGroupFilter: true,
-              haveSubjectFilter: true,
-              haveDateFilter: true,
-            }}
-            configuration={{
-              showInLineFilterButton: false,
-              hideSubmitValuesInQuery: false,
-              inputNumberColumns: 4,
-              filterRightChildren: (
-                <>
-                  <AuthWrapper
-                    hideChild
-                    permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
-                  >
-                    <MyButton
-                      size={"sm"}
-                      colorType={"primary"}
-                      name={"Add"}
-                      iconType={IconTypeEnum.ADD}
-                      onClick={() =>
-                        navigate(PageLinks.assignments.createAssignment)
-                      }
-                    />
-                  </AuthWrapper>
-                </>
-              ),
-            }}
-          />
-        </div>
+        <FilterComponent
+          inputFields={{
+            haveGradeGroupFilter: true,
+            haveSubjectFilter: true,
+            haveDateFilter: true,
+          }}
+          configuration={{
+            showInLineFilterButton: false,
+            hideSubmitValuesInQuery: false,
+            inputNumberColumns: 4,
+            filterRightChildren: (
+              <>
+                <AuthWrapper
+                  hideChild
+                  permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
+                >
+                  <MyButton
+                    size={"sm"}
+                    colorType={"primary"}
+                    name={"Add"}
+                    iconType={IconTypeEnum.ADD}
+                    onClick={() =>
+                      navigate(PageLinks.assignments.createAssignment)
+                    }
+                  />
+                </AuthWrapper>
+              </>
+            ),
+          }}
+        />
         <TableComponent
           loading={{
             isLoading: isLoading,

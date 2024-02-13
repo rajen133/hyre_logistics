@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState } from "react";
 
 import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
 
 import { Api } from "services";
 import { apiUrl } from "utils";

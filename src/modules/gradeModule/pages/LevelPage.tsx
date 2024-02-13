@@ -13,7 +13,7 @@ function LevelPage() {
   const {
     lists,
     isLoading,
-    handlers: { getListsHandler },
+    handlers: { getListsHandler, setPriorityHandler },
   } = useContext(LevelContext);
   const table = LevelTableColumns();
   const navigate = useNavigate();
@@ -46,6 +46,19 @@ function LevelPage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          draggable={{
+            isDraggable: true,
+            onDragEnd(payload) {
+              setPriorityHandler(
+                payload?.map((e) => {
+                  return {
+                    priority: e?.priority,
+                    level_id: e?.data?.id,
+                  };
+                })
+              );
+            },
           }}
           column={table}
           dataSource={lists}

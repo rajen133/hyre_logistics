@@ -21,6 +21,7 @@ export const StreamContext = createContext<
   details: undefined,
   handlers: {
     getListsHandler(query) {},
+    setPriorityHandler(values, callback) {},
     getDetailsHandler(itemId) {},
     editDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
@@ -63,6 +64,19 @@ const StreamDataContextProvider = ({ children }) => {
         setErrorState(true, err?.message);
       } finally {
         setDetailsLoading(false);
+      }
+    },
+    setPriorityHandler: async (values, callback: HandlerCallbackInterface) => {
+      try {
+        let res = await postApi(apiUrl.stream.post_setPriority, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
       }
     },
     editDetailsHandler: async (

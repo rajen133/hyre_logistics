@@ -95,7 +95,7 @@ function EditStreamPage() {
                   }}
                   isRequired
                   label={"Levels"}
-                  name={"level_id"}
+                  name={"level_ids"}
                 />
               </div>
               <FormSubmitButtonsComponent

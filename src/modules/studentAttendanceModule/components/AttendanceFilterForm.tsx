@@ -15,7 +15,7 @@ import { DateTypeEum } from "../../../interfaces";
 function AttendanceFilterForm({ setFilterExecuted }) {
   const { values } = useFormikContext<StudentAttendanceFormInterface>();
   const {
-    optionObjects: { subjectOptionsObject },
+    optionObjects: { subjectOptionsObject, gradeOptionsObject },
   } = useContext(OptionContext);
   const {
     handlers: { getDetailsHandler },
@@ -25,6 +25,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
     gradeID: values?.grade_id,
     fetchGradeSubject: true,
   });
+  const gradeDetails = gradeOptionsObject[values?.grade_id];
 
   const {
     section_id,
@@ -45,7 +46,10 @@ function AttendanceFilterForm({ setFilterExecuted }) {
     ) {
       return;
     }
-    if (section_id && subject_id && date && grade_id) {
+    if (gradeDetails?.subject_wise_attendance && !subject_id) {
+      return;
+    }
+    if (section_id && date && grade_id) {
       getDetailsHandler({
         grade_id,
         year_id,
@@ -76,19 +80,24 @@ function AttendanceFilterForm({ setFilterExecuted }) {
     <>
       <div className={"grid grid-cols-4 gap-2 items-start"}>
         <GradeGroupForm year={{ hide: true }} inputSize={"sm"} showLabel />
-        <MySelectField
-          isRequired
-          inputSize={"sm"}
-          option={{
-            selectOptions: decodeGradeSubjectOptionsHandler(
-              gradeSubjectOptions,
-              subjectOptionsObject
-            ),
-          }}
-          label={"Subject"}
-          name={"subject_id"}
-          disabled={!values?.grade_id}
-        />
+        {gradeDetails?.subject_wise_attendance ? (
+          <MySelectField
+            isRequired
+            inputSize={"sm"}
+            option={{
+              selectOptions: decodeGradeSubjectOptionsHandler(
+                gradeSubjectOptions,
+                subjectOptionsObject
+              ),
+            }}
+            label={"Subject"}
+            name={"subject_id"}
+            disabled={!values?.grade_id}
+          />
+        ) : (
+          <></>
+        )}
+
         <AD_BSForm
           isRequired
           inputSize={"sm"}

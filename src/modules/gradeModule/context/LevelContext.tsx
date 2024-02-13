@@ -22,6 +22,7 @@ export const LevelContext = createContext<
   handlers: {
     getListsHandler(query) {},
     getDetailsHandler(itemId) {},
+    setPriorityHandler(values, callback) {},
     editDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
   },
@@ -51,6 +52,19 @@ const LevelDataContextProvider = ({ children }) => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    setPriorityHandler: async (values, callback: HandlerCallbackInterface) => {
+      try {
+        let res = await postApi(apiUrl.level.post_setPriority, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
       }
     },
     getDetailsHandler: async (itemId) => {
