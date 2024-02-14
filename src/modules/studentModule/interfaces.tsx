@@ -10,7 +10,8 @@ export interface FormStepperInterface {
 
 export interface AssignStudentDetailsFormInterface
   extends GradeGroupFieldInterface {
-  prefix: string;
-  autoGenerateRollNo: boolean;
-  students: StudentInterface[];
+  prefix?: string;
+  type?: "assign_roll_number" | "upgrade_grade" | "upgrade_house";
+  autoGenerateRollNo?: boolean;
+  students?: StudentInterface[];
 }

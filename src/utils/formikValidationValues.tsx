@@ -16,7 +16,7 @@ export const ChangePasswordFormik = {
 
 export const GradeGroupFormik = {
   initialValue: (
-    values: Partial<GradeGroupFieldInterface>
+    values?: Partial<GradeGroupFieldInterface>
   ): GradeGroupFieldInterface => {
     return {
       year_id: values?.year_id || "",
@@ -39,6 +39,13 @@ export const GradeGroupFormik = {
       .when("shouldHaveStreamID", ([shouldHaveStreamID], schema) => {
         if (shouldHaveStreamID)
           return schema.required("Stream field is required");
+        return schema;
+      }),
+    section_id: yup
+      .string()
+      .when("shouldHaveSectionID", ([shouldHaveSectionID], schema) => {
+        if (shouldHaveSectionID)
+          return schema.required("Section field is required");
         return schema;
       }),
   }),

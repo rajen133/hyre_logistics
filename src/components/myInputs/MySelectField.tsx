@@ -62,7 +62,7 @@ function MySelectField(
   };
 
   const SelectProps: Props = {
-    isClearable: true,
+    isClearable: !isClearable,
     isMulti: isMultiple,
     isDisabled: props?.disabled,
     className: "react-select-container",

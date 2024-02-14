@@ -1,22 +1,15 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 
 import { PageTemplate } from "templates";
-import { GradeGroupForm } from "contents";
 import {
+  FilterComponent,
   FormSubmitButtonsComponent,
-  MyButton,
   MyCheckInput,
+  MySelectField,
   MyTextField,
-  TableComponent,
 } from "components";
-import {
-  Form,
-  Formik,
-  FormikHelpers,
-  FormikValues,
-  useFormikContext,
-} from "formik";
-import { StudentInterface } from "interfaces";
+import { Form, Formik, useFormikContext } from "formik";
+import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
 
 import { StudentContext } from "../context";
 import {
@@ -24,110 +17,167 @@ import {
   generateRollNumberHandler,
 } from "../helpers";
 import { AssignStudentDetailsFormInterface } from "../interfaces";
-import { AssignRollNumberTableColumns } from "../components";
+import { AssignRollNumberForm } from "../components";
 
 function AssignStudentRollNumberPage() {
   const [isLoading, setLoading] = useState(false);
   const {
-    handlers: { getStudentsHandler, assignRollNumberHandler },
+    handlers: { assignRollNumberHandler, getStudentsHandler },
   } = useContext(StudentContext);
-  const TableColumns = AssignRollNumberTableColumns();
-  const onSubmitHandler = async (
-    values,
-    formikHelpers: FormikHelpers<AssignStudentDetailsFormInterface>
-  ) => {
+  const [selectedQuery, setSelectedQuery] = useState<
+    Partial<GradeGroupFieldInterface>
+  >({});
+
+  const updateTypeOptions = [
+    {
+      label: "Upgrade Grade",
+      value: "upgrade_grade",
+    },
+    {
+      label: "Upgrade House",
+      value: "upgrade_house",
+    },
+    {
+      label: "Assign Roll Number",
+      value: "assign_roll_number",
+    },
+  ];
+  const onFilterHandler = async (values) => {
     setLoading(true);
-    let students = await getStudentsHandler({
-      year_id: values?.year_id,
-      grade_id: values?.grade_id,
-      section_id: values?.section_id,
-      stream_id: values?.stream_id,
-      level_id: values?.level_id,
-    });
-    let studentPayload = students
-      ?.sort((a, b) => a?.first_name?.localeCompare(b?.first_name))
-      ?.map((e) => AssignStudentRollFormikValues.studentFieldInitialValues(e));
-    await formikHelpers.setFieldValue("students", studentPayload);
+    await getStudentsHandler(values);
+    setSelectedQuery(values);
     setLoading(false);
   };
-  const assignRollNumberSubmitHandler = (
-    values: AssignStudentDetailsFormInterface
-  ) => {
+  const formInitialValues = useMemo(() => {
+    return AssignStudentRollFormikValues.initialValues({
+      ...selectedQuery,
+    });
+  }, [selectedQuery]);
+  const assignRollNumberSubmitHandler = (formikValues) => {
+    let values: AssignStudentDetailsFormInterface = { ...formikValues };
     let payload = [];
     values?.students?.forEach((e) => {
-      if (!e?.roll_no) return;
-      payload.push({
-        student_id: e?.id,
-        roll_id: e?.roll_no,
-        year_id: values?.year_id,
-        grade_id: values?.grade_id,
-        level_id: values?.level_id,
-        stream_id: values?.stream_id,
-        section_id: values?.section_id,
-      });
+      if (values?.type === "assign_roll_number") {
+        if (!e?.roll_no) return;
+        payload.push({
+          student_id: e?.id,
+          roll_no: e?.roll_no,
+          year_id: values?.year_id,
+          grade_id: values?.grade_id,
+          level_id: values?.level_id,
+          stream_id: values?.stream_id,
+          section_id: values?.section_id,
+        });
+      } else if (values?.type === "upgrade_house") {
+        if (!e?.house_id) return;
+        payload.push({
+          student_id: e?.id,
+          house_id: e?.house_id,
+          year_id: values?.year_id,
+          grade_id: values?.grade_id,
+          level_id: values?.level_id,
+          stream_id: values?.stream_id,
+          section_id: values?.section_id,
+        });
+      } else if (values?.type === "upgrade_grade") {
+        payload.push({
+          student_id: e?.id,
+          year_id: values?.year_id,
+          grade_id: e?.grade_id,
+          level_id: e?.level_id,
+          stream_id: e?.stream_id,
+          section_id: e?.section_id,
+        });
+      }
     });
     assignRollNumberHandler(
       { data: payload },
       {
-        onSuccess(payload) {},
+        onSuccess() {},
       }
     );
   };
+
   return (
-    <PageTemplate title={"Assign Roll Number"}>
+    <PageTemplate
+      title={"Assign Roll Number"}
+      breadcrumb={[
+        {
+          name: "Student",
+        },
+      ]}
+    >
+      <FilterComponent
+        inputFields={{
+          haveGradeGroupFilter: true,
+          haveYearFilter: true,
+        }}
+        configuration={{
+          inputNumberColumns: 6,
+          showInLineFilterButton: true,
+          hideSubmitValuesInQuery: true,
+          onSubmitHandler: onFilterHandler,
+        }}
+      />
+
       <Formik
-        initialValues={AssignStudentRollFormikValues.initialValues()}
+        enableReinitialize
+        initialValues={formInitialValues}
         validationSchema={AssignStudentRollFormikValues.validationSchema}
-        onSubmit={onSubmitHandler}
+        onSubmit={assignRollNumberSubmitHandler}
       >
         {({ values }) => {
           return (
             <Form className={"flex flex-col gap-5"}>
-              <div className={"flex flex-col gap-2"}>
-                <div className={"grid grid-cols-6 items-start gap-2 "}>
-                  <GradeGroupForm showLabel />
-                  {values?.autoGenerateRollNo ? (
-                    <MyTextField
-                      label={"Prefix"}
-                      name={"prefix"}
-                      placeholder={"eg: CA"}
-                    />
-                  ) : (
-                    <></>
-                  )}
-                </div>
-                <div className={"flex items-center justify-between"}>
-                  <MyCheckInput
-                    name={"autoGenerateRollNo"}
-                    label={"Auto generate roll no."}
-                  />
-                  <MyButton
-                    colorType={"blue"}
-                    name={"Filter"}
-                    type={"submit"}
-                  />
-                </div>
-              </div>
               {isLoading && (
-                <div className={"text-center text-gray-500 text-[14px]"}>
-                  Loading..
+                <div className={"text-center text-gray-500 text-[14px] mt-5"}>
+                  Loading...
                 </div>
               )}
+
+              <FormChangeListener />
               {!isLoading && values?.students?.length > 0 && (
                 <>
-                  <FormChangeListener />
-                  <TableComponent
-                    column={TableColumns}
-                    dataSource={values?.students}
-                  />
-                  <FormSubmitButtonsComponent
-                    submitButton={{
-                      type: "button",
-                      handler() {
-                        assignRollNumberSubmitHandler(values);
-                      },
-                    }}
-                  />
+                  <div
+                    className={
+                      "flex justify-between items-end mt-4 pt-4 border-t-[1px]"
+                    }
+                  >
+                    <div className={"flex items-center gap-2"}>
+                      <div className={"w-[200px]"}>
+                        <MySelectField
+                          isClearable={true}
+                          option={{
+                            selectOptions: updateTypeOptions,
+                          }}
+                          label={"Type"}
+                          name={"type"}
+                          inputSize={"sm"}
+                        />
+                      </div>
+                      {values?.autoGenerateRollNo &&
+                      values?.type == "assign_roll_number" ? (
+                        <MyTextField
+                          label={"Prefix"}
+                          inputSize={"sm"}
+                          name={"prefix"}
+                          placeholder={"eg: CA"}
+                        />
+                      ) : (
+                        <></>
+                      )}
+                    </div>
+
+                    {values?.type === "assign_roll_number" && (
+                      <MyCheckInput
+                        inputSize={"sm"}
+                        name={"autoGenerateRollNo"}
+                        label={"Auto generate roll no."}
+                      />
+                    )}
+                  </div>
+                  <AssignRollNumberForm />
+                  <FormSubmitButtonsComponent />
                 </>
               )}
             </Form>
@@ -140,8 +190,23 @@ function AssignStudentRollNumberPage() {
 function FormChangeListener() {
   const { values, setFieldValue } =
     useFormikContext<AssignStudentDetailsFormInterface>();
-  useEffect(() => {
-    if (values?.autoGenerateRollNo && values?.students?.length > 0) {
+  const { students } = useContext(StudentContext);
+  const setStudentFields = async () => {
+    if (!values?.year_id || !values?.grade_id) {
+      await setFieldValue("students", []);
+      return;
+    }
+    let studentPayload = students
+      ?.sort((a, b) => a?.first_name?.localeCompare(b?.first_name))
+      ?.map((e) => AssignStudentRollFormikValues.studentFieldInitialValues(e));
+    await setFieldValue("students", studentPayload);
+  };
+  const setRollNumberHandler = async () => {
+    if (
+      values?.autoGenerateRollNo &&
+      values?.type === "assign_roll_number" &&
+      values?.students?.length > 0
+    ) {
       let tempStudents: StudentInterface[] = [...values?.students];
       tempStudents = tempStudents?.map((e, key) => {
         const newRollNumber = generateRollNumberHandler(
@@ -157,7 +222,25 @@ function FormChangeListener() {
       });
       setFieldValue("students", tempStudents || []);
     }
-  }, [values?.autoGenerateRollNo, values?.prefix]);
+  };
+  useEffect(() => {
+    (async () => {
+      await setStudentFields();
+    })();
+  }, [
+    values?.grade_id,
+    values?.year_id,
+    values?.section_id,
+    values?.stream_id,
+    values?.level_id,
+    values?.type,
+  ]);
+
+  useEffect(() => {
+    (async () => {
+      await setRollNumberHandler();
+    })();
+  }, [values?.autoGenerateRollNo, values?.prefix, values?.type]);
   return <></>;
 }
 

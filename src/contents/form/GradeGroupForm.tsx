@@ -1,5 +1,6 @@
-import React, { useContext, useEffect } from "react";
-import { MySelectField } from "components";
+import React, { useContext, useEffect, useMemo } from "react";
+import dot from "dot-object";
+
 import {
   decodeGradeLevelOptionsHandler,
   decodeGradeOptionsHandler,
@@ -7,9 +8,10 @@ import {
   decodeStreamOptionsHandler,
   decodeYearOptionsHandler,
 } from "utils";
-import { AppContext, OptionContext } from "context";
-import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
+import { useFormikContext } from "formik";
+import { MySelectField } from "components";
+import { AppContext, OptionContext } from "context";
 import { GradeGroupFieldInterface } from "interfaces";
 
 interface fieldInterface {
@@ -28,6 +30,8 @@ interface PropsInterface {
   year?: fieldInterface;
   level?: fieldInterface;
   stream?: fieldInterface;
+  prefixName?: string;
+  shouldNotValidateField?: boolean;
 }
 function GradeGroupForm({
   showLabel,
@@ -38,9 +42,11 @@ function GradeGroupForm({
   stream,
   inputSize,
   customInputStyle,
+  prefixName,
+  shouldNotValidateField,
 }: PropsInterface) {
-  const { values, setFieldValue } =
-    useFormikContext<GradeGroupFieldInterface>();
+  let { values, setFieldValue } = useFormikContext<GradeGroupFieldInterface>();
+
   const {
     options: { yearOptions, gradeOptions },
   } = useContext(OptionContext);
@@ -52,89 +58,121 @@ function GradeGroupForm({
     getStreamOptionsHandler,
     getGradeLevelOptionsHandler,
   } = useOptionHook();
-  let sectionOptions = getSectionOptionsHandler(values?.grade_id);
-  const streamOptions = getStreamOptionsHandler(values?.grade_id);
-  const levelOptions = getGradeLevelOptionsHandler(values?.grade_id);
-  const gradeValue = values?.grade_id;
+  const fieldFormikName = useMemo(() => {
+    let defaultName = {
+      year: "year_id",
+      grade: "grade_id",
+      section: "section_id",
+      stream: "stream_id",
+      level: "level_id",
+      shouldHaveStreamID: "shouldHaveStreamID",
+      shouldHaveLevelID: "shouldHaveLevelID",
+      shouldHaveSectionID: "shouldHaveSectionID",
+    };
+    if (prefixName) {
+      Object.keys(defaultName)?.forEach((e) => {
+        defaultName[e] = prefixName + defaultName[e];
+      });
+    }
+    return defaultName;
+  }, [prefixName]);
+
+  const gradeValue = dot.pick(fieldFormikName?.grade, values);
+  const yearValue = dot.pick(fieldFormikName?.year, values);
+  const sectionValue = dot.pick(fieldFormikName?.section, values);
+
+  let sectionOptions = useMemo(
+    () => getSectionOptionsHandler(gradeValue),
+    [gradeValue]
+  );
+  let streamOptions = useMemo(
+    () => getStreamOptionsHandler(gradeValue),
+    [gradeValue]
+  );
+  let levelOptions = useMemo(
+    () => getGradeLevelOptionsHandler(gradeValue),
+    [gradeValue]
+  );
   const showYear = !year?.hide;
   const showGrade = !grade?.hide;
   const showSection = !section?.hide && sectionOptions?.length > 0;
   const showStream = !stream?.hide && streamOptions?.length > 0;
   const showLevel = !level?.hide && levelOptions?.length > 0;
-  const fieldFormikName = {
-    year: "year_id",
-    grade: "grade_id",
-    section: "section_id",
-    stream: "stream_id",
-    level: "level_id",
-    shouldHaveStreamID: "shouldHaveStreamID",
-    shouldHaveLevelID: "shouldHaveLevelID",
-    shouldHaveSectionID: "shouldHaveSectionID",
-  };
-  // set section default value
-  useEffect(() => {
-    if (
-      !values?.[fieldFormikName?.section] &&
-      sectionOptions?.length > 0 &&
-      showSection
-    ) {
-      setFieldValue(fieldFormikName.section, sectionOptions?.[0].id);
-    }
-  }, [values?.[fieldFormikName?.grade], sectionOptions, showSection]);
   // set active year
   useEffect(() => {
     (async () => {
-      if (!values?.[fieldFormikName?.year] && activeYear) {
+      if (!yearValue && activeYear) {
         await setFieldValue(fieldFormikName?.year, activeYear);
       }
     })();
   }, [activeYear]);
+  // set section default value
+  useEffect(() => {
+    (async () => {
+      if (!sectionValue && sectionOptions?.length > 0 && showSection) {
+        const currentState = dot.pick(fieldFormikName?.section, values);
+        if (currentState == sectionOptions?.[0].id) return;
+        await setFieldValue(fieldFormikName.section, sectionOptions?.[0].id);
+      }
+    })();
+  }, [gradeValue, sectionOptions, showSection]);
+
   // update shouldHaveStreamID status to check required
   useEffect(() => {
     (async () => {
-      if (
-        showLevel &&
-        values?.[fieldFormikName?.grade] &&
-        levelOptions?.length > 0
-      ) {
+      if (shouldNotValidateField) return;
+      const currentState = dot.pick(
+        fieldFormikName?.shouldHaveStreamID,
+        values
+      );
+      if (showLevel && gradeValue && levelOptions?.length > 0) {
+        if (currentState) return;
         await setFieldValue(fieldFormikName?.shouldHaveLevelID, true);
       } else {
+        if (!currentState) return;
         await setFieldValue(fieldFormikName?.shouldHaveLevelID, false);
       }
     })();
-  }, [values?.[fieldFormikName?.grade], showLevel]);
+  }, [gradeValue, showLevel, shouldNotValidateField]);
   useEffect(() => {
     (async () => {
-      if (
-        showStream &&
-        values?.[fieldFormikName?.grade] &&
-        streamOptions?.length > 0
-      ) {
+      if (shouldNotValidateField) return;
+      const currentState = dot.pick(
+        fieldFormikName?.shouldHaveStreamID,
+        values
+      );
+      if (showStream && gradeValue && streamOptions?.length > 0) {
+        if (currentState) return;
         await setFieldValue(fieldFormikName?.shouldHaveStreamID, true);
       } else {
+        if (!currentState) return;
         await setFieldValue(fieldFormikName?.shouldHaveStreamID, false);
       }
     })();
-  }, [values?.[fieldFormikName?.grade], showStream]);
+  }, [gradeValue, showStream, shouldNotValidateField]);
   useEffect(() => {
     (async () => {
-      if (
-        showSection &&
-        values?.[fieldFormikName?.grade] &&
-        sectionOptions?.length > 0
-      ) {
+      if (shouldNotValidateField) return;
+      const currentState = dot.pick(
+        fieldFormikName?.shouldHaveSectionID,
+        values
+      );
+      if (showSection && gradeValue && sectionOptions?.length > 0) {
+        if (currentState == true) return;
         await setFieldValue(fieldFormikName?.shouldHaveSectionID, true);
       } else {
+        if (!currentState) return;
         await setFieldValue(fieldFormikName?.shouldHaveSectionID, false);
       }
     })();
-  }, [values?.[fieldFormikName?.grade], showSection]);
+  }, [gradeValue, showSection, shouldNotValidateField]);
+
   return (
     <>
       {showGrade && (
         <MySelectField
           inputSize={inputSize}
-          isRequired={!grade?.isNotRequired}
+          isRequired={!showLabel ? false : !grade?.isNotRequired}
           customStyle={{
             width: customInputStyle?.width,
           }}
@@ -156,7 +194,7 @@ function GradeGroupForm({
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
-          isRequired={!level?.isNotRequired || showLabel}
+          isRequired={!showLabel ? false : !level?.isNotRequired}
           customStyle={{
             width: customInputStyle?.width,
           }}
@@ -175,7 +213,7 @@ function GradeGroupForm({
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
-          isRequired={!stream?.isNotRequired || showLabel}
+          isRequired={!showLabel ? false : !stream?.isNotRequired}
           customStyle={{
             width: customInputStyle?.width,
           }}
@@ -194,7 +232,7 @@ function GradeGroupForm({
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
-          isRequired={!section?.isNotRequired}
+          isRequired={!showLabel ? false : !section?.isNotRequired}
           customStyle={{
             width: customInputStyle?.width,
           }}
@@ -213,7 +251,7 @@ function GradeGroupForm({
       {showYear && (
         <MySelectField
           inputSize={inputSize}
-          isRequired={!year?.isNotRequired}
+          isRequired={!showLabel ? false : !year?.isNotRequired}
           customStyle={{
             width: customInputStyle?.width,
           }}

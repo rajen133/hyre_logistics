@@ -3,7 +3,7 @@
     @apply select-none w-full bg-gray-50 border-b-2 whitespace-nowrap ;
 }
 .table_head >th{
-    @apply py-1 px-2
+    @apply py-2 px-2
 }
 
 .table_row {

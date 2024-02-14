@@ -5,8 +5,11 @@ import {
   StudentInterface,
 } from "interfaces";
 import * as yup from "yup";
-import { FormStepperInterface } from "./interfaces";
-import { GradeGroupFormik } from "../../utils";
+import {
+  AssignStudentDetailsFormInterface,
+  FormStepperInterface,
+} from "./interfaces";
+import { GradeGroupFormik } from "utils";
 
 export const StepperFormValues = {
   generalDetails: (values?: StudentInterface) => {
@@ -242,22 +245,26 @@ export const StudentFormStepper: FormStepperInterface[] = [
   },
 ];
 export const AssignStudentRollFormikValues = {
-  studentFieldInitialValues: (values: StudentInterface) => {
+  studentFieldInitialValues: (values?: StudentInterface) => {
     return {
       ...values,
     };
   },
-  initialValues: () => ({
-    prefix: "",
+  initialValues: (values?: Partial<AssignStudentDetailsFormInterface>) => ({
+    type: values?.type || "assign_roll_number",
+    prefix: values?.prefix || "",
     autoGenerateRollNo: 0,
-    ...GradeGroupFormik.initialValue({}),
-    students: [],
+    ...GradeGroupFormik.initialValue(values),
+    students: values?.students || [],
   }),
   validationSchema: yup
     .object()
     .shape({
       year_id: yup.string().required("Year is required"),
       grade_id: yup.string().required("Grade is required"),
+      students: yup
+        .array()
+        .of(yup.object().shape({}).concat(GradeGroupFormik?.validationSchema)),
     })
     .concat(GradeGroupFormik.validationSchema),
 };
