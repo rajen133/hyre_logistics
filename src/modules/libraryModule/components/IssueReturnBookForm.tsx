@@ -22,8 +22,7 @@ import { decodeBookStatusHandler, decodeUserOptionsHandler } from "utils";
 import { CheckoutBookInterface } from "../interfaces";
 
 function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
-  const { values, errors, setFieldValue } =
-    useFormikContext<CheckoutBookInterface>();
+  const { values, setFieldValue } = useFormikContext<CheckoutBookInterface>();
   const userInputRef = useRef<HTMLElement>(null);
   const {
     options: { usersOptions },
@@ -88,7 +87,6 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
       await set2DateHandler();
     })();
   }, [values?.issued_on, values?.reserved_on, values?.book_id]);
-
   return (
     <div className={"flex flex-col gap-2"}>
       <div className={"grid grid-cols-2 gap-5 "}>
@@ -111,7 +109,7 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
               />
             )}
 
-            {values?.status === BookStatusEnum?.AVAILABLE && (
+            {bookDetails?.status == BookStatusEnum?.AVAILABLE && (
               <div className={"flex items-center gap-4"}>
                 <MyCheckInput
                   name={"type"}

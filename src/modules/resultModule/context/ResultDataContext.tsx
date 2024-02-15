@@ -28,6 +28,7 @@ interface ContextInterface {
       callback?: HandlerCallbackInterface
     );
     publishResultHandler(query, callback?: HandlerCallbackInterface);
+    importResultHandler(values);
   };
 }
 
@@ -41,6 +42,7 @@ export const ResultDataContext = createContext<ContextInterface>({
     getDetailsHandler(query) {},
     editDetailsHandler(values, actions, callback) {},
     publishResultHandler(query) {},
+    importResultHandler(values) {},
   },
 });
 
@@ -153,6 +155,19 @@ const DataContextProvider = ({ children }) => {
           true,
           typeof err?.message === "string" ? err?.message : "Validation error"
         );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    async importResultHandler(values) {
+      try {
+        setLoadingState(true);
+        const res = await postApi(apiUrl.result.post_import, {
+          ...values,
+        });
+        setSuccessState(true, res?.data.message);
+      } catch (err) {
+        setErrorState(true, err?.message);
       } finally {
         setLoadingState(false);
       }

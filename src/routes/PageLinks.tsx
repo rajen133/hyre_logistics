@@ -116,6 +116,7 @@ const PageLinks = {
     marksheet: "/result/marksheet",
     create: "/result/create",
     publish: "/result/publish",
+    import: "/result/import",
     edit: (id: string) => `/result/edit/${id}`,
   },
   library: {

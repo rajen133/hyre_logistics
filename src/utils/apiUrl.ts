@@ -110,6 +110,7 @@ export default {
     post_reportCard: "/exam/api/v1/results/report-card",
     post_add: "/exam/api/v1/results",
     post_publish: "/exam/api/v1/results/publish",
+    post_import: `/exam/api/v1/results/import`,
   },
   subject: {
     get_subjects: "/setting/api/v1/subjects",

@@ -182,7 +182,12 @@ export const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.result?.publish,
         name: "Publish",
-        id: "submenu-publish",
+        id: "submenu-publish", // TODO: add slug
+      },
+      {
+        path: PageLinks?.result?.import,
+        name: "Import",
+        id: "submenu-import", // TODO: add slug
       },
     ],
   },

@@ -1,7 +1,12 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { EditResultPage, MarksheetPage, ResultPublishPage } from "./pages";
+import {
+  EditResultPage,
+  ImportResultPage,
+  MarksheetPage,
+  ResultPublishPage,
+} from "./pages";
 import ContextProvider from "./context";
 import { AuthWrapper } from "components";
 import { BusinessPermissionEnum } from "interfaces";
@@ -29,7 +34,9 @@ function Index() {
           </AuthWrapper>
         }
       />
+      {/*TODO: add PERMISSION_SLUG*/}
       <Route path={"publish"} element={<ResultPublishPage />} />
+      <Route path={"import"} element={<ImportResultPage />} />
     </Route>
   );
 }
