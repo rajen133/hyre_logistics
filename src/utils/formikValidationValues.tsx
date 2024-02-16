@@ -17,13 +17,13 @@ export const ChangePasswordFormik = {
 export const GradeGroupFormik = {
   initialValue: (
     values?: Partial<GradeGroupFieldInterface>
-  ): GradeGroupFieldInterface => {
+  ): Partial<GradeGroupFieldInterface> => {
     return {
       year_id: values?.year_id || "",
       grade_id: values?.grade_id || "",
-      level_id: values?.level_id || "",
-      section_id: values?.section_id || "",
-      stream_id: values?.stream_id || "",
+      ...(values?.level_id ? { level_id: values?.level_id } : {}),
+      ...(values?.section_id ? { section_id: values?.section_id } : {}),
+      ...(values?.stream_id ? { stream_id: values?.stream_id } : {}),
     };
   },
   validationSchema: yup.object().shape({

@@ -77,7 +77,7 @@ const AppProvider = ({ children }) => {
       setProfileDetails(data);
       setAuthenticated(true);
     } catch (error) {
-      logoutHandler();
+      await logoutHandler(false);
       // setErrorState(true, error?.message);
     }
   };

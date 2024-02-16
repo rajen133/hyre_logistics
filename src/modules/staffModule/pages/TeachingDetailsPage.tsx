@@ -28,10 +28,8 @@ function TeachingDetailsPage() {
     Partial<GradeGroupFieldInterface>
   >({});
 
-  const submitHandler = async (
-    values: TeachingDetailsFormInterface,
-    actions
-  ) => {
+  const submitHandler = async (formikValues, actions) => {
+    const values: TeachingDetailsFormInterface = { ...formikValues };
     let tempRowData: TeachingDetailsInterface[] = [];
     values?.data?.forEach((e) => {
       e?.subject_id?.forEach((subject_id) => {

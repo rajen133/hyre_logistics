@@ -119,7 +119,8 @@ export enum AccessControlAddEnum {
   REMOVE = 0,
 }
 
-export interface TeachingDetailsInterface extends GradeGroupFieldInterface {
+export interface TeachingDetailsInterface
+  extends Partial<GradeGroupFieldInterface> {
   staff_id?: string;
   subject_id: string;
   class_teacher?: number;

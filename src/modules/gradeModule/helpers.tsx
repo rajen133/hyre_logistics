@@ -1,9 +1,11 @@
-import { GradeInterface, LevelInterface, StreamInterface } from "interfaces";
-import * as yup from "yup";
 import {
-  AssignSubjectPayloadInterface,
-  SubjectDetailsPayloadInterface,
-} from "./interfaces";
+  GradeInterface,
+  LevelInterface,
+  StreamInterface,
+  GradeSubjectInterface,
+} from "interfaces";
+import * as yup from "yup";
+import { AssignSubjectPayloadInterface } from "./interfaces";
 
 export const GradeFormikValue = {
   initialValues: (values?: Partial<GradeInterface>) => {
@@ -59,14 +61,14 @@ export const StreamFormikValues = {
 
 export const AssignSubjectFormikValue = {
   subjectsInitialValues: (
-    values?: Partial<SubjectDetailsPayloadInterface>
-  ): SubjectDetailsPayloadInterface => {
+    values?: Partial<GradeSubjectInterface>
+  ): GradeSubjectInterface => {
     return {
       subject_id: values?.subject_id,
       is_optional: values?.is_optional || 0,
       code: {
-        th: typeof values?.code == "string" && values?.code,
-        pr: typeof values?.code == "string" && values?.code,
+        th: typeof values?.code == "string" ? values?.code : "",
+        pr: typeof values?.code == "string" ? values?.code : "",
       },
       credit_hour: {
         th: values?.credit_hour?.th,

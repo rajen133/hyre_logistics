@@ -7,6 +7,8 @@ import {
 import * as yup from "yup";
 import {
   AssignStudentDetailsFormInterface,
+  AssignOptionalSubjectFormInterface,
+  AssignOptionalSubjectRowFormInterface,
   FormStepperInterface,
 } from "./interfaces";
 import { GradeGroupFormik } from "utils";
@@ -267,6 +269,20 @@ export const AssignStudentRollFormikValues = {
         .of(yup.object().shape({}).concat(GradeGroupFormik?.validationSchema)),
     })
     .concat(GradeGroupFormik.validationSchema),
+};
+
+export const AssignSubjectFormikValues = {
+  rowInitialValues: (
+    values: Partial<AssignOptionalSubjectRowFormInterface>
+  ) => ({
+    ...values,
+  }),
+  initialValues: (values?: Partial<AssignOptionalSubjectFormInterface>) => ({
+    ...GradeGroupFormik.initialValue(values),
+    students: values?.students?.map((e) =>
+      AssignSubjectFormikValues.rowInitialValues(e)
+    ),
+  }),
 };
 
 export const generateRollNumberHandler = (

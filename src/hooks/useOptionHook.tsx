@@ -5,6 +5,7 @@ import { Api } from "services";
 import { AppContext, OptionContext } from "context";
 import {
   GradeExamInterface,
+  GradeSubjectInterface,
   InformationEnum,
   InformationInterface,
   LevelInterface,
@@ -33,7 +34,7 @@ function UseOptionHook(props?: PropsInterface) {
     handlers: { setErrorState },
   } = useContext(AppContext);
   const [gradeSubjectOptions, setGradeSubjectOptions] = useState<
-    SubjectInterface[]
+    GradeSubjectInterface[]
   >([]);
   const [gradeExamOptions, setGradeExamOptions] = useState<
     GradeExamInterface[]
@@ -125,6 +126,23 @@ function UseOptionHook(props?: PropsInterface) {
         apiUrl.grade.get_subjectsByGradeAndYear(grade_id, year_id)
       );
       let subjects = res?.data;
+      subjects = subjects?.map((e) => {
+        return {
+          ...e,
+          credit_hour:
+            typeof e?.credit_hour === "string"
+              ? JSON.parse(e?.credit_hour)
+              : e?.credit_hour,
+          full_marks:
+            typeof e?.full_marks === "string"
+              ? JSON.parse(e?.full_marks)
+              : e?.full_marks,
+          pass_marks:
+            typeof e?.pass_marks === "string"
+              ? JSON.parse(e?.pass_marks)
+              : e?.pass_marks,
+        };
+      });
       if (profileDetails?.teaching_details && section_id) {
         const assignSections =
           profileDetails?.teaching_details?.find((e) => e?.id == grade_id)

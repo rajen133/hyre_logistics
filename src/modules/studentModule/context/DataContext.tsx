@@ -8,6 +8,7 @@ import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { HandlerCallbackInterface, StudentInterface } from "interfaces";
 import { useConfirmHook } from "hooks";
+import { AssignOptionalSubjectInterface } from "../interfaces";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -23,7 +24,11 @@ interface ContextInterface {
       actions?: FormikHelpers<StudentInterface>,
       callback?: HandlerCallbackInterface
     );
+    getAssignedOptionalSubjectHandler(
+      query
+    ): Promise<AssignOptionalSubjectInterface[]>;
     assignRollNumberHandler(values, callback?: HandlerCallbackInterface);
+    assignOptionalSubjectHandler(values, callback?: HandlerCallbackInterface);
     deleteStudentHandler(item: string, callback?: HandlerCallbackInterface);
   };
 }
@@ -37,9 +42,13 @@ export const StudentContext = createContext<ContextInterface>({
     async getStudentsHandler(query?: any) {
       return [];
     },
+    async getAssignedOptionalSubjectHandler(query?: any) {
+      return [];
+    },
     getStudentDetailsHandler(itemID: string) {},
     editStudentHandler(values, actions, callback) {},
     assignRollNumberHandler(values, callback) {},
+    assignOptionalSubjectHandler(values, callback) {},
     deleteStudentHandler(item, callback) {},
     importStudentDetailsHandler(values) {},
   },
@@ -67,6 +76,19 @@ const DataContextProvider = () => {
         return res?.data;
       } catch (err) {
         setErrorState(true, err?.message);
+        return [];
+      } finally {
+        setLoading(false);
+      }
+    },
+    async getAssignedOptionalSubjectHandler(query?: any) {
+      try {
+        setLoading(true);
+        const res = await getApi(apiUrl.student.get_assignOptionalSubject, {
+          ...query,
+        });
+        return res?.data;
+      } catch (err) {
         return [];
       } finally {
         setLoading(false);
@@ -172,6 +194,32 @@ const DataContextProvider = () => {
         setLoadingState(true);
         const res: any = await postApi(
           apiUrl.student.post_assignRollNumber,
+          values
+        );
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message);
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    assignOptionalSubjectHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        const res: any = await postApi(
+          apiUrl.student.post_assignOptionalSubject,
           values
         );
         if (typeof callback?.onSuccess === "function") {

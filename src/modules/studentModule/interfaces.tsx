@@ -15,3 +15,17 @@ export interface AssignStudentDetailsFormInterface
   autoGenerateRollNo?: boolean;
   students?: StudentInterface[];
 }
+
+export interface AssignOptionalSubjectRowFormInterface
+  extends StudentInterface {
+  subjects: string[];
+}
+export interface AssignOptionalSubjectFormInterface
+  extends GradeGroupFieldInterface {
+  students: Partial<AssignOptionalSubjectRowFormInterface>[];
+}
+export interface AssignOptionalSubjectInterface
+  extends GradeGroupFieldInterface {
+  student_id: string;
+  subjects: string[];
+}

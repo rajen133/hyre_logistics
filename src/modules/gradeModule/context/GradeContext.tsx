@@ -5,9 +5,12 @@ import { FormikHelpers } from "formik";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { HandlerCallbackInterface, GradeInterface } from "interfaces";
-import { SubjectDetailsPayloadInterface } from "../interfaces";
-import useConfirm from "../../../hooks/useConfirmHook";
+import {
+  HandlerCallbackInterface,
+  GradeInterface,
+  GradeSubjectInterface,
+} from "interfaces";
+import { useConfirmHook } from "hooks";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -20,7 +23,7 @@ interface ContextInterface {
     getGradeSubjectsByYear(
       gradeID: string,
       yearID: string
-    ): Promise<SubjectDetailsPayloadInterface[]>;
+    ): Promise<GradeSubjectInterface[]>;
     setGradePriorityHandler(values, callback?: HandlerCallbackInterface);
     editGradeHandler(
       values,
@@ -53,10 +56,7 @@ export const GradeContext = createContext<ContextInterface>({
     assignSubjectHandler(values, actions, callback) {},
     assignSectionsHandler(values, actions, callback) {},
     setGradePriorityHandler(values, actions) {},
-    async getGradeSubjectsByYear(
-      gradeID: string,
-      yearID: string
-    ): Promise<SubjectDetailsPayloadInterface[]> {
+    async getGradeSubjectsByYear(gradeID: string, yearID: string) {
       return [];
     },
     deleteGradeHandler(itemID: string, callback?: HandlerCallbackInterface) {},
@@ -65,7 +65,7 @@ export const GradeContext = createContext<ContextInterface>({
 
 const DataContextProvider = ({ children }) => {
   const { postApi, getApi, putApi, deleteApi } = Api();
-  const { confirm } = useConfirm();
+  const { confirm } = useConfirmHook();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
@@ -100,7 +100,7 @@ const DataContextProvider = ({ children }) => {
     getGradeSubjectsByYear: async (
       gradeID: string,
       yearID: string
-    ): Promise<SubjectDetailsPayloadInterface[]> => {
+    ): Promise<GradeSubjectInterface[]> => {
       try {
         setDetailsLoading(true);
         let res = await getApi(

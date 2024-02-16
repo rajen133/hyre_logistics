@@ -18,10 +18,8 @@ function EditAttendancePage() {
   const {
     state: { activeYear },
   } = useContext(AppContext);
-  const submitHandler = async (
-    values: StudentAttendanceFormInterface,
-    actions
-  ) => {
+  const submitHandler = async (formikValues, actions) => {
+    let values: StudentAttendanceFormInterface = { ...formikValues };
     const payload = {
       grade_id: values?.grade_id,
       year_id: values?.year_id,

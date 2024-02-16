@@ -29,6 +29,7 @@ import {
   LevelInterface,
   GradeExamInterface,
   UserInterface,
+  GradeSubjectInterface,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
@@ -153,7 +154,7 @@ export const decodeSubjectOptionsHandler = (
     });
 };
 export const decodeGradeSubjectOptionsHandler = (
-  subjects: SubjectInterface[],
+  subjects: GradeSubjectInterface[],
   subjectOptions: { [id: string]: SubjectInterface }
 ): SelectOptionInterface[] => {
   return subjects

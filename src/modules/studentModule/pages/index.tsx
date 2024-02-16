@@ -3,6 +3,7 @@ import StudentPage from "./StudentPage";
 import StudentDetailsPage from "./StudentDetailsPage";
 import ImportStudentDetailsPage from "./ImportStudentDetailsPage";
 import AssignStudentRollNumberPage from "./AssignStudentRollNumberPage";
+import AssignOptionalSubjectPage from "./AssignOptionalSubjectPage";
 
 export {
   EditStudentPage,
@@ -10,4 +11,5 @@ export {
   StudentDetailsPage,
   ImportStudentDetailsPage,
   AssignStudentRollNumberPage,
+  AssignOptionalSubjectPage,
 };

@@ -6,6 +6,7 @@ import {
   StudentDetailsPage,
   ImportStudentDetailsPage,
   AssignStudentRollNumberPage,
+  AssignOptionalSubjectPage,
 } from "./pages";
 import { StudentContextProvider } from "./context";
 import {
@@ -42,6 +43,14 @@ function Index() {
         element={
           <AuthWrapper permission={BusinessPermissionEnum.STUDENT_UPDATE}>
             <AssignStudentRollNumberPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"assign-optional-subject"}
+        element={
+          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_UPDATE}>
+            <AssignOptionalSubjectPage />
           </AuthWrapper>
         }
       />
