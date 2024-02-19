@@ -22,7 +22,6 @@ export const StudentAttendanceFormik = {
   validationSchema: yup
     .object()
     .shape({
-      subject_id: yup.string().required("Subject is required"),
       date: yup
         .string()
         .test("custom-validation", "Invalid field value", function (value) {
