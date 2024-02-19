@@ -1,16 +1,18 @@
 import React, { useContext, useEffect } from "react";
-import { AppContext, OptionContext } from "context";
-import { useFormikContext } from "formik";
-import { GradeExamInterface } from "interfaces";
-import { Api } from "services";
-import { apiUrl } from "utils";
-import { MyCheckInput, MySelectField, MyTextField } from "components";
-import { AD_BSForm, GradeGroupForm } from "contents";
 
-import { decodeExamOptionsHandler } from "utils";
-import "./styles.css";
 import moment from "moment";
+import { useFormikContext } from "formik";
+
+import { Api } from "services";
+import { useOptionHook } from "hooks";
+import { AppContext, OptionContext } from "context";
+import { AD_BSForm, GradeGroupForm } from "contents";
+import { apiUrl, decodeExamOptionsHandler } from "utils";
+import { GradeExamInterface, MarkCategoryEnum } from "interfaces";
+import { MyCheckInput, MySelectField, MyTextField } from "components";
+
 import { GradeExamFormikValue } from "../helpers";
+import "./styles.css";
 
 function GradeExamForm({ isEdit }) {
   const { getApi } = Api();
@@ -19,79 +21,66 @@ function GradeExamForm({ isEdit }) {
     options: { examOptions },
   } = useContext(OptionContext);
   const {
+    state: { profileDetails },
     handlers: { setLoadingState, setErrorState },
   } = useContext(AppContext);
+
   const { values, setFieldValue } = useFormikContext<GradeExamInterface>();
-  useEffect(() => {
-    (async () => {
-      if (values?.grade_id && values?.year_id && values?.exam_id && !isEdit) {
-        try {
-          setLoadingState(true);
-          await setFieldValue("details", []);
-          if (
-            (values?.shouldHaveStreamID && !values?.stream_id) ||
-            (values?.shouldHaveLevelID && !values?.level_id)
-          ) {
-            return;
-          }
-          let query = {
-            exam_id: values?.exam_id,
-            grade_id: values?.grade_id,
-            year_id: values?.year_id,
+  const { getGradeSubjectsByYear } = useOptionHook();
+  const setExamDetailsHandler = async () => {
+    try {
+      if (!values?.grade_id || !values?.year_id || !values?.exam_id || isEdit)
+        return;
+      await setFieldValue("details", []);
+      if (
+        (values?.shouldHaveStreamID && !values?.stream_id) ||
+        (values?.shouldHaveLevelID && !values?.level_id)
+      ) {
+        return;
+      }
+      setLoadingState(true);
+
+      let examRes = await getApi(apiUrl.gradeExam.get_gradeExam, {
+        ...GradeExamFormikValue.initialValues(values),
+      });
+      if (examRes?.data?.length > 0) {
+        const values = GradeExamFormikValue?.initialValues(examRes?.data?.[0]);
+        await setFieldValue("details", values?.details, true);
+      } else {
+        const gradeSubjectOptions = await getGradeSubjectsByYear(
+          values?.grade_id,
+          values?.year_id,
+          {
             level_id: values?.level_id,
             stream_id: values?.stream_id,
-          };
-          let examRes = await getApi(apiUrl.gradeExam.get_gradeExam, query);
-          if (examRes?.data?.length > 0) {
-            const values = GradeExamFormikValue?.initialValues(
-              examRes?.data?.[0]
-            );
-            await setFieldValue("details", values?.details, true);
-          } else {
-            const res = await getApi(
-              apiUrl.grade.get_subjectsByGradeAndYear(
-                values?.grade_id,
-                values?.year_id
-              )
-            );
-            let data = res?.data;
-            data = data?.map((e) => {
-              const creditHour =
-                typeof e?.credit_hour === "string"
-                  ? JSON.parse(e?.credit_hour)
-                  : e?.credit_hour;
-              const fullMarks =
-                typeof e?.full_marks === "string"
-                  ? JSON.parse(e?.full_marks)
-                  : e?.full_marks;
-              const passMarks =
-                typeof e?.pass_marks === "string"
-                  ? JSON.parse(e?.pass_marks)
-                  : e?.pass_marks;
-              return {
-                ...e,
-                credit_hour: {
-                  th_credit_hour: creditHour?.th,
-                  pr_credit_hour: creditHour?.pr,
-                },
-                full_marks: {
-                  th_full_marks: fullMarks?.th,
-                  pr_full_marks: fullMarks?.pr,
-                },
-                pass_marks: {
-                  th_pass_marks: passMarks?.th,
-                  pr_pass_marks: passMarks?.pr,
-                },
-              };
-            });
-            await setFieldValue("details", data, true);
           }
-        } catch (err) {
-          setErrorState(true, err?.message);
-        } finally {
-          setLoadingState(false);
-        }
+        );
+        await setFieldValue(
+          "details",
+          gradeSubjectOptions?.map((e) =>
+            GradeExamFormikValue?.rowInitialValues({
+              code: e?.code,
+              date: "",
+              credit_hour: e?.credit_hour,
+              full_marks: e?.full_marks,
+              pass_marks: e?.pass_marks,
+              subject_id: e?.subject_id,
+              end_time: "",
+              start_time: "",
+            })
+          ),
+          true
+        );
       }
+    } catch (err) {
+      setErrorState(true, err?.message);
+    } finally {
+      setLoadingState(false);
+    }
+  };
+  useEffect(() => {
+    (async () => {
+      await setExamDetailsHandler();
     })();
   }, [
     values?.grade_id,
@@ -101,7 +90,7 @@ function GradeExamForm({ isEdit }) {
     values?.level_id,
     isEdit,
   ]);
-  const onTimeChanged = (value, isEndTime) => {
+  const onTimeChanged = async (value, isEndTime) => {
     values?.details?.forEach((e, key) => {
       if (values?.isSameTime && !isEndTime) {
         setFieldValue(`details.${key}.start_time`, value, false);
@@ -111,7 +100,7 @@ function GradeExamForm({ isEdit }) {
       }
     });
   };
-  const onDateChanged = (value, index) => {
+  const onDateChanged = async (value, index) => {
     values?.details?.forEach((e, key) => {
       const diff = key - index;
       const newDate =
@@ -133,11 +122,22 @@ function GradeExamForm({ isEdit }) {
     values?.year_id &&
     values?.details?.length < 1 &&
     values?.exam_id;
+  const haveTH = profileDetails?.preference?.marks_category?.includes(
+    MarkCategoryEnum.THEORY
+  );
+  const havePR = profileDetails?.preference?.marks_category?.includes(
+    MarkCategoryEnum.PRACTICAL
+  );
+  const haveCas = profileDetails?.preference?.marks_category?.includes(
+    MarkCategoryEnum.CAS
+  );
+  const rowCount = [haveTH, havePR, haveCas]?.filter((e) => e)?.length;
   return (
     <div className={"flex flex-col gap-5 "}>
-      <div className={"grid items-start grid-cols-4 gap-2"}>
-        <GradeGroupForm showLabel />
+      <div className={"grid items-start grid-cols-5 gap-2"}>
+        <GradeGroupForm inputSize={"sm"} showLabel section={{ hide: true }} />
         <MySelectField
+          inputSize={"sm"}
           isRequired
           option={{
             selectOptions: decodeExamOptionsHandler(examOptions),
@@ -222,11 +222,11 @@ function GradeExamForm({ isEdit }) {
                 {values?.details?.map((e, key) => {
                   return (
                     <>
-                      <tr className={""} key={key + "a"}>
-                        <td rowSpan={2}>
+                      <tr key={key + "a"}>
+                        <td rowSpan={isUpdateSubject ? rowCount : 1}>
                           <div>{subjectOptionsObject[e?.subject_id]?.name}</div>
                         </td>
-                        {isUpdateSubject ? (
+                        {isUpdateSubject && haveTH ? (
                           <>
                             <td>TH</td>
                             <td className={"w-[10%]"}>
@@ -250,7 +250,7 @@ function GradeExamForm({ isEdit }) {
                                   <MyTextField
                                     type={"number"}
                                     inputSize={"sm"}
-                                    name={`details.${key}.credit_hour.th_credit_hour`}
+                                    name={`details.${key}.credit_hour.th`}
                                     placeholder={"TH"}
                                   />
                                 </div>
@@ -264,7 +264,7 @@ function GradeExamForm({ isEdit }) {
                                   <MyTextField
                                     inputSize={"sm"}
                                     type={"number"}
-                                    name={`details.${key}.full_marks.th_full_marks`}
+                                    name={`details.${key}.full_marks.th`}
                                     placeholder={"FM"}
                                   />
                                 </div>
@@ -278,7 +278,7 @@ function GradeExamForm({ isEdit }) {
                                   <MyTextField
                                     inputSize={"sm"}
                                     type={"number"}
-                                    name={`details.${key}.pass_marks.th_pass_marks`}
+                                    name={`details.${key}.pass_marks.th`}
                                     placeholder={"PM"}
                                   />
                                 </div>
@@ -288,7 +288,7 @@ function GradeExamForm({ isEdit }) {
                         ) : (
                           <></>
                         )}
-                        <td rowSpan={2}>
+                        <td rowSpan={isUpdateSubject ? rowCount : 1}>
                           <div className={"flex justify-center "}>
                             <div className={"w-[300px]"}>
                               <AD_BSForm
@@ -299,7 +299,7 @@ function GradeExamForm({ isEdit }) {
                             </div>
                           </div>
                         </td>
-                        <td rowSpan={2}>
+                        <td rowSpan={isUpdateSubject ? rowCount : 1}>
                           <div className={"flex justify-center "}>
                             <div className={"w-[120px]"}>
                               <MyTextField
@@ -313,8 +313,7 @@ function GradeExamForm({ isEdit }) {
                             </div>
                           </div>
                         </td>
-                        <td rowSpan={2}>
-                          {" "}
+                        <td rowSpan={isUpdateSubject ? rowCount : 1}>
                           <div className={"flex justify-center "}>
                             <div className={"w-[120px]"}>
                               <MyTextField
@@ -329,70 +328,114 @@ function GradeExamForm({ isEdit }) {
                           </div>
                         </td>
                       </tr>
-                      <tr className={""} key={key + 1}>
-                        {isUpdateSubject ? (
-                          <>
-                            <td>PR</td>
-                            <td className={"w-[10%]"}>
-                              <div
-                                className={"flex items-center justify-center"}
-                              >
-                                <div className={"w-[80px]"}>
-                                  <MyTextField
-                                    inputSize={"sm"}
-                                    name={`details.${key}.code.pr`}
-                                    placeholder={"Subject Code"}
-                                  />
-                                </div>
+                      {isUpdateSubject && havePR ? (
+                        <tr className={""} key={key + "pr"}>
+                          <td>PR</td>
+                          <td className={"w-[10%]"}>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  inputSize={"sm"}
+                                  name={`details.${key}.code.pr`}
+                                  placeholder={"Subject Code"}
+                                />
                               </div>
-                            </td>
-                            <td>
-                              <div
-                                className={"flex items-center justify-center"}
-                              >
-                                <div className={"w-[80px]"}>
-                                  <MyTextField
-                                    type={"number"}
-                                    inputSize={"sm"}
-                                    name={`details.${key}.credit_hour.pr_credit_hour`}
-                                    placeholder={"PR"}
-                                  />
-                                </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  type={"number"}
+                                  inputSize={"sm"}
+                                  name={`details.${key}.credit_hour.pr`}
+                                  placeholder={"CH"}
+                                />
                               </div>
-                            </td>
-                            <td>
-                              <div
-                                className={"flex items-center justify-center"}
-                              >
-                                <div className={"w-[80px]"}>
-                                  <MyTextField
-                                    inputSize={"sm"}
-                                    type={"number"}
-                                    name={`details.${key}.full_marks.pr_full_marks`}
-                                    placeholder={"FM"}
-                                  />
-                                </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  inputSize={"sm"}
+                                  type={"number"}
+                                  name={`details.${key}.full_marks.pr`}
+                                  placeholder={"FM"}
+                                />
                               </div>
-                            </td>
-                            <td>
-                              <div
-                                className={"flex items-center justify-center"}
-                              >
-                                <div className={"w-[80px]"}>
-                                  <MyTextField
-                                    inputSize={"sm"}
-                                    type={"number"}
-                                    name={`details.${key}.pass_marks.pr_pass_marks`}
-                                    placeholder={"PM"}
-                                  />
-                                </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  inputSize={"sm"}
+                                  type={"number"}
+                                  name={`details.${key}.pass_marks.pr`}
+                                  placeholder={"PM"}
+                                />
                               </div>
-                            </td>
-                          </>
-                        ) : (
-                          <></>
-                        )}
-                      </tr>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : (
+                        <></>
+                      )}
+                      {isUpdateSubject && haveCas ? (
+                        <tr className={""} key={key + "cas"}>
+                          <td>CAS</td>
+                          <td className={"w-[10%]"}>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  inputSize={"sm"}
+                                  name={`details.${key}.code.cas`}
+                                  placeholder={"Subject Code"}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  type={"number"}
+                                  inputSize={"sm"}
+                                  name={`details.${key}.credit_hour.cas`}
+                                  placeholder={"CH"}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  inputSize={"sm"}
+                                  type={"number"}
+                                  name={`details.${key}.full_marks.cas`}
+                                  placeholder={"FM"}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className={"flex items-center justify-center"}>
+                              <div className={"w-[80px]"}>
+                                <MyTextField
+                                  inputSize={"sm"}
+                                  type={"number"}
+                                  name={`details.${key}.pass_marks.cas`}
+                                  placeholder={"PM"}
+                                />
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      ) : (
+                        <></>
+                      )}
                     </>
                   );
                 })}

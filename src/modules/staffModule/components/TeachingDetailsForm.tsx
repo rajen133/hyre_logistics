@@ -5,6 +5,7 @@ import { MyButton, MyCheckInput, MySelectField } from "components";
 import {
   decodeGradeSubjectOptionsHandler,
   decodeStaffOptionsHandler,
+  GradeGroupFormik,
 } from "utils";
 import { OptionContext } from "context";
 import { IconTypeEnum, StaffInterface } from "interfaces";
@@ -80,8 +81,7 @@ const DataRowComponent = ({
   const { values } = useFormikContext<TeachingDetailsFormInterface>();
 
   const { gradeSubjectOptions } = useOptionHook({
-    gradeID: values?.grade_id,
-    yearID: values?.year_id,
+    ...GradeGroupFormik.initialValue(values),
     fetchGradeSubject: true,
   });
 

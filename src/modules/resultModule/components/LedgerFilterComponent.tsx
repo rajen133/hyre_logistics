@@ -15,8 +15,8 @@ function LedgerFilterComponent({ printHandler }: { printHandler?() }) {
   const [isExporting, setExporting] = useState(false);
   const { values, setFieldValue } = useFormikContext<any>();
   const { gradeExamOptions } = useOptionHook({
-    yearID: values?.year_id,
-    gradeID: values?.grade_id,
+    year_id: values?.year_id,
+    grade_id: values?.grade_id,
     fetchGradeExam: true,
   });
   const {

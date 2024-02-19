@@ -98,8 +98,8 @@ function ResultForm() {
     setFieldValue("marks", newMarks);
   }, [values?.subject_id]);
   const { gradeExamOptions } = useOptionHook({
-    yearID: values?.year_id,
-    gradeID: values?.grade_id,
+    year_id: values?.year_id,
+    grade_id: values?.grade_id,
     fetchGradeExam: true,
   });
 
@@ -107,11 +107,11 @@ function ResultForm() {
     const subjectExamDetails = examRoutine?.details?.find(
       (e) => e?.subject_id === subjectId
     );
-    const havePr = !!subjectExamDetails?.full_marks?.pr_full_marks;
-    const haveTh = !!subjectExamDetails?.full_marks?.th_full_marks;
+    const havePr = !!subjectExamDetails?.full_marks?.pr;
+    const haveTh = !!subjectExamDetails?.full_marks?.th;
     return {
-      prFullMarks: subjectExamDetails?.full_marks?.pr_full_marks,
-      thFullMarks: subjectExamDetails?.full_marks?.th_full_marks,
+      prFullMarks: subjectExamDetails?.full_marks?.pr,
+      thFullMarks: subjectExamDetails?.full_marks?.th,
       havePr,
       haveTh,
     };
@@ -265,8 +265,8 @@ const ResultRowComponent = ({
 }: {
   index: number;
   getSubjectFullMarks(id: string): {
-    prFullMarks: number;
-    thFullMarks: number;
+    prFullMarks: any;
+    thFullMarks: any;
     havePr: boolean;
     haveTh: boolean;
   };

@@ -6,6 +6,7 @@ import {
 } from "interfaces";
 import * as yup from "yup";
 import { AssignSubjectPayloadInterface } from "./interfaces";
+import { GradeGroupFormik } from "utils";
 
 export const GradeFormikValue = {
   initialValues: (values?: Partial<GradeInterface>) => {
@@ -67,29 +68,39 @@ export const AssignSubjectFormikValue = {
       subject_id: values?.subject_id,
       is_optional: values?.is_optional || 0,
       code: {
-        th: typeof values?.code == "string" ? values?.code : "",
-        pr: typeof values?.code == "string" ? values?.code : "",
+        th:
+          typeof values?.code == "string"
+            ? values?.code
+            : values?.code?.th || "",
+        pr:
+          typeof values?.code == "string"
+            ? values?.code
+            : values?.code?.pr || "",
+        cas:
+          typeof values?.code == "string"
+            ? values?.code
+            : values?.code?.cas || "",
       },
       credit_hour: {
         th: values?.credit_hour?.th,
         pr: values?.credit_hour?.pr,
+        cas: values?.credit_hour?.cas,
       },
       pass_marks: {
         th: values?.pass_marks?.th,
         pr: values?.pass_marks?.pr,
+        cas: values?.pass_marks?.cas,
       },
       full_marks: {
         th: values?.full_marks?.th,
         pr: values?.full_marks?.pr,
+        cas: values?.full_marks?.cas,
       },
     };
   },
-  initialValues: (
-    values?: Partial<AssignSubjectPayloadInterface>
-  ): AssignSubjectPayloadInterface => {
+  initialValues: (values?: Partial<AssignSubjectPayloadInterface>) => {
     return {
-      grade_id: values?.grade_id,
-      year_id: values?.year_id,
+      ...GradeGroupFormik.initialValue(values),
       subjects:
         values?.subjects?.length > 0
           ? values?.subjects?.map((e) =>

@@ -14,6 +14,7 @@ export const UserPreferenceFormik = {
         default_language:
           values?.preference?.default_language || LanguageTypeEnum.ENGLISH,
         weekend: values?.preference?.weekend || [],
+        marks_category: values?.preference?.marks_category || [],
       },
     ],
     user_id: values?.user_id,

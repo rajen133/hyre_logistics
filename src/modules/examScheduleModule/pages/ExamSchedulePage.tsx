@@ -5,7 +5,7 @@ import { MyButton, MySelectField } from "components";
 
 import { DataContext } from "../context";
 import { GradeExamDetails } from "../components";
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import {
   decodeExamOptionsHandler,
   decodeGradeOptionsHandler,
@@ -21,6 +21,9 @@ function ExamSchedulePage() {
   const {
     options: { yearOptions, gradeOptions, examOptions },
   } = useContext(OptionContext);
+  const {
+    state: { activeYear },
+  } = useContext(AppContext);
   const {
     lists,
     isLoading,
@@ -40,14 +43,14 @@ function ExamSchedulePage() {
       title={"Exam Schedule"}
       breadcrumb={[
         {
-          name: "Exam Schedule",
+          name: "Examination",
         },
       ]}
     >
       <div className={"flex flex-col gap-5"}>
         <Formik
           initialValues={{
-            year_id: "",
+            year_id: activeYear || "",
             grade_id: [],
             exam_id: "",
           }}

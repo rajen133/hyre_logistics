@@ -24,6 +24,15 @@ export const GradeGroupFormik = {
       ...(values?.level_id ? { level_id: values?.level_id } : {}),
       ...(values?.section_id ? { section_id: values?.section_id } : {}),
       ...(values?.stream_id ? { stream_id: values?.stream_id } : {}),
+      ...(values?.shouldHaveLevelID
+        ? { shouldHaveLevelID: values?.shouldHaveLevelID }
+        : {}),
+      ...(values?.shouldHaveStreamID
+        ? { shouldHaveStreamID: values?.shouldHaveStreamID }
+        : {}),
+      ...(values?.shouldHaveSectionID
+        ? { shouldHaveSectionID: values?.shouldHaveSectionID }
+        : {}),
     };
   },
   validationSchema: yup.object().shape({

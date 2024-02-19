@@ -13,6 +13,7 @@ import {
   decodeGradeSubjectOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
   decodeYearOptionsHandler,
+  GradeGroupFormik,
 } from "utils";
 import { IconTypeEnum } from "interfaces";
 import { OptionContext } from "context";
@@ -100,7 +101,7 @@ function GenerateQuestionPage() {
 }
 
 const FilterComponent = () => {
-  const { values, setFieldValue } = useFormikContext<any>();
+  const { values } = useFormikContext<any>();
   const {
     options: {
       yearOptions,
@@ -111,9 +112,8 @@ const FilterComponent = () => {
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
   const { gradeSubjectOptions } = useOptionHook({
-    yearID: values?.year_id,
-    gradeID: values?.grade_id,
-    fetchGradeSubject: values?.year_id && values?.grade_id ? true : false,
+    ...GradeGroupFormik.initialValue(values),
+    fetchGradeSubject: true,
   });
   return (
     <div className={"grid grid-cols-4 gap-2 items-start"}>
@@ -121,9 +121,6 @@ const FilterComponent = () => {
         inputSize={"sm"}
         option={{
           selectOptions: decodeYearOptionsHandler(yearOptions),
-          callbackHandler(value) {
-            setFieldValue("subject_id", []);
-          },
         }}
         label={"Year"}
         name={"year_id"}
@@ -132,9 +129,6 @@ const FilterComponent = () => {
         inputSize={"sm"}
         option={{
           selectOptions: decodeGradeOptionsHandler(gradeOptions),
-          callbackHandler(value) {
-            setFieldValue("subject_id", []);
-          },
         }}
         label={"Grade"}
         name={"grade_id"}

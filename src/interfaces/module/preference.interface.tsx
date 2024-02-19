@@ -6,6 +6,11 @@ export enum DateTypeEum {
   ENGLISH = "ad",
   NEPALI = "bs",
 }
+export enum MarkCategoryEnum {
+  THEORY = "th",
+  PRACTICAL = "pr",
+  CAS = "cas",
+}
 export enum WeekEnum {
   SUN,
   MON,
@@ -19,5 +24,6 @@ export interface PreferenceInterface {
   default_datepicker: DateTypeEum;
   default_date: DateTypeEum;
   weekend?: WeekEnum[];
+  marks_category?: MarkCategoryEnum[];
   default_language: LanguageTypeEnum;
 }

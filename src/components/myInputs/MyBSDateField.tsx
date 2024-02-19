@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import moment from "moment";
+import dot from "dot-object";
 import NepaliDate from "nepali-date-converter";
 import { useField, useFormikContext } from "formik";
 import Calendar from "@sbmdkl/nepali-datepicker-reactjs";
@@ -31,8 +32,9 @@ export default function MyBSDateField({
   const haveADError =
     errors?.hasOwnProperty(adDateFieldName) &&
     touched?.hasOwnProperty(adDateFieldName);
-  const adErrorMessage: any = errors?.[adDateFieldName];
-  const adFieldName = values?.[adDateFieldName];
+  const adErrorMessage: any = dot.pick(adDateFieldName, errors);
+  const adFieldName = dot.pick(adDateFieldName, values);
+  console.log(adFieldName);
   let isError = (meta?.touched && meta?.error) || haveADError;
   const setBsDateAsPerAdDate = () => {
     const adDateValue: any = String(adFieldName);
@@ -63,7 +65,7 @@ export default function MyBSDateField({
           moment(adDate).format("YYYY-MM-DD")
         );
       }
-      typeof changeCB === "function" && changeCB(bsDate);
+      typeof changeCB === "function" && changeCB(adDate);
     } catch (err) {
       helpers.setError("invalid");
     }

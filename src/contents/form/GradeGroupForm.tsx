@@ -12,7 +12,7 @@ import { useOptionHook } from "hooks";
 import { useFormikContext } from "formik";
 import { MySelectField } from "components";
 import { AppContext, OptionContext } from "context";
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFieldInterface, GradeInterface } from "interfaces";
 
 interface fieldInterface {
   isNotRequired?: boolean;
@@ -49,6 +49,7 @@ function GradeGroupForm({
 
   const {
     options: { yearOptions, gradeOptions },
+    optionObjects: { gradeOptionsObject },
   } = useContext(OptionContext);
   const {
     state: { activeYear },
@@ -80,6 +81,12 @@ function GradeGroupForm({
   const gradeValue = dot.pick(fieldFormikName?.grade, values);
   const yearValue = dot.pick(fieldFormikName?.year, values);
   const sectionValue = dot.pick(fieldFormikName?.section, values);
+  const streamValue = dot.pick(fieldFormikName?.stream, values);
+  const levelValue = dot.pick(fieldFormikName?.level, values);
+  const currentGradeDetails: GradeInterface = useMemo(() => {
+    if (!gradeValue) return;
+    return gradeOptionsObject?.[gradeValue];
+  }, [gradeValue]);
 
   let sectionOptions = useMemo(
     () => getSectionOptionsHandler(gradeValue),
@@ -116,6 +123,26 @@ function GradeGroupForm({
       }
     })();
   }, [gradeValue, sectionOptions, showSection]);
+  // set stream default value
+  useEffect(() => {
+    (async () => {
+      if (!streamValue && streamOptions?.length > 0 && showStream) {
+        const currentState = dot.pick(fieldFormikName?.stream, values);
+        if (currentState == streamOptions?.[0].id) return;
+        await setFieldValue(fieldFormikName.stream, streamOptions?.[0].id);
+      }
+    })();
+  }, [gradeValue, streamOptions, showStream]);
+  // set level default value
+  useEffect(() => {
+    (async () => {
+      if (!levelValue && levelOptions?.length > 0 && showLevel) {
+        const currentState = dot.pick(fieldFormikName?.level, values);
+        if (currentState == levelOptions?.[0].id) return;
+        await setFieldValue(fieldFormikName.level, levelOptions?.[0].id);
+      }
+    })();
+  }, [gradeValue, levelOptions, showLevel]);
 
   // update shouldHaveStreamID status to check required
   useEffect(() => {
@@ -190,7 +217,7 @@ function GradeGroupForm({
           name={fieldFormikName?.grade}
         />
       )}
-      {showLevel && (
+      {showLevel && currentGradeDetails?.show_levels ? (
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
@@ -208,8 +235,10 @@ function GradeGroupForm({
           label={showLabel ? "Level" : ""}
           name={fieldFormikName?.level}
         />
+      ) : (
+        <></>
       )}
-      {showStream && (
+      {showStream && currentGradeDetails?.show_streams ? (
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
@@ -227,6 +256,8 @@ function GradeGroupForm({
           label={showLabel ? "Stream" : ""}
           name={fieldFormikName?.stream}
         />
+      ) : (
+        <></>
       )}
       {showSection && (
         <MySelectField

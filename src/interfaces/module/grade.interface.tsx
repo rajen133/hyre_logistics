@@ -26,15 +26,16 @@ export interface StreamInterface {
   level_ids: string[];
 }
 
-type marksType = {
-  th: number | string;
-  pr: number | string;
+export type marksType = {
+  th?: number | string;
+  pr?: number | string;
+  cas?: number | string;
 };
 export interface GradeSubjectInterface {
   subject_id: string;
-  code: Partial<marksType> | string;
   is_optional?: number;
   priority?: number;
+  code: Partial<marksType>;
   credit_hour: Partial<marksType>;
   pass_marks: Partial<marksType>;
   full_marks: Partial<marksType>;

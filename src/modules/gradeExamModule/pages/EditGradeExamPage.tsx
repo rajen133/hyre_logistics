@@ -1,16 +1,17 @@
 import React, { useContext, useEffect } from "react";
 
+import { useNavigate, useParams } from "react-router-dom";
+
+import { PageLinks } from "routes";
+import { AppContext } from "context";
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
-import { FormSubmitButtonsComponent } from "components";
 import { ParamsStringEnum } from "interfaces";
-import { AppContext } from "context";
+import { FormSubmitButtonsComponent } from "components";
 
-import { GradeExamFormikValue } from "../helpers";
 import { DataContext } from "../context";
-import { useNavigate, useParams } from "react-router-dom";
-import { PageLinks } from "routes";
 import { GradeExamForm } from "../components";
+import { GradeExamFormikValue } from "../helpers";
 
 function EditGradeExamPage() {
   const params = useParams<ParamsStringEnum>();
@@ -35,7 +36,7 @@ function EditGradeExamPage() {
 
   const submitHandler = async (values, actions) => {
     editDetailsHandler(values, actions, {
-      onSuccess(payload): any {
+      onSuccess() {
         navigate(PageLinks.gradeExam.listGradeExam);
       },
     });

@@ -1,12 +1,13 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo, useState } from "react";
 
 import { Form, Formik } from "formik";
-import { useSearchParams } from "react-router-dom";
 
-import { PageTemplate } from "templates";
 import { AppContext } from "context";
-import { FormSubmitButtonsComponent } from "components";
-import { QueryStringEnum } from "interfaces";
+import { useOptionHook } from "hooks";
+import { GradeGroupFormik } from "utils";
+import { PageTemplate } from "templates";
+import { GradeGroupFieldInterface } from "interfaces";
+import { FilterComponent, FormSubmitButtonsComponent } from "components";
 
 import { GradeContext } from "../context";
 import { AssignSubjectForm } from "../components";
@@ -15,29 +16,43 @@ import { AssignSubjectPayloadInterface } from "../interfaces";
 
 function AssignSubjectPage() {
   const {
-    handlers: { setSuccessState },
+    handlers: { setSuccessState, setLoadingState },
   } = useContext(AppContext);
-  const [query] = useSearchParams();
-  const gradeId = query.get(QueryStringEnum.GRADE_ID);
   const {
     handlers: { assignSubjectHandler },
   } = useContext(GradeContext);
+  const { gradeSubjectOptions, getGradeSubjectsByYear } = useOptionHook();
+  const [selectedGradeGroup, setSelectedGradeGroup] = useState<
+    Partial<GradeGroupFieldInterface>
+  >({});
+  const [rerenderForm, setRerenderForm] = useState(false);
   const submitHandler = async (
     values: AssignSubjectPayloadInterface,
     actions
   ) => {
     assignSubjectHandler(values, actions, {
       onSuccess(payload) {
-        actions?.resetForm({
-          values: {
-            year_id: "",
-            subjects: [AssignSubjectFormikValue.subjectsInitialValues()],
-          },
-        });
         setSuccessState(true, "Subject assigned successfully");
       },
     });
   };
+  const onFilterSubmit = async (values) => {
+    setLoadingState(true);
+    setSelectedGradeGroup(GradeGroupFormik.initialValue(values));
+    await getGradeSubjectsByYear(values?.grade_id, values?.year_id, {
+      stream_id: values?.stream_id,
+      level_id: values?.level_id,
+    });
+    setRerenderForm((e) => !e);
+    setLoadingState(false);
+  };
+  const initialValues = useMemo(() => {
+    return AssignSubjectFormikValue?.initialValues({
+      ...selectedGradeGroup,
+      subjects: gradeSubjectOptions || [],
+    });
+  }, [rerenderForm]);
+
   return (
     <PageTemplate
       title={"Assign Subjects"}
@@ -47,26 +62,31 @@ function AssignSubjectPage() {
         },
       ]}
     >
-      <Formik
-        initialValues={AssignSubjectFormikValue.initialValues({
-          grade_id: gradeId,
-        })}
-        validationSchema={AssignSubjectFormikValue.validationSchema}
-        onSubmit={submitHandler}
-      >
-        {({ isSubmitting }) => {
-          return (
-            <Form className={"flex flex-col gap-5"}>
-              <AssignSubjectForm />
-              <FormSubmitButtonsComponent
-                submitButton={{
-                  isLoading: isSubmitting,
-                }}
-              />
-            </Form>
-          );
+      <FilterComponent
+        inputFields={{
+          haveYearFilter: true,
+          haveGradeGroupFilter: true,
+          hideSectionFilter: true,
         }}
-      </Formik>
+        configuration={{
+          hideSubmitValuesInQuery: true,
+          inputNumberColumns: 5,
+          onSubmitHandler: onFilterSubmit,
+        }}
+      />
+      {selectedGradeGroup?.year_id && selectedGradeGroup?.grade_id && (
+        <Formik
+          enableReinitialize={true}
+          initialValues={initialValues}
+          validationSchema={AssignSubjectFormikValue.validationSchema}
+          onSubmit={submitHandler}
+        >
+          <Form className={"flex flex-col gap-5"}>
+            <AssignSubjectForm />
+            <FormSubmitButtonsComponent />
+          </Form>
+        </Formik>
+      )}
     </PageTemplate>
   );
 }

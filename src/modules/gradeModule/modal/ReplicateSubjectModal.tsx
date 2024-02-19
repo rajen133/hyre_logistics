@@ -8,13 +8,13 @@ import { AppContext, OptionContext } from "context";
 import {
   BoxModal,
   FormSubmitButtonsComponent,
-  FormWrapperComponent,
   MySelectField,
 } from "components";
 
 import { GradeContext } from "../context";
 import { AssignSubjectFormikValue, ReplicateFormikValue } from "../helpers";
 import { decodeGradeOptionsHandler, decodeYearOptionsHandler } from "utils";
+import { useOptionHook } from "hooks";
 
 function ReplicateSubjectModal() {
   const navigate = useNavigate();
@@ -24,8 +24,9 @@ function ReplicateSubjectModal() {
   const {
     options: { yearOptions, gradeOptions },
   } = useContext(OptionContext);
+  const { getGradeSubjectsByYear } = useOptionHook();
   const {
-    handlers: { getGradeSubjectsByYear, assignSubjectHandler },
+    handlers: { assignSubjectHandler },
   } = useContext(GradeContext);
   const closeHandler = () => {
     navigate(PageLinks.grade.viewGrade);

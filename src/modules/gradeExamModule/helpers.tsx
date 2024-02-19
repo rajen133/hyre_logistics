@@ -1,36 +1,46 @@
-import { GradeExamInterface } from "interfaces";
+import { GradeExamDetailsInterface, GradeExamInterface } from "interfaces";
 import * as yup from "yup";
+import { GradeGroupFormik } from "utils";
 
 export const GradeExamFormikValue = {
+  rowInitialValues: (e?: GradeExamDetailsInterface) => {
+    return {
+      subject_id: e?.subject_id,
+      date: e?.date || "",
+      start_time: e?.start_time,
+      end_time: e?.end_time,
+      code: {
+        th: e?.code?.th,
+        pr: e?.code?.pr,
+        cas: e?.code?.cas,
+      },
+      credit_hour: {
+        th: e?.credit_hour?.th,
+        pr: e?.credit_hour?.pr,
+        cas: e?.credit_hour?.cas,
+      },
+      pass_marks: {
+        th: e?.pass_marks?.th,
+        pr: e?.pass_marks?.pr,
+        cas: e?.pass_marks?.cas,
+      },
+      full_marks: {
+        th: e?.full_marks?.th,
+        pr: e?.full_marks?.pr,
+        cas: e?.full_marks?.cas,
+      },
+    };
+  },
   initialValues: (values?: GradeExamInterface) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
+      ...GradeGroupFormik.initialValue(values),
       exam_id: values?.exam_id,
-      grade_id: values?.grade_id,
-      year_id: values?.year_id,
       isSameTime: 0,
       isUpdateSubject: 0,
-      details: values?.details?.map((e) => {
-        return {
-          subject_id: e?.subject_id,
-          code: e?.code,
-          date: e?.date,
-          start_time: e?.start_time,
-          end_time: e?.end_time,
-          credit_hour: {
-            th_credit_hour: e?.credit_hour?.th_credit_hour,
-            pr_credit_hour: e?.credit_hour?.pr_credit_hour,
-          },
-          pass_marks: {
-            th_pass_marks: e?.pass_marks?.th_pass_marks,
-            pr_pass_marks: e?.pass_marks?.pr_pass_marks,
-          },
-          full_marks: {
-            th_full_marks: e?.full_marks?.th_full_marks,
-            pr_full_marks: e?.full_marks?.pr_full_marks,
-          },
-        };
-      }),
+      details: values?.details?.map((e) =>
+        GradeExamFormikValue?.rowInitialValues(e)
+      ),
     };
   },
   validationSchema: yup.object().shape({
@@ -43,18 +53,6 @@ export const GradeExamFormikValue = {
         date: yup.string().required(" "),
         start_time: yup.string().required(" "),
         end_time: yup.string().required(" "),
-        credit_hour: yup.object().shape({
-          th_credit_hour: yup.string(),
-          pr_credit_hour: yup.string(),
-        }),
-        pass_marks: yup.object().shape({
-          th_pass_marks: yup.string(),
-          pr_pass_marks: yup.string(),
-        }),
-        full_marks: yup.object().shape({
-          th_full_marks: yup.string(),
-          pr_full_marks: yup.string(),
-        }),
       })
     ),
   }),

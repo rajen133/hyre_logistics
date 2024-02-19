@@ -1,8 +1,7 @@
-import { GradeSubjectInterface } from "interfaces";
+import { GradeGroupFieldInterface, GradeSubjectInterface } from "interfaces";
 
-export interface AssignSubjectPayloadInterface {
-  grade_id: string;
-  year_id: string;
+export interface AssignSubjectPayloadInterface
+  extends Partial<GradeGroupFieldInterface> {
   copy_previous_field?: number;
   subjects: GradeSubjectInterface[];
 }

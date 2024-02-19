@@ -7,36 +7,28 @@ import {
   MyUploadFile,
 } from "components";
 import { OptionContext } from "context";
-import {
-  decodeGradeOptionsHandler,
-  decodeGradeSubjectOptionsHandler,
-  decodeSectionOptionsHandler,
-} from "utils";
+import { decodeGradeSubjectOptionsHandler } from "utils";
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
-import { AssignmentInterface, SectionInterface } from "interfaces";
+import { AssignmentInterface } from "interfaces";
 import { AD_BSForm, GradeGroupForm } from "contents";
 
 function AssignmentForm() {
-  const { values, setFieldValue } = useFormikContext<AssignmentInterface>();
-  const { gradeSubjectOptions } = useOptionHook({
+  const { values } = useFormikContext<AssignmentInterface>();
+  const { gradeSubjectOptions, canSelectSubject } = useOptionHook({
     fetchGradeSubject: true,
-    yearID: values?.year_id,
-    gradeID: values?.grade_id,
+    year_id: values?.year_id,
+    grade_id: values?.grade_id,
+    stream_id: values?.stream_id,
+    level_id: values?.level_id,
+    shouldHaveLevelID: values?.shouldHaveLevelID,
+    shouldHaveStreamID: values?.shouldHaveStreamID,
   });
+
   const {
-    options: { gradeOptions },
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
-  const sectionOptions = (): SectionInterface[] => {
-    if (values?.grade_id) {
-      const sections = gradeOptions?.find(
-        (e) => e?.id === values?.grade_id
-      )?.sections;
-      return sections;
-    }
-    return [];
-  };
+
   return (
     <div className={"flex flex-col gap-5"}>
       <div className={"grid grid-cols-3 items-start gap-5"}>
@@ -48,6 +40,7 @@ function AssignmentForm() {
               subjectOptionsObject
             ),
           }}
+          disabled={!canSelectSubject()}
           name={"subject_id"}
           label={"Subject"}
           isRequired

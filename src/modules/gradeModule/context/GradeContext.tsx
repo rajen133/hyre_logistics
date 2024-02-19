@@ -20,10 +20,6 @@ interface ContextInterface {
   handlers: {
     getGradeHandler();
     getGradeDetailsHandler(itemId: string);
-    getGradeSubjectsByYear(
-      gradeID: string,
-      yearID: string
-    ): Promise<GradeSubjectInterface[]>;
     setGradePriorityHandler(values, callback?: HandlerCallbackInterface);
     editGradeHandler(
       values,
@@ -56,9 +52,6 @@ export const GradeContext = createContext<ContextInterface>({
     assignSubjectHandler(values, actions, callback) {},
     assignSectionsHandler(values, actions, callback) {},
     setGradePriorityHandler(values, actions) {},
-    async getGradeSubjectsByYear(gradeID: string, yearID: string) {
-      return [];
-    },
     deleteGradeHandler(itemID: string, callback?: HandlerCallbackInterface) {},
   },
 });
@@ -96,42 +89,6 @@ const DataContextProvider = ({ children }) => {
       } finally {
         setDetailsLoading(false);
       }
-    },
-    getGradeSubjectsByYear: async (
-      gradeID: string,
-      yearID: string
-    ): Promise<GradeSubjectInterface[]> => {
-      try {
-        setDetailsLoading(true);
-        let res = await getApi(
-          apiUrl.grade.get_subjectsByGradeAndYear(gradeID, yearID)
-        );
-        let data = res?.data;
-        data = data?.map((e) => {
-          return {
-            ...e,
-            credit_hour:
-              typeof e?.credit_hour === "string"
-                ? JSON.parse(e?.credit_hour)
-                : e?.credit_hour,
-            full_marks:
-              typeof e?.full_marks === "string"
-                ? JSON.parse(e?.full_marks)
-                : e?.full_marks,
-            pass_marks:
-              typeof e?.pass_marks === "string"
-                ? JSON.parse(e?.pass_marks)
-                : e?.pass_marks,
-          };
-        });
-
-        return data;
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-        setDetailsLoading(false);
-      }
-      return [];
     },
     setGradePriorityHandler: async (
       values,
@@ -193,8 +150,7 @@ const DataContextProvider = ({ children }) => {
       callback: HandlerCallbackInterface
     ) => {
       try {
-        typeof actions?.setSubmitting === "function" &&
-          actions?.setSubmitting(true);
+        setLoadingState(true);
         let res = await postApi(apiUrl.grade.post_assign_subjects, values);
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -205,8 +161,7 @@ const DataContextProvider = ({ children }) => {
           await callback.onError(err);
         }
       } finally {
-        typeof actions?.setSubmitting === "function" &&
-          actions?.setSubmitting(false);
+        setLoadingState(false);
       }
     },
     assignSectionsHandler: async (

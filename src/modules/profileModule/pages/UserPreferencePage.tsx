@@ -4,7 +4,12 @@ import { Form, Formik } from "formik";
 import { AppContext } from "context";
 import { PageTemplate } from "templates";
 import { getWeekendOptionHandler } from "utils";
-import { DateTypeEum, IconTypeEnum, LanguageTypeEnum } from "interfaces";
+import {
+  DateTypeEum,
+  IconTypeEnum,
+  LanguageTypeEnum,
+  MarkCategoryEnum,
+} from "interfaces";
 import {
   FormSubmitButtonsComponent,
   MyCheckInput,
@@ -113,19 +118,43 @@ function UserPreferencePage() {
             </div>
           </div>
           {isAdmin && (
-            <div className={"grid grid-cols-3  py-4"}>
-              <div className={""}>
-                <span>Weekend</span>
+            <>
+              <div className={"grid grid-cols-3  border-b-[1px] py-4"}>
+                <div className={""}>
+                  <span>Weekend</span>
+                </div>
+                <div className={"flex items-center gap-10 col-span-2"}>
+                  <MySelectField
+                    option={{
+                      selectOptions: getWeekendOptionHandler(),
+                    }}
+                    name={"preference.0.weekend"}
+                  />
+                </div>
+              </div>{" "}
+              <div className={"grid grid-cols-3  py-4"}>
+                <div className={""}>
+                  <span>Marks Category</span>
+                </div>
+                <div className={"flex items-center gap-10 col-span-2"}>
+                  <MyCheckInput
+                    label={"Theory"}
+                    defaultValue={MarkCategoryEnum.THEORY}
+                    name={"preference.0.marks_category"}
+                  />
+                  <MyCheckInput
+                    label={"Practical"}
+                    defaultValue={MarkCategoryEnum.PRACTICAL}
+                    name={"preference.0.marks_category"}
+                  />
+                  <MyCheckInput
+                    label={"CAS (Creativity, activity, service)"}
+                    defaultValue={MarkCategoryEnum.CAS}
+                    name={"preference.0.marks_category"}
+                  />
+                </div>
               </div>
-              <div className={"flex items-center gap-10 col-span-2"}>
-                <MySelectField
-                  option={{
-                    selectOptions: getWeekendOptionHandler(),
-                  }}
-                  name={"preference.0.weekend"}
-                />
-              </div>
-            </div>
+            </>
           )}
           <div className={"mt-8"}>
             <FormSubmitButtonsComponent

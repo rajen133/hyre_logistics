@@ -2,13 +2,9 @@ import React from "react";
 import { Route } from "react-router-dom";
 import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 
-import {
-  EditGradeExamPage,
-  GradeExamPage,
-  GradeExamDetailsPage,
-} from "./pages";
+import { EditGradeExamPage, GradeExamPage } from "./pages";
 import { DataContextProvider } from "./context";
-import { AuthWrapper } from "../../components";
+import { AuthWrapper } from "components";
 
 function Index() {
   return (
@@ -33,14 +29,6 @@ function Index() {
           </AuthWrapper>
         }
       />{" "}
-      <Route
-        path={`details/:${ParamsStringEnum.ID}`}
-        element={
-          <AuthWrapper permission={BusinessPermissionEnum.GRADE_WISE_EXAM_VIEW}>
-            <GradeExamDetailsPage />
-          </AuthWrapper>
-        }
-      />
       <Route
         path={""}
         element={

@@ -54,14 +54,6 @@ function GradeExamColumns(
           <MyMoreOptionButton
             options={[
               {
-                name: "View",
-                handler() {
-                  navigate(
-                    PageLinks.gradeExam.gradeExamDetails(renderData?.id)
-                  );
-                },
-              },
-              {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.gradeExam.editGradeExam(renderData?.id));

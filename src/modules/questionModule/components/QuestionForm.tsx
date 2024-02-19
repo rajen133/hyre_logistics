@@ -11,6 +11,7 @@ import {
 import {
   decodeGradeSubjectOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
+  GradeGroupFormik,
 } from "utils";
 import { FieldArray, useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
@@ -30,10 +31,9 @@ function QuestionForm() {
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
 
-  const { gradeSubjectOptions } = useOptionHook({
-    yearID: values?.year_id,
-    gradeID: values?.grade_id,
+  const { gradeSubjectOptions, canSelectSubject } = useOptionHook({
     fetchGradeSubject: true,
+    ...GradeGroupFormik.initialValue(values),
   });
 
   return (
@@ -50,7 +50,7 @@ function QuestionForm() {
           }}
           label={"Subject"}
           name={"subject_id"}
-          disabled={!values?.grade_id || !values?.year_id}
+          disabled={!canSelectSubject()}
         />
       </div>
       <div className={"flex flex-col gap-2"}>

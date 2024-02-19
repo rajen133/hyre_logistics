@@ -26,9 +26,8 @@ const AssignOptionalSubjectForm = memo(() => {
   const { values, setFieldValue } =
     useFormikContext<AssignOptionalSubjectFormInterface>();
   const { gradeSubjectOptions } = useOptionHook({
-    gradeID: values?.grade_id,
+    ...GradeGroupFormik.initialValue(values),
     fetchGradeSubject: true,
-    yearID: values?.year_id,
   });
   const setAssignedSubjectsHandler = async () => {
     const studentDetails = await getAssignedOptionalSubjectHandler(

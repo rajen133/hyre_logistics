@@ -39,6 +39,7 @@ function FilterComponent({
     haveYearFilter,
     haveGradeGroupFilter,
     haveSearchFilter,
+    hideSectionFilter,
   },
   submitValidation,
   configuration,
@@ -53,6 +54,7 @@ function FilterComponent({
   } = useContext(OptionContext);
   const isYearRequired = submitValidation?.isYearRequired;
   const isGradeRequired = submitValidation?.isGradeRequired;
+  const isExamRequired = submitValidation?.isExamRequired;
 
   const { getInformationOptionHandler } = useOptionHook();
   const [query, setQuery] = useSearchParams();
@@ -142,6 +144,9 @@ function FilterComponent({
       ...(haveYearFilter && isYearRequired
         ? { year_id: yup?.string().required("Year is required") }
         : {}),
+      ...(haveExamFilter && isExamRequired
+        ? { exam_id: yup?.string().required("Exam is required") }
+        : {}),
     })
     .concat(GradeGroupFormik.validationSchema);
 
@@ -194,7 +199,7 @@ function FilterComponent({
                     isNotRequired: !isGradeRequired,
                   }}
                   section={{
-                    hide: !haveGradeGroupFilter,
+                    hide: hideSectionFilter || !haveGradeGroupFilter,
                   }}
                   level={{
                     hide: !haveGradeGroupFilter,
@@ -213,7 +218,8 @@ function FilterComponent({
                       defaultLabel: "Select Exam",
                     }}
                     label={"Exam"}
-                    name={QueryStringEnum.EXAM_TYPE_ID}
+                    isRequired={isExamRequired}
+                    name={QueryStringEnum.EXAM_ID}
                   />
                 )}
                 {haveExamTypeFilter && (

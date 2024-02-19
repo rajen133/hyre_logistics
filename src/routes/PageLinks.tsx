@@ -84,7 +84,6 @@ const PageLinks = {
     listGradeExam: "/examinations/grade-exam",
     createGradeExam: "/examinations/grade-exam/create",
     editGradeExam: (id: string) => `/examinations/grade-exam/edit/${id}`,
-    gradeExamDetails: (id: string) => `/examinations/grade-exam/details/${id}`,
   },
   questionCategory: {
     list: "/question/category",

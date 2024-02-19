@@ -171,7 +171,7 @@ function AdBsForm({
         skipUpdateForAnotherDate={false}
         inputSize={inputSize}
         abbreviation={defaultLabel && "BS"}
-        name={`bs_name_default_${defaultName}`}
+        name={`${defaultName}_bs_name_default`}
         adDateFieldName={defaultName}
         label={defaultLabel}
         isRequired={isRequired}

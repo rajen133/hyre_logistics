@@ -4,13 +4,13 @@ import moment from "moment";
 import { AppContext, OptionContext } from "context";
 import { MySelectField } from "components";
 import { AD_BSForm, GradeGroupForm } from "contents";
-import { decodeGradeSubjectOptionsHandler } from "utils";
+import { decodeGradeSubjectOptionsHandler, GradeGroupFormik } from "utils";
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
 
 import { DataContext } from "../context";
 import { StudentAttendanceFormInterface } from "../interface";
-import { DateTypeEum } from "../../../interfaces";
+import { DateTypeEum } from "interfaces";
 
 function AttendanceFilterForm({ setFilterExecuted }) {
   const { values } = useFormikContext<StudentAttendanceFormInterface>();
@@ -20,9 +20,8 @@ function AttendanceFilterForm({ setFilterExecuted }) {
   const {
     handlers: { getDetailsHandler },
   } = useContext(DataContext);
-  const { gradeSubjectOptions } = useOptionHook({
-    yearID: values?.year_id,
-    gradeID: values?.grade_id,
+  const { gradeSubjectOptions, canSelectSubject } = useOptionHook({
+    ...GradeGroupFormik.initialValue(values),
     fetchGradeSubject: true,
   });
   const gradeDetails = gradeOptionsObject[values?.grade_id];
@@ -92,7 +91,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
             }}
             label={"Subject"}
             name={"subject_id"}
-            disabled={!values?.grade_id}
+            disabled={!canSelectSubject()}
           />
         ) : (
           <></>

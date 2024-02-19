@@ -58,8 +58,8 @@ function ResultPublishForm() {
   } = useContext(OptionContext);
   const { gradeExamOptions } = useOptionHook({
     fetchGradeExam: true,
-    gradeID: values?.grade_id,
-    yearID: values?.year_id,
+    grade_id: values?.grade_id,
+    year_id: values?.year_id,
   });
   return (
     <div className={"grid grid-cols-3 items-start gap-2"}>
