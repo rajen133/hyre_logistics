@@ -68,7 +68,7 @@ function MySelectField(
     className: "react-select-container",
     classNamePrefix: "custom-react-select",
     styles: {
-      control: (provided, state) => ({
+      control: (provided: any, state: any) => ({
         ...provided,
         border: isError
           ? "2px solid red"
@@ -88,38 +88,38 @@ function MySelectField(
           borderColor: "#007bff",
         },
       }),
-      valueContainer: (provided, state) => ({
+      valueContainer: (provided: any) => ({
         ...provided,
         padding: "0 10px",
         fontSize:
           inputSize === "sm" ? "12px" : inputSize === "md" ? "14px" : "16px",
       }),
-      input: (provided, state) => ({
+      input: (provided: any) => ({
         ...provided,
         margin: "0px",
         outline: "none",
         boxShadow: "none",
       }),
-      placeholder: (provided, state) => ({
+      placeholder: (provided: any) => ({
         ...provided,
         whiteSpace: "nowrap",
         color: "#cecece",
       }),
-      indicatorSeparator: (state) => ({
+      indicatorSeparator: (state: any) => ({
         ...state,
         display: "none",
         padding: "0px 0px",
       }),
 
-      clearIndicator: (state) => ({
+      clearIndicator: (state: any) => ({
         ...state,
         padding: "0px 0px",
       }),
-      dropdownIndicator: (state) => ({
+      dropdownIndicator: (state: any) => ({
         ...state,
         padding: "0px 5px",
       }),
-      indicatorsContainer: (provided, state) => ({
+      indicatorsContainer: (provided: any) => ({
         ...provided,
         padding: "0px 0px",
         // minHeight:
@@ -127,7 +127,7 @@ function MySelectField(
         // height:
         //   inputSize === "sm" ? "30px" : inputSize === "md" ? "35px" : "40px",
       }),
-      menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+      menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
     },
     value: field?.value ? getSelectedValue() : isMultiple ? [] : "",
     options: selectOptions,

@@ -256,6 +256,7 @@ export const AssignStudentRollFormikValues = {
     type: values?.type || "assign_roll_number",
     prefix: values?.prefix || "",
     autoGenerateRollNo: 0,
+    apply_for_all_student: 0,
     ...GradeGroupFormik.initialValue(values),
     students: values?.students || [],
   }),
@@ -264,9 +265,7 @@ export const AssignStudentRollFormikValues = {
     .shape({
       year_id: yup.string().required("Year is required"),
       grade_id: yup.string().required("Grade is required"),
-      students: yup
-        .array()
-        .of(yup.object().shape({}).concat(GradeGroupFormik?.validationSchema)),
+      students: yup.array().of(yup.object().shape({})),
     })
     .concat(GradeGroupFormik.validationSchema),
 };

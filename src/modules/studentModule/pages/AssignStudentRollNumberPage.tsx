@@ -8,6 +8,8 @@ import {
   MySelectField,
   MyTextField,
 } from "components";
+import { GradeGroupForm } from "contents";
+import { GradeGroupFormik } from "utils";
 import { Form, Formik, useFormikContext } from "formik";
 import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
 
@@ -16,8 +18,8 @@ import {
   AssignStudentRollFormikValues,
   generateRollNumberHandler,
 } from "../helpers";
-import { AssignStudentDetailsFormInterface } from "../interfaces";
 import { AssignRollNumberForm } from "../components";
+import { AssignStudentDetailsFormInterface } from "../interfaces";
 
 function AssignStudentRollNumberPage() {
   const [isLoading, setLoading] = useState(false);
@@ -62,31 +64,19 @@ function AssignStudentRollNumberPage() {
         payload.push({
           student_id: e?.id,
           roll_no: e?.roll_no,
-          year_id: values?.year_id,
-          grade_id: values?.grade_id,
-          level_id: values?.level_id,
-          stream_id: values?.stream_id,
-          section_id: values?.section_id,
+          ...GradeGroupFormik.initialValue(values),
         });
       } else if (values?.type === "upgrade_house") {
         if (!e?.house_id) return;
         payload.push({
           student_id: e?.id,
           house_id: e?.house_id,
-          year_id: values?.year_id,
-          grade_id: values?.grade_id,
-          level_id: values?.level_id,
-          stream_id: values?.stream_id,
-          section_id: values?.section_id,
+          ...GradeGroupFormik.initialValue(values),
         });
       } else if (values?.type === "upgrade_grade") {
         payload.push({
           student_id: e?.id,
-          year_id: values?.year_id,
-          grade_id: e?.grade_id,
-          level_id: e?.level_id,
-          stream_id: e?.stream_id,
-          section_id: e?.section_id,
+          ...GradeGroupFormik.initialValue(values),
         });
       }
     });
@@ -167,13 +157,26 @@ function AssignStudentRollNumberPage() {
                         <></>
                       )}
                     </div>
-
                     {values?.type === "assign_roll_number" && (
                       <MyCheckInput
                         inputSize={"sm"}
                         name={"autoGenerateRollNo"}
                         label={"Auto generate roll no."}
                       />
+                    )}{" "}
+                    {values?.type === "upgrade_grade" && (
+                      <div className={"flex  gap-2"}>
+                        <span className={"mt-7 text-gray-400 text-[14px]"}>
+                          Upgrade To:{" "}
+                        </span>
+                        <div className={"flex items-start gap-2"}>
+                          <GradeGroupForm
+                            showLabel
+                            prefixName={`to.`}
+                            inputSize={"sm"}
+                          />
+                        </div>
+                      </div>
                     )}
                   </div>
                   <AssignRollNumberForm />
@@ -201,6 +204,22 @@ function FormChangeListener() {
       ?.map((e) => AssignStudentRollFormikValues.studentFieldInitialValues(e));
     await setFieldValue("students", studentPayload);
   };
+  const upgradeGradeHandler = async () => {
+    if (values?.type !== "upgrade_grade") return;
+    let students = [...values?.students];
+    students = students?.map((e) => {
+      return {
+        ...e,
+        year_id: values?.to?.year_id,
+        grade_id: values?.to?.grade_id,
+        level_id: values?.to?.level_id,
+        stream_id: values?.to?.stream_id,
+        section_id: values?.to?.section_id,
+      };
+    });
+
+    await setFieldValue("students", students);
+  };
   const setRollNumberHandler = async () => {
     if (
       values?.autoGenerateRollNo &&
@@ -220,7 +239,7 @@ function FormChangeListener() {
           roll_no: newRollNumber,
         };
       });
-      setFieldValue("students", tempStudents || []);
+      await setFieldValue("students", tempStudents || []);
     }
   };
   useEffect(() => {
@@ -233,6 +252,18 @@ function FormChangeListener() {
     values?.section_id,
     values?.stream_id,
     values?.level_id,
+    values?.type,
+  ]);
+  useEffect(() => {
+    (async () => {
+      await upgradeGradeHandler();
+    })();
+  }, [
+    values?.to?.grade_id,
+    values?.to?.year_id,
+    values?.to?.section_id,
+    values?.to?.stream_id,
+    values?.to?.level_id,
     values?.type,
   ]);
 

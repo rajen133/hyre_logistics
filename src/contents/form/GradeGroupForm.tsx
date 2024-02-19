@@ -183,7 +183,7 @@ function GradeGroupForm({
               showSection && setFieldValue(fieldFormikName?.section, "");
               showStream && setFieldValue(fieldFormikName?.stream, "");
               showLabel && setFieldValue(fieldFormikName?.level, "");
-              typeof year?.onChange === "function" && year?.onChange(value);
+              typeof grade?.onChange === "function" && grade?.onChange(value);
             },
           }}
           label={showLabel ? "Grade" : ""}

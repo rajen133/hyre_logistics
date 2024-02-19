@@ -15,7 +15,8 @@ import { OptionContext } from "context";
 
 const AssignRollNumberForm = memo(() => {
   const navigate = useNavigate();
-  const { values } = useFormikContext<AssignStudentDetailsFormInterface>();
+  const { values, errors } =
+    useFormikContext<AssignStudentDetailsFormInterface>();
   const {
     options: { houseOptions },
   } = useContext(OptionContext);
@@ -24,6 +25,8 @@ const AssignRollNumberForm = memo(() => {
   const students = useMemo(() => {
     return values?.students;
   }, [values?.students?.length]);
+  console.log(values, errors);
+
   const TableContent = useMemo(() => {
     return (
       <VirtualTableComponent
