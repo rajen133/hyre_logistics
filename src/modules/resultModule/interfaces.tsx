@@ -12,9 +12,10 @@ export interface ResultFormikInterface extends GradeGroupFieldInterface {
 interface MarksInterface {
   pr: string;
   th: string;
+  cas?: string;
   total: string;
 }
-interface ResultInterface {
+export interface ResultInterface {
   gp: string;
   grade: string;
   subject_name: string;
@@ -24,6 +25,7 @@ interface ResultInterface {
       pr: string;
     };
     name: string;
+    id: string;
   };
   full_marks: MarksInterface;
   pass_marks: MarksInterface;
@@ -32,10 +34,12 @@ interface ResultInterface {
   grade_points: MarksInterface;
   obtained_marks: MarksInterface;
   obtained_grades: MarksInterface;
+  percentage: MarksInterface;
 }
 export interface StudentResultInterface {
   id: string;
   gpa: string;
+  percentage: string;
   year: string;
   dob_ad: string;
   dob_bs: string;
@@ -65,4 +69,21 @@ export interface ReportCardInterface {
   results: {
     [studentID: string]: StudentResultInterface;
   };
+}
+
+export interface ReportExamSubjectsInterface {
+  _id: string;
+  name: string;
+  havePR: boolean;
+  haveTH: boolean;
+  haveCAS: boolean;
+}
+
+export interface LedgerFilterFormInterface extends GradeGroupFieldInterface {
+  exam_id: string;
+  show_mark_obtained?: boolean;
+  show_grade_point?: boolean;
+  show_marks_out_of_100?: boolean;
+  show_grade?: boolean;
+  showSchoolDetails?: boolean;
 }

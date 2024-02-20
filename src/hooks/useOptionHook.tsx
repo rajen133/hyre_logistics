@@ -174,7 +174,10 @@ function UseOptionHook(props?: PropsInterface) {
       return [];
     }
   };
-  const getGradeExamHandler = async (gradeID: string, yearID: string) => {
+  const getGradeExamHandler = async (
+    gradeID: string,
+    yearID: string
+  ): Promise<GradeExamInterface[]> => {
     try {
       setGradeExamOptions([]);
       let res = await getApi(apiUrl.gradeExam.get_gradeExam, {
@@ -182,8 +185,9 @@ function UseOptionHook(props?: PropsInterface) {
         year_id: yearID,
       });
       setGradeExamOptions(res?.data);
+      return res?.data;
     } catch (err) {
-      setErrorState(true, err?.message);
+      return [];
     }
   };
   const canSelectSubject = () => {

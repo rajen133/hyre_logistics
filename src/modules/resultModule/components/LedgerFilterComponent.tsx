@@ -1,26 +1,24 @@
 import React, { useContext, useState } from "react";
 import { MyButton, MyCheckInput, MySelectField } from "components";
-import {
-  decodeGradeExamOptionsHandler,
-  decodeGradeOptionsHandler,
-  decodeSectionOptionsHandler,
-  decodeYearOptionsHandler,
-} from "utils";
-import { IconTypeEnum, SectionInterface } from "interfaces";
+import { decodeGradeExamOptionsHandler } from "utils";
+import { IconTypeEnum } from "interfaces";
 import { OptionContext } from "context";
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
-
-function LedgerFilterComponent({ printHandler }: { printHandler?() }) {
+import { GradeGroupForm } from "contents";
+interface propsInterface {
+  printHandler?();
+  from?: "ledger" | "marksheet";
+}
+function LedgerFilterComponent({ printHandler, from }: propsInterface) {
   const [isExporting, setExporting] = useState(false);
-  const { values, setFieldValue } = useFormikContext<any>();
+  const { values } = useFormikContext<any>();
   const { gradeExamOptions } = useOptionHook({
     year_id: values?.year_id,
     grade_id: values?.grade_id,
     fetchGradeExam: true,
   });
   const {
-    options: { yearOptions, gradeOptions },
     optionObjects: { examOptionsObject },
   } = useContext(OptionContext);
   const onExportHandler = async () => {
@@ -28,55 +26,13 @@ function LedgerFilterComponent({ printHandler }: { printHandler?() }) {
     printHandler();
     setExporting(false);
   };
-  let sectionOptions = (): SectionInterface[] => {
-    if (values?.grade_id) {
-      const sections = gradeOptions?.find(
-        (e) => e?.id === values?.grade_id
-      )?.sections;
-      return sections;
-    }
-    return [];
-  };
+
   return (
     <div className={"flex flex-col gap-2"}>
       <div className={"grid grid-cols-4 gap-2 items-start"}>
+        <GradeGroupForm showLabel={true} inputSize={"sm"} />
         <MySelectField
-          isRequired
-          label={"Year"}
-          option={{
-            selectOptions: decodeYearOptionsHandler(yearOptions),
-            defaultLabel: "Select Year",
-            callbackHandler() {
-              setFieldValue("section_id", "");
-              setFieldValue("exam_id", "");
-            },
-          }}
-          name={"year_id"}
-        />
-        <MySelectField
-          isRequired
-          label={"Grade"}
-          option={{
-            selectOptions: decodeGradeOptionsHandler(gradeOptions),
-            defaultLabel: "Select Grade",
-            callbackHandler() {
-              setFieldValue("section_id", "");
-              setFieldValue("exam_id", "");
-            },
-          }}
-          name={"grade_id"}
-        />
-        <MySelectField
-          isRequired
-          label={"Section"}
-          disabled={!values?.grade_id}
-          option={{
-            selectOptions: decodeSectionOptionsHandler(sectionOptions()),
-            defaultLabel: "Select Section",
-          }}
-          name={"section_id"}
-        />
-        <MySelectField
+          inputSize={"sm"}
           isRequired
           disabled={!values?.grade_id || !values?.year_id}
           label={"Exam"}
@@ -91,25 +47,73 @@ function LedgerFilterComponent({ printHandler }: { printHandler?() }) {
           name={"exam_id"}
         />
       </div>
-      <div className={"flex justify-between items-center "}>
-        <div>
-          <MyCheckInput
-            name={"showSchoolDetails"}
-            iconType={IconTypeEnum.CHECK}
-            label={"Show School Details"}
-          />
+      <div
+        className={
+          "flex justify-between items-center border-t-[1px] pt-2 mt-2 "
+        }
+      >
+        <div className={"flex items-center gap-2"}>
+          {from === "ledger" ? (
+            <>
+              <MyCheckInput
+                inputSize={"sm"}
+                name={"show_mark_obtained"}
+                iconType={IconTypeEnum.CHECK}
+                label={"Marks Obtained"}
+              />
+              <MyCheckInput
+                inputSize={"sm"}
+                name={"show_marks_out_of_100"}
+                iconType={IconTypeEnum.CHECK}
+                label={"Marks out of 100"}
+              />
+              <MyCheckInput
+                inputSize={"sm"}
+                name={"show_grade_point"}
+                iconType={IconTypeEnum.CHECK}
+                label={"Grade Point"}
+              />
+              <MyCheckInput
+                inputSize={"sm"}
+                name={"show_grade"}
+                iconType={IconTypeEnum.CHECK}
+                label={"Grade"}
+              />{" "}
+            </>
+          ) : (
+            <>
+              <MyCheckInput
+                inputSize={"sm"}
+                name={"showSchoolDetails"}
+                iconType={IconTypeEnum.CHECK}
+                label={"Show School Details"}
+              />
+            </>
+          )}
         </div>
         <div className={"flex items-center gap-2"}>
           {typeof printHandler === "function" && printHandler && (
             <MyButton
+              size={"sm"}
               isOutline
               onClick={onExportHandler}
               disabled={isExporting}
-              name={isExporting ? "Please wait..." : "Print"}
+              name={
+                isExporting
+                  ? "Please wait..."
+                  : from == "ledger"
+                  ? "Export"
+                  : "Print"
+              }
             />
           )}
-
-          <MyButton type={"submit"} name={"Submit"} />
+          <MyButton
+            size={"sm"}
+            type={"submit"}
+            isOutline
+            iconType={IconTypeEnum.FILTER}
+            name={"Filter"}
+          />
         </div>
       </div>
     </div>

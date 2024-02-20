@@ -30,6 +30,8 @@
     "@types/crypto-js": "^4.1.1",
     "@types/dot-object": "^2.1.6",
     "@types/react-beautiful-dnd": "^13.1.8",
+    "antd": "^5.14.1",
+    "antd-table-saveas-excel": "^2.2.1",
     "axios": "^1.6.0",
     "axios-mock-adapter": "^1.21.5",
     "chart.js": "^4.4.1",

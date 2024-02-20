@@ -27,7 +27,7 @@ function MarksheetPage() {
     typeof report === "object" && Object.values(report)?.length > 0;
   return (
     <PageTemplate
-      title={"Ledger"}
+      title={"Marksheet"}
       breadcrumb={[
         {
           name: "Result",

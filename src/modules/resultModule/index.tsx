@@ -3,6 +3,7 @@ import { Route } from "react-router-dom";
 
 import {
   EditResultPage,
+  LedgerPage,
   ImportResultPage,
   MarksheetPage,
   ResultPublishPage,
@@ -33,8 +34,17 @@ function Index() {
             <MarksheetPage />
           </AuthWrapper>
         }
+      />{" "}
+      <Route
+        path={"ledger"}
+        element={
+          <AuthWrapper
+            permission={BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS}
+          >
+            <LedgerPage />
+          </AuthWrapper>
+        }
       />
-      {/*TODO: add PERMISSION_SLUG*/}
       <Route path={"publish"} element={<ResultPublishPage />} />
       <Route path={"import"} element={<ImportResultPage />} />
     </Route>

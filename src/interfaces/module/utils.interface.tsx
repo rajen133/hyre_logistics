@@ -7,7 +7,7 @@ export interface AttendanceInterface {
 export interface GradeGroupFieldInterface {
   year_id: string;
   grade_id: string;
-  section_id: string;
+  section_id?: string;
   stream_id?: string;
   level_id?: string;
   // just to validate stream and level

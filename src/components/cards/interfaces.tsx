@@ -27,6 +27,7 @@ export interface FilterComponentInterface {
     inputNumberColumns?: number;
     showInLineFilterButton?: boolean;
     filterRightChildren?: any;
+    filterLeftChildren?: any;
     onSubmitHandler?(query?: any);
     hideSubmitValuesInQuery?: boolean;
   };

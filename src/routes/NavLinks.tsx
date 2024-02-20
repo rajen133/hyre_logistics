@@ -186,6 +186,12 @@ export const NavLinks: NavLinkInterface[] = [
         slug: BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS,
       },
       {
+        path: PageLinks?.result?.ledger,
+        name: "Ledger",
+        id: "submenu-ledger",
+        slug: BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS,
+      },
+      {
         path: PageLinks?.result?.publish,
         name: "Publish",
         id: "submenu-publish", // TODO: add slug
