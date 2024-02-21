@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
@@ -35,8 +35,15 @@ function SMSPage() {
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-between items-center"}>
-          <div></div>
+        <div className={"flex justify-end items-center gap-2"}>
+          <AuthWrapper hideChild adminOnly>
+            <MyButton
+              colorType={"blue"}
+              isOutline
+              name={"Purchase SMS Package"}
+              onClick={() => navigate(PageLinks.sms.purchase_package)}
+            />
+          </AuthWrapper>{" "}
           <AuthWrapper hideChild permission={BusinessPermissionEnum.SMS_CREATE}>
             <MyButton
               colorType={"primary"}
@@ -53,6 +60,7 @@ function SMSPage() {
           column={SMSTableColumns({})}
           dataSource={lists}
         />
+        <Outlet />
       </div>
     </PageTemplate>
   );

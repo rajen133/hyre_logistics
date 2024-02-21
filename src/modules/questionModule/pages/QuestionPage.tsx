@@ -29,12 +29,12 @@ function QuestionPage() {
     level_id,
     stream_id,
     question_category_id,
-    question_type_id,
+    question_type,
   } = usePageQueryHook();
   const query = {
     grade_id,
     subject_id,
-    question_type_id,
+    question_type,
     question_category_id,
     level_id,
     stream_id,
@@ -48,7 +48,7 @@ function QuestionPage() {
     level_id,
     stream_id,
     question_category_id,
-    question_type_id,
+    question_type,
   ]);
   return (
     <PageTemplate title={"Question"}>
@@ -59,6 +59,7 @@ function QuestionPage() {
             haveSubjectFilter: true,
             haveQuestionCategoryFilter: true,
             haveQuestionTypeFilter: true,
+            hideSectionFilter: true,
           }}
           configuration={{
             inputNumberColumns: 4,

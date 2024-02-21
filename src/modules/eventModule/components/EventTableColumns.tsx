@@ -54,7 +54,7 @@ function EventTableColumn(query: any): TableColumnInterface<EventInterface>[] {
       render(renderData) {
         return (
           <span>
-            {renderData?.event_type_id === EventTypeEnum.EVENTS
+            {renderData?.event_type === EventTypeEnum.EVENTS
               ? "Event"
               : "Holiday"}
           </span>

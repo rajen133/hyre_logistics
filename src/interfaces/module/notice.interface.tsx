@@ -25,3 +25,10 @@ export interface SMSInterface extends GradeGroupFieldInterface {
   recipient?: string[];
   recipients?: string;
 }
+
+export interface SMSPackageInterface {
+  package_name: string;
+  package_code: string;
+  sms_count: number;
+  price: number;
+}

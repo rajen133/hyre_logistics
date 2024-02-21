@@ -119,7 +119,9 @@ function UserPreferencePage() {
           </div>
           {isAdmin && (
             <>
-              <div className={"grid grid-cols-3  border-b-[1px] py-4"}>
+              <div
+                className={"grid grid-cols-3 items-center border-b-[1px] py-4"}
+              >
                 <div className={""}>
                   <span>Weekend</span>
                 </div>

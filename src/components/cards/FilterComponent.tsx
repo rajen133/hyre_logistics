@@ -69,12 +69,12 @@ function FilterComponent({
     subject_id,
     date,
     exam_id,
-    question_type_id,
+    question_type,
     question_category_id,
     notice_type_id,
     search,
     exam_type_id,
-    event_type_id,
+    event_type,
     event_target_id,
   } = usePageQueryHook();
   const eventTargetOptions = getEventTargetOptionHandler();
@@ -115,14 +115,11 @@ function FilterComponent({
     haveEventTargetFilter &&
       query.set(QueryStringEnum.EVENT_TARGET_ID, values?.event_target_id || "");
     haveEventTypeFilter &&
-      query.set(QueryStringEnum.EVENT_TYPE_ID, values?.event_type_id || "");
+      query.set(QueryStringEnum.EVENT_TYPE, values?.event_type || "");
     haveQuestionCategoryFilter &&
       query.set(QueryStringEnum.NOTICE_TYPE_ID, values?.notice_type_id || "");
     haveQuestionTypeFilter &&
-      query.set(
-        QueryStringEnum.QUESTION_TYPE_ID,
-        values?.question_type_id || ""
-      );
+      query.set(QueryStringEnum.QUESTION_TYPE, values?.question_type || "");
     haveNoticeTypeFilter &&
       query.set(QueryStringEnum.NOTICE_TYPE_ID, values?.notice_type_id || "");
     haveExamTypeFilter &&
@@ -164,12 +161,12 @@ function FilterComponent({
         subject_id: subject_id || "",
         date: date || "",
         exam_id: exam_id || "",
-        question_type_id: question_type_id || "",
+        question_type: question_type || "",
         question_category_id: question_category_id || "",
         notice_type_id: notice_type_id || "",
         search: search || "",
         exam_type_id: exam_type_id || "",
-        event_type_id: event_type_id || "",
+        event_type: event_type || "",
         event_target_id: event_target_id || "",
       }}
       onSubmit={onSubmit}
@@ -267,7 +264,7 @@ function FilterComponent({
                       defaultLabel: "Select Type",
                     }}
                     label={"Question Type"}
-                    name={QueryStringEnum.QUESTION_TYPE_ID}
+                    name={QueryStringEnum.QUESTION_TYPE}
                   />
                 )}
                 {haveStaffTypeFilter && (
@@ -302,7 +299,7 @@ function FilterComponent({
                       defaultLabel: "Select Event Type",
                     }}
                     label={"Event Type"}
-                    name={QueryStringEnum.EVENT_TYPE_ID}
+                    name={QueryStringEnum.EVENT_TYPE}
                   />
                 )}
                 {haveNoticeTypeFilter && (

@@ -6,6 +6,7 @@ import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 
 import { EditNoticePage, NoticePage, SMSPage, EditSMSPage } from "./pages";
 import ContextProvider from "./context";
+import { PurchaseSMSPackageModal } from "./modal";
 
 function Index() {
   return (
@@ -44,7 +45,16 @@ function Index() {
               <SMSPage />{" "}
             </AuthWrapper>
           }
-        />
+        >
+          <Route
+            path={"purchase"}
+            element={
+              <AuthWrapper adminOnly={true}>
+                <PurchaseSMSPackageModal />
+              </AuthWrapper>
+            }
+          />
+        </Route>
         <Route
           path={"create"}
           element={

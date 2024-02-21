@@ -25,7 +25,7 @@ export interface QuestionInterface extends GradeGroupFieldInterface {
   type: QuestionTextTypeEnum;
   subject_id: string;
   question: string;
-  question_type_id: QuestionTypeEnum;
+  question_type: QuestionTypeEnum;
   question_category_id: string;
   marks: number;
   unit: number;

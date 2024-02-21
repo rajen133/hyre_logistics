@@ -23,7 +23,7 @@ export interface EventInterface extends GradeGroupFieldInterface {
   start_time: string;
   end_time: string;
   visibility: EventVisibilityEnum;
-  event_type_id: EventTypeEnum;
+  event_type: EventTypeEnum;
   compulsory_to_attend: number;
   target: TargetEnum;
   invitees: string[];

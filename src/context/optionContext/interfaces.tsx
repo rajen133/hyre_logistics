@@ -18,6 +18,7 @@ import {
   StreamInterface,
   LevelInterface,
   UserInterface,
+  SMSPackageInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -41,6 +42,7 @@ export interface OptionContextInterface {
     streamOptions: StreamInterface[];
     gradeLevelOptions: LevelInterface[];
     usersOptions: UserInterface[];
+    smsPackageOptions: SMSPackageInterface[];
   };
   optionObjects: {
     staffOptionsObject: {
@@ -100,6 +102,7 @@ export interface OptionContextInterface {
   };
   handlers: {
     getYearTypeOptionsHandler();
+    getSMSPackageOptionsHandler();
     getRoomOptionsHandler();
     getGradeLevelOptionsHandler();
     getStreamOptionsHandler();

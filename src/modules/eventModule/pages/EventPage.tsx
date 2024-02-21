@@ -18,20 +18,20 @@ import { EventTableColumns } from "../components";
 
 function EventPage() {
   const navigate = useNavigate();
-  const { event_type_id, event_target_id, date } = usePageQueryHook();
+  const { event_type, event_target_id, date } = usePageQueryHook();
   const {
     events,
     isLoading,
     handlers: { getEventHandler },
   } = useContext(EventContext);
   const query = {
-    event_type_id: event_type_id,
+    event_type: event_type,
     target: event_target_id,
     date: date,
   };
   useEffect(() => {
     getEventHandler(query);
-  }, [event_target_id, event_type_id, date]);
+  }, [event_target_id, event_type, date]);
 
   return (
     <PageTemplate

@@ -41,7 +41,11 @@ function BookForm() {
           isRequired
           label={"Book Condition"}
         />
-        <GradeGroupForm year={{ hide: true }} showLabel />
+        <GradeGroupForm
+          section={{ hide: true }}
+          year={{ hide: true }}
+          showLabel
+        />
         <MySelectField
           option={{
             selectOptions: decodeRoomOptionsHandler(roomOptions),

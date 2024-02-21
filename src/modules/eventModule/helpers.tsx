@@ -19,7 +19,7 @@ export const EventFormikValues = {
       ...(values?.end_time ? { end_time: values?.end_time } : {}),
       ...(values?.thumbnail ? { thumbnail: values?.thumbnail } : {}),
       visibility: values?.visibility || EventVisibilityEnum.OPEN,
-      event_type_id: values?.event_type_id || EventTypeEnum.EVENTS,
+      event_type: values?.event_type || EventTypeEnum.EVENTS,
       compulsory_to_attend: values?.compulsory_to_attend || 0,
       target: values?.target || TargetEnum.ALL,
       ...GradeGroupFormik.initialValue(values),

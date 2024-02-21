@@ -109,6 +109,7 @@ const PageLinks = {
   sms: {
     list: "/notification/sms",
     create: "/notification/sms/create",
+    purchase_package: "/notification/sms/purchase",
     edit: (id: string) => `/notification/sms/edit/${id}`,
   },
   result: {

@@ -5,8 +5,12 @@ import { useParams } from "react-router-dom";
 
 import { AppContext } from "context";
 import { PageTemplate } from "templates";
-import { ParamsStringEnum } from "interfaces";
-import { FormSubmitButtonsComponent, MyTextField } from "components";
+import { DateTypeEum, IconTypeEnum, ParamsStringEnum } from "interfaces";
+import {
+  FormSubmitButtonsComponent,
+  MyCheckInput,
+  MyTextField,
+} from "components";
 
 import { LibrarySettingFormikValue } from "../helpers";
 import { BookDataContext } from "../context";
@@ -55,39 +59,76 @@ function EditLibrarySettingPage() {
       >
         {({ isSubmitting }) => {
           return (
-            <Form className={"flex flex-col gap-5"}>
-              <div className={"grid grid-cols-3 gap-2"}>
-                <MyTextField
-                  name={"default_validity_day"}
-                  placeholder={"eg: 5"}
-                  type={"number"}
-                  label={"Default Validity Day"}
-                />
-                <MyTextField
-                  name={"base_fine_student"}
-                  placeholder={"eg: 5"}
-                  type={"number"}
-                  label={"Fine Base for Student"}
-                />
-                <MyTextField
-                  name={"per_day_fine_student"}
-                  placeholder={"eg: 5"}
-                  type={"number"}
-                  label={"Fine Per day for Student"}
-                />
-                <MyTextField
-                  name={"base_fine_staff"}
-                  placeholder={"eg: 5"}
-                  type={"number"}
-                  label={"Fine Base for Staff"}
-                />
-                <MyTextField
-                  name={"per_day_fine_staff"}
-                  placeholder={"eg: 5"}
-                  type={"number"}
-                  label={"Fine Per day for Staff "}
-                />
+            <Form className={"flex flex-col "}>
+              <div
+                className={"grid items-center grid-cols-3 border-b-[1px] py-3"}
+              >
+                <div className={""}>
+                  <span>Default Validity Day</span>
+                </div>
+                <div className={"flex items-center gap-10 col-span-2"}>
+                  <MyTextField
+                    name={"default_validity_day"}
+                    placeholder={"eg: 5"}
+                    type={"number"}
+                  />
+                </div>
               </div>
+              <div
+                className={"grid items-center grid-cols-3 border-b-[1px] py-3"}
+              >
+                <div className={""}>
+                  <span>Fine Base for Student</span>
+                </div>
+                <div className={"flex items-center gap-10 col-span-2"}>
+                  <MyTextField
+                    name={"base_fine_student"}
+                    placeholder={"eg: 5"}
+                    type={"number"}
+                  />
+                </div>
+              </div>
+              <div
+                className={"grid items-center grid-cols-3 border-b-[1px] py-3"}
+              >
+                <div className={""}>
+                  <span>Fine Per day for Student</span>
+                </div>
+                <div className={"flex items-center gap-10 col-span-2"}>
+                  <MyTextField
+                    name={"per_day_fine_student"}
+                    placeholder={"eg: 5"}
+                    type={"number"}
+                  />
+                </div>
+              </div>
+              <div
+                className={"grid items-center grid-cols-3 border-b-[1px] py-3"}
+              >
+                <div className={""}>
+                  <span>Fine Base for Staff</span>
+                </div>
+                <div className={"flex items-center gap-10 col-span-2"}>
+                  <MyTextField
+                    name={"base_fine_staff"}
+                    placeholder={"eg: 5"}
+                    type={"number"}
+                  />
+                </div>
+              </div>
+              <div className={"grid items-center grid-cols-3 py-3"}>
+                <div className={""}>
+                  <span>Fine Per day for Staff</span>
+                </div>
+                <div className={"flex items-center gap-10 col-span-2"}>
+                  <MyTextField
+                    name={"per_day_fine_staff"}
+                    placeholder={"eg: 5"}
+                    type={"number"}
+                  />
+                </div>
+              </div>
+
               <FormSubmitButtonsComponent
                 submitButton={{
                   isLoading: isSubmitting,

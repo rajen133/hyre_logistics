@@ -25,7 +25,7 @@ import { QuestionFormikInterface } from "../interface";
 import { QuestionFormikValue } from "../helpers";
 
 function QuestionForm() {
-  const { values } = useFormikContext<QuestionFormikInterface>();
+  const { values, errors } = useFormikContext<QuestionFormikInterface>();
   const {
     options: { questionCategoryOptions },
     optionObjects: { subjectOptionsObject },
@@ -35,11 +35,11 @@ function QuestionForm() {
     fetchGradeSubject: true,
     ...GradeGroupFormik.initialValue(values),
   });
-
+  console.log(values, errors);
   return (
     <>
       <div className={"grid grid-cols-3 gap-4 items-start"}>
-        <GradeGroupForm showLabel />
+        <GradeGroupForm section={{ hide: true }} showLabel />
         <MySelectField
           isRequired
           option={{
@@ -59,14 +59,14 @@ function QuestionForm() {
             <div className={"input_label"}>Question Type</div>
             <div className={"flex items-center gap-10"}>
               <MyCheckInput
-                iconType={IconTypeEnum.CHECK}
+                iconType={IconTypeEnum.RADIO}
                 valueMustCheck
                 name={"question_type"}
                 defaultValue={QuestionTypeEnum.SUBJECTIVE}
                 label={"Subjective"}
               />
               <MyCheckInput
-                iconType={IconTypeEnum.CHECK}
+                iconType={IconTypeEnum.RADIO}
                 valueMustCheck
                 name={"question_type"}
                 label={"Objective"}
@@ -91,11 +91,11 @@ function QuestionForm() {
                 name={"type"}
                 defaultValue={QuestionTextTypeEnum.TEXT}
                 label={"Text"}
-                iconType={IconTypeEnum.CHECK}
+                iconType={IconTypeEnum.RADIO}
                 valueMustCheck
               />
               <MyCheckInput
-                iconType={IconTypeEnum.CHECK}
+                iconType={IconTypeEnum.RADIO}
                 valueMustCheck
                 name={"type"}
                 label={"Image"}
@@ -137,7 +137,7 @@ function QuestionForm() {
         </div>
       </div>
       <div>
-        {values?.question_type_id === QuestionTypeEnum.SUBJECTIVE ? (
+        {values?.question_type == QuestionTypeEnum.SUBJECTIVE ? (
           <div className={"grid grid-cols-3 gap-4"}>
             <div className={"col-span-2"}>
               <MyTextAreaInput
@@ -181,14 +181,14 @@ function QuestionForm() {
                               >
                                 <div className={"flex items-center gap-2"}>
                                   <MyCheckInput
-                                    iconType={IconTypeEnum.CHECK}
+                                    iconType={IconTypeEnum.RADIO}
                                     valueMustCheck
                                     name={`answers.${key}.type`}
                                     defaultValue={QuestionTextTypeEnum.TEXT}
                                     label={"Text"}
                                   />
                                   <MyCheckInput
-                                    iconType={IconTypeEnum.CHECK}
+                                    iconType={IconTypeEnum.RADIO}
                                     valueMustCheck
                                     name={`answers.${key}.type`}
                                     label={"Image"}

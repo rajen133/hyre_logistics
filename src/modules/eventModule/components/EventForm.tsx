@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 import { useFormikContext } from "formik";
 import {
   EventInterface,
@@ -14,17 +14,10 @@ import {
   MyUploadFile,
 } from "components";
 import { getEventTargetOptionHandler } from "utils";
-import { OptionContext } from "context";
-import { useOptionHook } from "hooks";
 import { AD_BSForm, GradeGroupForm } from "contents";
 
 function EventForm() {
   const { values } = useFormikContext<EventInterface>();
-  const {
-    options: { gradeOptions },
-  } = useContext(OptionContext);
-  const { getSectionOptionsHandler } = useOptionHook();
-  const sectionOptions = getSectionOptionsHandler(values?.grade_id);
   return (
     <>
       <div className={"grid grid-cols-3 gap-3 items-center"}>
@@ -42,7 +35,7 @@ function EventForm() {
             defaultValue={EventTypeEnum.EVENTS}
           />
         </div>
-        {values.event_type_id !== EventTypeEnum.HOLIDAY && (
+        {values.event_type !== EventTypeEnum.HOLIDAY && (
           <>
             <div className={"flex items-center gap-5"}>
               <span>All Day Event</span>
@@ -83,7 +76,7 @@ function EventForm() {
       <div className={"grid grid-cols-3 gap-3 items-start"}>
         <AD_BSForm name={"date"} label={"Date"} isRequired />
         {!values?.all_day_event &&
-        values?.event_type_id !== EventTypeEnum.HOLIDAY ? (
+        values?.event_type !== EventTypeEnum.HOLIDAY ? (
           <>
             <MyTextField
               type={"time"}

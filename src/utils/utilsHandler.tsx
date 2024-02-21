@@ -59,6 +59,10 @@ export const HealthOptionObj = {
   2: "Complicated Disease",
 };
 
+export function commaSeparator(number) {
+  if (!number) return number;
+  return new Intl.NumberFormat("en-IN").format(number);
+}
 export function capitalizeAfterSpace(str: string) {
   if (!str) return;
   return str

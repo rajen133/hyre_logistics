@@ -18,9 +18,9 @@ function usePageQueryHooks() {
   const search = query.get(QueryStringEnum.SEARCH);
   const exam_id = query.get(QueryStringEnum.EXAM_ID);
   const event_target_id = query.get(QueryStringEnum.EVENT_TARGET_ID);
-  const event_type_id = query.get(QueryStringEnum.EVENT_TYPE_ID);
+  const event_type = query.get(QueryStringEnum.EVENT_TYPE);
   const notice_type_id = query.get(QueryStringEnum.NOTICE_TYPE_ID);
-  const question_type_id = query.get(QueryStringEnum.QUESTION_TYPE_ID);
+  const question_type = query.get(QueryStringEnum.QUESTION_TYPE);
   const question_category_id = query.get(QueryStringEnum.QUESTION_CATEGORY_ID);
   const exam_type_id = query.get(QueryStringEnum.EXAM_TYPE_ID);
   return {
@@ -35,11 +35,11 @@ function usePageQueryHooks() {
     subject_id,
     exam_id,
     event_target_id,
-    event_type_id,
+    event_type,
     notice_type_id,
     date,
     search,
-    question_type_id,
+    question_type,
     question_category_id,
     exam_type_id,
   };

@@ -18,7 +18,7 @@ import { DataContext } from "../context";
 
 function GradeExamPage() {
   const navigate = useNavigate();
-  const { year_id, grade_id, exam_id, level_id, stream_id, section_id } =
+  const { year_id, grade_id, exam_id, level_id, stream_id } =
     usePageQueryHook();
   const {
     lists,
@@ -31,13 +31,12 @@ function GradeExamPage() {
     exam_id,
     level_id,
     stream_id,
-    section_id,
   };
   const GradeExamTable = GradeExamColumns(query);
 
   useEffect(() => {
     getListsHandler(query);
-  }, [exam_id, grade_id, year_id, level_id, stream_id, section_id]);
+  }, [exam_id, grade_id, year_id, level_id, stream_id]);
   return (
     <PageTemplate
       title={"Grade wise Exam"}
@@ -53,6 +52,7 @@ function GradeExamPage() {
             haveExamFilter: true,
             haveYearFilter: true,
             haveGradeGroupFilter: true,
+            hideSectionFilter: true,
           }}
           configuration={{
             inputNumberColumns: 4,

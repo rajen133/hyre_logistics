@@ -15,10 +15,10 @@ export enum QueryStringEnum {
   SUBJECT_ID = "subject_id",
   EXAM_ID = "exam_id",
   EXAM_TYPE_ID = "exam_type_id",
-  EVENT_TYPE_ID = "event_type_id",
+  EVENT_TYPE = "event_type",
   EVENT_TARGET_ID = "event_target_id",
   NOTICE_TYPE_ID = "notice_type_id",
-  QUESTION_TYPE_ID = "question_type_id",
+  QUESTION_TYPE = "question_type",
   QUESTION_CATEGORY_ID = "question_category_id",
 }
 

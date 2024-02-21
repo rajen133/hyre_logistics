@@ -1,8 +1,7 @@
 import React from "react";
 import { getIconHelper } from "utils";
 import { IconTypeEnum } from "interfaces";
-import { PageLinks } from "../../../routes";
-import { useNavigate } from "react-router-dom";
+import { PageLinks } from "routes";
 
 function TotalCardComponent({
   type,
@@ -16,7 +15,6 @@ function TotalCardComponent({
   const TeacherIcon = getIconHelper(IconTypeEnum.TEACHER);
   const StaffIcon = getIconHelper(IconTypeEnum.STAFF);
   const SystemUserIcon = getIconHelper(IconTypeEnum.USER);
-  const navigate = useNavigate();
   switch (type) {
     case "student":
       title = "Total Students";
@@ -50,7 +48,7 @@ function TotalCardComponent({
   return (
     <div
       // onClick={() => navigateLink && navigate(navigateLink)}
-      className={`flex items-center gap-3 justify-start pl-4 py-2 ${bgColor} rounded-md cursor-pointer hover:bg-opacity-60`}
+      className={`flex items-center gap-3 justify-start pl-4 py-2 ${bgColor} rounded-md cursor-default`}
     >
       <div className={`${iconColor} text-white p-3 text-[20px] rounded-md`}>
         <Icon />

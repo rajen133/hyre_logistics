@@ -12,13 +12,15 @@ import {
   SMSInterface,
 } from "interfaces";
 
-export const SMSDataContext = createContext<
-  ModuleDataContextInterface<SMSInterface>
->({
+interface ContextInterface extends ModuleDataContextInterface<SMSInterface> {
+  purchasePackageHandler(values, callback?: HandlerCallbackInterface);
+}
+export const SMSDataContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
   lists: [],
   details: undefined,
+  purchasePackageHandler(values, callback) {},
   handlers: {
     getListsHandler(query) {},
     getDetailsHandler(itemId) {},
@@ -99,6 +101,26 @@ const DataContextProvider = ({ children }) => {
         setLoadingState(false);
       }
     },
+    purchasePackageHandler: async (
+      values,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res: any = await postApi(apiUrl.auth.post_purchase_sms, values);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message);
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error"
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
@@ -130,6 +152,7 @@ const DataContextProvider = ({ children }) => {
     details,
     lists,
     handlers: dataHandlers,
+    purchasePackageHandler: dataHandlers.purchasePackageHandler,
   };
 
   return (

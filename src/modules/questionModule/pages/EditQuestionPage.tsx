@@ -17,6 +17,7 @@ import { DataContext } from "../context";
 import { QuestionForm } from "../components";
 import { QuestionFormikValue } from "../helpers";
 import { QuestionFormikInterface } from "../interface";
+import { GradeGroupFormik } from "utils";
 
 function EditQuestionPage() {
   const params = useParams<ParamsStringEnum>();
@@ -43,17 +44,14 @@ function EditQuestionPage() {
     let values: Partial<QuestionFormikInterface> = { ...val };
     let payload = {
       ...(values?.id && { id: values?.id }),
-      year_id: values?.year_id,
-      grade_id: values?.grade_id,
-      level_id: values?.level_id,
-      stream_id: values?.stream_id,
+      ...GradeGroupFormik.initialValue(values),
       subject_id: values?.subject_id,
       type: values?.type,
       unit:
         typeof values?.unit === "string"
           ? parseInt(values?.unit)
           : values?.unit,
-      question_type_id: values?.question_type_id,
+      question_type: values?.question_type,
       question_category_id: values?.question_category_id,
       marks:
         typeof values?.marks === "string"
@@ -63,7 +61,7 @@ function EditQuestionPage() {
         values?.type === QuestionTextTypeEnum.TEXT
           ? values?.question
           : values?.question_image,
-      ...(values?.question_type_id === QuestionTypeEnum.SUBJECTIVE
+      ...(values?.question_type === QuestionTypeEnum.SUBJECTIVE
         ? { answer: values?.answer }
         : {
             answers: Array?.isArray(values?.answers)
@@ -80,7 +78,7 @@ function EditQuestionPage() {
           }),
 
       // only if objective
-      ...(values?.question_type_id === QuestionTypeEnum.OBJECTIVE
+      ...(values?.question_type === QuestionTypeEnum.OBJECTIVE
         ? { correct_answer: values?.correct_answer }
         : {}),
     };

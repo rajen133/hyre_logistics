@@ -39,6 +39,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     usersOptionsObject: {},
   },
   options: {
+    smsPackageOptions: [],
     usersOptions: [],
     streamOptions: [],
     gradeLevelOptions: [],
@@ -60,6 +61,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptions: [],
   },
   handlers: {
+    getSMSPackageOptionsHandler() {},
     getUserOptionHandler() {},
     getStreamOptionsHandler() {},
     getGradeLevelOptionsHandler() {},
@@ -89,6 +91,7 @@ const OptionProvider = ({ children }) => {
   } = useContext(AppContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const [yearType, setYearType] = useState([]);
+  const [smsPackageOptions, setSMSPackageOptions] = useState([]);
   const [staffOptions, setStaffOptions] = useState([]);
   const [gradeOptions, setGradeOptions] = useState([]);
   const [subjectOptions, setSubjectOptions] = useState([]);
@@ -247,6 +250,12 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(apiUrl.yearType.get_yearType);
         setYearType(res?.data);
+      } catch (err) {}
+    },
+    getSMSPackageOptionsHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.auth.get_sms_package);
+        setSMSPackageOptions(res?.data);
       } catch (err) {}
     },
     getUserOptionHandler: async () => {
@@ -556,6 +565,7 @@ const OptionProvider = ({ children }) => {
       roomOptions,
       rackOptions,
       bookOptions,
+      smsPackageOptions,
     },
     handlers,
   };

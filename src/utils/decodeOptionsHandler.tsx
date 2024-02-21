@@ -30,6 +30,7 @@ import {
   GradeExamInterface,
   UserInterface,
   GradeSubjectInterface,
+  SMSPackageInterface,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
@@ -70,6 +71,16 @@ export const decodeUserOptionsHandler = (
     return {
       label: e?.name,
       value: e?.id,
+    };
+  });
+};
+export const decodeSMSPackageOptionsHandler = (
+  data: SMSPackageInterface[]
+): SelectOptionInterface[] => {
+  return data?.map((e) => {
+    return {
+      label: e?.package_name,
+      value: e?.package_code,
     };
   });
 };
