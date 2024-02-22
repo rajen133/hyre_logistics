@@ -45,7 +45,9 @@ export default function MyPasswordField({
           {isToggle ? <AiFillEye /> : <AiOutlineEyeInvisible />}
         </div>
       </div>
-      {isError && <span className="input_textError">* {meta.error}</span>}
+      {isError && meta?.error?.trim() && (
+        <span className={`input_textError`}>* {meta.error}</span>
+      )}
     </div>
   );
 }

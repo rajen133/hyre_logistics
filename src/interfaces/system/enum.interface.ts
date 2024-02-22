@@ -29,6 +29,7 @@ export enum ParamsStringEnum {
 
 export enum IconTypeEnum {
   ADD = "ADD",
+  MESSAGE = "MESSAGE",
   COPY = "COPY",
   FILTER = "FILTER",
   CONFIGURATION = "CONFIGURATION",

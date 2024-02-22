@@ -9,6 +9,12 @@ export default {
     post_login: "/admin/api/v1/login",
     post_changePassword: "/admin/api/v1/password/change",
   },
+  forgotPassword: {
+    post_search: "/admin/api/v1/forgot-password/search/user",
+    post_validate_send_otp: "/admin/api/v1/forgot-password/validate-user",
+    post_validate_otp: "/admin/api/v1/forgot-password/validate-otp",
+    post_reset_password: "/admin/api/v1/forgot-password/reset",
+  },
   file: {
     post_uploadFile: "/file/api/v1/upload",
     post_deleteFile: "/file/api/v1/delete",

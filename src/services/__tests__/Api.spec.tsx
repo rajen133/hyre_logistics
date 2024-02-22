@@ -137,7 +137,7 @@ describe("Api", () => {
       formData.append("age", "30");
       mockAxios.onPost("/data", formData).reply(404, responseData);
       await expect(api.postFormApi("/data", formData)).rejects.toThrowError(
-        "Routes not found"
+        responseData.message
       );
     });
   });

@@ -1,8 +1,9 @@
-import { BookTypeEnum, QueryStringEnum } from "../interfaces";
+import { BookTypeEnum, QueryStringEnum } from "interfaces";
 
 const PageLinks = {
   auth: {
     login: "/auth/login",
+    forgotPassword: "/auth/forgot-password",
   },
   dashboard: "/",
   profile: {

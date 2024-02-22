@@ -105,8 +105,6 @@ const AppProvider = ({ children }) => {
           getCurrentProfileHandler(),
           getLibrarySettingHandler(),
         ]);
-      } else {
-        await logoutRedirectHandler();
       }
     } catch (err) {
       // setErrorState(true, err?.message);

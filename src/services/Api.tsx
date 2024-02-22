@@ -7,11 +7,13 @@ import { getAuthToken } from "utils";
 function Api() {
   const handleError = (error) => {
     if (error?.response?.status === 401) {
-      throw error?.response?.data?.message !== ""
+      throw error?.response?.data?.message
         ? new Error(error?.response?.data?.message)
         : new Error("Login expired");
     } else if (error?.response?.status === 404) {
-      throw new Error("Routes not found");
+      throw error?.response?.data?.message
+        ? new Error(error?.response?.data?.message)
+        : new Error("Routes not found");
     } else {
       if (error?.response?.data) {
         throw error?.response?.data;
