@@ -126,15 +126,6 @@ function EventForm() {
           />
         </div>
       )}
-      <div>
-        <MySelectField
-          option={{
-            selectOptions: [],
-          }}
-          label={"Invite attendees"}
-          name={"invitees"}
-        />
-      </div>
     </>
   );
 }

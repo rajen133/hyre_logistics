@@ -1,14 +1,20 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
-import { AuthWrapper } from "components";
 
-import { AssignmentPage, EditAssignmentPage } from "./pages";
-import { YearContextProvider } from "./context";
+import { AuthWrapper } from "components";
+import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
+
+import {
+  AssignmentPage,
+  EditAssignmentPage,
+  AssignmentDetailsPage,
+} from "./pages";
+import { AssignmentDetailsTab, AssignmentSubmissionTab } from "./tabs";
+import { AssignmentContextProvider } from "./context";
 
 function Index() {
   return (
-    <Route path="/assignments" Component={YearContextProvider}>
+    <Route path="/assignments" Component={AssignmentContextProvider}>
       <Route
         path={""}
         element={
@@ -17,6 +23,31 @@ function Index() {
           </AuthWrapper>
         }
       />
+      <Route
+        path={`details/:${ParamsStringEnum.ID}`}
+        element={
+          <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}>
+            <AssignmentDetailsPage />
+          </AuthWrapper>
+        }
+      >
+        <Route
+          path={""}
+          element={
+            <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}>
+              <AssignmentDetailsTab />
+            </AuthWrapper>
+          }
+        />{" "}
+        <Route
+          path={"submission"}
+          element={
+            <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}>
+              <AssignmentSubmissionTab />
+            </AuthWrapper>
+          }
+        />
+      </Route>
       <Route
         path={"create"}
         element={

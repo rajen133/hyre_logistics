@@ -8,8 +8,8 @@ import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { AssignmentInterface, HandlerCallbackInterface } from "interfaces";
 import moment from "moment";
-import useConfirm from "../../../hooks/useConfirmHook";
-import { PageLinks } from "../../../routes";
+import { useConfirmHook } from "hooks";
+import { PageLinks } from "routes";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -17,7 +17,7 @@ interface ContextInterface {
   isDetailsLoading: boolean;
   assignmentDetails: AssignmentInterface;
   handlers: {
-    getAssignmentDetailsHandler(itemID: string);
+    getAssignmentDetailsHandler(itemID: string, query?: any);
     getAssignmentHandler(query);
     editAssignmentHandler(
       values,
@@ -28,6 +28,7 @@ interface ContextInterface {
       itemID: string,
       callback?: HandlerCallbackInterface
     );
+    checkAssignmentHandler(payload: any, callback?: HandlerCallbackInterface);
   };
 }
 
@@ -37,10 +38,11 @@ export const AssignmentContext = createContext<ContextInterface>({
   isLoading: false,
   assignments: [],
   handlers: {
-    getAssignmentDetailsHandler(itemID: string) {},
+    getAssignmentDetailsHandler(itemID, query) {},
     getAssignmentHandler(query) {},
     editAssignmentHandler(values, actions, callback) {},
     deleteAssignmentHandler(itemID, callback) {},
+    checkAssignmentHandler(payload, callback) {},
   },
 });
 
@@ -49,7 +51,7 @@ const DataContextProvider = () => {
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
-  const { confirm } = useConfirm();
+  const { confirm } = useConfirmHook();
   const navigate = useNavigate();
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -72,10 +74,10 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    async getAssignmentDetailsHandler(itemID: string) {
+    async getAssignmentDetailsHandler(item_id: string, query?: any) {
       try {
         setDetailsLoading(true);
-        let res = await getApi(apiUrl.assignment.get_details(itemID));
+        let res = await getApi(apiUrl.assignment.get_details(item_id), query);
         let data = res?.data;
         if (typeof data?.file === "string") {
           data.file = JSON.parse(data?.file);
@@ -157,6 +159,32 @@ const DataContextProvider = () => {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, "Assignment deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    checkAssignmentHandler: async (
+      payload: any,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res: any = await postApi(
+          apiUrl.assignment.post_check(payload?.id),
+          {
+            ...payload,
+          }
+        );
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message);
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {

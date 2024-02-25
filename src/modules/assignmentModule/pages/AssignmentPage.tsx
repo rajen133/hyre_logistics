@@ -71,6 +71,9 @@ function AssignmentPage() {
           }}
         />
         <TableComponent
+          onRowClickHandler={(key, data) =>
+            navigate(PageLinks.assignments.details(data?.id))
+          }
           loading={{
             isLoading: isLoading,
           }}

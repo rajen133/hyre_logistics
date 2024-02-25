@@ -31,6 +31,7 @@ import {
   UserInterface,
   GradeSubjectInterface,
   SMSPackageInterface,
+  AssignmentStatusEnum,
   LeaveRequestStatusEnum,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
@@ -386,6 +387,26 @@ export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
     {
       label: "Discarded",
       value: BookConditionEnum.NEED_TO_DISCARD,
+    },
+  ];
+};
+export const getAssignmentOptionsHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Done",
+      value: String(AssignmentStatusEnum.DONE),
+    },
+    {
+      label: "Redo",
+      value: String(AssignmentStatusEnum.REDO),
+    },
+    {
+      label: "Rejected",
+      value: String(AssignmentStatusEnum.REJECTED),
+    },
+    {
+      label: "Pending",
+      value: String(AssignmentStatusEnum.PENDING),
     },
   ];
 };

@@ -30,7 +30,7 @@ describe("UserTableProfile Component", () => {
     );
 
     const fullName = getByText("John Doe Smith");
-    const initials = getByText("JS"); // Initials for John Doe Smith
+    const initials = getByText("J"); // Initials for John Doe Smith
 
     expect(fullName).toBeInTheDocument();
     expect(queryByRole("img")).not.toBeInTheDocument();

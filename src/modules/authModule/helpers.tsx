@@ -6,10 +6,7 @@ export const LoginFormik = {
     password: "",
   },
   validationSchema: yup.object().shape({
-    email: yup
-      .string()
-      .email("Invalid email")
-      .required("Username or email is required"),
+    email: yup.string().required("Username or email is required"),
     password: yup.string().required("Password is required"),
   }),
 };

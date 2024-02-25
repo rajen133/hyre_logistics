@@ -30,6 +30,7 @@ function AssignmentTable(
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const canEdit = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_UPDATE);
+  const canView = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_VIEW);
   const canDelete = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_DELETE);
 
   return [
@@ -85,6 +86,12 @@ function AssignmentTable(
         return (
           <MyMoreOptionButton
             options={[
+              canView && {
+                name: "View",
+                handler() {
+                  navigate(PageLinks.assignments.details(renderData?.id));
+                },
+              },
               canEdit && {
                 name: "Edit",
                 handler() {

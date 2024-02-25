@@ -28,7 +28,7 @@ function TabComponent({
         {/*title*/}
         <div
           className={
-            " flex items-center pb-2 border-b-2 border-gray-200 w-full overflow-x-scroll hideScroll cursor-pointer select-none"
+            "flex items-center border-b-[1px]  border-gray-200 w-full overflow-x-scroll hideScroll cursor-pointer select-none"
           }
         >
           {tabs?.map((e, key) => {
@@ -43,9 +43,9 @@ function TabComponent({
                     search: queryString.stringify(currentQuery),
                   }}
                   className={({ isActive }) => {
-                    return ` text-center whitespace-nowrap   px-5 py-2 ${
+                    return ` text-center whitespace-nowrap text-[16px]  px-5 py-2 ${
                       isActive
-                        ? "text-primary bg-gray-50 rounded-md font-displaySemiBold "
+                        ? "text-blue-500 border-b-[3px] border-blue-500"
                         : "text-black"
                     }`;
                   }}

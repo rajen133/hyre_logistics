@@ -22,6 +22,10 @@ export enum BusinessPermissionEnum {
   "ASSIGNMENT_DELETE" = "assignment-delete",
   "ASSIGNMENT_VIEW" = "assignment-view",
 
+  "STUDENT_ASSIGNMENT_VIEW" = "student_assignment_view",
+  "STUDENT_ASSIGNMENT_DELETE" = "student_assignment_delete",
+  "STUDENT_ASSIGNMENT_CHECK" = "student_assignment_check",
+
   "QUESTION_VIEW" = "question-view",
   "QUESTION_CREATE" = "question-create",
   "QUESTION_UPDATE" = "question-update",

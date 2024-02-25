@@ -69,6 +69,8 @@ const PageLinks = {
     listAssignment: "/assignments",
     createAssignment: "/assignments/create",
     editAssignment: (id: string) => `/assignments/edit/${id}`,
+    details: (id: string) => `/assignments/details/${id}`,
+    submission: (id: string) => `/assignments/details/${id}/submission`,
   },
   examTypes: {
     listExamTypes: "/examinations/exam-types",

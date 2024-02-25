@@ -1,4 +1,4 @@
-import { AssignmentInterface } from "interfaces";
+import { AssignmentInterface, AssignmentStatusEnum } from "interfaces";
 import * as yup from "yup";
 import moment from "moment";
 import { GradeGroupFormik, validateDateHandler } from "utils";
@@ -71,4 +71,34 @@ export const AssignmentFormikValues = {
       file: yup.array().of(yup.string()),
     })
     .concat(GradeGroupFormik.validationSchema),
+};
+
+export const decodeAssignmentStatusHandler = (status: AssignmentStatusEnum) => {
+  switch (status) {
+    case AssignmentStatusEnum.DONE:
+      return {
+        text: "Done",
+        color: "green",
+      };
+    case AssignmentStatusEnum.PENDING:
+      return {
+        text: "Pending",
+        color: "gray",
+      };
+    case AssignmentStatusEnum.REDO:
+      return {
+        text: "Redo",
+        color: "yellow",
+      };
+    case AssignmentStatusEnum.REJECTED:
+      return {
+        text: "Rejected",
+        color: "red",
+      };
+    default:
+      return {
+        text: "Pending",
+        color: "gray",
+      };
+  }
 };

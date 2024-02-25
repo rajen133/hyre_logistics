@@ -149,6 +149,8 @@ export default {
     get_assignments: `/assignment/api/v1/assignments`,
     get_details: (id: string) => `/assignment/api/v1/assignments/${id}`,
     post_add: "/assignment/api/v1/assignments",
+    post_check: (id: string) =>
+      `/assignment/api/v1/student-assignments/${id}/check`,
     put_edit: (id: string) => `/assignment/api/v1/assignments/${id}`,
     delete_assignment: (id: string) => `/assignment/api/v1/assignments/${id}`,
   },

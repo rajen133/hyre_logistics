@@ -1,3 +1,3 @@
-import YearContextProvider, { AssignmentContext } from "./DataContext";
+import AssignmentContextProvider, { AssignmentContext } from "./DataContext";
 
-export { YearContextProvider, AssignmentContext };
+export { AssignmentContextProvider, AssignmentContext };
