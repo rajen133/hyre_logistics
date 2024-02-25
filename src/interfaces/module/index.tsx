@@ -14,7 +14,7 @@ export * from "./examTypes.interface";
 export * from "./gradeExam.interface";
 export * from "./exam.interface";
 export * from "./questions.interface";
-export * from "./studentAttendanceInterface";
+export * from "./attendance.interface";
 export * from "./event.interface";
 export * from "./results.interface";
 export * from "./utils.interface";

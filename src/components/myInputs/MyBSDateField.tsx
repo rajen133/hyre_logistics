@@ -34,7 +34,6 @@ export default function MyBSDateField({
     touched?.hasOwnProperty(adDateFieldName);
   const adErrorMessage: any = dot.pick(adDateFieldName, errors);
   const adFieldName = dot.pick(adDateFieldName, values);
-  console.log(adFieldName);
   let isError = (meta?.touched && meta?.error) || haveADError;
   const setBsDateAsPerAdDate = () => {
     const adDateValue: any = String(adFieldName);

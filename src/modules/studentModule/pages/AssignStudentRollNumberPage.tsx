@@ -59,6 +59,10 @@ function AssignStudentRollNumberPage() {
     let values: AssignStudentDetailsFormInterface = { ...formikValues };
     let payload = [];
     values?.students?.forEach((e) => {
+      e?.shouldHaveStreamID && delete e.shouldHaveStreamID;
+      e?.shouldHaveLevelID && delete e.shouldHaveLevelID;
+      e?.shouldHaveSectionID && delete e.shouldHaveSectionID;
+
       if (values?.type === "assign_roll_number") {
         if (!e?.roll_no) return;
         payload.push({

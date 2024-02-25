@@ -23,6 +23,7 @@ function usePageQueryHooks() {
   const question_type = query.get(QueryStringEnum.QUESTION_TYPE);
   const question_category_id = query.get(QueryStringEnum.QUESTION_CATEGORY_ID);
   const exam_type_id = query.get(QueryStringEnum.EXAM_TYPE_ID);
+  const leave_request = query.get(QueryStringEnum.LEAVE_REQUEST);
   return {
     book_id,
     grade_id,
@@ -42,6 +43,7 @@ function usePageQueryHooks() {
     question_type,
     question_category_id,
     exam_type_id,
+    leave_request,
   };
 }
 

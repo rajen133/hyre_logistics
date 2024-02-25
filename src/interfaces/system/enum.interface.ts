@@ -20,6 +20,7 @@ export enum QueryStringEnum {
   NOTICE_TYPE_ID = "notice_type_id",
   QUESTION_TYPE = "question_type",
   QUESTION_CATEGORY_ID = "question_category_id",
+  LEAVE_REQUEST = "leave_request",
 }
 
 export enum ParamsStringEnum {
@@ -29,6 +30,7 @@ export enum ParamsStringEnum {
 
 export enum IconTypeEnum {
   ADD = "ADD",
+  LEAVE = "LEAVE",
   MESSAGE = "MESSAGE",
   COPY = "COPY",
   FILTER = "FILTER",

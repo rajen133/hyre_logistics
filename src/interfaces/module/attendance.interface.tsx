@@ -1,0 +1,53 @@
+export enum AttendanceStatusEnum {
+  onTime = 1,
+  late = 2,
+}
+export interface AttendanceInterface {
+  id: string;
+  year_id: string;
+  student_id: string;
+  grade_id: string;
+  section_id: string;
+  subject_id: string;
+  remarks: string;
+  status: AttendanceStatusEnum;
+  date: Date;
+}
+
+export enum LeaveRequestStatusEnum {
+  PENDING = 0,
+  APPROVED = 1,
+  DECLINED = 2,
+}
+export interface LeaveRequestInterface {
+  id: string;
+  student_id: string;
+  date: string;
+  remarks: string;
+  file: string;
+  status: LeaveRequestStatusEnum;
+  approved_by: string;
+  response: string;
+  requested_to: string;
+
+  requested?: {
+    name: string;
+    position_id: string;
+    requested_at: string;
+    type: string;
+  };
+  approved?: {
+    name: string;
+    approved_on: string;
+    type: string;
+  };
+  requested_by?: {
+    name: string;
+
+    grade_id?: string;
+    level_id?: string;
+    section_id: string;
+    stream_id: string;
+    requested_at: string;
+  };
+}

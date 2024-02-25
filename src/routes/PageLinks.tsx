@@ -169,6 +169,9 @@ const PageLinks = {
   studentAttendance: {
     list: "/students/attendance",
   },
+  leaveRequest: {
+    list: "/students/leave-request",
+  },
 };
 
 export default PageLinks;

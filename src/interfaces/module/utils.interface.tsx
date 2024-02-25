@@ -1,4 +1,4 @@
-export interface AttendanceInterface {
+export interface DashboardAttendanceInterface {
   date: Date;
   absent: number;
   present: number;

@@ -67,6 +67,7 @@ import { GoDotFill } from "react-icons/go";
 import { LiaBookReaderSolid } from "react-icons/lia";
 import { RxCaretSort } from "react-icons/rx";
 import { LuSettings2 } from "react-icons/lu";
+import { FaRegCalendarTimes } from "react-icons/fa";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
@@ -74,6 +75,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.MESSAGE:
       return MdOutlineMessage;
+    case IconTypeEnum.LEAVE:
+      return FaRegCalendarTimes;
     case IconTypeEnum.FILTER:
       return MdFilterList;
     case IconTypeEnum.COPY:

@@ -1,19 +1,28 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { EditAttendancePage } from "./pages";
-import { DataContextProvider } from "./context";
 import { BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
+import { EditAttendancePage, LeaveRequestPage } from "./pages";
+import ContextProvider from "./context";
+
 function Index() {
   return (
-    <Route path="/students/attendance" Component={DataContextProvider}>
+    <Route path="/students" Component={ContextProvider}>
       <Route
-        path={""}
+        path={"attendance"}
         element={
           <AuthWrapper permission={BusinessPermissionEnum.ATTENDANCE_UPDATE}>
             <EditAttendancePage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"leave-request"}
+        element={
+          <AuthWrapper permission={BusinessPermissionEnum.LEAVE_REQUEST_VIEW}>
+            <LeaveRequestPage />
           </AuthWrapper>
         }
       />

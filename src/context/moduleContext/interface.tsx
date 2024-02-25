@@ -1,5 +1,5 @@
 import {
-  AttendanceInterface,
+  DashboardAttendanceInterface,
   EventInterface,
   NoticeInterface,
 } from "interfaces";
@@ -12,8 +12,8 @@ export interface DashboardContextInterface {
     totalStaffs: number;
   };
   attendance: {
-    teacherAttendance: AttendanceInterface[];
-    staffAttendance: AttendanceInterface[];
+    teacherAttendance: DashboardAttendanceInterface[];
+    staffAttendance: DashboardAttendanceInterface[];
     studentAttendance: {};
     studentTodaysAttendance: {};
   };

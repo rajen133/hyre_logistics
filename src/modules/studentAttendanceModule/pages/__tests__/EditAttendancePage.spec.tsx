@@ -3,12 +3,12 @@ import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
 import { EditAttendancePage } from "../";
-import { DataContext } from "../../context";
+import { AttendanceDataContext } from "../../context";
 
 describe("<EditAttendancePage/>", () => {
   it("should render create page", () => {
     const { container } = render(
-      <DataContext.Provider
+      <AttendanceDataContext.Provider
         value={{
           details: [],
           isDetailsLoading: false,
@@ -20,7 +20,7 @@ describe("<EditAttendancePage/>", () => {
         }}
       >
         <EditAttendancePage />
-      </DataContext.Provider>
+      </AttendanceDataContext.Provider>
     );
     expect(container).toBeInTheDocument();
   });

@@ -113,6 +113,11 @@ export default {
     post_add: "/attendance/api/v1/student-attendances",
     dashboard: "/attendance/api/v1/student-attendances/dashboard",
   },
+  leaveRequest: {
+    get_lists: "/attendance/api/v1/student-leave-request",
+    post_approve_decline: (id: string) =>
+      `/attendance/api/v1/student-leave-request/${id}/approve-decline`,
+  },
   result: {
     get_list: "/exam/api/v1/results",
     post_reportCard: "/exam/api/v1/results/report-card",

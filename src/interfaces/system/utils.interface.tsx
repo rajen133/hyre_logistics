@@ -42,6 +42,7 @@ export interface TableInterface {
     isLoading: boolean;
     loadingRow?: number;
   };
+  onRowClickHandler?(key?: number, data?: any);
 }
 
 export interface TableRowInterface {
@@ -51,6 +52,7 @@ export interface TableRowInterface {
   item?: any;
   provided?: DraggableProvided;
   snapshot?: DraggableStateSnapshot;
+  onRowClickHandler?(key?: number, data?: any);
 }
 
 export interface SelectOptionInterface {
@@ -68,19 +70,19 @@ export interface FormStepperInterface {
 }
 
 export interface ModuleDataContextInterface<t> {
-  isLoading: boolean;
-  isDetailsLoading: boolean;
-  lists: t[];
-  details: t;
-  handlers: {
-    getListsHandler(query?: any);
-    getDetailsHandler(itemId?: string);
-    editDetailsHandler(
+  isLoading?: boolean;
+  isDetailsLoading?: boolean;
+  lists?: t[];
+  details?: t;
+  handlers?: {
+    getListsHandler?(query?: any);
+    getDetailsHandler?(itemId?: string);
+    editDetailsHandler?(
       values,
       actions?: FormikHelpers<t>,
       callback?: HandlerCallbackInterface
     );
     setPriorityHandler?(values, callback?: HandlerCallbackInterface);
-    deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
+    deleteHandler?(itemID: string, callback?: HandlerCallbackInterface);
   };
 }

@@ -8,7 +8,7 @@ import { decodeGradeSubjectOptionsHandler, GradeGroupFormik } from "utils";
 import { useFormikContext } from "formik";
 import { useOptionHook } from "hooks";
 
-import { DataContext } from "../context";
+import { AttendanceDataContext } from "../context";
 import { StudentAttendanceFormInterface } from "../interface";
 import { DateTypeEum } from "interfaces";
 
@@ -19,7 +19,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
   } = useContext(OptionContext);
   const {
     handlers: { getDetailsHandler },
-  } = useContext(DataContext);
+  } = useContext(AttendanceDataContext);
   const { gradeSubjectOptions, canSelectSubject } = useOptionHook({
     ...GradeGroupFormik.initialValue(values),
     fetchGradeSubject: true,

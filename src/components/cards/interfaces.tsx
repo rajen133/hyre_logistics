@@ -16,6 +16,7 @@ export interface FilterComponentInterface {
     haveQuestionTypeFilter?: boolean;
     haveQuestionCategoryFilter?: boolean;
     haveExamTypeFilter?: boolean;
+    haveLeaveRequestFilter?: boolean;
     hideSectionFilter?: boolean;
   };
   submitValidation?: {

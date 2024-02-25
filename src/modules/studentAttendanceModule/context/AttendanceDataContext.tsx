@@ -4,29 +4,28 @@ import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { FormikHelpers } from "formik";
-import { Outlet } from "react-router-dom";
 
 import {
   HandlerCallbackInterface,
-  StudentAttendanceInterface,
+  AttendanceInterface,
   StudentInterface,
 } from "interfaces";
 
 interface ContextInterface {
   isDetailsLoading: boolean;
   students: StudentInterface[];
-  details: StudentAttendanceInterface[];
+  details: AttendanceInterface[];
   handlers: {
     getDetailsHandler(query);
     editDetailsHandler(
       values,
-      actions?: FormikHelpers<StudentAttendanceInterface>,
+      actions?: FormikHelpers<AttendanceInterface>,
       callback?: HandlerCallbackInterface
     );
   };
 }
 
-export const DataContext = createContext<ContextInterface>({
+export const AttendanceDataContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   details: [],
   students: [],
@@ -36,7 +35,7 @@ export const DataContext = createContext<ContextInterface>({
   },
 });
 
-const DataContextProvider = () => {
+const AttendanceDataContextProvider = ({ children }) => {
   const { postApi, getApi } = Api();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
@@ -66,7 +65,7 @@ const DataContextProvider = () => {
     },
     editDetailsHandler: async (
       values,
-      actions: FormikHelpers<StudentAttendanceInterface>,
+      actions: FormikHelpers<AttendanceInterface>,
       callback: HandlerCallbackInterface
     ) => {
       try {
@@ -105,10 +104,10 @@ const DataContextProvider = () => {
   };
 
   return (
-    <DataContext.Provider value={contextValues}>
-      <Outlet />
-    </DataContext.Provider>
+    <AttendanceDataContext.Provider value={contextValues}>
+      {children}
+    </AttendanceDataContext.Provider>
   );
 };
 
-export default DataContextProvider;
+export default AttendanceDataContextProvider;

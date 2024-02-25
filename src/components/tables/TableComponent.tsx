@@ -11,6 +11,7 @@ const TableComponent = ({
   column,
   dataSource,
   draggable,
+  onRowClickHandler,
 }: TableInterface) => {
   const [tempData, setTempData] = useState([]);
   const [sortStatus, setSortStatus] = useState(0); // 0=unsorted, 1=asc. sorted, 2=desc. sorted
@@ -115,6 +116,7 @@ const TableComponent = ({
                           column={column}
                           isLoading={false}
                           item={item}
+                          onRowClickHandler={onRowClickHandler}
                           provided={provided}
                           snapshot={snapshot}
                         />
@@ -138,6 +140,7 @@ export const TableRow = ({
   item,
   snapshot,
   provided,
+  onRowClickHandler,
 }: TableRowInterface) => {
   const isDragging = snapshot?.isDragging;
   return (
@@ -146,6 +149,10 @@ export const TableRow = ({
       {...provided?.draggableProps}
       {...provided?.dragHandleProps}
       className={`table_row  ${isDragging && "opacity-50"}`}
+      onClick={() =>
+        typeof onRowClickHandler === "function" &&
+        onRowClickHandler(index, item)
+      }
     >
       {column?.map((e, key) => (
         <td className={`px-2 py-3`} key={key}>

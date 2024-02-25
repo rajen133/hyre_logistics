@@ -1,8 +1,5 @@
-import {
-  GradeGroupFieldInterface,
-  StudentAttendanceInterface,
-} from "interfaces";
-interface attendanceInterface extends Partial<StudentAttendanceInterface> {
+import { GradeGroupFieldInterface, AttendanceInterface } from "interfaces";
+interface attendanceInterface extends Partial<AttendanceInterface> {
   fullName?: string;
   roll?: string;
 }

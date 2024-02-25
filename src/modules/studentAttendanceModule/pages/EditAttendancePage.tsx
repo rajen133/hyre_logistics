@@ -6,27 +6,24 @@ import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
 import { Form, Formik, useFormikContext } from "formik";
 
-import { DataContext } from "../context";
+import { AttendanceDataContext } from "../context";
 import { StudentAttendanceFormik } from "../helpers";
 import { StudentAttendanceFormInterface } from "../interface";
 import { AttendanceFilterForm, AttendanceForm } from "../components";
+import { GradeGroupFormik } from "utils";
 
 function EditAttendancePage() {
   const {
     handlers: { editDetailsHandler },
-  } = useContext(DataContext);
+  } = useContext(AttendanceDataContext);
   const {
     state: { activeYear },
   } = useContext(AppContext);
   const submitHandler = async (formikValues, actions) => {
     let values: StudentAttendanceFormInterface = { ...formikValues };
     const payload = {
-      grade_id: values?.grade_id,
-      year_id: values?.year_id,
-      section_id: values?.section_id,
       subject_id: values?.subject_id,
-      level_id: values?.level_id,
-      stream_id: values?.stream_id,
+      ...GradeGroupFormik.initialValue(values),
       attendances: values?.attendances?.map((e) => {
         return {
           student_id: e?.student_id,
@@ -65,7 +62,9 @@ function EditAttendancePage() {
 
 const AttendanceFromWrapper = () => {
   const { isSubmitting, setFieldValue } = useFormikContext();
-  const { isDetailsLoading, details, students } = useContext(DataContext);
+  const { isDetailsLoading, details, students } = useContext(
+    AttendanceDataContext
+  );
   const [isFilterExecuted, setFilterExecuted] = useState(false);
   useEffect(() => {
     (async () => {

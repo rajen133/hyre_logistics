@@ -1,6 +1,7 @@
 import * as yup from "yup";
 import { StudentAttendanceFormInterface } from "./interface";
 import { GradeGroupFormik, validateDateHandler } from "utils";
+import { LeaveRequestStatusEnum } from "interfaces";
 
 export const StudentAttendanceFormik = {
   initialValues: (values?: Partial<StudentAttendanceFormInterface>) => {
@@ -40,4 +41,24 @@ export const StudentAttendanceFormik = {
       attendances: yup.array().of(yup.object().shape({})),
     })
     .concat(GradeGroupFormik.validationSchema),
+};
+
+export const decodeLeaveRequestStatus = (status: LeaveRequestStatusEnum) => {
+  switch (status) {
+    case LeaveRequestStatusEnum.APPROVED:
+      return {
+        text: "Approved",
+        color: "green",
+      };
+    case LeaveRequestStatusEnum.DECLINED:
+      return {
+        text: "Declined",
+        color: "red",
+      };
+    default:
+      return {
+        text: "Pending",
+        color: "yellow",
+      };
+  }
 };

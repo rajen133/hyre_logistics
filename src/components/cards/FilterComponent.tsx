@@ -10,6 +10,7 @@ import {
   decodeSubjectOptionsHandler,
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
+  getLeaveRequestTypeOptionHandler,
   getNoticeTypeOptionHandler,
   getQuestionTypeOptionHandler,
   GradeGroupFormik,
@@ -40,6 +41,7 @@ function FilterComponent({
     haveGradeGroupFilter,
     haveSearchFilter,
     hideSectionFilter,
+    haveLeaveRequestFilter,
   },
   submitValidation,
   configuration,
@@ -76,11 +78,13 @@ function FilterComponent({
     exam_type_id,
     event_type,
     event_target_id,
+    leave_request,
   } = usePageQueryHook();
   const eventTargetOptions = getEventTargetOptionHandler();
   const eventTypeOptions = getEventTypeOptionHandler();
   const noticeTypeOptions = getNoticeTypeOptionHandler();
   const questionTypeOptions = getQuestionTypeOptionHandler();
+  const leaveRequestTypeOptions = getLeaveRequestTypeOptionHandler();
 
   const staffTypeOptions = getInformationOptionHandler(
     InformationEnum["STAFF-TYPE"]
@@ -130,6 +134,11 @@ function FilterComponent({
         values?.question_category_id || ""
       );
     haveSearchFilter && query.set(QueryStringEnum.SEARCH, values?.search || "");
+    haveLeaveRequestFilter &&
+      query.set(
+        QueryStringEnum.LEAVE_REQUEST,
+        values?.[QueryStringEnum.LEAVE_REQUEST] || ""
+      );
     setQuery(query);
   };
   const validationSchema = yup
@@ -168,6 +177,7 @@ function FilterComponent({
         exam_type_id: exam_type_id || "",
         event_type: event_type || "",
         event_target_id: event_target_id || "",
+        leave_request: leave_request || "",
       }}
       onSubmit={onSubmit}
     >
@@ -321,11 +331,26 @@ function FilterComponent({
                       defaultLabel: "Select Event Target",
                     }}
                     label={"Event Target"}
-                    name={"event_target_id"}
+                    name={QueryStringEnum.EVENT_TARGET_ID}
+                  />
+                )}
+                {haveLeaveRequestFilter && (
+                  <MySelectField
+                    inputSize={"sm"}
+                    option={{
+                      selectOptions: leaveRequestTypeOptions,
+                      defaultLabel: "Select Leave Request",
+                    }}
+                    label={"Status"}
+                    name={QueryStringEnum.LEAVE_REQUEST}
                   />
                 )}
                 {haveDateFilter && (
-                  <AD_BSForm label={"Date"} inputSize={"sm"} name={"date"} />
+                  <AD_BSForm
+                    label={"Date"}
+                    inputSize={"sm"}
+                    name={QueryStringEnum.DATE}
+                  />
                 )}
                 {haveSearchFilter && (
                   <MyTextField

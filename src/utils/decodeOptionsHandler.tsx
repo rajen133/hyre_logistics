@@ -31,6 +31,7 @@ import {
   UserInterface,
   GradeSubjectInterface,
   SMSPackageInterface,
+  LeaveRequestStatusEnum,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
@@ -353,6 +354,22 @@ export const getQuestionTypeOptionHandler = (): SelectOptionInterface[] => {
     {
       label: "Subjective",
       value: QuestionTypeEnum.SUBJECTIVE,
+    },
+  ];
+};
+export const getLeaveRequestTypeOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Pending",
+      value: String(LeaveRequestStatusEnum.PENDING),
+    },
+    {
+      label: "Approved",
+      value: LeaveRequestStatusEnum.APPROVED,
+    },
+    {
+      label: "Declined",
+      value: LeaveRequestStatusEnum.DECLINED,
     },
   ];
 };
