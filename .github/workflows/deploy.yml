@@ -4,9 +4,6 @@ env:
   APP_NAME: "GS Caps"
   COMPONENT_NAME: "frontend"
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       ENV_LABEL:
