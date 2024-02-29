@@ -79,7 +79,9 @@ function StudentPage() {
           configuration={{
             inputNumberColumns: 4,
             filterRightChildren: (
-              <AuthWrapper permission={BusinessPermissionEnum.STUDENT_CREATE}>
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.STUDENT_CREATE}
+              >
                 <MyButton
                   size={"sm"}
                   colorType={"primary"}

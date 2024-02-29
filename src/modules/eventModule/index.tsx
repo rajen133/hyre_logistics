@@ -13,7 +13,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.EVENT_VIEW}>
+          <AuthWrapper business_permission={BusinessPermissionEnum.EVENT_VIEW}>
             <EventPage />
           </AuthWrapper>
         }
@@ -21,7 +21,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.EVENT_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.EVENT_CREATE}
+          >
             <EditEventPage />
           </AuthWrapper>
         }
@@ -29,7 +31,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.EVENT_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.EVENT_UPDATE}
+          >
             <EditEventPage />
           </AuthWrapper>
         }

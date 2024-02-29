@@ -34,7 +34,7 @@ function BankPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.BANK_CREATE}
+            business_permission={BusinessPermissionEnum.BANK_CREATE}
           >
             <MyButton
               colorType={"primary"}

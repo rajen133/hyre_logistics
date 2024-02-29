@@ -1,23 +1,30 @@
 import React from "react";
 import { useAuthorizationHook } from "hooks";
-import { BusinessPermissionEnum } from "interfaces";
+import { BusinessPermissionEnum, RoleTypeEnum } from "interfaces";
 import { UnAuthorizeCard } from "components";
 
 interface PropsInterface {
-  permission?: BusinessPermissionEnum;
+  business_permission?: BusinessPermissionEnum;
   hideChild?: boolean;
   children?: any;
-  adminOnly?: boolean;
+  onlyFor?: RoleTypeEnum;
+  alsoFor?: RoleTypeEnum;
 }
 
 function AuthWrapper({
-  permission,
+  business_permission,
   hideChild = false,
   children,
-  adminOnly,
+  onlyFor,
+  alsoFor,
 }: PropsInterface) {
   const { checkHaveAccess } = useAuthorizationHook();
-  const haveAccess = checkHaveAccess(permission, adminOnly);
+  const haveAccess = checkHaveAccess(
+    business_permission,
+    onlyFor,
+    "business_level_permission",
+    alsoFor
+  );
   if (haveAccess) {
     return children;
   }

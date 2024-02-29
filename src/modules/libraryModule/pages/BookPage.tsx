@@ -47,7 +47,9 @@ function BookPage() {
             showInLineFilterButton: true,
             filterRightChildren: (
               <div className={"flex items-center gap-2"}>
-                <AuthWrapper permission={BusinessPermissionEnum.BOOK_UPDATE}>
+                <AuthWrapper
+                  business_permission={BusinessPermissionEnum.BOOK_UPDATE}
+                >
                   <MyButton
                     iconType={IconTypeEnum.ADD}
                     size={"sm"}
@@ -59,7 +61,7 @@ function BookPage() {
                 </AuthWrapper>
                 <AuthWrapper
                   hideChild
-                  permission={BusinessPermissionEnum.BOOK_CREATE}
+                  business_permission={BusinessPermissionEnum.BOOK_CREATE}
                 >
                   <MyButton
                     size={"sm"}

@@ -66,7 +66,7 @@ function QuestionPage() {
             filterRightChildren: (
               <AuthWrapper
                 hideChild
-                permission={BusinessPermissionEnum.QUESTION_CREATE}
+                business_permission={BusinessPermissionEnum.QUESTION_CREATE}
               >
                 <MyButton
                   colorType={"primary"}

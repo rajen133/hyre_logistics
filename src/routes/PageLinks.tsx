@@ -71,6 +71,7 @@ const PageLinks = {
     editAssignment: (id: string) => `/assignments/edit/${id}`,
     details: (id: string) => `/assignments/details/${id}`,
     submission: (id: string) => `/assignments/details/${id}/submission`,
+    myWork: (id: string) => `/assignments/details/${id}/my-work`,
   },
   examTypes: {
     listExamTypes: "/examinations/exam-types",

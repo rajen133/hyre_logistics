@@ -35,7 +35,7 @@ function ExamTypePage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.EXAM_TYPE_CREATE}
+            business_permission={BusinessPermissionEnum.EXAM_TYPE_CREATE}
           >
             <MyButton
               colorType={"primary"}

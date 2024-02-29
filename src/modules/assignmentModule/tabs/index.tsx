@@ -1,4 +1,5 @@
 import AssignmentDetailsTab from "./AssignmentDetailsTab";
 import AssignmentSubmissionTab from "./AssignmentSubmissionTab";
+import MyAssignmentTab from "./MyAssignmentTab";
 
-export { AssignmentDetailsTab, AssignmentSubmissionTab };
+export { AssignmentDetailsTab, AssignmentSubmissionTab, MyAssignmentTab };

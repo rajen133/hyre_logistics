@@ -9,6 +9,7 @@ import {
   IconTypeEnum,
   LanguageTypeEnum,
   MarkCategoryEnum,
+  RoleTypeEnum,
 } from "interfaces";
 import {
   FormSubmitButtonsComponent,
@@ -26,7 +27,7 @@ function UserPreferencePage() {
     handlers: { getCurrentProfileHandler },
   } = useContext(AppContext);
   const { checkHaveAccess } = useAuthorizationHook();
-  const isAdmin = checkHaveAccess(null, true);
+  const isAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
   const { editUserPreferenceHandler } = useContext(DataContext);
   const onSubmitHandler = (values) => {
     editUserPreferenceHandler(values, {

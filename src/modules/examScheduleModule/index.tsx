@@ -13,7 +13,9 @@ function Index() {
         path={""}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.GRADE_WISE_EXAM_EXAM_SCHEDULE}
+            business_permission={
+              BusinessPermissionEnum.GRADE_WISE_EXAM_EXAM_SCHEDULE
+            }
           >
             <ExamSchedulePage />
           </AuthWrapper>

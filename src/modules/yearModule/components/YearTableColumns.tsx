@@ -1,7 +1,8 @@
 import React, { useContext } from "react";
 import {
-  IconTypeEnum,
   BusinessPermissionEnum,
+  IconTypeEnum,
+  RoleTypeEnum,
   TableColumnInterface,
   YearEnumStatus,
   YearInterface,
@@ -29,7 +30,7 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.YEAR_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.YEAR_UPDATE);
-  const canSetActiveYear = checkHaveAccess(null, true);
+  const canSetActiveYear = checkHaveAccess(null, RoleTypeEnum.ADMIN);
 
   return [
     {

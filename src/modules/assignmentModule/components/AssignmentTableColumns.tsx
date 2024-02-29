@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 
 import {
   AssignmentInterface,
+  AssignmentStatusEnum,
   BusinessPermissionEnum,
+  RoleTypeEnum,
   TableColumnInterface,
 } from "interfaces";
 import moment from "moment";
@@ -13,6 +15,7 @@ import { useAuthorizationHook } from "hooks";
 import { MyMoreOptionButton } from "components";
 
 import { AssignmentContext } from "../context";
+import { decodeAssignmentStatusHandler } from "../helpers";
 
 function AssignmentTable(
   pageQuery?: any
@@ -26,13 +29,13 @@ function AssignmentTable(
       gradeOptionsObject,
       subjectOptionsObject,
       sectionOptionsObject,
+      streamOptionsObject,
     },
   } = useContext(OptionContext);
-  const { checkHaveAccess } = useAuthorizationHook();
+  const { checkHaveAccess, checkRoleType } = useAuthorizationHook();
   const canEdit = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_UPDATE);
-  const canView = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_VIEW);
   const canDelete = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_DELETE);
-
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   return [
     {
       title: "S.N",
@@ -46,13 +49,19 @@ function AssignmentTable(
         return <span>{renderData?.title}</span>;
       },
     },
-    {
+    !isStudent && {
       title: "Grade",
       render(renderData) {
         return <span>{gradeOptionsObject[renderData?.grade_id]?.name}</span>;
       },
     },
-    {
+    !isStudent && {
+      title: "Stream",
+      render(renderData) {
+        return <span>{streamOptionsObject[renderData?.stream_id]?.name}</span>;
+      },
+    },
+    !isStudent && {
       title: "Section",
       render(renderData) {
         return (
@@ -64,7 +73,9 @@ function AssignmentTable(
       title: "Subject",
       render(renderData) {
         return (
-          <span>{subjectOptionsObject[renderData?.subject_id]?.name}</span>
+          <span>
+            {subjectOptionsObject[renderData?.subject_id]?.name || "-"}
+          </span>
         );
       },
     },
@@ -74,7 +85,46 @@ function AssignmentTable(
         return <>{moment(renderData?.due_date).format("YYYY-MM-DD hh:mm A")}</>;
       },
     },
-    {
+    isStudent && {
+      title: "Status",
+      render(renderData) {
+        const { text, color } = decodeAssignmentStatusHandler(
+          renderData?.status
+        );
+        return (
+          <div className={"flex items-start justify-start"}>
+            <span
+              className={"px-2 rounded-sm text-[12px]"}
+              style={{ backgroundColor: color, color: "white" }}
+            >
+              {text}
+            </span>
+          </div>
+        );
+      },
+    },
+    isStudent && {
+      title: "Point",
+      render(renderData) {
+        return (
+          <span>
+            {renderData?.point || "-"} / {renderData?.total_points}
+          </span>
+        );
+      },
+    },
+    !isStudent && {
+      title: "Submission",
+      render(renderData) {
+        return (
+          <>
+            {renderData?.submission_count?.[AssignmentStatusEnum.DONE] || 0}/
+            {renderData?.submission_count?.assigned || 0}
+          </>
+        );
+      },
+    },
+    !isStudent && {
       title: "Points",
       render(renderData) {
         return <>{renderData?.point || "-"}</>;
@@ -86,10 +136,14 @@ function AssignmentTable(
         return (
           <MyMoreOptionButton
             options={[
-              canView && {
+              {
                 name: "View",
                 handler() {
-                  navigate(PageLinks.assignments.details(renderData?.id));
+                  navigate(
+                    PageLinks.assignments.details(
+                      isStudent ? renderData?.assignment_id : renderData?.id
+                    )
+                  );
                 },
               },
               canEdit && {

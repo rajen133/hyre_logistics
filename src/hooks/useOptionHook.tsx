@@ -33,7 +33,6 @@ function UseOptionHook(props?: PropsInterface) {
   const { getApi } = Api();
   const {
     state: { profileDetails },
-    handlers: { setErrorState },
   } = useContext(AppContext);
   const [gradeSubjectOptions, setGradeSubjectOptions] = useState<
     GradeSubjectInterface[]
@@ -48,12 +47,12 @@ function UseOptionHook(props?: PropsInterface) {
   const { checkHaveAccess } = useAuthorizationHook();
   const canViewSubject = checkHaveAccess(
     PermissionEnum.VIEW_SUBJECT,
-    false,
+    null,
     "api_level_permission"
   );
   const canViewGradeExam = checkHaveAccess(
     PermissionEnum.VIEW_GRADE_WISE_EXAM,
-    false,
+    null,
     "api_level_permission"
   );
 
@@ -145,6 +144,7 @@ function UseOptionHook(props?: PropsInterface) {
   ): Promise<GradeSubjectInterface[]> => {
     try {
       setGradeSubjectOptions([]);
+      if (!grade_id || !year_id) return [];
       let res = await getApi(
         apiUrl.grade.get_subjectsByGradeAndYear(grade_id, year_id),
         { ...query }

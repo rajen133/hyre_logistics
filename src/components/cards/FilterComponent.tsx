@@ -7,7 +7,6 @@ import {
   decodeExamTypeOptionsHandler,
   decodeInformationOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
-  decodeSubjectOptionsHandler,
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
   getLeaveRequestTypeOptionHandler,
@@ -18,9 +17,14 @@ import {
 import { Form, Formik } from "formik";
 import { OptionContext } from "context";
 import { AD_BSForm, GradeGroupForm } from "contents";
-import { useOptionHook, usePageQueryHook } from "hooks";
+import { useAuthorizationHook, useOptionHook, usePageQueryHook } from "hooks";
 import { MyButton, MySelectField, MyTextField } from "components";
-import { IconTypeEnum, InformationEnum, QueryStringEnum } from "interfaces";
+import {
+  IconTypeEnum,
+  InformationEnum,
+  QueryStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
 import { FilterComponentInterface } from "./interfaces";
 
@@ -47,18 +51,15 @@ function FilterComponent({
   configuration,
 }: FilterComponentInterface) {
   const {
-    options: {
-      subjectOptions,
-      examOptions,
-      examTypeOptions,
-      questionCategoryOptions,
-    },
+    options: { examOptions, examTypeOptions, questionCategoryOptions },
   } = useContext(OptionContext);
   const isYearRequired = submitValidation?.isYearRequired;
   const isGradeRequired = submitValidation?.isGradeRequired;
   const isExamRequired = submitValidation?.isExamRequired;
 
   const { getInformationOptionHandler } = useOptionHook();
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudentRole = checkRoleType(RoleTypeEnum.STUDENT);
   const [query, setQuery] = useSearchParams();
   const {
     year_id,
@@ -99,7 +100,7 @@ function FilterComponent({
     }
     if (configuration?.hideSubmitValuesInQuery) return;
     haveYearFilter && query.set(QueryStringEnum.YEAR_ID, values?.year_id || "");
-    if (haveGradeGroupFilter) {
+    if (haveGradeGroupFilter && !isStudentRole) {
       query.set(QueryStringEnum.GRADE_ID, values?.grade_id || "");
       values?.level_id &&
         query.set(QueryStringEnum.LEVEL_ID, values?.level_id || "");
@@ -144,10 +145,10 @@ function FilterComponent({
   const validationSchema = yup
     .object()
     .shape({
-      ...(haveGradeGroupFilter && isGradeRequired
+      ...(haveGradeGroupFilter && isGradeRequired && !isStudentRole
         ? { grade_id: yup?.string().required("Grade is required") }
         : {}),
-      ...(haveYearFilter && isYearRequired
+      ...(haveYearFilter && isYearRequired && !isStudentRole
         ? { year_id: yup?.string().required("Year is required") }
         : {}),
       ...(haveExamFilter && isExamRequired
@@ -198,21 +199,28 @@ function FilterComponent({
               >
                 <GradeGroupForm
                   year={{
-                    hide: !haveYearFilter,
+                    hide: isStudentRole || !haveYearFilter,
                     isNotRequired: !isYearRequired,
                   }}
                   grade={{
-                    hide: !haveGradeGroupFilter,
+                    hide: isStudentRole || !haveGradeGroupFilter,
                     isNotRequired: !isGradeRequired,
                   }}
                   section={{
-                    hide: hideSectionFilter || !haveGradeGroupFilter,
+                    hide:
+                      isStudentRole ||
+                      hideSectionFilter ||
+                      !haveGradeGroupFilter,
                   }}
                   level={{
-                    hide: !haveGradeGroupFilter,
+                    hide: isStudentRole || !haveGradeGroupFilter,
                   }}
                   stream={{
-                    hide: !haveGradeGroupFilter,
+                    hide: isStudentRole || !haveGradeGroupFilter,
+                  }}
+                  grade_subject={{
+                    hide: !haveSubjectFilter,
+                    isNotRequired: true,
                   }}
                   inputSize={"sm"}
                   showLabel={true}
@@ -239,18 +247,6 @@ function FilterComponent({
                       defaultLabel: "Select Type",
                     }}
                     name={QueryStringEnum.EXAM_TYPE_ID}
-                  />
-                )}
-                {haveSubjectFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions:
-                        decodeSubjectOptionsHandler(subjectOptions),
-                      defaultLabel: "Select Subject",
-                    }}
-                    name={QueryStringEnum.SUBJECT_ID}
-                    label={"Subject"}
                   />
                 )}
                 {haveQuestionCategoryFilter && (

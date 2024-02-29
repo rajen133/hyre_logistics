@@ -29,7 +29,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STAFF_VIEW}>
+          <AuthWrapper business_permission={BusinessPermissionEnum.STAFF_VIEW}>
             <StaffPage />
           </AuthWrapper>
         }
@@ -37,7 +37,9 @@ function Index() {
         <Route
           path={"assign/user-level"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.STAFF_USER_ROLE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.STAFF_USER_ROLE}
+            >
               <AssignUserLevelModal />
             </AuthWrapper>
           }
@@ -46,7 +48,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STAFF_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_CREATE}
+          >
             <EditStaffPage />
           </AuthWrapper>
         }
@@ -54,7 +58,9 @@ function Index() {
       <Route
         path={"import"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STAFF_IMPORT}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_IMPORT}
+          >
             <ImportStaffDetailsPage />
           </AuthWrapper>
         }
@@ -63,7 +69,7 @@ function Index() {
         path={"teaching-details"}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.STAFF_TEACHING_DETAILS}
+            business_permission={BusinessPermissionEnum.STAFF_TEACHING_DETAILS}
           >
             <TeachingDetailsPage />{" "}
           </AuthWrapper>
@@ -72,7 +78,9 @@ function Index() {
       <Route
         path={"assign-role"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STAFF_USER_ROLE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_USER_ROLE}
+          >
             <AssignStaffRolePage />
           </AuthWrapper>
         }
@@ -80,7 +88,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STAFF_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_UPDATE}
+          >
             <EditStaffPage />
           </AuthWrapper>
         }
@@ -88,7 +98,7 @@ function Index() {
       <Route
         path={`profile/:${ParamsStringEnum.ID}/*`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STAFF_VIEW}>
+          <AuthWrapper business_permission={BusinessPermissionEnum.STAFF_VIEW}>
             <StaffDetailsPage />
           </AuthWrapper>
         }

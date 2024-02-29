@@ -4,8 +4,10 @@ import dot from "dot-object";
 import {
   decodeGradeLevelOptionsHandler,
   decodeGradeOptionsHandler,
+  decodeGradeSubjectOptionsHandler,
   decodeSectionOptionsHandler,
   decodeStreamOptionsHandler,
+  decodeSubjectOptionsHandler,
   decodeYearOptionsHandler,
 } from "utils";
 import { useOptionHook } from "hooks";
@@ -30,6 +32,7 @@ interface PropsInterface {
   year?: fieldInterface;
   level?: fieldInterface;
   stream?: fieldInterface;
+  grade_subject?: fieldInterface;
   prefixName?: string;
   shouldNotValidateField?: boolean;
 }
@@ -43,18 +46,21 @@ function GradeGroupForm({
   inputSize,
   customInputStyle,
   prefixName,
+  grade_subject,
   shouldNotValidateField,
 }: PropsInterface) {
   let { values, setFieldValue } = useFormikContext<GradeGroupFieldInterface>();
 
   const {
     options: { yearOptions, gradeOptions },
-    optionObjects: { gradeOptionsObject },
+    optionObjects: { gradeOptionsObject, subjectOptionsObject },
   } = useContext(OptionContext);
   const {
     state: { activeYear },
   } = useContext(AppContext);
   const {
+    getGradeSubjectsByYear,
+    gradeSubjectOptions,
     getSectionOptionsHandler,
     getStreamOptionsHandler,
     getGradeLevelOptionsHandler,
@@ -66,6 +72,7 @@ function GradeGroupForm({
       section: "section_id",
       stream: "stream_id",
       level: "level_id",
+      subject: "subject_id",
       shouldHaveStreamID: "shouldHaveStreamID",
       shouldHaveLevelID: "shouldHaveLevelID",
       shouldHaveSectionID: "shouldHaveSectionID",
@@ -83,6 +90,7 @@ function GradeGroupForm({
   const sectionValue = dot.pick(fieldFormikName?.section, values);
   const streamValue = dot.pick(fieldFormikName?.stream, values);
   const levelValue = dot.pick(fieldFormikName?.level, values);
+  const subjectValue = dot.pick(fieldFormikName?.subject, values);
   const currentGradeDetails: GradeInterface = useMemo(() => {
     if (!gradeValue) return;
     return gradeOptionsObject?.[gradeValue];
@@ -105,6 +113,7 @@ function GradeGroupForm({
   const showSection = !section?.hide && sectionOptions?.length > 0;
   const showStream = !stream?.hide && streamOptions?.length > 0;
   const showLevel = !level?.hide && levelOptions?.length > 0;
+  const showSubject = grade_subject && !grade_subject?.hide;
   // set active year
   useEffect(() => {
     (async () => {
@@ -143,6 +152,17 @@ function GradeGroupForm({
       }
     })();
   }, [gradeValue, levelOptions, showLevel]);
+  // get subject options
+  useEffect(() => {
+    (async () => {
+      if (showSubject && gradeValue) {
+        await getGradeSubjectsByYear(gradeValue, yearValue, {
+          stream_id: streamValue,
+          level_id: levelValue,
+        });
+      }
+    })();
+  }, [showSubject, gradeValue, yearValue, levelValue, streamValue]);
 
   // update shouldHaveStreamID status to check required
   useEffect(() => {
@@ -277,6 +297,29 @@ function GradeGroupForm({
           }}
           label={showLabel ? "Section" : ""}
           name={fieldFormikName?.section}
+        />
+      )}
+      {showSubject && (
+        <MySelectField
+          inputSize={inputSize}
+          disabled={!gradeValue}
+          isRequired={!grade_subject?.isNotRequired}
+          customStyle={{
+            width: customInputStyle?.width,
+          }}
+          option={{
+            selectOptions: decodeGradeSubjectOptionsHandler(
+              gradeSubjectOptions,
+              subjectOptionsObject
+            ),
+            defaultLabel: "Select Subject",
+            callbackHandler(value) {
+              typeof section?.onChange === "function" &&
+                section?.onChange(value);
+            },
+          }}
+          label={showLabel ? "Subject" : ""}
+          name={fieldFormikName?.subject}
         />
       )}
       {showYear && (

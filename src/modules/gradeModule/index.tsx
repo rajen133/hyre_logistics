@@ -22,7 +22,9 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.GRADE_VIEW}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.GRADE_VIEW}
+            >
               <GradePage />
             </AuthWrapper>
           }
@@ -31,7 +33,9 @@ function Index() {
             path={`assign-section/:${ParamsStringEnum.ID}`}
             element={
               <AuthWrapper
-                permission={BusinessPermissionEnum.GRADE_ASSIGN_SECTION}
+                business_permission={
+                  BusinessPermissionEnum.GRADE_ASSIGN_SECTION
+                }
               >
                 <AssignSectionModal />
               </AuthWrapper>
@@ -41,7 +45,9 @@ function Index() {
             path={`replicate-subjects`}
             element={
               <AuthWrapper
-                permission={BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT}
+                business_permission={
+                  BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT
+                }
               >
                 <ReplicateSubjectModal />
               </AuthWrapper>
@@ -51,7 +57,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.GRADE_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.GRADE_CREATE}
+            >
               <EditGradePage />
             </AuthWrapper>
           }
@@ -59,7 +67,9 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.GRADE_UPDATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.GRADE_UPDATE}
+            >
               <EditGradePage />
             </AuthWrapper>
           }
@@ -68,7 +78,7 @@ function Index() {
           path={"assign-subjects"}
           element={
             <AuthWrapper
-              permission={BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT}
+              business_permission={BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT}
             >
               <AssignSubjectPage />
             </AuthWrapper>
@@ -79,7 +89,9 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.LEVEL_VIEW}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.LEVEL_VIEW}
+            >
               <LevelPage />
             </AuthWrapper>
           }
@@ -87,7 +99,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.LEVEL_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.LEVEL_CREATE}
+            >
               <EditLevelPage />
             </AuthWrapper>
           }
@@ -95,7 +109,9 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.LEVEL_UPDATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.LEVEL_UPDATE}
+            >
               <EditLevelPage />
             </AuthWrapper>
           }
@@ -105,7 +121,9 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.STREAM_VIEW}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.STREAM_VIEW}
+            >
               <StreamPage />
             </AuthWrapper>
           }
@@ -113,7 +131,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.STREAM_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.STREAM_CREATE}
+            >
               <EditStreamPage />
             </AuthWrapper>
           }
@@ -121,7 +141,9 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.STREAM_UPDATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.STREAM_UPDATE}
+            >
               <EditStreamPage />
             </AuthWrapper>
           }

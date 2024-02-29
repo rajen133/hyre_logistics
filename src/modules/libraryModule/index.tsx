@@ -23,7 +23,9 @@ function Index() {
       <Route
         path={"setting"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.LIBRARY_SETTING}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.LIBRARY_SETTING}
+          >
             <EditLibrarySettingPage />
           </AuthWrapper>
         }
@@ -32,7 +34,7 @@ function Index() {
         <Route
           path={"issue-return"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.BOOK_VIEW}>
+            <AuthWrapper business_permission={BusinessPermissionEnum.BOOK_VIEW}>
               <IssueReturnBookPage />
             </AuthWrapper>
           }
@@ -40,7 +42,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.BOOK_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BOOK_CREATE}
+            >
               <EditBookPage />
             </AuthWrapper>
           }
@@ -48,7 +52,9 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.BOOK_UPDATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BOOK_UPDATE}
+            >
               <EditBookPage />
             </AuthWrapper>
           }
@@ -57,7 +63,9 @@ function Index() {
           <Route
             path={"quantity"}
             element={
-              <AuthWrapper permission={BusinessPermissionEnum.BOOK_UPDATE}>
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.BOOK_UPDATE}
+              >
                 <AddBookQuantityModal />
               </AuthWrapper>
             }
@@ -65,7 +73,9 @@ function Index() {
         </Route>
         <Route
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.BOOK_IMPORT}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BOOK_IMPORT}
+            >
               <ImportBookPage />
             </AuthWrapper>
           }
@@ -76,7 +86,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.ROOM_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.ROOM_CREATE}
+            >
               <EditRoomPage />
             </AuthWrapper>
           }
@@ -84,7 +96,9 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.ROOM_UPDATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.ROOM_UPDATE}
+            >
               <EditRoomPage />
             </AuthWrapper>
           }
@@ -92,7 +106,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.ROOM_VIEW}>
+            <AuthWrapper business_permission={BusinessPermissionEnum.ROOM_VIEW}>
               <RoomPage />
             </AuthWrapper>
           }
@@ -102,7 +116,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.RACK_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.RACK_CREATE}
+            >
               <EditRackPage />
             </AuthWrapper>
           }
@@ -110,7 +126,9 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.RACK_UPDATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.RACK_UPDATE}
+            >
               <EditRackPage />
             </AuthWrapper>
           }
@@ -118,7 +136,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.RACK_VIEW}>
+            <AuthWrapper business_permission={BusinessPermissionEnum.RACK_VIEW}>
               <RackPage />
             </AuthWrapper>
           }

@@ -1,29 +1,43 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { QueryStringEnum } from "interfaces";
+import { QueryStringEnum, RoleTypeEnum } from "interfaces";
+import { useAuthorizationHook } from "./index";
+import { AppContext } from "context";
 
 function usePageQueryHooks() {
   const [query] = useSearchParams();
-  const grade_id = query.get(QueryStringEnum.GRADE_ID);
-  const level_id = query.get(QueryStringEnum.LEVEL_ID);
-  const stream_id = query.get(QueryStringEnum.STREAM_ID);
-  const book_id = query.get(QueryStringEnum.BOOK_ID);
-  const year_id = query.get(QueryStringEnum.YEAR_ID);
-  const section_id = query.get(QueryStringEnum.SECTION_ID);
-  const staff_type_id = query.get(QueryStringEnum.STAFF_TYPE_ID);
-  const position_id = query.get(QueryStringEnum.POSITION_ID);
-  const subject_id = query.get(QueryStringEnum.SUBJECT_ID);
-  const date = query.get(QueryStringEnum.DATE);
-  const search = query.get(QueryStringEnum.SEARCH);
-  const exam_id = query.get(QueryStringEnum.EXAM_ID);
-  const event_target_id = query.get(QueryStringEnum.EVENT_TARGET_ID);
-  const event_type = query.get(QueryStringEnum.EVENT_TYPE);
-  const notice_type_id = query.get(QueryStringEnum.NOTICE_TYPE_ID);
-  const question_type = query.get(QueryStringEnum.QUESTION_TYPE);
-  const question_category_id = query.get(QueryStringEnum.QUESTION_CATEGORY_ID);
-  const exam_type_id = query.get(QueryStringEnum.EXAM_TYPE_ID);
-  const leave_request = query.get(QueryStringEnum.LEAVE_REQUEST);
+  const { checkRoleType } = useAuthorizationHook();
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const entity = profileDetails?.entity;
+  let grade_id = query.get(QueryStringEnum.GRADE_ID);
+  let level_id = query.get(QueryStringEnum.LEVEL_ID);
+  let stream_id = query.get(QueryStringEnum.STREAM_ID);
+  let book_id = query.get(QueryStringEnum.BOOK_ID);
+  let year_id = query.get(QueryStringEnum.YEAR_ID);
+  let section_id = query.get(QueryStringEnum.SECTION_ID);
+  let staff_type_id = query.get(QueryStringEnum.STAFF_TYPE_ID);
+  let position_id = query.get(QueryStringEnum.POSITION_ID);
+  let subject_id = query.get(QueryStringEnum.SUBJECT_ID);
+  let date = query.get(QueryStringEnum.DATE);
+  let search = query.get(QueryStringEnum.SEARCH);
+  let exam_id = query.get(QueryStringEnum.EXAM_ID);
+  let event_target_id = query.get(QueryStringEnum.EVENT_TARGET_ID);
+  let event_type = query.get(QueryStringEnum.EVENT_TYPE);
+  let notice_type_id = query.get(QueryStringEnum.NOTICE_TYPE_ID);
+  let question_type = query.get(QueryStringEnum.QUESTION_TYPE);
+  let question_category_id = query.get(QueryStringEnum.QUESTION_CATEGORY_ID);
+  let exam_type_id = query.get(QueryStringEnum.EXAM_TYPE_ID);
+  let leave_request = query.get(QueryStringEnum.LEAVE_REQUEST);
+  if (isStudent) {
+    grade_id = entity?.current_grade || grade_id;
+    level_id = entity?.current_level || level_id;
+    section_id = entity?.current_section || section_id;
+    stream_id = entity?.current_stream || stream_id;
+  }
   return {
     book_id,
     grade_id,

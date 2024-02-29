@@ -1,6 +1,6 @@
 import React from "react";
 import { DraggableProvided, DraggableStateSnapshot } from "react-beautiful-dnd";
-import { BusinessPermissionEnum, RoomInterface } from "../module";
+import { BusinessPermissionEnum, RoleTypeEnum, RoomInterface } from "../module";
 import { FormikHelpers } from "formik";
 
 export interface NavLinkInterface {
@@ -8,8 +8,8 @@ export interface NavLinkInterface {
   name: string;
   path?: string;
   id?: string;
-  slug?: BusinessPermissionEnum;
-  isAdminOnly?: boolean;
+  business_permission_slug?: BusinessPermissionEnum;
+  only_for?: RoleTypeEnum;
   children?: NavLinkInterface[];
 }
 
@@ -47,7 +47,7 @@ export interface TableInterface {
 
 export interface TableRowInterface {
   index?: number;
-  column: any;
+  column: any[];
   isLoading?: boolean;
   item?: any;
   provided?: DraggableProvided;

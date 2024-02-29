@@ -64,28 +64,30 @@ const TableComponent = ({
           >
             <thead>
               <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
-                {column.map((e, index) => {
-                  const shouldSort = e?.sort?.dataIndex;
-                  return (
-                    <th
-                      onClick={() =>
-                        shouldSort && onSortHandler(e?.sort?.dataIndex)
-                      }
-                      scope="col"
-                      className={`px-2 py-2 text-gray-700 text-[14px]`}
-                      key={index}
-                    >
-                      <div
-                        className={`flex items-center justify-between  ${
-                          shouldSort && "cursor-pointer  hover:opacity-80"
-                        }`}
+                {column
+                  ?.filter((e) => e)
+                  .map((e, index) => {
+                    const shouldSort = e?.sort?.dataIndex;
+                    return (
+                      <th
+                        onClick={() =>
+                          shouldSort && onSortHandler(e?.sort?.dataIndex)
+                        }
+                        scope="col"
+                        className={`px-2 py-2 text-gray-700 text-[14px]`}
+                        key={index}
                       >
-                        {e?.title}
-                        {shouldSort && <SortIcon className={"text-[22px]"} />}
-                      </div>
-                    </th>
-                  );
-                })}
+                        <div
+                          className={`flex items-center justify-between  ${
+                            shouldSort && "cursor-pointer  hover:opacity-80"
+                          }`}
+                        >
+                          {e?.title}
+                          {shouldSort && <SortIcon className={"text-[22px]"} />}
+                        </div>
+                      </th>
+                    );
+                  })}
               </tr>
             </thead>
             <tbody>
@@ -154,17 +156,19 @@ export const TableRow = ({
         onRowClickHandler(index, item)
       }
     >
-      {column?.map((e, key) => (
-        <td className={`px-2 py-3`} key={key}>
-          {isLoading ? (
-            <div data-testid={"loading-skeleton"}>
-              <Skeleton />
-            </div>
-          ) : (
-            typeof e?.render === "function" && e?.render(item, index)
-          )}
-        </td>
-      ))}
+      {column
+        ?.filter((e) => e)
+        .map((e, key) => (
+          <td className={`px-2 py-3`} key={key}>
+            {isLoading ? (
+              <div data-testid={"loading-skeleton"}>
+                <Skeleton />
+              </div>
+            ) : (
+              typeof e?.render === "function" && e?.render(item, index)
+            )}
+          </td>
+        ))}
     </tr>
   );
 };

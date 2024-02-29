@@ -55,7 +55,7 @@ function NoticePage() {
             filterRightChildren: (
               <AuthWrapper
                 hideChild
-                permission={BusinessPermissionEnum.NOTICE_CREATE}
+                business_permission={BusinessPermissionEnum.NOTICE_CREATE}
               >
                 <MyButton
                   size={"sm"}

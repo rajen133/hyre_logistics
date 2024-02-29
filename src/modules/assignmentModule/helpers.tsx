@@ -11,6 +11,7 @@ export const AssignmentFormikValues = {
       ...(values?.link ? { link: values?.link } : {}),
       ...(values?.point ? { point: values?.point } : {}),
       ...GradeGroupFormik.initialValue(values),
+      allow_publish_to_forum: values?.allow_publish_to_forum || 0,
       subject_id: values?.subject_id ? values?.subject_id : "",
       title: values?.title ? values?.title : "",
       due_date:
@@ -78,27 +79,27 @@ export const decodeAssignmentStatusHandler = (status: AssignmentStatusEnum) => {
     case AssignmentStatusEnum.DONE:
       return {
         text: "Done",
-        color: "green",
-      };
-    case AssignmentStatusEnum.PENDING:
-      return {
-        text: "Pending",
-        color: "gray",
+        color: "#26ae60",
       };
     case AssignmentStatusEnum.REDO:
       return {
         text: "Redo",
-        color: "yellow",
+        color: "#EA425C",
       };
     case AssignmentStatusEnum.REJECTED:
       return {
         text: "Rejected",
-        color: "red",
+        color: "#E71C23",
+      };
+    case AssignmentStatusEnum.SUBMITTED:
+      return {
+        text: "Submitted",
+        color: "#3498DB",
       };
     default:
       return {
         text: "Pending",
-        color: "gray",
+        color: "#F4C724",
       };
   }
 };

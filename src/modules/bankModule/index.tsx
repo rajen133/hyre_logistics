@@ -11,7 +11,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.BANK_VIEW}>
+          <AuthWrapper business_permission={BusinessPermissionEnum.BANK_VIEW}>
             <BankPage />
           </AuthWrapper>
         }
@@ -19,7 +19,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.BANK_CREATE}>
+          <AuthWrapper business_permission={BusinessPermissionEnum.BANK_CREATE}>
             <EditBankPage />
           </AuthWrapper>
         }
@@ -27,7 +27,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.BANK_UPDATE}>
+          <AuthWrapper business_permission={BusinessPermissionEnum.BANK_UPDATE}>
             <EditBankPage />
           </AuthWrapper>
         }

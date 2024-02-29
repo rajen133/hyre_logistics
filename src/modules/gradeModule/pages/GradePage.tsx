@@ -33,7 +33,7 @@ function GradePage() {
         <div className={"flex justify-end gap-4"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT}
+            business_permission={BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT}
           >
             <MyButton
               colorType={"white"}
@@ -44,7 +44,7 @@ function GradePage() {
           </AuthWrapper>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.GRADE_CREATE}
+            business_permission={BusinessPermissionEnum.GRADE_CREATE}
           >
             <MyButton
               colorType={"primary"}

@@ -39,7 +39,7 @@ function SectionPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.SECTION_CREATE}
+            business_permission={BusinessPermissionEnum.SECTION_CREATE}
           >
             <MyButton
               colorType={"primary"}

@@ -13,7 +13,9 @@ function Index() {
       <Route
         path={"attendance"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.ATTENDANCE_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.ATTENDANCE_UPDATE}
+          >
             <EditAttendancePage />
           </AuthWrapper>
         }
@@ -21,7 +23,9 @@ function Index() {
       <Route
         path={"leave-request"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.LEAVE_REQUEST_VIEW}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.LEAVE_REQUEST_VIEW}
+          >
             <LeaveRequestPage />
           </AuthWrapper>
         }

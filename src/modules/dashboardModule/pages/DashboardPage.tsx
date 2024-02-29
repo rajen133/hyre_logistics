@@ -3,7 +3,7 @@ import { PageTemplate } from "templates";
 
 import { AppContext, DashboardContext, PusherContext } from "context";
 import moment from "moment";
-import { DateTypeEum, PusherEventEnum } from "interfaces";
+import { DateTypeEum, PusherEventEnum, RoleTypeEnum } from "interfaces";
 import { getMonthFirstLastDateHandler } from "react-ad-bs-calendar";
 import {
   AttendanceBarComponent,
@@ -12,18 +12,21 @@ import {
   NoticeBoardComponent,
   TotalCardComponent,
 } from "../components";
+import { useAuthorizationHook } from "hooks";
 
 function DashboardPage() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const { channel } = useContext(PusherContext);
   const { lastDate: monthLastDate, firstDate: monthFirstDate } =
     getMonthFirstLastDateHandler({
       ad_date: {
         year: new Date().getFullYear(),
         day: new Date().getDay(),
-        month: new Date().getMonth() + 1,
+        month: new Date().getMonth() + 2,
       },
       mode:
         profileDetails?.preference?.default_date == DateTypeEum.NEPALI
@@ -52,14 +55,16 @@ function DashboardPage() {
         from: moment(new Date(monthFirstDate)).format("YYYY-MM-DD"),
       };
     }
-    getCountHandler();
     getEventHandler(dateQuery);
     getNoticeHandler();
-    getStudentAttendanceHandler();
-    getTodaysAttendanceHandler({
-      date: moment().format("YYYY-MM-DD"),
-    });
-  }, []);
+    if (!isStudent) {
+      getCountHandler();
+      getStudentAttendanceHandler();
+      getTodaysAttendanceHandler({
+        date: moment().format("YYYY-MM-DD"),
+      });
+    }
+  }, [isStudent]);
   useEffect(() => {
     const eventName = PusherEventEnum.NOTICE;
     if (channel) {

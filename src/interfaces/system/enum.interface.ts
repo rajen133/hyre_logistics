@@ -30,6 +30,7 @@ export enum ParamsStringEnum {
 
 export enum IconTypeEnum {
   ADD = "ADD",
+  REFRESH = "REFRESH",
   LEAVE = "LEAVE",
   MESSAGE = "MESSAGE",
   COPY = "COPY",

@@ -3,16 +3,18 @@ import { Outlet, useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, RoleTypeEnum } from "interfaces";
 import { TabComponent } from "components";
 
 import { AssignmentContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function AssignmentDetails() {
   const params = useParams<ParamsStringEnum>();
   const id = params?.id;
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudentRole = checkRoleType(RoleTypeEnum.STUDENT);
   const {
-    isDetailsLoading,
     handlers: { getAssignmentDetailsHandler },
   } = useContext(AssignmentContext);
 
@@ -23,6 +25,10 @@ function AssignmentDetails() {
 
   return (
     <PageTemplate
+      haveBackPath={{
+        path: PageLinks.assignments.listAssignment,
+        name: "Assignments",
+      }}
       breadcrumb={[
         {
           name: "Assignment",
@@ -42,9 +48,13 @@ function AssignmentDetails() {
               title: "Details",
               pathName: PageLinks.assignments.details(id),
             },
-            {
+            !isStudentRole && {
               title: "Submission",
               pathName: PageLinks.assignments.submission(id),
+            },
+            isStudentRole && {
+              title: "My Work",
+              pathName: PageLinks.assignments.myWork(id),
             },
           ]}
         />

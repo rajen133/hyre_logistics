@@ -1,7 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, RoleTypeEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 import {
@@ -18,7 +18,7 @@ function Index() {
         <Route
           path={"assign-permission"}
           element={
-            <AuthWrapper adminOnly>
+            <AuthWrapper onlyFor={RoleTypeEnum.ADMIN}>
               <AssignPermissionPage />
             </AuthWrapper>
           }
@@ -26,7 +26,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper adminOnly>
+            <AuthWrapper onlyFor={RoleTypeEnum.ADMIN}>
               <EditUserLevelPage />
             </AuthWrapper>
           }
@@ -34,7 +34,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper adminOnly>
+            <AuthWrapper onlyFor={RoleTypeEnum.ADMIN}>
               <EditUserLevelPage />
             </AuthWrapper>
           }
@@ -42,7 +42,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper adminOnly>
+            <AuthWrapper onlyFor={RoleTypeEnum.ADMIN}>
               <UserLevelPage />
             </AuthWrapper>
           }

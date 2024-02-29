@@ -4,7 +4,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum, RoleTypeEnum } from "interfaces";
 import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { SMSDataContext } from "../context";
@@ -36,7 +36,7 @@ function SMSPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end items-center gap-2"}>
-          <AuthWrapper hideChild adminOnly>
+          <AuthWrapper hideChild onlyFor={RoleTypeEnum.ADMIN}>
             <MyButton
               colorType={"blue"}
               isOutline
@@ -44,7 +44,10 @@ function SMSPage() {
               onClick={() => navigate(PageLinks.sms.purchase_package)}
             />
           </AuthWrapper>{" "}
-          <AuthWrapper hideChild permission={BusinessPermissionEnum.SMS_CREATE}>
+          <AuthWrapper
+            hideChild
+            business_permission={BusinessPermissionEnum.SMS_CREATE}
+          >
             <MyButton
               colorType={"primary"}
               name={"New SMS"}

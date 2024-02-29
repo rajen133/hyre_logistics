@@ -12,7 +12,9 @@ function Index() {
       <Route
         path={"generate"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.QUESTION_GENERATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.QUESTION_GENERATE}
+          >
             <GenerateQuestionPage />
           </AuthWrapper>
         }
@@ -20,7 +22,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.QUESTION_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.QUESTION_CREATE}
+          >
             <EditQuestionPage />
           </AuthWrapper>
         }
@@ -28,7 +32,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.QUESTION_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.QUESTION_UPDATE}
+          >
             <EditQuestionPage />
           </AuthWrapper>
         }
@@ -36,7 +42,9 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.QUESTION_VIEW}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.QUESTION_VIEW}
+          >
             <QuestionPage />
           </AuthWrapper>
         }

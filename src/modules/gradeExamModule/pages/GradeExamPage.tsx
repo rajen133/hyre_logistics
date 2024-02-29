@@ -59,7 +59,9 @@ function GradeExamPage() {
             filterRightChildren: (
               <AuthWrapper
                 hideChild
-                permission={BusinessPermissionEnum.GRADE_WISE_EXAM_CREATE}
+                business_permission={
+                  BusinessPermissionEnum.GRADE_WISE_EXAM_CREATE
+                }
               >
                 <MyButton
                   colorType={"primary"}
