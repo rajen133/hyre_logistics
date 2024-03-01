@@ -115,6 +115,7 @@ export default {
   },
   leaveRequest: {
     get_lists: "/attendance/api/v1/student-leave-request",
+    post_leave_request: "/attendance/api/v1/student-leave-request",
     post_approve_decline: (id: string) =>
       `/attendance/api/v1/student-leave-request/${id}/approve-decline`,
   },

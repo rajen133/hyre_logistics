@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import { MyADDateField, MyBSDateField } from "components";
 import { AppContext } from "context";
-import { DateTypeEum } from "interfaces";
-import NepaliDate from "nepali-date-converter";
+import { DateTypeEum, LanguageTypeEnum } from "interfaces";
+import { DateController } from "services";
 
 interface PropsInterface {
   label?:
@@ -39,12 +39,17 @@ function AdBsForm({
   const {
     state: { profileDetails },
   } = useContext(AppContext);
-  const [bsMinDate, setBsMinDate] = useState();
-  const [bsMaxDate, setBsMaxDate] = useState();
+  const SystemDateObject = new DateController(
+    DateTypeEum.NEPALI,
+    LanguageTypeEnum.ENGLISH,
+  );
+
+  const [bsMinDate, setBsMinDate] = useState(undefined);
+  const [bsMaxDate, setBsMaxDate] = useState(undefined);
   const defaultDatePicker = profileDetails?.preference?.default_datepicker;
   const isDefaultDateBS = defaultDatePicker === DateTypeEum.NEPALI;
   const [defaultActive, setDefaultActive] = useState<"BS" | "AD">(
-    isDefaultDateBS ? "BS" : "AD"
+    isDefaultDateBS ? "BS" : "AD",
   );
   const [changeDateName, setChangeDateName] = useState<"BS" | "AD">(null);
   const onChangeDate = (name: "BS" | "AD") => {
@@ -61,21 +66,18 @@ function AdBsForm({
   const defaultName = typeof name === "string" && name;
   const defaultLabel = typeof label === "string" && label;
   useEffect(() => {
-    if (minDate) {
-      let bsMinDate: any = NepaliDate.fromAD(minDate).getBS();
-      bsMinDate = `${bsMinDate?.year}-${bsMinDate?.month + 1}-${
-        bsMinDate?.date
-      }`;
-      setBsMinDate(bsMinDate);
-    }
-    if (maxDate) {
-      let bsMaxDate: any = NepaliDate.fromAD(maxDate).getBS();
-      bsMaxDate = `${bsMaxDate?.year}-${bsMaxDate?.month + 1}-${
-        bsMaxDate?.date
-      }`;
-      setBsMaxDate(bsMaxDate);
-    }
-  }, [minDate, maxDate]);
+    if (!isDefaultDateBS) return;
+    try {
+      if (minDate) {
+        let bsDate = SystemDateObject.getBSDate(minDate);
+        setBsMinDate(bsDate);
+      }
+      if (maxDate) {
+        let bsMaxDate = SystemDateObject.getBSDate(maxDate);
+        setBsMaxDate(bsMaxDate);
+      }
+    } catch (err) {}
+  }, [minDate, maxDate, isDefaultDateBS]);
   if (styleType === "switch") {
     const isADActive = defaultActive === "AD";
     return (
@@ -145,7 +147,6 @@ function AdBsForm({
           name={adName}
           bsDateFieldName={bsName}
           label={adLabel}
-          abbreviation={"AD"}
           isRequired={isRequired}
         />
         <MyBSDateField
@@ -155,7 +156,6 @@ function AdBsForm({
             onChangeDate("BS");
           }}
           inputSize={inputSize}
-          abbreviation={"BS"}
           name={bsName}
           adDateFieldName={adName}
           label={bsLabel}
@@ -170,7 +170,6 @@ function AdBsForm({
         disabled={disabled}
         skipUpdateForAnotherDate={false}
         inputSize={inputSize}
-        abbreviation={defaultLabel && "BS"}
         name={`${defaultName}_bs_name_default`}
         adDateFieldName={defaultName}
         label={defaultLabel}
@@ -188,7 +187,6 @@ function AdBsForm({
       minDate={minDate}
       skipUpdateForAnotherDate={false}
       inputSize={inputSize}
-      abbreviation={defaultLabel && "AD"}
       name={defaultName}
       changeCB={changeCB}
       adDateFieldName={defaultName}

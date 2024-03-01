@@ -1,7 +1,7 @@
 import * as yup from "yup";
 import { StudentAttendanceFormInterface } from "./interface";
 import { GradeGroupFormik, validateDateHandler } from "utils";
-import { LeaveRequestStatusEnum } from "interfaces";
+import { LeaveRequestStatusEnum, StatusColorEnum } from "interfaces";
 
 export const StudentAttendanceFormik = {
   initialValues: (values?: Partial<StudentAttendanceFormInterface>) => {
@@ -42,23 +42,50 @@ export const StudentAttendanceFormik = {
     })
     .concat(GradeGroupFormik.validationSchema),
 };
+export const LeaveRequestFormik = {
+  initialValues: () => {
+    return {
+      from: "",
+      to: "",
+      remarks: "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    from: yup.string().required("From date is required"),
+    remarks: yup.string().required("Body is required"),
+    to: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const { message, isError } = validateDateHandler(value, {
+          minDate: this.parent.from,
+        });
+        return (
+          !isError ||
+          this.createError({
+            path: "to",
+            message: message,
+          })
+        );
+      }),
+  }),
+};
 
 export const decodeLeaveRequestStatus = (status: LeaveRequestStatusEnum) => {
   switch (status) {
     case LeaveRequestStatusEnum.APPROVED:
       return {
         text: "Approved",
-        color: "green",
+        color: StatusColorEnum.GREEN,
       };
     case LeaveRequestStatusEnum.DECLINED:
       return {
         text: "Declined",
-        color: "red",
+        color: StatusColorEnum.RED,
       };
     default:
       return {
         text: "Pending",
-        color: "yellow",
+        color: StatusColorEnum.YELLOW,
       };
   }
 };

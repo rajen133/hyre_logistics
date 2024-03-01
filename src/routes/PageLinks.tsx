@@ -174,6 +174,7 @@ const PageLinks = {
   },
   leaveRequest: {
     list: "/students/leave-request",
+    request: "/students/leave-request/request",
   },
 };
 

@@ -4,28 +4,34 @@ import { FormikHelpers } from "formik";
 
 import {
   HandlerCallbackInterface,
-  AttendanceInterface,
   ModuleDataContextInterface,
   LeaveRequestInterface,
 } from "interfaces";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-
-export const LeaveRequestContext = createContext<
-  ModuleDataContextInterface<LeaveRequestInterface>
->({
+import moment from "moment";
+interface ContextProviderInterface
+  extends ModuleDataContextInterface<LeaveRequestInterface> {
+  createLeaveRequestHandler(
+    values: any,
+    callback?: HandlerCallbackInterface,
+  ): any;
+}
+export const LeaveRequestContext = createContext<ContextProviderInterface>({
   isLoading: false,
   lists: [],
   handlers: {
     getListsHandler(query?: any) {},
     editDetailsHandler(values, actions, callback) {},
   },
+  createLeaveRequestHandler(values, callback): any {},
 });
 
 const LeaveRequestContextProvider = ({ children }) => {
   const { postApi, getApi } = Api();
   const {
+    state: { profileDetails },
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
@@ -46,7 +52,7 @@ const LeaveRequestContextProvider = ({ children }) => {
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<LeaveRequestInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -55,11 +61,15 @@ const LeaveRequestContextProvider = ({ children }) => {
           let tempLists = [...lists];
           tempLists[detailIndex].status = values?.status;
           tempLists[detailIndex].response = values?.response;
+          tempLists[detailIndex].approved = {
+            name: profileDetails?.name,
+            approved_on: moment().format("YYYY-MM-DD"),
+          };
           setLists(tempLists);
         }
         let res: any = await postApi(
           apiUrl.leaveRequest.post_approve_decline(values?.id),
-          values
+          values,
         );
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -68,7 +78,30 @@ const LeaveRequestContextProvider = ({ children }) => {
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    createLeaveRequestHandler: async (
+      values: any,
+      callback: HandlerCallbackInterface,
+    ) => {
+      try {
+        setLoadingState(true);
+        let apiCalls = values?.map((e) => {
+          return postApi(apiUrl.leaveRequest.post_leave_request, e);
+        });
+        await Promise.all(apiCalls);
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess("");
+        }
+        setSuccessState(true, "Requested successfully.");
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
       } finally {
         setLoadingState(false);
@@ -80,6 +113,7 @@ const LeaveRequestContextProvider = ({ children }) => {
     isLoading,
     lists,
     handlers: dataHandlers,
+    createLeaveRequestHandler: dataHandlers?.createLeaveRequestHandler,
   };
 
   return (

@@ -3,8 +3,7 @@ import { PageTemplate } from "templates";
 
 import { AppContext, DashboardContext, PusherContext } from "context";
 import moment from "moment";
-import { DateTypeEum, PusherEventEnum, RoleTypeEnum } from "interfaces";
-import { getMonthFirstLastDateHandler } from "react-ad-bs-calendar";
+import { PusherEventEnum, RoleTypeEnum } from "interfaces";
 import {
   AttendanceBarComponent,
   AttendancePieComponent,
@@ -13,6 +12,7 @@ import {
   TotalCardComponent,
 } from "../components";
 import { useAuthorizationHook } from "hooks";
+import { DateController } from "services";
 
 function DashboardPage() {
   const {
@@ -21,18 +21,12 @@ function DashboardPage() {
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const { channel } = useContext(PusherContext);
-  const { lastDate: monthLastDate, firstDate: monthFirstDate } =
-    getMonthFirstLastDateHandler({
-      ad_date: {
-        year: new Date().getFullYear(),
-        day: new Date().getDay(),
-        month: new Date().getMonth() + 2,
-      },
-      mode:
-        profileDetails?.preference?.default_date == DateTypeEum.NEPALI
-          ? "BS"
-          : "AD",
-    });
+  const dateMode = profileDetails?.preference?.default_date;
+  const SystemDate = new DateController(dateMode);
+
+  const { lastDate, firstDate } = SystemDate.monthStartEndDateHandler(
+    new Date(),
+  );
   const {
     details,
     attendance,
@@ -49,10 +43,10 @@ function DashboardPage() {
     let dateQuery: any = {
       date: moment().format("YYYY-MM-DD"),
     };
-    if (monthLastDate && monthFirstDate) {
+    if (lastDate && firstDate) {
       dateQuery = {
-        to: moment(new Date(monthLastDate)).format("YYYY-MM-DD"),
-        from: moment(new Date(monthFirstDate)).format("YYYY-MM-DD"),
+        to: moment(new Date(lastDate)).format("YYYY-MM-DD"),
+        from: moment(new Date(firstDate)).format("YYYY-MM-DD"),
       };
     }
     getEventHandler(dateQuery);

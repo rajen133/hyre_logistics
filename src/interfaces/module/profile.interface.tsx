@@ -90,5 +90,6 @@ export interface UserInterface {
   tenant_id: string;
   preference?: PreferenceInterface;
   entity?: StudentEntityInterface;
+  entity_id?: string;
   teaching_details: UserTeachingDetailsInterface[];
 }
