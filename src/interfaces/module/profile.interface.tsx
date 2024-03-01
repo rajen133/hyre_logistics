@@ -10,7 +10,7 @@ export interface Role {
   slug: "admin" | "staff" | "student";
 }
 
-export interface Tenant {
+export interface TenantInterface {
   id: string;
   number: string;
   name: string;
@@ -18,6 +18,9 @@ export interface Tenant {
   email: string;
   contact_number: string;
   address?: string;
+  additional_purchase?: {
+    sms: number;
+  };
   // Add more properties as needed
 }
 export interface UserTeachingDetailsInterface {
@@ -86,7 +89,7 @@ export interface UserInterface {
   change_password?: "force" | "recommended";
   role_id: string;
   status: number;
-  tenant: Partial<Tenant>;
+  tenant: Partial<TenantInterface>;
   tenant_id: string;
   preference?: PreferenceInterface;
   entity?: StudentEntityInterface;

@@ -88,7 +88,7 @@ export const decodeAssignmentStatusHandler = (status: AssignmentStatusEnum) => {
     case AssignmentStatusEnum.REDO:
       return {
         text: "Redo",
-        color: StatusColorEnum.PINK,
+        color: StatusColorEnum.YELLOW,
       };
     case AssignmentStatusEnum.REJECTED:
       return {
@@ -103,7 +103,7 @@ export const decodeAssignmentStatusHandler = (status: AssignmentStatusEnum) => {
     default:
       return {
         text: "Pending",
-        color: StatusColorEnum.YELLOW,
+        color: StatusColorEnum.PINK,
       };
   }
 };
