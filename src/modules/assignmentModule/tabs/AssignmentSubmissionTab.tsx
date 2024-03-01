@@ -87,9 +87,7 @@ function AssignmentDetailsTab() {
           initialValues={{ status: String(filterStatus) }}
           onSubmit={() => {}}
         >
-          <Form
-            className={"flex flex-col gap-2 h-[15%] border-b-[1px] px-2 py-2 "}
-          >
+          <Form className={"flex flex-col gap-2 border-b-[1px] px-2 py-2 "}>
             <div className={"flex justify-between items-center "}>
               <div>All Students</div>
               <div className={"flex items-center gap-1"}>
@@ -185,11 +183,13 @@ function SubmissionDetails({
     selectedAssignment?.status,
   );
   const isDateExpired = new Date(assignmentDetails?.due_date) < new Date();
-
+  const hideSubmissionDeadline =
+    selectedAssignment?.status === AssignmentStatusEnum.DONE ||
+    selectedAssignment?.status === AssignmentStatusEnum.REJECTED;
   const StudentDetails = {
-    Name: `${getFullNameHandler(selectedAssignment)} (${
-      selectedAssignment?.roll_no || "-"
-    })`,
+    Name: `${getFullNameHandler(selectedAssignment)} ${
+      selectedAssignment?.roll_no ? `(${selectedAssignment?.roll_no})` : ""
+    }`,
     Status: (
       <div
         className={"px-2 rounded-sm"}
@@ -204,7 +204,11 @@ function SubmissionDetails({
         : "Not graded"
     }`,
     "Due date": (
-      <span className={`${isDateExpired && "text-red-500"}`}>
+      <span
+        className={`${
+          isDateExpired && !hideSubmissionDeadline && "text-red-500"
+        }`}
+      >
         {`${
           assignmentDetails?.due_date
             ? moment(assignmentDetails?.due_date).format("YYYY-MM-DD hh:mm A")
@@ -212,7 +216,7 @@ function SubmissionDetails({
         }`}
       </span>
     ),
-    "Submitted date": selectedAssignment?.submitted_date
+    "Submitted on": selectedAssignment?.submitted_date
       ? moment(selectedAssignment?.submitted_date).format("YYYY-MM-DD hh:mm A")
       : "-",
     "Checked by": selectedAssignment?.checked?.name || "-",
@@ -226,6 +230,7 @@ function SubmissionDetails({
   const canReview =
     checkHaveAccess(BusinessPermissionEnum.STUDENT_ASSIGNMENT_CHECK) &&
     selectedAssignment?.status === AssignmentStatusEnum.SUBMITTED;
+
   return (
     <div className={"flex flex-col gap-5 mt-2 "}>
       <b className={"text-[18px]"}>Submission Details</b>
@@ -251,12 +256,13 @@ function SubmissionDetails({
               })}
             </div>
 
-            <ReviewComponent
-              showDeadlineToggleOnly={true}
-              selectedAssignment={selectedAssignment}
-              assignmentDetails={assignmentDetails}
-            />
-
+            {!hideSubmissionDeadline && (
+              <ReviewComponent
+                showDeadlineToggleOnly={true}
+                selectedAssignment={selectedAssignment}
+                assignmentDetails={assignmentDetails}
+              />
+            )}
             {selectedAssignment?.remarks && (
               <div>
                 <NameValueComponent name={"Assignment Review"} value={""} />
@@ -268,7 +274,7 @@ function SubmissionDetails({
           </div>
         </div>
         <div className={"col-span-2 flex"}>
-          <div className={"flex flex-col gap-4"}>
+          <div className={"flex flex-col gap-4 w-full"}>
             {selectedAssignment?.description && (
               <div>
                 <b>Description</b>
