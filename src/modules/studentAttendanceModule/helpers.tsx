@@ -52,7 +52,7 @@ export const LeaveRequestFormik = {
   },
   validationSchema: yup.object().shape({
     from: yup.string().required("From date is required"),
-    remarks: yup.string().required("Body is required"),
+    remarks: yup.string().required("Reason for leave is required"),
     to: yup
       .string()
       .test("custom-validation", "Invalid field value", function (value) {
