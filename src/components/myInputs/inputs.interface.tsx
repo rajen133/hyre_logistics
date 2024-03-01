@@ -57,6 +57,7 @@ export interface MyCheckFieldInterface extends formikTextInputType {
   defaultValue?: string | number;
   iconType?: IconTypeEnum.CHECK | IconTypeEnum.RADIO | "Toggle";
   valueMustCheck?: boolean;
+  onChangeCallbackHandler?(values);
 }
 
 type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &

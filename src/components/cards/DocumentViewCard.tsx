@@ -64,7 +64,7 @@ function DocumentViewCard({
   return (
     <div
       className={
-        "flex w-full justify-between items-center border-2 border-gray-100 p-2 rounded-md  cursor-pointer"
+        "flex justify-between items-center border-2 border-gray-100 p-2 rounded-md  cursor-pointer"
       }
     >
       <div className={"flex items-center gap-3"}>
@@ -87,8 +87,8 @@ function DocumentViewCard({
           )}
         </div>
         <div className={"flex flex-col text-[14px]"}>
-          <span className={"font-displaySemiBold w-[200px] truncate"}>
-            {name}
+          <span className={"font-displaySemiBold truncate"}>
+            {name?.slice(0, 18)}
           </span>
           <span className={" text-gray-500 uppercase"}>{extension}</span>
         </div>

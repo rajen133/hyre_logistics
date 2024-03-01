@@ -27,6 +27,52 @@ export interface UserTeachingDetailsInterface {
     subjects: string[];
   }[];
 }
+export enum RoleTypeEnum {
+  ADMIN = "admin",
+  TEACHER = "teacher",
+  OTHER_STAFF = "other_staff",
+  STUDENT = "student",
+}
+export interface StudentEntityInterface {
+  admitted_year?: number;
+  blood_group?: string;
+  contact_no?: string;
+  current_grade?: string;
+  current_house?: string;
+  current_level?: string;
+  current_section?: string;
+  current_stream?: string;
+  dob_ad?: string;
+  dob_bs?: string;
+  email?: string;
+  emergency_contact_person_contact_no?: string;
+  emergency_contact_person_name?: string;
+  emergency_contact_person_relation?: string;
+  father_name?: string;
+  gender?: number;
+  mother_name?: string;
+  permanent_address?: string;
+  temporary_address?: string;
+  current_grade_details?: {
+    agency_registration_no: string;
+    gpa: string;
+    grade_id: string;
+    house_id: string;
+    id: string;
+    image: string;
+    level_id: string;
+    registration_no: string;
+    roll_no: string;
+    schooling_source: string;
+    section_id: string;
+    stream: string;
+    stream_id: string;
+    student_id: string;
+    symbol_no: string;
+    total_attendance: number;
+    year_id: string;
+  };
+}
 export interface UserInterface {
   email: string;
   id: string;
@@ -36,12 +82,14 @@ export interface UserInterface {
   permissions: PermissionEnum[];
   business_permission: BusinessPermissionEnum[];
   role: Role;
-  type: "admin" | "teacher" | "other_staff" | "student";
+  type: RoleTypeEnum;
   change_password?: "force" | "recommended";
   role_id: string;
   status: number;
   tenant: Partial<Tenant>;
   tenant_id: string;
   preference?: PreferenceInterface;
+  entity?: StudentEntityInterface;
+  entity_id?: string;
   teaching_details: UserTeachingDetailsInterface[];
 }

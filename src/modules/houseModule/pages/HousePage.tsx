@@ -38,7 +38,7 @@ function HousePage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.HOUSE_CREATE}
+            business_permission={BusinessPermissionEnum.HOUSE_CREATE}
           >
             <MyButton
               colorType={"primary"}

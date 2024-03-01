@@ -2,9 +2,14 @@ import React, { useContext } from "react";
 
 import { MyButton } from "components";
 import { OptionContext } from "context";
-import { LeaveRequestInterface, TableColumnInterface } from "interfaces";
+import {
+  LeaveRequestInterface,
+  RoleTypeEnum,
+  TableColumnInterface,
+} from "interfaces";
 
 import { decodeLeaveRequestStatus } from "../helpers";
+import { useAuthorizationHook } from "hooks";
 
 function LeaveRequestTableColumns({
   openDetailsHandler,
@@ -19,6 +24,8 @@ function LeaveRequestTableColumns({
       gradeOptionsObject,
     },
   } = useContext(OptionContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isRoleStudent = checkRoleType(RoleTypeEnum.STUDENT);
   return [
     {
       title: "S.N",
@@ -26,7 +33,7 @@ function LeaveRequestTableColumns({
         return <span>{key + 1}.</span>;
       },
     },
-    {
+    !isRoleStudent && {
       title: "Student Name",
       render(renderData) {
         const gradeDetails = `${
@@ -72,7 +79,18 @@ function LeaveRequestTableColumns({
       title: "Status",
       render(renderData) {
         const { text, color } = decodeLeaveRequestStatus(renderData?.status);
-        return <span className={`text-${color}-500`}>{text}</span>;
+        return (
+          <div className={"flex items-start "}>
+            <div
+              style={{
+                backgroundColor: color,
+              }}
+              className={`text-[12px] rounded-sm px-2 text-white`}
+            >
+              {text}
+            </div>
+          </div>
+        );
       },
     },
     {

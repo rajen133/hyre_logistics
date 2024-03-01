@@ -68,7 +68,7 @@ function StaffPage() {
             filterRightChildren: (
               <AuthWrapper
                 hideChild
-                permission={BusinessPermissionEnum.STAFF_CREATE}
+                business_permission={BusinessPermissionEnum.STAFF_CREATE}
               >
                 <MyButton
                   size={"sm"}

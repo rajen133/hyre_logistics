@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 
 import moment from "moment";
 import dot from "dot-object";
-import NepaliDate from "nepali-date-converter";
 import { useField, useFormikContext } from "formik";
 import Calendar from "@sbmdkl/nepali-datepicker-reactjs";
 
@@ -10,6 +9,8 @@ import { MyAD_BSDateInterface } from "./inputs.interface";
 
 import "@sbmdkl/nepali-datepicker-reactjs/dist/index.css";
 import "./styles.css";
+import { DateController } from "services";
+import { DateTypeEum, LanguageTypeEnum } from "interfaces";
 
 export default function MyBSDateField({
   label,
@@ -35,11 +36,13 @@ export default function MyBSDateField({
   const adErrorMessage: any = dot.pick(adDateFieldName, errors);
   const adFieldName = dot.pick(adDateFieldName, values);
   let isError = (meta?.touched && meta?.error) || haveADError;
+  const SystemDateObject = new DateController(
+    DateTypeEum.NEPALI,
+    LanguageTypeEnum.ENGLISH,
+  );
   const setBsDateAsPerAdDate = () => {
     const adDateValue: any = String(adFieldName);
-    if (!adDateValue) return;
-    let bsDate: any = NepaliDate.fromAD(new Date(adDateValue)).getBS();
-    bsDate = `${bsDate?.year}-${bsDate?.month + 1}-${bsDate?.date}`;
+    const bsDate = SystemDateObject.getBSDate(adDateValue);
     helpers?.setValue(bsDate);
     setRerenderKey((e) => e + 1);
   };
@@ -61,7 +64,7 @@ export default function MyBSDateField({
       if (adDateFieldName && !skipUpdateForAnotherDate) {
         await setFieldValue(
           adDateFieldName,
-          moment(adDate).format("YYYY-MM-DD")
+          moment(adDate).format("YYYY-MM-DD"),
         );
       }
       typeof changeCB === "function" && changeCB(adDate);
@@ -80,8 +83,8 @@ export default function MyBSDateField({
               inputSize === "sm"
                 ? "text-[12px]"
                 : inputSize === "md"
-                ? "text-[14px]"
-                : "text-[16px]"
+                  ? "text-[14px]"
+                  : "text-[16px]"
             }`}
           >
             <div>
@@ -92,8 +95,8 @@ export default function MyBSDateField({
                     inputSize === "sm"
                       ? "text-[10px]"
                       : inputSize === "md"
-                      ? "text-[12px]"
-                      : "text-[14px]"
+                        ? "text-[12px]"
+                        : "text-[14px]"
                   }`}
                 >{`(${abbreviation})`}</span>
               )}
@@ -119,8 +122,8 @@ export default function MyBSDateField({
           inputSize === "sm"
             ? "text-[12px]  h-[30px]"
             : inputSize === "md"
-            ? "text-[14px]  min-h-[35px]"
-            : "text-[16px] min-h-[40px]"
+              ? "text-[14px]  min-h-[35px]"
+              : "text-[16px] min-h-[40px]"
         } `}
         maxDate={maxDate}
         minDate={minDate}
@@ -138,8 +141,8 @@ export default function MyBSDateField({
             inputSize === "sm"
               ? "text-[12px]"
               : inputSize === "md"
-              ? "text-[14px]"
-              : "text-[16px]"
+                ? "text-[14px]"
+                : "text-[16px]"
           } `}
         >
           * {adErrorMessage?.toString() || meta?.error}

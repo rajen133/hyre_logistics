@@ -2,14 +2,22 @@ import React from "react";
 import { Route } from "react-router-dom";
 
 import { AuthWrapper } from "components";
-import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
 import {
+  AssignmentDetailsPage,
   AssignmentPage,
   EditAssignmentPage,
-  AssignmentDetailsPage,
 } from "./pages";
-import { AssignmentDetailsTab, AssignmentSubmissionTab } from "./tabs";
+import {
+  AssignmentDetailsTab,
+  AssignmentSubmissionTab,
+  MyAssignmentTab,
+} from "./tabs";
 import { AssignmentContextProvider } from "./context";
 
 function Index() {
@@ -18,7 +26,10 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}>
+          <AuthWrapper
+            alsoFor={RoleTypeEnum.STUDENT}
+            business_permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}
+          >
             <AssignmentPage />
           </AuthWrapper>
         }
@@ -26,7 +37,10 @@ function Index() {
       <Route
         path={`details/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}>
+          <AuthWrapper
+            alsoFor={RoleTypeEnum.STUDENT}
+            business_permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}
+          >
             <AssignmentDetailsPage />
           </AuthWrapper>
         }
@@ -34,7 +48,10 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}>
+            <AuthWrapper
+              alsoFor={RoleTypeEnum.STUDENT}
+              business_permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}
+            >
               <AssignmentDetailsTab />
             </AuthWrapper>
           }
@@ -42,8 +59,18 @@ function Index() {
         <Route
           path={"submission"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.ASSIGNMENT_VIEW}
+            >
               <AssignmentSubmissionTab />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={"my-work"}
+          element={
+            <AuthWrapper onlyFor={RoleTypeEnum.STUDENT}>
+              <MyAssignmentTab />
             </AuthWrapper>
           }
         />
@@ -51,7 +78,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
+          >
             <EditAssignmentPage />
           </AuthWrapper>
         }
@@ -59,7 +88,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.ASSIGNMENT_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.ASSIGNMENT_UPDATE}
+          >
             <EditAssignmentPage />
           </AuthWrapper>
         }

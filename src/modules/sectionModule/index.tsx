@@ -14,7 +14,9 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.SECTION_VIEW}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.SECTION_VIEW}
+          >
             <SectionPage />
           </AuthWrapper>
         }
@@ -23,7 +25,7 @@ function Index() {
           path={`assign-grade/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
-              permission={BusinessPermissionEnum.GRADE_ASSIGN_SECTION}
+              business_permission={BusinessPermissionEnum.GRADE_ASSIGN_SECTION}
             >
               <AssignGradeModal />
             </AuthWrapper>
@@ -33,7 +35,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.SECTION_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.SECTION_CREATE}
+          >
             <EditSectionPage />
           </AuthWrapper>
         }
@@ -41,7 +45,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.SECTION_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.SECTION_UPDATE}
+          >
             <EditSectionPage />
           </AuthWrapper>
         }

@@ -7,10 +7,10 @@ import {
   ExamTypesInterface,
   HouseInterface,
   InformationInterface,
-  BusinessPermissionEnum,
+  PermissionEnum,
+  RoleTypeEnum,
   YearEnumStatus,
   YearInterface,
-  PermissionEnum,
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
 
@@ -134,78 +134,78 @@ const OptionProvider = ({ children }) => {
       if (!isAuthenticated) return;
       const haveRoomAccess = checkHaveAccess(
         PermissionEnum.VIEW_ROOM,
-        false,
+        null,
         "api_level_permission"
       );
       const haveRackAccess = checkHaveAccess(
         PermissionEnum.VIEW_RACK,
-        false,
+        null,
         "api_level_permission"
       );
       const haveSectionAccess = checkHaveAccess(
         PermissionEnum.VIEW_SECTION,
-        false,
+        null,
         "api_level_permission"
       );
       const haveGradeAccess = checkHaveAccess(
         PermissionEnum.VIEW_GRADE,
-        false,
+        null,
         "api_level_permission"
       );
       const haveHouseAccess = checkHaveAccess(
         PermissionEnum.VIEW_HOUSE,
-        false,
+        null,
         "api_level_permission"
       );
       const haveYearAccess = checkHaveAccess(
         PermissionEnum.VIEW_YEAR,
-        false,
+        null,
         "api_level_permission"
       );
       const haveBankAccess = checkHaveAccess(
         PermissionEnum.VIEW_BANK,
-        false,
+        null,
         "api_level_permission"
       );
       const haveSubjectAccess = checkHaveAccess(
         PermissionEnum.VIEW_SUBJECT,
-        false,
+        null,
         "api_level_permission"
       );
       const haveExamTypeAccess = checkHaveAccess(
         PermissionEnum.VIEW_EXAM_TYPE,
-        false,
+        null,
         "api_level_permission"
       );
       const haveExaminationAccess = checkHaveAccess(
         PermissionEnum.VIEW_EXAMINATION,
-        false,
+        null,
         "api_level_permission"
       );
       const haveQuestionCategoryAccess = checkHaveAccess(
         PermissionEnum.VIEW_QUESTION_CATAGORY,
-        false,
+        null,
         "api_level_permission"
       );
       const haveStaffAccess = checkHaveAccess(
         PermissionEnum.VIEW_STAFF,
-        false,
+        null,
         "api_level_permission"
       );
       const haveBookAccess = checkHaveAccess(
         PermissionEnum.VIEW_BOOK,
-        false,
+        null,
         "api_level_permission"
       );
-      const isOnlyAdmin = checkHaveAccess(null, true);
+      const isOnlyAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
       const haveStreamAccess = checkHaveAccess(
         PermissionEnum.VIEW_STREAM,
-        false,
+        null,
         "api_level_permission"
       );
       const haveLevelAccess = checkHaveAccess(
         PermissionEnum.VIEW_LEVEL,
-        false,
+        null,
         "api_level_permission"
       );
       await Promise.all([
@@ -231,17 +231,6 @@ const OptionProvider = ({ children }) => {
       ]);
     })();
   }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (isAuthenticated && yearOptions?.length > 0) {
-      const activeYear = yearOptions?.find(
-        (e) => e?.status === YearEnumStatus.ACTIVE
-      );
-      if (activeYear) {
-        setActiveYearHandler(activeYear?.id);
-      }
-    }
-  }, [isAuthenticated, yearOptions]);
 
   const { getApi } = Api();
 

@@ -12,7 +12,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.EXAM_TYPE_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.EXAM_TYPE_CREATE}
+          >
             <EditExamTypePage />
           </AuthWrapper>
         }
@@ -20,7 +22,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.EXAM_TYPE_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.EXAM_TYPE_UPDATE}
+          >
             <EditExamTypePage />
           </AuthWrapper>
         }
@@ -28,7 +32,9 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.EXAM_TYPE_VIEW}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.EXAM_TYPE_VIEW}
+          >
             <ExamTypePage />
           </AuthWrapper>
         }

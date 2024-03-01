@@ -134,6 +134,7 @@ export enum BusinessPermissionEnum {
   "STREAM_VIEW" = "stream-view",
 
   "LEAVE_REQUEST_VIEW" = "leave-request-view",
+  "LEAVE_REQUEST_CREATE" = "leave-request-create",
   "LEAVE_REQUEST_APPROVE" = "leave-request-approve",
   "LEAVE_REQUEST_DELETE" = "leave-request-DELETE",
 }

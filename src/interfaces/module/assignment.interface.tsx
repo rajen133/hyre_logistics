@@ -5,6 +5,7 @@ export enum AssignmentStatusEnum {
   DONE = 1,
   REDO = 2,
   REJECTED = 3,
+  SUBMITTED = 4,
 }
 export interface StudentAssignmentInterface {
   id: string;
@@ -16,11 +17,18 @@ export interface StudentAssignmentInterface {
   submitted_date: string;
   status: AssignmentStatusEnum;
   point: string;
-  checked_by: string;
+  roll_no?: string;
+  checked?: {
+    approved_on?: string;
+    name?: string;
+    status?: AssignmentStatusEnum;
+    type?: string;
+  };
   submitted_to: string;
   first_name: string;
   middle_name: string;
   last_name: string;
+  allow_submission_after_deadline?: number;
 }
 export interface AssignmentInterface extends GradeGroupFieldInterface {
   title: string;
@@ -34,4 +42,16 @@ export interface AssignmentInterface extends GradeGroupFieldInterface {
   id: string;
   link: string;
   student_assignment?: StudentAssignmentInterface[];
+  allow_publish_to_forum: number;
+  submission_count: {
+    [AssignmentStatusEnum.PENDING]: number;
+    [AssignmentStatusEnum.REDO]: number;
+    [AssignmentStatusEnum.REJECTED]: number;
+    [AssignmentStatusEnum.DONE]: number;
+    assigned: number;
+  };
+  //   for students
+  status: AssignmentStatusEnum;
+  total_points: number;
+  assignment_id: string;
 }

@@ -390,15 +390,37 @@ export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
     },
   ];
 };
-export const getAssignmentOptionsHandler = (): SelectOptionInterface[] => {
+export const getAssignmentOptionsHandler = (
+  isForReview = false
+): SelectOptionInterface[] => {
+  if (isForReview) {
+    return [
+      {
+        label: "Done",
+        value: String(AssignmentStatusEnum.DONE),
+      },
+      {
+        label: "Redo",
+        value: String(AssignmentStatusEnum.REDO),
+      },
+      {
+        label: "Rejected",
+        value: String(AssignmentStatusEnum.REJECTED),
+      },
+    ];
+  }
   return [
     {
-      label: "Done",
-      value: String(AssignmentStatusEnum.DONE),
+      label: "Submitted",
+      value: String(AssignmentStatusEnum.SUBMITTED),
     },
     {
       label: "Redo",
       value: String(AssignmentStatusEnum.REDO),
+    },
+    {
+      label: "Done",
+      value: String(AssignmentStatusEnum.DONE),
     },
     {
       label: "Rejected",

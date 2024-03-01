@@ -30,6 +30,7 @@ export enum ParamsStringEnum {
 
 export enum IconTypeEnum {
   ADD = "ADD",
+  REFRESH = "REFRESH",
   LEAVE = "LEAVE",
   MESSAGE = "MESSAGE",
   COPY = "COPY",
@@ -143,4 +144,12 @@ export enum HealthStatusType {
 
 export enum ConstantEnum {
   NEPALESE = "Nepalese",
+}
+
+export enum StatusColorEnum {
+  GREEN = "#26ae60",
+  YELLOW = "#F4C724",
+  BLUE = "#3498DB",
+  RED = "#EA425C",
+  PINK = "#EA425C",
 }

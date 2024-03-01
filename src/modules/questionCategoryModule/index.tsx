@@ -13,7 +13,9 @@ function Index() {
         path={"create"}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.QUESTION_CATEGORY_CREATE}
+            business_permission={
+              BusinessPermissionEnum.QUESTION_CATEGORY_CREATE
+            }
           >
             <EditQuestionCategoryPage />
           </AuthWrapper>
@@ -23,7 +25,9 @@ function Index() {
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.QUESTION_CATEGORY_UPDATE}
+            business_permission={
+              BusinessPermissionEnum.QUESTION_CATEGORY_UPDATE
+            }
           >
             <EditQuestionCategoryPage />
           </AuthWrapper>
@@ -33,7 +37,7 @@ function Index() {
         path={""}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.QUESTION_CATEGORY_VIEW}
+            business_permission={BusinessPermissionEnum.QUESTION_CATEGORY_VIEW}
           >
             <QuestionCategoryPage />
           </AuthWrapper>

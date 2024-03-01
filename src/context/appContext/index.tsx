@@ -101,10 +101,7 @@ const AppProvider = ({ children }) => {
     try {
       if (getAuthToken()) {
         setAuthLoading(true);
-        await Promise.all([
-          getCurrentProfileHandler(),
-          getLibrarySettingHandler(),
-        ]);
+        await Promise.all([getCurrentProfileHandler()]);
       }
     } catch (err) {
       // setErrorState(true, err?.message);

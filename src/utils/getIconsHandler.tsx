@@ -42,6 +42,7 @@ import {
   MdContentCopy,
   MdFilterList,
   MdOutlineMessage,
+  MdRefresh,
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { FiFileText } from "react-icons/fi";
@@ -79,6 +80,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return FaRegCalendarTimes;
     case IconTypeEnum.FILTER:
       return MdFilterList;
+    case IconTypeEnum.REFRESH:
+      return MdRefresh;
     case IconTypeEnum.COPY:
       return MdContentCopy;
     case IconTypeEnum.DUPLICATE:

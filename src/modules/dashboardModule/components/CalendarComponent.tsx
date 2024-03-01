@@ -12,7 +12,7 @@ import {
   WeekEnum,
 } from "interfaces";
 import moment from "moment";
-import NepaliDate from "nepali-date-converter";
+import { DateController } from "services";
 
 function CalendarComponent() {
   const {
@@ -31,6 +31,7 @@ function CalendarComponent() {
   const eventLists: EventInterface[] = useMemo(() => {
     return [].concat(...Object.values(events));
   }, [events]);
+  const SystemDateObject = new DateController(calendarMode, calendarLanguage);
   return (
     <div
       className={"grid grid-cols-12 flex-col gap-3 bg-white  rounded-md p-5 "}
@@ -77,13 +78,14 @@ function CalendarComponent() {
         {Object?.keys(events).map((e, key) => {
           const eventDate = new Date(e);
 
-          const dateString =
-            calendarMode === DateTypeEum.NEPALI
-              ? NepaliDate.fromAD(eventDate).format(
-                  "DD MMMM YYYY",
-                  calendarLanguage
-                )
-              : e;
+          // const dateString =
+          //   calendarMode === DateTypeEum.NEPALI
+          //     ? NepaliDate.fromAD(eventDate).format(
+          //         "DD MMMM YYYY",
+          //         calendarLanguage
+          //       )
+          //     : e;
+          const dateString = SystemDateObject.systemFormatDate(e);
 
           return (
             <div className={"flex flex-col gap-2"} key={key}>

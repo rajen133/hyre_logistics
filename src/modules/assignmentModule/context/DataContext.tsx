@@ -6,9 +6,14 @@ import { Api } from "services";
 
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { AssignmentInterface, HandlerCallbackInterface } from "interfaces";
+import {
+  AssignmentInterface,
+  AssignmentStatusEnum,
+  HandlerCallbackInterface,
+  RoleTypeEnum,
+} from "interfaces";
 import moment from "moment";
-import { useConfirmHook } from "hooks";
+import { useAuthorizationHook, useConfirmHook } from "hooks";
 import { PageLinks } from "routes";
 
 interface ContextInterface {
@@ -29,6 +34,7 @@ interface ContextInterface {
       callback?: HandlerCallbackInterface
     );
     checkAssignmentHandler(payload: any, callback?: HandlerCallbackInterface);
+    submitAssignmentHandler(payload: any, callback?: HandlerCallbackInterface);
   };
 }
 
@@ -43,27 +49,37 @@ export const AssignmentContext = createContext<ContextInterface>({
     editAssignmentHandler(values, actions, callback) {},
     deleteAssignmentHandler(itemID, callback) {},
     checkAssignmentHandler(payload, callback) {},
+    submitAssignmentHandler(payload, callback) {},
   },
 });
 
 const DataContextProvider = () => {
   const { getApi, postApi, putApi, deleteApi } = Api();
   const {
+    state: { profileDetails },
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const { confirm } = useConfirmHook();
   const navigate = useNavigate();
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
 
   const [assignments, setAssignments] = useState([]);
-  const [assignmentDetails, setAssignmentDetails] = useState();
+  const [assignmentDetails, setAssignmentDetails] =
+    useState<AssignmentInterface>(null);
 
   const dataHandlers = {
     getAssignmentHandler: async (query) => {
       try {
         setLoading(true);
-        const res = await getApi(apiUrl.assignment.get_assignments, query);
+        const res = await getApi(
+          isStudent
+            ? apiUrl?.assignment?.get_student_assignments
+            : apiUrl.assignment.get_assignments,
+          query
+        );
         setAssignments(res?.data);
       } catch (err) {
         setErrorState(
@@ -180,6 +196,67 @@ const DataContextProvider = () => {
             ...payload,
           }
         );
+        if (payload?.id) {
+          let details: AssignmentInterface = { ...assignmentDetails };
+          let tempAssignments = [...details?.student_assignment];
+          let index = tempAssignments?.findIndex((e) => e?.id == payload?.id);
+          if (index > -1) {
+            tempAssignments[index] = {
+              ...tempAssignments[index],
+              status: payload?.status,
+              point: payload?.point,
+              remarks: payload?.remarks,
+              checked: {
+                name: profileDetails?.name,
+                approved_on: moment().format("YYYY-MM-DD hh:mm:ss"),
+              },
+            };
+            details.student_assignment = tempAssignments;
+            setAssignmentDetails(details);
+          }
+        }
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message);
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    submitAssignmentHandler: async (
+      payload: any,
+      callback: HandlerCallbackInterface
+    ) => {
+      try {
+        setLoadingState(true);
+        let res: any = await postApi(
+          apiUrl.assignment.post_submit_assignment(payload?.id),
+          {
+            ...payload,
+          }
+        );
+        if (payload?.id) {
+          let details: AssignmentInterface = { ...assignmentDetails };
+          let tempAssignments = [...details?.student_assignment];
+          let index = tempAssignments?.findIndex((e) => e?.id == payload?.id);
+          if (index > -1) {
+            tempAssignments[index] = {
+              ...tempAssignments[index],
+              description: payload?.description,
+              file: payload?.file,
+              status: AssignmentStatusEnum.SUBMITTED,
+              submitted_date: moment().format("YYYY-MM-DD hh:mm:ss"),
+            };
+            details.student_assignment = tempAssignments;
+            setAssignmentDetails(details);
+          }
+        }
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);

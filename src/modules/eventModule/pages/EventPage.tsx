@@ -49,7 +49,7 @@ function EventPage() {
             filterRightChildren: (
               <AuthWrapper
                 hideChild
-                permission={BusinessPermissionEnum.EVENT_VIEW}
+                business_permission={BusinessPermissionEnum.EVENT_VIEW}
               >
                 <MyButton
                   colorType={"primary"}

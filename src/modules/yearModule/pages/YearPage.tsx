@@ -35,7 +35,7 @@ function YearPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.YEAR_CREATE}
+            business_permission={BusinessPermissionEnum.YEAR_CREATE}
           >
             <MyButton
               colorType={"primary"}

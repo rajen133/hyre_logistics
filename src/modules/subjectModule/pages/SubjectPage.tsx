@@ -38,7 +38,7 @@ function SubjectPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.SUBJECT_CREATE}
+            business_permission={BusinessPermissionEnum.SUBJECT_CREATE}
           >
             <MyButton
               colorType={"primary"}

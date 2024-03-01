@@ -31,46 +31,50 @@ function TabComponent({
             "flex items-center border-b-[1px]  border-gray-200 w-full overflow-x-scroll hideScroll cursor-pointer select-none"
           }
         >
-          {tabs?.map((e, key) => {
-            if (control === "url") {
-              return (
-                <NavLink
-                  end
-                  key={key}
-                  id={e?.pathName}
-                  to={{
-                    pathname: `${e?.pathName}`,
-                    search: queryString.stringify(currentQuery),
-                  }}
-                  className={({ isActive }) => {
-                    return ` text-center whitespace-nowrap text-[16px]  px-5 py-2 ${
+          {tabs
+            ?.filter((e) => e)
+            ?.map((e, key) => {
+              if (control === "url") {
+                return (
+                  <NavLink
+                    end
+                    key={key}
+                    id={e?.pathName}
+                    to={{
+                      pathname: `${e?.pathName}`,
+                      search: queryString.stringify(currentQuery),
+                    }}
+                    className={({ isActive }) => {
+                      return ` text-center whitespace-nowrap text-[16px]  px-5 py-2 ${
+                        isActive
+                          ? "text-blue-500 border-b-[3px] border-blue-500"
+                          : "text-black"
+                      }`;
+                    }}
+                  >
+                    {e?.title}
+                  </NavLink>
+                );
+              } else {
+                let isActive = stateControl?.activeTab === e?.pathName;
+                return (
+                  <div
+                    key={key}
+                    id={e?.pathName}
+                    onClick={() =>
+                      stateControl.setActiveTabHandler(e?.pathName)
+                    }
+                    className={`text-center whitespace-nowrap text-[16px]  px-5 py-2 ${
                       isActive
                         ? "text-blue-500 border-b-[3px] border-blue-500"
                         : "text-black"
-                    }`;
-                  }}
-                >
-                  {e?.title}
-                </NavLink>
-              );
-            } else {
-              let isActive = stateControl?.activeTab === e?.pathName;
-              return (
-                <div
-                  key={key}
-                  id={e?.pathName}
-                  onClick={() => stateControl.setActiveTabHandler(e?.pathName)}
-                  className={`text-center whitespace-nowrap    px-5 py-2 ${
-                    isActive
-                      ? "text-primary bg-gray-50 rounded-md font-displaySemiBold"
-                      : "text-black"
-                  }`}
-                >
-                  {e?.title}
-                </div>
-              );
-            }
-          })}
+                    }`}
+                  >
+                    {e?.title}
+                  </div>
+                );
+              }
+            })}
         </div>
       </div>
     </>

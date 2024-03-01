@@ -43,7 +43,7 @@ function RackPage() {
           <div></div>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.RACK_CREATE}
+            business_permission={BusinessPermissionEnum.RACK_CREATE}
           >
             <MyButton
               colorType={"primary"}

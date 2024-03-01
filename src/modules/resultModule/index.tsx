@@ -19,7 +19,7 @@ function Index() {
         path={"create"}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS}
+            business_permission={BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS}
           >
             <EditResultPage />
           </AuthWrapper>
@@ -29,7 +29,9 @@ function Index() {
         path={"marksheet"}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS}
+            business_permission={
+              BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS
+            }
           >
             <MarksheetPage />
           </AuthWrapper>
@@ -39,7 +41,9 @@ function Index() {
         path={"ledger"}
         element={
           <AuthWrapper
-            permission={BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS}
+            business_permission={
+              BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS
+            }
           >
             <LedgerPage />
           </AuthWrapper>

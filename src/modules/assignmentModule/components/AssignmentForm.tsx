@@ -83,13 +83,6 @@ function AssignmentForm() {
           label={"Time"}
           type={"time"}
         />
-        <div className={"flex items-center gap-5 mt-10"}>
-          <MyCheckInput
-            label={"Submit after Deadline"}
-            name={"submit_after_deadline"}
-          />
-          <MyCheckInput label={"Is Compulsory"} name={"is_compulsory"} />
-        </div>
       </div>
       <div className={"grid grid-cols-3 items-start gap-5"}>
         <MyUploadFile documentType={"document"} name={"file"} label={"File"} />
@@ -99,6 +92,17 @@ function AssignmentForm() {
           abbreviation={"Link of resource or instructions."}
           placeholder={"eg: www.aa.com"}
           label={"Link"}
+        />
+      </div>
+      <div className={"flex items-center gap-10"}>
+        <MyCheckInput
+          label={"Submit after Deadline"}
+          name={"submit_after_deadline"}
+        />
+        <MyCheckInput label={"Is Compulsory"} name={"is_compulsory"} />
+        <MyCheckInput
+          label={"Allow publish to forum"}
+          name={"allow_publish_to_forum"}
         />
       </div>
     </div>

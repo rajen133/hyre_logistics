@@ -2,9 +2,13 @@ import React from "react";
 import { Route } from "react-router-dom";
 
 import { AuthWrapper } from "components";
-import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
-import { EditNoticePage, NoticePage, SMSPage, EditSMSPage } from "./pages";
+import { EditNoticePage, EditSMSPage, NoticePage, SMSPage } from "./pages";
 import ContextProvider from "./context";
 import { PurchaseSMSPackageModal } from "./modal";
 
@@ -15,7 +19,9 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.NOTICE_VIEW}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.NOTICE_VIEW}
+            >
               <NoticePage />{" "}
             </AuthWrapper>
           }
@@ -23,7 +29,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.NOTICE_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.NOTICE_CREATE}
+            >
               <EditNoticePage />{" "}
             </AuthWrapper>
           }
@@ -31,7 +39,9 @@ function Index() {
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.NOTICE_UPDATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.NOTICE_UPDATE}
+            >
               <EditNoticePage />{" "}
             </AuthWrapper>
           }
@@ -41,7 +51,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.SMS_VIEW}>
+            <AuthWrapper business_permission={BusinessPermissionEnum.SMS_VIEW}>
               <SMSPage />{" "}
             </AuthWrapper>
           }
@@ -49,7 +59,7 @@ function Index() {
           <Route
             path={"purchase"}
             element={
-              <AuthWrapper adminOnly={true}>
+              <AuthWrapper onlyFor={RoleTypeEnum.ADMIN}>
                 <PurchaseSMSPackageModal />
               </AuthWrapper>
             }
@@ -58,7 +68,9 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <AuthWrapper permission={BusinessPermissionEnum.SMS_CREATE}>
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.SMS_CREATE}
+            >
               <EditSMSPage />{" "}
             </AuthWrapper>
           }

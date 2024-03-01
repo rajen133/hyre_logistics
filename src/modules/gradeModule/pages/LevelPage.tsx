@@ -33,7 +33,7 @@ function LevelPage() {
         <div className={"flex justify-end gap-4"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.LEVEL_CREATE}
+            business_permission={BusinessPermissionEnum.LEVEL_CREATE}
           >
             <MyButton
               colorType={"primary"}

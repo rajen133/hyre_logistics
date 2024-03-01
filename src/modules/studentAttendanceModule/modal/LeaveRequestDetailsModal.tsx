@@ -62,7 +62,16 @@ function LeaveRequestDetailsModal({ id, closeHandler }) {
         <div className={" bg-white rounded-md text-[12px]"}>
           <div className={"grid grid-cols-3 border-b-[1px] py-1"}>
             <span>Status :</span>
-            <span className={`col-span-2 text-${color}-500`}>{text}</span>
+            <div className={"flex items-start"}>
+              <div
+                style={{
+                  backgroundColor: color,
+                }}
+                className={`text-[12px] rounded-sm px-2 text-white`}
+              >
+                {text}
+              </div>
+            </div>
           </div>
           <div className={"grid grid-cols-3 border-b-[1px] py-1"}>
             <span>Requested To :</span>
@@ -118,10 +127,10 @@ const ActionButtons = ({ id }) => {
   const { checkHaveAccess } = useAuthorizationHook();
   const [isDeclineOpen, setDeclineOpen] = useState(false);
   const canDelete = checkHaveAccess(
-    BusinessPermissionEnum.LEAVE_REQUEST_DELETE
+    BusinessPermissionEnum.LEAVE_REQUEST_DELETE,
   );
   const canApprove = checkHaveAccess(
-    BusinessPermissionEnum.LEAVE_REQUEST_APPROVE
+    BusinessPermissionEnum.LEAVE_REQUEST_APPROVE,
   );
   const onSubmit = (values) => {
     let payload = {

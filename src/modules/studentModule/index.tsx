@@ -25,7 +25,9 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_VIEW}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STUDENT_VIEW}
+          >
             <StudentPage />
           </AuthWrapper>
         }
@@ -33,7 +35,9 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STUDENT_CREATE}
+          >
             <EditStudentPage />
           </AuthWrapper>
         }
@@ -41,7 +45,9 @@ function Index() {
       <Route
         path={"assign-roll"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STUDENT_UPDATE}
+          >
             <AssignStudentRollNumberPage />
           </AuthWrapper>
         }
@@ -49,7 +55,9 @@ function Index() {
       <Route
         path={"assign-optional-subject"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STUDENT_UPDATE}
+          >
             <AssignOptionalSubjectPage />
           </AuthWrapper>
         }
@@ -57,7 +65,9 @@ function Index() {
       <Route
         path={"import"}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_IMPORT}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STUDENT_IMPORT}
+          >
             <ImportStudentDetailsPage />
           </AuthWrapper>
         }
@@ -65,7 +75,9 @@ function Index() {
       <Route
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_UPDATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STUDENT_UPDATE}
+          >
             <EditStudentPage />
           </AuthWrapper>
         }
@@ -73,7 +85,9 @@ function Index() {
       <Route
         path={`profile/:${ParamsStringEnum.ID}/*`}
         element={
-          <AuthWrapper permission={BusinessPermissionEnum.STUDENT_VIEW}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STUDENT_VIEW}
+          >
             <StudentDetailsPage />
           </AuthWrapper>
         }

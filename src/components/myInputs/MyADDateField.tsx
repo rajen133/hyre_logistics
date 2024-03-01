@@ -1,7 +1,6 @@
 import React from "react";
 
 import { useField, useFormikContext } from "formik";
-import NepaliDate from "nepali-date-converter";
 import DatePicker from "react-date-picker";
 
 import moment from "moment";
@@ -10,6 +9,9 @@ import { MyAD_BSDateInterface } from "./inputs.interface";
 import "./styles.css";
 import "react-date-picker/dist/DatePicker.css";
 import "react-calendar/dist/Calendar.css";
+import { DateController } from "services";
+import { DateTypeEum, LanguageTypeEnum } from "interfaces";
+
 export default function MyADDateField({
   label,
   isRequired,
@@ -26,18 +28,19 @@ export default function MyADDateField({
   const { setFieldValue } = useFormikContext();
   let [field, meta, helpers] = useField(props?.name);
   let isError = meta.touched && typeof meta?.error === "string";
+  const SystemDateObject = new DateController(
+    DateTypeEum.NEPALI,
+    LanguageTypeEnum.ENGLISH,
+  );
   const onChangeHandler = async (e) => {
     try {
       let value: any = moment(e).format("YYYY-MM-DD");
       helpers?.setValue(value);
       if (bsDateFieldName && !skipUpdateForAnotherDate) {
-        //  convert it to bs
-        value = new Date(value);
-        const bsDate = NepaliDate.fromAD(value).getBS();
-        let dateFormat = `${bsDate?.year}-${bsDate?.month + 1}-${bsDate?.date}`;
+        const dateFormat = SystemDateObject.getBSDate(value);
         await setFieldValue(
           bsDateFieldName,
-          moment(dateFormat).format("YYYY-MM-DD")
+          moment(dateFormat).format("YYYY-MM-DD"),
         );
       }
       typeof changeCB === "function" && changeCB(value);
@@ -56,8 +59,8 @@ export default function MyADDateField({
               inputSize === "sm"
                 ? "text-[12px]"
                 : inputSize === "md"
-                ? "text-[14px]"
-                : "text-[16px]"
+                  ? "text-[14px]"
+                  : "text-[16px]"
             }`}
           >
             <div>
@@ -68,8 +71,8 @@ export default function MyADDateField({
                     inputSize === "sm"
                       ? "text-[10px]"
                       : inputSize === "md"
-                      ? "text-[12px]"
-                      : "text-[14px]"
+                        ? "text-[12px]"
+                        : "text-[14px]"
                   }`}
                 >{`(${abbreviation})`}</span>
               )}
@@ -106,8 +109,8 @@ export default function MyADDateField({
           inputSize === "sm"
             ? "text-[12px]  h-[30px]"
             : inputSize === "md"
-            ? "text-[14px]  min-h-[35px]"
-            : "text-[16px] min-h-[40px]"
+              ? "text-[14px]  min-h-[35px]"
+              : "text-[16px] min-h-[40px]"
         }`}
       />
       {isError && meta?.error?.trim() && (
@@ -116,8 +119,8 @@ export default function MyADDateField({
             inputSize === "sm"
               ? "text-[12px]"
               : inputSize === "md"
-              ? "text-[14px]"
-              : "text-[16px]"
+                ? "text-[14px]"
+                : "text-[16px]"
           } `}
         >
           * {meta.error}

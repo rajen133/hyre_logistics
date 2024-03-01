@@ -35,7 +35,9 @@ function QuestionCategoryPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.QUESTION_CATEGORY_CREATE}
+            business_permission={
+              BusinessPermissionEnum.QUESTION_CATEGORY_CREATE
+            }
           >
             <MyButton
               colorType={"primary"}

@@ -51,7 +51,7 @@ function ExamPage() {
             filterRightChildren: (
               <AuthWrapper
                 hideChild
-                permission={BusinessPermissionEnum.EXAMINATION_CREATE}
+                business_permission={BusinessPermissionEnum.EXAMINATION_CREATE}
               >
                 <MyButton
                   size={"sm"}

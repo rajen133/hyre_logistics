@@ -2,9 +2,9 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
-import { usePageQueryHook } from "hooks";
+import { useAuthorizationHook, usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
-import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum, RoleTypeEnum } from "interfaces";
 import {
   AuthWrapper,
   FilterComponent,
@@ -19,6 +19,8 @@ function AssignmentPage() {
   const navigate = useNavigate();
   const { grade_id, section_id, date, subject_id, level_id, stream_id } =
     usePageQueryHook();
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudentRole = checkRoleType(RoleTypeEnum.STUDENT);
   const {
     assignments,
     isLoading,
@@ -31,6 +33,7 @@ function AssignmentPage() {
     section_id,
     level_id,
     stream_id,
+    with_submission_count: true,
   };
   const AssignmentTable = AssignmentTableColumns(pageQuery);
 
@@ -54,7 +57,7 @@ function AssignmentPage() {
               <>
                 <AuthWrapper
                   hideChild
-                  permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
+                  business_permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
                 >
                   <MyButton
                     size={"sm"}
@@ -72,7 +75,11 @@ function AssignmentPage() {
         />
         <TableComponent
           onRowClickHandler={(key, data) =>
-            navigate(PageLinks.assignments.details(data?.id))
+            navigate(
+              isStudentRole
+                ? PageLinks.assignments.myWork(data?.assignment_id)
+                : PageLinks.assignments.submission(data?.id)
+            )
           }
           loading={{
             isLoading: isLoading,

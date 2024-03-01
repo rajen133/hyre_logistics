@@ -33,7 +33,7 @@ function StreamPage() {
         <div className={"flex justify-end gap-4"}>
           <AuthWrapper
             hideChild
-            permission={BusinessPermissionEnum.STREAM_CREATE}
+            business_permission={BusinessPermissionEnum.STREAM_CREATE}
           >
             <MyButton
               colorType={"primary"}
