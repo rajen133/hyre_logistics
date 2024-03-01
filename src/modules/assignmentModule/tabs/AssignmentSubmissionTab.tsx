@@ -266,7 +266,10 @@ function SubmissionDetails({
             {selectedAssignment?.remarks && (
               <div>
                 <NameValueComponent name={"Assignment Review"} value={""} />
-                <div className={" bg-yellow-100 rounded-md p-2 text-justify"}>
+                <div
+                  style={{ backgroundColor: color }}
+                  className={` rounded-sm p-2 px-4 text-justify text-white`}
+                >
                   {selectedAssignment?.remarks}
                 </div>
               </div>
