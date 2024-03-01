@@ -83,14 +83,14 @@ function AddLeaveRequestModal() {
                     <AD_BSForm inputSize={"sm"} name={"to"} label={"To"} />
                   </div>
                   <i className={"text-gray-500 text-[12px]"}>
-                    For single day, select from date only.
+                    For single day, please select from date only.
                   </i>
                 </div>
 
                 <MyTextAreaInput
                   inputSize={"sm"}
                   name={"remarks"}
-                  label={"Body"}
+                  label={"Reason for leave"}
                   isRequired
                 />
                 <FormSubmitButtonsComponent />
