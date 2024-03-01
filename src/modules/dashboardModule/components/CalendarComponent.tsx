@@ -23,7 +23,7 @@ function CalendarComponent() {
     state: { profileDetails },
   } = useContext(AppContext);
   const weedEnds =
-    profileDetails?.preference?.weekend.length > 0
+    profileDetails?.preference?.weekend?.length > 0
       ? profileDetails?.preference?.weekend
       : [WeekEnum.SAT];
   const calendarLanguage = profileDetails?.preference?.default_language;
