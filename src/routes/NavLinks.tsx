@@ -199,6 +199,13 @@ export const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.RESULT),
+    path: PageLinks?.result?.marksheet,
+    name: "Grade-Sheet",
+    id: "submenu-grade-sheet",
+    only_for: RoleTypeEnum.STUDENT,
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.RESULT),
     name: "Result",
     id: "submenu-result",
     children: [

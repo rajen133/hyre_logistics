@@ -16,7 +16,8 @@ export const ChangePasswordFormik = {
 
 export const GradeGroupFormik = {
   initialValue: (
-    values?: Partial<GradeGroupFieldInterface>
+    values?: Partial<GradeGroupFieldInterface>,
+    hideMiscField?: boolean,
   ): Partial<GradeGroupFieldInterface> => {
     return {
       year_id: values?.year_id || "",
@@ -24,13 +25,13 @@ export const GradeGroupFormik = {
       ...(values?.level_id ? { level_id: values?.level_id } : {}),
       ...(values?.section_id ? { section_id: values?.section_id } : {}),
       ...(values?.stream_id ? { stream_id: values?.stream_id } : {}),
-      ...(values?.shouldHaveLevelID
+      ...(values?.shouldHaveLevelID && !hideMiscField
         ? { shouldHaveLevelID: values?.shouldHaveLevelID }
         : {}),
-      ...(values?.shouldHaveStreamID
+      ...(values?.shouldHaveStreamID && !hideMiscField
         ? { shouldHaveStreamID: values?.shouldHaveStreamID }
         : {}),
-      ...(values?.shouldHaveSectionID
+      ...(values?.shouldHaveSectionID && !hideMiscField
         ? { shouldHaveSectionID: values?.shouldHaveSectionID }
         : {}),
     };
