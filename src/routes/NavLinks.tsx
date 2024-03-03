@@ -130,22 +130,9 @@ export const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum?.LEAVE),
     name: "Leave Request",
-    only_for: RoleTypeEnum.STUDENT,
+    // only_for: RoleTypeEnum.STUDENT,
     id: "menu-leave-request",
     path: PageLinks?.leaveRequest?.list,
-  },
-  {
-    icon: getIconHelper(IconTypeEnum?.LEAVE),
-    name: "Leave Request",
-    id: "menu-leave-request",
-    children: [
-      {
-        name: "View",
-        business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
-        id: "submenu-leave-request",
-        path: PageLinks?.leaveRequest?.list,
-      },
-    ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.QUESTION),
