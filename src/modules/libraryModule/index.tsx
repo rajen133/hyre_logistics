@@ -1,6 +1,10 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
 import {
   BookPage,
@@ -10,6 +14,7 @@ import {
   EditRoomPage,
   ImportBookPage,
   IssueReturnBookPage,
+  MyBookPage,
   RackPage,
   RoomPage,
 } from "./pages";
@@ -30,6 +35,21 @@ function Index() {
           </AuthWrapper>
         }
       />
+      <Route
+        path={`my-books`}
+        element={
+          <AuthWrapper
+            onlyFor={[
+              RoleTypeEnum.STUDENT,
+              RoleTypeEnum.OTHER_STAFF,
+              RoleTypeEnum.OTHER_STAFF,
+            ]}
+          >
+            <MyBookPage />
+          </AuthWrapper>
+        }
+      />
+
       <Route path={"book"}>
         <Route
           path={"issue-return"}

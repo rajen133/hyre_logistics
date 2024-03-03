@@ -12,17 +12,20 @@ function useAuthorizationHook() {
     state: { profileDetails },
   } = useContext(AppContext);
 
-  function checkRoleType(roleType: RoleTypeEnum): boolean {
-    const type = profileDetails?.type;
-    return type == roleType;
+  function checkRoleType(roleType: RoleTypeEnum[] | RoleTypeEnum): boolean {
+    if (typeof roleType === "string") {
+      const type = profileDetails?.type;
+      return type == roleType;
+    }
+    return roleType?.some((e) => e == profileDetails?.type);
   }
   function checkHaveAccess(
     permissionKey?: BusinessPermissionEnum | PermissionEnum,
-    onlyFor?: RoleTypeEnum, // can access by only this role
+    onlyFor?: RoleTypeEnum | RoleTypeEnum[], // can access by only this role
     checkType:
       | "business_level_permission"
       | "api_level_permission" = "business_level_permission",
-    alsoFor?: RoleTypeEnum // can access, if not have permission
+    alsoFor?: RoleTypeEnum | RoleTypeEnum[], // can access, if not have permission
   ): boolean {
     if (onlyFor && !checkRoleType(onlyFor)) {
       return false;
@@ -36,19 +39,19 @@ function useAuthorizationHook() {
     if (checkType === "api_level_permission") {
       return (
         !!profileDetails?.permissions?.includes(
-          permissionKey as PermissionEnum
+          permissionKey as PermissionEnum,
         ) || checkRoleType(alsoFor)
       );
     }
     return (
       !!profileDetails?.business_permission?.includes(
-        permissionKey as BusinessPermissionEnum
+        permissionKey as BusinessPermissionEnum,
       ) || checkRoleType(alsoFor)
     );
   }
 
   function getAuthorizeNavLinks(
-    navLinks: NavLinkInterface[]
+    navLinks: NavLinkInterface[],
   ): NavLinkInterface[] {
     let authorizeNavLinks = [];
     navLinks.forEach((parentLink) => {
@@ -56,7 +59,7 @@ function useAuthorizationHook() {
         if (
           checkHaveAccess(
             parentLink?.business_permission_slug,
-            parentLink?.only_for
+            parentLink?.only_for,
           )
         ) {
           authorizeNavLinks.push(parentLink);
@@ -67,7 +70,7 @@ function useAuthorizationHook() {
           if (
             checkHaveAccess(
               childLink?.business_permission_slug,
-              childLink?.only_for
+              childLink?.only_for,
             )
           ) {
             authorizeSubNavLinks.push(childLink);

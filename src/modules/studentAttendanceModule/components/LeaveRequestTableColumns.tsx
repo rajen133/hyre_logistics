@@ -9,12 +9,12 @@ import {
 } from "interfaces";
 
 import { decodeLeaveRequestStatus } from "../helpers";
-import { useAuthorizationHook } from "hooks";
+import { useAuthorizationHook, useDateHook } from "hooks";
 
 function LeaveRequestTableColumns({
   openDetailsHandler,
 }: {
-  openDetailsHandler(id: string);
+  openDetailsHandler(id: string): any;
 }): TableColumnInterface<LeaveRequestInterface>[] {
   const {
     optionObjects: {
@@ -25,6 +25,7 @@ function LeaveRequestTableColumns({
     },
   } = useContext(OptionContext);
   const { checkRoleType } = useAuthorizationHook();
+  const { systemFormatDate } = useDateHook();
   const isRoleStudent = checkRoleType(RoleTypeEnum.STUDENT);
   return [
     {
@@ -72,7 +73,7 @@ function LeaveRequestTableColumns({
     {
       title: "Date",
       render(renderData) {
-        return <>{renderData?.date}</>;
+        return <>{systemFormatDate(renderData?.date)}</>;
       },
     },
     {

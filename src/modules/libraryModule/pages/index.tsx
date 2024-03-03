@@ -7,11 +7,12 @@ import EditRackPage from "./EditRackPage";
 import ImportBookPage from "./ImportBookPage";
 import IssueReturnBookPage from "./IssueReturnBookPage";
 import EditLibrarySettingPage from "./EditLibrarySettingPage";
-
+import MyBookPage from "./MyBookPage";
 export {
   BookPage,
   RoomPage,
   RackPage,
+  MyBookPage,
   EditBookPage,
   EditRoomPage,
   EditRackPage,

@@ -1,4 +1,5 @@
 import {
+  BookQueryTypeEnum,
   BusinessPermissionEnum,
   IconTypeEnum,
   NavLinkInterface,
@@ -232,6 +233,13 @@ export const NavLinks: NavLinkInterface[] = [
           BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS,
       },
     ],
+  },
+  {
+    name: "My Books",
+    only_for: [RoleTypeEnum.STUDENT],
+    icon: getIconHelper(IconTypeEnum?.LIBRARY),
+    id: "my-books",
+    path: PageLinks?.book?.myBookLists,
   },
   {
     icon: getIconHelper(IconTypeEnum?.LIBRARY),

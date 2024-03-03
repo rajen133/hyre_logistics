@@ -1,4 +1,5 @@
 import React from "react";
+import { SelectOptionInterface } from "interfaces";
 
 export interface FilterComponentInterface {
   inputFields: {
@@ -17,7 +18,14 @@ export interface FilterComponentInterface {
     haveQuestionCategoryFilter?: boolean;
     haveExamTypeFilter?: boolean;
     haveLeaveRequestFilter?: boolean;
+    haveFromToDateFilter?: boolean;
     hideSectionFilter?: boolean;
+    customSelectFields?: {
+      name: string;
+      options: SelectOptionInterface[];
+      label?: string;
+      placeholder?: string;
+    }[];
   };
   submitValidation?: {
     isYearRequired?: boolean;
@@ -29,7 +37,7 @@ export interface FilterComponentInterface {
     showInLineFilterButton?: boolean;
     filterRightChildren?: any;
     filterLeftChildren?: any;
-    onSubmitHandler?(query?: any);
+    onSubmitHandler?(query?: any): any;
     hideSubmitValuesInQuery?: boolean;
   };
 }

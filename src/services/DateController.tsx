@@ -11,8 +11,12 @@ class DateController {
     mode: DateTypeEum = DateTypeEum.ENGLISH,
     language: LanguageTypeEnum = LanguageTypeEnum.ENGLISH,
   ) {
-    this.mode = mode;
-    this.language = language;
+    if (mode) {
+      this.mode = mode;
+    }
+    if (language) {
+      this.language = language;
+    }
   }
 
   public formatDate(date: Date | string) {
@@ -44,6 +48,7 @@ class DateController {
         return this.getBSDate(date);
       }
     } catch (err) {
+      console.log(err);
       return "Invalid date";
     }
   }

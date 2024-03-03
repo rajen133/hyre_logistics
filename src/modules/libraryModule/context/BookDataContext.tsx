@@ -7,6 +7,7 @@ import { apiUrl } from "utils";
 import { AppContext } from "context";
 import {
   BookInterface,
+  BookQueryTypeEnum,
   HandlerCallbackInterface,
   LibrarySettingInterface,
 } from "interfaces";
@@ -17,29 +18,35 @@ interface ContextInterface {
   isLoading: boolean;
   isSearchLoading: boolean;
   isDetailsLoading: boolean;
+  isMyBookListLoading: boolean;
   lists: BookInterface[];
   searchLists: BookInterface[];
+  myBookLists: {
+    [BookQueryTypeEnum.BORROWER]: BookInterface[];
+    [BookQueryTypeEnum.RESERVATION]: BookInterface[];
+  };
   details: BookInterface;
   handlers: {
-    getListsHandler(query);
-    searchBookHandler(searchText: string);
+    getListsHandler(query: any): any;
+    getMyBookListsHandler(query: any): any;
+    searchBookHandler(searchText: string): any;
     checkoutBookHandler(
       values: CheckoutBookInterface,
-      callback?: HandlerCallbackInterface
-    );
-    importBookHandler(values, callback?: HandlerCallbackInterface);
-    getDetailsHandler(itemId);
+      callback?: HandlerCallbackInterface,
+    ): any;
+    importBookHandler(values: any, callback?: HandlerCallbackInterface): any;
+    getDetailsHandler(itemId: string): any;
     editDetailsHandler(
-      values,
+      values: any,
       actions?: FormikHelpers<BookInterface>,
-      callback?: HandlerCallbackInterface
-    );
+      callback?: HandlerCallbackInterface,
+    ): any;
     editLibraryDetailsHandler(
-      values,
+      values: any,
       actions?: FormikHelpers<LibrarySettingInterface>,
-      callback?: HandlerCallbackInterface
-    );
-    deleteHandler(itemID: string, callback?: HandlerCallbackInterface);
+      callback?: HandlerCallbackInterface,
+    ): any;
+    deleteHandler(itemID: string, callback?: HandlerCallbackInterface): any;
   };
 }
 
@@ -47,10 +54,13 @@ export const BookDataContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
   isSearchLoading: false,
+  isMyBookListLoading: false,
+  myBookLists: undefined,
   lists: [],
   searchLists: [],
   details: undefined,
   handlers: {
+    getMyBookListsHandler(query) {},
     checkoutBookHandler(values, callback) {},
     getListsHandler(query) {},
     searchBookHandler(searchText: string) {},
@@ -66,11 +76,14 @@ const DataContextProvider = ({ children }) => {
   const { postApi, getApi, putApi, deleteApi } = Api();
   const { confirm } = useConfirmHook();
   const {
+    state: { profileDetails },
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(true);
+  const [isMyBookListLoading, setMyBookListLoading] = useState(false);
   const [isSearchLoading, setSearchLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
+  const [myBookLists, setMyBookLists] = useState(undefined);
   const [lists, setLists] = useState([]);
   const [searchLists, setSearchLists] = useState<BookInterface[]>([]);
   const [details, setDetails] = useState(null);
@@ -105,7 +118,7 @@ const DataContextProvider = ({ children }) => {
             : apiUrl.book.get_lists,
           {
             ...query,
-          }
+          },
         );
         const data = res?.data;
         setLists(Array.isArray(data) ? data : Object.values(data));
@@ -113,6 +126,19 @@ const DataContextProvider = ({ children }) => {
         setErrorState(true, err?.message);
       } finally {
         setLoading(false);
+      }
+    },
+    getMyBookListsHandler: async (query: any) => {
+      try {
+        setMyBookListLoading(true);
+        let res = await getApi(apiUrl.book.get_myBookList(profileDetails?.id), {
+          ...query,
+        });
+        setMyBookLists(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setMyBookListLoading(false);
       }
     },
     getDetailsHandler: async (itemId) => {
@@ -130,7 +156,7 @@ const DataContextProvider = ({ children }) => {
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<BookInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -155,7 +181,7 @@ const DataContextProvider = ({ children }) => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
       } finally {
         setLoadingState(false);
@@ -164,13 +190,13 @@ const DataContextProvider = ({ children }) => {
     editLibraryDetailsHandler: async (
       values,
       actions: FormikHelpers<LibrarySettingInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
         let res: any = await postApi(
           apiUrl.librarySettings.post_setting,
-          values
+          values,
         );
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -184,7 +210,7 @@ const DataContextProvider = ({ children }) => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
       } finally {
         setLoadingState(false);
@@ -193,7 +219,7 @@ const DataContextProvider = ({ children }) => {
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this book?"
+          "Are you sure you want to delete this book?",
         );
         if (!isConfirm) {
           return;
@@ -232,7 +258,7 @@ const DataContextProvider = ({ children }) => {
     },
     checkoutBookHandler: async (
       values: CheckoutBookInterface,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -257,6 +283,8 @@ const DataContextProvider = ({ children }) => {
     isLoading,
     isSearchLoading,
     isDetailsLoading,
+    isMyBookListLoading,
+    myBookLists,
     details,
     lists,
     searchLists,
