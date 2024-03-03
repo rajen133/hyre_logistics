@@ -15,9 +15,9 @@ export interface AttendanceInterface {
 }
 
 export enum LeaveRequestStatusEnum {
-  PENDING = 0,
-  APPROVED = 1,
-  DECLINED = 2,
+  PENDING = "pending",
+  APPROVED = "approved",
+  DECLINED = "declined",
 }
 export interface LeaveRequestInterface {
   id: string;
