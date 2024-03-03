@@ -1,18 +1,26 @@
 import React, { useContext, useState } from "react";
 import { MyButton, MyCheckInput, MySelectField } from "components";
 import { decodeGradeExamOptionsHandler } from "utils";
-import { IconTypeEnum } from "interfaces";
+import { IconTypeEnum, RoleTypeEnum } from "interfaces";
 import { OptionContext } from "context";
 import { useFormikContext } from "formik";
-import { useOptionHook } from "hooks";
+import { useAuthorizationHook, useOptionHook } from "hooks";
 import { GradeGroupForm } from "contents";
+
 interface propsInterface {
   printHandler?();
+  hideSchoolDetails?: boolean;
   from?: "ledger" | "marksheet";
 }
-function LedgerFilterComponent({ printHandler, from }: propsInterface) {
+function LedgerFilterComponent({
+  printHandler,
+  from,
+  hideSchoolDetails,
+}: propsInterface) {
   const [isExporting, setExporting] = useState(false);
-  const { values } = useFormikContext<any>();
+  const { values, setFieldValue } = useFormikContext<any>();
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const { gradeExamOptions } = useOptionHook({
     year_id: values?.year_id,
     grade_id: values?.grade_id,
@@ -30,7 +38,17 @@ function LedgerFilterComponent({ printHandler, from }: propsInterface) {
   return (
     <div className={"flex flex-col gap-2"}>
       <div className={"grid grid-cols-4 gap-2 items-start"}>
-        <GradeGroupForm showLabel={true} inputSize={"sm"} />
+        {!isStudent && (
+          <GradeGroupForm
+            grade={{
+              onChange() {
+                setFieldValue("exam_id", "");
+              },
+            }}
+            showLabel={true}
+            inputSize={"sm"}
+          />
+        )}
         <MySelectField
           inputSize={"sm"}
           isRequired
@@ -40,7 +58,7 @@ function LedgerFilterComponent({ printHandler, from }: propsInterface) {
             selectOptions: decodeGradeExamOptionsHandler(
               gradeExamOptions,
               examOptionsObject,
-              true
+              true,
             ),
             defaultLabel: "Select Exam",
           }}
@@ -82,12 +100,14 @@ function LedgerFilterComponent({ printHandler, from }: propsInterface) {
             </>
           ) : (
             <>
-              <MyCheckInput
-                inputSize={"sm"}
-                name={"showSchoolDetails"}
-                iconType={IconTypeEnum.CHECK}
-                label={"Show School Details"}
-              />
+              {!hideSchoolDetails && (
+                <MyCheckInput
+                  inputSize={"sm"}
+                  name={"showSchoolDetails"}
+                  iconType={IconTypeEnum.CHECK}
+                  label={"Show School Details"}
+                />
+              )}
             </>
           )}
         </div>
@@ -102,8 +122,8 @@ function LedgerFilterComponent({ printHandler, from }: propsInterface) {
                 isExporting
                   ? "Please wait..."
                   : from == "ledger"
-                  ? "Export"
-                  : "Print"
+                    ? "Export"
+                    : "Print"
               }
             />
           )}

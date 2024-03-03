@@ -130,22 +130,9 @@ export const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum?.LEAVE),
     name: "Leave Request",
-    only_for: RoleTypeEnum.STUDENT,
+    // only_for: RoleTypeEnum.STUDENT,
     id: "menu-leave-request",
     path: PageLinks?.leaveRequest?.list,
-  },
-  {
-    icon: getIconHelper(IconTypeEnum?.LEAVE),
-    name: "Leave Request",
-    id: "menu-leave-request",
-    children: [
-      {
-        name: "View",
-        business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
-        id: "submenu-leave-request",
-        path: PageLinks?.leaveRequest?.list,
-      },
-    ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.QUESTION),
@@ -196,6 +183,13 @@ export const NavLinks: NavLinkInterface[] = [
           BusinessPermissionEnum.GRADE_WISE_EXAM_EXAM_SCHEDULE,
       },
     ],
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.RESULT),
+    path: PageLinks?.result?.marksheet,
+    name: "Grade-Sheet",
+    id: "submenu-grade-sheet",
+    only_for: RoleTypeEnum.STUDENT,
   },
   {
     icon: getIconHelper(IconTypeEnum?.RESULT),

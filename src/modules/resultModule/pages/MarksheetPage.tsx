@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from "react";
+import React, { useContext, useMemo, useRef, useState } from "react";
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
 
@@ -6,6 +6,11 @@ import { LedgerFormikValue } from "../helpers";
 import { LedgerFilterComponent, MarksheetComponent } from "../components";
 import { ReportDataContext } from "../context";
 import { useReactToPrint } from "react-to-print";
+import { useAuthorizationHook } from "hooks";
+import { RoleTypeEnum } from "interfaces";
+import { AppContext } from "context";
+import { GradeGroupFormik } from "utils";
+
 function MarksheetPage() {
   const [isLoading, setLoading] = useState(false);
   const marksheetRef = useRef();
@@ -14,20 +19,42 @@ function MarksheetPage() {
     report,
     handlers: { generateReportCardHandler },
   } = useContext(ReportDataContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudentRole = checkRoleType(RoleTypeEnum.STUDENT);
   const handlePrint = useReactToPrint({
     content: () => marksheetRef.current,
   });
   const submitHandler = async (values) => {
     setLoading(true);
-    await generateReportCardHandler(values);
+    await generateReportCardHandler({
+      ...GradeGroupFormik.initialValue(values),
+      exam_id: values?.exam_id,
+    });
     setSubmittedBefore(true);
     setLoading(false);
   };
   const hasReportData =
-    typeof report === "object" && Object.values(report)?.length > 0;
+    typeof report === "object" && Object.keys(report?.results || {}).length > 0;
+  const formInitialValues = useMemo(() => {
+    if (!isStudentRole) return {};
+    const currentGradeDetails = profileDetails?.entity?.current_grade_details;
+    return GradeGroupFormik.initialValue(
+      {
+        year_id: currentGradeDetails?.year_id,
+        grade_id: currentGradeDetails?.grade_id,
+        level_id: currentGradeDetails?.level_id,
+        section_id: currentGradeDetails?.section_id,
+        stream_id: currentGradeDetails?.stream_id,
+      },
+      true,
+    );
+  }, [isStudentRole]);
   return (
     <PageTemplate
-      title={"Marksheet"}
+      title={"Grade-Sheet"}
       breadcrumb={[
         {
           name: "Result",
@@ -37,8 +64,10 @@ function MarksheetPage() {
       <div>
         <Formik
           onSubmit={submitHandler}
+          enableReinitialize
           initialValues={{
-            showSchoolDetails: false,
+            showSchoolDetails: true,
+            ...formInitialValues,
           }}
           validationSchema={LedgerFormikValue?.validationSchema}
         >
@@ -46,15 +75,18 @@ function MarksheetPage() {
             return (
               <Form className={"flex flex-col gap-5"}>
                 <LedgerFilterComponent
+                  hideSchoolDetails={isStudentRole}
                   printHandler={hasReportData && handlePrint}
                 />
                 {isLoading ? (
                   <div className={"text-center mt-5 text-gray-500"}>
                     Please wait...
                   </div>
-                ) : isSubmittedBefore && !hasReportData ? (
+                ) : !hasReportData ? (
                   <div className={"text-center mt-5 text-gray-500"}>
-                    Reports Not found
+                    {values?.exam_id
+                      ? "The result is not published yet, please contact the administration for more information."
+                      : ""}
                   </div>
                 ) : (
                   <div

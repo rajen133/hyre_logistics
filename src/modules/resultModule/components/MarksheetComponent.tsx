@@ -1,9 +1,11 @@
 import React, { useContext } from "react";
 import { AppContext } from "context";
 
-import { StudentResultInterface, ReportCardInterface } from "../interfaces";
+import { ReportCardInterface, StudentResultInterface } from "../interfaces";
 
 import "./styles.css";
+import { useAuthorizationHook } from "hooks";
+import { RoleTypeEnum } from "interfaces";
 
 function MarksheetComponent({
   result,
@@ -17,15 +19,26 @@ function MarksheetComponent({
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudentType = checkRoleType(RoleTypeEnum.STUDENT);
   return (
     <div
-      className={"rounded-sm"}
+      className={"rounded-sm relative overflow-hidden bg-opacity-5"}
       style={{
         borderStyle: "double",
         borderWidth: "5px",
         borderColor: "black",
         fontSize: "14px",
         color: "black",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "inherit",
+        backgroundPosition: "center",
+        backgroundSize: "contain",
+        ...(isStudentType
+          ? {
+              backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' version='1.1' height='20px'  width='120px'><text x='45' y='15' fill='lightGray' font-size='6px'>Digital Copy</text></svg>")`,
+            }
+          : {}),
       }}
     >
       {showSchoolDetails ? (

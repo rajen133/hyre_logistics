@@ -3,14 +3,14 @@ import { Route } from "react-router-dom";
 
 import {
   EditResultPage,
-  LedgerPage,
   ImportResultPage,
+  LedgerPage,
   MarksheetPage,
   ResultPublishPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { AuthWrapper } from "components";
-import { BusinessPermissionEnum } from "interfaces";
+import { BusinessPermissionEnum, RoleTypeEnum } from "interfaces";
 
 function Index() {
   return (
@@ -29,6 +29,7 @@ function Index() {
         path={"marksheet"}
         element={
           <AuthWrapper
+            alsoFor={RoleTypeEnum.STUDENT}
             business_permission={
               BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS
             }
