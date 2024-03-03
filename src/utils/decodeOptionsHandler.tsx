@@ -1,43 +1,44 @@
 import {
+  AssignmentStatusEnum,
   BankInterface,
   BloodGroupTypeEnum,
   BookConditionEnum,
   BookInterface,
-  TargetEnum,
+  BookQueryTypeEnum,
   EventTypeEnum,
   EventVisibilityEnum,
   ExamInterface,
   ExamTypesInterface,
+  GradeExamInterface,
   GradeInterface,
+  GradeSubjectInterface,
   HealthStatusType,
   HouseInterface,
   InformationInterface,
+  LeaveRequestStatusEnum,
+  LevelInterface,
   QuestionCategoryInterface,
   QuestionTypeEnum,
   RackInterface,
   RoomInterface,
   SectionInterface,
   SelectOptionInterface,
+  SMSPackageInterface,
   StaffInterface,
+  StreamInterface,
   SubjectInterface,
+  TargetEnum,
+  UserInterface,
+  UserLevelInterface,
   WeekEnum,
   YearInterface,
   YearTypeEnum,
   YearTypeInterface,
-  UserLevelInterface,
-  StreamInterface,
-  LevelInterface,
-  GradeExamInterface,
-  UserInterface,
-  GradeSubjectInterface,
-  SMSPackageInterface,
-  AssignmentStatusEnum,
-  LeaveRequestStatusEnum,
 } from "../interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
 export const decodeYearTypeOptionsHandler = (
-  data: YearTypeInterface[]
+  data: YearTypeInterface[],
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -47,7 +48,7 @@ export const decodeYearTypeOptionsHandler = (
   });
 };
 export const decodeStaffOptionsHandler = (
-  data: StaffInterface[]
+  data: StaffInterface[],
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -57,7 +58,7 @@ export const decodeStaffOptionsHandler = (
   });
 };
 export const decodeBookOptionsHandler = (
-  data: BookInterface[]
+  data: BookInterface[],
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -67,7 +68,7 @@ export const decodeBookOptionsHandler = (
   });
 };
 export const decodeUserOptionsHandler = (
-  data: UserInterface[]
+  data: UserInterface[],
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -77,7 +78,7 @@ export const decodeUserOptionsHandler = (
   });
 };
 export const decodeSMSPackageOptionsHandler = (
-  data: SMSPackageInterface[]
+  data: SMSPackageInterface[],
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -88,7 +89,7 @@ export const decodeSMSPackageOptionsHandler = (
 };
 export const decodeYearOptionsHandler = (
   data: YearInterface[],
-  yearType?: YearTypeEnum
+  yearType?: YearTypeEnum,
 ): SelectOptionInterface[] => {
   if (yearType) {
     data = data?.filter((e) => e?.year_type?.code === yearType);
@@ -101,7 +102,7 @@ export const decodeYearOptionsHandler = (
   });
 };
 export const decodeExamOptionsHandler = (
-  data: ExamInterface[]
+  data: ExamInterface[],
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -113,7 +114,7 @@ export const decodeExamOptionsHandler = (
 export const decodeGradeExamOptionsHandler = (
   data: GradeExamInterface[],
   examOptionObject: { [exam_id: string]: ExamInterface },
-  selectExamID?: boolean
+  selectExamID?: boolean,
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {
@@ -124,7 +125,7 @@ export const decodeGradeExamOptionsHandler = (
 };
 
 export const decodeGradeOptionsHandler = (
-  grades: GradeInterface[]
+  grades: GradeInterface[],
 ): SelectOptionInterface[] => {
   return grades?.map((e) => {
     return {
@@ -134,7 +135,7 @@ export const decodeGradeOptionsHandler = (
   });
 };
 export const decodeBankOptionsHandler = (
-  banks: BankInterface[]
+  banks: BankInterface[],
 ): SelectOptionInterface[] => {
   return banks?.map((e) => {
     return {
@@ -144,7 +145,7 @@ export const decodeBankOptionsHandler = (
   });
 };
 export const decodeExamTypeOptionsHandler = (
-  examTypes: ExamTypesInterface[]
+  examTypes: ExamTypesInterface[],
 ): SelectOptionInterface[] => {
   return examTypes?.map((e) => {
     return {
@@ -155,7 +156,7 @@ export const decodeExamTypeOptionsHandler = (
 };
 
 export const decodeSubjectOptionsHandler = (
-  subjects: SubjectInterface[]
+  subjects: SubjectInterface[],
 ): SelectOptionInterface[] => {
   return subjects
     ?.sort((a, b) => a?.priority - b?.priority)
@@ -168,7 +169,7 @@ export const decodeSubjectOptionsHandler = (
 };
 export const decodeGradeSubjectOptionsHandler = (
   subjects: GradeSubjectInterface[],
-  subjectOptions: { [id: string]: SubjectInterface }
+  subjectOptions: { [id: string]: SubjectInterface },
 ): SelectOptionInterface[] => {
   return subjects
     ?.sort((a, b) => a?.priority - b?.priority)
@@ -180,7 +181,7 @@ export const decodeGradeSubjectOptionsHandler = (
     });
 };
 export const decodeSectionOptionsHandler = (
-  subjects: SectionInterface[]
+  subjects: SectionInterface[],
 ): SelectOptionInterface[] => {
   return subjects?.map((e) => {
     return {
@@ -190,7 +191,7 @@ export const decodeSectionOptionsHandler = (
   });
 };
 export const decodeQuestionCategoryOptionsHandler = (
-  questionsCategory: QuestionCategoryInterface[]
+  questionsCategory: QuestionCategoryInterface[],
 ): SelectOptionInterface[] => {
   return questionsCategory?.map((e) => {
     return {
@@ -200,7 +201,7 @@ export const decodeQuestionCategoryOptionsHandler = (
   });
 };
 export const decodeHouseOptionsHandler = (
-  subjects: HouseInterface[]
+  subjects: HouseInterface[],
 ): SelectOptionInterface[] => {
   return subjects?.map((e) => {
     return {
@@ -237,7 +238,7 @@ export const getHealthStatusOptionsHandler = (): SelectOptionInterface[] => {
 
 export const decodeInformationOptionsHandler = (
   options: InformationInterface[],
-  valueOf?: "id" | "category"
+  valueOf?: "id" | "category",
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {
@@ -247,7 +248,7 @@ export const decodeInformationOptionsHandler = (
   });
 };
 export const decodeRoomOptionsHandler = (
-  options: RoomInterface[]
+  options: RoomInterface[],
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {
@@ -257,7 +258,7 @@ export const decodeRoomOptionsHandler = (
   });
 };
 export const decodeUserLevelOptionsHandler = (
-  options: UserLevelInterface[]
+  options: UserLevelInterface[],
 ): SelectOptionInterface[] => {
   return options
     ?.sort((a, b) => a?.priority - b?.priority)
@@ -269,7 +270,7 @@ export const decodeUserLevelOptionsHandler = (
     });
 };
 export const decodeRackOptionsHandler = (
-  options: RackInterface[]
+  options: RackInterface[],
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {
@@ -279,7 +280,7 @@ export const decodeRackOptionsHandler = (
   });
 };
 export const decodeStreamOptionsHandler = (
-  options: StreamInterface[]
+  options: StreamInterface[],
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {
@@ -289,7 +290,7 @@ export const decodeStreamOptionsHandler = (
   });
 };
 export const decodeGradeLevelOptionsHandler = (
-  options: LevelInterface[]
+  options: LevelInterface[],
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {
@@ -391,7 +392,7 @@ export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
   ];
 };
 export const getAssignmentOptionsHandler = (
-  isForReview = false
+  isForReview = false,
 ): SelectOptionInterface[] => {
   if (isForReview) {
     return [

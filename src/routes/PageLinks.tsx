@@ -1,4 +1,9 @@
-import { BookTypeEnum, QueryStringEnum } from "interfaces";
+import {
+  BookQueryTypeEnum,
+  BookStatusEnum,
+  BookTypeEnum,
+  QueryStringEnum,
+} from "interfaces";
 
 const PageLinks = {
   auth: {
@@ -133,12 +138,7 @@ const PageLinks = {
     create: "/library/book/create",
     import: "/library/book/import",
     issueReturn: "/library/book/issue-return",
-    checkout: (book_id?: string, status?: BookTypeEnum) =>
-      `/library/book/issue-reserve/checkout${
-        book_id && status
-          ? `?${QueryStringEnum.BOOK_ID}=${book_id}&${QueryStringEnum.STATUS}=${status}`
-          : ""
-      }`,
+    myBookLists: `library/my-books`,
     quantity: (id?: string) =>
       `/library/book/quantity${id ? `?${QueryStringEnum.BOOK_ID}=${id}` : ""}`,
     edit: (id: string) => `/library/book/edit/${id}`,

@@ -210,6 +210,8 @@ export default {
   book: {
     get_lists: "/library/api/v1/books",
     get_bookSearch: "/library/api/v1/books/search",
+    get_myBookList: (user_id: string) =>
+      `/library/api/v1/books/${user_id}/my-list`,
     post_add: "/library/api/v1/books",
     get_details: (itemID: string) => `/library/api/v1/books/${itemID}`,
     post_importBook: `/library/api/v1/books/import`,

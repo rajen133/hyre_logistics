@@ -7,8 +7,8 @@ interface PropsInterface {
   business_permission?: BusinessPermissionEnum;
   hideChild?: boolean;
   children?: any;
-  onlyFor?: RoleTypeEnum;
-  alsoFor?: RoleTypeEnum;
+  onlyFor?: RoleTypeEnum | RoleTypeEnum[];
+  alsoFor?: RoleTypeEnum | RoleTypeEnum[];
 }
 
 function AuthWrapper({
@@ -23,7 +23,7 @@ function AuthWrapper({
     business_permission,
     onlyFor,
     "business_level_permission",
-    alsoFor
+    alsoFor,
   );
   if (haveAccess) {
     return children;

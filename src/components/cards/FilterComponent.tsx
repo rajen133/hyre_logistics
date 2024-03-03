@@ -13,6 +13,7 @@ import {
   getNoticeTypeOptionHandler,
   getQuestionTypeOptionHandler,
   GradeGroupFormik,
+  validateDateHandler,
 } from "utils";
 import { Form, Formik } from "formik";
 import { OptionContext } from "context";
@@ -46,6 +47,8 @@ function FilterComponent({
     haveSearchFilter,
     hideSectionFilter,
     haveLeaveRequestFilter,
+    customSelectFields,
+    haveFromToDateFilter,
   },
   submitValidation,
   configuration,
@@ -80,6 +83,8 @@ function FilterComponent({
     event_type,
     event_target_id,
     leave_request,
+    from,
+    to,
   } = usePageQueryHook();
   const eventTargetOptions = getEventTargetOptionHandler();
   const eventTypeOptions = getEventTypeOptionHandler();
@@ -88,10 +93,10 @@ function FilterComponent({
   const leaveRequestTypeOptions = getLeaveRequestTypeOptionHandler();
 
   const staffTypeOptions = getInformationOptionHandler(
-    InformationEnum["STAFF-TYPE"]
+    InformationEnum["STAFF-TYPE"],
   );
   const positionOptions = getInformationOptionHandler(
-    InformationEnum["POSITION"]
+    InformationEnum["POSITION"],
   );
 
   const onSubmit = (values) => {
@@ -132,14 +137,18 @@ function FilterComponent({
     haveQuestionCategoryFilter &&
       query.set(
         QueryStringEnum.QUESTION_CATEGORY_ID,
-        values?.question_category_id || ""
+        values?.question_category_id || "",
       );
     haveSearchFilter && query.set(QueryStringEnum.SEARCH, values?.search || "");
     haveLeaveRequestFilter &&
       query.set(
         QueryStringEnum.LEAVE_REQUEST,
-        values?.[QueryStringEnum.LEAVE_REQUEST] || ""
+        values?.[QueryStringEnum.LEAVE_REQUEST] || "",
       );
+    haveFromToDateFilter &&
+      query.set(QueryStringEnum.FROM, values?.[QueryStringEnum.FROM] || "");
+    haveFromToDateFilter &&
+      query.set(QueryStringEnum.TO, values?.[QueryStringEnum.TO] || "");
     setQuery(query);
   };
   const validationSchema = yup
@@ -153,6 +162,28 @@ function FilterComponent({
         : {}),
       ...(haveExamFilter && isExamRequired
         ? { exam_id: yup?.string().required("Exam is required") }
+        : {}),
+      ...(haveFromToDateFilter
+        ? {
+            to: yup
+              .string()
+              .test(
+                "custom-validation",
+                "Invalid field value",
+                function (value) {
+                  const { message, isError } = validateDateHandler(value, {
+                    minDate: this.parent.from,
+                  });
+                  return (
+                    !isError ||
+                    this.createError({
+                      path: "to",
+                      message: message,
+                    })
+                  );
+                },
+              ),
+          }
         : {}),
     })
     .concat(GradeGroupFormik.validationSchema);
@@ -179,6 +210,15 @@ function FilterComponent({
         event_type: event_type || "",
         event_target_id: event_target_id || "",
         leave_request: leave_request || "",
+        from: from || "",
+        to: to || "",
+        ...(customSelectFields?.length > 0
+          ? {
+              ...customSelectFields?.map((e) => ({
+                [e?.name]: "",
+              })),
+            }
+          : {}),
       }}
       onSubmit={onSubmit}
     >
@@ -254,7 +294,7 @@ function FilterComponent({
                     inputSize={"sm"}
                     option={{
                       selectOptions: decodeQuestionCategoryOptionsHandler(
-                        questionCategoryOptions
+                        questionCategoryOptions,
                       ),
                       defaultLabel: "Select Category",
                     }}
@@ -341,12 +381,41 @@ function FilterComponent({
                     name={QueryStringEnum.LEAVE_REQUEST}
                   />
                 )}
+                {customSelectFields?.length > 0 &&
+                  customSelectFields?.map((e, key) => {
+                    return (
+                      <MySelectField
+                        key={key}
+                        inputSize={"sm"}
+                        name={e?.name}
+                        option={{
+                          selectOptions: e?.options,
+                          defaultLabel: e?.placeholder,
+                        }}
+                        label={e?.label}
+                      />
+                    );
+                  })}
                 {haveDateFilter && (
                   <AD_BSForm
                     label={"Date"}
                     inputSize={"sm"}
                     name={QueryStringEnum.DATE}
                   />
+                )}
+                {haveFromToDateFilter && (
+                  <>
+                    <AD_BSForm
+                      label={"From"}
+                      inputSize={"sm"}
+                      name={QueryStringEnum.FROM}
+                    />
+                    <AD_BSForm
+                      label={"To"}
+                      inputSize={"sm"}
+                      name={QueryStringEnum.TO}
+                    />
+                  </>
                 )}
                 {haveSearchFilter && (
                   <MyTextField

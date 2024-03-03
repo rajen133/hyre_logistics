@@ -41,7 +41,7 @@ function TabComponent({
                     key={key}
                     id={e?.pathName}
                     to={{
-                      pathname: `${e?.pathName}`,
+                      pathname: e?.pathName,
                       search: queryString.stringify(currentQuery),
                     }}
                     className={({ isActive }) => {

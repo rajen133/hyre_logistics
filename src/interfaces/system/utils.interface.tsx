@@ -9,7 +9,7 @@ export interface NavLinkInterface {
   path?: string;
   id?: string;
   business_permission_slug?: BusinessPermissionEnum;
-  only_for?: RoleTypeEnum;
+  only_for?: RoleTypeEnum | RoleTypeEnum[];
   children?: NavLinkInterface[];
 }
 
@@ -80,7 +80,7 @@ export interface ModuleDataContextInterface<t> {
     editDetailsHandler?(
       values,
       actions?: FormikHelpers<t>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     setPriorityHandler?(values, callback?: HandlerCallbackInterface);
     deleteHandler?(itemID: string, callback?: HandlerCallbackInterface);

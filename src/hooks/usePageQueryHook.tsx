@@ -32,6 +32,8 @@ function usePageQueryHooks() {
   let question_category_id = query.get(QueryStringEnum.QUESTION_CATEGORY_ID);
   let exam_type_id = query.get(QueryStringEnum.EXAM_TYPE_ID);
   let leave_request = query.get(QueryStringEnum.LEAVE_REQUEST);
+  let from = query.get(QueryStringEnum.FROM);
+  let to = query.get(QueryStringEnum.TO);
   if (isStudent) {
     grade_id = entity?.current_grade || grade_id;
     level_id = entity?.current_level || level_id;
@@ -58,6 +60,8 @@ function usePageQueryHooks() {
     question_category_id,
     exam_type_id,
     leave_request,
+    from,
+    to,
   };
 }
 

@@ -7,7 +7,7 @@ import {
   NameValueComponent,
 } from "components";
 import { BusinessPermissionEnum, LeaveRequestStatusEnum } from "interfaces";
-import { useAuthorizationHook } from "hooks";
+import { useAuthorizationHook, useDateHook } from "hooks";
 import { Form, Formik } from "formik";
 
 import { decodeLeaveRequestStatus } from "../helpers";
@@ -15,6 +15,7 @@ import { OptionContext } from "context";
 
 function LeaveRequestDetailsModal({ id, closeHandler }) {
   const { lists } = useContext(LeaveRequestContext);
+  const { systemFormatDate } = useDateHook();
   const {
     optionObjects: {
       sectionOptionsObject,
@@ -104,7 +105,7 @@ function LeaveRequestDetailsModal({ id, closeHandler }) {
             <span>{details?.requested?.name || "-"}</span>
             {requestedLevel && <span>[{requestedLevel}]</span>}
           </div>
-          <div>[{details?.date}]</div>
+          <div>[{systemFormatDate(details?.date)}]</div>
           <p className={"text-justify"}>{details?.remarks}</p>
           <div className={"flex flex-col"}>
             <span className={"underline"}>Yours Sincerely</span>

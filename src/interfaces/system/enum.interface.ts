@@ -21,13 +21,18 @@ export enum QueryStringEnum {
   QUESTION_TYPE = "question_type",
   QUESTION_CATEGORY_ID = "question_category_id",
   LEAVE_REQUEST = "leave_request",
+  FROM = "from",
+  TO = "to",
 }
 
 export enum ParamsStringEnum {
   ID = "id",
-  STATUS = "status",
+  TYPE = "type",
 }
-
+export enum BookQueryTypeEnum {
+  RESERVATION = "reservation",
+  BORROWER = "borrower",
+}
 export enum IconTypeEnum {
   ADD = "ADD",
   REFRESH = "REFRESH",

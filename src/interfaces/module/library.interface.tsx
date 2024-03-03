@@ -33,7 +33,9 @@ interface BookReserveReturnInterface {
   user_id?: string;
   user_name?: string;
 }
-export interface BookInterface extends GradeGroupFieldInterface {
+export interface BookInterface
+  extends GradeGroupFieldInterface,
+    Partial<BookReserveReturnInterface> {
   id: string;
   name: string;
   condition: BookConditionEnum;
