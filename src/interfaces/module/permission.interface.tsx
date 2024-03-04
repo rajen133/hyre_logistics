@@ -74,6 +74,11 @@ export enum BusinessPermissionEnum {
   "NOTICE_UPDATE" = "notice-update",
   "NOTICE_DELETE" = "notice-delete",
 
+  "NOTIFICATION_VIEW" = "notification-view",
+  "NOTIFICATION_CREATE" = "notification-create",
+  "NOTIFICATION_UPDATE" = "notification-update",
+  "NOTIFICATION_DELETE" = "notification-delete",
+
   "SMS_VIEW" = "sms-view",
   "SMS_CREATE" = "sms-create",
   "SMS_UPDATE" = "sms-update",

@@ -203,6 +203,13 @@ export default {
     put_edit: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/notices/${itemID}`,
   },
+  notification: {
+    get_lists: "/notice/api/v1/notifications",
+    get_myNotifications: "/notice/api/v1/notifications/my-notification",
+    post_add: "/notice/api/v1/notifications",
+    get_details: (itemID: string) => `/notice/api/v1/notifications/${itemID}`,
+    delete: (itemID: string) => `/notice/api/v1/notifications/${itemID}`,
+  },
   librarySettings: {
     get_setting: "/library/api/v1/setting",
     post_setting: "/library/api/v1/setting",

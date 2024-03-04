@@ -1,12 +1,14 @@
 import {
-  TargetEnum,
   EventVisibilityEnum,
   NoticeInterface,
+  NotificationCategoryEnum,
+  NotificationInterface,
   SMSInterface,
+  TargetEnum,
 } from "interfaces";
 import * as yup from "yup";
 import moment from "moment";
-import { GradeGroupFormik } from "../../utils";
+import { GradeGroupFormik } from "utils";
 
 export const NoticeFormikValues = {
   initialValues: (values?: NoticeInterface) => {
@@ -32,6 +34,28 @@ export const NoticeFormikValues = {
           return schema.required("Grade field is required");
         return schema;
       }),
+    })
+    .concat(GradeGroupFormik.validationSchema),
+};
+export const NotificationFormikValues = {
+  initialValues: (values?: NotificationInterface) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      title: values?.title || "",
+      ...(values?.description ? { description: values?.description } : {}),
+      date: values?.date || moment().format("YYYY-MM-DD"),
+      category: values?.category || NotificationCategoryEnum.GENERAL,
+      user_lists: [],
+      assets: [],
+      ...GradeGroupFormik.initialValue(values),
+    };
+  },
+  validationSchema: yup
+    .object()
+    .shape({
+      title: yup.string().required("Title is required"),
+      date: yup.string().required("Date is required"),
+      description: yup.string(),
     })
     .concat(GradeGroupFormik.validationSchema),
 };

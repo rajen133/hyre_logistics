@@ -115,6 +115,11 @@ const PageLinks = {
     create: "/notification/notices/create",
     edit: (id: string) => `/notification/notices/edit/${id}`,
   },
+  notification: {
+    list: "/notification",
+    myNotification: "/notification/my-notification",
+    create: "/notification/create",
+  },
   sms: {
     list: "/notification/sms",
     create: "/notification/sms/create",

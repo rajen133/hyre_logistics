@@ -309,6 +309,17 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-notification",
     children: [
       {
+        name: "My Notification",
+        id: "submenu-my-notification",
+        path: PageLinks?.notification?.myNotification,
+      },
+      {
+        name: "Notification",
+        id: "submenu-notification",
+        business_permission_slug: BusinessPermissionEnum.NOTIFICATION_VIEW,
+        path: PageLinks?.notification?.list,
+      },
+      {
         name: "Notice",
         id: "submenu-notice",
         business_permission_slug: BusinessPermissionEnum.NOTICE_VIEW,

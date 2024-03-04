@@ -78,11 +78,11 @@ export interface ModuleDataContextInterface<t> {
     getListsHandler?(query?: any);
     getDetailsHandler?(itemId?: string);
     editDetailsHandler?(
-      values,
+      values: any,
       actions?: FormikHelpers<t>,
       callback?: HandlerCallbackInterface,
-    );
-    setPriorityHandler?(values, callback?: HandlerCallbackInterface);
-    deleteHandler?(itemID: string, callback?: HandlerCallbackInterface);
+    ): any;
+    setPriorityHandler?(values: any, callback?: HandlerCallbackInterface): any;
+    deleteHandler?(itemID: string, callback?: HandlerCallbackInterface): any;
   };
 }
