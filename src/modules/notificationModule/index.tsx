@@ -8,13 +8,43 @@ import {
   RoleTypeEnum,
 } from "interfaces";
 
-import { EditNoticePage, EditSMSPage, NoticePage, SMSPage } from "./pages";
+import {
+  EditNoticePage,
+  EditSMSPage,
+  NoticePage,
+  SMSPage,
+  NotificationPage,
+  EditNotificationPage,
+  MyNotificationPage,
+} from "./pages";
 import ContextProvider from "./context";
 import { PurchaseSMSPackageModal } from "./modal";
 
 function Index() {
   return (
     <Route path={"notification"} Component={ContextProvider}>
+      <Route
+        path={""}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.NOTIFICATION_VIEW}
+          >
+            <NotificationPage />
+          </AuthWrapper>
+        }
+      />
+      <Route path={"my-notification"} element={<MyNotificationPage />} />
+      <Route
+        path={"create"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.NOTIFICATION_CREATE}
+          >
+            <EditNotificationPage />
+          </AuthWrapper>
+        }
+      />
+
       <Route path="notices">
         <Route
           path={""}

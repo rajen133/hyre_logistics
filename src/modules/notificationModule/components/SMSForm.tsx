@@ -2,12 +2,7 @@ import React, { useContext, useMemo } from "react";
 import { useFormikContext } from "formik";
 import { IconTypeEnum, SMSInterface, TargetEnum } from "interfaces";
 import { MySelectField, MyTextAreaInput } from "components";
-import {
-  decodeGradeOptionsHandler,
-  decodeSectionOptionsHandler,
-  getEventTargetOptionHandler,
-  getIconHelper,
-} from "utils";
+import { getEventTargetOptionHandler, getIconHelper } from "utils";
 import { OptionContext } from "context";
 import { useOptionHook } from "hooks";
 import { getValidPhoneNumbersHandler } from "../helpers";

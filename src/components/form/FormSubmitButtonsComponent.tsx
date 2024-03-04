@@ -14,8 +14,8 @@ function FormConcludeButtons({
 }: FormConcludeButtonInterface) {
   const navigate = useNavigate();
   return (
-    <div className={"flex items-end justify-end border-t-2 pt-5"}>
-      <div className={"flex gap-5"}>
+    <div className={"flex items-end justify-end border-t-[1px] pt-5"}>
+      <div className={"flex gap-3"}>
         {haveCancelButton && (
           <MyButton
             size={size}
