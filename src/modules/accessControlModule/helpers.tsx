@@ -1,4 +1,4 @@
-import { UserLevelInterface } from "interfaces";
+import { StudentAttributeParentNameEnum, UserLevelInterface } from "interfaces";
 import * as yup from "yup";
 
 export const UserLevelFormikValue = {
@@ -18,6 +18,18 @@ export const UserLevelFormikValue = {
 export const AssignPermissionFormikValue = {
   initialValues: () => {
     return {};
+  },
+  validationSchema: yup.object().shape({}),
+};
+export const StudentAttributeFormik = {
+  initialValues: (values: any) => {
+    return {
+      [StudentAttributeParentNameEnum.BASIC_INFORMATION]: [],
+      [StudentAttributeParentNameEnum.FAMILIES]: [],
+      [StudentAttributeParentNameEnum.EMERGENCY_CONTACT]: [],
+      [StudentAttributeParentNameEnum.CONTACT_INFORMATION]: [],
+      ...values,
+    };
   },
   validationSchema: yup.object().shape({}),
 };

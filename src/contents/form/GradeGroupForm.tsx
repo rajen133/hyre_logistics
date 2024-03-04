@@ -98,15 +98,15 @@ function GradeGroupForm({
 
   let sectionOptions = useMemo(
     () => getSectionOptionsHandler(gradeValue),
-    [gradeValue]
+    [gradeValue],
   );
   let streamOptions = useMemo(
     () => getStreamOptionsHandler(gradeValue),
-    [gradeValue]
+    [gradeValue],
   );
   let levelOptions = useMemo(
     () => getGradeLevelOptionsHandler(gradeValue),
-    [gradeValue]
+    [gradeValue],
   );
   const showYear = !year?.hide;
   const showGrade = !grade?.hide;
@@ -114,6 +114,7 @@ function GradeGroupForm({
   const showStream = !stream?.hide && streamOptions?.length > 0;
   const showLevel = !level?.hide && levelOptions?.length > 0;
   const showSubject = grade_subject && !grade_subject?.hide;
+  const isSectionOptional = section?.isNotRequired;
   // set active year
   useEffect(() => {
     (async () => {
@@ -170,7 +171,7 @@ function GradeGroupForm({
       if (shouldNotValidateField) return;
       const currentState = dot.pick(
         fieldFormikName?.shouldHaveStreamID,
-        values
+        values,
       );
       if (showLevel && gradeValue && levelOptions?.length > 0) {
         if (currentState) return;
@@ -186,7 +187,7 @@ function GradeGroupForm({
       if (shouldNotValidateField) return;
       const currentState = dot.pick(
         fieldFormikName?.shouldHaveStreamID,
-        values
+        values,
       );
       if (showStream && gradeValue && streamOptions?.length > 0) {
         if (currentState) return;
@@ -199,10 +200,10 @@ function GradeGroupForm({
   }, [gradeValue, showStream, shouldNotValidateField]);
   useEffect(() => {
     (async () => {
-      if (shouldNotValidateField) return;
+      if (shouldNotValidateField || isSectionOptional) return;
       const currentState = dot.pick(
         fieldFormikName?.shouldHaveSectionID,
-        values
+        values,
       );
       if (showSection && gradeValue && sectionOptions?.length > 0) {
         if (currentState == true) return;
@@ -212,7 +213,7 @@ function GradeGroupForm({
         await setFieldValue(fieldFormikName?.shouldHaveSectionID, false);
       }
     })();
-  }, [gradeValue, showSection, shouldNotValidateField]);
+  }, [gradeValue, showSection, shouldNotValidateField, isSectionOptional]);
 
   return (
     <>
@@ -310,7 +311,7 @@ function GradeGroupForm({
           option={{
             selectOptions: decodeGradeSubjectOptionsHandler(
               gradeSubjectOptions,
-              subjectOptionsObject
+              subjectOptionsObject,
             ),
             defaultLabel: "Select Subject",
             callbackHandler(value) {

@@ -8,12 +8,22 @@ import {
   AssignPermissionPage,
   EditUserLevelPage,
   UserLevelPage,
+  StudentAttributeManagementPage,
 } from "./pages";
 import ContextProvider from "./context";
 
 function Index() {
   return (
     <Route path="/platform-settings" Component={ContextProvider}>
+      <Route
+        path={"student-attribute-management"}
+        element={
+          <AuthWrapper onlyFor={RoleTypeEnum.ADMIN}>
+            <StudentAttributeManagementPage />
+          </AuthWrapper>
+        }
+      />
+
       <Route path={"user-levels"}>
         <Route
           path={"assign-permission"}

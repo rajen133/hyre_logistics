@@ -53,6 +53,7 @@ function NotificationForm() {
         <GradeGroupForm
           year={{ hide: true }}
           grade={{ isNotRequired: true }}
+          section={{ isNotRequired: true }}
           showLabel
         />
       </div>

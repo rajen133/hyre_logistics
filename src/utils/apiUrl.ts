@@ -210,6 +210,11 @@ export default {
     get_details: (itemID: string) => `/notice/api/v1/notifications/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/notifications/${itemID}`,
   },
+  customAttribute: {
+    get_lists: "/record/api/v1/custom-attributes",
+    get_customAttributeLists: "/record/api/v1/custom-attributes/list",
+    post_add: "/record/api/v1/custom-attributes",
+  },
   librarySettings: {
     get_setting: "/library/api/v1/setting",
     post_setting: "/library/api/v1/setting",

@@ -69,7 +69,7 @@ function AssignPermissionForm() {
       <div className={"w-full overflow-x-scroll min-h-[50vh]"}>
         <table
           className={
-            "table rounded-full text-left  w-full text-[14px] rounded-md  table-auto"
+            "table text-left  w-full text-[14px] rounded-md  table-auto"
           }
         >
           <thead className={"table_head"}>

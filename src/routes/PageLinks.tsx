@@ -162,6 +162,8 @@ const PageLinks = {
   userLevel: {
     list: "/platform-settings/user-levels",
     create: "/platform-settings/user-levels/create",
+    studentAttributeManagement:
+      "/platform-settings/student-attribute-management",
     assignPermission: "/platform-settings/user-levels/assign-permission",
     edit: (id: string) => `/platform-settings/user-levels/edit/${id}`,
   },
