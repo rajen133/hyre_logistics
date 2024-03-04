@@ -32,6 +32,8 @@ export enum ParamsStringEnum {
 export enum BookQueryTypeEnum {
   RESERVATION = "reservation",
   BORROWER = "borrower",
+  RETURN = "return",
+  ISSUE = "issue",
 }
 export enum IconTypeEnum {
   ADD = "ADD",

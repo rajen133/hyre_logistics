@@ -19,16 +19,19 @@ interface ContextInterface {
   isSearchLoading: boolean;
   isDetailsLoading: boolean;
   isMyBookListLoading: boolean;
+  isBookReportLoading: boolean;
   lists: BookInterface[];
   searchLists: BookInterface[];
   myBookLists: {
     [BookQueryTypeEnum.BORROWER]: BookInterface[];
     [BookQueryTypeEnum.RESERVATION]: BookInterface[];
   };
+  bookReports: BookInterface[];
   details: BookInterface;
   handlers: {
     getListsHandler(query: any): any;
     getMyBookListsHandler(query: any): any;
+    getBookReportHandler(query: any): any;
     searchBookHandler(searchText: string): any;
     checkoutBookHandler(
       values: CheckoutBookInterface,
@@ -55,12 +58,15 @@ export const BookDataContext = createContext<ContextInterface>({
   isLoading: false,
   isSearchLoading: false,
   isMyBookListLoading: false,
+  isBookReportLoading: false,
+  bookReports: [],
   myBookLists: undefined,
   lists: [],
   searchLists: [],
   details: undefined,
   handlers: {
     getMyBookListsHandler(query) {},
+    getBookReportHandler(query) {},
     checkoutBookHandler(values, callback) {},
     getListsHandler(query) {},
     searchBookHandler(searchText: string) {},
@@ -83,8 +89,10 @@ const DataContextProvider = ({ children }) => {
   const [isMyBookListLoading, setMyBookListLoading] = useState(false);
   const [isSearchLoading, setSearchLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
+  const [isBookReportLoading, setBookReportLoading] = useState(false);
   const [myBookLists, setMyBookLists] = useState(undefined);
   const [lists, setLists] = useState([]);
+  const [bookReports, setBookReports] = useState([]);
   const [searchLists, setSearchLists] = useState<BookInterface[]>([]);
   const [details, setDetails] = useState(null);
   const dataHandlers = {
@@ -139,6 +147,19 @@ const DataContextProvider = ({ children }) => {
         setErrorState(true, err?.message);
       } finally {
         setMyBookListLoading(false);
+      }
+    },
+    getBookReportHandler: async (query: any) => {
+      try {
+        setBookReportLoading(true);
+        let res = await getApi(apiUrl.book.get_bookReport, {
+          ...query,
+        });
+        setBookReports(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setBookReportLoading(false);
       }
     },
     getDetailsHandler: async (itemId) => {
@@ -284,6 +305,8 @@ const DataContextProvider = ({ children }) => {
     isSearchLoading,
     isDetailsLoading,
     isMyBookListLoading,
+    isBookReportLoading,
+    bookReports,
     myBookLists,
     details,
     lists,

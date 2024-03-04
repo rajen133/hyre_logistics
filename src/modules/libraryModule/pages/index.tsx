@@ -8,6 +8,8 @@ import ImportBookPage from "./ImportBookPage";
 import IssueReturnBookPage from "./IssueReturnBookPage";
 import EditLibrarySettingPage from "./EditLibrarySettingPage";
 import MyBookPage from "./MyBookPage";
+import BookReportPage from "./BookReportPage";
+
 export {
   BookPage,
   RoomPage,
@@ -19,4 +21,5 @@ export {
   EditLibrarySettingPage,
   IssueReturnBookPage,
   ImportBookPage,
+  BookReportPage,
 };

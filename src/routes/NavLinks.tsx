@@ -265,6 +265,12 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.book?.import,
       },
       {
+        name: "Report",
+        business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
+        id: "submenu-list-report",
+        path: PageLinks?.book?.report,
+      },
+      {
         name: "Room",
         business_permission_slug: BusinessPermissionEnum.ROOM_VIEW,
         id: "submenu-library-room",

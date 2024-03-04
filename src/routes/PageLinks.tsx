@@ -139,6 +139,7 @@ const PageLinks = {
     import: "/library/book/import",
     issueReturn: "/library/book/issue-return",
     myBookLists: `library/my-books`,
+    report: `library/book-report`,
     quantity: (id?: string) =>
       `/library/book/quantity${id ? `?${QueryStringEnum.BOOK_ID}=${id}` : ""}`,
     edit: (id: string) => `/library/book/edit/${id}`,
