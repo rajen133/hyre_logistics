@@ -9,6 +9,7 @@ import IssueReturnBookPage from "./IssueReturnBookPage";
 import EditLibrarySettingPage from "./EditLibrarySettingPage";
 import MyBookPage from "./MyBookPage";
 import BookReportPage from "./BookReportPage";
+import BarCodeGeneratorPage from "./BarCodeGeneratorPage";
 
 export {
   BookPage,
@@ -22,4 +23,5 @@ export {
   IssueReturnBookPage,
   ImportBookPage,
   BookReportPage,
+  BarCodeGeneratorPage,
 };

@@ -269,6 +269,7 @@ export const NavLinks: NavLinkInterface[] = [
         id: "submenu-list-report",
         path: PageLinks?.book?.report,
       },
+
       {
         name: "Room",
         business_permission_slug: BusinessPermissionEnum.ROOM_VIEW,
@@ -280,6 +281,12 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.RACK_VIEW,
         id: "submenu-library-rack",
         path: PageLinks?.rack?.list,
+      },
+      {
+        name: "Generate Barcode",
+        business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
+        id: "submenu-list-barcode",
+        path: PageLinks?.book?.generateBarCode,
       },
       {
         name: "Setting",

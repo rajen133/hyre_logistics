@@ -85,7 +85,7 @@ const DataContextProvider = ({ children }) => {
     state: { profileDetails },
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
-  const [isLoading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(false);
   const [isMyBookListLoading, setMyBookListLoading] = useState(false);
   const [isSearchLoading, setSearchLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);

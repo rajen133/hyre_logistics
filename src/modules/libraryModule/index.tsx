@@ -18,6 +18,7 @@ import {
   RackPage,
   RoomPage,
   BookReportPage,
+  BarCodeGeneratorPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { AddBookQuantityModal } from "./modal";
@@ -65,6 +66,14 @@ function Index() {
           element={
             <AuthWrapper business_permission={BusinessPermissionEnum.BOOK_VIEW}>
               <IssueReturnBookPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={"generate-barcode"}
+          element={
+            <AuthWrapper business_permission={BusinessPermissionEnum.BOOK_VIEW}>
+              <BarCodeGeneratorPage />
             </AuthWrapper>
           }
         />

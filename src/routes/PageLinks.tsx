@@ -141,6 +141,7 @@ const PageLinks = {
   book: {
     list: "/library/book",
     create: "/library/book/create",
+    generateBarCode: "/library/book/generate-barcode",
     import: "/library/book/import",
     issueReturn: "/library/book/issue-return",
     myBookLists: `library/my-books`,
