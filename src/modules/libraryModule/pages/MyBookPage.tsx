@@ -23,7 +23,7 @@ function MyBookPage() {
   const query = {
     borrower: true,
     reservation: true,
-    active: true,
+    active: false,
     from,
     to,
   };

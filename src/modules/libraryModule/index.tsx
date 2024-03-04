@@ -17,6 +17,7 @@ import {
   MyBookPage,
   RackPage,
   RoomPage,
+  BookReportPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { AddBookQuantityModal } from "./modal";
@@ -32,6 +33,14 @@ function Index() {
             business_permission={BusinessPermissionEnum.LIBRARY_SETTING}
           >
             <EditLibrarySettingPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"book-report"}
+        element={
+          <AuthWrapper business_permission={BusinessPermissionEnum.BOOK_VIEW}>
+            <BookReportPage />
           </AuthWrapper>
         }
       />

@@ -11,6 +11,8 @@ function MyBookListColumns(
   type?: BookQueryTypeEnum,
 ): TableColumnInterface<BookInterface>[] {
   const { systemFormatDate } = useDateHook();
+  const isBorrower = type === BookQueryTypeEnum.BORROWER;
+
   return [
     {
       title: "S.N",
@@ -24,25 +26,42 @@ function MyBookListColumns(
         return <span>{renderData?.name}</span>;
       },
     },
-    {
-      title: "Issued on",
-      render(renderData) {
-        return <span>{systemFormatDate(renderData?.issued_on) || "-"}</span>;
-      },
-    },
+    isBorrower
+      ? {
+          title: "Issued on",
+          render(renderData) {
+            return (
+              <span>{systemFormatDate(renderData?.issued_on) || "-"}</span>
+            );
+          },
+        }
+      : {
+          title: "Reserved on",
+          render(renderData) {
+            return (
+              <span>{systemFormatDate(renderData?.reserved_on) || "-"}</span>
+            );
+          },
+        },
     {
       title: "Expired on",
       render(renderData) {
-        return <span>{systemFormatDate(renderData?.expired_on) || "-"}</span>;
+        return (
+          <span>
+            {systemFormatDate(
+              isBorrower ? renderData?.expired_on : renderData?.reserved_till,
+            ) || "-"}
+          </span>
+        );
       },
     },
-    type === BookQueryTypeEnum.BORROWER && {
+    isBorrower && {
       title: "Returned on",
       render(renderData) {
         return <span>{systemFormatDate(renderData?.returned_on) || "-"}</span>;
       },
     },
-    type === BookQueryTypeEnum.BORROWER && {
+    isBorrower && {
       title: "Fine",
       render(renderData) {
         return <span>{renderData?.fine || "-"}</span>;

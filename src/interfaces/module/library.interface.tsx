@@ -32,6 +32,11 @@ interface BookReserveReturnInterface {
   image?: string; // user image
   user_id?: string;
   user_name?: string;
+
+  // just for book report
+  issued_to?: string;
+  reserved_on?: string;
+  reserved_till?: string;
 }
 export interface BookInterface
   extends GradeGroupFieldInterface,
