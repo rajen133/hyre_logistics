@@ -26,6 +26,13 @@ export interface FilterComponentInterface {
       label?: string;
       placeholder?: string;
     }[];
+    customTextFields?: {
+      name: string;
+      label?: string;
+      placeholder?: string;
+      isRequired?: boolean;
+      errorMessage?: string;
+    }[];
   };
   submitValidation?: {
     isYearRequired?: boolean;

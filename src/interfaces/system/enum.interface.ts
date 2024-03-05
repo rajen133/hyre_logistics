@@ -38,6 +38,8 @@ export enum BookQueryTypeEnum {
 export enum IconTypeEnum {
   ADD = "ADD",
   REFRESH = "REFRESH",
+  WARNING = "WARNING",
+  PRINT = "PRINT",
   LEAVE = "LEAVE",
   MESSAGE = "MESSAGE",
   COPY = "COPY",

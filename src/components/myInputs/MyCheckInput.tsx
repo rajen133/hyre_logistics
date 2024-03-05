@@ -78,7 +78,11 @@ export default function MyCheckInput({
       onClick={onClickHandler}
     >
       <div
-        className={`${iconType === "Toggle" ? "text-[28px]" : "text-[20px]"}`}
+        className={`${
+          iconType === "Toggle"
+            ? `text-[28px]`
+            : `${inputSize == "sm" ? "text-[16px]" : "text-[20px]"}  `
+        }`}
       >
         {isSelected() ? (
           <CheckIcon
@@ -97,8 +101,8 @@ export default function MyCheckInput({
           inputSize === "sm"
             ? "text-[12px]"
             : inputSize === "md"
-            ? "text-[14px]"
-            : "text-[16px]"
+              ? "text-[14px]"
+              : "text-[16px]"
         }`}
       >
         {label}

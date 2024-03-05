@@ -52,6 +52,7 @@ export interface BookInterface
   published_year?: string;
   edition?: string;
   publisher?: string;
+  code?: string;
   status?: BookStatusEnum;
   borrower?: BookReserveReturnInterface;
   reservation?: BookReserveReturnInterface;

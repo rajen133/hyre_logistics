@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 import * as yup from "yup";
 import { useSearchParams } from "react-router-dom";
 
@@ -49,6 +49,7 @@ function FilterComponent({
     haveLeaveRequestFilter,
     customSelectFields,
     haveFromToDateFilter,
+    customTextFields,
   },
   submitValidation,
   configuration,
@@ -99,7 +100,7 @@ function FilterComponent({
     InformationEnum["POSITION"],
   );
 
-  const onSubmit = (values) => {
+  const onSubmit = (values: any) => {
     if (typeof configuration?.onSubmitHandler === "function") {
       configuration.onSubmitHandler(values);
     }
@@ -151,6 +152,17 @@ function FilterComponent({
       query.set(QueryStringEnum.TO, values?.[QueryStringEnum.TO] || "");
     setQuery(query);
   };
+
+  let customInputValidationSchema: any = useMemo(() => {
+    const requiredFields = customTextFields?.filter((e) => e?.isRequired);
+    return Object.fromEntries(
+      requiredFields?.map((e) => [
+        e?.name,
+        yup.string().required(e?.errorMessage),
+      ]) ?? [],
+    );
+  }, [customTextFields]);
+
   const validationSchema = yup
     .object()
     .shape({
@@ -185,6 +197,7 @@ function FilterComponent({
               ),
           }
         : {}),
+      ...customInputValidationSchema,
     })
     .concat(GradeGroupFormik.validationSchema);
 
@@ -212,17 +225,17 @@ function FilterComponent({
         leave_request: leave_request || "",
         from: from || "",
         to: to || "",
-        ...(customSelectFields?.length > 0
-          ? {
-              ...customSelectFields?.map((e) => ({
-                [e?.name]: "",
-              })),
-            }
-          : {}),
+        ...Object.fromEntries(
+          customSelectFields?.map((e) => [e?.name, ""]) ?? [],
+        ),
+        ...Object.fromEntries(
+          customTextFields?.map((e) => [e?.name, ""]) ?? [],
+        ),
       }}
       onSubmit={onSubmit}
     >
-      {() => {
+      {({ errors, values }) => {
+        console.log(errors, values);
         return (
           <Form className={"flex items-start gap-2"}>
             <div
@@ -392,6 +405,19 @@ function FilterComponent({
                           selectOptions: e?.options,
                           defaultLabel: e?.placeholder,
                         }}
+                        label={e?.label}
+                      />
+                    );
+                  })}
+                {customTextFields?.length > 0 &&
+                  customTextFields?.map((e, key) => {
+                    return (
+                      <MyTextField
+                        key={key}
+                        inputSize={"sm"}
+                        name={e?.name}
+                        isRequired={e?.isRequired}
+                        placeholder={e?.placeholder}
                         label={e?.label}
                       />
                     );

@@ -1,5 +1,4 @@
 import {
-  BookQueryTypeEnum,
   BusinessPermissionEnum,
   IconTypeEnum,
   NavLinkInterface,
@@ -270,6 +269,7 @@ export const NavLinks: NavLinkInterface[] = [
         id: "submenu-list-report",
         path: PageLinks?.book?.report,
       },
+
       {
         name: "Room",
         business_permission_slug: BusinessPermissionEnum.ROOM_VIEW,
@@ -281,6 +281,12 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.RACK_VIEW,
         id: "submenu-library-rack",
         path: PageLinks?.rack?.list,
+      },
+      {
+        name: "Generate Barcode",
+        business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
+        id: "submenu-list-barcode",
+        path: PageLinks?.book?.generateBarCode,
       },
       {
         name: "Setting",
@@ -304,15 +310,21 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    name: "My Notification",
+    id: "my-notification",
+    only_for: [
+      RoleTypeEnum.STUDENT,
+      RoleTypeEnum.TEACHER,
+      RoleTypeEnum.OTHER_STAFF,
+    ],
+    path: PageLinks?.notification?.myNotification,
+    icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
     name: "Notification",
     id: "menu-notification",
     children: [
-      {
-        name: "My Notification",
-        id: "submenu-my-notification",
-        path: PageLinks?.notification?.myNotification,
-      },
       {
         name: "Notification",
         id: "submenu-notification",
@@ -423,6 +435,12 @@ export const NavLinks: NavLinkInterface[] = [
         only_for: RoleTypeEnum.ADMIN,
         id: "submenu-assign-permission",
         path: PageLinks?.userLevel?.assignPermission,
+      },
+      {
+        name: "Student Attribute Management",
+        only_for: RoleTypeEnum.ADMIN,
+        id: "submenu-student-attribute-management",
+        path: PageLinks?.userLevel?.studentAttributeManagement,
       },
     ],
   },

@@ -4,13 +4,16 @@ import { Outlet } from "react-router-dom";
 import UserLevelDataContextProvider, {
   UserLevelDataContext,
 } from "./UserLevelDataContext";
+import AttributeContextProvider, { AttributeContext } from "./AttributeContext";
 
 function ContextProvider() {
   return (
     <UserLevelDataContextProvider>
-      <Outlet />
+      <AttributeContextProvider>
+        <Outlet />
+      </AttributeContextProvider>
     </UserLevelDataContextProvider>
   );
 }
 export default ContextProvider;
-export { UserLevelDataContext };
+export { UserLevelDataContext, AttributeContext };
