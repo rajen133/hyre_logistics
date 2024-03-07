@@ -10,6 +10,7 @@ import Logo from "assets/images/gsLogo.png";
 import { BreadcrumbInterface, IconTypeEnum } from "interfaces";
 
 import "./styles.css";
+import { MyNotificationModal } from "contents";
 
 interface PropsInterface {
   title?: string;
@@ -47,16 +48,8 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
           </div>
         )}
       </div>
-      <div className={"flex items-center gap-6"}>
-        {/* <MyButton
-          size={"md"}
-          name={"Change Logs"}
-          isOutline
-          onClick={() => {}}
-        /> */}
-        {/* <div className={"relative"} data-testid={"topNav-notification"}>
-          <NotificationIcon className={"text-[30px] text-black"} />
-        </div> */}
+      <div className={"flex items-center gap-4"}>
+        <MyNotificationModal />
         <div className={"flex items-center gap-2 "}>
           <Popup
             key={`tp-sd`}

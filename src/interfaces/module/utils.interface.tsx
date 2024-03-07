@@ -18,4 +18,5 @@ export interface GradeGroupFieldInterface {
 
 export enum PusherEventEnum {
   NOTICE = "notice",
+  NOTIFICATION = "notification",
 }

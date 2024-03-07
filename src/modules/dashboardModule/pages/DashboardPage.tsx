@@ -20,7 +20,7 @@ function DashboardPage() {
   } = useContext(AppContext);
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
-  const { channel } = useContext(PusherContext);
+  const { general_channel } = useContext(PusherContext);
   const dateMode = profileDetails?.preference?.default_date;
   const SystemDate = new DateController(dateMode);
 
@@ -61,19 +61,19 @@ function DashboardPage() {
   }, [isStudent]);
   useEffect(() => {
     const eventName = PusherEventEnum.NOTICE;
-    if (channel) {
-      channel?.bind(eventName, function (data) {
+    if (general_channel) {
+      general_channel?.bind(eventName, function (data) {
         if (data?.message) {
           addNoticeHandler(data?.message);
         }
       });
     }
     return () => {
-      if (channel) {
-        channel?.unbind(eventName);
+      if (general_channel) {
+        general_channel?.unbind(eventName);
       }
     };
-  }, [channel]);
+  }, [general_channel]);
 
   return (
     <PageTemplate transparentBg title={"Dashboard"}>
