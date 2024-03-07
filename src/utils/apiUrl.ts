@@ -207,6 +207,8 @@ export default {
     get_lists: "/notice/api/v1/notifications",
     get_myNotifications: "/notice/api/v1/notifications/my-notification",
     post_add: "/notice/api/v1/notifications",
+    post_seenNotification: (id: string) =>
+      `/notice/api/v1/notifications/${id}/seen`,
     get_details: (itemID: string) => `/notice/api/v1/notifications/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/notifications/${itemID}`,
   },

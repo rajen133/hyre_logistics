@@ -1,16 +1,33 @@
-import React, { useContext, useEffect } from "react";
-
-import { useNavigate } from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
 
 import { PageTemplate } from "templates";
 import { TableComponent } from "components";
+import { NotificationInterface } from "interfaces";
 
 import { NotificationContext } from "../context";
 import { MyNotificationTableColumns } from "../components";
+import { NotificationModal } from "../modal";
 
 function MyNotificationPage() {
-  const { myNotifications, isMyNotificationLoading, getMyNotificationHandler } =
-    useContext(NotificationContext);
+  const [activeNotification, setActiveNotification] =
+    useState<NotificationInterface>(null);
+  const {
+    myNotifications,
+    isMyNotificationLoading,
+    getMyNotificationHandler,
+    seenNotificationHandler,
+  } = useContext(NotificationContext);
+
+  const toggleActiveNotificationHandler = (value?: NotificationInterface) => {
+    if (!value) {
+      setActiveNotification(null);
+      return;
+    }
+    if (!value?.status) {
+      seenNotificationHandler(value?.notification_id);
+    }
+    setActiveNotification(value);
+  };
 
   useEffect(() => {
     getMyNotificationHandler();
@@ -27,12 +44,19 @@ function MyNotificationPage() {
       ]}
     >
       <TableComponent
+        onRowClickHandler={(e, data) => toggleActiveNotificationHandler(data)}
         loading={{
           isLoading: isMyNotificationLoading,
         }}
         column={NotificationColumns}
         dataSource={myNotifications}
       />
+      {activeNotification && (
+        <NotificationModal
+          details={activeNotification}
+          closeHandler={() => setActiveNotification(null)}
+        />
+      )}
     </PageTemplate>
   );
 }
