@@ -17,6 +17,7 @@ interface ContextInterface
   isMyNotificationLoading: boolean;
   myNotifications: NotificationInterface[];
   getMyNotificationHandler(query?: any): any;
+  seenNotificationHandler(id?: string): any;
 }
 
 export const NotificationContext = createContext<ContextInterface>({
@@ -25,6 +26,7 @@ export const NotificationContext = createContext<ContextInterface>({
   myNotifications: [],
   lists: [],
   getMyNotificationHandler(query?: any): any {},
+  seenNotificationHandler(id) {},
   handlers: {
     getListsHandler(query?: any) {},
     deleteHandler(itemID: string, callback) {},
@@ -71,6 +73,14 @@ const DataContextProvider = ({ children }) => {
         setMyNotificationLoading(false);
       }
     },
+    async seenNotificationHandler(id: string) {
+      try {
+        await postApi(apiUrl.notification.post_seenNotification(id), {});
+      } catch (err) {
+      } finally {
+      }
+    },
+
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<NotificationInterface>,
@@ -134,6 +144,7 @@ const DataContextProvider = ({ children }) => {
     lists,
     handlers: dataHandlers,
     getMyNotificationHandler: dataHandlers.getMyNotificationHandler,
+    seenNotificationHandler: dataHandlers?.seenNotificationHandler,
   };
 
   return (

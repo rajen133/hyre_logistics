@@ -8,6 +8,8 @@ export interface NotificationInterface extends GradeGroupFieldInterface {
   title: string;
   description: string;
   date: string;
+  notification_id?: string;
+  status?: number;
   category: NotificationCategoryEnum;
   user_lists: string[];
 }
