@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { FieldArray, useFormikContext } from "formik";
 import {
   FormWrapperComponent,
@@ -6,16 +6,33 @@ import {
   MySelectField,
   MyTextField,
 } from "components";
-import { IconTypeEnum, InformationEnum, StudentInterface } from "interfaces";
-import { StudentFormikValue } from "../helpers";
-import { useOptionHook } from "hooks";
+import {
+  FamilyInformationValuesEnum,
+  IconTypeEnum,
+  InformationEnum,
+  RoleTypeEnum,
+  StudentFormAttributeParentNameEnum,
+  StudentInterface,
+} from "interfaces";
+import { CheckStudentFormAccessClass, StudentFormikValue } from "../helpers";
+import { useAuthorizationHook, useOptionHook } from "hooks";
 import { decodeInformationOptionsHandler } from "utils";
+import { StudentContext } from "../context";
 
 function AdditionalForm() {
   const { values } = useFormikContext<StudentInterface>();
   const { getInformationOptionHandler } = useOptionHook();
   const relationshipOptions = getInformationOptionHandler(
-    InformationEnum["RELATION"]
+    InformationEnum["RELATION"],
+  );
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const { studentAttribute } = useContext(StudentContext);
+
+  const CheckStudentFormAccessObj = new CheckStudentFormAccessClass(
+    studentAttribute,
+    isStudent,
+    StudentFormAttributeParentNameEnum.FAMILY_INFORMATION,
   );
   return (
     <FormWrapperComponent title={"Family Information"}>
@@ -31,66 +48,98 @@ function AdditionalForm() {
                     className={"flex flex-col gap-3 border-b-2 pb-2"}
                   >
                     <div className={" grid grid-cols-3 gap-3 items-start"}>
-                      <MyTextField
-                        isRequired
-                        inputSize={"sm"}
-                        name={`families.${index}.name`}
-                        label={"Name"}
-                        placeholder={"eg: John Doe"}
-                      />{" "}
-                      <MySelectField
-                        isRequired
-                        inputSize={"sm"}
-                        option={{
-                          selectOptions:
-                            decodeInformationOptionsHandler(
-                              relationshipOptions
-                            ),
-                        }}
-                        name={`families.${index}.relationship`}
-                        label={"Relationship"}
-                        placeholder={"eg: Software Developer "}
-                      />
-                      <MyTextField
-                        isRequired
-                        inputSize={"sm"}
-                        name={`families.${index}.contact_no`}
-                        label={"Contact"}
-                        placeholder={"eg: 98********"}
-                      />
-                      <MyTextField
-                        inputSize={"sm"}
-                        name={`families.${index}.email`}
-                        label={"Email"}
-                        placeholder={"eg: john@gamil.com"}
-                      />
-                    </div>
-                    <FormWrapperComponent subTitle={"Professional Information"}>
-                      <div className={"grid grid-cols-3 gap-3"}>
+                      {CheckStudentFormAccessObj?.haveFieldAccess(
+                        FamilyInformationValuesEnum.NAME,
+                      ) && (
                         <MyTextField
+                          isRequired
                           inputSize={"sm"}
-                          name={`families.${index}.occupation.position`}
-                          label={"Position"}
+                          name={`families.${index}.name`}
+                          label={"Name"}
+                          placeholder={"eg: John Doe"}
+                        />
+                      )}
+                      {CheckStudentFormAccessObj?.haveFieldAccess(
+                        FamilyInformationValuesEnum.RELATIONSHIP,
+                      ) && (
+                        <MySelectField
+                          isRequired
+                          inputSize={"sm"}
+                          option={{
+                            selectOptions:
+                              decodeInformationOptionsHandler(
+                                relationshipOptions,
+                              ),
+                          }}
+                          name={`families.${index}.relationship`}
+                          label={"Relationship"}
                           placeholder={"eg: Software Developer "}
-                        />{" "}
+                        />
+                      )}
+                      {CheckStudentFormAccessObj?.haveFieldAccess(
+                        FamilyInformationValuesEnum.CONTACT_NO,
+                      ) && (
                         <MyTextField
+                          isRequired
                           inputSize={"sm"}
-                          name={`families.${index}.occupation.office_name`}
-                          label={"Office Name"}
-                          placeholder={"eg: SMIS"}
-                        />{" "}
-                        <MyTextField
-                          inputSize={"sm"}
-                          name={`families.${index}.occupation.office_contact_no`}
+                          name={`families.${index}.contact_no`}
                           label={"Contact"}
                           placeholder={"eg: 98********"}
                         />
+                      )}
+                      {CheckStudentFormAccessObj?.haveFieldAccess(
+                        FamilyInformationValuesEnum.EMAIL,
+                      ) && (
                         <MyTextField
                           inputSize={"sm"}
-                          name={`families.${index}.occupation.address`}
-                          label={"Address"}
-                          placeholder={"eg: Naxal, Kathmandu"}
+                          name={`families.${index}.email`}
+                          label={"Email"}
+                          placeholder={"eg: john@gamil.com"}
                         />
+                      )}
+                    </div>
+                    <FormWrapperComponent subTitle={"Professional Information"}>
+                      <div className={"grid grid-cols-3 gap-3"}>
+                        {CheckStudentFormAccessObj?.haveFieldAccess(
+                          FamilyInformationValuesEnum.POSITION,
+                        ) && (
+                          <MyTextField
+                            inputSize={"sm"}
+                            name={`families.${index}.occupation.position`}
+                            label={"Position"}
+                            placeholder={"eg: Software Developer "}
+                          />
+                        )}
+                        {CheckStudentFormAccessObj?.haveFieldAccess(
+                          FamilyInformationValuesEnum.OFFICE_NAME,
+                        ) && (
+                          <MyTextField
+                            inputSize={"sm"}
+                            name={`families.${index}.occupation.office_name`}
+                            label={"Office Name"}
+                            placeholder={"eg: SMIS"}
+                          />
+                        )}
+                        {CheckStudentFormAccessObj?.haveFieldAccess(
+                          FamilyInformationValuesEnum.OFFICE_CONTACT_NO,
+                        ) && (
+                          <MyTextField
+                            inputSize={"sm"}
+                            name={`families.${index}.occupation.office_contact_no`}
+                            label={"Contact"}
+                            placeholder={"eg: 98********"}
+                          />
+                        )}
+                        {CheckStudentFormAccessObj?.haveFieldAccess(
+                          FamilyInformationValuesEnum.ADDRESS,
+                        ) && (
+                          <MyTextField
+                            inputSize={"sm"}
+                            name={`families.${index}.occupation.address`}
+                            label={"Address"}
+                            placeholder={"eg: Naxal, Kathmandu"}
+                          />
+                        )}
                       </div>
                     </FormWrapperComponent>
                     {index !== 0 && (

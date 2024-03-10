@@ -1,20 +1,26 @@
 import {
+  DocumentValuesEnum,
+  FamilyInformationValuesEnum,
   GenderTypeEnum,
+  GeneralInformationValuesEnum,
+  HealthValuesEnum,
+  StudentAttributeInterface,
   StudentDocumentInterface,
   StudentFamilyInterface,
+  StudentFormAttributeParentNameEnum,
   StudentInterface,
+  FormStepperInterface,
 } from "interfaces";
 import * as yup from "yup";
 import {
-  AssignStudentDetailsFormInterface,
   AssignOptionalSubjectFormInterface,
   AssignOptionalSubjectRowFormInterface,
-  FormStepperInterface,
+  AssignStudentDetailsFormInterface,
 } from "./interfaces";
 import { GradeGroupFormik } from "utils";
 
 export const StepperFormValues = {
-  generalDetails: (values?: StudentInterface) => {
+  generalDetails: (values?: Partial<StudentInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       first_name: values?.first_name,
@@ -57,14 +63,14 @@ export const StepperFormValues = {
       admitted_year: values?.admitted_year,
     };
   },
-  familyDetails: (values?: StudentInterface) => {
+  familyDetails: (values?: Partial<StudentInterface>) => {
     return {
       families: values?.families?.map((e) =>
-        StudentFormikValue.familyInitialValue(e)
+        StudentFormikValue.familyInitialValue(e),
       ) || [StudentFormikValue.familyInitialValue()],
     };
   },
-  additionalDetails: (values?: StudentInterface) => {
+  additionalDetails: (values?: Partial<StudentInterface>) => {
     return {
       //emergency
       emergency_contact_person_name: values?.emergency_contact_person_name,
@@ -80,10 +86,10 @@ export const StepperFormValues = {
       notes: values?.notes,
     };
   },
-  documentDetails: (values?: StudentInterface) => {
+  documentDetails: (values?: Partial<StudentInterface>) => {
     return {
       documents: values?.documents?.map((e) =>
-        StudentFormikValue.documentInitialValue(e)
+        StudentFormikValue.documentInitialValue(e),
       ) || [StudentFormikValue.documentInitialValue()],
     };
   },
@@ -110,7 +116,7 @@ export const StudentFormikValue = {
       },
     };
   },
-  initialValues: (values?: StudentInterface) => {
+  initialValues: (values?: Partial<StudentInterface>) => {
     return {
       ...StepperFormValues.generalDetails(values),
       ...StepperFormValues.additionalDetails(values),
@@ -175,7 +181,7 @@ export const StudentFormikValue = {
                 .required("Admitted year field is required")
                 .min(4, "Invalid Year")
                 .max(4, "Invalid Year")
-            : field
+            : field,
         ),
       // emergency
       emergency_contact_person_name: yup
@@ -206,7 +212,7 @@ export const StudentFormikValue = {
               .min(10, "Invalid contact no.")
               .max(10, "Invalid contact no."),
           }),
-        })
+        }),
       ),
       documents: yup.array().of(
         yup.object().shape({
@@ -219,7 +225,7 @@ export const StudentFormikValue = {
               return schema;
             }),
           document: yup.array(),
-        })
+        }),
       ),
     })
     .concat(GradeGroupFormik.validationSchema),
@@ -227,22 +233,22 @@ export const StudentFormikValue = {
 export const StudentFormStepper: FormStepperInterface[] = [
   {
     name: "Personal Information",
-    step: 0,
+    step: StudentFormAttributeParentNameEnum.GENERAL_INFORMATION,
     formValues: StepperFormValues.generalDetails(),
   },
   {
     name: "Family Information",
-    step: 1,
+    step: StudentFormAttributeParentNameEnum.FAMILY_INFORMATION,
     formValues: StepperFormValues.familyDetails(),
   },
   {
     name: "Health and Emergency Information",
-    step: 2,
+    step: StudentFormAttributeParentNameEnum.HEALTH_AND_EMERGENCY_INFORMATION,
     formValues: StepperFormValues.additionalDetails(),
   },
   {
     name: "Documents",
-    step: 3,
+    step: StudentFormAttributeParentNameEnum.DOCUMENT,
     formValues: StepperFormValues.documentDetails(),
   },
 ];
@@ -272,14 +278,14 @@ export const AssignStudentRollFormikValues = {
 
 export const AssignSubjectFormikValues = {
   rowInitialValues: (
-    values: Partial<AssignOptionalSubjectRowFormInterface>
+    values: Partial<AssignOptionalSubjectRowFormInterface>,
   ) => ({
     ...values,
   }),
   initialValues: (values?: Partial<AssignOptionalSubjectFormInterface>) => ({
     ...GradeGroupFormik.initialValue(values),
     students: values?.students?.map((e) =>
-      AssignSubjectFormikValues.rowInitialValues(e)
+      AssignSubjectFormikValues.rowInitialValues(e),
     ),
   }),
 };
@@ -288,8 +294,49 @@ export const generateRollNumberHandler = (
   startSerial: number,
   endSerial: number,
   currentSerial: number,
-  prefix: string
+  prefix: string,
 ): string => {
   const formattedNumber = currentSerial.toString().padStart(3, "0"); // Ensure 3-digit numerical component
   return prefix ? `${prefix}-${formattedNumber}` : formattedNumber;
 };
+
+export class CheckStudentFormAccessClass {
+  availableAttribute: Partial<StudentAttributeInterface>;
+  isStudent: boolean;
+  parentKey: StudentFormAttributeParentNameEnum;
+  constructor(
+    availableAttribute?: Partial<StudentAttributeInterface>,
+    isStudent?: boolean,
+    parentKey?: StudentFormAttributeParentNameEnum,
+  ) {
+    this.availableAttribute = availableAttribute;
+    this.isStudent = isStudent;
+    this.parentKey = parentKey;
+  }
+  haveParentValues(parentName: StudentFormAttributeParentNameEnum) {
+    if (!this.isStudent) return true;
+    return (
+      this?.availableAttribute?.fields?.editable?.[parentName]?.length > 0 ||
+      false
+    );
+  }
+  haveFieldAccess(
+    fieldName:
+      | FamilyInformationValuesEnum
+      | GeneralInformationValuesEnum
+      | DocumentValuesEnum
+      | HealthValuesEnum,
+    parentName?: StudentFormAttributeParentNameEnum,
+  ) {
+    if (!this?.isStudent) return true;
+
+    const parentValues =
+      this?.availableAttribute?.fields?.editable?.[
+        parentName || this?.parentKey
+      ];
+    if (!parentValues || !parentValues?.length) {
+      return false;
+    }
+    return parentValues?.some((e) => e === fieldName);
+  }
+}

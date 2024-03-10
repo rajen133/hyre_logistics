@@ -6,7 +6,11 @@ import { Api } from "services";
 
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { HandlerCallbackInterface, StudentInterface } from "interfaces";
+import {
+  HandlerCallbackInterface,
+  StudentAttributeInterface,
+  StudentInterface,
+} from "interfaces";
 import { useConfirmHook } from "hooks";
 import { AssignOptionalSubjectInterface } from "../interfaces";
 
@@ -15,21 +19,29 @@ interface ContextInterface {
   isDetailsLoading: boolean;
   students: StudentInterface[];
   studentDetails: StudentInterface;
+  studentAttribute: StudentAttributeInterface;
   handlers: {
     getStudentsHandler(query?: any): Promise<StudentInterface[]>;
-    getStudentDetailsHandler(itemID: string);
-    importStudentDetailsHandler(values);
+    getStudentAttributeHandler(): any;
+    getStudentDetailsHandler(itemID: string): any;
+    importStudentDetailsHandler(values): any;
     editStudentHandler(
       values,
       actions?: FormikHelpers<StudentInterface>,
       callback?: HandlerCallbackInterface,
-    );
+    ): any;
     getAssignedOptionalSubjectHandler(
-      query,
+      query: any,
     ): Promise<AssignOptionalSubjectInterface[]>;
-    assignRollNumberHandler(values, callback?: HandlerCallbackInterface);
-    assignOptionalSubjectHandler(values, callback?: HandlerCallbackInterface);
-    deleteStudentHandler(item: string, callback?: HandlerCallbackInterface);
+    assignRollNumberHandler(values, callback?: HandlerCallbackInterface): any;
+    assignOptionalSubjectHandler(
+      values,
+      callback?: HandlerCallbackInterface,
+    ): any;
+    deleteStudentHandler(
+      item: string,
+      callback?: HandlerCallbackInterface,
+    ): any;
   };
 }
 
@@ -38,6 +50,7 @@ export const StudentContext = createContext<ContextInterface>({
   studentDetails: null,
   isDetailsLoading: false,
   isLoading: false,
+  studentAttribute: undefined,
   handlers: {
     async getStudentsHandler(query?: any) {
       return [];
@@ -45,6 +58,7 @@ export const StudentContext = createContext<ContextInterface>({
     async getAssignedOptionalSubjectHandler(query?: any) {
       return [];
     },
+    getStudentAttributeHandler(): any {},
     getStudentDetailsHandler(itemID: string) {},
     editStudentHandler(values, actions, callback) {},
     assignRollNumberHandler(values, callback) {},
@@ -58,6 +72,7 @@ const DataContextProvider = () => {
   const { postApi, getApi, putApi, deleteApi } = Api();
   const [students, setStudents] = useState([]);
   const [studentDetails, setStudentDetails] = useState(null);
+  const [studentAttribute, setStudentAttribute] = useState(undefined);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const { confirm } = useConfirmHook();
@@ -81,6 +96,20 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
+    async getStudentAttributeHandler(query?: any) {
+      try {
+        setLoadingState(true);
+        const res = await getApi(apiUrl.customAttribute?.get_lists, {
+          ...query,
+        });
+        setStudentAttribute(res?.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoadingState(false);
+      }
+    },
+
     async getAssignedOptionalSubjectHandler(query?: any) {
       try {
         setLoading(true);
@@ -277,6 +306,7 @@ const DataContextProvider = () => {
     students,
     isDetailsLoading,
     studentDetails,
+    studentAttribute,
     handlers: dataHandlers,
   };
 

@@ -9,7 +9,7 @@ import { StudentAttributeFormik } from "../helpers";
 import { AttributeContext } from "../context";
 import { StudentAttributeForm } from "../components";
 import { FormSubmitButtonsComponent } from "components";
-import { IconTypeEnum, StatusColorEnum } from "interfaces";
+import { IconTypeEnum } from "interfaces";
 import { getIconHelper } from "utils";
 
 function StudentAttributeManagementPage() {

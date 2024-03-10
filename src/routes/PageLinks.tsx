@@ -23,6 +23,7 @@ const PageLinks = {
     admit_card: "/students/card/admit-card",
     importData: "/students/import",
     createStudent: "/students/create",
+    editProfile: "/students/edit-profile",
     assignRoll: "/students/assign-roll",
     assignOptionalSubject: "/students/assign-optional-subject",
     editStudent: (id: string) => `/students/edit/${id}`,

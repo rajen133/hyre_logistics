@@ -8,8 +8,8 @@ import {
 import { getIconHelper } from "utils";
 
 interface PropsInterface {
-  activeStep: number;
-  setActiveStep(index: number);
+  activeStep: any;
+  setActiveStep(index: any): any;
   stepperData: FormStepperInterface[];
 }
 function FormStepperComponent({
@@ -17,8 +17,8 @@ function FormStepperComponent({
   setActiveStep,
   stepperData,
 }: PropsInterface) {
-  const [visitedSteps, setVisitedSteps] = useState<number[]>([]);
-  const setVisitedStepsHandler = (name: number) => {
+  const [visitedSteps, setVisitedSteps] = useState<any[]>([]);
+  const setVisitedStepsHandler = (name: any) => {
     setVisitedSteps((e) => {
       if (!e?.includes(name)) {
         return [...visitedSteps, name];
@@ -92,12 +92,12 @@ function StepperCard({
             isActive
               ? "border-blue-500 bg-blue-500 text-white"
               : haveError
-              ? "border-red-500 bg-white text-red-500"
-              : haveAlert
-              ? "border-gray-400  text-gray-300"
-              : haveVisited
-              ? "border-[#26ae60] bg-[#26ae60] text-white"
-              : "border-gray-200 bg-white text-gray-200"
+                ? "border-red-500 bg-white text-red-500"
+                : haveAlert
+                  ? "border-gray-400  text-gray-300"
+                  : haveVisited
+                    ? "border-[#26ae60] bg-[#26ae60] text-white"
+                    : "border-gray-200 bg-white text-gray-200"
           }`}
         >
           {(isActive || haveAlert) && <DotIcon className={"text-[18px]"} />}
@@ -110,12 +110,12 @@ function StepperCard({
             isActive
               ? "bg-blue-500"
               : haveError
-              ? "bg-red-500"
-              : haveAlert
-              ? "bg-gray-400"
-              : haveVisited
-              ? "bg-[#26ae60]"
-              : "bg-gray-200"
+                ? "bg-red-500"
+                : haveAlert
+                  ? "bg-gray-400"
+                  : haveVisited
+                    ? "bg-[#26ae60]"
+                    : "bg-gray-200"
           }`}
         ></div>
       </div>
@@ -125,12 +125,12 @@ function StepperCard({
             isActive
               ? "text-blue-500"
               : haveError
-              ? "text-red-500"
-              : haveAlert
-              ? "text-gray-400 "
-              : haveVisited
-              ? "text-[#26ae60]"
-              : "text-gray-400"
+                ? "text-red-500"
+                : haveAlert
+                  ? "text-gray-400 "
+                  : haveVisited
+                    ? "text-[#26ae60]"
+                    : "text-gray-400"
           }`}
         >
           {details?.name}

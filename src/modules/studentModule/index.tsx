@@ -61,6 +61,14 @@ function Index() {
         }
       />
       <Route
+        path={"edit-profile"}
+        element={
+          <AuthWrapper onlyFor={RoleTypeEnum.STUDENT}>
+            <EditStudentPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
         path={"assign-roll"}
         element={
           <AuthWrapper

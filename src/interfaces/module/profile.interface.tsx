@@ -1,5 +1,6 @@
 import {
   BusinessPermissionEnum,
+  GenderTypeEnum,
   PermissionEnum,
   PreferenceInterface,
 } from "interfaces";
@@ -37,6 +38,11 @@ export enum RoleTypeEnum {
   STUDENT = "student",
 }
 export interface StudentEntityInterface {
+  first_name?: string;
+  last_name?: string;
+  middle_name?: string;
+  name_in_nepali?: string;
+  nationality?: string;
   admitted_year?: number;
   blood_group?: string;
   contact_no?: string;
@@ -48,11 +54,21 @@ export interface StudentEntityInterface {
   dob_ad?: string;
   dob_bs?: string;
   email?: string;
+  caste_id?: string;
+  mother_tongue?: string;
+  national_id?: string;
+  birth_certificate_no?: string;
+  schooling_source?: string;
+  notes?: string;
+  status?: string;
+  disease?: string[];
+  medications?: string[];
   emergency_contact_person_contact_no?: string;
   emergency_contact_person_name?: string;
   emergency_contact_person_relation?: string;
   father_name?: string;
-  gender?: number;
+  disability_id?: string;
+  gender?: GenderTypeEnum;
   mother_name?: string;
   permanent_address?: string;
   temporary_address?: string;

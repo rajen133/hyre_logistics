@@ -1,4 +1,5 @@
 import { GradeGroupFieldInterface } from "./utils.interface";
+import { GenderTypeEnum } from "../system";
 
 export interface StudentDocumentInterface {
   document_type_id: string;
@@ -40,7 +41,7 @@ export interface StudentInterface extends GradeGroupFieldInterface {
   middle_name: string;
   last_name: string;
   name_in_nepali: string;
-  gender: string;
+  gender: GenderTypeEnum;
   blood_group: string;
   father_name: string;
   mother_name: string;
@@ -82,4 +83,65 @@ export interface StudentInterface extends GradeGroupFieldInterface {
   disease: string[];
   medications: string[];
   notes: string;
+}
+
+export enum StudentFormAttributeParentNameEnum {
+  GENERAL_INFORMATION = "general_information",
+  FAMILY_INFORMATION = "family_information",
+  HEALTH_AND_EMERGENCY_INFORMATION = "health_and_emergency_information",
+  DOCUMENT = "document",
+}
+export enum FamilyInformationValuesEnum {
+  NAME = "name",
+  RELATIONSHIP = "relationship",
+  OFFICE_CONTACT_NO = "office_contact_no",
+  ADDRESS = "address",
+  POSITION = "position",
+  CONTACT_NO = "contact_no",
+  OFFICE_NAME = "office_name",
+  EMAIL = "email",
+}
+export enum GeneralInformationValuesEnum {
+  FIRST_NAME = "first_name",
+  NAME_IN_NEPALI = "name_in_nepali",
+  TEMPORARY_ADDRESS = "temporary_address",
+  DOB_AD = "dob_ad",
+  BLOOD_GROUP = "blood_group",
+  DISABILITY_ID = "disability_id",
+  BIRTH_CERTIFICATE_NO = "birth_certificate_no",
+  STREAM_ID = "stream_id",
+  SYMBOL_NO = "symbol_no",
+  ADMITTED_YEAR = "admitted_year",
+  YEAR_ID = "year_id",
+  SCHOOLING_SOURCE = "schooling_source",
+  SECTION_ID = "section_id",
+  GRADE_ID = "grade_id",
+  MOTHER_TONGUE = "mother_tongue",
+  IMAGE = "image",
+  EMAIL = "email",
+  GENDER = "gender",
+  NATIONALITY = "nationality",
+  MIDDLE_NAME = "middle_name",
+  LAST_NAME = "last_name",
+  DOB_BS = "dob_bs",
+  PERMANENT_ADDRESS = "permanent_address",
+  CONTACT_NO = "contact_no",
+  CASTE_ID = "caste_id",
+  NATIONAL_ID = "national_id",
+  LEVEL_ID = "level_id",
+  HOUSE_ID = "house_id",
+  ROLL_NO = "roll_no",
+}
+export enum DocumentValuesEnum {
+  DOCUMENT_TYPE_ID = "document_type_id",
+  DOCUMENT = "document",
+}
+export enum HealthValuesEnum {
+  EMERGENCY_CONTACT_PERSON_NAME = "emergency_contact_person_name",
+  STATUS = "status",
+  NOTES = "notes",
+  DISEASE = "disease",
+  EMERGENCY_CONTACT_PERSON_RELATION = "emergency_contact_person_relation",
+  MEDICATIONS = "medications",
+  EMERGENCY_CONTACT_PERSON_CONTACT_NO = "emergency_contact_person_contact_no",
 }
