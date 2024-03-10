@@ -1,27 +1,45 @@
 import React from "react";
 import { Route } from "react-router-dom";
 import {
-  EditStudentPage,
-  StudentPage,
-  StudentDetailsPage,
-  ImportStudentDetailsPage,
-  AssignStudentRollNumberPage,
   AssignOptionalSubjectPage,
+  AssignStudentRollNumberPage,
+  CardPage,
+  EditStudentPage,
+  ImportStudentDetailsPage,
+  StudentDetailsPage,
+  StudentPage,
 } from "./pages";
 import { StudentContextProvider } from "./context";
 import {
-  GeneralTab,
   AcademicHistoryTab,
+  AdditionalTab,
   DocumentTab,
   FamilyTab,
-  AdditionalTab,
+  GeneralTab,
+  StudentAdmitCardTab,
+  StudentIdCardTab,
 } from "./tabs";
-import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 import { AuthWrapper } from "components";
 
 function Index() {
   return (
     <Route path="/students" Component={StudentContextProvider}>
+      <Route
+        path={"card"}
+        element={
+          <AuthWrapper onlyFor={RoleTypeEnum.STUDENT}>
+            <CardPage />
+          </AuthWrapper>
+        }
+      >
+        <Route path={""} element={<StudentIdCardTab />} />
+        <Route path={"admit-card"} element={<StudentAdmitCardTab />} />
+      </Route>
       <Route
         path={""}
         element={

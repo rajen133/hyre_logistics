@@ -14,7 +14,7 @@ import {
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
 
-import { AppContext } from "../appContext";
+import { AppContext } from "context";
 import { OptionContextInterface } from "./interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
@@ -135,78 +135,78 @@ const OptionProvider = ({ children }) => {
       const haveRoomAccess = checkHaveAccess(
         PermissionEnum.VIEW_ROOM,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveRackAccess = checkHaveAccess(
         PermissionEnum.VIEW_RACK,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveSectionAccess = checkHaveAccess(
         PermissionEnum.VIEW_SECTION,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveGradeAccess = checkHaveAccess(
         PermissionEnum.VIEW_GRADE,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveHouseAccess = checkHaveAccess(
         PermissionEnum.VIEW_HOUSE,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveYearAccess = checkHaveAccess(
         PermissionEnum.VIEW_YEAR,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveBankAccess = checkHaveAccess(
         PermissionEnum.VIEW_BANK,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveSubjectAccess = checkHaveAccess(
         PermissionEnum.VIEW_SUBJECT,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveExamTypeAccess = checkHaveAccess(
         PermissionEnum.VIEW_EXAM_TYPE,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
-      const haveExaminationAccess = checkHaveAccess(
-        PermissionEnum.VIEW_EXAMINATION,
+      const haveExamAccess = checkHaveAccess(
+        PermissionEnum.VIEW_EXAM,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveQuestionCategoryAccess = checkHaveAccess(
         PermissionEnum.VIEW_QUESTION_CATAGORY,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveStaffAccess = checkHaveAccess(
         PermissionEnum.VIEW_STAFF,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveBookAccess = checkHaveAccess(
         PermissionEnum.VIEW_BOOK,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const isOnlyAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
       const haveStreamAccess = checkHaveAccess(
         PermissionEnum.VIEW_STREAM,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       const haveLevelAccess = checkHaveAccess(
         PermissionEnum.VIEW_LEVEL,
         null,
-        "api_level_permission"
+        "api_level_permission",
       );
       await Promise.all([
         haveRoomAccess && handlers.getRoomOptionsHandler(),
@@ -219,7 +219,7 @@ const OptionProvider = ({ children }) => {
         haveBankAccess && handlers.getBankOptionsHandler(),
         haveSubjectAccess && handlers.getSubjectOptionsHandler(),
         haveExamTypeAccess && handlers.getExamTypeOptionsHandler(),
-        haveExaminationAccess && handlers.getExamOptionsHandler(),
+        haveExamAccess && handlers.getExamOptionsHandler(),
         haveQuestionCategoryAccess &&
           handlers.getQuestionCategoryOptionsHandler(),
         haveStaffAccess && handlers.getStaffOptionsHandler(),

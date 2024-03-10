@@ -20,10 +20,19 @@ export enum WeekEnum {
   FRI,
   SAT,
 }
+export enum StudentIdCardTemplateEnum {
+  VERTICAL = "vertical",
+  HORIZONTAL = "horizontal",
+}
 export interface PreferenceInterface {
   default_datepicker: DateTypeEum;
   default_date: DateTypeEum;
   weekend?: WeekEnum[];
   marks_category?: MarkCategoryEnum[];
   default_language: LanguageTypeEnum;
+  student_id_card?: {
+    template?: StudentIdCardTemplateEnum;
+    primary_color?: string;
+    border_color?: string;
+  };
 }

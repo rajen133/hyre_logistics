@@ -48,12 +48,12 @@ function UseOptionHook(props?: PropsInterface) {
   const canViewSubject = checkHaveAccess(
     PermissionEnum.VIEW_SUBJECT,
     null,
-    "api_level_permission"
+    "api_level_permission",
   );
   const canViewGradeExam = checkHaveAccess(
     PermissionEnum.VIEW_GRADE_WISE_EXAM,
     null,
-    "api_level_permission"
+    "api_level_permission",
   );
 
   useEffect(() => {
@@ -83,14 +83,27 @@ function UseOptionHook(props?: PropsInterface) {
   ]);
   useEffect(() => {
     (async () => {
+      if (shouldHaveLevelID && !level_id) return;
+      if (shouldHaveStreamID && !stream_id) return;
       if (fetchGradeExam && grade_id && year_id && canViewGradeExam) {
-        await getGradeExamHandler(grade_id, year_id);
+        await getGradeExamHandler(grade_id, year_id, {
+          level_id,
+          stream_id,
+        });
       }
     })();
-  }, [grade_id, year_id, fetchGradeExam]);
+  }, [
+    grade_id,
+    year_id,
+    fetchGradeExam,
+    level_id,
+    stream_id,
+    shouldHaveLevelID,
+    shouldHaveStreamID,
+  ]);
 
   const getInformationOptionHandler = (
-    type: InformationEnum
+    type: InformationEnum,
   ): InformationInterface[] => {
     return informationOptions?.filter((e) => e?.category === type);
   };
@@ -119,9 +132,8 @@ function UseOptionHook(props?: PropsInterface) {
   };
   const getStreamOptionsHandler = (grade_id: string): StreamInterface[] => {
     if (grade_id) {
-      const streamIds = gradeOptions?.find(
-        (e) => e?.id === grade_id
-      )?.stream_ids;
+      const streamIds = gradeOptions?.find((e) => e?.id === grade_id)
+        ?.stream_ids;
       let streams = streamIds?.map((e) => streamOptionsObject?.[e]);
       return streams;
     }
@@ -140,14 +152,14 @@ function UseOptionHook(props?: PropsInterface) {
     query?: {
       stream_id?: string;
       level_id?: string;
-    }
+    },
   ): Promise<GradeSubjectInterface[]> => {
     try {
       setGradeSubjectOptions([]);
       if (!grade_id || !year_id) return [];
       let res = await getApi(
         apiUrl.grade.get_subjectsByGradeAndYear(grade_id, year_id),
-        { ...query }
+        { ...query },
       );
       let subjects = res?.data;
       subjects = subjects?.map((e) => {
@@ -176,13 +188,19 @@ function UseOptionHook(props?: PropsInterface) {
   };
   const getGradeExamHandler = async (
     gradeID: string,
-    yearID: string
+    yearID: string,
+    query?: {
+      stream_id: string;
+      level_id: string;
+    },
   ): Promise<GradeExamInterface[]> => {
     try {
       setGradeExamOptions([]);
       let res = await getApi(apiUrl.gradeExam.get_gradeExam, {
         grade_id: gradeID,
         year_id: yearID,
+        stream_id: query?.stream_id,
+        level_id: query?.level_id,
       });
       setGradeExamOptions(res?.data);
       return res?.data;

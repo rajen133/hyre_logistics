@@ -15,9 +15,12 @@ const PageLinks = {
     profileDetails: "/profile",
     changePassword: "/profile/change-password",
     preference: "/profile/preference",
+    preference_student_IdCard: "/profile/preference/student-id-card",
   },
   student: {
     viewStudent: "/students",
+    cards: "/students/card",
+    admit_card: "/students/card/admit-card",
     importData: "/students/import",
     createStudent: "/students/create",
     assignRoll: "/students/assign-roll",
