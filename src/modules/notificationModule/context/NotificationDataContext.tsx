@@ -12,21 +12,11 @@ import {
 } from "interfaces";
 import { useConfirmHook } from "hooks";
 
-interface ContextInterface
-  extends ModuleDataContextInterface<NotificationInterface> {
-  isMyNotificationLoading: boolean;
-  myNotifications: NotificationInterface[];
-  getMyNotificationHandler(query?: any): any;
-  seenNotificationHandler(id?: string): any;
-}
-
-export const NotificationContext = createContext<ContextInterface>({
+export const NotificationContext = createContext<
+  ModuleDataContextInterface<NotificationInterface>
+>({
   isLoading: false,
-  isMyNotificationLoading: false,
-  myNotifications: [],
   lists: [],
-  getMyNotificationHandler(query?: any): any {},
-  seenNotificationHandler(id) {},
   handlers: {
     getListsHandler(query?: any) {},
     deleteHandler(itemID: string, callback) {},
@@ -40,9 +30,7 @@ const DataContextProvider = ({ children }) => {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
-  const [isMyNotificationLoading, setMyNotificationLoading] = useState(false);
   const [lists, setLists] = useState([]);
-  const [myNotifications, setMyNotifications] = useState([]);
 
   const dataHandlers = {
     getListsHandler: async (query) => {
@@ -59,28 +47,6 @@ const DataContextProvider = ({ children }) => {
         setLoading(false);
       }
     },
-    getMyNotificationHandler: async (query: any) => {
-      try {
-        setMyNotificationLoading(true);
-        let res = await getApi(apiUrl.notification.get_myNotifications, {
-          ...query,
-        });
-        const data = res?.data;
-        setMyNotifications(data);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-        setMyNotificationLoading(false);
-      }
-    },
-    async seenNotificationHandler(id: string) {
-      try {
-        await postApi(apiUrl.notification.post_seenNotification(id), {});
-      } catch (err) {
-      } finally {
-      }
-    },
-
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<NotificationInterface>,
@@ -139,12 +105,8 @@ const DataContextProvider = ({ children }) => {
 
   const contextValues = {
     isLoading,
-    isMyNotificationLoading,
-    myNotifications,
     lists,
     handlers: dataHandlers,
-    getMyNotificationHandler: dataHandlers.getMyNotificationHandler,
-    seenNotificationHandler: dataHandlers?.seenNotificationHandler,
   };
 
   return (

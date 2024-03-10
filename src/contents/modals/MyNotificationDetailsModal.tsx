@@ -7,7 +7,7 @@ interface PropsInterface {
   details: NotificationInterface;
   closeHandler(): any;
 }
-function NotificationModal({ details, closeHandler }: PropsInterface) {
+function MyNotificationDetailsModal({ details, closeHandler }: PropsInterface) {
   return (
     <BoxModal
       title={capitalizeAfterSpace(details?.title)}
@@ -29,4 +29,4 @@ function NotificationModal({ details, closeHandler }: PropsInterface) {
   );
 }
 
-export default NotificationModal;
+export default MyNotificationDetailsModal;

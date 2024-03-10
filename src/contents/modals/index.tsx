@@ -1,3 +1,5 @@
 import ChangePasswordModal from "./ChangePasswordModal";
+import MyNotificationModal from "./MyNotificationModal";
+import MyNotificationDetailsModal from "./MyNotificationDetailsModal";
 
-export { ChangePasswordModal };
+export { ChangePasswordModal, MyNotificationModal, MyNotificationDetailsModal };

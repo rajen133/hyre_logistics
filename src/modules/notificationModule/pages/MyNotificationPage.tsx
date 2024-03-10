@@ -4,9 +4,9 @@ import { PageTemplate } from "templates";
 import { TableComponent } from "components";
 import { NotificationInterface } from "interfaces";
 
-import { NotificationContext } from "../context";
+import { MyNotificationContext } from "context";
 import { MyNotificationTableColumns } from "../components";
-import { NotificationModal } from "../modal";
+import { MyNotificationDetailsModal } from "contents";
 
 function MyNotificationPage() {
   const [activeNotification, setActiveNotification] =
@@ -16,7 +16,7 @@ function MyNotificationPage() {
     isMyNotificationLoading,
     getMyNotificationHandler,
     seenNotificationHandler,
-  } = useContext(NotificationContext);
+  } = useContext(MyNotificationContext);
 
   const toggleActiveNotificationHandler = (value?: NotificationInterface) => {
     if (!value) {
@@ -52,7 +52,7 @@ function MyNotificationPage() {
         dataSource={myNotifications}
       />
       {activeNotification && (
-        <NotificationModal
+        <MyNotificationDetailsModal
           details={activeNotification}
           closeHandler={() => setActiveNotification(null)}
         />

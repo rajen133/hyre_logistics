@@ -1,12 +1,10 @@
 import React, { useContext } from "react";
 import { PageTemplateInterface } from "./template.interface";
 import { TopNavComponent } from "./component";
-import { AppContext } from "../context";
-import getIconsHandler from "../utils/getIconsHandler";
-import { IconTypeEnum } from "../interfaces";
+import { AppContext } from "context";
+import { getIconHelper } from "utils";
+import { IconTypeEnum } from "interfaces";
 import { useNavigate } from "react-router-dom";
-import { UnAuthorizeCard } from "../components";
-import { useAuthorizationHook } from "../hooks";
 
 function PageTemplate({
   children,
@@ -21,7 +19,7 @@ function PageTemplate({
   const {
     state: { isAuthenticated },
   } = useContext(AppContext);
-  const LeftArrow = getIconsHandler(IconTypeEnum.LEFT_ARROW);
+  const LeftArrow = getIconHelper(IconTypeEnum.LEFT_ARROW);
 
   return (
     <div
