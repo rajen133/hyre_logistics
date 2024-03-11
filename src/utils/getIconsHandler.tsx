@@ -70,6 +70,7 @@ import { LiaBookReaderSolid } from "react-icons/lia";
 import { RxCaretSort } from "react-icons/rx";
 import { LuSettings2 } from "react-icons/lu";
 import { FaPrint, FaRegCalendarTimes } from "react-icons/fa";
+import { TiBusinessCard } from "react-icons/ti";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
@@ -77,6 +78,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.PRINT:
       return FaPrint;
+    case IconTypeEnum.CARD:
+      return TiBusinessCard;
     case IconTypeEnum.MESSAGE:
       return MdOutlineMessage;
     case IconTypeEnum.WARNING:

@@ -114,7 +114,7 @@ export const decodeExamOptionsHandler = (
 export const decodeGradeExamOptionsHandler = (
   data: GradeExamInterface[],
   examOptionObject: { [exam_id: string]: ExamInterface },
-  selectExamID?: boolean,
+  selectExamID: boolean = true,
 ): SelectOptionInterface[] => {
   return data?.map((e) => {
     return {

@@ -25,16 +25,17 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
   const LogoutIcon = getIconHelper(IconTypeEnum.LOG_OUT);
   const navigate = useNavigate();
   const imageRef = useRef(null);
+  let filterBreadcrumb = breadcrumb?.filter((e) => e);
   return (
     <div className={"flex items-center justify-between py-4 "}>
       <div className={"flex flex-col"}>
         <h1 className={"font-displayBold text-[22px]"} id="top-nav-title">
           {title}
         </h1>
-        {breadcrumb?.length > 0 && (
+        {filterBreadcrumb?.length > 0 && (
           <div className={"flex gap-2"}>
-            {breadcrumb?.map((e, key) => {
-              let isLastItem = key === breadcrumb?.length - 1;
+            {filterBreadcrumb?.map((e, key) => {
+              let isLastItem = key === filterBreadcrumb?.length - 1;
               return (
                 <span
                   onClick={e?.path ? () => navigate(e?.path) : undefined}

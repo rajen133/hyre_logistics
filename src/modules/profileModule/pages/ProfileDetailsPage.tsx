@@ -4,25 +4,28 @@ import { MyButton } from "components";
 import { PageTemplate } from "templates";
 import { AppContext } from "context";
 import { getIconHelper } from "utils";
-import { IconTypeEnum } from "interfaces";
+import { IconTypeEnum, RoleTypeEnum } from "interfaces";
+import { useAuthorizationHook } from "hooks";
+import { useNavigate } from "react-router-dom";
+import { PageLinks } from "routes";
 
-function ChangePasswordPage() {
+function ProfileDetailsPage() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const navigate = useNavigate();
   const EmailIcon = getIconHelper(IconTypeEnum.EMAIL);
   const PhoneIcon = getIconHelper(IconTypeEnum.PHONE);
   const RoleIcon = getIconHelper(IconTypeEnum.KEY);
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const onEditHandler = () => {
+    if (isStudent) {
+      navigate(PageLinks.student.editProfile);
+    }
+  };
   return (
-    <PageTemplate
-      transparentBg={true}
-      breadcrumb={[
-        {
-          name: "Profile",
-        },
-      ]}
-      title={"Profile"}
-    >
+    <PageTemplate transparentBg={true} title={"Profile"}>
       <div className={"grid grid-cols-2 gap-8"}>
         <div className={"p-5 rounded-xl bg-white shadow-sm"}>
           <div className={"flex flex-col gap-2"}>
@@ -41,7 +44,14 @@ function ChangePasswordPage() {
               <h2 className={"font-semibold text-[18px]"}>
                 {profileDetails?.name}
               </h2>
-              <MyButton name={"Edit"} size={"md"} colorType={"white"} />
+              {isStudent && (
+                <MyButton
+                  onClick={onEditHandler}
+                  name={"Edit"}
+                  size={"md"}
+                  colorType={"white"}
+                />
+              )}
             </div>
             <div className={"flex items-center gap-2"}>
               <EmailIcon className={"text-gray-500"} />
@@ -91,4 +101,4 @@ function ChangePasswordPage() {
   );
 }
 
-export default ChangePasswordPage;
+export default ProfileDetailsPage;

@@ -95,6 +95,7 @@ export const NavLinks: NavLinkInterface[] = [
     path: PageLinks?.assignments?.listAssignment,
     only_for: RoleTypeEnum.STUDENT,
   },
+
   {
     icon: getIconHelper(IconTypeEnum?.ASSIGNMENT),
     name: "Assignments",
@@ -346,7 +347,13 @@ export const NavLinks: NavLinkInterface[] = [
       },
     ],
   },
-
+  {
+    icon: getIconHelper(IconTypeEnum?.CARD),
+    name: "Card",
+    id: "menu-student-card",
+    path: PageLinks?.student?.cards,
+    only_for: RoleTypeEnum.STUDENT,
+  },
   {
     icon: getIconHelper(IconTypeEnum?.SETTING),
     name: "Setup",

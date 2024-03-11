@@ -63,7 +63,7 @@ export interface SelectOptionInterface {
 export interface FormStepperInterface {
   name: string;
   placeholder?: string;
-  step: number;
+  step?: any;
   formValues: {
     [key: string]: any;
   };
