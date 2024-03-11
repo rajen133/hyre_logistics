@@ -166,6 +166,7 @@ export default {
     post_assignRollNumber: `/record/api/v1/students/class-records`,
     post_assignOptionalSubject: `/record/api/v1/students/optional-subjects`,
     post_importStudent: `/record/api/v1/students/import`,
+    post_createUser: `/admin/api/v1/students/create-user`,
     put_editStudent: (sID: string) => `/record/api/v1/students/${sID}`,
     delete_student: (sID: string) => `/record/api/v1/students/${sID}`,
   },

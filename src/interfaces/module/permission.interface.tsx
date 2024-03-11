@@ -4,6 +4,7 @@ export enum BusinessPermissionEnum {
   "ATTENDANCE_DELETE" = "attendance-delete",
 
   "STUDENT_CREATE" = "student-create",
+  "STUDENT_USER_CREATE" = "student-user-create",
   "STUDENT_VIEW" = "student-view",
   "STUDENT_UPDATE" = "student-update",
   "STUDENT_DELETE" = "student-delete",

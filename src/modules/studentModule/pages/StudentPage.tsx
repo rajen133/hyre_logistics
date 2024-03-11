@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
@@ -7,8 +7,8 @@ import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
 import { searchArrayObjectHandler } from "utils";
 import {
-  IconTypeEnum,
   BusinessPermissionEnum,
+  IconTypeEnum,
   StudentInterface,
 } from "interfaces";
 import {
@@ -23,12 +23,13 @@ import { StudentContext } from "../context";
 
 function StudentPage() {
   const navigate = useNavigate();
+  const [selectedStudents, setSelectedStudents] = useState([]);
   const { year_id, grade_id, section_id, level_id, stream_id, search } =
     usePageQueryHook();
   const {
     students,
     isLoading,
-    handlers: { getStudentsHandler },
+    handlers: { getStudentsHandler, createUserHandler },
   } = useContext(StudentContext);
   const {
     optionObjects: {
@@ -47,7 +48,11 @@ function StudentPage() {
     stream_id,
   };
   const StudentTable = StudentTableColumns(pageQuery);
-
+  const onCreateUserHandler = () => {
+    createUserHandler({
+      students: selectedStudents?.map((e) => e?.id),
+    });
+  };
   useEffect(() => {
     getStudentsHandler(pageQuery);
   }, [year_id, grade_id, section_id, level_id, stream_id]);
@@ -70,33 +75,57 @@ function StudentPage() {
   return (
     <PageTemplate title={"Student"}>
       <div className={"flex flex-col gap-5"}>
-        <FilterComponent
-          inputFields={{
-            haveSearchFilter: true,
-            haveGradeGroupFilter: true,
-            haveYearFilter: true,
-          }}
-          configuration={{
-            inputNumberColumns: 4,
-            filterRightChildren: (
+        {selectedStudents?.length > 0 ? (
+          <div className={"flex items-center gap-2 text-[12px] text-gray-500"}>
+            <span>{selectedStudents?.length} student selected</span>
+            <div>
               <AuthWrapper
-                business_permission={BusinessPermissionEnum.STUDENT_CREATE}
+                business_permission={BusinessPermissionEnum.STUDENT_USER_CREATE}
               >
                 <MyButton
+                  isOutline
                   size={"sm"}
-                  colorType={"primary"}
-                  name={"Add"}
-                  iconType={IconTypeEnum.ADD}
-                  onClick={() => navigate(PageLinks.student.createStudent)}
+                  name={"Create User"}
+                  onClick={onCreateUserHandler}
                 />
               </AuthWrapper>
-            ),
-          }}
-        />
+            </div>
+          </div>
+        ) : (
+          <FilterComponent
+            inputFields={{
+              haveSearchFilter: true,
+              haveGradeGroupFilter: true,
+              haveYearFilter: true,
+            }}
+            configuration={{
+              inputNumberColumns: 4,
+              filterRightChildren: (
+                <AuthWrapper
+                  business_permission={BusinessPermissionEnum.STUDENT_CREATE}
+                >
+                  <MyButton
+                    size={"sm"}
+                    colorType={"primary"}
+                    name={"Add"}
+                    iconType={IconTypeEnum.ADD}
+                    onClick={() => navigate(PageLinks.student.createStudent)}
+                  />
+                </AuthWrapper>
+              ),
+            }}
+          />
+        )}
 
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          selectable={{
+            isSelectable: true,
+            onSelectHandler(values) {
+              setSelectedStudents(values);
+            },
           }}
           column={StudentTable}
           dataSource={tempData}

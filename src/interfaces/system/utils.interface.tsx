@@ -36,13 +36,17 @@ export interface TableInterface {
   dataSource: any[];
   draggable?: {
     isDraggable?: boolean;
-    onDragEnd?(value: { priority: number; data: any }[]);
+    onDragEnd?(value: { priority: number; data: any }[]): any;
+  };
+  selectable?: {
+    isSelectable?: boolean;
+    onSelectHandler?(values?: any[]): any;
   };
   loading?: {
     isLoading: boolean;
     loadingRow?: number;
   };
-  onRowClickHandler?(key?: number, data?: any);
+  onRowClickHandler?(key?: number, data?: any): any;
 }
 
 export interface TableRowInterface {
@@ -52,7 +56,10 @@ export interface TableRowInterface {
   item?: any;
   provided?: DraggableProvided;
   snapshot?: DraggableStateSnapshot;
-  onRowClickHandler?(key?: number, data?: any);
+  onRowClickHandler?(key?: number, data?: any): any;
+  isSelectable?: boolean;
+  isSelected?: boolean;
+  onSelectHandler?(index: number): any;
 }
 
 export interface SelectOptionInterface {

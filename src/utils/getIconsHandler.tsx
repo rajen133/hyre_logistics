@@ -69,7 +69,13 @@ import { GoDotFill } from "react-icons/go";
 import { LiaBookReaderSolid } from "react-icons/lia";
 import { RxCaretSort } from "react-icons/rx";
 import { LuSettings2 } from "react-icons/lu";
-import { FaPrint, FaRegCalendarTimes } from "react-icons/fa";
+import {
+  FaCheckSquare,
+  FaMinusSquare,
+  FaPrint,
+  FaRegCalendarTimes,
+  FaRegSquare,
+} from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
@@ -78,6 +84,12 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.PRINT:
       return FaPrint;
+    case IconTypeEnum.SELECTED:
+      return FaCheckSquare;
+    case IconTypeEnum.UN_SELECTED:
+      return FaRegSquare;
+    case IconTypeEnum.NOT_ALL_SELECTED:
+      return FaMinusSquare;
     case IconTypeEnum.CARD:
       return TiBusinessCard;
     case IconTypeEnum.MESSAGE:
@@ -192,8 +204,6 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return IoIosAdd;
     case IconTypeEnum.RIGHT:
       return BiChevronRight;
-    case IconTypeEnum.ADDRESS:
-      return IoIosAdd;
     case IconTypeEnum.DELETE:
       return BiTrash;
     case IconTypeEnum.NOTIFICATION:

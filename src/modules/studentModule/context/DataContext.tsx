@@ -22,9 +22,10 @@ interface ContextInterface {
   studentAttribute: StudentAttributeInterface;
   handlers: {
     getStudentsHandler(query?: any): Promise<StudentInterface[]>;
+    getStudentDetailsHandler(itemID: string);
+    createUserHandler(values: any, callback?: HandlerCallbackInterface);
+    importStudentDetailsHandler(values);
     getStudentAttributeHandler(): any;
-    getStudentDetailsHandler(itemID: string): any;
-    importStudentDetailsHandler(values): any;
     editStudentHandler(
       values,
       actions?: FormikHelpers<StudentInterface>,
@@ -59,6 +60,7 @@ export const StudentContext = createContext<ContextInterface>({
       return [];
     },
     getStudentAttributeHandler(): any {},
+    createUserHandler(value, callback) {},
     getStudentDetailsHandler(itemID: string) {},
     editStudentHandler(values, actions, callback) {},
     assignRollNumberHandler(values, callback) {},
@@ -290,6 +292,30 @@ const DataContextProvider = () => {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(true, "Student deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    createUserHandler: async (values, callback: HandlerCallbackInterface) => {
+      try {
+        const isConfirm = await confirm(
+          "Are you sure you want to create user for selected student(s)?",
+        );
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res: any = await postApi(apiUrl.student.post_createUser, values);
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message || "User created successfully");
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {
