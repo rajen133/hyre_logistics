@@ -25,6 +25,7 @@ import {
   InformationEnum,
   QueryStringEnum,
   RoleTypeEnum,
+  YearTypeEnum,
 } from "interfaces";
 
 import { FilterComponentInterface } from "./interfaces";
@@ -50,6 +51,7 @@ function FilterComponent({
     customSelectFields,
     haveFromToDateFilter,
     customTextFields,
+    yearType,
   },
   submitValidation,
   configuration,
@@ -234,242 +236,228 @@ function FilterComponent({
       }}
       onSubmit={onSubmit}
     >
-      {({ errors, values }) => {
-        return (
-          <Form className={"flex items-start gap-2"}>
-            <div
-              className={`w-full flex ${
-                configuration?.showInLineFilterButton
-                  ? "flex-row justify-between"
-                  : "flex-col"
-              } gap-2`}
-            >
-              <div
-                className={`w-full grid items-start grid-cols-${
-                  configuration?.inputNumberColumns || 3
-                } gap-2`}
-              >
-                <GradeGroupForm
-                  year={{
-                    hide: isStudentRole || !haveYearFilter,
-                    isNotRequired: !isYearRequired,
-                  }}
-                  grade={{
-                    hide: isStudentRole || !haveGradeGroupFilter,
-                    isNotRequired: !isGradeRequired,
-                  }}
-                  section={{
-                    hide:
-                      isStudentRole ||
-                      hideSectionFilter ||
-                      !haveGradeGroupFilter,
-                  }}
-                  level={{
-                    hide: isStudentRole || !haveGradeGroupFilter,
-                  }}
-                  stream={{
-                    hide: isStudentRole || !haveGradeGroupFilter,
-                  }}
-                  grade_subject={{
-                    hide: !haveSubjectFilter,
-                    isNotRequired: true,
-                  }}
-                  inputSize={"sm"}
-                  showLabel={true}
-                />
-                {haveExamFilter && (
+      <Form className={"flex items-start gap-2"}>
+        <div
+          className={`w-full flex ${
+            configuration?.showInLineFilterButton
+              ? "flex-row justify-between"
+              : "flex-col"
+          } gap-2`}
+        >
+          <div
+            className={`w-full grid items-start grid-cols-${
+              configuration?.inputNumberColumns || 3
+            } gap-2`}
+          >
+            <GradeGroupForm
+              year={{
+                hide: isStudentRole || !haveYearFilter,
+                isNotRequired: !isYearRequired,
+              }}
+              yearType={yearType}
+              grade={{
+                hide: isStudentRole || !haveGradeGroupFilter,
+                isNotRequired: !isGradeRequired,
+              }}
+              section={{
+                hide:
+                  isStudentRole || hideSectionFilter || !haveGradeGroupFilter,
+              }}
+              level={{
+                hide: isStudentRole || !haveGradeGroupFilter,
+              }}
+              stream={{
+                hide: isStudentRole || !haveGradeGroupFilter,
+              }}
+              grade_subject={{
+                hide: !haveSubjectFilter,
+                isNotRequired: true,
+              }}
+              grade_exam={{
+                hide: !haveExamFilter,
+                isNotRequired: isExamRequired,
+              }}
+              inputSize={"sm"}
+              showLabel={true}
+            />
+            {haveExamTypeFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                label={"Exam Type"}
+                option={{
+                  selectOptions: decodeExamTypeOptionsHandler(examTypeOptions),
+                  defaultLabel: "Select Type",
+                }}
+                name={QueryStringEnum.EXAM_TYPE_ID}
+              />
+            )}
+            {haveQuestionCategoryFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: decodeQuestionCategoryOptionsHandler(
+                    questionCategoryOptions,
+                  ),
+                  defaultLabel: "Select Category",
+                }}
+                label={"Question Category"}
+                name={QueryStringEnum.QUESTION_CATEGORY_ID}
+              />
+            )}{" "}
+            {haveQuestionTypeFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: questionTypeOptions,
+                  defaultLabel: "Select Type",
+                }}
+                label={"Question Type"}
+                name={QueryStringEnum.QUESTION_TYPE}
+              />
+            )}
+            {haveStaffTypeFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions:
+                    decodeInformationOptionsHandler(staffTypeOptions),
+                  defaultLabel: "Select Staff Type",
+                }}
+                label={"Staff Type"}
+                name={QueryStringEnum.STAFF_TYPE_ID}
+              />
+            )}{" "}
+            {havePositionFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions:
+                    decodeInformationOptionsHandler(positionOptions),
+                  defaultLabel: "Select Position",
+                }}
+                label={"Position"}
+                name={QueryStringEnum.POSITION_ID}
+              />
+            )}{" "}
+            {haveEventTypeFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: eventTypeOptions,
+                  defaultLabel: "Select Event Type",
+                }}
+                label={"Event Type"}
+                name={QueryStringEnum.EVENT_TYPE}
+              />
+            )}
+            {haveNoticeTypeFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: noticeTypeOptions,
+                  defaultLabel: "Select Notice Type",
+                }}
+                label={"Notice Type"}
+                name={QueryStringEnum.NOTICE_TYPE_ID}
+              />
+            )}
+            {haveEventTargetFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: eventTargetOptions,
+                  defaultLabel: "Select Event Target",
+                }}
+                label={"Event Target"}
+                name={QueryStringEnum.EVENT_TARGET_ID}
+              />
+            )}
+            {haveLeaveRequestFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                option={{
+                  selectOptions: leaveRequestTypeOptions,
+                  defaultLabel: "Select Leave Request",
+                }}
+                label={"Status"}
+                name={QueryStringEnum.LEAVE_REQUEST}
+              />
+            )}
+            {customSelectFields?.length > 0 &&
+              customSelectFields?.map((e, key) => {
+                return (
                   <MySelectField
+                    key={key}
                     inputSize={"sm"}
+                    name={e?.name}
                     option={{
-                      selectOptions: decodeExamOptionsHandler(examOptions),
-                      defaultLabel: "Select Exam",
+                      selectOptions: e?.options,
+                      defaultLabel: e?.placeholder,
                     }}
-                    label={"Exam"}
-                    isRequired={isExamRequired}
-                    name={QueryStringEnum.EXAM_ID}
+                    label={e?.label}
                   />
-                )}
-                {haveExamTypeFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    label={"Exam Type"}
-                    option={{
-                      selectOptions:
-                        decodeExamTypeOptionsHandler(examTypeOptions),
-                      defaultLabel: "Select Type",
-                    }}
-                    name={QueryStringEnum.EXAM_TYPE_ID}
-                  />
-                )}
-                {haveQuestionCategoryFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions: decodeQuestionCategoryOptionsHandler(
-                        questionCategoryOptions,
-                      ),
-                      defaultLabel: "Select Category",
-                    }}
-                    label={"Question Category"}
-                    name={QueryStringEnum.QUESTION_CATEGORY_ID}
-                  />
-                )}{" "}
-                {haveQuestionTypeFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions: questionTypeOptions,
-                      defaultLabel: "Select Type",
-                    }}
-                    label={"Question Type"}
-                    name={QueryStringEnum.QUESTION_TYPE}
-                  />
-                )}
-                {haveStaffTypeFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions:
-                        decodeInformationOptionsHandler(staffTypeOptions),
-                      defaultLabel: "Select Staff Type",
-                    }}
-                    label={"Staff Type"}
-                    name={QueryStringEnum.STAFF_TYPE_ID}
-                  />
-                )}{" "}
-                {havePositionFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions:
-                        decodeInformationOptionsHandler(positionOptions),
-                      defaultLabel: "Select Position",
-                    }}
-                    label={"Position"}
-                    name={QueryStringEnum.POSITION_ID}
-                  />
-                )}{" "}
-                {haveEventTypeFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions: eventTypeOptions,
-                      defaultLabel: "Select Event Type",
-                    }}
-                    label={"Event Type"}
-                    name={QueryStringEnum.EVENT_TYPE}
-                  />
-                )}
-                {haveNoticeTypeFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions: noticeTypeOptions,
-                      defaultLabel: "Select Notice Type",
-                    }}
-                    label={"Notice Type"}
-                    name={QueryStringEnum.NOTICE_TYPE_ID}
-                  />
-                )}
-                {haveEventTargetFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions: eventTargetOptions,
-                      defaultLabel: "Select Event Target",
-                    }}
-                    label={"Event Target"}
-                    name={QueryStringEnum.EVENT_TARGET_ID}
-                  />
-                )}
-                {haveLeaveRequestFilter && (
-                  <MySelectField
-                    inputSize={"sm"}
-                    option={{
-                      selectOptions: leaveRequestTypeOptions,
-                      defaultLabel: "Select Leave Request",
-                    }}
-                    label={"Status"}
-                    name={QueryStringEnum.LEAVE_REQUEST}
-                  />
-                )}
-                {customSelectFields?.length > 0 &&
-                  customSelectFields?.map((e, key) => {
-                    return (
-                      <MySelectField
-                        key={key}
-                        inputSize={"sm"}
-                        name={e?.name}
-                        option={{
-                          selectOptions: e?.options,
-                          defaultLabel: e?.placeholder,
-                        }}
-                        label={e?.label}
-                      />
-                    );
-                  })}
-                {customTextFields?.length > 0 &&
-                  customTextFields?.map((e, key) => {
-                    return (
-                      <MyTextField
-                        key={key}
-                        inputSize={"sm"}
-                        name={e?.name}
-                        isRequired={e?.isRequired}
-                        placeholder={e?.placeholder}
-                        label={e?.label}
-                      />
-                    );
-                  })}
-                {haveDateFilter && (
-                  <AD_BSForm
-                    label={"Date"}
-                    inputSize={"sm"}
-                    name={QueryStringEnum.DATE}
-                  />
-                )}
-                {haveFromToDateFilter && (
-                  <>
-                    <AD_BSForm
-                      label={"From"}
-                      inputSize={"sm"}
-                      name={QueryStringEnum.FROM}
-                    />
-                    <AD_BSForm
-                      label={"To"}
-                      inputSize={"sm"}
-                      name={QueryStringEnum.TO}
-                    />
-                  </>
-                )}
-                {haveSearchFilter && (
+                );
+              })}
+            {customTextFields?.length > 0 &&
+              customTextFields?.map((e, key) => {
+                return (
                   <MyTextField
-                    placeholder={"Search"}
+                    key={key}
                     inputSize={"sm"}
-                    name={QueryStringEnum.SEARCH}
-                    label={"Search"}
+                    name={e?.name}
+                    isRequired={e?.isRequired}
+                    placeholder={e?.placeholder}
+                    label={e?.label}
                   />
-                )}
-              </div>
-              <div
-                className={`flex items-end ${
-                  !configuration?.showInLineFilterButton &&
-                  "justify-end border-t-[1px] mt-2 pt-2"
-                } gap-2`}
-              >
-                <MyButton
-                  type={"submit"}
-                  isOutline
-                  name={"Filter"}
-                  iconType={IconTypeEnum.FILTER}
-                  size={"sm"}
+                );
+              })}
+            {haveDateFilter && (
+              <AD_BSForm
+                label={"Date"}
+                inputSize={"sm"}
+                name={QueryStringEnum.DATE}
+              />
+            )}
+            {haveFromToDateFilter && (
+              <>
+                <AD_BSForm
+                  label={"From"}
+                  inputSize={"sm"}
+                  name={QueryStringEnum.FROM}
                 />
-                {configuration?.filterRightChildren}
-              </div>
-            </div>
-          </Form>
-        );
-      }}
+                <AD_BSForm
+                  label={"To"}
+                  inputSize={"sm"}
+                  name={QueryStringEnum.TO}
+                />
+              </>
+            )}
+            {haveSearchFilter && (
+              <MyTextField
+                placeholder={"Search"}
+                inputSize={"sm"}
+                name={QueryStringEnum.SEARCH}
+                label={"Search"}
+              />
+            )}
+          </div>
+          <div
+            className={`flex items-end ${
+              !configuration?.showInLineFilterButton &&
+              "justify-end border-t-[1px] mt-2 pt-2"
+            } gap-2`}
+          >
+            <MyButton
+              type={"submit"}
+              isOutline
+              name={"Filter"}
+              iconType={IconTypeEnum.FILTER}
+              size={"sm"}
+            />
+            {configuration?.filterRightChildren}
+          </div>
+        </div>
+      </Form>
     </Formik>
   );
 }

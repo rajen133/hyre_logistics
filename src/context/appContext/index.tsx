@@ -30,6 +30,7 @@ export const AppContext = createContext<AppContextInterface>({
     isAuthLoading: false,
     isInfo: false,
     activeYear: "",
+    fiscalActiveYear: "",
     librarySettings: undefined,
   },
   handlers: {
@@ -58,6 +59,7 @@ const AppProvider = ({ children }) => {
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [infoMessage, setInfoMessage] = useState<string>("");
   const [activeYear, setActiveYear] = useState<string>("");
+  const [fiscalActiveYear, setFiscalActiveYear] = useState<string>("");
   const [profileDetails, setProfileDetails] = useState<UserInterface>(null);
   const [librarySettings, setLibrarySettings] =
     useState<Partial<LibrarySettingInterface>>(undefined);
@@ -111,7 +113,7 @@ const AppProvider = ({ children }) => {
   };
   const changePasswordHandler = async (
     values,
-    callback: HandlerCallbackInterface
+    callback: HandlerCallbackInterface,
   ) => {
     try {
       setLoadingState(true);
@@ -141,9 +143,13 @@ const AppProvider = ({ children }) => {
     setAuthToken(token);
     await authCheckHandler();
   };
-  const setActiveYearHandler = (yearID: string) => {
+  const setActiveYearHandler = (yearID: string, isFiscalYear?: boolean) => {
     if (!yearID) return;
-    setActiveYear(yearID);
+    if (isFiscalYear) {
+      setFiscalActiveYear(yearID);
+    } else {
+      setActiveYear(yearID);
+    }
   };
 
   useEffect(() => {
@@ -215,6 +221,7 @@ const AppProvider = ({ children }) => {
       profileDetails,
       isInfo,
       activeYear,
+      fiscalActiveYear,
       librarySettings,
     },
     handlers: {

@@ -207,6 +207,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return IoIosAdd;
     case IconTypeEnum.RIGHT:
       return BiChevronRight;
+    case IconTypeEnum.ADDRESS:
+      return IoIosAdd;
     case IconTypeEnum.DELETE:
       return BiTrash;
     case IconTypeEnum.NOTIFICATION:

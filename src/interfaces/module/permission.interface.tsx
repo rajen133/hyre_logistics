@@ -148,12 +148,18 @@ export enum BusinessPermissionEnum {
   "FEE_CATEGORY_UPDATE" = "fee-category-update",
   "FEE_CATEGORY_DELETE" = "fee-category-delete",
   "FEE_CATEGORY_VIEW" = "fee-category-view",
+
+  "GRADE_WISE_FEE_CREATE" = "grade-wise-fees-create",
+  "GRADE_WISE_FEE_UPDATE" = "grade-wise-fees-update",
+  "GRADE_WISE_FEE_DELETE" = "grade-wise-fees-delete",
+  "GRADE_WISE_FEE_VIEW" = "grade-wise-fees-view",
 }
 
 export enum PermissionEnum {
   VIEW_ROOM = "view-room",
   VIEW_RACK = "view-rack",
   VIEW_HOUSE = "view-house",
+  VIEW_FEE_CATEGORY = "view-fee-category",
   "UPDATE_SUBJECT" = "update-subject",
   "VIEW_STAFF" = "view-staff",
   "CREATE_TEACHING_DETAIL" = "create-teaching-detail",

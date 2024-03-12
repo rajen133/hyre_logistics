@@ -187,6 +187,11 @@ const PageLinks = {
     create: "/billing/fee-category/create",
     edit: (id: string) => `/billing/fee-category/edit/${id}`,
   },
+  gradeFee: {
+    list: "/billing/grade-fee",
+    create: "/billing/grade-fee/create",
+    edit: (id: string) => `/billing/grade-fee/edit/${id}`,
+  },
   studentAttendance: {
     list: "/students/attendance",
   },

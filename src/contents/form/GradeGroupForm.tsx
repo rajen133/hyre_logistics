@@ -14,7 +14,11 @@ import { useOptionHook } from "hooks";
 import { useFormikContext } from "formik";
 import { MySelectField } from "components";
 import { AppContext, OptionContext } from "context";
-import { GradeGroupFieldInterface, GradeInterface } from "interfaces";
+import {
+  GradeGroupFieldInterface,
+  GradeInterface,
+  YearTypeEnum,
+} from "interfaces";
 
 interface fieldInterface {
   isNotRequired?: boolean;
@@ -27,6 +31,7 @@ interface PropsInterface {
   customInputStyle?: {
     width?: string;
   };
+  yearType?: YearTypeEnum;
   section?: fieldInterface;
   grade?: fieldInterface;
   year?: fieldInterface;
@@ -49,6 +54,7 @@ function GradeGroupForm({
   prefixName,
   grade_subject,
   grade_exam,
+  yearType = YearTypeEnum.ACADEMIC,
   shouldNotValidateField,
 }: PropsInterface) {
   let { values, setFieldValue } = useFormikContext<GradeGroupFieldInterface>();
@@ -62,7 +68,7 @@ function GradeGroupForm({
     },
   } = useContext(OptionContext);
   const {
-    state: { activeYear },
+    state: { activeYear, fiscalActiveYear },
   } = useContext(AppContext);
   const {
     gradeSubjectOptions,
@@ -148,8 +154,12 @@ function GradeGroupForm({
   // set active year
   useEffect(() => {
     (async () => {
-      if (!yearValue && activeYear) {
-        await setFieldValue(fieldFormikName?.year, activeYear);
+      if (!yearValue) {
+        if (yearType === YearTypeEnum.ACADEMIC && activeYear) {
+          await setFieldValue(fieldFormikName?.year, activeYear);
+        } else if (yearType === YearTypeEnum.FISCAL && fiscalActiveYear) {
+          await setFieldValue(fieldFormikName?.year, fiscalActiveYear);
+        }
       }
     })();
   }, [activeYear]);
@@ -395,13 +405,19 @@ function GradeGroupForm({
             width: customInputStyle?.width,
           }}
           option={{
-            selectOptions: decodeYearOptionsHandler(yearOptions),
+            selectOptions: decodeYearOptionsHandler(yearOptions, yearType),
             defaultLabel: "Select Year",
             callbackHandler(value) {
               typeof year?.onChange === "function" && year?.onChange(value);
             },
           }}
-          label={showLabel ? "Year" : ""}
+          label={
+            showLabel
+              ? yearType === YearTypeEnum.FISCAL
+                ? "Fiscal Year"
+                : "Year"
+              : ""
+          }
           name={fieldFormikName.year}
         />
       )}

@@ -1,3 +1,5 @@
 import FeeCategoryColumn from "./FeeCategoryColumn";
+import GradeFeeColumn from "./GradeFeeColumn";
+import EditGradeFeeForm from "./EditGradeFeeForm";
 
-export { FeeCategoryColumn };
+export { FeeCategoryColumn, GradeFeeColumn, EditGradeFeeForm };

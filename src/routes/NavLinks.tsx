@@ -327,6 +327,12 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-billing",
     children: [
       {
+        name: "Grade Fee",
+        id: "submenu-grade-fee",
+        business_permission_slug: BusinessPermissionEnum.GRADE_WISE_FEE_VIEW,
+        path: PageLinks?.gradeFee?.list,
+      },
+      {
         name: "Fee Category",
         id: "submenu-fee-category",
         business_permission_slug: BusinessPermissionEnum.FEE_CATEGORY_VIEW,

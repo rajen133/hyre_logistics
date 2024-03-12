@@ -17,6 +17,7 @@ export interface AppContextInterface {
     infoMessage: string;
     profileDetails: UserInterface;
     activeYear: string;
+    fiscalActiveYear: string;
     librarySettings: Partial<LibrarySettingInterface>;
   };
   handlers: {
@@ -28,7 +29,7 @@ export interface AppContextInterface {
     setErrorState(flag: boolean, message?: string);
     setInfoState(flag: boolean, message?: string);
     getCurrentProfileHandler();
-    setActiveYearHandler(yearID: string);
+    setActiveYearHandler(yearID: string, isFiscalYear?: boolean);
     getLibrarySettingHandler();
     changePasswordHandler(values, callback: HandlerCallbackInterface);
   };

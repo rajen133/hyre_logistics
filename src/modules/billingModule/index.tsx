@@ -5,7 +5,12 @@ import { AuthWrapper } from "components";
 import { BusinessPermissionEnum, ParamsStringEnum } from "interfaces";
 
 import ContextProvider from "./context";
-import { EditFeeCategoryPage, FeeCategoryPage } from "./pages";
+import {
+  EditFeeCategoryPage,
+  FeeCategoryPage,
+  GradeFeePage,
+  EditGradeFeePage,
+} from "./pages";
 
 function Index() {
   return (
@@ -38,6 +43,28 @@ function Index() {
               business_permission={BusinessPermissionEnum.FEE_CATEGORY_VIEW}
             >
               <FeeCategoryPage />
+            </AuthWrapper>
+          }
+        />
+      </Route>
+      <Route path={"grade-fee"}>
+        <Route
+          path={"create"}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.GRADE_WISE_FEE_CREATE}
+            >
+              <EditGradeFeePage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={""}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.GRADE_WISE_FEE_VIEW}
+            >
+              <GradeFeePage />
             </AuthWrapper>
           }
         />

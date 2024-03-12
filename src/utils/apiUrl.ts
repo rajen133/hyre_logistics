@@ -296,4 +296,12 @@ export default {
     put_edit: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
   },
+  grade_fee: {
+    get_lists: "/billing/api/v1/grade-wise-fees",
+    post_add: "/billing/api/v1/grade-wise-fees",
+    get_details: (itemID: string) =>
+      `/billing/api/v1/grade-wise-fees/${itemID}`,
+    put_edit: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
+    delete: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
+  },
 };
