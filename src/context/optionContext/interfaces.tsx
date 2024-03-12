@@ -19,6 +19,7 @@ import {
   LevelInterface,
   UserInterface,
   SMSPackageInterface,
+  FeeCategoryInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -43,8 +44,12 @@ export interface OptionContextInterface {
     gradeLevelOptions: LevelInterface[];
     usersOptions: UserInterface[];
     smsPackageOptions: SMSPackageInterface[];
+    feeCategoryOptions: FeeCategoryInterface[];
   };
   optionObjects: {
+    feeCategoryOptionsObject: {
+      [fee_id: string]: FeeCategoryInterface;
+    };
     staffOptionsObject: {
       [staffID: string]: StaffInterface;
     };
@@ -101,6 +106,7 @@ export interface OptionContextInterface {
     };
   };
   handlers: {
+    getFeeCategoryOptionsHandler();
     getYearTypeOptionsHandler();
     getSMSPackageOptionsHandler();
     getRoomOptionsHandler();

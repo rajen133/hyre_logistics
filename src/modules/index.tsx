@@ -22,8 +22,10 @@ import ResultRoutes from "./resultModule";
 import NotificationRoutes from "./notificationModule";
 import LibraryRoutes from "./libraryModule";
 import AccessControlRoutes from "./accessControlModule";
+import BillingRoutes from "./billingModule";
 
 export {
+  BillingRoutes,
   AccessControlRoutes,
   LibraryRoutes,
   NotificationRoutes,

@@ -13,6 +13,7 @@ export default function MyCheckInput({
   valueMustCheck,
   disabled,
   onChangeCallbackHandler,
+  valueTypeBoolean,
   ...props
 }: MyCheckFieldInterface) {
   const [field, meta, helpers] = useField(props);
@@ -37,7 +38,11 @@ export default function MyCheckInput({
       if (haveDefaultValue) {
         status = defaultValue == field?.value;
       } else {
-        status = field?.value != 0;
+        if (valueTypeBoolean) {
+          status = field?.value;
+        } else {
+          status = field?.value != 0;
+        }
       }
     }
 
@@ -62,7 +67,11 @@ export default function MyCheckInput({
           helpers.setValue(defaultValue);
         }
       } else {
-        helpers.setValue(isSelected() ? 0 : 1);
+        if (valueTypeBoolean) {
+          helpers.setValue(!isSelected());
+        } else {
+          helpers.setValue(isSelected() ? 0 : 1);
+        }
       }
     }
     if (typeof onChangeCallbackHandler === "function") {

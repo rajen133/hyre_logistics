@@ -166,6 +166,7 @@ export default {
     post_assignRollNumber: `/record/api/v1/students/class-records`,
     post_assignOptionalSubject: `/record/api/v1/students/optional-subjects`,
     post_importStudent: `/record/api/v1/students/import`,
+    post_createUser: `/admin/api/v1/students/create-user`,
     put_editStudent: (sID: string) => `/record/api/v1/students/${sID}`,
     delete_student: (sID: string) => `/record/api/v1/students/${sID}`,
   },
@@ -287,5 +288,20 @@ export default {
     get_details: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
     put_edit: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
+  },
+  fee_category: {
+    get_lists: "/billing/api/v1/fee-categories",
+    post_add: "/billing/api/v1/fee-categories",
+    get_details: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
+    put_edit: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
+    delete: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
+  },
+  grade_fee: {
+    get_lists: "/billing/api/v1/grade-wise-fees",
+    post_add: "/billing/api/v1/grade-wise-fees",
+    get_details: (itemID: string) =>
+      `/billing/api/v1/grade-wise-fees/${itemID}`,
+    put_edit: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
+    delete: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
   },
 };

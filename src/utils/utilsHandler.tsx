@@ -3,6 +3,7 @@ import {
   BookStatusEnum,
   TargetEnum,
   GradeGroupFieldInterface,
+  SelectOptionInterface,
 } from "interfaces";
 
 export function getImageFileDetails(filename: string) {
@@ -90,7 +91,7 @@ export function validateDateHandler(
     pastOnly?: boolean;
     futureOnly?: boolean;
     todayAlso?: boolean;
-  }
+  },
 ) {
   const selectedDate = new Date(dateInput);
   const currentDate = new Date();
@@ -190,4 +191,19 @@ export const decodeBookStatusHandler = (status: BookStatusEnum) => {
     color,
     bgColor,
   };
+};
+
+export const getRemainingOptionsHandler = (
+  ownValue: string,
+  selectedOptions: string[],
+  options: SelectOptionInterface[],
+): SelectOptionInterface[] => {
+  return options?.filter((e) => {
+    if (
+      e?.value === ownValue ||
+      !selectedOptions?.some((_e) => _e == e?.value)
+    ) {
+      return true;
+    }
+  });
 };

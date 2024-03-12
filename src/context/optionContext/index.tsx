@@ -37,8 +37,10 @@ export const OptionContext = createContext<OptionContextInterface>({
     rackOptionsObject: {},
     bookOptionsObject: {},
     usersOptionsObject: {},
+    feeCategoryOptionsObject: {},
   },
   options: {
+    feeCategoryOptions: [],
     smsPackageOptions: [],
     usersOptions: [],
     streamOptions: [],
@@ -61,6 +63,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptions: [],
   },
   handlers: {
+    getFeeCategoryOptionsHandler() {},
     getSMSPackageOptionsHandler() {},
     getUserOptionHandler() {},
     getStreamOptionsHandler() {},
@@ -110,6 +113,8 @@ const OptionProvider = ({ children }) => {
   const [usersOptions, setUsersOptions] = useState([]);
   const [streamOptions, setStreamOptions] = useState([]);
   const [gradeLevelOptions, setGradeLevelOptions] = useState([]);
+  const [feeCategoryOptions, setFeeCategoryOptions] = useState([]);
+  const [feeCategoryOptionsObject, setFeeCategoryOptionsObject] = useState({});
   const [gradeLevelOptionsObject, setGradeLevelOptionsObject] = useState({});
   const [usersOptionsObject, setUsersOptionsObject] = useState({});
   const [streamOptionsObject, setStreamOptionsObject] = useState({});
@@ -134,6 +139,11 @@ const OptionProvider = ({ children }) => {
       if (!isAuthenticated) return;
       const haveRoomAccess = checkHaveAccess(
         PermissionEnum.VIEW_ROOM,
+        null,
+        "api_level_permission",
+      );
+      const haveFeeCategoryAccess = checkHaveAccess(
+        PermissionEnum.VIEW_FEE_CATEGORY,
         null,
         "api_level_permission",
       );
@@ -210,6 +220,7 @@ const OptionProvider = ({ children }) => {
       );
       await Promise.all([
         haveRoomAccess && handlers.getRoomOptionsHandler(),
+        haveFeeCategoryAccess && handlers.getFeeCategoryOptionsHandler(),
         haveRackAccess && handlers.getRackOptionsHandler(),
         handlers.getInformationHandler(),
         haveSectionAccess && handlers.getSectionOptionsHandler(),
@@ -261,6 +272,20 @@ const OptionProvider = ({ children }) => {
           }
         });
         setUsersOptionsObject(object);
+      } catch (err) {}
+    },
+    getFeeCategoryOptionsHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.fee_category.get_lists);
+        const data = res?.data;
+        setFeeCategoryOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setFeeCategoryOptionsObject(object);
       } catch (err) {}
     },
     getStreamOptionsHandler: async () => {
@@ -533,8 +558,10 @@ const OptionProvider = ({ children }) => {
       streamOptionsObject,
       staffOptionsObject,
       usersOptionsObject,
+      feeCategoryOptionsObject,
     },
     options: {
+      feeCategoryOptions,
       usersOptions,
       streamOptions,
       gradeLevelOptions,

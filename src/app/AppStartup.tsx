@@ -3,7 +3,7 @@ import { AppContext, OptionContext } from "context";
 import { ChangePasswordModal } from "contents";
 import { isSkipChangePasswordCookieExists } from "utils";
 import { useAuthorizationHook } from "hooks";
-import { RoleTypeEnum, YearEnumStatus } from "interfaces";
+import { RoleTypeEnum, YearEnumStatus, YearTypeEnum } from "interfaces";
 
 function AppStartup() {
   const {
@@ -24,14 +24,24 @@ function AppStartup() {
     if (!isAuthenticated) return;
     if (isStudent && profileDetails?.entity?.current_grade_details?.year_id) {
       setActiveYearHandler(
-        profileDetails?.entity?.current_grade_details?.year_id
+        profileDetails?.entity?.current_grade_details?.year_id,
       );
     } else if (yearOptions?.length > 0) {
-      const activeYear = yearOptions?.find(
-        (e) => e?.status === YearEnumStatus.ACTIVE
+      const academicActiveYear = yearOptions?.find(
+        (e) =>
+          e?.status === YearEnumStatus.ACTIVE &&
+          e?.year_type?.code === YearTypeEnum.ACADEMIC,
       );
-      if (activeYear) {
-        setActiveYearHandler(activeYear?.id);
+      const fiscalActiveYear = yearOptions?.find(
+        (e) =>
+          e?.status === YearEnumStatus.ACTIVE &&
+          e?.year_type?.code === YearTypeEnum.FISCAL,
+      );
+      if (academicActiveYear) {
+        setActiveYearHandler(academicActiveYear?.id);
+      }
+      if (fiscalActiveYear) {
+        setActiveYearHandler(fiscalActiveYear?.id, true);
       }
     }
   }, [isAuthenticated, yearOptions, isStudent, profileDetails]);

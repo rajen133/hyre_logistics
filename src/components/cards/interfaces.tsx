@@ -1,5 +1,5 @@
 import React from "react";
-import { SelectOptionInterface } from "interfaces";
+import { SelectOptionInterface, YearTypeEnum } from "interfaces";
 
 export interface FilterComponentInterface {
   inputFields: {
@@ -20,6 +20,7 @@ export interface FilterComponentInterface {
     haveLeaveRequestFilter?: boolean;
     haveFromToDateFilter?: boolean;
     hideSectionFilter?: boolean;
+    yearType?: YearTypeEnum;
     customSelectFields?: {
       name: string;
       options: SelectOptionInterface[];

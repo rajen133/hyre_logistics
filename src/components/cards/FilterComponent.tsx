@@ -25,6 +25,7 @@ import {
   InformationEnum,
   QueryStringEnum,
   RoleTypeEnum,
+  YearTypeEnum,
 } from "interfaces";
 
 import { FilterComponentInterface } from "./interfaces";
@@ -50,6 +51,7 @@ function FilterComponent({
     customSelectFields,
     haveFromToDateFilter,
     customTextFields,
+    yearType,
   },
   submitValidation,
   configuration,
@@ -252,6 +254,7 @@ function FilterComponent({
                 hide: isStudentRole || !haveYearFilter,
                 isNotRequired: !isYearRequired,
               }}
+              yearType={yearType}
               grade={{
                 hide: isStudentRole || !haveGradeGroupFilter,
                 isNotRequired: !isGradeRequired,

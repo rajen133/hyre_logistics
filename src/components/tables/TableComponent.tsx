@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
-import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { DragDropContext, Draggable, Droppable } from "react-beautiful-dnd";
 
 import { IconTypeEnum, TableInterface, TableRowInterface } from "interfaces";
 import "./styles.css";
@@ -12,10 +12,15 @@ const TableComponent = ({
   dataSource,
   draggable,
   onRowClickHandler,
+  selectable,
 }: TableInterface) => {
   const [tempData, setTempData] = useState([]);
+  const [selectedListIndex, setSelectedListIndex] = useState([]);
   const [sortStatus, setSortStatus] = useState(0); // 0=unsorted, 1=asc. sorted, 2=desc. sorted
   const SortIcon = getIconHelper(IconTypeEnum.SORT);
+  const SelectedIcon = getIconHelper(IconTypeEnum.SELECTED);
+  const NotAllSelectedIcon = getIconHelper(IconTypeEnum.NOT_ALL_SELECTED);
+  const UnSelectedIcon = getIconHelper(IconTypeEnum.UN_SELECTED);
   useEffect(() => {
     setTempData(dataSource || []);
   }, [dataSource]);
@@ -31,10 +36,32 @@ const TableComponent = ({
     setSortStatus((e) => (e == 1 ? 2 : 1));
     setTempData(data);
   };
+  const onSelectRowHandler = (index: number, isFromHeader?: boolean) => {
+    let tempSelectedIndex = [...selectedListIndex];
+    if (isFromHeader) {
+      const isAllSelected = tempData?.length === selectedListIndex?.length;
+      if (isAllSelected) {
+        tempSelectedIndex = [];
+      } else {
+        tempSelectedIndex = tempData?.map((e, key) => key);
+      }
+    } else {
+      if (tempSelectedIndex?.some((e) => e == index)) {
+        tempSelectedIndex = tempSelectedIndex?.filter((e) => e !== index);
+      } else {
+        tempSelectedIndex.push(index);
+      }
+    }
+    setSelectedListIndex(tempSelectedIndex);
+    if (typeof selectable?.onSelectHandler === "function") {
+      const values = [];
+      tempSelectedIndex?.forEach((e) => {
+        values?.push(tempData[e]);
+      });
+      selectable?.onSelectHandler(values);
+    }
+  };
 
-  if (!loading?.isLoading && tempData?.length < 1) {
-    return <div className="text-center w-full bg-blue-50 p-1 ">No data</div>;
-  }
   const onDragEnd = (result) => {
     const destIndex = result?.destination?.index;
     const srcIndex = result?.source?.index;
@@ -48,11 +75,18 @@ const TableComponent = ({
             priority: key,
             data: e,
           };
-        })
+        }),
       );
     }
     setTempData(newItems);
   };
+  const isAllSelected = useMemo(() => {
+    return selectedListIndex?.length === tempData?.length;
+  }, [selectedListIndex, tempData]);
+
+  if (!loading?.isLoading && tempData?.length < 1) {
+    return <div className="text-center w-full bg-blue-50 p-1 ">No data</div>;
+  }
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <Droppable droppableId="droppable">
@@ -60,10 +94,24 @@ const TableComponent = ({
           <table
             {...provided?.droppableProps}
             ref={provided?.innerRef}
-            className="table rounded-full text-left  w-full text-[14px] rounded-md  table-auto "
+            className="table text-left  w-full text-[14px] rounded-md  table-auto "
           >
             <thead>
               <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
+                {selectable?.isSelectable && !loading?.isLoading && (
+                  <th
+                    className={`px-2 py-2 text-gray-700 cursor-pointer`}
+                    onClick={() => onSelectRowHandler(null, true)}
+                  >
+                    {isAllSelected ? (
+                      <SelectedIcon />
+                    ) : selectedListIndex?.length > 0 ? (
+                      <NotAllSelectedIcon />
+                    ) : (
+                      <UnSelectedIcon />
+                    )}
+                  </th>
+                )}
                 {column
                   ?.filter((e) => e)
                   .map((e, index) => {
@@ -96,13 +144,14 @@ const TableComponent = ({
                     (e, key) => {
                       return (
                         <TableRow
+                          isSelectable={selectable?.isSelectable}
                           key={key}
                           index={key}
                           column={column}
                           isLoading={true}
                         />
                       );
-                    }
+                    },
                   )
                 : tempData?.map((item, key) => (
                     <Draggable
@@ -113,6 +162,7 @@ const TableComponent = ({
                     >
                       {(provided, snapshot) => (
                         <TableRow
+                          isSelectable={selectable?.isSelectable}
                           key={key}
                           index={key}
                           column={column}
@@ -121,6 +171,8 @@ const TableComponent = ({
                           onRowClickHandler={onRowClickHandler}
                           provided={provided}
                           snapshot={snapshot}
+                          onSelectHandler={onSelectRowHandler}
+                          isSelected={selectedListIndex?.some((e) => e === key)}
                         />
                       )}
                     </Draggable>
@@ -143,8 +195,13 @@ export const TableRow = ({
   snapshot,
   provided,
   onRowClickHandler,
+  isSelectable,
+  isSelected,
+  onSelectHandler,
 }: TableRowInterface) => {
   const isDragging = snapshot?.isDragging;
+  const SelectedIcon = getIconHelper(IconTypeEnum.SELECTED);
+  const UnSelectedIcon = getIconHelper(IconTypeEnum.UN_SELECTED);
   return (
     <tr
       ref={provided?.innerRef}
@@ -156,6 +213,11 @@ export const TableRow = ({
         onRowClickHandler(index, item)
       }
     >
+      {isSelectable && (
+        <td onClick={() => onSelectHandler(index)}>
+          {isSelected ? <SelectedIcon /> : <UnSelectedIcon />}
+        </td>
+      )}
       {column
         ?.filter((e) => e)
         .map((e, key) => (

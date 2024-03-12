@@ -27,6 +27,7 @@ import {
   NotificationRoutes,
   LibraryRoutes,
   AccessControlRoutes,
+  BillingRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -59,6 +60,7 @@ export default function AuthRoute() {
         {ResultRoutes()}
         {LibraryRoutes()}
         {AccessControlRoutes()}
+        {BillingRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

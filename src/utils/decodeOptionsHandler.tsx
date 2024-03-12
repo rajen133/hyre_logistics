@@ -9,6 +9,7 @@ import {
   EventVisibilityEnum,
   ExamInterface,
   ExamTypesInterface,
+  FeeCategoryInterface,
   GradeExamInterface,
   GradeInterface,
   GradeSubjectInterface,
@@ -107,6 +108,16 @@ export const decodeExamOptionsHandler = (
   return data?.map((e) => {
     return {
       label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeFeeCategoryOptionsHandler = (
+  data: FeeCategoryInterface[],
+): SelectOptionInterface[] => {
+  return data?.map((e) => {
+    return {
+      label: e?.title,
       value: e?.id,
     };
   });

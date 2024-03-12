@@ -322,6 +322,25 @@ export const NavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
   },
   {
+    icon: getIconHelper(IconTypeEnum?.BILLING),
+    name: "Billing",
+    id: "menu-billing",
+    children: [
+      {
+        name: "Grade Fee",
+        id: "submenu-grade-fee",
+        business_permission_slug: BusinessPermissionEnum.GRADE_WISE_FEE_VIEW,
+        path: PageLinks?.gradeFee?.list,
+      },
+      {
+        name: "Fee Category",
+        id: "submenu-fee-category",
+        business_permission_slug: BusinessPermissionEnum.FEE_CATEGORY_VIEW,
+        path: PageLinks?.feeCategory?.list,
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
     name: "Notification",
     id: "menu-notification",
