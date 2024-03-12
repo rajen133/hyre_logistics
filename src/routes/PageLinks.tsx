@@ -182,6 +182,11 @@ const PageLinks = {
     create: "/setup/streams/create",
     edit: (id: string) => `/setup/streams/edit/${id}`,
   },
+  feeCategory: {
+    list: "/billing/fee-category",
+    create: "/billing/fee-category/create",
+    edit: (id: string) => `/billing/fee-category/edit/${id}`,
+  },
   studentAttendance: {
     list: "/students/attendance",
   },

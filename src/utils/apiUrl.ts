@@ -289,4 +289,11 @@ export default {
     put_edit: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
     delete: (itemID: string) => `/notice/api/v1/sms/${itemID}`,
   },
+  fee_category: {
+    get_lists: "/billing/api/v1/fee-categories",
+    post_add: "/billing/api/v1/fee-categories",
+    get_details: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
+    put_edit: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
+    delete: (itemID: string) => `/billing/api/v1/fee-categories/${itemID}`,
+  },
 };

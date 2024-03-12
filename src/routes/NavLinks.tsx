@@ -322,6 +322,19 @@ export const NavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
   },
   {
+    icon: getIconHelper(IconTypeEnum?.BILLING),
+    name: "Billing",
+    id: "menu-billing",
+    children: [
+      {
+        name: "Fee Category",
+        id: "submenu-fee-category",
+        business_permission_slug: BusinessPermissionEnum.FEE_CATEGORY_VIEW,
+        path: PageLinks?.feeCategory?.list,
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
     name: "Notification",
     id: "menu-notification",

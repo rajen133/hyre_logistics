@@ -53,6 +53,7 @@ import {
   PiParallelogram,
   PiStudentFill,
   PiChalkboardTeacher,
+  PiReceipt,
 } from "react-icons/pi";
 import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
@@ -84,6 +85,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return RiLockPasswordLine;
     case IconTypeEnum.PRINT:
       return FaPrint;
+    case IconTypeEnum.BILLING:
+      return PiReceipt;
     case IconTypeEnum.SELECTED:
       return FaCheckSquare;
     case IconTypeEnum.UN_SELECTED:

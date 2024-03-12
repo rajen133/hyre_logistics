@@ -143,6 +143,11 @@ export enum BusinessPermissionEnum {
   "LEAVE_REQUEST_CREATE" = "leave-request-create",
   "LEAVE_REQUEST_APPROVE" = "leave-request-approve",
   "LEAVE_REQUEST_DELETE" = "leave-request-DELETE",
+
+  "FEE_CATEGORY_CREATE" = "fee-category-create",
+  "FEE_CATEGORY_UPDATE" = "fee-category-update",
+  "FEE_CATEGORY_DELETE" = "fee-category-delete",
+  "FEE_CATEGORY_VIEW" = "fee-category-view",
 }
 
 export enum PermissionEnum {

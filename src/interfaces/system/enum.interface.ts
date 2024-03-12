@@ -37,6 +37,7 @@ export enum BookQueryTypeEnum {
 }
 export enum IconTypeEnum {
   ADD = "ADD",
+  BILLING = "BILLING",
   REFRESH = "REFRESH",
   SELECTED = "SELECTED",
   UN_SELECTED = "UN_SELECTED",
