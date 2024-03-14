@@ -10,6 +10,7 @@ import {
   FeeCategoryPage,
   GradeFeePage,
   EditGradeFeePage,
+  DiscountGradeFeePage,
 } from "./pages";
 
 function Index() {
@@ -65,6 +66,20 @@ function Index() {
               business_permission={BusinessPermissionEnum.GRADE_WISE_FEE_VIEW}
             >
               <GradeFeePage />
+            </AuthWrapper>
+          }
+        />
+      </Route>
+      <Route path={"student-discount"}>
+        <Route
+          path={""}
+          element={
+            <AuthWrapper
+              business_permission={
+                BusinessPermissionEnum.STUDENT_DISCOUNT_CREATE
+              }
+            >
+              <DiscountGradeFeePage />
             </AuthWrapper>
           }
         />

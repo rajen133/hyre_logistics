@@ -59,21 +59,32 @@ function EditGradeFeePage() {
           id: e?.id,
           fee_category_id: e?.fee_category_id,
           amount: e?.amount,
+          months: e?.months,
+          is_recurring: e?.is_recurring,
         });
       } else {
         createPayloads?.push({
           ...GradeGroupFormik.initialValue(payload, true),
           fee_category_id: e?.fee_category_id,
           amount: e?.amount,
+          months: e?.months,
+          is_recurring: e?.is_recurring,
         });
       }
     });
 
-    editDetailsHandler({
-      createPayload: createPayloads,
-      deletePayload: deletePayloads,
-      updatePayload: updatePayloads,
-    });
+    editDetailsHandler(
+      {
+        createPayload: createPayloads,
+        deletePayload: deletePayloads,
+        updatePayload: updatePayloads,
+      },
+      {
+        onSuccess(payload) {
+          navigate(PageLinks.gradeFee.list);
+        },
+      },
+    );
   };
   const initialValues = useMemo(() => {
     return GradeFeeFormikValue.initialValues({

@@ -31,7 +31,7 @@ function QuestionForm() {
     optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
 
-  const { gradeSubjectOptions, canSelectSubject } = useOptionHook({
+  const { gradeSubjectOptions, canSelectGradeRelated } = useOptionHook({
     fetchGradeSubject: true,
     ...GradeGroupFormik.initialValue(values),
   });
@@ -45,12 +45,12 @@ function QuestionForm() {
           option={{
             selectOptions: decodeGradeSubjectOptionsHandler(
               gradeSubjectOptions,
-              subjectOptionsObject
+              subjectOptionsObject,
             ),
           }}
           label={"Subject"}
           name={"subject_id"}
-          disabled={!canSelectSubject()}
+          disabled={!canSelectGradeRelated()}
         />
       </div>
       <div className={"flex flex-col gap-2"}>
@@ -78,7 +78,7 @@ function QuestionForm() {
             isRequired
             option={{
               selectOptions: decodeQuestionCategoryOptionsHandler(
-                questionCategoryOptions
+                questionCategoryOptions,
               ),
             }}
             label={"Question Category"}
@@ -220,7 +220,7 @@ function QuestionForm() {
                                         answer: "",
                                         type: QuestionTextTypeEnum.TEXT,
                                         answer_image: "",
-                                      })
+                                      }),
                                     )
                                   }
                                 />
@@ -244,7 +244,7 @@ function QuestionForm() {
                                     answer: "",
                                     type: QuestionTextTypeEnum.TEXT,
                                     answer_image: "",
-                                  })
+                                  }),
                                 )
                               }
                               iconType={IconTypeEnum.ADD}

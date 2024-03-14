@@ -7,12 +7,13 @@ import { GradeFeeFormikValue } from "../helpers";
 import { OptionContext } from "context";
 import {
   decodeFeeCategoryOptionsHandler,
+  getFiscalMonthOptionHandler,
   getRemainingOptionsHandler,
 } from "utils";
 import { useConfirmHook } from "hooks";
 
 function EditGradeFeeForm() {
-  const { values, errors } = useFormikContext<GradeFeeFormInterface>();
+  const { values, setFieldValue } = useFormikContext<GradeFeeFormInterface>();
   const {
     options: { feeCategoryOptions },
     optionObjects: {
@@ -20,6 +21,7 @@ function EditGradeFeeForm() {
       gradeLevelOptionsObject,
       streamOptionsObject,
       yearOptionsObject,
+      feeCategoryOptionsObject,
     },
   } = useContext(OptionContext);
   const { confirm } = useConfirmHook();
@@ -55,6 +57,7 @@ function EditGradeFeeForm() {
                 <tr>
                   <th>SN.</th>
                   <th>Fee Category</th>
+                  <th>Months</th>
                   <th>Amount (Rs.)</th>
                   <th></th>
                 </tr>
@@ -78,11 +81,34 @@ function EditGradeFeeForm() {
                           <MySelectField
                             option={{
                               selectOptions: remainingOptions,
+                              callbackHandler: async (value) => {
+                                const details =
+                                  feeCategoryOptionsObject?.[value];
+                                await setFieldValue(
+                                  `fees.${key}.is_recurring`,
+                                  details?.is_recurring,
+                                );
+                              },
                             }}
                             inputSize={"sm"}
                             name={`fees.${key}.fee_category_id`}
                           />
                         </div>
+                      </td>
+                      <td>
+                        {!e?.is_recurring ? (
+                          <div className={""}>
+                            <MySelectField
+                              option={{
+                                selectOptions: getFiscalMonthOptionHandler(),
+                              }}
+                              inputSize={"sm"}
+                              name={`fees.${key}.months`}
+                            />
+                          </div>
+                        ) : (
+                          <></>
+                        )}
                       </td>
                       <td>
                         <div className={"w-[150px]"}>
@@ -93,7 +119,7 @@ function EditGradeFeeForm() {
                             name={`fees.${key}.amount`}
                           />
                         </div>
-                      </td>
+                      </td>{" "}
                       <td>
                         <div className={"flex items-center gap-2"}>
                           <MyButton

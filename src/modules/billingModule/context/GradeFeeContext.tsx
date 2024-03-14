@@ -32,7 +32,7 @@ export const GradeFeeContext = createContext<ContextInterface>({
   isLoading: false,
   lists: [],
   details: undefined,
-  editDetailsHandler(payload, callbackHandler): any {},
+  editDetailsHandler(payload, callbackHandler) {},
   handlers: {
     getListsHandler(query) {},
     getDetailsHandler(itemId) {},
@@ -50,7 +50,40 @@ const DataContextProvider = ({ children }) => {
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
   const [details, setDetails] = useState(null);
-
+  async function editDetailsHandler(
+    {
+      updatePayload,
+      deletePayload,
+      createPayload,
+    }: {
+      updatePayload: GradeFeeInterface[];
+      deletePayload: string[];
+      createPayload: GradeFeeInterface[];
+    },
+    callback?: HandlerCallbackInterface,
+  ) {
+    try {
+      setLoadingState(true);
+      await Promise.all([
+        ...updatePayload?.map((e) => {
+          return putApi(apiUrl.grade_fee.put_edit(e?.id), e);
+        }),
+        ...createPayload?.map((e) => {
+          return postApi(apiUrl.grade_fee.post_add, e);
+        }),
+        ...deletePayload?.map((e) => {
+          return deleteApi(apiUrl.grade_fee.delete(e));
+        }),
+      ]);
+      if (typeof callback?.onSuccess === "function") {
+        await callback.onSuccess("");
+      }
+      setSuccessState(true, "Action Successful");
+    } catch (err) {
+    } finally {
+      setLoadingState(false);
+    }
+  }
   const dataHandlers = {
     getListsHandler: async (query) => {
       try {
@@ -78,35 +111,7 @@ const DataContextProvider = ({ children }) => {
         setDetailsLoading(false);
       }
     },
-    async editDetailsHandler({
-      updatePayload,
-      deletePayload,
-      createPayload,
-    }: {
-      updatePayload: GradeFeeInterface[];
-      deletePayload: string[];
-      createPayload: GradeFeeInterface[];
-    }) {
-      try {
-        setLoadingState(true);
-        await Promise.all([
-          ...updatePayload?.map((e) => {
-            return putApi(apiUrl.grade_fee.put_edit(e?.id), e);
-          }),
-          ...createPayload?.map((e) => {
-            return postApi(apiUrl.grade_fee.post_add, e);
-          }),
-          ...deletePayload?.map((e) => {
-            return deleteApi(apiUrl.grade_fee.delete(e));
-          }),
-        ]);
 
-        setSuccessState(true, "Action Successful");
-      } catch (err) {
-      } finally {
-        setLoadingState(false);
-      }
-    },
     deleteHandler: async (itemsID, callback: HandlerCallbackInterface) => {
       try {
         const isConfirm = await confirm(
@@ -137,7 +142,7 @@ const DataContextProvider = ({ children }) => {
     isDetailsLoading,
     details,
     lists,
-    editDetailsHandler: dataHandlers?.editDetailsHandler,
+    editDetailsHandler: editDetailsHandler,
     handlers: dataHandlers,
   };
 

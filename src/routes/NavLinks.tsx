@@ -333,6 +333,13 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.gradeFee?.list,
       },
       {
+        name: "Student Discount",
+        id: "submenu-student-discount",
+        business_permission_slug:
+          BusinessPermissionEnum.STUDENT_DISCOUNT_CREATE,
+        path: PageLinks?.studentDiscount?.list,
+      },
+      {
         name: "Fee Category",
         id: "submenu-fee-category",
         business_permission_slug: BusinessPermissionEnum.FEE_CATEGORY_VIEW,

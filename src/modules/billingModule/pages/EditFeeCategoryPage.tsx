@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
 import { ParamsStringEnum } from "interfaces";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
 import {
   FormSubmitButtonsComponent,
   MyCheckInput,
@@ -27,6 +27,9 @@ function EditFeeCategoryPage() {
     details,
     handlers: { editDetailsHandler, getDetailsHandler },
   } = useContext(FeeCategoryContext);
+  const {
+    handlers: { getFeeCategoryOptionsHandler },
+  } = useContext(OptionContext);
 
   const editID = params.id;
 
@@ -41,6 +44,7 @@ function EditFeeCategoryPage() {
   const submitHandler = async (values, actions) => {
     editDetailsHandler(values, actions, {
       onSuccess(): any {
+        getFeeCategoryOptionsHandler();
         navigate(PageLinks.feeCategory.list);
       },
     });

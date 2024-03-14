@@ -20,7 +20,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
   const {
     handlers: { getDetailsHandler },
   } = useContext(AttendanceDataContext);
-  const { gradeSubjectOptions, canSelectSubject } = useOptionHook({
+  const { gradeSubjectOptions, canSelectGradeRelated } = useOptionHook({
     ...GradeGroupFormik.initialValue(values),
     fetchGradeSubject: true,
   });
@@ -86,12 +86,12 @@ function AttendanceFilterForm({ setFilterExecuted }) {
             option={{
               selectOptions: decodeGradeSubjectOptionsHandler(
                 gradeSubjectOptions,
-                subjectOptionsObject
+                subjectOptionsObject,
               ),
             }}
             label={"Subject"}
             name={"subject_id"}
-            disabled={!canSelectSubject()}
+            disabled={!canSelectGradeRelated()}
           />
         ) : (
           <></>

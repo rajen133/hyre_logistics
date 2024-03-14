@@ -1,9 +1,8 @@
-import * as yup from "yup";
 import {
+  BillDiscountTypeEnum,
   BookStatusEnum,
-  TargetEnum,
-  GradeGroupFieldInterface,
   SelectOptionInterface,
+  TargetEnum,
 } from "interfaces";
 
 export function getImageFileDetails(filename: string) {
@@ -206,4 +205,69 @@ export const getRemainingOptionsHandler = (
       return true;
     }
   });
+};
+
+export const FiscalMonthConstant = [
+  "",
+  "Shrawan",
+  "Bhadra",
+  "Ashwin",
+  "Kartik",
+  "Mangsir",
+  "Poush",
+  "Magh",
+  "Falgun",
+  "Chaitra",
+  "Baishakh",
+  "Jestha",
+  "Ashad",
+];
+
+export const getDiscountSummaryHandler = ({
+  total,
+  sub_total,
+  discount,
+  mode = BillDiscountTypeEnum.AMOUNT,
+}: {
+  total?: number;
+  discount: number;
+  sub_total?: number;
+  mode?: BillDiscountTypeEnum;
+}): {
+  total: number;
+  discount_amount: number;
+  sub_total: number;
+  discount_percentage: number;
+} => {
+  let temp_total_amount: number = total || 0;
+  let temp_sub_total_amount: number = sub_total || 0;
+  let temp_discount_amount: number = discount || 0;
+  let temp_discount_percentage: number = discount || 0;
+
+  if (mode === BillDiscountTypeEnum.AMOUNT) {
+    if (sub_total) {
+      temp_total_amount = sub_total - discount;
+    } else if (total) {
+      temp_sub_total_amount = total + discount;
+    }
+    temp_discount_percentage =
+      ((temp_sub_total_amount - temp_total_amount) / temp_sub_total_amount) *
+      100;
+  } else if (mode === BillDiscountTypeEnum.PERCENTAGE) {
+    if (sub_total) {
+      temp_discount_amount = sub_total * (discount / 100);
+      temp_total_amount = sub_total - temp_discount_amount;
+    } else if (total) {
+      temp_sub_total_amount = total - total * (discount / 100);
+      temp_discount_amount = total - temp_sub_total_amount;
+    }
+    temp_discount_percentage = discount || 0;
+  }
+
+  return {
+    total: temp_total_amount,
+    discount_amount: temp_discount_amount,
+    sub_total: temp_sub_total_amount,
+    discount_percentage: temp_discount_percentage,
+  };
 };
