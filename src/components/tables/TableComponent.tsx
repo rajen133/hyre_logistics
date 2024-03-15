@@ -13,6 +13,7 @@ const TableComponent = ({
   draggable,
   onRowClickHandler,
   selectable,
+  containerStyle,
 }: TableInterface) => {
   const [tempData, setTempData] = useState([]);
   const [selectedListIndex, setSelectedListIndex] = useState([]);
@@ -94,7 +95,9 @@ const TableComponent = ({
           <table
             {...provided?.droppableProps}
             ref={provided?.innerRef}
-            className="table text-left  w-full text-[14px] rounded-md  table-auto "
+            className={`table text-left  w-full  rounded-md  table-auto ${
+              containerStyle || "text-[14px]"
+            }`}
           >
             <thead>
               <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
@@ -122,7 +125,7 @@ const TableComponent = ({
                           shouldSort && onSortHandler(e?.sort?.dataIndex)
                         }
                         scope="col"
-                        className={`px-2 py-2 text-gray-700 text-[14px]`}
+                        className={`px-2 py-2 text-gray-700 `}
                         key={index}
                       >
                         <div

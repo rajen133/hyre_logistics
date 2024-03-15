@@ -47,6 +47,7 @@ export interface TableInterface {
     loadingRow?: number;
   };
   onRowClickHandler?(key?: number, data?: any): any;
+  containerStyle?: string;
 }
 
 export interface TableRowInterface {

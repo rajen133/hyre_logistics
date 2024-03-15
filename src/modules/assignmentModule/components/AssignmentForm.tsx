@@ -15,7 +15,7 @@ import { AD_BSForm, GradeGroupForm } from "contents";
 
 function AssignmentForm() {
   const { values } = useFormikContext<AssignmentInterface>();
-  const { gradeSubjectOptions, canSelectSubject } = useOptionHook({
+  const { gradeSubjectOptions, canSelectGradeRelated } = useOptionHook({
     fetchGradeSubject: true,
     year_id: values?.year_id,
     grade_id: values?.grade_id,
@@ -37,10 +37,10 @@ function AssignmentForm() {
           option={{
             selectOptions: decodeGradeSubjectOptionsHandler(
               gradeSubjectOptions,
-              subjectOptionsObject
+              subjectOptionsObject,
             ),
           }}
-          disabled={!canSelectSubject()}
+          disabled={!canSelectGradeRelated()}
           name={"subject_id"}
           label={"Subject"}
           isRequired

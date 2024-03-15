@@ -66,16 +66,19 @@ export default function MyCheckInput({
         } else {
           helpers.setValue(defaultValue);
         }
+        if (typeof onChangeCallbackHandler === "function") {
+          onChangeCallbackHandler(defaultValue);
+        }
       } else {
         if (valueTypeBoolean) {
           helpers.setValue(!isSelected());
         } else {
           helpers.setValue(isSelected() ? 0 : 1);
         }
+        if (typeof onChangeCallbackHandler === "function") {
+          onChangeCallbackHandler(!isSelected());
+        }
       }
-    }
-    if (typeof onChangeCallbackHandler === "function") {
-      onChangeCallbackHandler(isSelected() ? 0 : 1);
     }
   };
 

@@ -28,10 +28,11 @@ function DisplayImageComponent({
       style={{
         backgroundColor: selectedBGColor,
       }}
-      className={`flex items-center justify-center w-[30px] h-[30px] ${customStyle} font-displaySemiBold rounded-full text-white uppercase`}
+      className={`flex items-center justify-center w-[30px] h-[30px] text-[12px] ${customStyle} font-displaySemiBold rounded-full text-white uppercase`}
     >
       {imagePath && !haveError ? (
         <img
+          alt={"profile"}
           onError={() => setError(true)}
           src={imagePath}
           className={"w-full h-full rounded-full object-contain"}

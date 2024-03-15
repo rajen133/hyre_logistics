@@ -4,12 +4,12 @@ import {
   BloodGroupTypeEnum,
   BookConditionEnum,
   BookInterface,
-  BookQueryTypeEnum,
   EventTypeEnum,
   EventVisibilityEnum,
   ExamInterface,
   ExamTypesInterface,
   FeeCategoryInterface,
+  FiscalMonthEnum,
   GradeExamInterface,
   GradeInterface,
   GradeSubjectInterface,
@@ -35,7 +35,7 @@ import {
   YearInterface,
   YearTypeEnum,
   YearTypeInterface,
-} from "../interfaces";
+} from "interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
 export const decodeYearTypeOptionsHandler = (
@@ -474,5 +474,21 @@ export const getWeekendOptionHandler = (): SelectOptionInterface[] => {
       label: "Saturday",
       value: WeekEnum.SAT,
     },
+  ];
+};
+export const getFiscalMonthOptionHandler = (): SelectOptionInterface[] => {
+  return [
+    { label: "Shrawan", value: FiscalMonthEnum.SHRAWAN },
+    { label: "Bhadra", value: FiscalMonthEnum.BHADRA },
+    { label: "Ashwin", value: FiscalMonthEnum.ASHWIN },
+    { label: "Kartik", value: FiscalMonthEnum.KARTIK },
+    { label: "Mangsir", value: FiscalMonthEnum.MANGSIR },
+    { label: "Poush", value: FiscalMonthEnum.POUSH },
+    { label: "Magh", value: FiscalMonthEnum.MAGH },
+    { label: "Falgun", value: FiscalMonthEnum.FALGUN },
+    { label: "Chaitra", value: FiscalMonthEnum.CHAITRA },
+    { label: "Baishakh", value: FiscalMonthEnum.BAISHAKH },
+    { label: "Jestha", value: FiscalMonthEnum.JESTHA },
+    { label: "Ashad", value: FiscalMonthEnum.ASHAD },
   ];
 };
