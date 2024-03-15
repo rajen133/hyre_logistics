@@ -154,6 +154,10 @@ export enum BusinessPermissionEnum {
   "GRADE_WISE_FEE_DELETE" = "grade-wise-fees-delete",
   "GRADE_WISE_FEE_VIEW" = "grade-wise-fees-view",
 
+  "INVOICE_GENERATE" = "invoice-generate",
+  "INVOICE_VIEW" = "invoice-view",
+  "INVOICE_DELETE" = "invoice-delete",
+
   "STUDENT_DISCOUNT_CREATE" = "student-discount-create",
   "STUDENT_DISCOUNT_UPDATE" = "student-discount-update",
   "STUDENT_DISCOUNT_DELETE" = "student-discount-delete",

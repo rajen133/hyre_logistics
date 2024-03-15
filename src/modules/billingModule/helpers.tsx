@@ -18,6 +18,7 @@ export const FeeCategoryFormikValue = {
       ...(values?.id ? { id: values?.id } : {}),
       title: values?.title || "",
       is_recurring: values?.is_recurring || false,
+      is_taxable: values?.is_taxable || false,
     };
   },
   validationSchema: yup.object().shape({
@@ -33,6 +34,7 @@ export const GradeFeeFormikValue = {
       amount: values?.amount,
       months: values?.months || [],
       is_recurring: values?.is_recurring || false,
+      is_taxable: values?.is_taxable || false,
     };
   },
   initialValues: (values?: Partial<GradeFeeFormInterface>) => {

@@ -83,6 +83,8 @@ export interface StudentInterface extends GradeGroupFieldInterface {
   disease: string[];
   medications: string[];
   notes: string;
+
+  name?: string;
 }
 
 export enum StudentFormAttributeParentNameEnum {

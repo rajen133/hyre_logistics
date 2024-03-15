@@ -2,9 +2,9 @@ import React from "react";
 
 export interface BoxModalInterface {
   title: string;
-  closeHandler?();
+  closeHandler?(): any;
   children?: React.ReactElement;
-  width?: number;
+  width?: any;
   titleFontSize?: string;
   closeSize?: string;
 }

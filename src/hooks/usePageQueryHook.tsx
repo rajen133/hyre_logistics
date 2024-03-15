@@ -34,6 +34,7 @@ function usePageQueryHooks() {
   let leave_request = query.get(QueryStringEnum.LEAVE_REQUEST);
   let from = query.get(QueryStringEnum.FROM);
   let to = query.get(QueryStringEnum.TO);
+  let month = query.get(QueryStringEnum.MONTH);
   if (isStudent) {
     grade_id = entity?.current_grade || grade_id;
     level_id = entity?.current_level || level_id;
@@ -62,6 +63,7 @@ function usePageQueryHooks() {
     leave_request,
     from,
     to,
+    month,
   };
 }
 

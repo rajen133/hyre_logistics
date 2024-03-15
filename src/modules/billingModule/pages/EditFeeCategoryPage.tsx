@@ -86,6 +86,12 @@ function EditFeeCategoryPage() {
               name={"is_recurring"}
               label={"Recurring"}
             />
+            <MyCheckInput
+              isRequired
+              valueTypeBoolean
+              name={"is_taxable"}
+              label={"Taxable"}
+            />
           </div>
           <FormSubmitButtonsComponent isEdit={!!editID} />
         </Form>

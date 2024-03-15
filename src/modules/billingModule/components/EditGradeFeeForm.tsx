@@ -88,6 +88,10 @@ function EditGradeFeeForm() {
                                   `fees.${key}.is_recurring`,
                                   details?.is_recurring,
                                 );
+                                await setFieldValue(
+                                  `fees.${key}.is_taxable`,
+                                  details?.is_taxable,
+                                );
                               },
                             }}
                             inputSize={"sm"}

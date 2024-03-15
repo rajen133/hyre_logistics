@@ -23,6 +23,7 @@ export enum QueryStringEnum {
   LEAVE_REQUEST = "leave_request",
   FROM = "from",
   TO = "to",
+  MONTH = "month",
 }
 
 export enum ParamsStringEnum {
@@ -166,4 +167,19 @@ export enum StatusColorEnum {
   BLUE = "#3498DB",
   RED = "#EA425C",
   PINK = "#EA425C",
+}
+
+export enum FiscalMonthEnum {
+  SHRAWAN = 1,
+  BHADRA = 2,
+  ASHWIN = 3,
+  KARTIK = 4,
+  MANGSIR = 5,
+  POUSH = 6,
+  MAGH = 7,
+  FALGUN = 8,
+  CHAITRA = 9,
+  BAISHAKH = 10,
+  JESTHA = 11,
+  ASHAD = 12,
 }
