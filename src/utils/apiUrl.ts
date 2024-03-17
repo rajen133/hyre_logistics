@@ -304,6 +304,11 @@ export default {
     put_edit: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
   },
+  grade_invoice: {
+    get_lists: "/billing/api/v1/invoices",
+    post_generate: "/billing/api/v1/invoices",
+    delete: (itemID: string) => `/billing/api/v1/invoices/${itemID}`,
+  },
   student_discount: {
     get_lists: "/billing/api/v1/student-discount",
     post_add: "/billing/api/v1/student-discount/bulk",

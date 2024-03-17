@@ -9,6 +9,7 @@ import {
   decodeQuestionCategoryOptionsHandler,
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
+  getFiscalMonthOptionHandler,
   getLeaveRequestTypeOptionHandler,
   getNoticeTypeOptionHandler,
   getQuestionTypeOptionHandler,
@@ -52,6 +53,7 @@ function FilterComponent({
     haveFromToDateFilter,
     customTextFields,
     yearType,
+    haveFiscalMonthFilter,
   },
   submitValidation,
   configuration,
@@ -62,6 +64,7 @@ function FilterComponent({
   const isYearRequired = submitValidation?.isYearRequired;
   const isGradeRequired = submitValidation?.isGradeRequired;
   const isExamRequired = submitValidation?.isExamRequired;
+  const isFiscalMonthRequired = submitValidation?.isFiscalMonthRequired;
 
   const { getInformationOptionHandler } = useOptionHook();
   const { checkRoleType } = useAuthorizationHook();
@@ -88,6 +91,7 @@ function FilterComponent({
     leave_request,
     from,
     to,
+    month,
   } = usePageQueryHook();
   const eventTargetOptions = getEventTargetOptionHandler();
   const eventTypeOptions = getEventTypeOptionHandler();
@@ -119,6 +123,8 @@ function FilterComponent({
     }
     haveStaffTypeFilter &&
       query.set(QueryStringEnum.STAFF_TYPE_ID, values?.staff_type_id || "");
+    haveFiscalMonthFilter &&
+      query.set(QueryStringEnum.MONTH, values?.month || "");
     havePositionFilter &&
       query.set(QueryStringEnum.POSITION_ID, values?.position_id || "");
     haveDateFilter && query.set(QueryStringEnum.DATE, values?.date || "");
@@ -177,6 +183,9 @@ function FilterComponent({
       ...(haveExamFilter && isExamRequired
         ? { exam_id: yup?.string().required("Exam is required") }
         : {}),
+      ...(haveFiscalMonthFilter && isFiscalMonthRequired
+        ? { month: yup?.string().required("Month is required") }
+        : {}),
       ...(haveFromToDateFilter
         ? {
             to: yup
@@ -227,6 +236,7 @@ function FilterComponent({
         leave_request: leave_request || "",
         from: from || "",
         to: to || "",
+        month: month || "",
         ...Object.fromEntries(
           customSelectFields?.map((e) => [e?.name, ""]) ?? [],
         ),
@@ -280,6 +290,18 @@ function FilterComponent({
               inputSize={"sm"}
               showLabel={true}
             />
+            {haveFiscalMonthFilter && (
+              <MySelectField
+                inputSize={"sm"}
+                label={"Month"}
+                isRequired={isFiscalMonthRequired}
+                option={{
+                  selectOptions: getFiscalMonthOptionHandler(),
+                  defaultLabel: "Select Type",
+                }}
+                name={QueryStringEnum.MONTH}
+              />
+            )}
             {haveExamTypeFilter && (
               <MySelectField
                 inputSize={"sm"}

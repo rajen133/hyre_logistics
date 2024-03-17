@@ -340,6 +340,12 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.studentDiscount?.list,
       },
       {
+        name: "Invoice",
+        id: "submenu-invoice",
+        business_permission_slug: BusinessPermissionEnum.INVOICE_VIEW,
+        path: PageLinks?.invoice?.list,
+      },
+      {
         name: "Fee Category",
         id: "submenu-fee-category",
         business_permission_slug: BusinessPermissionEnum.FEE_CATEGORY_VIEW,

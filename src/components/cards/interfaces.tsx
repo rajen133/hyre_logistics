@@ -20,6 +20,7 @@ export interface FilterComponentInterface {
     haveLeaveRequestFilter?: boolean;
     haveFromToDateFilter?: boolean;
     hideSectionFilter?: boolean;
+    haveFiscalMonthFilter?: boolean;
     yearType?: YearTypeEnum;
     customSelectFields?: {
       name: string;
@@ -39,6 +40,7 @@ export interface FilterComponentInterface {
     isYearRequired?: boolean;
     isExamRequired?: boolean;
     isGradeRequired?: boolean;
+    isFiscalMonthRequired?: boolean;
   };
   configuration: {
     inputNumberColumns?: number;

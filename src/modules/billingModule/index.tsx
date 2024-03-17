@@ -11,11 +11,35 @@ import {
   GradeFeePage,
   EditGradeFeePage,
   DiscountGradeFeePage,
+  GenerateInvoicePage,
+  InvoicePage,
 } from "./pages";
 
 function Index() {
   return (
     <Route path="/billing" Component={ContextProvider}>
+      <Route path={"invoice"}>
+        <Route
+          path={``}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.INVOICE_VIEW}
+            >
+              <InvoicePage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`generate`}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.INVOICE_GENERATE}
+            >
+              <GenerateInvoicePage />
+            </AuthWrapper>
+          }
+        />
+      </Route>
       <Route path={"fee-category"}>
         <Route
           path={"create"}

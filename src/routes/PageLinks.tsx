@@ -195,6 +195,10 @@ const PageLinks = {
   studentDiscount: {
     list: "/billing/student-discount",
   },
+  invoice: {
+    list: "/billing/invoice",
+    generate: "/billing/invoice/generate",
+  },
   studentAttendance: {
     list: "/students/attendance",
   },
