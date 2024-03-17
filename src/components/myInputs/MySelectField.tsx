@@ -20,7 +20,7 @@ function MySelectField(
     isNiceToHave,
     ...props
   }: MySelectFieldInterface,
-  ref?: ForwardedRef<any>
+  ref?: ForwardedRef<any>,
 ) {
   const [field, meta, helpers] = useField(props);
   let isError = meta.touched && meta.error;
@@ -73,8 +73,8 @@ function MySelectField(
         border: isError
           ? "2px solid red"
           : state.isFocused
-          ? "2px solid #007bff"
-          : provided.border,
+            ? "2px solid #007bff"
+            : provided.border,
         borderRadius: "5px",
         boxShadow: "none",
         // height:
@@ -168,8 +168,8 @@ function MySelectField(
             inputSize === "sm"
               ? "text-[12px]"
               : inputSize === "md"
-              ? "text-[14px]"
-              : "text-[16px]"
+                ? "text-[14px]"
+                : "text-[16px]"
           }`}
         >
           <div>
@@ -180,8 +180,8 @@ function MySelectField(
                   inputSize === "sm"
                     ? "text-[10px]"
                     : inputSize === "md"
-                    ? "text-[12px]"
-                    : "text-[14px]"
+                      ? "text-[12px]"
+                      : "text-[14px]"
                 }`}
               >{`(${abbreviation})`}</span>
             )}
@@ -210,14 +210,14 @@ function MySelectField(
           {...SelectProps}
         />
       )}
-      {isError && (
+      {isError && meta?.error?.trim() && (
         <span
           className={`input_textError ${
             inputSize === "sm"
               ? "text-[12px]"
               : inputSize === "md"
-              ? "text-[14px]"
-              : "text-[16px]"
+                ? "text-[14px]"
+                : "text-[16px]"
           } `}
         >
           * {meta.error}

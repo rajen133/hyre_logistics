@@ -58,7 +58,7 @@ export enum BillDiscountModeTypeEnum {
   ONE_TIME = "one-time",
 }
 
-export interface InvoiceInterface extends GradeGroupFieldInterface {
+export interface InvoiceInterface extends Partial<GradeGroupFieldInterface> {
   id: string;
   month: FiscalMonthEnum;
   student_id: string;
@@ -89,6 +89,33 @@ export interface InvoiceInterface extends GradeGroupFieldInterface {
   print_history: any[];
   generate_history: any[];
   added_by: string;
-
   audit: any[];
+}
+
+export enum PaymentMethodEnum {
+  CASH = "cash",
+  BANK = "bank",
+}
+export interface PaymentInterface extends Partial<GradeGroupFieldInterface> {
+  id: string;
+  type: "cr" | "dr";
+  month: FiscalMonthEnum;
+  student_id: string;
+  invoice_no: string;
+  amount: number;
+  paid_at: string;
+  paid_by: {
+    contact_number: string;
+    name: string;
+    paid_at: string;
+    payment_method?: PaymentMethodEnum;
+    bank_id?: string;
+    ref_number?: string;
+  };
+  created_at: string;
+  updated_at: string;
+  added_by: string;
+
+  // just for form
+  months?: FiscalMonthEnum[];
 }

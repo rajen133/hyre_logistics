@@ -157,6 +157,7 @@ export enum BusinessPermissionEnum {
   "INVOICE_GENERATE" = "invoice-generate",
   "INVOICE_VIEW" = "invoice-view",
   "INVOICE_DELETE" = "invoice-delete",
+  "INVOICE_PAYMENT" = "invoice-payment",
 
   "STUDENT_DISCOUNT_CREATE" = "student-discount-create",
   "STUDENT_DISCOUNT_UPDATE" = "student-discount-update",

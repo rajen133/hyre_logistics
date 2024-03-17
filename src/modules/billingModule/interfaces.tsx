@@ -3,6 +3,8 @@ import {
   FiscalMonthEnum,
   GradeFeeInterface,
   GradeGroupFieldInterface,
+  InvoiceInterface,
+  PaymentInterface,
   StudentBillDiscountInterface,
 } from "interfaces";
 
@@ -20,4 +22,8 @@ export interface StudentDiscountFormInterface
 export interface GradeFeeAlongWithDiscountInterface {
   month: FiscalMonthEnum;
   fees?: Partial<GradeFeeInterface>[];
+}
+
+export interface InvoiceAlongWithPaymentInterface extends InvoiceInterface {
+  payments: PaymentInterface[];
 }

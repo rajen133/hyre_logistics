@@ -9,6 +9,7 @@ import DiscountFeeContextProvider, {
   DiscountFeeContext,
 } from "./DiscountFeeContext";
 import InvoiceContextProvider, { InvoiceContext } from "./InvoiceContext";
+import PaymentContextProvider, { PaymentContext } from "./PaymentContext";
 
 function ContextProvider() {
   return (
@@ -16,7 +17,9 @@ function ContextProvider() {
       <GradeFeeContextProvider>
         <DiscountFeeContextProvider>
           <InvoiceContextProvider>
-            <Outlet />
+            <PaymentContextProvider>
+              <Outlet />
+            </PaymentContextProvider>
           </InvoiceContextProvider>
         </DiscountFeeContextProvider>
       </GradeFeeContextProvider>
@@ -31,5 +34,6 @@ export {
   GradeFeeContext,
   InvoiceContext,
   FeeCategoryContext,
+  PaymentContext,
   DiscountFeeContext,
 };

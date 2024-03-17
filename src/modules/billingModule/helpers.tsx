@@ -3,14 +3,18 @@ import {
   FeeCategoryInterface,
   FiscalMonthEnum,
   GradeFeeInterface,
+  PaymentInterface,
+  PaymentMethodEnum,
   StudentBillDiscountInterface,
 } from "interfaces";
 import * as yup from "yup";
 import {
   GradeFeeFormInterface,
+  InvoiceAlongWithPaymentInterface,
   StudentDiscountFormInterface,
 } from "./interfaces";
-import { GradeGroupFormik } from "utils";
+import { getInvoiceAmountSummary, GradeGroupFormik } from "utils";
+import { useMemo } from "react";
 
 export const FeeCategoryFormikValue = {
   initialValues: (values?: FeeCategoryInterface) => {
@@ -93,4 +97,71 @@ export const StudentDiscountFormik = {
       }),
     ),
   }),
+};
+
+export const InvoicePaymentFormik = {
+  initialValues: (values?: Partial<PaymentInterface>) => {
+    return {
+      student_id: values?.student_id,
+      ...GradeGroupFormik.initialValue(values),
+      type: "cr",
+      months: [],
+      invoice_no: "",
+      amount: 0,
+      paid_by: {
+        name: "",
+        contact_number: "",
+        payment_method: PaymentMethodEnum.CASH,
+        bank_id: "",
+        ref_number: "",
+      },
+    };
+  },
+  validationSchema: yup.object().shape({
+    invoice_no: yup.string().required("Invoice is required"),
+    amount: yup.number().typeError(" ").min(0, " ").required(" "),
+    paid_by: yup.object().shape({
+      name: yup.string().required(" "),
+      contact_number: yup.string().required(" "),
+      payment_method: yup.string().required(" "),
+      bank_id: yup
+        .string()
+        .when("payment_method", ([payment_method], schema) => {
+          if (payment_method == PaymentMethodEnum.BANK)
+            return schema.required(" ");
+          return schema;
+        }),
+      ref_number: yup
+        .string()
+        .when("payment_method", ([payment_method], schema) => {
+          if (payment_method == PaymentMethodEnum.BANK)
+            return schema.required(" ");
+          return schema;
+        }),
+    }),
+  }),
+};
+
+export const getInvoicePaymentAmountDetails = (
+  invoice: InvoiceAlongWithPaymentInterface,
+  feeCategoryOptionsObject: { [id: string]: FeeCategoryInterface },
+) => {
+  const invoiceAmount = getInvoiceAmountSummary(
+    invoice,
+    feeCategoryOptionsObject,
+  );
+  const paidAmount = (() => {
+    let amount = 0;
+    invoice?.payments?.forEach((e) => {
+      amount += e?.amount;
+    });
+    return amount;
+  })();
+  const payableAmount = invoiceAmount?.total_amount?.amount - paidAmount;
+
+  return {
+    paidAmount,
+    payableAmount,
+    invoiceAmount: invoiceAmount?.total_amount?.amount,
+  };
 };
