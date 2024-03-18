@@ -198,6 +198,7 @@ const PageLinks = {
   invoice: {
     list: "/billing/invoice",
     payment: "/billing/invoice/payment",
+    payment_history: "/billing/payment-history",
     generate: "/billing/invoice/generate",
   },
   studentAttendance: {

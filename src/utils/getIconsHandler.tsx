@@ -72,6 +72,7 @@ import { RxCaretSort } from "react-icons/rx";
 import { LuSettings2 } from "react-icons/lu";
 import {
   FaCheckSquare,
+  FaFileExcel,
   FaMinusSquare,
   FaPrint,
   FaRegCalendarTimes,
@@ -83,6 +84,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.EXCEL:
+      return FaFileExcel;
     case IconTypeEnum.PRINT:
       return FaPrint;
     case IconTypeEnum.BILLING:

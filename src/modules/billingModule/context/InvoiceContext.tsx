@@ -9,10 +9,14 @@ import {
   HandlerCallbackInterface,
   InvoiceInterface,
   ModuleDataContextInterface,
+  PaymentInterface,
 } from "interfaces";
 
 interface ContextInterface
   extends ModuleDataContextInterface<InvoiceInterface> {
+  isPaymentLoading: boolean;
+  paymentLists: PaymentInterface[];
+  getPaymentHistoryHandler(query: any): any;
   generateInvoiceHandler(query: any): Promise<InvoiceInterface[]>;
 }
 
@@ -20,7 +24,10 @@ export const InvoiceContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   isLoading: false,
   lists: [],
+  isPaymentLoading: false,
   details: undefined,
+  paymentLists: [],
+  getPaymentHistoryHandler(query: any) {},
   async generateInvoiceHandler(query: any) {
     return [];
   },
@@ -39,6 +46,8 @@ const DataContextProvider = ({ children }) => {
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
+  const [isPaymentLoading, setPaymentLoading] = useState(false);
+  const [paymentLists, setPaymentLists] = useState([]);
   const [details, setDetails] = useState(null);
   async function generateInvoiceHandler(query) {
     try {
@@ -52,6 +61,20 @@ const DataContextProvider = ({ children }) => {
     } finally {
     }
   }
+  const getPaymentHistoryHandler = async (query) => {
+    try {
+      setPaymentLoading(true);
+      let res = await getApi(apiUrl.payment.get_list, {
+        ...query,
+      });
+      const data = res?.data;
+      setPaymentLists(data);
+    } catch (err) {
+      setErrorState(true, err?.message);
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
   const dataHandlers = {
     getListsHandler: async (query) => {
       try {
@@ -98,6 +121,9 @@ const DataContextProvider = ({ children }) => {
     isDetailsLoading,
     details,
     lists,
+    isPaymentLoading,
+    paymentLists,
+    getPaymentHistoryHandler,
     generateInvoiceHandler: generateInvoiceHandler,
     handlers: dataHandlers,
   };

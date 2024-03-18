@@ -6,6 +6,7 @@ import DiscountGradeFeePage from "./DiscountGradeFeePage";
 import GenerateInvoicePage from "./GenerateInvoicePage";
 import InvoicePage from "./InvoicePage";
 import InvoicePaymentPage from "./InvoicePaymentPage";
+import PaymentListPage from "./PaymentListPage";
 
 export {
   InvoicePaymentPage,
@@ -16,4 +17,5 @@ export {
   GenerateInvoicePage,
   InvoicePage,
   DiscountGradeFeePage,
+  PaymentListPage,
 };
