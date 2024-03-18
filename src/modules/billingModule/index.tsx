@@ -13,6 +13,7 @@ import {
   DiscountGradeFeePage,
   GenerateInvoicePage,
   InvoicePage,
+  InvoicePaymentPage,
 } from "./pages";
 
 function Index() {
@@ -26,6 +27,16 @@ function Index() {
               business_permission={BusinessPermissionEnum.INVOICE_VIEW}
             >
               <InvoicePage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`payment`}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.INVOICE_PAYMENT}
+            >
+              <InvoicePaymentPage />
             </AuthWrapper>
           }
         />

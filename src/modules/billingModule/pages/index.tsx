@@ -5,8 +5,10 @@ import EditGradeFeePage from "./EditGradeFeePage";
 import DiscountGradeFeePage from "./DiscountGradeFeePage";
 import GenerateInvoicePage from "./GenerateInvoicePage";
 import InvoicePage from "./InvoicePage";
+import InvoicePaymentPage from "./InvoicePaymentPage";
 
 export {
+  InvoicePaymentPage,
   FeeCategoryPage,
   EditFeeCategoryPage,
   GradeFeePage,

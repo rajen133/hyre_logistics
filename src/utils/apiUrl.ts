@@ -309,6 +309,10 @@ export default {
     post_generate: "/billing/api/v1/invoices",
     delete: (itemID: string) => `/billing/api/v1/invoices/${itemID}`,
   },
+  payment: {
+    get_list: "/billing/api/v1/payments",
+    post_take_payment: "/billing/api/v1/payments",
+  },
   student_discount: {
     get_lists: "/billing/api/v1/student-discount",
     post_add: "/billing/api/v1/student-discount/bulk",

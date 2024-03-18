@@ -18,6 +18,7 @@ import {
   InformationInterface,
   LeaveRequestStatusEnum,
   LevelInterface,
+  PaymentMethodEnum,
   QuestionCategoryInterface,
   QuestionTypeEnum,
   RackInterface,
@@ -399,6 +400,18 @@ export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
     {
       label: "Discarded",
       value: BookConditionEnum.NEED_TO_DISCARD,
+    },
+  ];
+};
+export const getPaymentMethodHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Cash",
+      value: PaymentMethodEnum.CASH,
+    },
+    {
+      label: "Bank",
+      value: PaymentMethodEnum.BANK,
     },
   ];
 };

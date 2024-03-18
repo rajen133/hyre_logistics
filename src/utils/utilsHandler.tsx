@@ -1,6 +1,8 @@
 import {
   BillDiscountTypeEnum,
   BookStatusEnum,
+  FeeCategoryInterface,
+  InvoiceInterface,
   SelectOptionInterface,
   TargetEnum,
 } from "interfaces";
@@ -73,9 +75,9 @@ export function capitalizeAfterSpace(str: string) {
     .join(" ");
 }
 export function getFullNameHandler(student: {
-  first_name;
-  middle_name;
-  last_name;
+  first_name: string;
+  middle_name: string;
+  last_name: string;
 }) {
   return `${student?.first_name || ""} ${student?.middle_name || ""} ${
     student?.last_name || ""
@@ -269,5 +271,79 @@ export const getDiscountSummaryHandler = ({
     discount_amount: temp_discount_amount,
     sub_total: temp_sub_total_amount,
     discount_percentage: temp_discount_percentage,
+  };
+};
+
+export const getInvoiceAmountSummary = (
+  invoice: InvoiceInterface,
+  feeCategoryOptionsObject: { [id: string]: FeeCategoryInterface },
+) => {
+  const sub_total_amount = (() => {
+    let taxable = 0,
+      non_taxable = 0;
+    invoice?.invoice?.fees &&
+      Object.values(invoice?.invoice?.fees)?.forEach((e) => {
+        if (feeCategoryOptionsObject?.[e?.fee_category_id]?.is_taxable) {
+          taxable += e?.amount;
+        } else {
+          non_taxable += e?.amount;
+        }
+      });
+
+    return {
+      taxable,
+      non_taxable,
+    };
+  })();
+  const discount_amount = (() => {
+    let taxable = 0,
+      non_taxable = 0;
+    invoice?.invoice?.discount &&
+      Object.values(invoice?.invoice?.discount)?.forEach((e) => {
+        if (feeCategoryOptionsObject?.[e?.fee_category_id]?.is_taxable) {
+          taxable += e?.amount;
+        } else {
+          non_taxable += e?.amount;
+        }
+      });
+
+    return {
+      taxable,
+      non_taxable,
+    };
+  })();
+  const discountedAmount = (() => {
+    return {
+      taxable: sub_total_amount?.taxable - discount_amount?.taxable || 0,
+      non_taxable:
+        sub_total_amount?.non_taxable - discount_amount?.non_taxable || 0,
+    };
+  })();
+  const taxAmount = discountedAmount?.taxable * 0.01; // 1% tax
+  const totalAmount = (() => {
+    return (
+      discountedAmount?.non_taxable + (discountedAmount?.taxable + taxAmount)
+    );
+  })();
+
+  return {
+    sub_total_amount: {
+      taxable: sub_total_amount?.taxable,
+      non_taxable: sub_total_amount?.non_taxable,
+    },
+    discount_amount: {
+      taxable: discount_amount?.taxable,
+      non_taxable: discount_amount?.non_taxable,
+    },
+    discounted_amount: {
+      taxable: discountedAmount?.taxable,
+      non_taxable: discountedAmount?.non_taxable,
+    },
+    tax_amount: taxAmount,
+    total_amount: {
+      taxable: discountedAmount?.taxable + taxAmount,
+      non_taxable: discountedAmount?.non_taxable,
+      amount: totalAmount,
+    },
   };
 };
