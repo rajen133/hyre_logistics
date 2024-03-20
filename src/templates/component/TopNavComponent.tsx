@@ -30,7 +30,8 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
     <div className={"flex items-center justify-between py-4 "}>
       <div className={"flex flex-col"}>
         <h1 className={"font-displayBold text-[22px]"} id="top-nav-title">
-          {title}
+          {title?.slice(0, 50)}
+          {title?.length > 50 && "...."}
         </h1>
         {filterBreadcrumb?.length > 0 && (
           <div className={"flex gap-2"}>

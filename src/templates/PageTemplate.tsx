@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { PageTemplateInterface } from "./template.interface";
 import { TopNavComponent } from "./component";
 import { AppContext } from "context";
@@ -17,9 +17,17 @@ function PageTemplate({
 }: PageTemplateInterface) {
   const navigate = useNavigate();
   const {
-    state: { isAuthenticated },
+    state: { isAuthenticated, havePageError, pageErrorMessage },
+    handlers,
   } = useContext(AppContext);
   const LeftArrow = getIconHelper(IconTypeEnum.LEFT_ARROW);
+  useEffect(() => {
+    return () => {
+      if (typeof handlers?.setPageErrorHandler === "function") {
+        handlers?.setPageErrorHandler(false, undefined);
+      }
+    };
+  }, []);
 
   return (
     <div
@@ -51,7 +59,18 @@ function PageTemplate({
           !transparentBg ? "bg-white  p-5" : " py-2"
         } rounded-md  overflow-x-scroll `}
       >
-        {children}
+        {havePageError ? (
+          <div className={"flex flex-col gap-2 text-center mt-10 "}>
+            <span className={"text-[25px] font-displaySemiBold"}>
+              Page Error
+            </span>
+            <span className={"text-[14px] text-gray-500"}>
+              {pageErrorMessage}
+            </span>
+          </div>
+        ) : (
+          children
+        )}
       </div>
       {isFloatingLogButton && (
         <div

@@ -27,6 +27,8 @@ export interface FilterComponentInterface {
       options: SelectOptionInterface[];
       label?: string;
       placeholder?: string;
+      isCreatable?: boolean;
+      isMultiple?: boolean;
     }[];
     customTextFields?: {
       name: string;

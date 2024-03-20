@@ -238,7 +238,8 @@ function FilterComponent({
         to: to || "",
         month: month || "",
         ...Object.fromEntries(
-          customSelectFields?.map((e) => [e?.name, ""]) ?? [],
+          customSelectFields?.map((e) => [e?.name, e?.isMultiple ? [] : ""]) ??
+            [],
         ),
         ...Object.fromEntries(
           customTextFields?.map((e) => [e?.name, ""]) ?? [],
@@ -409,6 +410,7 @@ function FilterComponent({
               customSelectFields?.map((e, key) => {
                 return (
                   <MySelectField
+                    isCreatable={e?.isCreatable}
                     key={key}
                     inputSize={"sm"}
                     name={e?.name}
@@ -463,20 +465,28 @@ function FilterComponent({
               />
             )}
           </div>
+
           <div
             className={`flex items-end ${
               !configuration?.showInLineFilterButton &&
-              "justify-end border-t-[1px] mt-2 pt-2"
+              ` ${
+                configuration?.filterLeftChildren
+                  ? "justify-between"
+                  : "justify-end"
+              } border-t-[1px] mt-2 pt-2`
             } gap-2`}
           >
-            <MyButton
-              type={"submit"}
-              isOutline
-              name={"Filter"}
-              iconType={IconTypeEnum.FILTER}
-              size={"sm"}
-            />
-            {configuration?.filterRightChildren}
+            {configuration?.filterLeftChildren}
+            <div className={"flex items-center gap-2"}>
+              <MyButton
+                type={"submit"}
+                isOutline
+                name={"Filter"}
+                iconType={IconTypeEnum.FILTER}
+                size={"sm"}
+              />
+              {configuration?.filterRightChildren}
+            </div>
           </div>
         </div>
       </Form>

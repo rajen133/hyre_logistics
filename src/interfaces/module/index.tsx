@@ -25,3 +25,4 @@ export * from "./platformSetting.interface";
 export * from "./permission.interface";
 export * from "./notification.interface";
 export * from "./billing.interface";
+export * from "./forum.interface";

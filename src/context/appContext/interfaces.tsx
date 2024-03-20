@@ -19,18 +19,21 @@ export interface AppContextInterface {
     activeYear: string;
     fiscalActiveYear: string;
     librarySettings: Partial<LibrarySettingInterface>;
+    havePageError: boolean;
+    pageErrorMessage: string;
   };
   handlers: {
-    logoutHandler();
-    loginHandler(token: string);
-    setLoadingState(status: boolean);
-    setAuthLoadingState(status: boolean);
-    setSuccessState(flag: boolean, message?: string);
-    setErrorState(flag: boolean, message?: string);
-    setInfoState(flag: boolean, message?: string);
-    getCurrentProfileHandler();
-    setActiveYearHandler(yearID: string, isFiscalYear?: boolean);
-    getLibrarySettingHandler();
-    changePasswordHandler(values, callback: HandlerCallbackInterface);
+    logoutHandler(): any;
+    loginHandler(token: string): any;
+    setLoadingState(status: boolean): any;
+    setAuthLoadingState(status: boolean): any;
+    setSuccessState(flag: boolean, message?: string): any;
+    setErrorState(flag: boolean, message?: string): any;
+    setInfoState(flag: boolean, message?: string): any;
+    setPageErrorHandler(flag: boolean, message?: string): any;
+    getCurrentProfileHandler(): any;
+    setActiveYearHandler(yearID: string, isFiscalYear?: boolean): any;
+    getLibrarySettingHandler(): any;
+    changePasswordHandler(values: any, callback: HandlerCallbackInterface): any;
   };
 }

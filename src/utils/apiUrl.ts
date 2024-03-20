@@ -319,4 +319,26 @@ export default {
     put_edit: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
   },
+  forum: {
+    get_lists: "/forum/api/v1/queries",
+    get_details: (forum_id: string) => `/forum/api/v1/queries/${forum_id}`,
+    post_add: "/forum/api/v1/queries",
+    put_edit: (forum_id: string) => `/forum/api/v1/queries/${forum_id}`,
+    put_addComment: (forum_id: string) =>
+      `/forum/api/v1/queries/${forum_id}/comment`,
+    put_editComment: (forum_id: string, comment_id: string) =>
+      `/forum/api/v1/queries/${forum_id}/comment/${comment_id}`,
+    put_addReply: (forum_id: string, comment_id: string) =>
+      `/forum/api/v1/queries/${forum_id}/${comment_id}/reply`,
+    put_editReply: (forum_id: string, comment_id: string, reply_id: string) =>
+      `/forum/api/v1/queries/${forum_id}/${comment_id}/reply/${reply_id}`,
+    put_vote: (forum_id: string) => `/forum/api/v1/queries/${forum_id}/vote`,
+    put_vote_comment: (forum_id: string, comment_id: string) =>
+      `/forum/api/v1/queries/${forum_id}/${comment_id}/vote`,
+    delete: (item_id: string) => `/forum/api/v1/queries/${item_id}`,
+    delete_comment: (forum_id: string, comment_id: string) =>
+      `/forum/api/v1/queries/${forum_id}/comment/${comment_id}`,
+    delete_reply: (forum_id: string, comment_id: string, reply_id: string) =>
+      `/forum/api/v1/queries/${forum_id}/${comment_id}/reply/${reply_id}`,
+  },
 };

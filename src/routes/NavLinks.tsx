@@ -496,6 +496,12 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum.FORUM),
+    name: "Forum",
+    path: PageLinks?.forum?.list,
+    id: "forum",
+  },
+  {
     icon: getIconHelper(IconTypeEnum.SETTING),
     name: "Preference",
     path: PageLinks?.profile?.preference,
