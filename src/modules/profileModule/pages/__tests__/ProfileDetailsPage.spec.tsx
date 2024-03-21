@@ -18,6 +18,7 @@ const ProfileDetails: Partial<UserInterface> = {
   role: {
     role: "Admin",
     slug: "admin",
+    id: "",
   },
   email: "john@gmail.com",
 };
@@ -38,7 +39,7 @@ describe("<ProfileDetailsPage/>", () => {
         }}
       >
         <ProfileDetailsPage />
-      </AppContext.Provider>
+      </AppContext.Provider>,
     );
     expect(screen.getByText(ProfileDetails.name)).toBeInTheDocument();
     expect(screen.getByText(ProfileDetails.email)).toBeInTheDocument();
@@ -46,7 +47,7 @@ describe("<ProfileDetailsPage/>", () => {
     expect(screen.getByText(ProfileDetails.tenant.name)).toBeInTheDocument();
     expect(screen.getByText(ProfileDetails.tenant.email)).toBeInTheDocument();
     expect(
-      screen.getByText(ProfileDetails.tenant.contact_number)
+      screen.getByText(ProfileDetails.tenant.contact_number),
     ).toBeInTheDocument();
     expect(screen.getByAltText("profile-image")).toBeInTheDocument();
     expect(screen.getByAltText("organization-image")).toBeInTheDocument();

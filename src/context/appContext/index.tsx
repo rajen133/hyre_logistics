@@ -16,6 +16,7 @@ import { Api } from "services";
 import { useConfirmHook } from "hooks";
 
 import { AppContextInterface } from "./interfaces";
+import { boolean, string } from "yup";
 
 export const AppContext = createContext<AppContextInterface>({
   state: {
@@ -32,8 +33,11 @@ export const AppContext = createContext<AppContextInterface>({
     activeYear: "",
     fiscalActiveYear: "",
     librarySettings: undefined,
+    havePageError: false,
+    pageErrorMessage: "",
   },
   handlers: {
+    setPageErrorHandler(flag: boolean, message?: string): any {},
     setAuthLoadingState(status: boolean) {},
     getCurrentProfileHandler() {},
     logoutHandler() {},
@@ -50,6 +54,8 @@ export const AppContext = createContext<AppContextInterface>({
 
 const AppProvider = ({ children }) => {
   const [isLoading, setLoading] = useState(false);
+  const [havePageError, setPageError] = useState(false);
+  const [pageErrorMessage, setPageErrorMessage] = useState("");
   const [isError, setError] = useState(false);
   const [isInfo, setInfo] = useState(false);
   const [isActionSuccess, setActionSuccess] = useState(false);
@@ -131,6 +137,10 @@ const AppProvider = ({ children }) => {
     } finally {
       setLoadingState(false);
     }
+  };
+  const setPageErrorHandler = (state: boolean, message: string) => {
+    setPageError(state);
+    setPageErrorMessage(message);
   };
 
   useEffect(() => {
@@ -223,6 +233,8 @@ const AppProvider = ({ children }) => {
       activeYear,
       fiscalActiveYear,
       librarySettings,
+      havePageError,
+      pageErrorMessage,
     },
     handlers: {
       loginHandler,
@@ -236,6 +248,7 @@ const AppProvider = ({ children }) => {
       setActiveYearHandler,
       getLibrarySettingHandler,
       changePasswordHandler,
+      setPageErrorHandler,
     },
   };
 

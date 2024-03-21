@@ -6,17 +6,22 @@ export interface NameValueTextInterface {
   containerStyle?: string;
   isLoading?: boolean;
   alignDirection?: "col" | "row";
-  onValueClickHandler?();
+  onValueClickHandler?(): any;
   abbreviation?: string;
   isNiceToHave?: boolean;
 }
 
 export interface UserTableProfileInterface {
-  details: {
-    firstName: string;
-    middleName: string;
-    lastName: string;
-    profile: string;
+  details?: {
+    firstName?: string;
+    middleName?: string;
+    lastName?: string;
+    profile?: string;
+    role?: string;
   };
-  onClick?();
+  configuration?: {
+    show_role?: boolean;
+    size?: "sm" | "default";
+  };
+  onClick?(): any;
 }

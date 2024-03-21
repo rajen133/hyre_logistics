@@ -28,7 +28,7 @@ function MySelectField(
   const isMultiple = Array.isArray(field?.value);
   const selectOptions = useMemo(() => {
     if (!isMultiple) return option?.selectOptions;
-    if (field?.value?.length === option?.selectOptions?.length) {
+    if (field?.value?.length === option?.selectOptions?.length || isCreatable) {
       return [...(option?.selectOptions || [])];
     } else {
       return [{ label: "All", value: "all" }, ...(option?.selectOptions || [])];

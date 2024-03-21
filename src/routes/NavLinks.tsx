@@ -352,6 +352,12 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.invoice?.payment,
       },
       {
+        name: "Payment History",
+        id: "submenu-payment-history",
+        business_permission_slug: BusinessPermissionEnum.INVOICE_PAYMENT,
+        path: PageLinks?.invoice?.payment_history,
+      },
+      {
         name: "Fee Category",
         id: "submenu-fee-category",
         business_permission_slug: BusinessPermissionEnum.FEE_CATEGORY_VIEW,
@@ -488,6 +494,12 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.userLevel?.studentAttributeManagement,
       },
     ],
+  },
+  {
+    icon: getIconHelper(IconTypeEnum.FORUM),
+    name: "Forum",
+    path: PageLinks?.forum?.list,
+    id: "forum",
   },
   {
     icon: getIconHelper(IconTypeEnum.SETTING),

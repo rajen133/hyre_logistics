@@ -89,6 +89,7 @@ export interface InvoiceInterface extends Partial<GradeGroupFieldInterface> {
   print_history: any[];
   generate_history: any[];
   added_by: string;
+
   audit: any[];
 }
 
@@ -96,9 +97,13 @@ export enum PaymentMethodEnum {
   CASH = "cash",
   BANK = "bank",
 }
+export enum TransactionTypeEnum {
+  CREDIT = "cr",
+  DEBIT = "dr",
+}
 export interface PaymentInterface extends Partial<GradeGroupFieldInterface> {
   id: string;
-  type: "cr" | "dr";
+  type: TransactionTypeEnum;
   month: FiscalMonthEnum;
   student_id: string;
   invoice_no: string;
@@ -115,7 +120,7 @@ export interface PaymentInterface extends Partial<GradeGroupFieldInterface> {
   created_at: string;
   updated_at: string;
   added_by: string;
-
+  invoice?: InvoiceInterface;
   // just for form
   months?: FiscalMonthEnum[];
 }

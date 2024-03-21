@@ -75,4 +75,5 @@ type formikTextAreaType = React.InputHTMLAttributes<HTMLTextAreaElement> &
 export interface MyTextAreaFieldInterface extends formikTextAreaType {
   abbreviation?: string;
   isNiceToHave?: boolean;
+  type?: "normal" | "text-editor";
 }

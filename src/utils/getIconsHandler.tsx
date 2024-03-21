@@ -64,18 +64,31 @@ import {
   IoLibraryOutline,
 } from "react-icons/io5";
 import { RiKey2Line, RiListCheck3, RiLockPasswordLine } from "react-icons/ri";
-import { TbCirclesRelation, TbMail, TbReportAnalytics } from "react-icons/tb";
+import {
+  TbArrowBigDown,
+  TbArrowBigDownFilled,
+  TbArrowBigUp,
+  TbArrowBigUpFilled,
+  TbCirclesRelation,
+  TbMail,
+  TbReportAnalytics,
+} from "react-icons/tb";
 import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 import { GoDotFill } from "react-icons/go";
 import { LiaBookReaderSolid } from "react-icons/lia";
 import { RxCaretSort } from "react-icons/rx";
-import { LuSettings2 } from "react-icons/lu";
+import {
+  LuArrowBigDownDash,
+  LuArrowBigUpDash,
+  LuSettings2,
+} from "react-icons/lu";
 import {
   FaCheckSquare,
+  FaFileExcel, FaForumbee,
   FaMinusSquare,
   FaPrint,
   FaRegCalendarTimes,
-  FaRegSquare,
+  FaRegSquare
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
 
@@ -83,6 +96,18 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.DISLIKE:
+      return TbArrowBigDown;
+    case IconTypeEnum.LIKE:
+      return TbArrowBigUp;
+    case IconTypeEnum.DISLIKE_FILL:
+      return TbArrowBigDownFilled;
+    case IconTypeEnum.LIKE_FILL:
+      return TbArrowBigUpFilled;
+    case IconTypeEnum.FORUM:
+      return FaForumbee;
+    case IconTypeEnum.EXCEL:
+      return FaFileExcel;
     case IconTypeEnum.PRINT:
       return FaPrint;
     case IconTypeEnum.BILLING:

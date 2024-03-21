@@ -1,0 +1,171 @@
+import React, { useContext, useEffect } from "react";
+import { InvoiceContext } from "../context";
+import { PageTemplate } from "templates";
+import { FilterComponent, MyButton } from "components";
+import { Table } from "antd";
+import { usePageQueryHook } from "hooks";
+import moment from "moment";
+import { IconTypeEnum, TransactionTypeEnum, YearTypeEnum } from "interfaces";
+import { capitalizeAfterSpace, commaSeparator } from "utils";
+import { Excel } from "antd-table-saveas-excel";
+import { OptionContext } from "context";
+
+function PaymentListPage() {
+  const { getPaymentHistoryHandler, isPaymentLoading, paymentLists } =
+    useContext(InvoiceContext);
+  const {
+    optionObjects: { gradeOptionsObject, streamOptionsObject },
+  } = useContext(OptionContext);
+  const { year_id, grade_id, from, to, stream_id, level_id, section_id } =
+    usePageQueryHook();
+  const query = {
+    year: year_id,
+    grades: grade_id,
+    from,
+    to,
+    streams: stream_id,
+    levels: level_id,
+    sections: section_id,
+  };
+  useEffect(() => {
+    getPaymentHistoryHandler(query);
+  }, [year_id, grade_id, from, to, stream_id, level_id]);
+  const exportHandler = () => {
+    const excel = new Excel();
+    excel.defaultTheadCellStyle = {
+      background: "f1f1f1",
+      color: "black",
+      fontSize: 12,
+      bold: true,
+      border: true,
+      v: "center",
+      wrapText: true,
+    };
+    excel
+      .addSheet("payment_history")
+      .addColumns(tempCols)
+      .addDataSource(paymentLists)
+
+      .saveAs("payment_history.xlsx");
+  };
+
+  const tempCols = [
+    {
+      key: 1,
+      title: "S.No.",
+      width: 60,
+      dataIndex: "key",
+      render: (text, record, index) => {
+        return index + 1;
+      },
+    },
+    {
+      key: 2,
+      title: "Student",
+      dataIndex: "invoice",
+      ellipse: true,
+      render: (text) => {
+        return text?.invoice?.student?.name || "-";
+      },
+    },
+    {
+      key: 10,
+      title: "Grade",
+      dataIndex: "grade_id",
+      ellipse: true,
+      render: (text, record) => {
+        const value = gradeOptionsObject[text]?.name;
+        if (record?.stream_id) {
+          value.concat(` ${streamOptionsObject[record?.stream_id]?.name}`);
+        }
+        return value;
+      },
+    },
+    {
+      key: 3,
+      title: "Invoice No.",
+      dataIndex: "invoice",
+      ellipse: true,
+      render: (text) => {
+        return text.invoice_no || "-";
+      },
+    },
+    {
+      key: 4,
+      title: "Paid at",
+      dataIndex: "paid_at",
+      ellipse: true,
+      render: (text, record, index) => {
+        return moment(text)?.format("YYYY-MM-DD hh:mm A");
+      },
+    },
+    {
+      key: 5,
+      title: "Paid by",
+      dataIndex: "type",
+      render: (text, record) => {
+        return record?.paid_by?.name || "-";
+      },
+    },
+    {
+      key: 6,
+      title: "Method",
+      dataIndex: "paid_by.payment_method",
+      render: (text, record) => {
+        return capitalizeAfterSpace(record?.paid_by?.payment_method) || "-";
+      },
+    },
+    {
+      key: 7,
+      title: "Amount (Rs.)",
+      dataIndex: "amount",
+      render: (text) => {
+        return commaSeparator(text) || "-";
+      },
+    },
+  ];
+
+  return (
+    <PageTemplate
+      title={"Payment History"}
+      breadcrumb={[
+        {
+          name: "Bill",
+        },
+      ]}
+    >
+      <div className={"flex flex-col gap-2"}>
+        <FilterComponent
+          inputFields={{
+            haveYearFilter: true,
+            haveFromToDateFilter: true,
+            haveGradeGroupFilter: true,
+            yearType: YearTypeEnum.FISCAL,
+          }}
+          configuration={{
+            inputNumberColumns: 6,
+            filterRightChildren: (
+              <div>
+                <MyButton
+                  name={"Export"}
+                  size={"sm"}
+                  iconType={IconTypeEnum.EXCEL}
+                  onClick={exportHandler}
+                />
+              </div>
+            ),
+          }}
+        />
+        <Table
+          loading={isPaymentLoading}
+          bordered
+          dataSource={paymentLists}
+          columns={tempCols}
+          pagination={false}
+        />
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default PaymentListPage;

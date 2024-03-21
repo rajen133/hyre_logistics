@@ -6,15 +6,16 @@ import "./index.css";
 import "reactjs-popup/dist/index.css";
 import "react-toastify/dist/ReactToastify.css";
 import "react-loading-skeleton/dist/skeleton.css";
+import "react-quill/dist/quill.snow.css";
 
 const root = ReactDOM.createRoot(
-  document.getElementById("root") as HTMLElement
+  document.getElementById("root") as HTMLElement,
 );
 root.render(
   // <React.StrictMode>
   <BrowserRouter>
     <App />
-  </BrowserRouter>
+  </BrowserRouter>,
   // </React.StrictMode>
 );
 

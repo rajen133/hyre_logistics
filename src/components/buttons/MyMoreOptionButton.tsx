@@ -32,9 +32,14 @@ export default function MoreOptionsButton({
           const isLastItem = options?.length - 1 === key;
           return (
             <div
+              style={
+                e?.color && {
+                  color: e?.color,
+                }
+              }
               className={`flex items-center gap-2 ${
                 !isLastItem && "border-b-2"
-              } px-2 py-2 text-primary text-[14px] cursor-pointer hover:bg-gray-100`}
+              } px-2 py-2 text-primary text-[14px] cursor-pointer hover:bg-gray-100 }`}
               key={key}
               onClick={() => e.handler()}
             >

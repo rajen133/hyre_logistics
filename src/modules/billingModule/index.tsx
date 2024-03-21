@@ -6,19 +6,30 @@ import { BusinessPermissionEnum, ParamsStringEnum } from "interfaces";
 
 import ContextProvider from "./context";
 import {
-  EditFeeCategoryPage,
-  FeeCategoryPage,
-  GradeFeePage,
-  EditGradeFeePage,
   DiscountGradeFeePage,
+  EditFeeCategoryPage,
+  EditGradeFeePage,
+  FeeCategoryPage,
   GenerateInvoicePage,
+  GradeFeePage,
   InvoicePage,
   InvoicePaymentPage,
+  PaymentListPage,
 } from "./pages";
 
 function Index() {
   return (
     <Route path="/billing" Component={ContextProvider}>
+      <Route
+        path={"payment-history"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.INVOICE_PAYMENT}
+          >
+            <PaymentListPage />
+          </AuthWrapper>
+        }
+      />
       <Route path={"invoice"}>
         <Route
           path={``}

@@ -2,6 +2,7 @@ import React from "react";
 import { render, screen } from "utils/test-utils";
 import PageTemplate from "./PageTemplate";
 import { AppContext } from "../context";
+import { string } from "yup";
 
 describe("<PageTemplate/>", () => {
   test("should render PageTemplate", () => {
@@ -10,15 +11,23 @@ describe("<PageTemplate/>", () => {
   });
   test("should render TopNavComponent if authenticated", () => {
     render(
-      <AppContext.Provider value={{ state: { isAuthenticated: true } }}>
+      <AppContext.Provider
+        value={{
+          state: { isAuthenticated: true },
+          handlers: {
+            setPageErrorHandler(flag: boolean, message?: string): any {},
+            loginHandler(token: string): any {},
+          },
+        }}
+      >
         <PageTemplate title={"Dashboard"} breadcrumb={[]} />
-      </AppContext.Provider>
+      </AppContext.Provider>,
     );
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
   });
   test("should render floating log button if isFloatingLogButton true", () => {
     render(
-      <PageTemplate isFloatingLogButton title={"Dashboard"} breadcrumb={[]} />
+      <PageTemplate isFloatingLogButton title={"Dashboard"} breadcrumb={[]} />,
     );
     expect(screen.getByTestId("changeLog-button-float")).toBeInTheDocument();
   });
@@ -28,7 +37,7 @@ describe("<PageTemplate/>", () => {
         <div>
           <span>Testing Page</span>
         </div>
-      </PageTemplate>
+      </PageTemplate>,
     );
     expect(screen.getByText("Testing Page")).toBeInTheDocument();
   });

@@ -198,6 +198,7 @@ const PageLinks = {
   invoice: {
     list: "/billing/invoice",
     payment: "/billing/invoice/payment",
+    payment_history: "/billing/payment-history",
     generate: "/billing/invoice/generate",
   },
   studentAttendance: {
@@ -206,6 +207,13 @@ const PageLinks = {
   leaveRequest: {
     list: "/students/leave-request",
     request: "/students/leave-request/request",
+  },
+  forum: {
+    list: "/forum",
+    my_list: "/forum/my",
+    create: "/forum/create",
+    edit: (id: string) => `/forum/edit/${id}`,
+    details: (id: string) => `/forum/details/${id}`,
   },
 };
 

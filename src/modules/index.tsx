@@ -23,8 +23,10 @@ import NotificationRoutes from "./notificationModule";
 import LibraryRoutes from "./libraryModule";
 import AccessControlRoutes from "./accessControlModule";
 import BillingRoutes from "./billingModule";
+import ForumRoutes from "./forumModule";
 
 export {
+  ForumRoutes,
   BillingRoutes,
   AccessControlRoutes,
   LibraryRoutes,

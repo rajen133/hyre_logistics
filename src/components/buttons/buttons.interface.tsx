@@ -15,7 +15,8 @@ export interface MyButtonInterface
 export interface MyMoreOptionsButtonInterface {
   options?: {
     name: string;
-    handler();
+    handler(): any;
+    color?: string;
   }[];
   width?: string;
 }
