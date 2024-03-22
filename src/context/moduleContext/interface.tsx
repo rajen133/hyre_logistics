@@ -1,4 +1,5 @@
 import {
+  AssignmentInterface,
   DashboardAttendanceInterface,
   EventInterface,
   NoticeInterface,
@@ -6,6 +7,7 @@ import {
 
 export interface DashboardContextInterface {
   isLoading: boolean;
+  isAssignmentLoading: boolean;
   details: {
     totalStudents: number;
     totalTeacher: number;
@@ -20,14 +22,16 @@ export interface DashboardContextInterface {
   events: {
     [date: string]: EventInterface[];
   };
+  myAssignments: AssignmentInterface[];
   notices: NoticeInterface[];
   handlers: {
-    getCountHandler();
-    getEventHandler(query);
-    getNoticeHandler();
-    getStudentAttendanceHandler();
-    getTodaysAttendanceHandler(query);
-    noticeSeenHandler(notice_id: string);
-    addNoticeHandler(notice: NoticeInterface);
+    getCountHandler(): any;
+    getEventHandler(query: any): any;
+    getAssignmentHandler(query: any): any;
+    getNoticeHandler(): any;
+    getStudentAttendanceHandler(): any;
+    getTodaysAttendanceHandler(query: any): any;
+    noticeSeenHandler(notice_id: string): any;
+    addNoticeHandler(notice: NoticeInterface): any;
   };
 }

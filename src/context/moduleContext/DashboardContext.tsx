@@ -10,6 +10,7 @@ import { DashboardContextInterface } from "./interface";
 
 export const DashboardContext = createContext<DashboardContextInterface>({
   isLoading: false,
+  isAssignmentLoading: false,
   attendance: {
     studentAttendance: [],
     staffAttendance: [],
@@ -21,9 +22,11 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     totalStudents: 0,
     totalTeacher: 0,
   },
+  myAssignments: [],
   notices: [],
   events: {},
   handlers: {
+    getAssignmentHandler(query) {},
     getCountHandler() {},
     getEventHandler(query) {},
     getNoticeHandler() {},
@@ -39,9 +42,11 @@ const DataContextProvider = ({ children }) => {
     state: { profileDetails },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
+  const [isAssignmentLoading, setIsAssignmentLoading] = useState(false);
   const [studentAttendance, setStudentAttendance] = useState({});
   const [studentTodaysAttendance, setStudentTodaysAttendance] = useState({});
 
+  const [myAssignments, setMyAssignments] = useState([]);
   const [staffAttendance, setStaffAttendance] = useState([]);
   const [teacherAttendance, setTeacherAttendance] = useState([]);
   const [notices, setNotices] = useState<NoticeInterface[]>([]);
@@ -53,6 +58,19 @@ const DataContextProvider = ({ children }) => {
   });
   const { getApi, postApi } = Api();
   const handlers = {
+    getAssignmentHandler: async (query: any) => {
+      try {
+        setIsAssignmentLoading(true);
+        const res = await getApi(
+          apiUrl?.assignment?.get_student_assignments,
+          query,
+        );
+        setMyAssignments(res?.data);
+      } catch (err) {
+      } finally {
+        setIsAssignmentLoading(false);
+      }
+    },
     async getCountHandler() {
       try {
         const res = await Promise.all([
@@ -77,7 +95,9 @@ const DataContextProvider = ({ children }) => {
 
         let events = {};
         res?.data?.forEach((e) => {
-          let dateString = moment(e?.date)?.format("DD MMM YYYY")?.toString();
+          let dateString = moment(e?.date)
+            ?.format("DD MMM YYYY")
+            ?.toString();
           if (events[dateString]) {
             events[dateString] = [...events[dateString], e];
           } else {
@@ -114,7 +134,7 @@ const DataContextProvider = ({ children }) => {
     async getStudentAttendanceHandler() {
       try {
         const res = await getApi(
-          apiUrl.studentAttendance.dashboard + "?previous_week=1"
+          apiUrl.studentAttendance.dashboard + "?previous_week=1",
         );
         if (res?.data.length > 0) {
           let data = {
@@ -177,6 +197,8 @@ const DataContextProvider = ({ children }) => {
   };
 
   const contextValues = {
+    isAssignmentLoading,
+    myAssignments,
     attendance: {
       studentAttendance,
       staffAttendance,
