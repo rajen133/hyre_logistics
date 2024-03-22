@@ -28,7 +28,7 @@ function ForumDetailsPage() {
     }
   }, [itemId]);
   const haveCommented = details?.comments?.find(
-    (e) => e?.user_id === (profileDetails?.entity_id || profileDetails?.id),
+    (e) => e?.user_id === profileDetails?.id,
   );
 
   return (

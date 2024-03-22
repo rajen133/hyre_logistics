@@ -39,9 +39,7 @@ function CommentCard({ comment, forumDetails }: PropsInterface) {
     return totalLikes - totalDislikes;
   })();
   const canEditComment = (() => {
-    return (
-      comment?.user_id === (profileDetails?.entity_id || profileDetails?.id)
-    );
+    return comment?.user_id === profileDetails?.id;
   })();
   if (editComment && canEditComment) {
     return (
@@ -173,7 +171,7 @@ const ReplyComponent = ({
     handlers: { deleteCommentHandler },
   } = useContext(ForumContext);
   const canEditReply = (() => {
-    return reply?.user_id === (profileDetails?.entity_id || profileDetails?.id);
+    return reply?.user_id === profileDetails?.id;
   })();
   if (editReply && canEditReply) {
     return (

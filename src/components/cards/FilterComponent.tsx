@@ -56,6 +56,7 @@ function FilterComponent({
     haveFiscalMonthFilter,
   },
   submitValidation,
+  custom_label,
   configuration,
 }: FilterComponentInterface) {
   const {
@@ -437,7 +438,7 @@ function FilterComponent({
               })}
             {haveDateFilter && (
               <AD_BSForm
-                label={"Date"}
+                label={custom_label?.forDate || "Date"}
                 inputSize={"sm"}
                 name={QueryStringEnum.DATE}
               />
@@ -481,8 +482,10 @@ function FilterComponent({
               <MyButton
                 type={"submit"}
                 isOutline
-                name={"Filter"}
-                iconType={IconTypeEnum.FILTER}
+                name={configuration?.filterButtonTitle || "Filter"}
+                iconType={
+                  configuration?.filterButtonIcon || IconTypeEnum.FILTER
+                }
                 size={"sm"}
               />
               {configuration?.filterRightChildren}

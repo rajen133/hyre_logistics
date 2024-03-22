@@ -63,7 +63,12 @@ import {
   IoDuplicateOutline,
   IoLibraryOutline,
 } from "react-icons/io5";
-import { RiKey2Line, RiListCheck3, RiLockPasswordLine } from "react-icons/ri";
+import {
+  RiAiGenerate,
+  RiKey2Line,
+  RiListCheck3,
+  RiLockPasswordLine,
+} from "react-icons/ri";
 import {
   TbArrowBigDown,
   TbArrowBigDownFilled,
@@ -84,11 +89,12 @@ import {
 } from "react-icons/lu";
 import {
   FaCheckSquare,
-  FaFileExcel, FaForumbee,
+  FaFileExcel,
+  FaForumbee,
   FaMinusSquare,
   FaPrint,
   FaRegCalendarTimes,
-  FaRegSquare
+  FaRegSquare,
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
 
@@ -106,6 +112,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return TbArrowBigUpFilled;
     case IconTypeEnum.FORUM:
       return FaForumbee;
+    case IconTypeEnum.GENERATE:
+      return RiAiGenerate;
     case IconTypeEnum.EXCEL:
       return FaFileExcel;
     case IconTypeEnum.PRINT:

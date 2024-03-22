@@ -183,13 +183,18 @@ function StudentInvoiceTemplate({
             {formatAmountHandler(amountDetails?.total_amount?.amount)}
           </span>
         </div>
-        <div className={"flex items-center  font-displaySemiBold text-[14px]"}>
-          <span>In words: </span>
+        <div
+          className={"flex items-center gap-2 font-displaySemiBold text-[14px]"}
+        >
+          <span>In words:</span>
           <span>
+            {" "}
             {capitalizeAfterSpace(
-              NumberConverter?.toWords(amountDetails?.total_amount?.amount),
-            )}
-            only.
+              NumberConverter?.toWords(
+                amountDetails?.total_amount?.amount,
+              ).replace(",", " "),
+            )}{" "}
+            Only.
           </span>
         </div>
       </div>

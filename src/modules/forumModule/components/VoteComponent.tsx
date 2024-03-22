@@ -16,9 +16,7 @@ function VoteComponent({ count, likes, onVoteHandler }: PropsInterface) {
   const LikeFillIcon = getIconHelper(IconTypeEnum.LIKE_FILL);
   const DisLikeIcon = getIconHelper(IconTypeEnum.DISLIKE);
   const DisLikeFillIcon = getIconHelper(IconTypeEnum.DISLIKE_FILL);
-  const isReacted = likes?.find(
-    (e) => e?.user_id === (profileDetails?.entity_id || profileDetails?.id),
-  );
+  const isReacted = likes?.find((e) => e?.user_id === profileDetails?.id);
 
   const isDisliked = isReacted?.type === VoteTypeEnum.DISLIKE;
   const isLiked = isReacted?.type === VoteTypeEnum.LIKE;

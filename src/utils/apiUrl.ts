@@ -307,6 +307,7 @@ export default {
   grade_invoice: {
     get_lists: "/billing/api/v1/invoices",
     post_generate: "/billing/api/v1/invoices",
+    post_print: "/billing/api/v1/invoices/print",
     delete: (itemID: string) => `/billing/api/v1/invoices/${itemID}`,
   },
   payment: {

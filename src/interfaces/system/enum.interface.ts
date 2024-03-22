@@ -39,6 +39,7 @@ export enum BookQueryTypeEnum {
 export enum IconTypeEnum {
   ADD = "ADD",
   LIKE = "LIKE",
+  GENERATE = "GENERATE",
   DISLIKE = "DISLIKE",
   DISLIKE_FILL = "DISLIKE_FILL",
   LIKE_FILL = "LIKE_FILL",

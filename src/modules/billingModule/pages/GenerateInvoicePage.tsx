@@ -1,6 +1,6 @@
 import React, { useContext, useRef, useState } from "react";
 
-import { FilterComponent, MyButton } from "components";
+import { FilterComponent, MyButton, MyCheckInput } from "components";
 import { PageTemplate } from "templates";
 import { AppContext } from "context";
 import { IconTypeEnum, InvoiceInterface, YearTypeEnum } from "interfaces";
@@ -12,7 +12,7 @@ import { InvoiceContext } from "../context";
 
 function GenerateInvoicePage() {
   const [invoice, setInvoice] = useState<InvoiceInterface[]>([]);
-  const { generateInvoiceHandler } = useContext(InvoiceContext);
+  const { generateInvoiceHandler, onPrintHandler } = useContext(InvoiceContext);
   const {
     handlers: { setLoadingState },
   } = useContext(AppContext);
@@ -21,13 +21,28 @@ function GenerateInvoicePage() {
     content: () => invoiceRef.current,
   });
 
+  const onPrintSubmitHandler = () => {
+    handlePrint();
+    onPrintHandler({
+      invoice_ids: invoice?.map((e) => e?.id),
+    });
+  };
   const onSubmitHandler = async (query: any) => {
+    console.log(query);
     const payload = {
       year_id: query?.year_id,
       grade_id: query?.grade_id,
       ...(query?.stream_id ? { stream_id: query?.stream_id } : {}),
       ...(query?.level_id ? { level_id: query?.level_id } : {}),
       month: String(query?.month),
+      ...(query?.send_push_notification
+        ? { send_push_notification: query?.send_push_notification }
+        : {}),
+      ...(query?.send_sms ? { send_sms: query?.send_sms } : {}),
+      ...(query?.date_bs_name_default
+        ? { due_date: query?.date_bs_name_default }
+        : {}),
+      ...(query?.date ? { due_date_value: query?.date } : {}),
     };
     setLoadingState(true);
     const res = await generateInvoiceHandler(payload);
@@ -52,14 +67,37 @@ function GenerateInvoicePage() {
             haveYearFilter: true,
             yearType: YearTypeEnum.FISCAL,
             hideSectionFilter: true,
+            haveDateFilter: true,
           }}
           submitValidation={{
             isGradeRequired: true,
             isYearRequired: true,
             isFiscalMonthRequired: true,
           }}
+          custom_label={{
+            forDate: "Due Date",
+          }}
           configuration={{
+            inputNumberColumns: 4,
             hideSubmitValuesInQuery: true,
+            filterButtonIcon: IconTypeEnum.GENERATE,
+            filterButtonTitle: "Generate",
+            filterLeftChildren: (
+              <div className={"flex items-center gap-4"}>
+                <MyCheckInput
+                  valueTypeBoolean
+                  inputSize={"sm"}
+                  name={"send_push_notification"}
+                  label={"Send push notification"}
+                />
+                <MyCheckInput
+                  valueTypeBoolean
+                  inputSize={"sm"}
+                  name={"send_sms"}
+                  label={"Send SMS"}
+                />
+              </div>
+            ),
             onSubmitHandler: onSubmitHandler,
           }}
         />
@@ -69,7 +107,7 @@ function GenerateInvoicePage() {
               size={"sm"}
               isOutline
               iconType={IconTypeEnum.PRINT}
-              onClick={handlePrint}
+              onClick={onPrintSubmitHandler}
               name={"Print"}
             />
           </div>
@@ -88,7 +126,7 @@ function GenerateInvoicePage() {
             return (
               <>
                 <StudentInvoiceTemplate invoice={e} key={key} />
-                <div className={"page-break"} />
+                {key % 2 !== 0 && <div className={"page-break"} />}
               </>
             );
           })}

@@ -179,7 +179,7 @@ function InvoicePaymentForm() {
                 </div>
               </div>
             </div>
-            <CheckoutModal />
+            {amountDetails?.payableAmount && <CheckoutModal />}
           </div>
         )}
       </div>
@@ -356,6 +356,8 @@ const ReceivedPaymentTableColumn =
           return (
             <div>
               {capitalizeAfterSpace(renderData?.paid_by?.payment_method)}
+              {renderData?.paid_by?.payment_method === PaymentMethodEnum.BANK &&
+                ` (Ref: ${renderData?.paid_by?.ref_number})`}
             </div>
           );
         },
