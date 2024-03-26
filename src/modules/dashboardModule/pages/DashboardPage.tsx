@@ -3,11 +3,16 @@ import { PageTemplate } from "templates";
 
 import { AppContext, DashboardContext, PusherContext } from "context";
 import moment from "moment";
-import { PusherEventEnum, RoleTypeEnum } from "interfaces";
+import {
+  AssignmentStatusEnum,
+  PusherEventEnum,
+  RoleTypeEnum,
+} from "interfaces";
 import {
   AttendanceBarComponent,
   AttendancePieComponent,
   CalendarComponent,
+  MyAssignmentComponent,
   NoticeBoardComponent,
   TotalCardComponent,
 } from "../components";
@@ -20,6 +25,8 @@ function DashboardPage() {
   } = useContext(AppContext);
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const isStaff = checkRoleType(RoleTypeEnum.OTHER_STAFF);
+  const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
   const { general_channel } = useContext(PusherContext);
   const dateMode = profileDetails?.preference?.default_date;
   const SystemDate = new DateController(dateMode);
@@ -37,6 +44,7 @@ function DashboardPage() {
       getStudentAttendanceHandler,
       getTodaysAttendanceHandler,
       addNoticeHandler,
+      getAssignmentHandler,
     },
   } = useContext(DashboardContext);
   useEffect(() => {
@@ -51,11 +59,18 @@ function DashboardPage() {
     }
     getEventHandler(dateQuery);
     getNoticeHandler();
-    if (!isStudent) {
+    if (isAdmin) {
       getCountHandler();
+    }
+    if (!isStudent) {
       getStudentAttendanceHandler();
       getTodaysAttendanceHandler({
         date: moment().format("YYYY-MM-DD"),
+      });
+    }
+    if (isStudent) {
+      getAssignmentHandler({
+        status: AssignmentStatusEnum.PENDING,
       });
     }
   }, [isStudent]);
@@ -80,39 +95,54 @@ function DashboardPage() {
       <div className={"flex flex-col gap-5"}>
         <div className={"grid grid-cols-12 gap-5"}>
           <div className={"flex flex-col gap-5  col-span-8"}>
-            <div className={"grid grid-cols-3 gap-5"}>
-              <TotalCardComponent
-                type={"student"}
-                count={details?.totalStudents}
-              />
-              <TotalCardComponent
-                type={"teacher"}
-                count={details?.totalTeacher}
-              />
-              <TotalCardComponent type={"staff"} count={details?.totalStaffs} />
-            </div>
+            {isAdmin && (
+              <div className={"grid grid-cols-3 gap-5"}>
+                <TotalCardComponent
+                  type={"student"}
+                  count={details?.totalStudents}
+                />
+                <TotalCardComponent
+                  type={"teacher"}
+                  count={details?.totalTeacher}
+                />
+                <TotalCardComponent
+                  type={"staff"}
+                  count={details?.totalStaffs}
+                />
+              </div>
+            )}
+
             <div>
               <CalendarComponent />
             </div>
+            {isStudent && (
+              <div>
+                <MyAssignmentComponent />
+              </div>
+            )}
           </div>
           <div className={"col-span-4 h-full"}>
-            <NoticeBoardComponent />
+            <div>
+              <NoticeBoardComponent />
+            </div>
           </div>
         </div>
-        <div className={"grid grid-cols-12 gap-5"}>
-          <div className="col-span-4">
-            <AttendancePieComponent
-              title={"Student Attendance - Today "}
-              attendanceData={attendance.studentTodaysAttendance}
-            />
+        {(isAdmin || isStaff) && (
+          <div className={"grid grid-cols-12 gap-5"}>
+            <div className="col-span-4">
+              <AttendancePieComponent
+                title={"Student Attendance - Today "}
+                attendanceData={attendance.studentTodaysAttendance}
+              />
+            </div>
+            <div className="col-span-8">
+              <AttendanceBarComponent
+                title={"Student Attendance - Last week"}
+                attendanceData={attendance.studentAttendance}
+              />
+            </div>
           </div>
-          <div className="col-span-8">
-            <AttendanceBarComponent
-              title={"Student Attendance - Last week"}
-              attendanceData={attendance.studentAttendance}
-            />
-          </div>
-        </div>
+        )}
       </div>
     </PageTemplate>
   );

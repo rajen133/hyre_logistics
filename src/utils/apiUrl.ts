@@ -307,6 +307,7 @@ export default {
   grade_invoice: {
     get_lists: "/billing/api/v1/invoices",
     post_generate: "/billing/api/v1/invoices",
+    post_print: "/billing/api/v1/invoices/print",
     delete: (itemID: string) => `/billing/api/v1/invoices/${itemID}`,
   },
   payment: {
@@ -318,6 +319,14 @@ export default {
     post_add: "/billing/api/v1/student-discount/bulk",
     put_edit: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
+  },
+  notes: {
+    get_lists: "/library/api/v1/notes",
+    post_add: "/library/api/v1/notes",
+    get_details: (item_id: string) => `/library/api/v1/notes/${item_id}`,
+    put_edit: (item_id: string) => `/library/api/v1/notes/${item_id}`,
+    post_assign: (item_id: string) => `/library/api/v1/notes/${item_id}/assign`,
+    delete: (item_id: string) => `/library/api/v1/notes/${item_id}`,
   },
   forum: {
     get_lists: "/forum/api/v1/queries",

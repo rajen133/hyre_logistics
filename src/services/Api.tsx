@@ -44,10 +44,9 @@ function Api() {
 
   async function getApi(url: string, body?: any) {
     try {
-      let res: any = await apiAxiosInstance().get(url, {
+      return await apiAxiosInstance().get(url, {
         params: body,
       });
-      return res;
     } catch (err: any) {
       throw err;
     }
@@ -55,11 +54,10 @@ function Api() {
 
   async function getBlobResApi(url: string, body?: any) {
     try {
-      let res: any = await apiAxiosInstance().get(url, {
+      return await apiAxiosInstance().get(url, {
         params: body,
         responseType: "blob",
       });
-      return res;
     } catch (err: any) {
       throw err;
     }

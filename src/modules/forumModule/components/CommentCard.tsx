@@ -5,8 +5,6 @@ import moment from "moment/moment";
 import { EditCommentModal, VoteComponent } from "./index";
 import { ForumContext } from "../context";
 import { AppContext } from "context";
-import MoreOptionsButton from "../../../components/buttons/MyMoreOptionButton";
-import { set } from "dot-object";
 interface PropsInterface {
   comment?: CommentInterface;
   isLoading?: boolean;
@@ -39,9 +37,7 @@ function CommentCard({ comment, forumDetails }: PropsInterface) {
     return totalLikes - totalDislikes;
   })();
   const canEditComment = (() => {
-    return (
-      comment?.user_id === (profileDetails?.entity_id || profileDetails?.id)
-    );
+    return comment?.user_id === profileDetails?.id;
   })();
   if (editComment && canEditComment) {
     return (
@@ -173,7 +169,7 @@ const ReplyComponent = ({
     handlers: { deleteCommentHandler },
   } = useContext(ForumContext);
   const canEditReply = (() => {
-    return reply?.user_id === (profileDetails?.entity_id || profileDetails?.id);
+    return reply?.user_id === profileDetails?.id;
   })();
   if (editReply && canEditReply) {
     return (

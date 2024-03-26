@@ -215,6 +215,12 @@ const PageLinks = {
     edit: (id: string) => `/forum/edit/${id}`,
     details: (id: string) => `/forum/details/${id}`,
   },
+  notes: {
+    list: "/notes",
+    create: "/notes/create",
+    edit: (id: string) => `/notes/edit/${id}`,
+    details: (id: string) => `/notes/details/${id}`,
+  },
 };
 
 export default PageLinks;

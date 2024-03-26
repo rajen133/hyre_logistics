@@ -8,7 +8,6 @@ import { Api } from "services";
 import { MyUploadDocumentInterface } from "./inputs.interface";
 import { IconTypeEnum } from "interfaces";
 import { DocumentViewCard } from "components";
-import ApiUrl from "../../utils/apiUrl";
 
 export default function MyUploadFile({
   documentType = "document",
@@ -37,7 +36,7 @@ export default function MyUploadFile({
       ) {
         handlers?.setErrorState(
           true,
-          `Please select a valid file (${supportedFormat?.join(", ")})`
+          `Please select a valid file (${supportedFormat?.join(", ")})`,
         );
         helpers?.setTouched(true);
         return;
@@ -46,7 +45,7 @@ export default function MyUploadFile({
       bodyFormData.append("file", file);
       let res: any = await postFormApi(
         apiUrl.file.post_uploadFile,
-        bodyFormData
+        bodyFormData,
       );
       if (isMultiple) {
         let value = [...field.value, res?.file_url];
@@ -62,7 +61,7 @@ export default function MyUploadFile({
   };
 
   const removeFileHandler = async (index: number) => {
-    let fileName;
+    let fileName: string;
     if (typeof field?.value === "string") {
       setValue("");
       fileName = field?.value;
@@ -87,8 +86,8 @@ export default function MyUploadFile({
             inputSize === "sm"
               ? "text-[12px]"
               : inputSize === "md"
-              ? "text-[14px]"
-              : "text-[16px]"
+                ? "text-[14px]"
+                : "text-[16px]"
           }`}
         >
           {props?.label}
@@ -130,8 +129,8 @@ export default function MyUploadFile({
                       inputSize === "sm"
                         ? "text-[12px]"
                         : inputSize === "md"
-                        ? "text-[14px]"
-                        : "text-[16px]"
+                          ? "text-[14px]"
+                          : "text-[16px]"
                     }`}
                   >
                     Browse files to attach
@@ -154,8 +153,8 @@ export default function MyUploadFile({
                 inputSize === "sm"
                   ? "text-[12px]"
                   : inputSize === "md"
-                  ? "text-[14px]"
-                  : "text-[16px]"
+                    ? "text-[14px]"
+                    : "text-[16px]"
               } `}
             >
               * {meta.error}
@@ -164,11 +163,11 @@ export default function MyUploadFile({
         </div>
       )}
       {/*selected doc*/}
-      <div className="flex flex-1 flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-2 ">
         {isMultiple
           ? field?.value?.length > 0 && (
               <>
-                {field?.value?.map((e, key) => {
+                {field?.value?.map((e: string, key: number) => {
                   return (
                     <DocumentViewCard
                       isImageView={documentType === "image"}

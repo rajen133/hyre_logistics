@@ -17,9 +17,7 @@ export default function MoreOptionsButton({
       trigger={
         <button className="button" data-testid="more-options-button">
           <div
-            className={
-              "rounded-full p-1 border-[1px] border-primary text-primary bg-white"
-            }
+            className={"rounded-full p-1 text-primary hover:bg-gray-100 p-2"}
           >
             <LuMoreVertical fontSize={16} />
           </div>

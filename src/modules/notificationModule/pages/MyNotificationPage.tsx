@@ -1,16 +1,20 @@
 import React, { useContext, useEffect, useState } from "react";
 
-import { PageTemplate } from "templates";
-import { TableComponent } from "components";
-import { NotificationInterface } from "interfaces";
+import { useNavigate } from "react-router-dom";
 
-import { MyNotificationContext } from "context";
-import { MyNotificationTableColumns } from "../components";
+import { NotificationCategoryEnum, NotificationInterface } from "interfaces";
 import { MyNotificationDetailsModal } from "contents";
+import { MyNotificationContext } from "context";
+import { TableComponent } from "components";
+import { PageTemplate } from "templates";
+import { PageLinks } from "routes";
+
+import { MyNotificationTableColumns } from "../components";
 
 function MyNotificationPage() {
   const [activeNotification, setActiveNotification] =
     useState<NotificationInterface>(null);
+  const navigate = useNavigate();
   const {
     myNotifications,
     isMyNotificationLoading,
@@ -44,7 +48,21 @@ function MyNotificationPage() {
       ]}
     >
       <TableComponent
-        onRowClickHandler={(e, data) => toggleActiveNotificationHandler(data)}
+        onRowClickHandler={(e, data: NotificationInterface) => {
+          if (data?.category === NotificationCategoryEnum.ASSIGNMENT) {
+            navigate(PageLinks.assignments.myWork(data?.url));
+            return;
+          }
+          if (data?.category === NotificationCategoryEnum.FORUM) {
+            navigate(PageLinks.forum.details(data?.url));
+            return;
+          }
+          if (data?.category === NotificationCategoryEnum.NOTE) {
+            navigate(PageLinks.notes.details(data?.url));
+            return;
+          }
+          toggleActiveNotificationHandler(data);
+        }}
         loading={{
           isLoading: isMyNotificationLoading,
         }}

@@ -1,7 +1,11 @@
 import React, { useContext, useEffect, useState } from "react";
 import { getIconHelper } from "utils";
 import { MyNotificationContext } from "context";
-import { IconTypeEnum, NotificationInterface } from "interfaces";
+import {
+  IconTypeEnum,
+  NotificationCategoryEnum,
+  NotificationInterface,
+} from "interfaces";
 import Popup from "reactjs-popup";
 import { useDateHook } from "hooks";
 import { MyButton } from "components";
@@ -34,6 +38,18 @@ function MyNotificationModal() {
     }
     if (!value?.status) {
       seenNotificationHandler(value?.notification_id);
+    }
+    if (value?.category === NotificationCategoryEnum.ASSIGNMENT) {
+      navigate(PageLinks.assignments.myWork(value?.url));
+      return;
+    }
+    if (value?.category === NotificationCategoryEnum.FORUM) {
+      navigate(PageLinks.forum.details(value?.url));
+      return;
+    }
+    if (value?.category === NotificationCategoryEnum.NOTE) {
+      navigate(PageLinks.notes.details(value?.url));
+      return;
     }
     setActiveNotification(value);
   };

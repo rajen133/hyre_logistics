@@ -1,11 +1,13 @@
-import React from "react";
-import { getIconHelper, getImageFileDetails, downloadFileHandler } from "utils";
+import React, { useState } from "react";
+import { getIconHelper, getFileDetails, downloadFileHandler } from "utils";
 import { IconTypeEnum } from "interfaces";
+import { ViewFileComponent } from "components";
+import { SUPPORTED_PREVIEW_EXTENSION } from "configs";
 
 interface PropsInterface {
   filePath: string;
   canDownload?: boolean;
-  deleteHandler?();
+  deleteHandler?(): any;
   isImageView?: boolean;
 }
 function DocumentViewCard({
@@ -14,10 +16,14 @@ function DocumentViewCard({
   deleteHandler,
   isImageView,
 }: PropsInterface) {
-  const { isImage, extension, name } = getImageFileDetails(filePath);
-  const FileIcon = getIconHelper(IconTypeEnum.FILE);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const { isImage, extension, name, Icon } = getFileDetails(filePath);
+  const [imageError, setImageError] = useState(false);
   const DownloadIcon = getIconHelper(IconTypeEnum.DOWNLOAD);
   const DeleteIcon = getIconHelper(IconTypeEnum.DELETE);
+  const canPreview = SUPPORTED_PREVIEW_EXTENSION.some(
+    (e) => e == "." + extension?.toLowerCase(),
+  );
   if (isImageView && isImage) {
     return (
       <div
@@ -62,62 +68,83 @@ function DocumentViewCard({
     );
   }
   return (
-    <div
-      className={
-        "flex justify-between items-center border-2 border-gray-100 p-2 rounded-md  cursor-pointer"
-      }
-    >
-      <div className={"flex items-center gap-3"}>
+    <>
+      <div
+        onClick={() => canPreview && setPreviewOpen(true)}
+        className={`flex flex-1  justify-between items-center border-[1px] border-gray-300 overflow-hidden rounded-md min-h-[50px] w-full  cursor-pointer`}
+      >
         <div
           className={
-            "flex items-center justify-center bg-blue-100 rounded-md w-[40px] h-[40px] p-1"
+            "flex flex-1 items-center gap-3 h-full w-full overflow-hidden"
           }
         >
-          {isImage ? (
-            <img
-              src={filePath}
-              alt={"upload-image"}
-              className={"w-full h-full object-contain "}
-            />
-          ) : (
-            <FileIcon
-              data-testid={"document_view_file_icon"}
-              className={"text-[22px] text-blue-500"}
-            />
+          <div
+            className={
+              "flex justify-center items-center bg-blue-100  w-[50px] h-full overflow-hidden border-r-[1px]  border-gray-300"
+            }
+          >
+            {isImage && !imageError ? (
+              <img
+                onError={() => {
+                  setImageError(true);
+                }}
+                src={filePath}
+                alt={"upload-image"}
+                className={"w-full h-full object-cover overflow-hidden "}
+              />
+            ) : (
+              <Icon
+                data-testid={"document_view_file_icon"}
+                className={"text-[22px] text-blue-500"}
+              />
+            )}
+          </div>
+          <div className={"flex flex-col text-[14px]"}>
+            <span
+              className={`font-displaySemiBold ${
+                canPreview && " hover:text-green-500 hover:underline"
+              } `}
+            >
+              {name?.slice(0, 18)}
+              {name?.length > 18 && "..."}
+            </span>
+            <span className={" text-gray-500 uppercase text-[12px]"}>
+              {extension}
+            </span>
+          </div>
+        </div>
+        <div className={"flex gap-2 h-full mr-2"}>
+          {canDownload && filePath && (
+            <div
+              data-testid={"document_view_download_icon"}
+              onClick={() => downloadFileHandler(filePath, name)}
+              className={
+                "flex items-center justify-center h-full w-[40px]  rounded-md text-gray-500 "
+              }
+            >
+              <DownloadIcon className={"text-[20px]"} />
+            </div>
+          )}
+          {typeof deleteHandler === "function" && filePath && (
+            <div
+              data-testid={"document_view_delete_icon"}
+              onClick={deleteHandler}
+              className={
+                "flex items-center justify-center h-[40px] w-[40px] bg-red-100 rounded-md text-red-500 text-[18px]"
+              }
+            >
+              <DeleteIcon />
+            </div>
           )}
         </div>
-        <div className={"flex flex-col text-[14px]"}>
-          <span className={"font-displaySemiBold truncate"}>
-            {name?.slice(0, 18)}
-          </span>
-          <span className={" text-gray-500 uppercase"}>{extension}</span>
-        </div>
       </div>
-      <div className={"flex gap-2 h-full"}>
-        {canDownload && filePath && (
-          <div
-            data-testid={"document_view_download_icon"}
-            onClick={() => downloadFileHandler(filePath, name)}
-            className={
-              "flex items-center justify-center h-full w-[40px]  rounded-md text-gray-500 "
-            }
-          >
-            <DownloadIcon className={"text-[22px]"} />
-          </div>
-        )}
-        {typeof deleteHandler === "function" && filePath && (
-          <div
-            data-testid={"document_view_delete_icon"}
-            onClick={deleteHandler}
-            className={
-              "flex items-center justify-center h-[40px] w-[40px] bg-red-100 rounded-md text-red-500 text-[18px]"
-            }
-          >
-            <DeleteIcon />
-          </div>
-        )}
-      </div>
-    </div>
+      {previewOpen && (
+        <ViewFileComponent
+          closeHandler={() => setPreviewOpen(false)}
+          file={filePath}
+        />
+      )}
+    </>
   );
 }
 

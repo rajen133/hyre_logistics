@@ -21,7 +21,7 @@ function NameValueText({
         alignDirection === "row" ? " items-center" : "flex-col"
       } ${containerStyle} `}
     >
-      <span className={`text-black ${nameStyle} font-bold `}>
+      <span className={`text-black ${nameStyle} font-displaySemiBold `}>
         <span> {capitalizeAfterSpace(name)} </span>
         {abbreviation && (
           <span

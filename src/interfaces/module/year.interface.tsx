@@ -12,7 +12,6 @@ export interface YearInterface {
   id: string;
   year_type: YearTypeInterface;
 }
-
 export interface YearTypeInterface {
   name: string;
   id: string;

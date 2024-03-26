@@ -24,8 +24,10 @@ import LibraryRoutes from "./libraryModule";
 import AccessControlRoutes from "./accessControlModule";
 import BillingRoutes from "./billingModule";
 import ForumRoutes from "./forumModule";
+import NoteRoutes from "./noteModule";
 
 export {
+  NoteRoutes,
   ForumRoutes,
   BillingRoutes,
   AccessControlRoutes,

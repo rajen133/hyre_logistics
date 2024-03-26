@@ -31,9 +31,7 @@ function ForumDetailsCard({ details, isLoading }: PropsInterface) {
     });
   };
   const canEdit = (() => {
-    return (
-      details?.added?.id === (profileDetails?.entity_id || profileDetails?.id)
-    );
+    return details?.added?.id === profileDetails?.id;
   })();
   if (isLoading) {
     return (

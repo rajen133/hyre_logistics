@@ -18,6 +18,7 @@ interface ContextInterface
   paymentLists: PaymentInterface[];
   getPaymentHistoryHandler(query: any): any;
   generateInvoiceHandler(query: any): Promise<InvoiceInterface[]>;
+  onPrintHandler(payload: any): any;
 }
 
 export const InvoiceContext = createContext<ContextInterface>({
@@ -31,6 +32,7 @@ export const InvoiceContext = createContext<ContextInterface>({
   async generateInvoiceHandler(query: any) {
     return [];
   },
+  onPrintHandler(payload) {},
   handlers: {
     getListsHandler(query) {},
     getDetailsHandler(itemId) {},
@@ -73,6 +75,16 @@ const DataContextProvider = ({ children }) => {
       setErrorState(true, err?.message);
     } finally {
       setPaymentLoading(false);
+    }
+  };
+  const onPrintHandler = async (payload: any) => {
+    try {
+      await postApi(apiUrl.grade_invoice.post_print, {
+        ...payload,
+      });
+    } catch (err) {
+      setErrorState(true, err?.message);
+    } finally {
     }
   };
   const dataHandlers = {
@@ -124,6 +136,7 @@ const DataContextProvider = ({ children }) => {
     isPaymentLoading,
     paymentLists,
     getPaymentHistoryHandler,
+    onPrintHandler,
     generateInvoiceHandler: generateInvoiceHandler,
     handlers: dataHandlers,
   };

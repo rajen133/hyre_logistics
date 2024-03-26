@@ -289,8 +289,7 @@ const DataContextProvider = () => {
       const tempDetails = { ...details };
       if (payload?.type === "forum") {
         const isLikeFound = tempDetails?.likes?.findIndex(
-          (e) =>
-            e?.user_id === (profileDetails?.entity_id || profileDetails?.id),
+          (e) => e?.user_id === profileDetails?.id,
         );
         if (isLikeFound > -1) {
           tempDetails.likes[isLikeFound].type = payload?.vote_type;
@@ -329,8 +328,7 @@ const DataContextProvider = () => {
         if (isCommentFound > -1) {
           const tempCommentDetails = { ...tempComments?.[isCommentFound] };
           const isLikeFound = tempCommentDetails?.likes?.findIndex(
-            (e) =>
-              e?.user_id === (profileDetails?.entity_id || profileDetails?.id),
+            (e) => e?.user_id === profileDetails?.id,
           );
           if (isLikeFound > -1) {
             tempCommentDetails.likes[isLikeFound].type = payload?.vote_type;

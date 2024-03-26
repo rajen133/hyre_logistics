@@ -17,6 +17,7 @@ import {
   BsArrowLeftShort,
   BsBuilding,
   BsCheck,
+  BsFileEarmarkPdf,
   BsImages,
   BsQuestionCircle,
   BsSquare,
@@ -25,6 +26,7 @@ import {
   BsToggleOn,
 } from "react-icons/bs";
 import {
+  BiBook,
   BiChevronLeft,
   BiChevronRight,
   BiEdit,
@@ -63,7 +65,12 @@ import {
   IoDuplicateOutline,
   IoLibraryOutline,
 } from "react-icons/io5";
-import { RiKey2Line, RiListCheck3, RiLockPasswordLine } from "react-icons/ri";
+import {
+  RiAiGenerate,
+  RiKey2Line,
+  RiListCheck3,
+  RiLockPasswordLine,
+} from "react-icons/ri";
 import {
   TbArrowBigDown,
   TbArrowBigDownFilled,
@@ -84,11 +91,12 @@ import {
 } from "react-icons/lu";
 import {
   FaCheckSquare,
-  FaFileExcel, FaForumbee,
+  FaFileExcel,
+  FaForumbee,
   FaMinusSquare,
   FaPrint,
   FaRegCalendarTimes,
-  FaRegSquare
+  FaRegSquare,
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
 
@@ -96,6 +104,10 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.NOTE:
+      return BiBook;
+    case IconTypeEnum.PDF:
+      return BsFileEarmarkPdf;
     case IconTypeEnum.DISLIKE:
       return TbArrowBigDown;
     case IconTypeEnum.LIKE:
@@ -106,6 +118,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return TbArrowBigUpFilled;
     case IconTypeEnum.FORUM:
       return FaForumbee;
+    case IconTypeEnum.GENERATE:
+      return RiAiGenerate;
     case IconTypeEnum.EXCEL:
       return FaFileExcel;
     case IconTypeEnum.PRINT:

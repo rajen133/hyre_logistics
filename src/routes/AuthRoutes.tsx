@@ -29,6 +29,7 @@ import {
   AccessControlRoutes,
   BillingRoutes,
   ForumRoutes,
+  NoteRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -38,6 +39,7 @@ export default function AuthRoute() {
         {AuthRoutes()}
       </Route>
       <Route path="/" element={<PrivateRouteComponent />}>
+        {NoteRoutes()}
         {DashboardRoutes()}
         {ForumRoutes()}
         {StudentRoutes()}

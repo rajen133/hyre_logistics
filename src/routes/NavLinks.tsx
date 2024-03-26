@@ -242,10 +242,23 @@ export const NavLinks: NavLinkInterface[] = [
     path: PageLinks?.book?.myBookLists,
   },
   {
+    name: "Notes",
+    only_for: [RoleTypeEnum.STUDENT],
+    icon: getIconHelper(IconTypeEnum?.NOTE),
+    id: "notes",
+    path: PageLinks?.notes?.list,
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.LIBRARY),
     name: "Library",
     id: "menu-library",
     children: [
+      {
+        name: "Notes",
+        business_permission_slug: BusinessPermissionEnum.NOTES_VIEW,
+        id: "submenu-notes",
+        path: PageLinks?.notes?.list,
+      },
       {
         name: "Book",
         business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,

@@ -1,5 +1,5 @@
 import React from "react";
-import { SelectOptionInterface, YearTypeEnum } from "interfaces";
+import { IconTypeEnum, SelectOptionInterface, YearTypeEnum } from "interfaces";
 
 export interface FilterComponentInterface {
   inputFields: {
@@ -38,6 +38,9 @@ export interface FilterComponentInterface {
       errorMessage?: string;
     }[];
   };
+  custom_label?: {
+    forDate?: string;
+  };
   submitValidation?: {
     isYearRequired?: boolean;
     isExamRequired?: boolean;
@@ -51,5 +54,7 @@ export interface FilterComponentInterface {
     filterLeftChildren?: any;
     onSubmitHandler?(query?: any): any;
     hideSubmitValuesInQuery?: boolean;
+    filterButtonTitle?: string;
+    filterButtonIcon?: IconTypeEnum;
   };
 }
