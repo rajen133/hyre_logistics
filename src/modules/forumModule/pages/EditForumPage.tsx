@@ -88,9 +88,9 @@ function EditForumPage() {
             />
           </FormWrapperComponent>
           <FormWrapperComponent
-            title={"Tag User"}
+            title={"Mention User"}
             description={
-              "Your content has been tagged with the following labels"
+              "Your content has been mention with the following labels"
             }
           >
             <MySelectField

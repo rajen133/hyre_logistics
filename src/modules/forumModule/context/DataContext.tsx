@@ -88,7 +88,7 @@ const DataContextProvider = () => {
       try {
         setMyForumLoading(true);
         let res = await getApi(apiUrl.forum.get_lists, {
-          added_by: profileDetails?.entity_id || profileDetails?.id,
+          added_by: profileDetails?.id,
         });
         setMyForum(res?.data);
       } catch (err) {

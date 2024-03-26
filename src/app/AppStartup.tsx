@@ -3,7 +3,12 @@ import { AppContext, OptionContext } from "context";
 import { ChangePasswordModal } from "contents";
 import { isSkipChangePasswordCookieExists } from "utils";
 import { useAuthorizationHook } from "hooks";
-import { RoleTypeEnum, YearEnumStatus, YearTypeEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  RoleTypeEnum,
+  YearEnumStatus,
+  YearTypeEnum,
+} from "interfaces";
 
 function AppStartup() {
   const {
@@ -13,13 +18,16 @@ function AppStartup() {
   const {
     options: { yearOptions },
   } = useContext(OptionContext);
-  const { checkRoleType } = useAuthorizationHook();
+  const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const canFetchLibrarySetting = checkHaveAccess(
+    BusinessPermissionEnum.LIBRARY_SETTING,
+  );
   useEffect(() => {
-    if (isAuthenticated && !isStudent) {
+    if (isAuthenticated && !isStudent && canFetchLibrarySetting) {
       getLibrarySettingHandler();
     }
-  }, [isStudent, isAuthenticated]);
+  }, [isStudent, isAuthenticated, canFetchLibrarySetting]);
   useEffect(() => {
     if (!isAuthenticated) return;
     if (isStudent && profileDetails?.entity?.current_grade_details?.year_id) {

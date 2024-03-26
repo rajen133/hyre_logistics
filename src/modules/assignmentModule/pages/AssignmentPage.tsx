@@ -1,14 +1,20 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { useAuthorizationHook, usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
-import { BusinessPermissionEnum, IconTypeEnum, RoleTypeEnum } from "interfaces";
+import {
+  AssignmentStatusEnum,
+  BusinessPermissionEnum,
+  IconTypeEnum,
+  RoleTypeEnum,
+} from "interfaces";
 import {
   AuthWrapper,
   FilterComponent,
   MyButton,
+  TabComponent,
   TableComponent,
 } from "components";
 
@@ -17,6 +23,7 @@ import { AssignmentContext } from "../context";
 
 function AssignmentPage() {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<any>(AssignmentStatusEnum.PENDING);
   const { grade_id, section_id, date, subject_id, level_id, stream_id } =
     usePageQueryHook();
   const { checkRoleType } = useAuthorizationHook();
@@ -26,6 +33,12 @@ function AssignmentPage() {
     isLoading,
     handlers: { getAssignmentHandler },
   } = useContext(AssignmentContext);
+  const assignmentLists = useMemo(() => {
+    return !isStudentRole
+      ? assignments
+      : assignments?.filter((e) => e?.status == activeTab);
+  }, [assignments, activeTab]);
+
   const pageQuery = {
     grade_id,
     date,
@@ -50,7 +63,7 @@ function AssignmentPage() {
             haveDateFilter: true,
           }}
           configuration={{
-            showInLineFilterButton: false,
+            showInLineFilterButton: isStudentRole,
             hideSubmitValuesInQuery: false,
             inputNumberColumns: 4,
             filterRightChildren: (
@@ -73,19 +86,52 @@ function AssignmentPage() {
             ),
           }}
         />
+        {isStudentRole && (
+          <TabComponent
+            control={"state"}
+            tabs={[
+              {
+                title: "Pending",
+                pathName: String(AssignmentStatusEnum.PENDING),
+              },
+              {
+                title: "Redo",
+                pathName: String(AssignmentStatusEnum.REDO),
+              },
+              {
+                title: "Submitted",
+                pathName: String(AssignmentStatusEnum.SUBMITTED),
+              },
+              {
+                title: "Rejected",
+                pathName: String(AssignmentStatusEnum.REJECTED),
+              },
+              {
+                title: "Done",
+                pathName: String(AssignmentStatusEnum.DONE),
+              },
+            ]}
+            stateControl={{
+              activeTab: activeTab,
+              setActiveTabHandler(name: any) {
+                setActiveTab(name);
+              },
+            }}
+          />
+        )}
         <TableComponent
           onRowClickHandler={(key, data) =>
             navigate(
               isStudentRole
                 ? PageLinks.assignments.myWork(data?.assignment_id)
-                : PageLinks.assignments.submission(data?.id)
+                : PageLinks.assignments.submission(data?.id),
             )
           }
           loading={{
             isLoading: isLoading,
           }}
           column={AssignmentTable}
-          dataSource={assignments}
+          dataSource={assignmentLists}
         />
       </div>
     </PageTemplate>

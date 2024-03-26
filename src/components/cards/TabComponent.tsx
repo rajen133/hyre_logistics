@@ -56,7 +56,7 @@ function TabComponent({
                   </NavLink>
                 );
               } else {
-                let isActive = stateControl?.activeTab === e?.pathName;
+                let isActive = stateControl?.activeTab == e?.pathName;
                 return (
                   <div
                     key={key}

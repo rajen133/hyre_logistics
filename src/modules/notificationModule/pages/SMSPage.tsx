@@ -49,6 +49,7 @@ function SMSPage() {
               business_permission={BusinessPermissionEnum.SMS_CREATE}
             >
               <MyButton
+                size={"sm"}
                 colorType={"primary"}
                 name={"New SMS"}
                 iconType={IconTypeEnum.ADD}

@@ -2,6 +2,7 @@ import React from "react";
 import { useAuthorizationHook } from "hooks";
 import { BusinessPermissionEnum, RoleTypeEnum } from "interfaces";
 import { UnAuthorizeCard } from "components";
+import { TopNavComponent } from "../../templates/component";
 
 interface PropsInterface {
   business_permission?: BusinessPermissionEnum;
@@ -30,10 +31,13 @@ function AuthWrapper({
   }
   if (!hideChild && !haveAccess) {
     return (
-      <div
-        className={`flex items-center justify-center h-full rounded-md  overflow-x-scroll `}
-      >
-        <UnAuthorizeCard />
+      <div className={"h-full "}>
+        <TopNavComponent />
+        <div
+          className={`flex items-center h-full  justify-center rounded-md  overflow-x-scroll `}
+        >
+          <UnAuthorizeCard />
+        </div>
       </div>
     );
   }

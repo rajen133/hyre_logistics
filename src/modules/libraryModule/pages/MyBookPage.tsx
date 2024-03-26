@@ -60,6 +60,10 @@ function MyBookPage() {
               title: "Reserved",
               pathName: BookQueryTypeEnum.RESERVATION,
             },
+            {
+              title: "Returned",
+              pathName: BookQueryTypeEnum.RETURN,
+            },
           ]}
           control={"state"}
           stateControl={{

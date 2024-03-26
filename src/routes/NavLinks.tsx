@@ -16,7 +16,7 @@ export const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.STUDENT),
-    name: "Students",
+    name: "Student",
     id: "menu-students",
     children: [
       {
@@ -53,7 +53,7 @@ export const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.STAFF),
-    name: "Staffs",
+    name: "Staff",
     id: "menu-staffs",
     children: [
       {
@@ -90,30 +90,17 @@ export const NavLinks: NavLinkInterface[] = [
   },
   {
     icon: getIconHelper(IconTypeEnum?.ASSIGNMENT),
-    name: "Assignments",
+    name: "Assignment",
     id: "menu-student-assignments",
     path: PageLinks?.assignments?.listAssignment,
     only_for: RoleTypeEnum.STUDENT,
   },
-
   {
     icon: getIconHelper(IconTypeEnum?.ASSIGNMENT),
-    name: "Assignments",
-    id: "menu-assignments",
-    children: [
-      {
-        path: PageLinks?.assignments?.createAssignment,
-        name: "Add",
-        business_permission_slug: BusinessPermissionEnum.ASSIGNMENT_CREATE,
-        id: "assignment-create",
-      },
-      {
-        path: PageLinks?.assignments?.listAssignment,
-        name: "List",
-        business_permission_slug: BusinessPermissionEnum.ASSIGNMENT_VIEW,
-        id: "assignment-list",
-      },
-    ],
+    name: "Assignment",
+    id: "menu-student-assignments",
+    path: PageLinks?.assignments?.listAssignment,
+    business_permission_slug: BusinessPermissionEnum.ASSIGNMENT_VIEW,
   },
   {
     icon: getIconHelper(IconTypeEnum?.ATTENDANCE),
@@ -131,7 +118,14 @@ export const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum?.LEAVE),
     name: "Leave Request",
-    // only_for: RoleTypeEnum.STUDENT,
+    business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
+    id: "menu-leave-request",
+    path: PageLinks?.leaveRequest?.list,
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.LEAVE),
+    name: "Leave Request",
+    only_for: RoleTypeEnum.STUDENT,
     id: "menu-leave-request",
     path: PageLinks?.leaveRequest?.list,
   },
@@ -139,25 +133,8 @@ export const NavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum?.QUESTION),
     name: "Question",
     id: "submenu-question",
-    children: [
-      {
-        path: PageLinks?.question?.create,
-        name: "Add",
-        id: "question-Add",
-        business_permission_slug: BusinessPermissionEnum.QUESTION_CREATE,
-      },
-      {
-        path: PageLinks?.question?.list,
-        name: "List",
-        id: "question-list",
-        business_permission_slug: BusinessPermissionEnum.QUESTION_VIEW,
-      },
-      // {
-      //   path: PageLinks?.question?.generateQuestion,
-      //   name: "Generate",
-      //   id: "question-generate",
-      // },
-    ],
+    business_permission_slug: BusinessPermissionEnum.QUESTION_VIEW,
+    path: PageLinks?.question?.list,
   },
   {
     icon: getIconHelper(IconTypeEnum?.EXAM),
@@ -283,7 +260,12 @@ export const NavLinks: NavLinkInterface[] = [
         id: "submenu-list-report",
         path: PageLinks?.book?.report,
       },
-
+      {
+        name: "Generate Barcode",
+        business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
+        id: "submenu-list-barcode",
+        path: PageLinks?.book?.generateBarCode,
+      },
       {
         name: "Room",
         business_permission_slug: BusinessPermissionEnum.ROOM_VIEW,
@@ -295,12 +277,6 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.RACK_VIEW,
         id: "submenu-library-rack",
         path: PageLinks?.rack?.list,
-      },
-      {
-        name: "Generate Barcode",
-        business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
-        id: "submenu-list-barcode",
-        path: PageLinks?.book?.generateBarCode,
       },
       {
         name: "Setting",
