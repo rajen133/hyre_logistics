@@ -17,6 +17,7 @@ import {
   BsArrowLeftShort,
   BsBuilding,
   BsCheck,
+  BsFileEarmarkPdf,
   BsImages,
   BsQuestionCircle,
   BsSquare,
@@ -25,6 +26,7 @@ import {
   BsToggleOn,
 } from "react-icons/bs";
 import {
+  BiBook,
   BiChevronLeft,
   BiChevronRight,
   BiEdit,
@@ -102,6 +104,10 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
+    case IconTypeEnum.NOTE:
+      return BiBook;
+    case IconTypeEnum.PDF:
+      return BsFileEarmarkPdf;
     case IconTypeEnum.DISLIKE:
       return TbArrowBigDown;
     case IconTypeEnum.LIKE:

@@ -12,7 +12,7 @@ interface TabComponentInterface {
   control?: "url" | "state";
   stateControl?: {
     activeTab: string;
-    setActiveTabHandler(name: string);
+    setActiveTabHandler(name: string): any;
   };
 }
 function TabComponent({

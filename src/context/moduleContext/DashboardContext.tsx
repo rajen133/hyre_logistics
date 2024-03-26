@@ -73,7 +73,7 @@ const DataContextProvider = ({ children }) => {
     },
     async getCountHandler() {
       try {
-        const res = await Promise.all([
+        const res: any = await Promise.all([
           getApi(apiUrl.count.get_staffCount),
           getApi(apiUrl.count.get_teacherCount),
           getApi(apiUrl.count.get_studentCount),

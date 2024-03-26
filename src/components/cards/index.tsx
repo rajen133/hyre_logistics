@@ -4,6 +4,7 @@ import FilterComponent from "./FilterComponent";
 import EmptyMessageComponent from "./EmptyMessageComponent";
 import UnAuthorizeCard from "./UnAuthorizeCard";
 import AuthWrapper from "./AuthWrapper";
+import ViewFileComponent from "./ViewFileComponent";
 
 export {
   DocumentViewCard,
@@ -12,4 +13,5 @@ export {
   UnAuthorizeCard,
   AuthWrapper,
   EmptyMessageComponent,
+  ViewFileComponent,
 };

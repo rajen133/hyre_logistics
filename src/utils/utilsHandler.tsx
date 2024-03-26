@@ -2,32 +2,43 @@ import {
   BillDiscountTypeEnum,
   BookStatusEnum,
   FeeCategoryInterface,
+  IconTypeEnum,
   InvoiceInterface,
   SelectOptionInterface,
   TargetEnum,
 } from "interfaces";
+import { getIconHelper } from "./index";
+import { EXCEL_EXTENSION, IMAGE_EXTENSION, PDF_EXTENSION } from "configs";
 
-export function getImageFileDetails(filename: string) {
-  const imageExtensions = [
-    ".jpg",
-    ".jpeg",
-    ".png",
-    ".gif",
-    ".bmp",
-    ".tiff",
-    ".webp",
-  ];
+export function getFileDetails(filename: string) {
+  const ImageIcon = getIconHelper(IconTypeEnum.Images);
+  const ExcelIcon = getIconHelper(IconTypeEnum.EXCEL);
+  const PDFIcon = getIconHelper(IconTypeEnum.PDF);
   if (!filename) {
-    return { isImage: false, extension: "", name: "" };
+    return {
+      isImage: false,
+      extension: "",
+      name: "",
+      isPDF: false,
+      isExcel: false,
+      Icon: PDFIcon,
+    };
   }
   const fileExtension = filename.split(".").pop().toLowerCase();
   let decode = filename?.split("/");
   let name = decode[decode?.length - 1];
 
+  const isImage = IMAGE_EXTENSION?.includes("." + fileExtension);
+  const isPDF = PDF_EXTENSION?.includes("." + fileExtension);
+  const isExcel = EXCEL_EXTENSION?.includes("." + fileExtension);
+
   return {
-    isImage: imageExtensions?.includes("." + fileExtension),
-    extension: fileExtension,
+    isImage,
+    isPDF,
+    isExcel,
     name,
+    extension: fileExtension,
+    Icon: isExcel ? ExcelIcon : isPDF ? PDFIcon : ImageIcon,
   };
 }
 export function downloadFileHandler(url: string, filename: string) {

@@ -5,8 +5,6 @@ import moment from "moment/moment";
 import { EditCommentModal, VoteComponent } from "./index";
 import { ForumContext } from "../context";
 import { AppContext } from "context";
-import MoreOptionsButton from "../../../components/buttons/MyMoreOptionButton";
-import { set } from "dot-object";
 interface PropsInterface {
   comment?: CommentInterface;
   isLoading?: boolean;

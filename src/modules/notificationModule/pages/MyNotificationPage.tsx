@@ -58,7 +58,7 @@ function MyNotificationPage() {
             return;
           }
           if (data?.category === NotificationCategoryEnum.NOTE) {
-            // navigate(PageLinks.notes.details(value?.url));
+            navigate(PageLinks.notes.details(data?.url));
             return;
           }
           toggleActiveNotificationHandler(data);

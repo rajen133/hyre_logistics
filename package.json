@@ -25,6 +25,7 @@
     }
   },
   "dependencies": {
+    "@cyntler/react-doc-viewer": "^1.14.1",
     "@sbmdkl/nepali-datepicker-reactjs": "^1.2.1",
     "@testing-library/user-event": "^14.4.3",
     "@types/crypto-js": "^4.1.1",

@@ -320,6 +320,14 @@ export default {
     put_edit: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
   },
+  notes: {
+    get_lists: "/library/api/v1/notes",
+    post_add: "/library/api/v1/notes",
+    get_details: (item_id: string) => `/library/api/v1/notes/${item_id}`,
+    put_edit: (item_id: string) => `/library/api/v1/notes/${item_id}`,
+    post_assign: (item_id: string) => `/library/api/v1/notes/${item_id}/assign`,
+    delete: (item_id: string) => `/library/api/v1/notes/${item_id}`,
+  },
   forum: {
     get_lists: "/forum/api/v1/queries",
     get_details: (forum_id: string) => `/forum/api/v1/queries/${forum_id}`,

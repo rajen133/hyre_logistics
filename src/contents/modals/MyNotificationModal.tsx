@@ -48,7 +48,7 @@ function MyNotificationModal() {
       return;
     }
     if (value?.category === NotificationCategoryEnum.NOTE) {
-      // navigate(PageLinks.notes.details(value?.url));
+      navigate(PageLinks.notes.details(value?.url));
       return;
     }
     setActiveNotification(value);
