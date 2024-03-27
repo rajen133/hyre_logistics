@@ -130,9 +130,8 @@ function LedgerFilterComponent({
           <MyButton
             size={"sm"}
             type={"submit"}
-            isOutline
             iconType={IconTypeEnum.FILTER}
-            name={"Filter"}
+            name={"Apply"}
           />
         </div>
       </div>

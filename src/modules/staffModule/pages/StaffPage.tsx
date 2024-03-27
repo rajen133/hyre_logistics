@@ -71,6 +71,7 @@ function StaffPage() {
                 business_permission={BusinessPermissionEnum.STAFF_CREATE}
               >
                 <MyButton
+                  isOutline
                   size={"sm"}
                   colorType={"primary"}
                   name={"Add"}

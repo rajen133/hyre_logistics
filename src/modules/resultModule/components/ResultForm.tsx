@@ -79,7 +79,7 @@ function ResultForm() {
             student_id: e?.id,
           });
         }
-      })
+      }),
     );
   }, [students, lists]);
   useEffect(() => {
@@ -105,7 +105,7 @@ function ResultForm() {
 
   const getSubjectFullMarks = (subjectId: string) => {
     const subjectExamDetails = examRoutine?.details?.find(
-      (e) => e?.subject_id === subjectId
+      (e) => e?.subject_id === subjectId,
     );
     const havePr = !!subjectExamDetails?.full_marks?.pr;
     const haveTh = !!subjectExamDetails?.full_marks?.th;
@@ -136,7 +136,7 @@ function ResultForm() {
             selectOptions: decodeGradeExamOptionsHandler(
               gradeExamOptions,
               examOptionsObject,
-              true
+              true,
             ),
           }}
           disabled={!values?.year_id || !values?.grade_id}
@@ -166,15 +166,19 @@ function ResultForm() {
         <div className={"w-full overflow-y-scroll"}>
           <table
             className={
-              "studentAttendance table rounded-full text-[14px] rounded-md  table-auto overflow-x-scroll w-full"
+              "studentAttendance table text-[14px] rounded-md  table-auto overflow-x-scroll w-full"
             }
           >
             <tr>
-              <th rowSpan={2} className={"w-[80px]"}>
+              <th rowSpan={2} className={"w-[100px]"}>
                 Roll No.
               </th>
-              <th rowSpan={2}>Student Name</th>
-              <th rowSpan={2}>Symbol Number</th>
+              <th rowSpan={2} className={"w-[30%]"}>
+                Student Name
+              </th>
+              <th className={"w-[100px]"} rowSpan={2}>
+                Symbol Number
+              </th>
               <>
                 {values?.subject_id?.map((e, key) => {
                   const { havePr, haveTh } = getSubjectFullMarks(e);
@@ -274,11 +278,11 @@ const ResultRowComponent = ({
   const { values } = useFormikContext<ResultFormikInterface>();
   const { students } = useContext(ResultDataContext);
   const studentDetails = students?.find(
-    (e) => e?.id == values?.marks[index]?.student_id
+    (e) => e?.id == values?.marks[index]?.student_id,
   );
   const selectedSubjects = useMemo(
     () => [...values?.subject_id],
-    [values?.subject_id]
+    [values?.subject_id],
   );
   return (
     <tr>

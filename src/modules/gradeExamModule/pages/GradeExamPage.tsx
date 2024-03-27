@@ -64,6 +64,7 @@ function GradeExamPage() {
                 }
               >
                 <MyButton
+                  isOutline
                   colorType={"primary"}
                   name={"Add"}
                   size={"sm"}

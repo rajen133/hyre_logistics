@@ -48,6 +48,8 @@ function RoomPage() {
             <MyButton
               colorType={"primary"}
               name={"Add"}
+              size={"sm"}
+              isOutline
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.room.create)}
             />

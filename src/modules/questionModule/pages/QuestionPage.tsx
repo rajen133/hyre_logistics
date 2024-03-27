@@ -69,7 +69,7 @@ function QuestionPage() {
                 business_permission={BusinessPermissionEnum.QUESTION_CREATE}
               >
                 <MyButton
-                  colorType={"primary"}
+                  isOutline
                   name={"Add"}
                   size={"sm"}
                   iconType={IconTypeEnum.ADD}

@@ -20,7 +20,7 @@ interface ContextInterface {
     editBankHandler(
       values,
       actions?: FormikHelpers<BankInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     deleteBankHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
@@ -78,7 +78,7 @@ const DataContextProvider = () => {
     editBankHandler: async (
       values,
       actions: FormikHelpers<BankInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         typeof actions?.setSubmitting === "function" &&
@@ -98,9 +98,7 @@ const DataContextProvider = () => {
         setSuccessState(true, message);
       } catch (err) {
         if (err?.message?.code && err?.message?.code?.length > 0) {
-          const message = err?.message?.code[0];
-          setErrorState(true, message);
-          actions?.setFieldError("code", message);
+          actions?.setFieldError("code", "Code already exist");
         } else {
           setErrorState(true, err?.message);
         }
@@ -114,11 +112,11 @@ const DataContextProvider = () => {
     },
     deleteBankHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this bank ?"
+          "Are you sure you want to delete this bank ?",
         );
         if (!isConfirm) {
           return;

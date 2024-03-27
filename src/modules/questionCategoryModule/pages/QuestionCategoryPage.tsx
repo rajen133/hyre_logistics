@@ -27,7 +27,7 @@ function QuestionCategoryPage() {
       title={"Question Category"}
       breadcrumb={[
         {
-          name: "Question Category",
+          name: "Setup",
         },
       ]}
     >
@@ -40,8 +40,10 @@ function QuestionCategoryPage() {
             }
           >
             <MyButton
+              isOutline
               colorType={"primary"}
               name={"Add"}
+              size={"sm"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.questionCategory.create)}
             />

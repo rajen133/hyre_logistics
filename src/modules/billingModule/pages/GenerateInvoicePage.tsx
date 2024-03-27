@@ -1,9 +1,19 @@
 import React, { useContext, useRef, useState } from "react";
 
-import { FilterComponent, MyButton, MyCheckInput } from "components";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  MyCheckInput,
+} from "components";
 import { PageTemplate } from "templates";
 import { AppContext } from "context";
-import { IconTypeEnum, InvoiceInterface, YearTypeEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  IconTypeEnum,
+  InvoiceInterface,
+  YearTypeEnum,
+} from "interfaces";
 
 import { StudentInvoiceTemplate } from "contents";
 import { useReactToPrint } from "react-to-print";
@@ -28,7 +38,6 @@ function GenerateInvoicePage() {
     });
   };
   const onSubmitHandler = async (query: any) => {
-    console.log(query);
     const payload = {
       year_id: query?.year_id,
       grade_id: query?.grade_id,
@@ -102,7 +111,10 @@ function GenerateInvoicePage() {
           }}
         />
         {invoice?.length > 0 ? (
-          <div>
+          <AuthWrapper
+            hideChild
+            business_permission={BusinessPermissionEnum.INVOICE_PRINT}
+          >
             <MyButton
               size={"sm"}
               isOutline
@@ -110,7 +122,7 @@ function GenerateInvoicePage() {
               onClick={onPrintSubmitHandler}
               name={"Print"}
             />
-          </div>
+          </AuthWrapper>
         ) : (
           <></>
         )}

@@ -5,12 +5,16 @@ import {
   PermissionEnum,
   RoleTypeEnum,
 } from "interfaces";
-import { AppContext } from "../context";
+import { AppContext } from "context";
 
 function useAuthorizationHook() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const preference = profileDetails?.preference?.features;
+  const showHouse = preference?.show_house || false;
+  const showStream = preference?.show_stream || false;
+  const showLevel = preference?.show_level || false;
 
   function checkRoleType(roleType: RoleTypeEnum[] | RoleTypeEnum): boolean {
     if (typeof roleType === "string") {
@@ -67,6 +71,15 @@ function useAuthorizationHook() {
       } else {
         let authorizeSubNavLinks = [];
         parentLink?.children?.forEach((childLink) => {
+          if (childLink?.name == "House" && !showHouse) {
+            return;
+          }
+          if (childLink?.name == "Level" && !showLevel) {
+            return;
+          }
+          if (childLink?.name == "Stream" && !showStream) {
+            return;
+          }
           if (
             checkHaveAccess(
               childLink?.business_permission_slug,

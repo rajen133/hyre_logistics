@@ -52,6 +52,7 @@ function ForumCard({ isLoading, onClickHandler, details }: PropsInterface) {
       <div className={"flex items-start justify-between"}>
         <div className={"flex items-start gap-2"}>
           <UserTableProfile
+            user_id={details?.added?.id}
             details={{
               firstName: details?.added?.name,
               role: details?.added?.type,

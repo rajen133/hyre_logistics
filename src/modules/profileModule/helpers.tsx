@@ -19,6 +19,11 @@ export const UserPreferenceFormik = {
       primary_color: values?.student_id_card?.primary_color || "#019031",
       border_color: values?.student_id_card?.border_color || "#F3B63A",
     },
+    features: {
+      show_house: values?.features?.show_house || false,
+      show_stream: values?.features?.show_stream || false,
+      show_level: values?.features?.show_level || false,
+    },
   }),
   validationSchema: yup.object().shape({}),
 };

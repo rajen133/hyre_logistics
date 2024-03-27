@@ -36,6 +36,8 @@ function StreamPage() {
             business_permission={BusinessPermissionEnum.STREAM_CREATE}
           >
             <MyButton
+              size={"sm"}
+              isOutline
               colorType={"primary"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}
@@ -56,7 +58,7 @@ function StreamPage() {
                     priority: e?.priority,
                     stream_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

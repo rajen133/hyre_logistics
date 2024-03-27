@@ -23,22 +23,27 @@ export const StepperFormValues = {
   generalDetails: (values?: Partial<StudentInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
-      first_name: values?.first_name,
       ...(values?.middle_name ? { middle_name: values?.middle_name } : {}),
-      last_name: values?.last_name,
-      name_in_nepali: values?.name_in_nepali,
-      nationality: values?.nationality,
-
-      dob_bs: values?.dob_bs,
-      dob_ad: values?.dob_ad,
 
       gender: values?.gender || GenderTypeEnum?.MALE,
-      permanent_address: values?.permanent_address,
-      temporary_address: values?.temporary_address,
-      email: values?.email,
-      contact_no: values?.contact_no,
-      blood_group: values?.blood_group,
 
+      ...(values?.first_name ? { first_name: values?.first_name } : {}),
+      ...(values?.last_name ? { last_name: values?.last_name } : {}),
+      ...(values?.name_in_nepali
+        ? { name_in_nepali: values?.name_in_nepali }
+        : {}),
+      ...(values?.nationality ? { nationality: values?.nationality } : {}),
+      ...(values?.dob_bs ? { dob_bs: values?.dob_bs } : {}),
+      ...(values?.dob_ad ? { dob_ad: values?.dob_ad } : {}),
+      ...(values?.contact_no ? { contact_no: values?.contact_no } : {}),
+      ...(values?.permanent_address
+        ? { permanent_address: values?.permanent_address }
+        : {}),
+      ...(values?.temporary_address
+        ? { temporary_address: values?.temporary_address }
+        : {}),
+      ...(values?.blood_group ? { blood_group: values?.blood_group } : {}),
+      ...(values?.email ? { email: values?.email } : {}),
       ...(values?.image ? { image: values?.image } : {}),
       ...(values?.caste_id ? { caste_id: values?.caste_id } : {}),
       ...(values?.disability_id
@@ -55,12 +60,15 @@ export const StepperFormValues = {
 
       // academic details
       ...GradeGroupFormik.initialValue(values),
-      house_id: values?.house_id,
-      stream_id: values?.stream,
-      symbol_no: values?.symbol_no,
-      schooling_source: values?.schooling_source,
-      roll_no: values?.roll_no,
-      admitted_year: values?.admitted_year,
+      ...(values?.house_id ? { house_id: values?.house_id } : {}),
+      ...(values?.symbol_no ? { symbol_no: values?.symbol_no } : {}),
+      ...(values?.schooling_source
+        ? { schooling_source: values?.schooling_source }
+        : {}),
+      ...(values?.roll_no ? { roll_no: values?.roll_no } : {}),
+      ...(values?.admitted_year
+        ? { admitted_year: values?.admitted_year }
+        : {}),
     };
   },
   familyDetails: (values?: Partial<StudentInterface>) => {
@@ -73,17 +81,30 @@ export const StepperFormValues = {
   additionalDetails: (values?: Partial<StudentInterface>) => {
     return {
       //emergency
-      emergency_contact_person_name: values?.emergency_contact_person_name,
-      emergency_contact_person_relation:
-        values?.emergency_contact_person_relation,
-      emergency_contact_person_contact_no:
-        values?.emergency_contact_person_contact_no,
-
+      ...(values?.emergency_contact_person_name
+        ? {
+            emergency_contact_person_name:
+              values?.emergency_contact_person_name,
+          }
+        : {}),
+      ...(values?.emergency_contact_person_relation
+        ? {
+            emergency_contact_person_relation:
+              values?.emergency_contact_person_relation,
+          }
+        : {}),
+      ...(values?.emergency_contact_person_contact_no
+        ? {
+            emergency_contact_person_contact_no:
+              values?.emergency_contact_person_contact_no,
+          }
+        : {}),
       // health
-      status: values?.status,
+      ...(values?.status ? { status: values?.status } : {}),
+
       disease: values?.disease || [],
       medications: values?.medications || [],
-      notes: values?.notes,
+      ...(values?.notes ? { notes: values?.notes } : {}),
     };
   },
   documentDetails: (values?: Partial<StudentInterface>) => {

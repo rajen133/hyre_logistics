@@ -74,6 +74,7 @@ function InvoicePage() {
                 business_permission={BusinessPermissionEnum.INVOICE_GENERATE}
               >
                 <MyButton
+                  isOutline
                   name={"Generate"}
                   size={"sm"}
                   onClick={() => navigate(PageLinks.invoice.generate)}

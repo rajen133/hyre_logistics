@@ -37,8 +37,9 @@ function UserLevelPage() {
           <div></div>
           <div className={"flex items-center gap-5"}>
             <MyButton
-              colorType={"primary"}
+              isOutline
               name={"Add"}
+              size={"sm"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.userLevel.create)}
             />

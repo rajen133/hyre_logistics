@@ -62,6 +62,7 @@ function CommentCard({ comment, forumDetails }: PropsInterface) {
         <div className={"flex items-start justify-between"}>
           <div className={"flex items-start gap-2"}>
             <UserTableProfile
+              user_id={comment?.user_id}
               details={{
                 firstName: comment?.name,
                 role: "author",
@@ -160,6 +161,11 @@ const ReplyComponent = ({
   reply,
   commentDetails,
   forumDetails,
+}: {
+  isLastItem: boolean;
+  reply: CommentInterface;
+  commentDetails: CommentInterface;
+  forumDetails: ForumInterface;
 }) => {
   const [editReply, setEditReply] = useState(false);
   const {
@@ -194,6 +200,7 @@ const ReplyComponent = ({
       <div className={"flex items-start justify-between"}>
         <div className={"flex items-start gap-2"}>
           <UserTableProfile
+            user_id={reply?.user_id}
             details={{
               firstName: reply?.name,
               role: "author",

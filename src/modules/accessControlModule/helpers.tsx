@@ -8,7 +8,7 @@ export const UserLevelFormikValue = {
   initialValues: (values?: Partial<UserLevelInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
-      level_id: values?.level,
+      level: values?.level,
       priority: values?.priority,
       level_ids: values?.level_ids || [],
     };

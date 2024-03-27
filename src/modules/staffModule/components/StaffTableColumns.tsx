@@ -22,7 +22,7 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
     ?.filter(
       (e) =>
         e?.category === "teacher-type" &&
-        e?.sub_category?.toLowerCase()?.includes("teacher")
+        e?.sub_category?.toLowerCase()?.includes("teacher"),
     )
     ?.map((e) => e?.id);
   const {
@@ -33,7 +33,7 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
   const canDelete = checkHaveAccess(BusinessPermissionEnum.STAFF_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.STAFF_UPDATE);
   const canTeachingDetails = checkHaveAccess(
-    BusinessPermissionEnum.STAFF_TEACHING_DETAILS
+    BusinessPermissionEnum.STAFF_TEACHING_DETAILS,
   );
 
   return [
@@ -51,6 +51,7 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
       render(renderData) {
         return (
           <UserTableProfile
+            user_id={renderData?.id}
             onClick={() =>
               navigate(PageLinks.staff.viewStaffDetails(renderData?.id))
             }
@@ -108,7 +109,7 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
       title: "Action",
       render(renderData) {
         const isTeacher = teacherIDs?.some(
-          (e) => e == renderData?.staff_type_id
+          (e) => e == renderData?.staff_type_id,
         );
         return (
           <MyMoreOptionButton
@@ -125,7 +126,7 @@ function StaffTableColumns(): TableColumnInterface<StaffInterface>[] {
                   handler() {
                     navigate(
                       PageLinks.staff.teachingDetails +
-                        `?${QueryStringEnum.STAFF_ID}=${renderData?.id}`
+                        `?${QueryStringEnum.STAFF_ID}=${renderData?.id}`,
                     );
                   },
                 },

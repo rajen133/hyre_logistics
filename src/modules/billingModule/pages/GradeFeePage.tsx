@@ -11,7 +11,7 @@ import {
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
 import { usePageQueryHook } from "hooks";
-import { BusinessPermissionEnum, IconTypeEnum, YearTypeEnum } from "interfaces";
+import { BusinessPermissionEnum, YearTypeEnum } from "interfaces";
 
 import { GradeFeeColumn } from "../components";
 import { GradeFeeContext } from "../context";
@@ -61,6 +61,7 @@ function GradeFeePage() {
                 }
               >
                 <MyButton
+                  isOutline
                   size={"sm"}
                   colorType={"primary"}
                   name={"Manage Fees"}

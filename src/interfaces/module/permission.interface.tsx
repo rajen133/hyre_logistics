@@ -154,15 +154,21 @@ export enum BusinessPermissionEnum {
   "FEE_CATEGORY_DELETE" = "fee-category-delete",
   "FEE_CATEGORY_VIEW" = "fee-category-view",
 
-  "GRADE_WISE_FEE_CREATE" = "grade-wise-fees-create",
-  "GRADE_WISE_FEE_UPDATE" = "grade-wise-fees-update",
-  "GRADE_WISE_FEE_DELETE" = "grade-wise-fees-delete",
-  "GRADE_WISE_FEE_VIEW" = "grade-wise-fees-view",
+  "GRADE_WISE_FEE_CREATE" = "grade-wise-fee-create",
+  "GRADE_WISE_FEE_UPDATE" = "grade-wise-fee-update",
+  "GRADE_WISE_FEE_DELETE" = "grade-wise-fee-delete",
+  "GRADE_WISE_FEE_VIEW" = "grade-wise-fee-view",
 
-  "INVOICE_GENERATE" = "invoice-generate",
+  "INVOICE_GENERATE" = "invoice-create",
+  "INVOICE_UPDATE" = "invoice-update",
   "INVOICE_VIEW" = "invoice-view",
   "INVOICE_DELETE" = "invoice-delete",
-  "INVOICE_PAYMENT" = "invoice-payment",
+  INVOICE_PRINT = "invoice-print",
+
+  PAYMENT_VIEW = "payment-view",
+  PAYMENT_CREATE = "payment-create",
+  PAYMENT_UPDATE = "payment-update",
+  PAYMENT_DELETE = "payment-delete",
 
   "STUDENT_DISCOUNT_CREATE" = "student-discount-create",
   "STUDENT_DISCOUNT_UPDATE" = "student-discount-update",

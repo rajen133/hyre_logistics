@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState } from "react";
+import React, { useContext, useMemo, useRef, useState } from "react";
 
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -19,7 +19,13 @@ function SideNavComponent() {
   const navigate = useNavigate();
   const [globalActiveState, setGlobalActiveState] = useState(null);
   const { getAuthorizeNavLinks } = useAuthorizationHook();
-  const authorizedNavLinks = getAuthorizeNavLinks(NavLinks);
+  const authorizedNavLinks = useMemo(() => {
+    return getAuthorizeNavLinks(NavLinks);
+  }, [
+    profileDetails?.preference?.features?.show_stream,
+    profileDetails?.preference?.features?.show_level,
+    profileDetails?.preference?.features?.show_house,
+  ]);
   const imageRef = useRef(null);
   return (
     <div

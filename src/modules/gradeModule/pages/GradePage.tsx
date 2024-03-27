@@ -2,12 +2,18 @@ import React, { useContext, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { PageTemplate } from "templates";
-import { AuthWrapper, MyButton, TableComponent } from "components";
+import {
+  AuthWrapper,
+  FilterComponent,
+  MyButton,
+  TableComponent,
+} from "components";
 
 import { GradeContext } from "../context";
 import { GradeTableColumns } from "../components";
 import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
+import { usePageQueryHook } from "hooks";
 
 function GradePage() {
   const {
@@ -15,45 +21,67 @@ function GradePage() {
     isLoading,
     handlers: { getGradeHandler, setGradePriorityHandler },
   } = useContext(GradeContext);
-  const GradeTable = GradeTableColumns();
   const navigate = useNavigate();
+  const { stream_id, level_id } = usePageQueryHook();
+  const query = {
+    stream_id: stream_id,
+    level_id: level_id,
+  };
+  const GradeTable = GradeTableColumns(query);
+
   useEffect(() => {
-    getGradeHandler();
-  }, []);
+    getGradeHandler(query);
+  }, [level_id, stream_id]);
   return (
     <PageTemplate
       title={"Grade"}
       breadcrumb={[
         {
-          name: "Grade",
+          name: "Setup",
         },
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-end gap-4"}>
-          <AuthWrapper
-            hideChild
-            business_permission={BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT}
-          >
-            <MyButton
-              colorType={"white"}
-              name={"Replicate Subject"}
-              iconType={IconTypeEnum.COPY}
-              onClick={() => navigate(PageLinks.grade.replicateSubject)}
-            />
-          </AuthWrapper>
-          <AuthWrapper
-            hideChild
-            business_permission={BusinessPermissionEnum.GRADE_CREATE}
-          >
-            <MyButton
-              colorType={"primary"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.grade.createGrade)}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          inputFields={{
+            haveIdenticalStreamFilter: true,
+            haveIdenticalLevelFilter: true,
+          }}
+          configuration={{
+            showInLineFilterButton: true,
+            filterRightChildren: (
+              <div className={"flex justify-end gap-2"}>
+                <AuthWrapper
+                  hideChild
+                  business_permission={
+                    BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT
+                  }
+                >
+                  <MyButton
+                    isOutline
+                    size={"sm"}
+                    name={"Replicate Subject"}
+                    iconType={IconTypeEnum.COPY}
+                    onClick={() => navigate(PageLinks.grade.replicateSubject)}
+                  />
+                </AuthWrapper>
+                <AuthWrapper
+                  hideChild
+                  business_permission={BusinessPermissionEnum.GRADE_CREATE}
+                >
+                  <MyButton
+                    isOutline
+                    size={"sm"}
+                    colorType={"primary"}
+                    name={"Add"}
+                    iconType={IconTypeEnum.ADD}
+                    onClick={() => navigate(PageLinks.grade.createGrade)}
+                  />
+                </AuthWrapper>
+              </div>
+            ),
+          }}
+        />
         <TableComponent
           loading={{
             isLoading: isLoading,
@@ -67,7 +95,7 @@ function GradePage() {
                     priority: e?.priority,
                     grade_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

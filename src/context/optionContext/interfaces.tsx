@@ -56,6 +56,9 @@ export interface OptionContextInterface {
     usersOptionsObject: {
       [userID: string]: UserInterface;
     };
+    usersDetailsObject: {
+      [userID: string]: UserInterface;
+    };
     streamOptionsObject: {
       [streamID: string]: StreamInterface;
     };
@@ -127,5 +130,6 @@ export interface OptionContextInterface {
     getQuestionCategoryOptionsHandler();
     getUserLevelOptionHandler();
     getUserOptionHandler();
+    getUserDetailsHandler(id: string): any;
   };
 }

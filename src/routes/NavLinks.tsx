@@ -337,13 +337,13 @@ export const NavLinks: NavLinkInterface[] = [
       {
         name: "Payment",
         id: "submenu-payment",
-        business_permission_slug: BusinessPermissionEnum.INVOICE_PAYMENT,
+        business_permission_slug: BusinessPermissionEnum.PAYMENT_CREATE,
         path: PageLinks?.invoice?.payment,
       },
       {
         name: "Payment History",
         id: "submenu-payment-history",
-        business_permission_slug: BusinessPermissionEnum.INVOICE_PAYMENT,
+        business_permission_slug: BusinessPermissionEnum.PAYMENT_VIEW,
         path: PageLinks?.invoice?.payment_history,
       },
       {

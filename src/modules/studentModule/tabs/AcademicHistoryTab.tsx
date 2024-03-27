@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { TableComponent } from "components";
 
 import { AcademicHistoryInterface, TableColumnInterface } from "interfaces";
@@ -15,6 +15,9 @@ function AcademicHistoryTab() {
       houseOptionsObject,
     },
   } = useContext(OptionContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const { studentDetails } = useContext(StudentContext);
   function AcademicHistoryColumn(): TableColumnInterface<AcademicHistoryInterface>[] {
     return [
@@ -44,7 +47,7 @@ function AcademicHistoryTab() {
           );
         },
       },
-      {
+      profileDetails?.preference?.features?.show_house && {
         title: "House",
         render(renderData) {
           return <>{houseOptionsObject[renderData?.house_id]?.name || "-"}</>;

@@ -52,6 +52,7 @@ function EventPage() {
                 business_permission={BusinessPermissionEnum.EVENT_VIEW}
               >
                 <MyButton
+                  isOutline
                   colorType={"primary"}
                   name={"New Event"}
                   size={"sm"}

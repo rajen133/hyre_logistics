@@ -73,6 +73,7 @@ function AssignmentPage() {
                   business_permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
                 >
                   <MyButton
+                    isOutline
                     size={"sm"}
                     colorType={"primary"}
                     name={"Add"}

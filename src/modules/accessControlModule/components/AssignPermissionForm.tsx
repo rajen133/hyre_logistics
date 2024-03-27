@@ -5,8 +5,8 @@ import {
   TabComponent,
 } from "components";
 import { OptionContext } from "context";
-import { capitalizeAfterSpace } from "utils";
-import { PermissionInterface } from "interfaces";
+import { capitalizeAfterSpace, getIconHelper } from "utils";
+import { IconTypeEnum, PermissionInterface } from "interfaces";
 import { useFormikContext } from "formik";
 
 import { UserLevelDataContext } from "../context";
@@ -16,7 +16,7 @@ function AssignPermissionForm() {
     options: { userLevels },
   } = useContext(OptionContext);
   const [isLoading, setLoading] = useState(true);
-  const { setFieldValue } = useFormikContext<any>();
+  const { setFieldValue, values } = useFormikContext<any>();
   const [activeTab, setActiveTab] = useState("");
   const { getPermissionHandler } = useContext(UserLevelDataContext);
   const [businessPermissions, setBusinessPermissions] = useState({});
@@ -47,6 +47,31 @@ function AssignPermissionForm() {
   const activeTabSlugs: PermissionInterface[] = useMemo(() => {
     return businessPermissions?.[activeTab] || [];
   }, [activeTab, businessPermissions]);
+  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
+  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  const isAllSelected = (level_id: string): boolean => {
+    const assignedPermissions: string[] = values?.[level_id] || [];
+    const thisTabAssignedPermissions = assignedPermissions?.filter(
+      (e) => activeTabSlugs?.some((permission) => permission?.slug == e),
+    );
+    return thisTabAssignedPermissions?.length == activeTabSlugs?.length;
+  };
+  const onCheckAll = async (level_id: string) => {
+    const assignedPermissions: string[] = values?.[level_id] || [];
+    const otherTabSelectedPermissions = assignedPermissions?.filter(
+      (e) => !activeTabSlugs?.some((permission) => permission?.slug == e),
+    );
+    if (isAllSelected(level_id)) {
+      await setFieldValue(level_id, otherTabSelectedPermissions);
+    } else {
+      let newPayload: string[] = [
+        ...otherTabSelectedPermissions,
+        ...activeTabSlugs?.map((e) => e?.slug),
+      ];
+      await setFieldValue(level_id, newPayload);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className={"text-center text-gray-300 text-[16px]"}>
@@ -74,8 +99,24 @@ function AssignPermissionForm() {
         >
           <thead className={"table_head"}>
             <th style={{ textAlign: "left" }}>Ability</th>
-            {userLevels?.map((e, key) => {
-              return <th key={key}>{e?.level}</th>;
+            {userLevels?.map((userLevel, key) => {
+              return (
+                <th className={"text-center"} key={key}>
+                  <div className={"flex items-center justify-center gap-2"}>
+                    <span>{userLevel?.level} </span>
+                    <div
+                      className={"text-[20px] cursor-pointer"}
+                      onClick={() => onCheckAll(userLevel?.id)}
+                    >
+                      {isAllSelected(userLevel?.id) ? (
+                        <CheckIcon className={"text-tBlue "} />
+                      ) : (
+                        <UnCheckIcon className={"text-gray-300"} />
+                      )}
+                    </div>
+                  </div>
+                </th>
+              );
             })}
           </thead>
           <tbody>

@@ -25,7 +25,7 @@ import {
   decodeYearOptionsHandler,
   getBloodGroupOptionsHandler,
 } from "utils";
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { useFormikContext } from "formik";
 import { StudentContext } from "../context";
 import { CheckStudentFormAccessClass } from "../helpers";
@@ -36,6 +36,9 @@ function GeneralForm() {
     options: { yearOptions, houseOptions },
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
     InformationEnum.NATIONALITY,
@@ -209,16 +212,17 @@ function GeneralForm() {
               />
               {CheckStudentFormAccessObj?.haveFieldAccess(
                 GeneralInformationValuesEnum.HOUSE_ID,
-              ) && (
-                <MySelectField
-                  inputSize={"sm"}
-                  option={{
-                    selectOptions: decodeHouseOptionsHandler(houseOptions),
-                  }}
-                  label={"House"}
-                  name={"house_id"}
-                />
-              )}{" "}
+              ) &&
+                profileDetails?.preference?.features?.show_house && (
+                  <MySelectField
+                    inputSize={"sm"}
+                    option={{
+                      selectOptions: decodeHouseOptionsHandler(houseOptions),
+                    }}
+                    label={"House"}
+                    name={"house_id"}
+                  />
+                )}{" "}
               {CheckStudentFormAccessObj?.haveFieldAccess(
                 GeneralInformationValuesEnum.ROLL_NO,
               ) && (

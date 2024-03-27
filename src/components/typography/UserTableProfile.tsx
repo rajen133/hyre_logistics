@@ -1,14 +1,30 @@
-import React from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 
-import { UserTableProfileInterface } from "./interfaces";
+import { OptionContext } from "context";
+import { getFullNameHandler } from "utils";
 import { DisplayImageComponent } from "components";
 
+import { UserTableProfileInterface } from "./interfaces";
+
 function UserTableProfile({
+  user_id,
   details,
   onClick,
   configuration,
 }: UserTableProfileInterface) {
+  const {
+    optionObjects: { usersDetailsObject },
+    handlers: { getUserDetailsHandler },
+  } = useContext(OptionContext);
+  useEffect(() => {
+    if (user_id && !usersDetailsObject[user_id]) {
+      getUserDetailsHandler(user_id);
+    }
+  }, [user_id]);
   const isSizeSm = configuration?.size === "sm";
+  const userDetails = useMemo(() => {
+    return usersDetailsObject?.[user_id];
+  }, [user_id, usersDetailsObject]);
   return (
     <div
       className={"flex items-center gap-2"}
@@ -16,17 +32,21 @@ function UserTableProfile({
     >
       <DisplayImageComponent
         customStyle={isSizeSm ? "h-[22px] w-[18px] text-[10px]" : ""}
-        name={details?.firstName}
-        imagePath={details?.profile}
+        name={userDetails?.name || details?.firstName}
+        imagePath={userDetails?.image || details?.profile}
       />
-
       <div className={"flex flex-col"}>
         <span
           className={`font-displaySemiBold ${
             isSizeSm ? "text-[12px]" : "text-[14px]"
           } `}
         >
-          {details?.firstName} {details?.middleName} {details?.lastName}
+          {userDetails?.name ||
+            getFullNameHandler({
+              first_name: details?.firstName,
+              last_name: details?.lastName,
+              middle_name: details?.middleName,
+            })}
         </span>
         {configuration?.show_role && (
           <span

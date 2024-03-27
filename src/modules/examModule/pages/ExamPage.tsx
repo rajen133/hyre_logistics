@@ -54,6 +54,7 @@ function ExamPage() {
                 business_permission={BusinessPermissionEnum.EXAMINATION_CREATE}
               >
                 <MyButton
+                  isOutline
                   size={"sm"}
                   colorType={"primary"}
                   name={"Add"}
@@ -77,7 +78,7 @@ function ExamPage() {
                     priority: e?.priority,
                     exam_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

@@ -3,11 +3,7 @@ import React, { useContext, useEffect } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import {
-  IconTypeEnum,
-  BusinessPermissionEnum,
-  SectionInterface,
-} from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageTemplate } from "templates";
 import { PageLinks } from "routes";
 
@@ -31,7 +27,7 @@ function SectionPage() {
       title={"Section"}
       breadcrumb={[
         {
-          name: "Section",
+          name: "Setup",
         },
       ]}
     >
@@ -42,8 +38,10 @@ function SectionPage() {
             business_permission={BusinessPermissionEnum.SECTION_CREATE}
           >
             <MyButton
+              isOutline
               colorType={"primary"}
               name={"Add"}
+              size={"sm"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.section.createSection)}
             />
@@ -62,7 +60,7 @@ function SectionPage() {
                     priority: e?.priority,
                     section_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

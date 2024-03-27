@@ -12,6 +12,7 @@ export interface NameValueTextInterface {
 }
 
 export interface UserTableProfileInterface {
+  user_id?: string;
   details?: {
     firstName?: string;
     middleName?: string;

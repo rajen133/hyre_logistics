@@ -1,20 +1,18 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-import { Api } from "services";
-import { apiUrl } from "utils";
-
 import {
   ExamTypesInterface,
   HouseInterface,
   InformationInterface,
   PermissionEnum,
   RoleTypeEnum,
-  YearEnumStatus,
   YearInterface,
 } from "interfaces";
+import { Api } from "services";
+import { apiUrl } from "utils";
+import { AppContext } from "context";
 import { useAuthorizationHook } from "hooks";
 
-import { AppContext } from "context";
 import { OptionContextInterface } from "./interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
@@ -38,6 +36,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     bookOptionsObject: {},
     usersOptionsObject: {},
     feeCategoryOptionsObject: {},
+    usersDetailsObject: {},
   },
   options: {
     feeCategoryOptions: [],
@@ -84,13 +83,13 @@ export const OptionContext = createContext<OptionContextInterface>({
     getExamTypeOptionsHandler() {},
     getExamOptionsHandler() {},
     getQuestionCategoryOptionsHandler() {},
+    getUserDetailsHandler(id) {},
   },
 });
 
 const OptionProvider = ({ children }) => {
   const {
     state: { isAuthenticated, profileDetails },
-    handlers: { setActiveYearHandler },
   } = useContext(AppContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const [yearType, setYearType] = useState([]);
@@ -132,6 +131,7 @@ const OptionProvider = ({ children }) => {
   const [examTypeOptionsObject, setExamTypeOptionsObject] = useState({});
   const [examOptionsObject, setExamOptionsObject] = useState({});
   const [staffOptionsObject, setStaffOptionsObject] = useState({});
+  const [usersDetailsObject, setUsersDetailsObject] = useState({});
   const [questionCategoryOptionsObject, setQuestionCategoryOptionsObject] =
     useState({});
   useEffect(() => {
@@ -243,7 +243,7 @@ const OptionProvider = ({ children }) => {
     })();
   }, [isAuthenticated]);
 
-  const { getApi } = Api();
+  const { getApi, postApi } = Api();
 
   const handlers = {
     getYearTypeOptionsHandler: async () => {
@@ -272,6 +272,18 @@ const OptionProvider = ({ children }) => {
           }
         });
         setUsersOptionsObject(object);
+      } catch (err) {}
+    },
+    getUserDetailsHandler: async (id: string) => {
+      try {
+        if (usersDetailsObject[id]) return;
+        const res = await postApi(apiUrl.auth.post_userDetails(id), {});
+        const data = res?.data;
+        let object = {
+          ...usersDetailsObject,
+        };
+        object[id] = data;
+        setUsersDetailsObject(object);
       } catch (err) {}
     },
     getFeeCategoryOptionsHandler: async () => {
@@ -559,6 +571,7 @@ const OptionProvider = ({ children }) => {
       staffOptionsObject,
       usersOptionsObject,
       feeCategoryOptionsObject,
+      usersDetailsObject,
     },
     options: {
       feeCategoryOptions,

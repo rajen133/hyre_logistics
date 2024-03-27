@@ -74,7 +74,7 @@ function GenerateQuestionPage() {
                   iconType={IconTypeEnum.DOWNLOAD}
                 />
               )}
-              <MyButton size={"md"} type={"submit"} name={"Filter"} />
+              <MyButton size={"md"} type={"submit"} name={"Apply"} />
             </div>
           </Form>
         </Formik>
@@ -138,7 +138,7 @@ const FilterComponent = () => {
         option={{
           selectOptions: decodeGradeSubjectOptionsHandler(
             gradeSubjectOptions,
-            subjectOptionsObject
+            subjectOptionsObject,
           ),
         }}
         disabled={!values?.year_id || !values?.grade_id}
@@ -165,7 +165,7 @@ const FilterComponent = () => {
         inputSize={"sm"}
         option={{
           selectOptions: decodeQuestionCategoryOptionsHandler(
-            questionCategoryOptions
+            questionCategoryOptions,
           ),
         }}
         label={"Question Category"}

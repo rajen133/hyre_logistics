@@ -68,7 +68,7 @@ function EditUserLevelPage() {
             ? details
             : {
                 priority: lists?.length,
-              }
+              },
         )}
         validationSchema={UserLevelFormikValue.validationSchema}
         onSubmit={submitHandler}
@@ -81,7 +81,7 @@ function EditUserLevelPage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
-                isEdit={editID ? true : false}
+                isEdit={!!editID}
               />
             </Form>
           );
