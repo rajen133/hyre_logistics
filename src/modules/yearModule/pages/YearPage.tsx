@@ -27,7 +27,7 @@ function YearPage() {
       title={"Year"}
       breadcrumb={[
         {
-          name: "Year",
+          name: "Setup",
         },
       ]}
     >
@@ -38,6 +38,8 @@ function YearPage() {
             business_permission={BusinessPermissionEnum.YEAR_CREATE}
           >
             <MyButton
+              isOutline
+              size={"sm"}
               colorType={"primary"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}

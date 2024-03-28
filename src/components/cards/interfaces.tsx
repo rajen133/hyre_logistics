@@ -5,6 +5,8 @@ export interface FilterComponentInterface {
   inputFields: {
     haveYearFilter?: boolean;
     haveGradeGroupFilter?: boolean;
+    haveIdenticalLevelFilter?: boolean;
+    haveIdenticalStreamFilter?: boolean;
     haveStaffTypeFilter?: boolean;
     havePositionFilter?: boolean;
     haveSubjectFilter?: boolean;

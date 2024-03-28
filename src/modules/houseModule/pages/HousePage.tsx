@@ -5,11 +5,7 @@ import { AuthWrapper, MyButton, TableComponent } from "components";
 
 import { HouseContext } from "../context";
 import { HouseTableColumns } from "../components";
-import {
-  HouseInterface,
-  IconTypeEnum,
-  BusinessPermissionEnum,
-} from "interfaces";
+import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { useNavigate } from "react-router-dom";
 
@@ -30,7 +26,7 @@ function HousePage() {
       title={"House"}
       breadcrumb={[
         {
-          name: "House",
+          name: "Setup",
         },
       ]}
     >
@@ -41,6 +37,8 @@ function HousePage() {
             business_permission={BusinessPermissionEnum.HOUSE_CREATE}
           >
             <MyButton
+              isOutline
+              size={"sm"}
               colorType={"primary"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}
@@ -61,7 +59,7 @@ function HousePage() {
                     priority: e?.priority,
                     house_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

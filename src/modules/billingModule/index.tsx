@@ -24,7 +24,7 @@ function Index() {
         path={"payment-history"}
         element={
           <AuthWrapper
-            business_permission={BusinessPermissionEnum.INVOICE_PAYMENT}
+            business_permission={BusinessPermissionEnum.PAYMENT_VIEW}
           >
             <PaymentListPage />
           </AuthWrapper>
@@ -45,7 +45,7 @@ function Index() {
           path={`payment`}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.INVOICE_PAYMENT}
+              business_permission={BusinessPermissionEnum.PAYMENT_CREATE}
             >
               <InvoicePaymentPage />
             </AuthWrapper>

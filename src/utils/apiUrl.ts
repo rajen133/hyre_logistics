@@ -2,9 +2,12 @@ export default {
   auth: {
     get_currentUser: "/admin/api/v1/current-user",
     get_users: "/admin/api/v1/users",
+
     get_sms_package: "/admin/api/v1/sms/package",
     get_preference: "/admin/api/v1/user/preferences",
     post_preference: "/admin/api/v1/user/preferences",
+    post_userDetails: (item_id: string) =>
+      `/admin/api/v1/user/${item_id}/details`,
     post_purchase_sms: "/admin/api/v1/tenants/additional-purchase",
     post_login: "/admin/api/v1/login",
     post_changePassword: "/admin/api/v1/password/change",

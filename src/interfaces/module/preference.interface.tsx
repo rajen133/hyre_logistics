@@ -35,4 +35,9 @@ export interface PreferenceInterface {
     primary_color?: string;
     border_color?: string;
   };
+  features?: {
+    show_house: boolean;
+    show_level: boolean;
+    show_stream: boolean;
+  };
 }

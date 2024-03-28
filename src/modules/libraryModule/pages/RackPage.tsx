@@ -46,6 +46,8 @@ function RackPage() {
             business_permission={BusinessPermissionEnum.RACK_CREATE}
           >
             <MyButton
+              size={"sm"}
+              isOutline
               colorType={"primary"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}

@@ -27,7 +27,7 @@ function ExamTypePage() {
       title={"Exam Type"}
       breadcrumb={[
         {
-          name: "Exam Type",
+          name: "Setup",
         },
       ]}
     >
@@ -38,8 +38,10 @@ function ExamTypePage() {
             business_permission={BusinessPermissionEnum.EXAM_TYPE_CREATE}
           >
             <MyButton
+              isOutline
               colorType={"primary"}
               name={"Add"}
+              size={"sm"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.examTypes.createExamTypes)}
             />

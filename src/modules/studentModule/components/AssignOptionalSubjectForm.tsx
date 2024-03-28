@@ -31,7 +31,7 @@ const AssignOptionalSubjectForm = memo(() => {
   });
   const setAssignedSubjectsHandler = async () => {
     const studentDetails = await getAssignedOptionalSubjectHandler(
-      GradeGroupFormik?.initialValue(values)
+      GradeGroupFormik?.initialValue(values),
     );
     if (!studentDetails?.length) return;
     const newDetails = values?.students?.map((e) => {
@@ -55,7 +55,7 @@ const AssignOptionalSubjectForm = memo(() => {
   const optionalSubjects = useMemo(() => {
     return decodeGradeSubjectOptionsHandler(
       gradeSubjectOptions?.filter((e) => e?.is_optional),
-      subjectOptionsObject
+      subjectOptionsObject,
     );
   }, [gradeSubjectOptions, values?.year_id]);
 
@@ -76,6 +76,7 @@ const AssignOptionalSubjectForm = memo(() => {
               <td>{index + 1}.</td>
               <td className={"w-[200px]"}>
                 <UserTableProfile
+                  user_id={student?.id}
                   onClick={() =>
                     navigate(PageLinks.student.viewStudentDetails(student?.id))
                   }

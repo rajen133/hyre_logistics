@@ -26,7 +26,7 @@ function BankPage() {
       title={"Bank"}
       breadcrumb={[
         {
-          name: "Bank",
+          name: "Setup",
         },
       ]}
     >
@@ -37,6 +37,8 @@ function BankPage() {
             business_permission={BusinessPermissionEnum.BANK_CREATE}
           >
             <MyButton
+              isOutline
+              size={"sm"}
               colorType={"primary"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}

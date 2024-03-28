@@ -16,7 +16,6 @@ import { Api } from "services";
 import { useConfirmHook } from "hooks";
 
 import { AppContextInterface } from "./interfaces";
-import { boolean, string } from "yup";
 
 export const AppContext = createContext<AppContextInterface>({
   state: {

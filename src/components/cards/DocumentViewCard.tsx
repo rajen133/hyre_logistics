@@ -80,7 +80,7 @@ function DocumentViewCard({
         >
           <div
             className={
-              "flex justify-center items-center bg-blue-100  w-[50px] h-full overflow-hidden border-r-[1px]  border-gray-300"
+              "flex justify-center items-center  w-[50px] h-full overflow-hidden border-r-[1px]  border-gray-300"
             }
           >
             {isImage && !imageError ? (

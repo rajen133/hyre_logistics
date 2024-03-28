@@ -11,7 +11,7 @@ import { PageLinks } from "routes";
 import { GradeContext } from "../context";
 import { useAuthorizationHook } from "hooks";
 
-function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
+function GradeTableColumns(query: any): TableColumnInterface<GradeInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteGradeHandler, getGradeHandler },
@@ -20,10 +20,10 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
   const canDelete = checkHaveAccess(BusinessPermissionEnum.GRADE_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.GRADE_UPDATE);
   const canAssignSection = checkHaveAccess(
-    BusinessPermissionEnum.GRADE_ASSIGN_SECTION
+    BusinessPermissionEnum.GRADE_ASSIGN_SECTION,
   );
   const canAssignSubject = checkHaveAccess(
-    BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT
+    BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT,
   );
   return [
     {
@@ -76,7 +76,7 @@ function GradeTableColumns(): TableColumnInterface<GradeInterface>[] {
                 handler() {
                   deleteGradeHandler(renderData?.id, {
                     onSuccess(payload?: any): any {
-                      getGradeHandler();
+                      getGradeHandler(query);
                     },
                   });
                 },

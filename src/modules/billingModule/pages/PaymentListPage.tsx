@@ -5,7 +5,7 @@ import { FilterComponent, MyButton } from "components";
 import { Table } from "antd";
 import { usePageQueryHook } from "hooks";
 import moment from "moment";
-import { IconTypeEnum, TransactionTypeEnum, YearTypeEnum } from "interfaces";
+import { IconTypeEnum, YearTypeEnum } from "interfaces";
 import { capitalizeAfterSpace, commaSeparator } from "utils";
 import { Excel } from "antd-table-saveas-excel";
 import { OptionContext } from "context";
@@ -149,6 +149,7 @@ function PaymentListPage() {
                 <MyButton
                   name={"Export"}
                   size={"sm"}
+                  isOutline
                   iconType={IconTypeEnum.EXCEL}
                   onClick={exportHandler}
                 />

@@ -36,7 +36,8 @@ function LevelPage() {
             business_permission={BusinessPermissionEnum.LEVEL_CREATE}
           >
             <MyButton
-              colorType={"primary"}
+              size={"sm"}
+              isOutline
               name={"Add"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.gradeLevel.create)}
@@ -56,7 +57,7 @@ function LevelPage() {
                     priority: e?.priority,
                     level_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

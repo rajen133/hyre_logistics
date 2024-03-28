@@ -84,6 +84,7 @@ function ForumDetailsCard({ details, isLoading }: PropsInterface) {
           {details?.added?.name && (
             <div className={"flex flex-col gap-1 rounded-md text-[10px]"}>
               <UserTableProfile
+                user_id={details?.added?.id}
                 details={{
                   firstName: details?.added?.name,
                   role: details?.added?.type,

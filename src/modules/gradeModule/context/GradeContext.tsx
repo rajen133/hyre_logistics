@@ -18,23 +18,23 @@ interface ContextInterface {
   grades: GradeInterface[];
   gradeDetails: GradeInterface;
   handlers: {
-    getGradeHandler();
+    getGradeHandler(query);
     getGradeDetailsHandler(itemId: string);
     setGradePriorityHandler(values, callback?: HandlerCallbackInterface);
     editGradeHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     assignSectionsHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     assignSubjectHandler(
       values,
       actions?: FormikHelpers<GradeInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     deleteGradeHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
@@ -46,7 +46,7 @@ export const GradeContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   grades: [],
   handlers: {
-    getGradeHandler() {},
+    getGradeHandler(query) {},
     getGradeDetailsHandler(itemId: string) {},
     editGradeHandler(values, actions, callback) {},
     assignSubjectHandler(values, actions, callback) {},
@@ -67,10 +67,10 @@ const DataContextProvider = ({ children }) => {
   const [grades, setGrades] = useState([]);
   const [gradeDetails, setGradeDetails] = useState();
   const dataHandlers = {
-    async getGradeHandler() {
+    async getGradeHandler(query) {
       try {
         setLoading(true);
-        let res = await getApi(apiUrl.grade.get_grades);
+        let res = await getApi(apiUrl.grade.get_grades, query);
         setGrades(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -92,7 +92,7 @@ const DataContextProvider = ({ children }) => {
     },
     setGradePriorityHandler: async (
       values,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         let res = await postApi(apiUrl.grade.post_setGradePriority, values);
@@ -109,7 +109,7 @@ const DataContextProvider = ({ children }) => {
     editGradeHandler: async (
       values,
       actions,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         typeof actions?.setSubmitting === "function" &&
@@ -147,7 +147,7 @@ const DataContextProvider = ({ children }) => {
     assignSubjectHandler: async (
       values,
       actions,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -167,7 +167,7 @@ const DataContextProvider = ({ children }) => {
     assignSectionsHandler: async (
       values,
       actions,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         typeof actions?.setSubmitting === "function" &&
@@ -189,11 +189,11 @@ const DataContextProvider = ({ children }) => {
     },
     deleteGradeHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this Grade ?"
+          "Are you sure you want to delete this Grade ?",
         );
         if (!isConfirm) {
           return;

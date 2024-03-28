@@ -41,6 +41,7 @@ function NotificationPage() {
             <MyButton
               iconType={IconTypeEnum.ADD}
               size={"sm"}
+              isOutline
               name={"Send Notification"}
               onClick={() => navigate(PageLinks.notification.create)}
             />

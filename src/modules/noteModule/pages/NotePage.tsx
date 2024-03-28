@@ -65,6 +65,7 @@ function NotePage() {
                   business_permission={BusinessPermissionEnum.NOTES_CREATE}
                 >
                   <MyButton
+                    isOutline
                     size={"sm"}
                     colorType={"primary"}
                     name={"Add"}

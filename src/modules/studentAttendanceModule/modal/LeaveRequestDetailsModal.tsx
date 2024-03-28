@@ -1,14 +1,10 @@
 import React, { useContext, useState } from "react";
 import { LeaveRequestContext } from "../context";
-import {
-  BoxModal,
-  MyButton,
-  MyTextAreaInput,
-  NameValueComponent,
-} from "components";
+import { BoxModal, MyButton, MyTextAreaInput } from "components";
 import { BusinessPermissionEnum, LeaveRequestStatusEnum } from "interfaces";
 import { useAuthorizationHook, useDateHook } from "hooks";
 import { Form, Formik } from "formik";
+import * as yup from "yup";
 
 import { decodeLeaveRequestStatus } from "../helpers";
 import { OptionContext } from "context";
@@ -133,10 +129,12 @@ const ActionButtons = ({ id }) => {
   const canApprove = checkHaveAccess(
     BusinessPermissionEnum.LEAVE_REQUEST_APPROVE,
   );
-  const onSubmit = (values) => {
+  const onSubmit = (values: any) => {
     let payload = {
       ...values,
-      status: isDeclineOpen ? 2 : 1,
+      status: isDeclineOpen
+        ? LeaveRequestStatusEnum.DECLINED
+        : LeaveRequestStatusEnum.APPROVED,
     };
     editDetailsHandler(payload, null, {
       onSuccess() {
@@ -149,9 +147,11 @@ const ActionButtons = ({ id }) => {
     <Formik
       initialValues={{
         id: id,
-        status: 0,
         response: "",
       }}
+      validationSchema={yup.object().shape({
+        response: yup.string().required("Response is required"),
+      })}
       onSubmit={onSubmit}
     >
       <Form className={"flex items-center gap-2 mt-2"}>

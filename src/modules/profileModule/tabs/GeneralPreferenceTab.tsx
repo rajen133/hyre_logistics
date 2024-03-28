@@ -93,7 +93,7 @@ function GeneralPreferenceTab() {
               />
             </div>
           </div>{" "}
-          <div className={"grid grid-cols-3  py-4"}>
+          <div className={"grid grid-cols-3 border-b-[1px] py-4"}>
             <div className={""}>
               <span>Marks Category</span>
             </div>
@@ -112,6 +112,28 @@ function GeneralPreferenceTab() {
                 label={"CAS (Creativity, activity, service)"}
                 defaultValue={MarkCategoryEnum.CAS}
                 name={"marks_category"}
+              />
+            </div>
+          </div>
+          <div className={"grid grid-cols-3  py-4"}>
+            <div className={""}>
+              <span>Features</span>
+            </div>
+            <div className={"flex items-center gap-10 col-span-2"}>
+              <MyCheckInput
+                label={"House"}
+                valueTypeBoolean
+                name={"features.show_house"}
+              />
+              <MyCheckInput
+                valueTypeBoolean
+                label={"Stream"}
+                name={"features.show_stream"}
+              />
+              <MyCheckInput
+                valueTypeBoolean
+                label={"Level"}
+                name={"features.show_level"}
               />
             </div>
           </div>

@@ -18,11 +18,13 @@ function NoticeForm() {
     <>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
         <MyTextField
-          placeholder={"Enter event title"}
+          placeholder={"Enter notice title"}
           label={"Title"}
           name={"title"}
           isRequired
         />
+      </div>
+      <div className={"grid grid-cols-3 gap-3 items-start"}>
         <MyUploadFile
           label={"Thumbnail"}
           documentType={"document"}

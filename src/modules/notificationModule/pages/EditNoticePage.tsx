@@ -36,7 +36,7 @@ function EditNoticePage() {
   const submitHandler = async (values, actions) => {
     let payload: EventInterface = { ...values };
     let activeYear = yearOptions?.find(
-      (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1
+      (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1,
     );
     payload.year_id = activeYear?.id;
     if (payload?.hasOwnProperty("grade_id")) {
@@ -81,7 +81,7 @@ function EditNoticePage() {
       <Formik
         enableReinitialize
         initialValues={NoticeFormikValues.initialValues(
-          editID && noticeDetails
+          editID && noticeDetails,
         )}
         validationSchema={NoticeFormikValues.validationSchema}
         onSubmit={submitHandler}
@@ -94,7 +94,7 @@ function EditNoticePage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
-                isEdit={editID ? true : false}
+                isEdit={!!editID}
               />
             </Form>
           );

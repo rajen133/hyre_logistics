@@ -18,7 +18,7 @@ function AssignPermissionPage() {
     handlers: { setSuccessState },
   } = useContext(AppContext);
 
-  const submitHandler = async (values) => {
+  const submitHandler = async (values: any) => {
     let payload = [];
     Object.keys(values)?.forEach((e) => {
       if (values[e]?.length > 0) {
@@ -35,7 +35,7 @@ function AssignPermissionPage() {
           getUserLevelOptionHandler();
           setSuccessState(true, "Permissions updated successfully");
         },
-      }
+      },
     );
   };
   return (

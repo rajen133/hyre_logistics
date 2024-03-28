@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { StudentInterface, TableColumnInterface } from "interfaces";
 import { MyTextField, UserTableProfile } from "components";
 import { PageLinks } from "routes";
-import { useFormikContext } from "formik";
 
 function AssignRollNumberTableColumns(): TableColumnInterface<StudentInterface>[] {
   const navigate = useNavigate();
@@ -20,6 +19,7 @@ function AssignRollNumberTableColumns(): TableColumnInterface<StudentInterface>[
       render(renderData) {
         return (
           <UserTableProfile
+            user_id={renderData?.id}
             onClick={() =>
               navigate(PageLinks.student.viewStudentDetails(renderData?.id))
             }

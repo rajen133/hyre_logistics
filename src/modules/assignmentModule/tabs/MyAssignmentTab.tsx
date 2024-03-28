@@ -38,14 +38,11 @@ function MyAssignmentTab() {
     if (isDateExpired && !myAssignment?.allow_submission_after_deadline) {
       return false;
     }
-    if (
+    return (
       myAssignment?.status === AssignmentStatusEnum.PENDING ||
       myAssignment?.status === AssignmentStatusEnum.REDO ||
       myAssignment?.status === AssignmentStatusEnum.SUBMITTED
-    ) {
-      return true;
-    }
-    return false;
+    );
   })();
   const showSubmissionBlockMessage = (() => {
     if (
@@ -83,7 +80,13 @@ function MyAssignmentTab() {
         : "Not graded"
     }`,
     "Due date": (
-      <span className={`${isDateExpired && "text-red-500"}`}>
+      <span
+        className={`${
+          isDateExpired &&
+          myAssignment?.status !== AssignmentStatusEnum.DONE &&
+          "text-red-500"
+        }`}
+      >
         {`${
           assignmentDetails?.due_date
             ? moment(assignmentDetails?.due_date).format("YYYY-MM-DD hh:mm A")

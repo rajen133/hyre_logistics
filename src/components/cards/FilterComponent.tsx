@@ -3,10 +3,11 @@ import * as yup from "yup";
 import { useSearchParams } from "react-router-dom";
 
 import {
-  decodeExamOptionsHandler,
   decodeExamTypeOptionsHandler,
+  decodeGradeLevelOptionsHandler,
   decodeInformationOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
+  decodeStreamOptionsHandler,
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
   getFiscalMonthOptionHandler,
@@ -17,7 +18,7 @@ import {
   validateDateHandler,
 } from "utils";
 import { Form, Formik } from "formik";
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { AD_BSForm, GradeGroupForm } from "contents";
 import { useAuthorizationHook, useOptionHook, usePageQueryHook } from "hooks";
 import { MyButton, MySelectField, MyTextField } from "components";
@@ -26,7 +27,6 @@ import {
   InformationEnum,
   QueryStringEnum,
   RoleTypeEnum,
-  YearTypeEnum,
 } from "interfaces";
 
 import { FilterComponentInterface } from "./interfaces";
@@ -54,14 +54,24 @@ function FilterComponent({
     customTextFields,
     yearType,
     haveFiscalMonthFilter,
+    haveIdenticalStreamFilter,
+    haveIdenticalLevelFilter,
   },
   submitValidation,
   custom_label,
   configuration,
 }: FilterComponentInterface) {
   const {
-    options: { examOptions, examTypeOptions, questionCategoryOptions },
+    options: {
+      gradeLevelOptions,
+      streamOptions,
+      examTypeOptions,
+      questionCategoryOptions,
+    },
   } = useContext(OptionContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const isYearRequired = submitValidation?.isYearRequired;
   const isGradeRequired = submitValidation?.isGradeRequired;
   const isExamRequired = submitValidation?.isExamRequired;
@@ -122,6 +132,10 @@ function FilterComponent({
       values?.section_id &&
         query.set(QueryStringEnum.SECTION_ID, values?.section_id || "");
     }
+    haveIdenticalStreamFilter &&
+      query.set(QueryStringEnum.STREAM_ID, values?.stream_id || "");
+    haveIdenticalLevelFilter &&
+      query.set(QueryStringEnum.LEVEL_ID, values?.level_id || "");
     haveStaffTypeFilter &&
       query.set(QueryStringEnum.STAFF_TYPE_ID, values?.staff_type_id || "");
     haveFiscalMonthFilter &&
@@ -292,6 +306,31 @@ function FilterComponent({
               inputSize={"sm"}
               showLabel={true}
             />
+            {haveIdenticalLevelFilter &&
+              profileDetails?.preference?.features?.show_level && (
+                <MySelectField
+                  inputSize={"sm"}
+                  label={"Level"}
+                  option={{
+                    selectOptions:
+                      decodeGradeLevelOptionsHandler(gradeLevelOptions),
+                    defaultLabel: "Select Level",
+                  }}
+                  name={QueryStringEnum.LEVEL_ID}
+                />
+              )}
+            {haveIdenticalStreamFilter &&
+              profileDetails?.preference?.features?.show_stream && (
+                <MySelectField
+                  inputSize={"sm"}
+                  label={"Stream"}
+                  option={{
+                    selectOptions: decodeStreamOptionsHandler(streamOptions),
+                    defaultLabel: "Select Stream",
+                  }}
+                  name={QueryStringEnum.STREAM_ID}
+                />
+              )}
             {haveFiscalMonthFilter && (
               <MySelectField
                 inputSize={"sm"}
@@ -479,16 +518,15 @@ function FilterComponent({
           >
             {configuration?.filterLeftChildren}
             <div className={"flex items-center gap-2"}>
+              {configuration?.filterRightChildren}
               <MyButton
                 type={"submit"}
-                isOutline
-                name={configuration?.filterButtonTitle || "Filter"}
+                name={configuration?.filterButtonTitle || "Apply"}
                 iconType={
                   configuration?.filterButtonIcon || IconTypeEnum.FILTER
                 }
                 size={"sm"}
               />
-              {configuration?.filterRightChildren}
             </div>
           </div>
         </div>

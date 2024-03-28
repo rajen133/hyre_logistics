@@ -18,7 +18,7 @@ import { AssignmentContext } from "../context";
 import { decodeAssignmentStatusHandler } from "../helpers";
 
 function AssignmentTable(
-  pageQuery?: any
+  pageQuery?: any,
 ): TableColumnInterface<AssignmentInterface>[] {
   const navigate = useNavigate();
   const {
@@ -86,24 +86,6 @@ function AssignmentTable(
       },
     },
     isStudent && {
-      title: "Status",
-      render(renderData) {
-        const { text, color } = decodeAssignmentStatusHandler(
-          renderData?.status
-        );
-        return (
-          <div className={"flex items-start justify-start"}>
-            <span
-              className={"px-2 rounded-sm text-[12px]"}
-              style={{ backgroundColor: color, color: "white" }}
-            >
-              {text}
-            </span>
-          </div>
-        );
-      },
-    },
-    isStudent && {
       title: "Point",
       render(renderData) {
         return (
@@ -141,8 +123,8 @@ function AssignmentTable(
                 handler() {
                   navigate(
                     PageLinks.assignments.details(
-                      isStudent ? renderData?.assignment_id : renderData?.id
-                    )
+                      isStudent ? renderData?.assignment_id : renderData?.id,
+                    ),
                   );
                 },
               },
@@ -150,7 +132,7 @@ function AssignmentTable(
                 name: "Edit",
                 handler() {
                   navigate(
-                    PageLinks.assignments.editAssignment(renderData?.id)
+                    PageLinks.assignments.editAssignment(renderData?.id),
                   );
                 },
               },

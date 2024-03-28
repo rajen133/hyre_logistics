@@ -59,6 +59,7 @@ function NoticePage() {
               >
                 <MyButton
                   size={"sm"}
+                  isOutline
                   colorType={"primary"}
                   name={"New Notice"}
                   iconType={IconTypeEnum.ADD}

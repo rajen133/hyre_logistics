@@ -3,7 +3,7 @@ import { StudentContext } from "../context";
 import { NameValueComponent, FormWrapperComponent } from "components";
 import { OptionContext } from "context";
 import { GenderOptionObj } from "utils";
-import { ConstantEnum } from "../../../interfaces";
+import { ConstantEnum } from "interfaces";
 
 function GeneralTab() {
   const { studentDetails } = useContext(StudentContext);

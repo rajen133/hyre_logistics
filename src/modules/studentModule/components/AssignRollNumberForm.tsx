@@ -37,8 +37,8 @@ const AssignRollNumberForm = memo(() => {
           isUpgradeHouse
             ? "Upgrade House"
             : isUpgradeGrade
-            ? "Upgrade Grade"
-            : "Assign Roll Number",
+              ? "Upgrade Grade"
+              : "Assign Roll Number",
         ]}
         totalCount={students.length}
         itemContent={(index) => {
@@ -49,6 +49,7 @@ const AssignRollNumberForm = memo(() => {
               <td className={"w-[2%]"}>{index + 1}.</td>
               <td className={"w-[30%]"}>
                 <UserTableProfile
+                  user_id={student?.id}
                   onClick={() =>
                     navigate(PageLinks.student.viewStudentDetails(student?.id))
                   }

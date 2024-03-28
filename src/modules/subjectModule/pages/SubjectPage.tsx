@@ -41,8 +41,10 @@ function SubjectPage() {
             business_permission={BusinessPermissionEnum.SUBJECT_CREATE}
           >
             <MyButton
+              isOutline
               colorType={"primary"}
               name={"Add"}
+              size={"sm"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.subject.createSubject)}
             />
@@ -61,7 +63,7 @@ function SubjectPage() {
                     priority: e?.priority,
                     subject_id: e?.data?.id,
                   };
-                })
+                }),
               );
             },
           }}

@@ -40,6 +40,8 @@ function FeeCategoryPage() {
             business_permission={BusinessPermissionEnum.FEE_CATEGORY_CREATE}
           >
             <MyButton
+              isOutline
+              size={"sm"}
               colorType={"primary"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}

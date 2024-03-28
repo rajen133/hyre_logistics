@@ -103,7 +103,7 @@ function ExamSchedulePage() {
                   iconType={IconTypeEnum.DOWNLOAD}
                 />
               )}
-              <MyButton size={"md"} type={"submit"} name={"Filter"} />
+              <MyButton size={"md"} type={"submit"} name={"Apply"} />
             </div>
           </Form>
         </Formik>

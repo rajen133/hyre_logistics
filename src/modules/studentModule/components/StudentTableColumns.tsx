@@ -11,14 +11,18 @@ import { PageLinks } from "routes";
 import { useAuthorizationHook } from "hooks";
 
 import { StudentContext } from "../context";
+import { AppContext } from "context";
 
 function StudentTableColumns(
-  pageQuery?: any
+  pageQuery?: any,
 ): TableColumnInterface<StudentInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteStudentHandler, getStudentsHandler },
   } = useContext(StudentContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.STUDENT_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.STUDENT_UPDATE);
@@ -87,7 +91,7 @@ function StudentTableColumns(
         return <>{renderData?.section_id || "-"}</>;
       },
     },
-    {
+    profileDetails?.preference?.features?.show_house && {
       title: "House",
       sort: {
         dataIndex: "house_id",
@@ -122,7 +126,7 @@ function StudentTableColumns(
                 name: "View Profile",
                 handler() {
                   navigate(
-                    PageLinks.student.viewStudentDetails(renderData?.id)
+                    PageLinks.student.viewStudentDetails(renderData?.id),
                   );
                 },
               },
