@@ -1,7 +1,7 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 
 import { Form, Formik } from "formik";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import {
   FormSubmitButtonsComponent,
@@ -11,31 +11,58 @@ import {
   MyTextField,
 } from "components";
 import { PageLinks } from "routes";
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { PageTemplate } from "templates";
-import { ParamsStringEnum } from "interfaces";
-import { decodeUserOptionsHandler } from "utils";
+import {
+  AssignmentInterface,
+  ForumVisibilityEnum,
+  IconTypeEnum,
+  ParamsStringEnum,
+  QueryStringEnum,
+} from "interfaces";
+import { decodeUserOptionsHandler, getIconHelper } from "utils";
 
 import { ForumFormik } from "../helpers";
 import { ForumContext } from "../context";
 
 function EditForumPage() {
   const navigate = useNavigate();
-  const query = useParams<ParamsStringEnum>();
-  const item_id = query?.id;
+  const [query] = useSearchParams();
+  const params = useParams<ParamsStringEnum>();
+  const item_id = params?.id;
+  const assignmentID = query?.get(QueryStringEnum.ASSIGNMENT_ID);
+  const AssignmentIcon = getIconHelper(IconTypeEnum.ASSIGNMENT);
+  const [assignmentDetails, setAssignmentDetails] =
+    useState<AssignmentInterface>();
   const {
     details,
-    handlers: { getDetailsHandler, editForumHandler },
+    handlers: {
+      getDetailsHandler,
+      editForumHandler,
+      getAssignmentDetailsHandler,
+    },
   } = useContext(ForumContext);
   const {
+    handlers: { setLoadingState },
+  } = useContext(AppContext);
+  const {
     options: { usersOptions },
+    optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
 
   useEffect(() => {
     if (item_id) {
       getDetailsHandler(item_id);
     }
-  }, [item_id]);
+    if (assignmentID) {
+      (async () => {
+        setLoadingState(true);
+        const assignment = await getAssignmentDetailsHandler(assignmentID);
+        setAssignmentDetails(assignment);
+        setLoadingState(false);
+      })();
+    }
+  }, [item_id, assignmentID]);
   const onSubmitHandler = async (values: any) => {
     await editForumHandler(values, {
       onSuccess(payload) {
@@ -44,21 +71,63 @@ function EditForumPage() {
     });
   };
 
+  const formValues = useMemo(() => {
+    if (item_id) {
+      return ForumFormik?.initialValues(details);
+    } else if (assignmentID) {
+      return ForumFormik?.initialValues({
+        title: assignmentDetails?.title,
+        tags: [
+          "assignment",
+          subjectOptionsObject?.[assignmentDetails?.subject_id]?.name || "",
+        ],
+        tagged: [],
+        visibility: ForumVisibilityEnum.PRIVATE,
+        resource_id: `assignment#${
+          assignmentDetails?.assignment_id || assignmentDetails?.id
+        }`,
+      });
+    } else {
+      return ForumFormik?.initialValues();
+    }
+  }, [item_id, assignmentID, details, assignmentDetails]);
+
   return (
     <PageTemplate
       haveBackPath={{
         name: "Back",
         path: PageLinks.forum.list,
       }}
-      title={item_id ? "Edit question" : "Ask question"}
+      title={
+        assignmentID
+          ? "Ask Assignment Related Question"
+          : item_id
+            ? "Edit question"
+            : "Ask question"
+      }
     >
       <Formik
         enableReinitialize
-        initialValues={ForumFormik?.initialValues(item_id && details)}
+        initialValues={formValues}
         validationSchema={ForumFormik?.validationSchema}
         onSubmit={onSubmitHandler}
       >
         <Form className={"flex flex-col gap-4"}>
+          {assignmentID && assignmentDetails && (
+            <div
+              className={"flex items-center gap-2 bg-gray-100 p-2 rounded-md"}
+            >
+              <div className={"text-blue-500 bg-white p-2 rounded-full"}>
+                <AssignmentIcon />
+              </div>
+              <div className={"flex flex-col"}>
+                <span className={"text-[14px]"}>
+                  {assignmentDetails?.title?.slice(0, 60)}
+                  {assignmentDetails?.title?.length > 60 && "..."}
+                </span>
+              </div>
+            </div>
+          )}
           <FormWrapperComponent
             title={"Title"}
             description={

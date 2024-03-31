@@ -2,6 +2,7 @@ export enum QueryStringEnum {
   STATUS = "status",
   ACTIVE_TAB = "active_tab",
   DATE = "date",
+  CURRENT_PAGE = "current_page",
   SEARCH = "search",
   BOOK_ID = "book_id",
   YEAR_ID = "year_id",
@@ -24,6 +25,8 @@ export enum QueryStringEnum {
   FROM = "from",
   TO = "to",
   MONTH = "month",
+  ASSIGNMENT_ID = "assignment_id",
+  RETURN_URL = "return_url",
 }
 
 export enum ParamsStringEnum {

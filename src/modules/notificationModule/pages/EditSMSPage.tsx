@@ -82,7 +82,7 @@ function EditSMSPage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
-                isEdit={editID ? true : false}
+                isEdit={!!editID}
               />
             </Form>
           );

@@ -48,13 +48,15 @@ function UserTableProfile({
               middle_name: details?.middleName,
             })}
         </span>
-        {configuration?.show_role && (
+        {((configuration?.show_role && details?.role) ||
+          (configuration?.show_user_name && details?.user_name)) && (
           <span
             className={`text-gray-500 ${
               isSizeSm ? "text-[10px]" : "text-[12px]"
             } `}
           >
-            @{details?.role}
+            @
+            {configuration?.show_user_name ? details?.user_name : details?.role}
           </span>
         )}
       </div>

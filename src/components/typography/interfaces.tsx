@@ -19,9 +19,11 @@ export interface UserTableProfileInterface {
     lastName?: string;
     profile?: string;
     role?: string;
+    user_name?: string;
   };
   configuration?: {
     show_role?: boolean;
+    show_user_name?: boolean;
     size?: "sm" | "default";
   };
   onClick?(): any;

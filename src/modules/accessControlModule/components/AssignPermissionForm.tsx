@@ -103,7 +103,6 @@ function AssignPermissionForm() {
               return (
                 <th className={"text-center"} key={key}>
                   <div className={"flex items-center justify-center gap-2"}>
-                    <span>{userLevel?.level} </span>
                     <div
                       className={"text-[20px] cursor-pointer"}
                       onClick={() => onCheckAll(userLevel?.id)}
@@ -114,6 +113,7 @@ function AssignPermissionForm() {
                         <UnCheckIcon className={"text-gray-300"} />
                       )}
                     </div>
+                    <span>{userLevel?.level} </span>
                   </div>
                 </th>
               );

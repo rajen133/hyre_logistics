@@ -68,7 +68,7 @@ export const SMSFormikValues = {
       date: values?.date || moment().format("YYYY-MM-DD"), // static
       target: values?.target || TargetEnum.ALL,
       delay: 2, // static
-      recipient: values?.recipient || [],
+      recipients: values?.recipient?.join(", ") || "",
       ...GradeGroupFormik.initialValue(values),
     };
   },
@@ -76,9 +76,15 @@ export const SMSFormikValues = {
     .object()
     .shape({
       message: yup.string().required("Message is required"),
+      target: yup.string().required("Target is required"),
       grade_id: yup.string().when("target", ([target], schema) => {
         if (target === TargetEnum.STUDENTS)
           return schema.required("Grade field is required");
+        return schema;
+      }),
+      recipients: yup.string().when("target", ([target], schema) => {
+        if (target == TargetEnum.OTHERS)
+          return schema.required("Recipients is required");
         return schema;
       }),
     })

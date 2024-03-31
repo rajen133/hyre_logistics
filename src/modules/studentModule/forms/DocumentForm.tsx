@@ -76,16 +76,18 @@ function DocumentForm() {
                         )}
                       </div>
                     </div>
-                    <div className={"flex items-start justify-start"}>
-                      <MyButton
-                        size={"md"}
-                        name={"Delete"}
-                        isOutline
-                        colorType={"danger"}
-                        iconType={IconTypeEnum.DELETE}
-                        onClick={() => remove(index)}
-                      />
-                    </div>
+                    {index !== 0 && (
+                      <div className={"flex items-start justify-start"}>
+                        <MyButton
+                          size={"md"}
+                          name={"Delete"}
+                          isOutline
+                          colorType={"danger"}
+                          iconType={IconTypeEnum.DELETE}
+                          onClick={() => remove(index)}
+                        />
+                      </div>
+                    )}
                   </div>
                 );
               })}

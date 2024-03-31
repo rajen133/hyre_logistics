@@ -1,4 +1,5 @@
 import {
+  AssignmentInterface,
   ForumInterface,
   HandlerCallbackInterface,
   VoteTypeEnum,
@@ -36,6 +37,7 @@ export interface ForumDataContextInterface {
       payload: DeleteCommentPayloadInterface,
       callbackHandler?: HandlerCallbackInterface,
     ): any;
+    getAssignmentDetailsHandler(id: string): Promise<AssignmentInterface>;
   };
 }
 

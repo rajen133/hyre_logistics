@@ -193,6 +193,7 @@ function StudentInvoiceTemplate({
               NumberConverter?.toWords(
                 amountDetails?.total_amount?.amount,
               ).replace(",", " "),
+              true,
             )}{" "}
             Only.
           </span>

@@ -29,14 +29,18 @@ export interface CommentInterface {
   type: "text";
   user_id: string;
 }
+export enum ForumVisibilityEnum {
+  PRIVATE = 0,
+}
 export interface ForumInterface {
   id: string;
   title: string;
   description: string;
   category: ForumCategoryEnum;
-  visibility: number;
+  visibility: ForumVisibilityEnum;
   tagged: string[];
   file: any;
+  resource_id: string;
   added: {
     added_on: string;
     id: string;

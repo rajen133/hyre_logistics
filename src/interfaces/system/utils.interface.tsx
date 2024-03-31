@@ -48,6 +48,7 @@ export interface TableInterface {
   };
   onRowClickHandler?(key?: number, data?: any): any;
   containerStyle?: string;
+  havePagination?: boolean;
 }
 
 export interface TableRowInterface {

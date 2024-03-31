@@ -203,9 +203,16 @@ function GeneralForm() {
                   ),
                 }}
                 stream={{
-                  hide: !CheckStudentFormAccessObj?.haveFieldAccess(
-                    GeneralInformationValuesEnum.STREAM_ID,
-                  ),
+                  hide:
+                    !CheckStudentFormAccessObj?.haveFieldAccess(
+                      GeneralInformationValuesEnum.STREAM_ID,
+                    ) || profileDetails?.preference?.features?.show_stream,
+                }}
+                level={{
+                  hide:
+                    !CheckStudentFormAccessObj?.haveFieldAccess(
+                      GeneralInformationValuesEnum.LEVEL_ID,
+                    ) || profileDetails?.preference?.features?.show_level,
                 }}
                 showLabel
                 inputSize={"sm"}

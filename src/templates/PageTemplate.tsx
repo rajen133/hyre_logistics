@@ -1,10 +1,14 @@
 import React, { useContext, useEffect } from "react";
-import { PageTemplateInterface } from "./template.interface";
-import { TopNavComponent } from "./component";
+
+import { useNavigate } from "react-router-dom";
+
 import { AppContext } from "context";
 import { getIconHelper } from "utils";
+import { usePageQueryHook } from "hooks";
 import { IconTypeEnum } from "interfaces";
-import { useNavigate } from "react-router-dom";
+
+import { PageTemplateInterface } from "./template.interface";
+import { TopNavComponent } from "./component";
 
 function PageTemplate({
   children,
@@ -13,13 +17,13 @@ function PageTemplate({
   isFloatingLogButton,
   transparentBg,
   haveBackPath,
-  permission,
 }: PageTemplateInterface) {
   const navigate = useNavigate();
   const {
     state: { isAuthenticated, havePageError, pageErrorMessage },
     handlers,
   } = useContext(AppContext);
+  const { return_url } = usePageQueryHook();
   const LeftArrow = getIconHelper(IconTypeEnum.LEFT_ARROW);
   useEffect(() => {
     return () => {
@@ -28,6 +32,13 @@ function PageTemplate({
       }
     };
   }, []);
+  const onBackHandler = () => {
+    if (return_url) {
+      navigate(return_url);
+    } else {
+      navigate(haveBackPath?.path);
+    }
+  };
 
   return (
     <div
@@ -43,7 +54,7 @@ function PageTemplate({
         {haveBackPath && (
           <div className={"flex items-start"}>
             <div
-              onClick={() => navigate(haveBackPath?.path)}
+              onClick={onBackHandler}
               className={
                 "flex items-center gap-1 cursor-pointer hover:bg-gray-100 p-1 px-2 mb-2 text-[14px] rounded-md"
               }

@@ -22,21 +22,24 @@ interface ContextInterface {
   studentAttribute: StudentAttributeInterface;
   handlers: {
     getStudentsHandler(query?: any): Promise<StudentInterface[]>;
-    getStudentDetailsHandler(itemID: string);
+    getStudentDetailsHandler(itemID: string): any;
     createUserHandler(values: any, callback?: HandlerCallbackInterface);
-    importStudentDetailsHandler(values);
+    importStudentDetailsHandler(values): any;
     getStudentAttributeHandler(): any;
     editStudentHandler(
-      values,
+      values: any,
       actions?: FormikHelpers<StudentInterface>,
       callback?: HandlerCallbackInterface,
     ): any;
     getAssignedOptionalSubjectHandler(
       query: any,
     ): Promise<AssignOptionalSubjectInterface[]>;
-    assignRollNumberHandler(values, callback?: HandlerCallbackInterface): any;
+    assignRollNumberHandler(
+      values: any,
+      callback?: HandlerCallbackInterface,
+    ): any;
     assignOptionalSubjectHandler(
-      values,
+      values: any,
       callback?: HandlerCallbackInterface,
     ): any;
     deleteStudentHandler(

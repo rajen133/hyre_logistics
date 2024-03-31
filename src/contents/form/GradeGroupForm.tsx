@@ -67,9 +67,11 @@ function GradeGroupForm({
       examOptionsObject,
     },
   } = useContext(OptionContext);
+
   const {
-    state: { activeYear, fiscalActiveYear },
+    state: { activeYear, fiscalActiveYear, profileDetails },
   } = useContext(AppContext);
+  const preferences = profileDetails?.preference?.features;
   const {
     gradeSubjectOptions,
     gradeExamOptions,
@@ -137,8 +139,10 @@ function GradeGroupForm({
   const showYear = !year?.hide;
   const showGrade = !grade?.hide;
   const showSection = !section?.hide && sectionOptions?.length > 0;
-  const showStream = !stream?.hide && streamOptions?.length > 0;
-  const showLevel = !level?.hide && levelOptions?.length > 0;
+  const showStream =
+    !stream?.hide && streamOptions?.length > 0 && preferences?.show_stream;
+  const showLevel =
+    !level?.hide && levelOptions?.length > 0 && preferences?.show_level;
   const showSubject = grade_subject && !grade_subject?.hide;
   const showGradeExam = grade_exam && !grade_exam?.hide;
   const isSectionOptional = section?.isNotRequired;

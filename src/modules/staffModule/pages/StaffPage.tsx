@@ -25,6 +25,7 @@ function StaffPage() {
   const navigate = useNavigate();
   const {
     optionObjects: { informationOptionsObject, userLevelOptionsObject },
+    options: { userLevels },
   } = useContext(OptionContext);
   const { staff_type_id, position_id, search } = usePageQueryHook();
   const {
@@ -41,7 +42,6 @@ function StaffPage() {
     getStaffsHandler(pageQuery);
   }, [position_id, staff_type_id]);
   const StaffTable = StaffTableColumns();
-
   let tempData: StaffInterface[] = useMemo(() => {
     return [
       ...staffs?.map((e) => {
@@ -54,7 +54,7 @@ function StaffPage() {
         };
       }),
     ];
-  }, [staffs]);
+  }, [staffs, userLevels]);
 
   if (search) {
     tempData = searchArrayObjectHandler(tempData, search);

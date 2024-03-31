@@ -13,10 +13,13 @@ import {
   AssignmentStatusEnum,
   IconTypeEnum,
   ParamsStringEnum,
+  QueryStringEnum,
   StudentAssignmentInterface,
 } from "interfaces";
 import { AssignmentContext } from "../context";
 import { decodeAssignmentStatusHandler } from "../helpers";
+import { usePageQueryHook } from "hooks";
+import { PageLinks } from "routes";
 
 function MyAssignmentTab() {
   const params = useParams<ParamsStringEnum>();
@@ -26,6 +29,7 @@ function MyAssignmentTab() {
     isDetailsLoading,
     handlers: { getAssignmentDetailsHandler },
   } = useContext(AssignmentContext);
+  const { navigateWithReturnURL } = usePageQueryHook();
   const [showSubmissionForm, setShowSubmissionForm] = useState(false);
   const myAssignment = useMemo(() => {
     if (assignmentDetails?.student_assignment?.length > 0) {
@@ -144,6 +148,23 @@ function MyAssignmentTab() {
                 );
               })}
             </div>
+            {assignmentDetails?.allow_publish_to_forum ? (
+              <MyButton
+                onClick={() =>
+                  navigateWithReturnURL(
+                    PageLinks.forum.create,
+                    null,
+                    `${QueryStringEnum.ASSIGNMENT_ID}=${myAssignment?.assignment_id}`,
+                  )
+                }
+                size={"sm"}
+                isOutline
+                name={"Publish to forum"}
+                iconType={IconTypeEnum.FORUM}
+              />
+            ) : (
+              <></>
+            )}
           </div>
         </div>
         <div>

@@ -438,12 +438,12 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.YEAR_VIEW,
         path: PageLinks?.year?.viewYear,
       },
-      {
-        name: "Bank",
-        id: "submenu-bank",
-        business_permission_slug: BusinessPermissionEnum.BANK_VIEW,
-        path: PageLinks?.bank?.listBank,
-      },
+      // {
+      //   name: "Bank",
+      //   id: "submenu-bank",
+      //   business_permission_slug: BusinessPermissionEnum.BANK_VIEW,
+      //   path: PageLinks?.bank?.listBank,
+      // },
       {
         name: "Exam Type",
         id: "submenu-exam-type",

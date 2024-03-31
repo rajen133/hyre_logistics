@@ -1,30 +1,25 @@
-import React, { useContext, useMemo } from "react";
+import React, { useMemo } from "react";
 import { useFormikContext } from "formik";
 import { IconTypeEnum, SMSInterface, TargetEnum } from "interfaces";
 import { MySelectField, MyTextAreaInput } from "components";
 import { getEventTargetOptionHandler, getIconHelper } from "utils";
-import { OptionContext } from "context";
-import { useOptionHook } from "hooks";
 import { getValidPhoneNumbersHandler } from "../helpers";
-import { GradeGroupForm } from "../../../contents";
+import { GradeGroupForm } from "contents";
 
 function SMSForm() {
-  const { values, setFieldValue } = useFormikContext<SMSInterface>();
-  const {
-    options: { gradeOptions },
-  } = useContext(OptionContext);
-  const { getSectionOptionsHandler } = useOptionHook();
+  const { values, setFieldValue, errors } = useFormikContext<SMSInterface>();
+
   const CloseIcon = getIconHelper(IconTypeEnum.CLOSE);
-  const sectionOptions = getSectionOptionsHandler(values?.grade_id);
   const validNumbers: string[] = useMemo(() => {
     return getValidPhoneNumbersHandler(values?.recipients);
   }, [values?.recipients]);
-  const handleRemoveNumber = async (numberToRemove) => {
+  const handleRemoveNumber = async (numberToRemove: string) => {
     const numbers = values?.recipients
       .split(",")
       .filter((num) => num.trim() !== numberToRemove.trim());
     await setFieldValue("recipients", numbers?.join(","));
   };
+  console.log(errors);
   return (
     <>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
@@ -36,11 +31,12 @@ function SMSForm() {
         <MySelectField
           option={{
             selectOptions: getEventTargetOptionHandler(),
-            callbackHandler(value) {
-              setFieldValue("grade_id", "");
-              setFieldValue("section_id", "");
+            callbackHandler: async (value) => {
+              await setFieldValue("grade_id", "");
+              await setFieldValue("section_id", "");
             },
           }}
+          isRequired
           label={"Target"}
           name={"target"}
         />
@@ -52,6 +48,7 @@ function SMSForm() {
       </div>
       <div>
         <MyTextAreaInput
+          isRequired={values?.target === TargetEnum.OTHERS}
           placeholder={"Paste mobile number in new line separated by comma."}
           label={"Recipients"}
           name={"recipients"}

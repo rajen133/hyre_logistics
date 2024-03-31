@@ -5,6 +5,7 @@ import EmptyMessageComponent from "./EmptyMessageComponent";
 import UnAuthorizeCard from "./UnAuthorizeCard";
 import AuthWrapper from "./AuthWrapper";
 import ViewFileComponent from "./ViewFileComponent";
+import PaginationComponent from "./PaginationComponent";
 
 export {
   DocumentViewCard,
@@ -14,4 +15,5 @@ export {
   AuthWrapper,
   EmptyMessageComponent,
   ViewFileComponent,
+  PaginationComponent,
 };

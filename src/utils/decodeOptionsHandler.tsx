@@ -333,6 +333,10 @@ export const getEventTargetOptionHandler = (): SelectOptionInterface[] => {
       label: "All Staffs",
       value: TargetEnum.ALL_STAFFS,
     },
+    {
+      label: "Others",
+      value: TargetEnum.OTHERS,
+    },
   ];
 };
 export const getEventTypeOptionHandler = (): SelectOptionInterface[] => {
