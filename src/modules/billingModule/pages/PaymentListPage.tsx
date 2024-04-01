@@ -112,7 +112,15 @@ function PaymentListPage() {
       title: "Method",
       dataIndex: "paid_by.payment_method",
       render: (text, record) => {
-        return capitalizeAfterSpace(record?.paid_by?.payment_method) || "-";
+        return capitalizeAfterSpace(record?.paid_by?.payment_method);
+      },
+    },
+    {
+      key: 8,
+      title: "Ref. No.",
+      dataIndex: "paid_by.payment_method",
+      render: (text, record) => {
+        return record?.paid_by?.ref_number || "-";
       },
     },
     {

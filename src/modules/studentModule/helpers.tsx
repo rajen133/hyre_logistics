@@ -26,9 +26,8 @@ export const StepperFormValues = {
       ...(values?.middle_name ? { middle_name: values?.middle_name } : {}),
 
       gender: values?.gender || GenderTypeEnum?.MALE,
-
-      ...(values?.first_name ? { first_name: values?.first_name } : {}),
-      ...(values?.last_name ? { last_name: values?.last_name } : {}),
+      first_name: values?.first_name || "",
+      last_name: values?.last_name || "",
       ...(values?.name_in_nepali
         ? { name_in_nepali: values?.name_in_nepali }
         : {}),
@@ -235,19 +234,23 @@ export const StudentFormikValue = {
           }),
         }),
       ),
-      documents: yup.array().of(
-        yup.object().shape({
-          document_type_id: yup
-            .string()
-            .when("document", ([document], schema) => {
-              if (document?.length > 0) {
-                return schema.required("Document type field is required");
-              }
-              return schema;
-            }),
-          document: yup.array(),
-        }),
-      ),
+      documents: yup
+        .array()
+        .min(1, "At least one document should be upload ")
+        .of(
+          yup.object().shape({
+            // document_type_id: yup
+            //   .string()
+            //   .when("document", ([document], schema) => {
+            //     if (document?.length > 0) {
+            //       return schema.required("Document type field is required");
+            //     }
+            //     return schema;
+            //   }),
+            document_type_id: yup.string().required("Type is required"),
+            document: yup.array(),
+          }),
+        ),
     })
     .concat(GradeGroupFormik.validationSchema),
 };

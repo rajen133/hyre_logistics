@@ -85,6 +85,7 @@ export interface StudentInterface extends GradeGroupFieldInterface {
   notes: string;
 
   name?: string;
+  username?: string;
 }
 
 export enum StudentFormAttributeParentNameEnum {

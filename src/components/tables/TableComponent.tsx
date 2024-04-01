@@ -5,6 +5,9 @@ import { DragDropContext, Draggable, Droppable } from "react-beautiful-dnd";
 import { IconTypeEnum, TableInterface, TableRowInterface } from "interfaces";
 import "./styles.css";
 import { getIconHelper } from "utils";
+import { PaginationComponent } from "components";
+import { usePageQueryHook } from "hooks";
+import { PAGE_LIMIT } from "configs";
 
 const TableComponent = ({
   loading,
@@ -14,8 +17,10 @@ const TableComponent = ({
   onRowClickHandler,
   selectable,
   containerStyle,
+  havePagination,
 }: TableInterface) => {
   const [tempData, setTempData] = useState([]);
+  const { current_page, setCurrentPageHandler } = usePageQueryHook();
   const [selectedListIndex, setSelectedListIndex] = useState([]);
   const [sortStatus, setSortStatus] = useState(0); // 0=unsorted, 1=asc. sorted, 2=desc. sorted
   const SortIcon = getIconHelper(IconTypeEnum.SORT);
@@ -23,10 +28,28 @@ const TableComponent = ({
   const NotAllSelectedIcon = getIconHelper(IconTypeEnum.NOT_ALL_SELECTED);
   const UnSelectedIcon = getIconHelper(IconTypeEnum.UN_SELECTED);
   useEffect(() => {
-    setTempData(dataSource || []);
+    if (current_page > 1) {
+      setCurrentPageHandler(1);
+    }
   }, [dataSource]);
-  const onSortHandler = (dataIndex) => {
-    let data = [...tempData];
+
+  useEffect(() => {
+    if (havePagination) {
+      let tempData = [...dataSource];
+      const endOffset = current_page + PAGE_LIMIT;
+      const currentItems = tempData?.slice(current_page, endOffset);
+      if (tempData?.length < endOffset) {
+        setTempData(tempData);
+      } else {
+        setTempData(currentItems);
+      }
+    } else {
+      setTempData(dataSource || []);
+    }
+  }, [current_page, havePagination, dataSource]);
+
+  const onSortHandler = (dataIndex: number) => {
+    let data = [...dataSource];
     data = data?.sort((a, b) => {
       const aValue = sortStatus !== 1 ? a?.[dataIndex] : b?.[dataIndex];
       const bValue = sortStatus !== 1 ? b?.[dataIndex] : a?.[dataIndex];
@@ -88,100 +111,115 @@ const TableComponent = ({
   if (!loading?.isLoading && tempData?.length < 1) {
     return <div className="text-center w-full bg-blue-50 p-1 ">No data</div>;
   }
+
   return (
     <DragDropContext onDragEnd={onDragEnd}>
       <Droppable droppableId="droppable">
         {(provided) => (
-          <table
-            {...provided?.droppableProps}
-            ref={provided?.innerRef}
-            className={`table text-left  w-full  rounded-md  table-auto ${
-              containerStyle || "text-[14px]"
-            }`}
-          >
-            <thead>
-              <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
-                {selectable?.isSelectable && !loading?.isLoading && (
-                  <th
-                    className={`px-2 py-2 text-gray-700 cursor-pointer`}
-                    onClick={() => onSelectRowHandler(null, true)}
-                  >
-                    {isAllSelected ? (
-                      <SelectedIcon />
-                    ) : selectedListIndex?.length > 0 ? (
-                      <NotAllSelectedIcon />
-                    ) : (
-                      <UnSelectedIcon />
-                    )}
-                  </th>
-                )}
-                {column
-                  ?.filter((e) => e)
-                  .map((e, index) => {
-                    const shouldSort = e?.sort?.dataIndex;
-                    return (
-                      <th
-                        onClick={() =>
-                          shouldSort && onSortHandler(e?.sort?.dataIndex)
-                        }
-                        scope="col"
-                        className={`px-2 py-2 text-gray-700 `}
-                        key={index}
-                      >
-                        <div
-                          className={`flex items-center justify-between  ${
-                            shouldSort && "cursor-pointer  hover:opacity-80"
-                          }`}
-                        >
-                          {e?.title}
-                          {shouldSort && <SortIcon className={"text-[22px]"} />}
-                        </div>
-                      </th>
-                    );
-                  })}
-              </tr>
-            </thead>
-            <tbody>
-              {loading?.isLoading
-                ? Array.apply(0, new Array(loading?.loadingRow || 8)).map(
-                    (e, key) => {
-                      return (
-                        <TableRow
-                          isSelectable={selectable?.isSelectable}
-                          key={key}
-                          index={key}
-                          column={column}
-                          isLoading={true}
-                        />
-                      );
-                    },
-                  )
-                : tempData?.map((item, key) => (
-                    <Draggable
-                      isDragDisabled={!draggable?.isDraggable}
-                      key={item.id}
-                      draggableId={item.id}
-                      index={key}
+          <>
+            <table
+              {...provided?.droppableProps}
+              ref={provided?.innerRef}
+              className={`table text-left  w-full  rounded-md  table-auto ${
+                containerStyle || "text-[14px]"
+              }`}
+            >
+              <thead>
+                <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
+                  {selectable?.isSelectable && !loading?.isLoading && (
+                    <th
+                      className={`px-2 py-2 text-gray-700 cursor-pointer`}
+                      onClick={() => onSelectRowHandler(null, true)}
                     >
-                      {(provided, snapshot) => (
-                        <TableRow
-                          isSelectable={selectable?.isSelectable}
-                          key={key}
-                          index={key}
-                          column={column}
-                          isLoading={false}
-                          item={item}
-                          onRowClickHandler={onRowClickHandler}
-                          provided={provided}
-                          snapshot={snapshot}
-                          onSelectHandler={onSelectRowHandler}
-                          isSelected={selectedListIndex?.some((e) => e === key)}
-                        />
+                      {isAllSelected ? (
+                        <SelectedIcon />
+                      ) : selectedListIndex?.length > 0 ? (
+                        <NotAllSelectedIcon />
+                      ) : (
+                        <UnSelectedIcon />
                       )}
-                    </Draggable>
-                  ))}
-            </tbody>
-          </table>
+                    </th>
+                  )}
+                  {column
+                    ?.filter((e) => e)
+                    .map((e, index) => {
+                      const shouldSort = e?.sort?.dataIndex;
+                      return (
+                        <th
+                          onClick={() =>
+                            shouldSort && onSortHandler(e?.sort?.dataIndex)
+                          }
+                          scope="col"
+                          className={`px-2 py-2 text-gray-700 `}
+                          key={index}
+                        >
+                          <div
+                            className={`flex items-center justify-between  ${
+                              shouldSort && "cursor-pointer  hover:opacity-80"
+                            }`}
+                          >
+                            {e?.title}
+                            {shouldSort && (
+                              <SortIcon className={"text-[22px]"} />
+                            )}
+                          </div>
+                        </th>
+                      );
+                    })}
+                </tr>
+              </thead>
+              <tbody>
+                {loading?.isLoading
+                  ? Array.apply(0, new Array(loading?.loadingRow || 8)).map(
+                      (e, key) => {
+                        return (
+                          <TableRow
+                            isSelectable={selectable?.isSelectable}
+                            key={key}
+                            index={key}
+                            column={column}
+                            isLoading={true}
+                          />
+                        );
+                      },
+                    )
+                  : tempData?.map((item, key) => (
+                      <Draggable
+                        isDragDisabled={!draggable?.isDraggable}
+                        key={item.id}
+                        draggableId={item.id}
+                        index={key}
+                      >
+                        {(provided, snapshot) => (
+                          <TableRow
+                            isSelectable={selectable?.isSelectable}
+                            key={key}
+                            index={key}
+                            column={column}
+                            isLoading={false}
+                            item={item}
+                            onRowClickHandler={onRowClickHandler}
+                            provided={provided}
+                            snapshot={snapshot}
+                            onSelectHandler={onSelectRowHandler}
+                            isSelected={selectedListIndex?.some(
+                              (e) => e === key,
+                            )}
+                          />
+                        )}
+                      </Draggable>
+                    ))}
+              </tbody>
+            </table>
+            {havePagination && (
+              <PaginationComponent
+                currentPage={current_page}
+                setCurrentPage={setCurrentPageHandler}
+                totalDocs={dataSource?.length}
+                pageLimit={PAGE_LIMIT}
+              />
+            )}
+          </>
         )}
       </Droppable>
     </DragDropContext>

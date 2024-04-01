@@ -179,7 +179,7 @@ function InvoicePaymentForm() {
                 </div>
               </div>
             </div>
-            {amountDetails?.payableAmount && <CheckoutModal />}
+            {amountDetails?.payableAmount ? <CheckoutModal /> : <></>}
           </div>
         )}
       </div>

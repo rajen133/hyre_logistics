@@ -146,7 +146,7 @@ const ActionButtons = ({ id }) => {
   return (
     <Formik
       initialValues={{
-        id: id,
+        id,
         response: "",
       }}
       validationSchema={yup.object().shape({
@@ -189,7 +189,12 @@ const ActionButtons = ({ id }) => {
         {canApprove && (
           <MyButton
             name={"Approve"}
-            type={"submit"}
+            type={"button"}
+            onClick={() =>
+              onSubmit({
+                id,
+              })
+            }
             colorType={"blue"}
             size={"sm"}
           />

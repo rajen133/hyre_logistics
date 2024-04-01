@@ -10,7 +10,7 @@
 .input_textError {
   @apply text-red-500  tracking-normal ;
 }
-.input_style:focus {
+.input_style:focus, input[type="text"] {
   outline: none !important;
 }
 

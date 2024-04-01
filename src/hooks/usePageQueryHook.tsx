@@ -1,16 +1,24 @@
 import React, { useContext } from "react";
-import { useSearchParams } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useNavigation,
+  useSearchParams,
+} from "react-router-dom";
 
 import { QueryStringEnum, RoleTypeEnum } from "interfaces";
 import { useAuthorizationHook } from "./index";
 import { AppContext } from "context";
+import { PAGE_LIMIT } from "configs";
 
 function usePageQueryHooks() {
-  const [query] = useSearchParams();
+  const [query, setQuery] = useSearchParams();
   const { checkRoleType } = useAuthorizationHook();
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const location = useLocation();
+  const navigation = useNavigate();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const entity = profileDetails?.entity;
   let grade_id = query.get(QueryStringEnum.GRADE_ID);
@@ -35,12 +43,33 @@ function usePageQueryHooks() {
   let from = query.get(QueryStringEnum.FROM);
   let to = query.get(QueryStringEnum.TO);
   let month = query.get(QueryStringEnum.MONTH);
+  let return_url = query.get(QueryStringEnum.RETURN_URL);
+  let current_page = parseInt(query.get(QueryStringEnum.CURRENT_PAGE)) || 1;
   if (isStudent) {
     grade_id = entity?.current_grade || grade_id;
     level_id = entity?.current_level || level_id;
     section_id = entity?.current_section || section_id;
     stream_id = entity?.current_stream || stream_id;
   }
+  const navigateWithReturnURL = (
+    to: string,
+    returnPath?: string,
+    query?: string,
+  ) => {
+    navigation({
+      pathname: to,
+      search: `${QueryStringEnum.RETURN_URL}=${
+        returnPath || location.pathname
+      }&${query || ""}`,
+    });
+  };
+  const setCurrentPageHandler = (index: any) => {
+    query.set(QueryStringEnum.CURRENT_PAGE, index);
+    setQuery(query);
+  };
+  const calcSNHandler = (index: number) => {
+    return index + 1 + ((current_page || 1) - 1) * PAGE_LIMIT;
+  };
   return {
     book_id,
     grade_id,
@@ -64,6 +93,11 @@ function usePageQueryHooks() {
     from,
     to,
     month,
+    return_url,
+    current_page,
+    navigateWithReturnURL,
+    calcSNHandler,
+    setCurrentPageHandler,
   };
 }
 

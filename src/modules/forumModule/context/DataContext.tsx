@@ -7,6 +7,7 @@ import { apiUrl } from "utils";
 import { useConfirmHook } from "hooks";
 import { AppContext } from "context";
 import {
+  AssignmentInterface,
   ForumInterface,
   ForumStatusEnum,
   HandlerCallbackInterface,
@@ -19,6 +20,7 @@ import {
   ForumDataContextInterface,
   VotePayloadInterface,
 } from "./interface";
+import { string } from "yup";
 
 export const ForumContext = createContext<ForumDataContextInterface>({
   isLoading: false,
@@ -49,6 +51,9 @@ export const ForumContext = createContext<ForumDataContextInterface>({
       callbackHandler: HandlerCallbackInterface,
     ) {},
     deleteCommentHandler(payload, callbackHandler): any {},
+    getAssignmentDetailsHandler(id) {
+      return undefined;
+    },
   },
 });
 
@@ -112,6 +117,14 @@ const DataContextProvider = () => {
         setPageErrorHandler(true, "Page details not found");
       } finally {
         setDetailsLoading(false);
+      }
+    },
+    getAssignmentDetailsHandler: async function (item_id: string) {
+      try {
+        let res = await getApi(apiUrl.assignment.get_details(item_id));
+        return res?.data;
+      } catch (err) {
+        return undefined;
       }
     },
     editForumHandler: async function (

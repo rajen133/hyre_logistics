@@ -1,17 +1,19 @@
-import React, { useMemo, memo, useContext } from "react";
+import React, { memo, useContext, useMemo } from "react";
 import { useFormikContext } from "formik";
-import { AssignStudentDetailsFormInterface } from "../interfaces";
-import { PageLinks } from "routes";
+import { useNavigate } from "react-router-dom";
+
 import {
   MySelectField,
   MyTextField,
   UserTableProfile,
   VirtualTableComponent,
 } from "components";
-import { useNavigate } from "react-router-dom";
+import { PageLinks } from "routes";
+import { OptionContext } from "context";
 import { GradeGroupForm } from "contents";
 import { decodeHouseOptionsHandler } from "utils";
-import { OptionContext } from "context";
+
+import { AssignStudentDetailsFormInterface } from "../interfaces";
 
 const AssignRollNumberForm = memo(() => {
   const navigate = useNavigate();
@@ -25,9 +27,8 @@ const AssignRollNumberForm = memo(() => {
   const students = useMemo(() => {
     return values?.students;
   }, [values?.students?.length]);
-  console.log(values, errors);
 
-  const TableContent = useMemo(() => {
+  return useMemo(() => {
     return (
       <VirtualTableComponent
         height={400}
@@ -100,7 +101,6 @@ const AssignRollNumberForm = memo(() => {
       />
     );
   }, [students, values?.type]);
-  return TableContent;
 });
 
 export default AssignRollNumberForm;

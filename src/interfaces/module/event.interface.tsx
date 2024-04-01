@@ -14,6 +14,7 @@ export enum TargetEnum {
   TEACHERS = 3,
   OTHER_STAFFS = 4,
   ALL_STAFFS = 5,
+  OTHERS = 6,
 }
 export interface EventInterface extends GradeGroupFieldInterface {
   id: string;

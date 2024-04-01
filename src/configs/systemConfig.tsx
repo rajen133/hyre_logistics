@@ -14,3 +14,4 @@ export const SUPPORTED_PREVIEW_EXTENSION = [
   ...IMAGE_EXTENSION,
   ...PDF_EXTENSION,
 ];
+export const PAGE_LIMIT = 10;

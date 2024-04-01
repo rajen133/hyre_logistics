@@ -5,7 +5,7 @@ import { PageLinks } from "routes";
 import { OptionContext } from "context";
 import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
-import { searchArrayObjectHandler } from "utils";
+import { getIconHelper, searchArrayObjectHandler } from "utils";
 import {
   BusinessPermissionEnum,
   IconTypeEnum,
@@ -18,12 +18,14 @@ import {
   TableComponent,
 } from "components";
 
-import { StudentTableColumns } from "../components";
+import { StudentTableColumns, UpgradeGradeModel } from "../components";
 import { StudentContext } from "../context";
 
 function StudentPage() {
   const navigate = useNavigate();
-  const [selectedStudents, setSelectedStudents] = useState([]);
+  const [selectedStudents, setSelectedStudents] = useState<StudentInterface[]>(
+    [],
+  );
   const { year_id, grade_id, section_id, level_id, stream_id, search } =
     usePageQueryHook();
   const {
@@ -40,6 +42,7 @@ function StudentPage() {
       houseOptionsObject,
     },
   } = useContext(OptionContext);
+  const [showWithoutUsername, setWithoutUsername] = useState(false);
   const pageQuery = {
     year_id,
     grade_id,
@@ -48,6 +51,8 @@ function StudentPage() {
     stream_id,
   };
   const StudentTable = StudentTableColumns(pageQuery);
+  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
+  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
   const onCreateUserHandler = () => {
     createUserHandler({
       students: selectedStudents?.map((e) => e?.id),
@@ -59,7 +64,7 @@ function StudentPage() {
 
   let tempData: StudentInterface[] = useMemo(() => {
     return [
-      ...students?.map((e) => ({
+      ...students?.map((e, key) => ({
         ...e,
         section_id: sectionOptionsObject[e?.section_id]?.name,
         house_id: houseOptionsObject[e?.house_id]?.name,
@@ -68,9 +73,18 @@ function StudentPage() {
         stream_id: streamOptionsObject[e?.stream_id]?.name,
       })),
     ];
-  }, [students]);
+  }, [
+    students,
+    houseOptionsObject,
+    gradeLevelOptionsObject,
+    streamOptionsObject,
+    gradeOptionsObject,
+  ]);
   if (search) {
     tempData = searchArrayObjectHandler(tempData, search);
+  }
+  if (showWithoutUsername) {
+    tempData = tempData?.filter((e) => !e?.username);
   }
   return (
     <PageTemplate title={"Student"}>
@@ -78,7 +92,7 @@ function StudentPage() {
         {selectedStudents?.length > 0 ? (
           <div className={"flex items-center gap-2 text-[12px] text-gray-500"}>
             <span>{selectedStudents?.length} student selected</span>
-            <div>
+            <div className={"flex items-center gap-2"}>
               <AuthWrapper
                 business_permission={BusinessPermissionEnum.STUDENT_USER_CREATE}
               >
@@ -87,6 +101,14 @@ function StudentPage() {
                   size={"sm"}
                   name={"Create User"}
                   onClick={onCreateUserHandler}
+                />
+              </AuthWrapper>
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.STUDENT_UPDATE}
+              >
+                <UpgradeGradeModel
+                  query={pageQuery}
+                  selectedStudents={selectedStudents?.map((e) => e?.id)}
                 />
               </AuthWrapper>
             </div>
@@ -100,6 +122,21 @@ function StudentPage() {
             }}
             configuration={{
               inputNumberColumns: 4,
+              filterLeftChildren: (
+                <div
+                  onClick={() => setWithoutUsername((e) => !e)}
+                  className={"flex items-center gap-2 cursor-pointer "}
+                >
+                  {showWithoutUsername ? (
+                    <CheckIcon />
+                  ) : (
+                    <UnCheckIcon className={"text-gray-400"} />
+                  )}
+                  <span className={"text-gray-800 text-[14px]"}>
+                    Without username
+                  </span>
+                </div>
+              ),
               filterRightChildren: (
                 <AuthWrapper
                   business_permission={BusinessPermissionEnum.STUDENT_CREATE}
@@ -122,6 +159,7 @@ function StudentPage() {
           loading={{
             isLoading: isLoading,
           }}
+          havePagination
           selectable={{
             isSelectable: true,
             onSelectHandler(values) {

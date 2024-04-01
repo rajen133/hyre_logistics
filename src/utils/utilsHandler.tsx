@@ -72,12 +72,18 @@ export const HealthOptionObj = {
   2: "Complicated Disease",
 };
 
-export function commaSeparator(number) {
+export function commaSeparator(number: any) {
   if (!number) return number;
   return new Intl.NumberFormat("en-IN").format(number);
 }
-export function capitalizeAfterSpace(str: string) {
+export function capitalizeAfterSpace(
+  str: string,
+  capitalizeFirstLetterOnly?: boolean,
+) {
   if (!str) return;
+  if (capitalizeFirstLetterOnly) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
   return str
     ?.toLowerCase()
     .replaceAll("_", " ")

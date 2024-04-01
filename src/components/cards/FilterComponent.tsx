@@ -498,6 +498,7 @@ function FilterComponent({
             )}
             {haveSearchFilter && (
               <MyTextField
+                type={"search"}
                 placeholder={"Search"}
                 inputSize={"sm"}
                 name={QueryStringEnum.SEARCH}

@@ -8,7 +8,7 @@ import {
 } from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
 import { PageLinks } from "routes";
-import { useAuthorizationHook } from "hooks";
+import { useAuthorizationHook, usePageQueryHook } from "hooks";
 
 import { StudentContext } from "../context";
 import { AppContext } from "context";
@@ -26,12 +26,12 @@ function StudentTableColumns(
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.STUDENT_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.STUDENT_UPDATE);
-
+  const { calcSNHandler } = usePageQueryHook();
   return [
     {
       title: "S.N",
       render(renderData, key) {
-        return <span>{key + 1}.</span>;
+        return <span>{calcSNHandler(key)}.</span>;
       },
     },
     {
@@ -50,6 +50,10 @@ function StudentTableColumns(
               middleName: renderData?.middle_name,
               lastName: renderData?.last_name,
               profile: renderData?.image,
+              user_name: renderData?.username,
+            }}
+            configuration={{
+              show_user_name: true,
             }}
           />
         );
@@ -61,36 +65,26 @@ function StudentTableColumns(
         dataIndex: "grade_id",
       },
       render(renderData) {
-        return <>{renderData?.grade_id || "-"}</>;
+        let name = renderData?.grade_id || "";
+        if (
+          renderData?.level_id &&
+          profileDetails?.preference?.features?.show_level
+        ) {
+          name = name.concat(` ${renderData?.level_id}`);
+        }
+        if (
+          renderData?.stream_id &&
+          profileDetails?.preference?.features?.show_level
+        ) {
+          name = name.concat(` ${renderData?.stream_id}`);
+        }
+        if (renderData?.section_id) {
+          name = name.concat(` ${renderData?.section_id}`);
+        }
+        return <>{name}</>;
       },
     },
-    {
-      title: "Level",
-      sort: {
-        dataIndex: "level_id",
-      },
-      render(renderData) {
-        return <>{renderData?.level_id || "-"}</>;
-      },
-    },
-    {
-      title: "Stream",
-      sort: {
-        dataIndex: "stream_id",
-      },
-      render(renderData) {
-        return <>{renderData?.stream_id || "-"}</>;
-      },
-    },
-    {
-      title: "Section",
-      sort: {
-        dataIndex: "section_id",
-      },
-      render(renderData) {
-        return <>{renderData?.section_id || "-"}</>;
-      },
-    },
+
     profileDetails?.preference?.features?.show_house && {
       title: "House",
       sort: {
@@ -109,13 +103,6 @@ function StudentTableColumns(
         return <>{renderData?.roll_no || "-"}</>;
       },
     },
-    {
-      title: "Emergency Contact No.",
-      render(renderData) {
-        return <>{renderData?.emergency_contact_person_contact_no || "-"}</>;
-      },
-    },
-
     {
       title: "Action",
       render(renderData) {
