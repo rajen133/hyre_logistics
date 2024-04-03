@@ -1,11 +1,11 @@
 import { GradeGroupFieldInterface } from "interfaces";
 
 export enum AssignmentStatusEnum {
-  PENDING = 0,
-  DONE = 1,
-  REDO = 2,
-  REJECTED = 3,
-  SUBMITTED = 4,
+  PENDING = "pending",
+  DONE = "approved",
+  REDO = "re-assigned",
+  REJECTED = "rejected",
+  SUBMITTED = "submitted",
 }
 export interface StudentAssignmentInterface {
   id: string;
