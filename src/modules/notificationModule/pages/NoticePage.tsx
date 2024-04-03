@@ -59,8 +59,7 @@ function NoticePage() {
               >
                 <MyButton
                   size={"sm"}
-                  isOutline
-                  colorType={"primary"}
+                  colorType={"dark_blue"}
                   name={"New Notice"}
                   iconType={IconTypeEnum.ADD}
                   onClick={() => navigate(PageLinks.notice.create)}

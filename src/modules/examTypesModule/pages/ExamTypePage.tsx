@@ -38,8 +38,7 @@ function ExamTypePage() {
             business_permission={BusinessPermissionEnum.EXAM_TYPE_CREATE}
           >
             <MyButton
-              isOutline
-              colorType={"primary"}
+              colorType={"dark_blue"}
               name={"Add"}
               size={"sm"}
               iconType={IconTypeEnum.ADD}

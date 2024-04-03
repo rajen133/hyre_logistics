@@ -41,8 +41,7 @@ function SubjectPage() {
             business_permission={BusinessPermissionEnum.SUBJECT_CREATE}
           >
             <MyButton
-              isOutline
-              colorType={"primary"}
+              colorType={"dark_blue"}
               name={"Add"}
               size={"sm"}
               iconType={IconTypeEnum.ADD}

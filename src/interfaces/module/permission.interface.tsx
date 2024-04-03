@@ -223,6 +223,7 @@ export enum PermissionEnum {
   "DELETE_ATTENDANCE" = "delete-attendance",
   "VIEW_STUDENT" = "view-student",
   "VIEW_ATTENDANCE" = "view-attendance",
+  "VIEW_STUDENT_ATTENDANCE" = "view-student-attendance",
   "DELETE_EXAM" = "delete-exam",
   "VIEW_EXAN" = "view-exan",
   "VIEW_EXAM_TYPE" = "view-exam-type",

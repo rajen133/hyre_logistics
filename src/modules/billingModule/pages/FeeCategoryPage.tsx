@@ -40,9 +40,8 @@ function FeeCategoryPage() {
             business_permission={BusinessPermissionEnum.FEE_CATEGORY_CREATE}
           >
             <MyButton
-              isOutline
               size={"sm"}
-              colorType={"primary"}
+              colorType={"dark_blue"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.feeCategory.create)}

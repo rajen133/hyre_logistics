@@ -31,6 +31,7 @@ export interface FilterComponentInterface {
       placeholder?: string;
       isCreatable?: boolean;
       isMultiple?: boolean;
+      defaultValue?: string;
     }[];
     customTextFields?: {
       name: string;

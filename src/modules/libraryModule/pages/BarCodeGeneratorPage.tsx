@@ -22,7 +22,18 @@ function BarCodeGeneratorPage() {
     documentTitle: "Book barcode",
     removeAfterPrint: true,
   });
-
+  const onSubmitHandler = (query: any) => {
+    const validNumbers = (() => {
+      return query?.accession_no
+        ?.split(",")
+        .map((e) => e?.replace(/\s+/g, ""))
+        .join(",");
+    })();
+    getListsHandler({
+      by_accession_no: true,
+      accession_numbers: validNumbers,
+    });
+  };
   return (
     <PageTemplate
       title={"Barcode Generator"}
@@ -37,16 +48,9 @@ function BarCodeGeneratorPage() {
           inputFields={{
             customTextFields: [
               {
-                name: "accession_from",
-                placeholder: "eg: A0001",
-                label: "Accession From",
-                isRequired: true,
-                errorMessage: " ",
-              },
-              {
-                name: "accession_to",
-                placeholder: "eg: A0005",
-                label: "Accession To",
+                name: "accession_no",
+                placeholder: "eg: AC1000-AC1010, AC2000-AC2100, AC1015, AC1016",
+                label: "Accession",
                 isRequired: true,
                 errorMessage: " ",
               },
@@ -55,18 +59,16 @@ function BarCodeGeneratorPage() {
           configuration={{
             showInLineFilterButton: true,
             hideSubmitValuesInQuery: true,
-            onSubmitHandler(query?: any): any {
-              getListsHandler({
-                by_accession_no: true,
-                accession_from: query?.accession_from,
-                accession_to: query?.accession_to,
-              });
-            },
+            onSubmitHandler: onSubmitHandler,
           }}
         />
-        {isLoading ? (
+        <div className={"text-[14px] bg-yellow-100 px-2 py-1"}>
+          Supported Accession format: AC1000-AC1010, AC2000-AC2100, AC1015,
+          AC1016
+        </div>
+        {isLoading || lists?.length < 1 ? (
           <div className={"text-center text-[14px] text-gray-500"}>
-            Loading...
+            {isLoading ? "Loading..." : "No data"}
           </div>
         ) : (
           <>

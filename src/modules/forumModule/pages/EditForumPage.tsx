@@ -66,7 +66,7 @@ function EditForumPage() {
   const onSubmitHandler = async (values: any) => {
     await editForumHandler(values, {
       onSuccess(payload) {
-        navigate(PageLinks.forum.details(payload?.id));
+        navigate(PageLinks.forum.my_list);
       },
     });
   };
@@ -81,7 +81,9 @@ function EditForumPage() {
           "assignment",
           subjectOptionsObject?.[assignmentDetails?.subject_id]?.name || "",
         ],
-        tagged: [],
+        tagged: assignmentDetails?.added_by
+          ? [assignmentDetails?.added_by]
+          : [],
         visibility: ForumVisibilityEnum.PRIVATE,
         resource_id: `assignment#${
           assignmentDetails?.assignment_id || assignmentDetails?.id

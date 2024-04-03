@@ -33,7 +33,10 @@ function EditGradePage() {
   } = useContext(OptionContext);
   const {
     handlers: { setLoadingState },
+    state: { profileDetails },
   } = useContext(AppContext);
+  const showLevel = profileDetails?.preference?.features?.show_level;
+  const showStream = profileDetails?.preference?.features?.show_stream;
   const submitHandler = async (values, actions) => {
     editGradeHandler(values, actions, {
       onSuccess(): any {
@@ -68,7 +71,7 @@ function EditGradePage() {
       <Formik
         enableReinitialize
         initialValues={GradeFormikValue.initialValues(
-          editID && { id: editID, ...gradeDetails }
+          editID && { id: editID, ...gradeDetails },
         )}
         validationSchema={GradeFormikValue.validationSchema}
         onSubmit={submitHandler}
@@ -90,33 +93,44 @@ function EditGradePage() {
                   placeholder={"eg: V"}
                 />
               </div>
-              <div className={"grid grid-cols-2 gap-5"}>
-                <MySelectField
-                  option={{
-                    selectOptions: decodeStreamOptionsHandler(streamOptions),
-                  }}
-                  label={"Stream"}
-                  name={"stream_ids"}
-                />
-                <MySelectField
-                  option={{
-                    selectOptions:
-                      decodeGradeLevelOptionsHandler(gradeLevelOptions),
-                  }}
-                  label={"Level"}
-                  name={"level_ids"}
-                />
-              </div>
+              {(showStream || showLevel) && (
+                <div className={"grid grid-cols-2 gap-5"}>
+                  {showStream && (
+                    <MySelectField
+                      option={{
+                        selectOptions:
+                          decodeStreamOptionsHandler(streamOptions),
+                      }}
+                      label={"Stream"}
+                      name={"stream_ids"}
+                    />
+                  )}
+                  {showLevel && (
+                    <MySelectField
+                      option={{
+                        selectOptions:
+                          decodeGradeLevelOptionsHandler(gradeLevelOptions),
+                      }}
+                      label={"Level"}
+                      name={"level_ids"}
+                    />
+                  )}
+                </div>
+              )}
               <div className={"grid grid-cols-3 gap-5"}>
-                <MyCheckInput name={"show_levels"} label={"Show levels"} />
-                <MyCheckInput name={"show_streams"} label={"Show streams"} />
+                {showLevel && (
+                  <MyCheckInput name={"show_levels"} label={"Show levels"} />
+                )}
+                {showStream && (
+                  <MyCheckInput name={"show_streams"} label={"Show streams"} />
+                )}
                 <MyCheckInput
                   name={"subject_wise_attendance"}
                   label={"Subject wise attendance"}
                 />
               </div>
               <FormSubmitButtonsComponent
-                isEdit={editID ? true : false}
+                isEdit={!!editID}
                 submitButton={{
                   isLoading: isSubmitting,
                 }}

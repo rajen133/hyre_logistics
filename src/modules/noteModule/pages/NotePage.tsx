@@ -65,9 +65,8 @@ function NotePage() {
                   business_permission={BusinessPermissionEnum.NOTES_CREATE}
                 >
                   <MyButton
-                    isOutline
                     size={"sm"}
-                    colorType={"primary"}
+                    colorType={"dark_blue"}
                     name={"Add"}
                     iconType={IconTypeEnum.ADD}
                     onClick={() => navigate(PageLinks.notes.create)}

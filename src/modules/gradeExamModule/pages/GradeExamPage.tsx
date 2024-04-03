@@ -64,8 +64,7 @@ function GradeExamPage() {
                 }
               >
                 <MyButton
-                  isOutline
-                  colorType={"primary"}
+                  colorType={"dark_blue"}
                   name={"Add"}
                   size={"sm"}
                   iconType={IconTypeEnum.ADD}

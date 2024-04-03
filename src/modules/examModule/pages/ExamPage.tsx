@@ -54,9 +54,8 @@ function ExamPage() {
                 business_permission={BusinessPermissionEnum.EXAMINATION_CREATE}
               >
                 <MyButton
-                  isOutline
                   size={"sm"}
-                  colorType={"primary"}
+                  colorType={"dark_blue"}
                   name={"Add"}
                   iconType={IconTypeEnum.ADD}
                   onClick={() => navigate(PageLinks.exam.createExam)}

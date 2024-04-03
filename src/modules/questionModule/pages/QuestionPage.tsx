@@ -69,8 +69,8 @@ function QuestionPage() {
                 business_permission={BusinessPermissionEnum.QUESTION_CREATE}
               >
                 <MyButton
-                  isOutline
                   name={"Add"}
+                  colorType={"dark_blue"}
                   size={"sm"}
                   iconType={IconTypeEnum.ADD}
                   onClick={() => navigate(PageLinks.question.create)}

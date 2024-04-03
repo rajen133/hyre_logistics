@@ -49,9 +49,8 @@ function SMSPage() {
               business_permission={BusinessPermissionEnum.SMS_CREATE}
             >
               <MyButton
-                isOutline
                 size={"sm"}
-                colorType={"primary"}
+                colorType={"dark_blue"}
                 name={"New SMS"}
                 iconType={IconTypeEnum.ADD}
                 onClick={() => navigate(PageLinks.sms.create)}

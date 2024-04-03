@@ -36,6 +36,15 @@ const MyButton: React.FC<MyButtonInterface> = ({
           iconStyle = "text-white";
         }
         break;
+      case "dark_blue":
+        if (isOutline) {
+          styles = "bg-transparent text-secondary  border-secondary";
+          iconStyle = "text-secondary";
+        } else {
+          styles = "bg-[#1287A5] text-white";
+          iconStyle = "text-white";
+        }
+        break;
       case "danger":
         if (isOutline) {
           styles = "border-red-500  text-red-500";
@@ -86,11 +95,11 @@ const MyButton: React.FC<MyButtonInterface> = ({
        size === "sm"
          ? "text-[12px] h-[28px]  px-3"
          : size === "md"
-         ? "text-[14px] h-[30px]  px-3"
-         : "text-[16px] h-[40px]  px-4"
+           ? "text-[14px] h-[30px]  px-3"
+           : "text-[16px] h-[40px]  px-4"
      }   ${styles}  ${disabled && "cursor-not-allowed opacity-60"} ${
-        !isContainRounded && "rounded-md"
-      }   ${className || ""}`}
+       !isContainRounded && "rounded-md"
+     }   ${className || ""}`}
       type={type || "button"}
       {...props}
       disabled={disabled}
@@ -104,8 +113,8 @@ const MyButton: React.FC<MyButtonInterface> = ({
               size === "sm"
                 ? "text-[12px]"
                 : size === "md"
-                ? "text-[14px]"
-                : "text-[16px] "
+                  ? "text-[14px]"
+                  : "text-[16px] "
             }   ${iconStyle} `}
           />
         )}

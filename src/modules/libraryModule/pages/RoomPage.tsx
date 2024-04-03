@@ -46,10 +46,9 @@ function RoomPage() {
             business_permission={BusinessPermissionEnum.RACK_CREATE}
           >
             <MyButton
-              colorType={"primary"}
+              colorType={"dark_blue"}
               name={"Add"}
               size={"sm"}
-              isOutline
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.room.create)}
             />

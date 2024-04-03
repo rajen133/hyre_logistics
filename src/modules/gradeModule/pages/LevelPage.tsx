@@ -37,7 +37,7 @@ function LevelPage() {
           >
             <MyButton
               size={"sm"}
-              isOutline
+              colorType={"dark_blue"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.gradeLevel.create)}

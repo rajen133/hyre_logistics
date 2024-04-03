@@ -318,7 +318,10 @@ const DataContextProvider = () => {
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, res?.message || "User created successfully");
+        setSuccessState(
+          true,
+          res?.data?.message || "User created successfully",
+        );
       } catch (err) {
         setErrorState(true, err?.message);
         if (typeof callback.onError === "function") {

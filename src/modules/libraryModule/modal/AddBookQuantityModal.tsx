@@ -23,11 +23,8 @@ function AddBookQuantityModal() {
     handlers: { setLoadingState, setErrorState },
   } = useContext(AppContext);
   const {
-    options: {},
-  } = useContext(OptionContext);
-  const {
     details,
-    handlers: { editDetailsHandler, getListsHandler },
+    handlers: { addBookQuantityHandler, getListsHandler },
   } = useContext(BookDataContext);
   const closeHandler = () => {
     navigate(PageLinks.book.list);
@@ -37,11 +34,9 @@ function AddBookQuantityModal() {
       setLoadingState(true);
       let payload = {
         id: values?.id,
-        quantity: values?.quantity + values?.new_quantity,
-        name: details?.name,
-        condition: details?.condition,
+        quantity: values?.new_quantity,
       };
-      editDetailsHandler(payload, null, {
+      addBookQuantityHandler(payload, {
         onSuccess() {
           getListsHandler({});
           closeHandler();

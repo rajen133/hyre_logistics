@@ -5,6 +5,7 @@ import { AppContext, DashboardContext, PusherContext } from "context";
 import moment from "moment";
 import {
   AssignmentStatusEnum,
+  PermissionEnum,
   PusherEventEnum,
   RoleTypeEnum,
 } from "interfaces";
@@ -23,7 +24,12 @@ function DashboardPage() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
-  const { checkRoleType } = useAuthorizationHook();
+  const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
+  const haveAttendanceAccess = checkHaveAccess(
+    PermissionEnum.VIEW_STUDENT_ATTENDANCE,
+    null,
+    "api_level_permission",
+  );
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const isStaff = checkRoleType(RoleTypeEnum.OTHER_STAFF);
   const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
@@ -62,7 +68,7 @@ function DashboardPage() {
     if (isAdmin) {
       getCountHandler();
     }
-    if (!isStudent) {
+    if (isAdmin || haveAttendanceAccess) {
       getStudentAttendanceHandler();
       getTodaysAttendanceHandler({
         date: moment().format("YYYY-MM-DD"),
@@ -73,7 +79,7 @@ function DashboardPage() {
         status: AssignmentStatusEnum.PENDING,
       });
     }
-  }, [isStudent]);
+  }, [isStudent, haveAttendanceAccess]);
   useEffect(() => {
     const eventName = PusherEventEnum.NOTICE;
     if (general_channel) {
@@ -127,7 +133,7 @@ function DashboardPage() {
             </div>
           </div>
         </div>
-        {(isAdmin || isStaff) && (
+        {(isAdmin || haveAttendanceAccess) && (
           <div className={"grid grid-cols-12 gap-5"}>
             <div className="col-span-4">
               <AttendancePieComponent

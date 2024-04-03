@@ -44,6 +44,10 @@ interface ContextInterface {
       actions?: FormikHelpers<BookInterface>,
       callback?: HandlerCallbackInterface,
     ): any;
+    addBookQuantityHandler(
+      values: any,
+      callback?: HandlerCallbackInterface,
+    ): any;
     editLibraryDetailsHandler(
       values: any,
       actions?: FormikHelpers<LibrarySettingInterface>,
@@ -75,6 +79,7 @@ export const BookDataContext = createContext<ContextInterface>({
     editLibraryDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
     importBookHandler(values, callback) {},
+    addBookQuantityHandler(value, callback): any {},
   },
 });
 
@@ -200,6 +205,31 @@ const DataContextProvider = ({ children }) => {
             actions?.setFieldError(e, err?.message[e]?.join(","));
           });
         }
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error",
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    addBookQuantityHandler: async (
+      values,
+      callback: HandlerCallbackInterface,
+    ) => {
+      try {
+        setLoadingState(true);
+        const res = await postApi(apiUrl.book.put_addQuantity(values?.id), {
+          quantity: values?.quantity,
+        });
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(
+          true,
+          res?.data?.message || "Quantity added successfully",
+        );
+      } catch (err) {
         setErrorState(
           true,
           typeof err?.message === "string" ? err?.message : "Validation error",
