@@ -77,24 +77,6 @@ function LeaveRequestTableColumns({
       },
     },
     {
-      title: "Status",
-      render(renderData) {
-        const { text, color } = decodeLeaveRequestStatus(renderData?.status);
-        return (
-          <div className={"flex items-start "}>
-            <div
-              style={{
-                backgroundColor: color,
-              }}
-              className={`text-[12px] rounded-sm px-2 text-white`}
-            >
-              {text}
-            </div>
-          </div>
-        );
-      },
-    },
-    {
       title: "Remarks",
       render(renderData) {
         const remarks = renderData?.remarks;

@@ -21,8 +21,10 @@ export interface AppContextInterface {
     librarySettings: Partial<LibrarySettingInterface>;
     havePageError: boolean;
     pageErrorMessage: string;
+    pageLimit: number;
   };
   handlers: {
+    setPageLimitHandler(limit: number): any;
     logoutHandler(): any;
     loginHandler(token: string): any;
     setLoadingState(status: boolean): any;

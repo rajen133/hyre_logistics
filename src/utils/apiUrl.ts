@@ -236,6 +236,8 @@ export default {
     post_importBook: `/library/api/v1/books/import`,
     post_checkoutBook: `/library/api/v1/books/issue-return`,
     put_edit: (itemID: string) => `/library/api/v1/books/${itemID}`,
+    put_addQuantity: (itemID: string) =>
+      `/library/api/v1/books/${itemID}/add-quantity`,
     delete: (itemID: string) => `/library/api/v1/books/${itemID}`,
   },
   rack: {

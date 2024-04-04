@@ -8,6 +8,7 @@ interface TabComponentInterface {
   tabs: {
     title: string;
     pathName: string;
+    count?: number;
   }[];
   control?: "url" | "state";
   stateControl?: {
@@ -64,13 +65,22 @@ function TabComponent({
                     onClick={() =>
                       stateControl.setActiveTabHandler(e?.pathName)
                     }
-                    className={`text-center whitespace-nowrap text-[16px]  px-5 py-2 ${
+                    className={`flex items-center gap-4 text-center whitespace-nowrap text-[16px]  px-5 py-2 ${
                       isActive
                         ? "text-blue-500 border-b-[3px] border-blue-500"
                         : "text-black"
                     }`}
                   >
                     {e?.title}
+                    {typeof e?.count === "number" && (
+                      <div
+                        className={
+                          "flex items-center justify-center h-[30px] w-[30px] text-[12px] bg-gray-50 text-black rounded-full font-displaySemiBold"
+                        }
+                      >
+                        {e?.count}
+                      </div>
+                    )}
                   </div>
                 );
               }

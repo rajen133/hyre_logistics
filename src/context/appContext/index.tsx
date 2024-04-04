@@ -1,6 +1,7 @@
 import React, { createContext, useEffect, useState } from "react";
 
 import { toast, ToastContainer } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 
 import { apiUrl, clearAuthToken, getAuthToken, setAuthToken } from "utils";
 import {
@@ -9,7 +10,6 @@ import {
   LibrarySettingInterface,
   UserInterface,
 } from "interfaces";
-import { useNavigate } from "react-router-dom";
 import { Loader } from "components";
 import { PageLinks } from "routes";
 import { Api } from "services";
@@ -34,8 +34,10 @@ export const AppContext = createContext<AppContextInterface>({
     librarySettings: undefined,
     havePageError: false,
     pageErrorMessage: "",
+    pageLimit: 10,
   },
   handlers: {
+    setPageLimitHandler(limit) {},
     setPageErrorHandler(flag: boolean, message?: string): any {},
     setAuthLoadingState(status: boolean) {},
     getCurrentProfileHandler() {},
@@ -57,6 +59,7 @@ const AppProvider = ({ children }) => {
   const [pageErrorMessage, setPageErrorMessage] = useState("");
   const [isError, setError] = useState(false);
   const [isInfo, setInfo] = useState(false);
+  const [pageLimit, setPageLimit] = useState(10);
   const [isActionSuccess, setActionSuccess] = useState(false);
   const [isAuthenticated, setAuthenticated] = useState(false);
   const [isAuthLoading, setAuthLoading] = useState(true);
@@ -216,6 +219,9 @@ const AppProvider = ({ children }) => {
   const setAuthLoadingState = (flag: boolean) => {
     setAuthLoading(flag);
   };
+  const setPageLimitHandler = (limit: number) => {
+    setPageLimit(limit);
+  };
 
   const contextValue = {
     state: {
@@ -234,8 +240,10 @@ const AppProvider = ({ children }) => {
       librarySettings,
       havePageError,
       pageErrorMessage,
+      pageLimit,
     },
     handlers: {
+      setPageLimitHandler,
       loginHandler,
       logoutHandler,
       setLoadingState,

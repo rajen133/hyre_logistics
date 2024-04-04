@@ -34,9 +34,28 @@ function AssignmentPage() {
     handlers: { getAssignmentHandler },
   } = useContext(AssignmentContext);
   const assignmentLists = useMemo(() => {
-    return !isStudentRole
+    const lists = !isStudentRole
       ? assignments
       : assignments?.filter((e) => e?.status == activeTab);
+
+    return {
+      lists,
+      count: {
+        pending: assignments?.filter(
+          (e) => e?.status == AssignmentStatusEnum.PENDING,
+        )?.length,
+        done: assignments?.filter((e) => e?.status == AssignmentStatusEnum.DONE)
+          ?.length,
+        redo: assignments?.filter((e) => e?.status == AssignmentStatusEnum.REDO)
+          ?.length,
+        rejected: assignments?.filter(
+          (e) => e?.status == AssignmentStatusEnum.REJECTED,
+        )?.length,
+        submitted: assignments?.filter(
+          (e) => e?.status == AssignmentStatusEnum.SUBMITTED,
+        )?.length,
+      },
+    };
   }, [assignments, activeTab]);
 
   const pageQuery = {
@@ -73,9 +92,8 @@ function AssignmentPage() {
                   business_permission={BusinessPermissionEnum.ASSIGNMENT_CREATE}
                 >
                   <MyButton
-                    isOutline
                     size={"sm"}
-                    colorType={"primary"}
+                    colorType={"dark_blue"}
                     name={"Add"}
                     iconType={IconTypeEnum.ADD}
                     onClick={() =>
@@ -94,22 +112,27 @@ function AssignmentPage() {
               {
                 title: "Pending",
                 pathName: String(AssignmentStatusEnum.PENDING),
+                count: assignmentLists?.count?.pending,
               },
               {
                 title: "Redo",
                 pathName: String(AssignmentStatusEnum.REDO),
+                count: assignmentLists?.count?.redo,
               },
               {
                 title: "Submitted",
                 pathName: String(AssignmentStatusEnum.SUBMITTED),
+                count: assignmentLists?.count?.submitted,
               },
               {
                 title: "Rejected",
                 pathName: String(AssignmentStatusEnum.REJECTED),
+                count: assignmentLists?.count?.rejected,
               },
               {
                 title: "Done",
                 pathName: String(AssignmentStatusEnum.DONE),
+                count: assignmentLists?.count?.done,
               },
             ]}
             stateControl={{
@@ -132,7 +155,7 @@ function AssignmentPage() {
             isLoading: isLoading,
           }}
           column={AssignmentTable}
-          dataSource={assignmentLists}
+          dataSource={assignmentLists?.lists}
         />
       </div>
     </PageTemplate>

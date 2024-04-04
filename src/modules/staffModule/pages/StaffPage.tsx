@@ -71,9 +71,8 @@ function StaffPage() {
                 business_permission={BusinessPermissionEnum.STAFF_CREATE}
               >
                 <MyButton
-                  isOutline
                   size={"sm"}
-                  colorType={"primary"}
+                  colorType={"dark_blue"}
                   name={"Add"}
                   iconType={IconTypeEnum.ADD}
                   onClick={() => navigate(PageLinks.staff.createStaff)}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import Skeleton from "react-loading-skeleton";
 import { DragDropContext, Draggable, Droppable } from "react-beautiful-dnd";
 
@@ -7,7 +7,7 @@ import "./styles.css";
 import { getIconHelper } from "utils";
 import { PaginationComponent } from "components";
 import { usePageQueryHook } from "hooks";
-import { PAGE_LIMIT } from "configs";
+import { AppContext } from "context";
 
 const TableComponent = ({
   loading,
@@ -27,6 +27,9 @@ const TableComponent = ({
   const SelectedIcon = getIconHelper(IconTypeEnum.SELECTED);
   const NotAllSelectedIcon = getIconHelper(IconTypeEnum.NOT_ALL_SELECTED);
   const UnSelectedIcon = getIconHelper(IconTypeEnum.UN_SELECTED);
+  const {
+    state: { pageLimit },
+  } = useContext(AppContext);
   useEffect(() => {
     if (current_page > 1) {
       setCurrentPageHandler(1);
@@ -36,7 +39,7 @@ const TableComponent = ({
   useEffect(() => {
     if (havePagination) {
       let tempData = [...dataSource];
-      const endOffset = current_page + PAGE_LIMIT;
+      const endOffset = current_page + pageLimit;
       const currentItems = tempData?.slice(current_page, endOffset);
       if (tempData?.length < endOffset) {
         setTempData(tempData);
@@ -46,7 +49,7 @@ const TableComponent = ({
     } else {
       setTempData(dataSource || []);
     }
-  }, [current_page, havePagination, dataSource]);
+  }, [current_page, havePagination, dataSource, pageLimit]);
 
   const onSortHandler = (dataIndex: number) => {
     let data = [...dataSource];
@@ -216,7 +219,7 @@ const TableComponent = ({
                 currentPage={current_page}
                 setCurrentPage={setCurrentPageHandler}
                 totalDocs={dataSource?.length}
-                pageLimit={PAGE_LIMIT}
+                pageLimit={pageLimit}
               />
             )}
           </>

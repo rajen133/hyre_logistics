@@ -64,6 +64,7 @@ import {
   IoRadioButtonOnSharp,
   IoDuplicateOutline,
   IoLibraryOutline,
+  IoAddOutline,
 } from "react-icons/io5";
 import {
   RiAiGenerate,
@@ -243,11 +244,9 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
     case IconTypeEnum.CLOCK:
       return MdOutlineTimer;
     case IconTypeEnum.ADD:
-      return IoIosAdd;
+      return IoAddOutline;
     case IconTypeEnum.RIGHT:
       return BiChevronRight;
-    case IconTypeEnum.ADDRESS:
-      return IoIosAdd;
     case IconTypeEnum.DELETE:
       return BiTrash;
     case IconTypeEnum.NOTIFICATION:

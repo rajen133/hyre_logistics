@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { OptionContext } from "context";
@@ -23,6 +23,8 @@ import { StudentContext } from "../context";
 
 function StudentPage() {
   const navigate = useNavigate();
+  const [query] = useSearchParams();
+  const selectedUserType = query.get("user_type");
   const [selectedStudents, setSelectedStudents] = useState<StudentInterface[]>(
     [],
   );
@@ -51,12 +53,16 @@ function StudentPage() {
     stream_id,
   };
   const StudentTable = StudentTableColumns(pageQuery);
-  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
-  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  const selectedCreatableStudents = useMemo(() => {
+    return selectedStudents?.filter((e) => !e?.username)?.map((e) => e?.id);
+  }, [selectedStudents]);
+
   const onCreateUserHandler = () => {
-    createUserHandler({
-      students: selectedStudents?.map((e) => e?.id),
-    });
+    if (selectedCreatableStudents?.length > 0) {
+      createUserHandler({
+        students: selectedCreatableStudents,
+      });
+    }
   };
   useEffect(() => {
     getStudentsHandler(pageQuery);
@@ -83,8 +89,16 @@ function StudentPage() {
   if (search) {
     tempData = searchArrayObjectHandler(tempData, search);
   }
-  if (showWithoutUsername) {
-    tempData = tempData?.filter((e) => !e?.username);
+  if (selectedUserType) {
+    tempData = tempData?.filter((e) => {
+      if (selectedUserType == "user") {
+        return e?.username;
+      }
+      if (selectedUserType == "non_user") {
+        return !e?.username;
+      }
+      return e;
+    });
   }
   return (
     <PageTemplate title={"Student"}>
@@ -93,16 +107,20 @@ function StudentPage() {
           <div className={"flex items-center gap-2 text-[12px] text-gray-500"}>
             <span>{selectedStudents?.length} student selected</span>
             <div className={"flex items-center gap-2"}>
-              <AuthWrapper
-                business_permission={BusinessPermissionEnum.STUDENT_USER_CREATE}
-              >
-                <MyButton
-                  isOutline
-                  size={"sm"}
-                  name={"Create User"}
-                  onClick={onCreateUserHandler}
-                />
-              </AuthWrapper>
+              {selectedCreatableStudents?.length > 0 && (
+                <AuthWrapper
+                  business_permission={
+                    BusinessPermissionEnum.STUDENT_USER_CREATE
+                  }
+                >
+                  <MyButton
+                    isOutline
+                    size={"sm"}
+                    name={"Create User"}
+                    onClick={onCreateUserHandler}
+                  />
+                </AuthWrapper>
+              )}
               <AuthWrapper
                 business_permission={BusinessPermissionEnum.STUDENT_UPDATE}
               >
@@ -114,45 +132,50 @@ function StudentPage() {
             </div>
           </div>
         ) : (
-          <FilterComponent
-            inputFields={{
-              haveSearchFilter: true,
-              haveGradeGroupFilter: true,
-              haveYearFilter: true,
-            }}
-            configuration={{
-              inputNumberColumns: 4,
-              filterLeftChildren: (
-                <div
-                  onClick={() => setWithoutUsername((e) => !e)}
-                  className={"flex items-center gap-2 cursor-pointer "}
-                >
-                  {showWithoutUsername ? (
-                    <CheckIcon />
-                  ) : (
-                    <UnCheckIcon className={"text-gray-400"} />
-                  )}
-                  <span className={"text-gray-800 text-[14px]"}>
-                    Without username
-                  </span>
-                </div>
-              ),
-              filterRightChildren: (
-                <AuthWrapper
-                  business_permission={BusinessPermissionEnum.STUDENT_CREATE}
-                >
-                  <MyButton
-                    isOutline
-                    size={"sm"}
-                    colorType={"primary"}
-                    name={"Add"}
-                    iconType={IconTypeEnum.ADD}
-                    onClick={() => navigate(PageLinks.student.createStudent)}
-                  />
-                </AuthWrapper>
-              ),
-            }}
-          />
+          <div className={"flex flex-col gap-2"}>
+            <FilterComponent
+              inputFields={{
+                haveSearchFilter: true,
+                haveGradeGroupFilter: true,
+                haveYearFilter: true,
+                customSelectFields: [
+                  {
+                    defaultValue: selectedUserType,
+                    name: "user_type",
+                    options: [
+                      {
+                        value: "user",
+                        label: "User",
+                      },
+                      {
+                        value: "non_user",
+                        label: "Non Users",
+                      },
+                    ],
+                    label: "User",
+                    placeholder: "User Type",
+                  },
+                ],
+              }}
+              configuration={{
+                inputNumberColumns: 6,
+                showInLineFilterButton: true,
+                filterLeftChildren: (
+                  <AuthWrapper
+                    business_permission={BusinessPermissionEnum.STUDENT_CREATE}
+                  >
+                    <MyButton
+                      size={"sm"}
+                      colorType={"dark_blue"}
+                      name={"Add"}
+                      iconType={IconTypeEnum.ADD}
+                      onClick={() => navigate(PageLinks.student.createStudent)}
+                    />
+                  </AuthWrapper>
+                ),
+              }}
+            />
+          </div>
         )}
 
         <TableComponent

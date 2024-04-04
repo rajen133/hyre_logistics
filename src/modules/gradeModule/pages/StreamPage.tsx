@@ -37,8 +37,7 @@ function StreamPage() {
           >
             <MyButton
               size={"sm"}
-              isOutline
-              colorType={"primary"}
+              colorType={"dark_blue"}
               name={"Add"}
               iconType={IconTypeEnum.ADD}
               onClick={() => navigate(PageLinks.stream.create)}

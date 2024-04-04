@@ -51,6 +51,7 @@ function UpgradeGradeModel({ selectedStudents, query }: PropsInterface) {
               ...GradeGroupFormik.initialValue(),
             }}
             validationSchema={Yup.object().shape({
+              year_id: Yup.string().required("Year is required"),
               grade_id: Yup.string().required("Grade is required"),
             })}
             onSubmit={onSubmitHandler}
@@ -59,7 +60,7 @@ function UpgradeGradeModel({ selectedStudents, query }: PropsInterface) {
               <GradeGroupForm
                 showLabel
                 inputSize={"sm"}
-                year={{ hide: true }}
+                year={{ hide: false, isNotRequired: false }}
                 grade={{ isNotRequired: false }}
               />
               <FormSubmitButtonsComponent

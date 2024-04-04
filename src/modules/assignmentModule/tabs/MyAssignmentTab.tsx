@@ -149,19 +149,39 @@ function MyAssignmentTab() {
               })}
             </div>
             {assignmentDetails?.allow_publish_to_forum ? (
-              <MyButton
-                onClick={() =>
-                  navigateWithReturnURL(
-                    PageLinks.forum.create,
-                    null,
-                    `${QueryStringEnum.ASSIGNMENT_ID}=${myAssignment?.assignment_id}`,
-                  )
-                }
-                size={"sm"}
-                isOutline
-                name={"Publish to forum"}
-                iconType={IconTypeEnum.FORUM}
-              />
+              <>
+                {assignmentDetails?.query_id ? (
+                  <div>
+                    <MyButton
+                      onClick={() =>
+                        navigateWithReturnURL(
+                          PageLinks.forum.details(assignmentDetails?.query_id),
+                        )
+                      }
+                      size={"sm"}
+                      isOutline
+                      name={"Visit forum"}
+                      iconType={IconTypeEnum.FORUM}
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <MyButton
+                      onClick={() =>
+                        navigateWithReturnURL(
+                          PageLinks.forum.create,
+                          null,
+                          `${QueryStringEnum.ASSIGNMENT_ID}=${myAssignment?.assignment_id}`,
+                        )
+                      }
+                      size={"sm"}
+                      isOutline
+                      name={"Publish to forum"}
+                      iconType={IconTypeEnum.FORUM}
+                    />
+                  </div>
+                )}
+              </>
             ) : (
               <></>
             )}

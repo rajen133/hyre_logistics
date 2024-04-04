@@ -9,13 +9,12 @@ import {
 import { QueryStringEnum, RoleTypeEnum } from "interfaces";
 import { useAuthorizationHook } from "./index";
 import { AppContext } from "context";
-import { PAGE_LIMIT } from "configs";
 
 function usePageQueryHooks() {
   const [query, setQuery] = useSearchParams();
   const { checkRoleType } = useAuthorizationHook();
   const {
-    state: { profileDetails },
+    state: { profileDetails, pageLimit },
   } = useContext(AppContext);
   const location = useLocation();
   const navigation = useNavigate();
@@ -68,7 +67,7 @@ function usePageQueryHooks() {
     setQuery(query);
   };
   const calcSNHandler = (index: number) => {
-    return index + 1 + ((current_page || 1) - 1) * PAGE_LIMIT;
+    return index + 1 + ((current_page || 1) - 1) * pageLimit;
   };
   return {
     book_id,

@@ -7,7 +7,13 @@ export interface MyButtonInterface
   isOutline?: boolean;
   isLoading?: boolean;
   iconType?: IconTypeEnum;
-  colorType?: "primary" | "danger" | "secondary" | "white" | "blue";
+  colorType?:
+    | "primary"
+    | "danger"
+    | "secondary"
+    | "white"
+    | "blue"
+    | "dark_blue";
   iconClassName?: string;
   size?: "sm" | "md" | "lg";
 }
