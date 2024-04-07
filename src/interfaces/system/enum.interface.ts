@@ -41,6 +41,7 @@ export enum BookQueryTypeEnum {
 }
 export enum IconTypeEnum {
   ADD = "ADD",
+  BARCODE = "BARCODE",
   PDF = "PDF",
   LIKE = "LIKE",
   NOTE = "NOTE",
@@ -103,6 +104,7 @@ export enum IconTypeEnum {
   ADDRESS = "ADDRESS",
   DELETE = "DELETE",
   SEARCH = "SEARCH",
+  RECYCLE = "RECYCLE",
   QUESTION = "QUESTION",
   SQUARE_FILL = "SQUARE_FILL",
   SQUARE_CHECK = "SQUARE_CHECK",

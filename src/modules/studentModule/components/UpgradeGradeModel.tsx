@@ -3,7 +3,6 @@ import { StudentContext } from "../context";
 import { GradeGroupFormik } from "utils";
 import { BoxModal, FormSubmitButtonsComponent, MyButton } from "components";
 import { GradeGroupForm } from "contents";
-import { AppContext } from "context";
 import { Form, Formik } from "formik";
 import * as Yup from "yup";
 
@@ -14,14 +13,17 @@ interface PropsInterface {
 function UpgradeGradeModel({ selectedStudents, query }: PropsInterface) {
   const [isOpen, setOpen] = useState(false);
   const {
+    students,
     handlers: { assignRollNumberHandler, getStudentsHandler },
   } = useContext(StudentContext);
 
   const onSubmitHandler = (value: any) => {
     let payload = [];
     selectedStudents?.forEach((student) => {
+      const studentDetails = students?.find((e) => e?.id == student);
       payload.push({
         student_id: student,
+        registration_no: studentDetails?.vital_reg_no,
         ...GradeGroupFormik.initialValue(value, true),
       });
     });

@@ -5,6 +5,7 @@ import {
   IoIosClose,
   IoMdJournal,
   IoIosWarning,
+  IoMdBarcode,
 } from "react-icons/io";
 import {
   AiOutlineCalendar,
@@ -96,6 +97,7 @@ import {
   FaForumbee,
   FaMinusSquare,
   FaPrint,
+  FaRecycle,
   FaRegCalendarTimes,
   FaRegSquare,
 } from "react-icons/fa";
@@ -113,6 +115,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return TbArrowBigDown;
     case IconTypeEnum.LIKE:
       return TbArrowBigUp;
+    case IconTypeEnum.BARCODE:
+      return IoMdBarcode;
     case IconTypeEnum.DISLIKE_FILL:
       return TbArrowBigDownFilled;
     case IconTypeEnum.LIKE_FILL:
@@ -249,6 +253,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return BiChevronRight;
     case IconTypeEnum.DELETE:
       return BiTrash;
+    case IconTypeEnum.RECYCLE:
+      return FaRecycle;
     case IconTypeEnum.NOTIFICATION:
       return IoIosNotificationsOutline;
     case IconTypeEnum.CALENDER:

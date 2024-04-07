@@ -187,7 +187,7 @@ export const decodeTargetNameHandler = (target: TargetEnum) => {
 };
 
 export const decodeBookStatusHandler = (status: BookStatusEnum) => {
-  let label, color, bgColor;
+  let label: string, color: string, bgColor: string;
   switch (status) {
     case BookStatusEnum.ISSUED:
       label = "Issued";

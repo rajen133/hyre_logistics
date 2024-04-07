@@ -10,9 +10,9 @@ import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import { PageLinks } from "routes";
 import { decodeTargetNameHandler } from "utils";
+import { useAuthorizationHook, useDateHook } from "hooks";
 
 import { NoticeContext } from "../context";
-import { useAuthorizationHook } from "../../../hooks";
 
 function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
   const navigate = useNavigate();
@@ -22,6 +22,7 @@ function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.NOTICE_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.NOTICE_UPDATE);
+  const { systemFormatDate } = useDateHook();
   return [
     {
       title: "S.N",
@@ -71,7 +72,7 @@ function NoticeTableColumn(query): TableColumnInterface<NoticeInterface>[] {
     {
       title: "Date",
       render(renderData) {
-        return <span>{moment(renderData?.date).format("DD MMM YYYY")}</span>;
+        return <span>{systemFormatDate(renderData?.date)}</span>;
       },
     },
     {

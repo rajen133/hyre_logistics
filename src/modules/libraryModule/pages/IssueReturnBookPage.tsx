@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 
 import moment from "moment";
 import { Form, Formik, FormikBag } from "formik";
@@ -11,6 +11,7 @@ import { BookDataContext } from "../context";
 import { IssueReturnBookForm } from "../components";
 import { CheckoutBookFormikValue } from "../helpers";
 import { CheckoutBookInterface } from "../interfaces";
+import { usePageQueryHook } from "hooks";
 
 function IssueReturnBookPage() {
   const {
@@ -18,15 +19,21 @@ function IssueReturnBookPage() {
     isSearchLoading,
     handlers: { searchBookHandler, checkoutBookHandler },
   } = useContext(BookDataContext);
+  const { search } = usePageQueryHook();
 
   const onSearchHandler = (values, formikHelpers: FormikBag<any, any>) => {
     searchBookHandler(values?.search_text);
     formikHelpers.resetForm({});
   };
+  useEffect(() => {
+    if (search) {
+      searchBookHandler(search);
+    }
+  }, [search]);
   const bookDetails = searchLists.length > 0 && searchLists[0];
   const onSubmitHandler = async (
     values,
-    formikHelpers: FormikBag<any, any>
+    formikHelpers: FormikBag<any, any>,
   ) => {
     try {
       let payload: CheckoutBookInterface = {
@@ -60,7 +67,7 @@ function IssueReturnBookPage() {
       }
       if (payload?.reserved_till) {
         payload.reserved_till = moment(payload?.reserved_till).format(
-          dateFormat
+          dateFormat,
         );
       }
       if (payload?.reserved_on) {
@@ -95,7 +102,8 @@ function IssueReturnBookPage() {
           className={"flex min-w-[800px] bg-white flex-col gap-5 rounded-md"}
         >
           <Formik
-            initialValues={{ search_text: "" }}
+            enableReinitialize
+            initialValues={{ search_text: search }}
             onSubmit={onSearchHandler}
           >
             <Form>
@@ -125,8 +133,8 @@ function IssueReturnBookPage() {
                   bookDetails?.status == BookStatusEnum.AVAILABLE
                     ? BookTypeEnum.ISSUE
                     : bookDetails?.status === BookStatusEnum.RESERVED
-                    ? BookTypeEnum.ISSUE
-                    : BookTypeEnum.RETURN,
+                      ? BookTypeEnum.ISSUE
+                      : BookTypeEnum.RETURN,
                 issued_on:
                   bookDetails?.status == BookStatusEnum.RESERVED
                     ? bookDetails?.reservation?.issued_on

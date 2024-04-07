@@ -5,7 +5,11 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
 import { PageTemplate } from "templates";
-import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
+import {
+  BookInterface,
+  BusinessPermissionEnum,
+  IconTypeEnum,
+} from "interfaces";
 import {
   AuthWrapper,
   FilterComponent,
@@ -15,6 +19,7 @@ import {
 
 import { BookDataContext } from "../context";
 import { BookColumns } from "../components";
+import { getBookConditionOptionHandler } from "utils";
 
 function BookPage() {
   const navigate = useNavigate();
@@ -23,12 +28,24 @@ function BookPage() {
     isLoading,
     handlers: { getListsHandler },
   } = useContext(BookDataContext);
-  const { search } = usePageQueryHook();
+
   const tableColumn = BookColumns({});
 
   useEffect(() => {
-    getListsHandler(search ? { search_text: search } : {});
-  }, [search]);
+    getListsHandler({});
+  }, []);
+  const onSubmitQueryHandle = (query: any) => {
+    getListsHandler(
+      query?.search
+        ? {
+            search_text: query?.search,
+            ...(query?.condition && { condition: query?.condition }),
+          }
+        : {
+            ...(query?.condition && { condition: query?.condition }),
+          },
+    );
+  };
   return (
     <PageTemplate
       title={"Book"}
@@ -42,8 +59,17 @@ function BookPage() {
         <FilterComponent
           inputFields={{
             haveSearchFilter: true,
+            customSelectFields: [
+              {
+                name: "condition",
+                label: "Condition",
+                options: getBookConditionOptionHandler(),
+              },
+            ],
           }}
           configuration={{
+            hideSubmitValuesInQuery: true,
+            onSubmitHandler: onSubmitQueryHandle,
             showInLineFilterButton: true,
             filterRightChildren: (
               <div className={"flex items-center gap-2"}>
@@ -78,6 +104,9 @@ function BookPage() {
         <TableComponent
           loading={{
             isLoading: isLoading,
+          }}
+          onRowClickHandler={(key, data: BookInterface) => {
+            navigate(PageLinks.book.details(data?.group));
           }}
           column={tableColumn}
           dataSource={lists}

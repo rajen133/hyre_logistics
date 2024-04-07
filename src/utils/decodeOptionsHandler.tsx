@@ -394,7 +394,7 @@ export const getLeaveRequestTypeOptionHandler = (): SelectOptionInterface[] => {
 export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
   return [
     {
-      label: "Good",
+      label: "Good Condition",
       value: BookConditionEnum.GOOD,
     },
     {
@@ -402,8 +402,12 @@ export const getBookConditionOptionHandler = (): SelectOptionInterface[] => {
       value: BookConditionEnum.READABLE,
     },
     {
-      label: "Discarded",
+      label: "Need to discard",
       value: BookConditionEnum.NEED_TO_DISCARD,
+    },
+    {
+      label: "Recycled",
+      value: BookConditionEnum.RECYCLED,
     },
   ];
 };

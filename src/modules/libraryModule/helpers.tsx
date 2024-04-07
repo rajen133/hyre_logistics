@@ -97,7 +97,7 @@ export const CheckoutBookFormikValue = {
       issued_on: values?.issued_on,
       book_id: values?.book_id,
       user_id: values?.user_id,
-      type: values?.type,
+      status: values?.status,
     };
   },
   validationSchema: yup.object().shape({

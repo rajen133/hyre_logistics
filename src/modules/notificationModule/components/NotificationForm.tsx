@@ -35,13 +35,17 @@ function NotificationForm() {
         </div>
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <MySelectField
-          option={{
-            selectOptions: decodeUserOptionsHandler(usersOptions),
-          }}
-          label={"Users"}
-          name={"user_lists"}
-        />
+        <div className={"col-span-2"}>
+          <MySelectField
+            option={{
+              selectOptions: decodeUserOptionsHandler(usersOptions),
+            }}
+            label={"Users"}
+            name={"user_lists"}
+          />
+        </div>
+      </div>
+      <div className={"grid grid-cols-3 gap-3 items-start"}>
         <MyUploadFile
           documentType={"document"}
           name={"assets"}

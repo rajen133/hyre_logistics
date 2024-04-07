@@ -35,7 +35,7 @@ function UserTableProfile({
         name={userDetails?.name || details?.firstName}
         imagePath={userDetails?.image || details?.profile}
       />
-      <div className={"flex flex-col"}>
+      <div className={"flex flex-col flex-1"}>
         <span
           className={`font-displaySemiBold ${
             isSizeSm ? "text-[12px]" : "text-[14px]"

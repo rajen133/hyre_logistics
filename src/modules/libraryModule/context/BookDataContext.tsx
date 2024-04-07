@@ -28,6 +28,7 @@ interface ContextInterface {
   };
   bookReports: BookInterface[];
   details: BookInterface;
+  bookProfile: BookInterface[];
   handlers: {
     getListsHandler(query: any): any;
     getMyBookListsHandler(query: any): any;
@@ -39,6 +40,7 @@ interface ContextInterface {
     ): any;
     importBookHandler(values: any, callback?: HandlerCallbackInterface): any;
     getDetailsHandler(itemId: string): any;
+    getBookProfileHandler(group_name: string): any;
     editDetailsHandler(
       values: any,
       actions?: FormikHelpers<BookInterface>,
@@ -53,6 +55,7 @@ interface ContextInterface {
       actions?: FormikHelpers<LibrarySettingInterface>,
       callback?: HandlerCallbackInterface,
     ): any;
+    recycleBookHandler(values: any, callback?: HandlerCallbackInterface): any;
     deleteHandler(itemID: string, callback?: HandlerCallbackInterface): any;
   };
 }
@@ -68,18 +71,21 @@ export const BookDataContext = createContext<ContextInterface>({
   lists: [],
   searchLists: [],
   details: undefined,
+  bookProfile: [],
   handlers: {
     getMyBookListsHandler(query) {},
     getBookReportHandler(query) {},
     checkoutBookHandler(values, callback) {},
     getListsHandler(query) {},
     searchBookHandler(searchText: string) {},
-    getDetailsHandler(itemId) {},
+    getDetailsHandler(item_id) {},
+    getBookProfileHandler(group_name) {},
     editDetailsHandler(values, actions, callback) {},
     editLibraryDetailsHandler(values, actions, callback) {},
     deleteHandler(itemID, callback) {},
     importBookHandler(values, callback) {},
     addBookQuantityHandler(value, callback): any {},
+    recycleBookHandler(value, callback): any {},
   },
 });
 
@@ -99,7 +105,8 @@ const DataContextProvider = ({ children }) => {
   const [lists, setLists] = useState([]);
   const [bookReports, setBookReports] = useState([]);
   const [searchLists, setSearchLists] = useState<BookInterface[]>([]);
-  const [details, setDetails] = useState(null);
+  const [details, setDetails] = useState(undefined);
+  const [bookProfile, setBookProfile] = useState([]);
   const dataHandlers = {
     searchBookHandler: async (searchText: string) => {
       try {
@@ -167,12 +174,27 @@ const DataContextProvider = ({ children }) => {
         setBookReportLoading(false);
       }
     },
-    getDetailsHandler: async (itemId) => {
+    getDetailsHandler: async (item_id: string) => {
       try {
         setDetailsLoading(true);
-        setDetails(undefined);
-        let res = await getApi(apiUrl.book.get_details(itemId));
+        setDetails([]);
+        let res = await getApi(apiUrl.book.get_details(item_id));
         setDetails(res.data);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
+    getBookProfileHandler: async (group_name: string) => {
+      try {
+        setDetailsLoading(true);
+        setBookProfile([]);
+        let res = await getApi(apiUrl.book.get_lists, {
+          group: group_name,
+          individual: 1,
+        });
+        setBookProfile(res.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {
@@ -205,6 +227,31 @@ const DataContextProvider = ({ children }) => {
             actions?.setFieldError(e, err?.message[e]?.join(","));
           });
         }
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error",
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    recycleBookHandler: async (
+      values: any,
+      callback: HandlerCallbackInterface,
+    ) => {
+      try {
+        setLoadingState(true);
+
+        const res: any = await putApi(
+          apiUrl.book.put_recycleBook(values?.id),
+          values,
+        );
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message);
+      } catch (err) {
         setErrorState(
           true,
           typeof err?.message === "string" ? err?.message : "Validation error",
@@ -341,6 +388,7 @@ const DataContextProvider = ({ children }) => {
     details,
     lists,
     searchLists,
+    bookProfile,
     handlers: dataHandlers,
   };
 
