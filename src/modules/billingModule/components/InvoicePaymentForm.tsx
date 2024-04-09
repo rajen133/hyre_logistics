@@ -78,10 +78,7 @@ function InvoicePaymentForm() {
     return invoice?.find((e) => e?.id == values?.invoice_no);
   }, [values?.invoice_no]);
   const amountDetails = useMemo(() => {
-    return getInvoicePaymentAmountDetails(
-      selectedInvoiceDetails,
-      feeCategoryOptionsObject,
-    );
+    return getInvoicePaymentAmountDetails(selectedInvoiceDetails);
   }, [selectedInvoiceDetails]);
   return (
     <div
@@ -198,7 +195,7 @@ const InvoiceDetailsCard = ({
   const { values, setFieldValue } = useFormikContext<PaymentInterface>();
   const isActive = values?.invoice_no == invoice?.id;
   const { invoiceAmount, payableAmount, paidAmount } = useMemo(() => {
-    return getInvoicePaymentAmountDetails(invoice, feeCategoryOptionsObject);
+    return getInvoicePaymentAmountDetails(invoice);
   }, [invoice]);
   const onSelectInvoice = async () => {
     await setFieldValue("invoice_no", invoice?.id);
@@ -327,6 +324,12 @@ const CheckoutModal = () => {
             />
           </div>
         )}
+        <MyTextField
+          inputSize={"sm"}
+          name={"paid_by.remarks"}
+          placeholder={"eg: Received payment"}
+          label={"Remarks"}
+        />
       </div>
       <MyButton size={"sm"} name={"CONFIRM"} type={"submit"} />
     </div>

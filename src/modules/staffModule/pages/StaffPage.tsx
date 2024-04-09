@@ -21,6 +21,7 @@ import {
 import { StaffTableColumns } from "../components";
 import { StaffContext } from "../context";
 import { StaffAttributeEnum, StaffAttributeInterface } from "../interface";
+import Popup from "reactjs-popup";
 
 function StaffPage() {
   const navigate = useNavigate();
@@ -35,6 +36,8 @@ function StaffPage() {
   const { staff_type_id, position_id, search } = usePageQueryHook();
   let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
   let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  let SettingIcon = getIconHelper(IconTypeEnum.SETTING);
+
   const [attributeStatus, setAttributeStatus] =
     useState<StaffAttributeInterface>({
       show_blood_group: false,
@@ -111,50 +114,80 @@ function StaffPage() {
 
   return (
     <PageTemplate title={"Staff"}>
-      <div className={"flex flex-col gap-5"}>
-        <FilterComponent
-          configuration={{
-            filterRightChildren: (
-              <AuthWrapper
-                hideChild
-                business_permission={BusinessPermissionEnum.STAFF_CREATE}
-              >
-                <MyButton
-                  size={"sm"}
-                  colorType={"dark_blue"}
-                  name={"Add"}
-                  iconType={IconTypeEnum.ADD}
-                  onClick={() => navigate(PageLinks.staff.createStaff)}
-                />
-              </AuthWrapper>
-            ),
-          }}
-          inputFields={{
-            haveSearchFilter: true,
-            havePositionFilter: true,
-            haveStaffTypeFilter: true,
-          }}
-        />
-        <div className={`flex items-center gap-3 flex-wrap`}>
-          {Object.keys(AttributeNameValue)?.map((e) => {
-            const isActive = attributeStatus?.[AttributeNameValue[e]];
-            return (
-              <div
-                onClick={() => onChangeAttributeHandler(AttributeNameValue[e])}
-                key={e}
-                className={
-                  "flex cursor-pointer items-center gap-1 text-[12px] text-gray-500 select-none"
-                }
-              >
-                {isActive ? (
-                  <CheckIcon className={"text-blue-600"} />
-                ) : (
-                  <UnCheckIcon />
-                )}
-                <span>{e}</span>
-              </div>
-            );
-          })}
+      <div className={"flex flex-col gap-4"}>
+        <div className={"flex flex-col gap-5"}>
+          <FilterComponent
+            configuration={{
+              filterRightChildren: (
+                <div className={"flex gap-2 items-center"}>
+                  <Popup
+                    position="bottom right"
+                    closeOnDocumentClick
+                    contentStyle={{ width: "200px" }}
+                    trigger={
+                      <button
+                        className="button"
+                        data-testid="more-options-button"
+                      >
+                        <div
+                          className={
+                            "flex items-center gap-2 text-[14px] text-gray-500 hover:bg-gray-100 bg-gray-50 cursor-pointer px-2 py-1 rounded-sm"
+                          }
+                        >
+                          <SettingIcon fontSize={16} />
+                          <span>Manage Attribute</span>
+                        </div>
+                      </button>
+                    }
+                  >
+                    <div className={"flex flex-col "}>
+                      {Object.keys(AttributeNameValue)?.map((e, key) => {
+                        const isActive =
+                          attributeStatus?.[AttributeNameValue[e]];
+                        const isLastItem =
+                          key == Object.keys(AttributeNameValue).length - 1;
+                        return (
+                          <div
+                            onClick={() =>
+                              onChangeAttributeHandler(AttributeNameValue[e])
+                            }
+                            key={e}
+                            className={`flex cursor-pointer items-center gap-1 text-[14px] ${
+                              !isLastItem && "border-b-[1px] "
+                            } py-1 text-gray-500 select-none`}
+                          >
+                            {isActive ? (
+                              <CheckIcon className={"text-blue-600"} />
+                            ) : (
+                              <UnCheckIcon className={"text-gray-500"} />
+                            )}
+                            <span>{e}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </Popup>
+                  <AuthWrapper
+                    hideChild
+                    business_permission={BusinessPermissionEnum.STAFF_CREATE}
+                  >
+                    <MyButton
+                      size={"sm"}
+                      colorType={"dark_blue"}
+                      name={"Add"}
+                      iconType={IconTypeEnum.ADD}
+                      onClick={() => navigate(PageLinks.staff.createStaff)}
+                    />
+                  </AuthWrapper>
+                </div>
+              ),
+            }}
+            inputFields={{
+              haveSearchFilter: true,
+              havePositionFilter: true,
+              haveStaffTypeFilter: true,
+            }}
+          />
         </div>
         <div className={"overflow-x-scroll"}>
           <TableComponent
@@ -165,7 +198,6 @@ function StaffPage() {
             dataSource={tempData}
           />
         </div>
-
         <Outlet />
       </div>
     </PageTemplate>

@@ -17,12 +17,17 @@ import {
   BookTypeEnum,
   IconTypeEnum,
 } from "interfaces";
-import { decodeBookStatusHandler, decodeUserOptionsHandler } from "utils";
+import {
+  decodeBookStatusHandler,
+  decodeUserOptionsHandler,
+  getBookConditionOptionHandler,
+} from "utils";
 
 import { CheckoutBookInterface } from "../interfaces";
 
 function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
-  const { values, setFieldValue } = useFormikContext<CheckoutBookInterface>();
+  const { values, setFieldValue, errors } =
+    useFormikContext<CheckoutBookInterface>();
   const userInputRef = useRef<HTMLElement>(null);
   const {
     options: { usersOptions },
@@ -90,7 +95,13 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
     (async () => {
       await set2DateHandler();
     })();
-  }, [values?.issued_on, values?.reserved_on, values?.book_id]);
+  }, [
+    values?.issued_on,
+    values?.reserved_on,
+    values?.book_id,
+    values?.type,
+    librarySettings?.default_validity_day,
+  ]);
   return (
     <div className={"flex flex-col gap-2"}>
       <div className={"grid grid-cols-2 gap-5 "}>
@@ -155,6 +166,15 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
                     }
                   />
                 </div>
+                <MySelectField
+                  name={"condition"}
+                  inputSize={"sm"}
+                  option={{
+                    selectOptions: getBookConditionOptionHandler(),
+                  }}
+                  label={"Condition"}
+                  isRequired
+                />
 
                 {bookDetails?.borrower?.fine ? (
                   <div

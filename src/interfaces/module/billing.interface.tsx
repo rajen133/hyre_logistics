@@ -13,7 +13,7 @@ export interface StudentBillDiscountInterface
   id?: string;
   fee_category_id?: string;
   student_id?: string;
-  amount: number; // Discount amount
+  total: number; // Discount amount
   discount_type?: BillDiscountTypeEnum;
   discount_mode?: BillDiscountModeTypeEnum;
   month?: FiscalMonthEnum;
@@ -58,9 +58,10 @@ export enum BillDiscountModeTypeEnum {
   ONE_TIME = "one-time",
 }
 
-export interface InvoiceInterface extends Partial<GradeGroupFieldInterface> {
+export interface InvoiceInterface {
   id: string;
   month: FiscalMonthEnum;
+  year_id: string;
   student_id: string;
   invoice_no: string;
   invoice: {
@@ -79,6 +80,15 @@ export interface InvoiceInterface extends Partial<GradeGroupFieldInterface> {
       };
     };
     student: Partial<StudentInterface>;
+    taxable_amount: number;
+    total_discount: number;
+    total_fees: number;
+    total_payable_amount: number;
+    total_tax: number;
+    total_paid_amount: number;
+    total_taxable_discount: number;
+
+    total_invoice_amount?: number;
   };
   created_at: string;
   updated_at: string;
@@ -105,10 +115,13 @@ export interface PaymentInterface extends Partial<GradeGroupFieldInterface> {
   id: string;
   type: TransactionTypeEnum;
   month: FiscalMonthEnum;
+  year_id: string;
   student_id: string;
   invoice_no: string;
   amount: number;
   paid_at: string;
+  receipt_no?: string;
+  remaining_amount?: number;
   paid_by: {
     contact_number: string;
     name: string;
@@ -116,6 +129,7 @@ export interface PaymentInterface extends Partial<GradeGroupFieldInterface> {
     payment_method?: PaymentMethodEnum;
     bank_id?: string;
     ref_number?: string;
+    remarks?: string;
   };
   created_at: string;
   updated_at: string;

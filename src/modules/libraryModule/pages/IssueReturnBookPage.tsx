@@ -74,13 +74,9 @@ function IssueReturnBookPage() {
         payload.reserved_on = moment(payload?.reserved_on).format(dateFormat);
       }
 
-      payload.type =
-        typeof payload.type === "string"
-          ? parseInt(payload?.type)
-          : payload?.type;
-      if (payload?.type == BookTypeEnum.RETURN) {
-        payload.status = 1;
-      }
+      // if (payload?.type == BookTypeEnum.RETURN) {
+      //   payload.status = 1;
+      // }
       await checkoutBookHandler(payload, {
         onSuccess() {
           formikHelpers.resetForm({});
@@ -147,6 +143,7 @@ function IssueReturnBookPage() {
                   bookDetails?.status == BookStatusEnum.RESERVED
                     ? bookDetails?.reservation?.user_id
                     : bookDetails?.borrower?.user_id,
+                condition: bookDetails?.condition,
               })}
               validationSchema={CheckoutBookFormikValue.validationSchema}
               onSubmit={onSubmitHandler}

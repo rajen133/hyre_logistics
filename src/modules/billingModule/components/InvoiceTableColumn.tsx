@@ -10,6 +10,7 @@ import { useAuthorizationHook } from "hooks";
 import { MyMoreOptionButton } from "components";
 
 import { InvoiceContext } from "../context";
+import { commaSeparator, getInvoiceAmountSummary } from "utils";
 
 function InvoiceTableColumn(
   query: any,
@@ -40,23 +41,51 @@ function InvoiceTableColumn(
     {
       title: "Grade",
       render(renderData) {
-        const name = `${gradeOptionsObject[renderData?.grade_id]?.name}`;
-        if (renderData?.stream_id) {
-          name.concat(` ${streamOptionsObject[renderData?.stream_id]?.name}`);
+        const gradeDetails = renderData?.invoice?.student;
+        const name = `${gradeOptionsObject[gradeDetails?.grade_id]?.name}`;
+        if (gradeDetails?.stream_id) {
+          name.concat(` ${streamOptionsObject[gradeDetails?.stream_id]?.name}`);
         }
         return <span>{name}</span>;
       },
     },
     {
-      title: "Invoice Generated Date",
+      title: "Generated Date",
       render(renderData) {
         return <span>{renderData?.generated_at || "-"}</span>;
       },
     },
     {
-      title: "Invoice Printed Date",
+      title: "Printed Date",
       render(renderData) {
         return <span>{renderData?.printed_at || "-"}</span>;
+      },
+    },
+    {
+      title: "Amount (Rs.)",
+      render(renderData) {
+        const { total_amount } = getInvoiceAmountSummary(renderData);
+        return <span>{commaSeparator(total_amount?.total) || "0"}</span>;
+      },
+    },
+    {
+      title: "Payable Amount (Rs.)",
+      render(renderData) {
+        return (
+          <span>
+            {commaSeparator(renderData?.invoice?.total_payable_amount) || "0"}
+          </span>
+        );
+      },
+    },
+    {
+      title: "Paid Amount (Rs.)",
+      render(renderData) {
+        return (
+          <span>
+            {commaSeparator(renderData?.invoice?.total_paid_amount) || "0"}
+          </span>
+        );
       },
     },
     {

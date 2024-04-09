@@ -3,6 +3,7 @@ import {
   FeeCategoryInterface,
   FiscalMonthEnum,
   GradeFeeInterface,
+  InvoiceInterface,
   PaymentInterface,
   PaymentMethodEnum,
   StudentBillDiscountInterface,
@@ -73,7 +74,7 @@ export const StudentDiscountFormik = {
       ...(values?.id ? { id: values?.id } : {}),
       fee_category_id: values?.fee_category_id,
       student_id: values?.student_id,
-      amount: values?.amount,
+      amount: values?.total,
       discount_type: values?.discount_type,
       discount_mode: values?.discount_mode,
       month: values?.month,
@@ -114,6 +115,7 @@ export const InvoicePaymentFormik = {
         payment_method: PaymentMethodEnum.CASH,
         bank_id: "",
         ref_number: "",
+        remarks: "",
       },
     };
   },
@@ -144,24 +146,11 @@ export const InvoicePaymentFormik = {
 
 export const getInvoicePaymentAmountDetails = (
   invoice: InvoiceAlongWithPaymentInterface,
-  feeCategoryOptionsObject: { [id: string]: FeeCategoryInterface },
 ) => {
-  const invoiceAmount = getInvoiceAmountSummary(
-    invoice,
-    feeCategoryOptionsObject,
-  );
-  const paidAmount = (() => {
-    let amount = 0;
-    invoice?.payments?.forEach((e) => {
-      amount += e?.amount;
-    });
-    return amount;
-  })();
-  const payableAmount = invoiceAmount?.total_amount?.amount - paidAmount;
-
+  const invoiceAmount = getInvoiceAmountSummary(invoice);
   return {
-    paidAmount,
-    payableAmount,
-    invoiceAmount: invoiceAmount?.total_amount?.amount,
+    paidAmount: invoice?.invoice?.total_paid_amount || 0,
+    payableAmount: invoice?.invoice?.total_payable_amount || 0,
+    invoiceAmount: invoiceAmount?.total_amount?.total || 0,
   };
 };

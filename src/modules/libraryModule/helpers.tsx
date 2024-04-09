@@ -97,7 +97,8 @@ export const CheckoutBookFormikValue = {
       issued_on: values?.issued_on,
       book_id: values?.book_id,
       user_id: values?.user_id,
-      status: values?.status,
+      condition: values?.condition,
+      type: values?.type,
     };
   },
   validationSchema: yup.object().shape({
@@ -115,7 +116,7 @@ export const CheckoutBookFormikValue = {
           todayAlso: true,
           minDate: this.parent.issued_on,
         });
-        if (this.parent.type != BookTypeEnum.ISSUE) {
+        if (this.parent.type != BookTypeEnum.RETURN) {
           return true;
         }
         return (
@@ -163,6 +164,11 @@ export const CheckoutBookFormikValue = {
     returned_on: yup.string().when("type", ([type], schema) => {
       if (type == BookTypeEnum.RETURN)
         return schema.required("Returned on is required");
+      return schema;
+    }),
+    condition: yup.string().when("type", ([type], schema) => {
+      if (type == BookTypeEnum.RETURN)
+        return schema.required("Condition is required");
       return schema;
     }),
   }),

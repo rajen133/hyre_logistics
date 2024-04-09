@@ -47,6 +47,14 @@ function FeeCategoryColumn(
       },
     },
     {
+      title: "Tax",
+      render(renderData) {
+        return (
+          <span>{renderData?.is_taxable ? "Taxable" : "Non-taxable"}</span>
+        );
+      },
+    },
+    {
       title: "Action",
       render(renderData) {
         return (

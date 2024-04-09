@@ -5,23 +5,20 @@ import {
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
-import { useNavigate } from "react-router-dom";
 import moment from "moment";
-import { PageLinks } from "routes";
 
 import { decodeTargetNameHandler } from "utils";
 import { SMSDataContext } from "../context";
-import { useAuthorizationHook } from "hooks";
+import { useAuthorizationHook, useDateHook } from "hooks";
 
 function SMSTableColumn(query): TableColumnInterface<SMSInterface>[] {
-  const navigate = useNavigate();
   const {
     handlers: { getListsHandler, deleteHandler },
   } = useContext(SMSDataContext);
+  const { systemFormatDate } = useDateHook();
 
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.SMS_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.SMS_UPDATE);
 
   return [
     {
@@ -46,7 +43,7 @@ function SMSTableColumn(query): TableColumnInterface<SMSInterface>[] {
     {
       title: "Date",
       render(renderData) {
-        return <span>{moment(renderData?.date).format("DD MMM YYYY")}</span>;
+        return <span>{systemFormatDate(renderData?.date)}</span>;
       },
     },
 

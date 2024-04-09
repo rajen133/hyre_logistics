@@ -25,5 +25,5 @@ export interface GradeFeeAlongWithDiscountInterface {
 }
 
 export interface InvoiceAlongWithPaymentInterface extends InvoiceInterface {
-  payments: PaymentInterface[];
+  payments?: PaymentInterface[];
 }

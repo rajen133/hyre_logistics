@@ -21,9 +21,8 @@ import { Form, Formik } from "formik";
 import { AppContext, OptionContext } from "context";
 import { AD_BSForm, GradeGroupForm } from "contents";
 import { useAuthorizationHook, useOptionHook, usePageQueryHook } from "hooks";
-import { AuthWrapper, MyButton, MySelectField, MyTextField } from "components";
+import { MyButton, MySelectField, MyTextField } from "components";
 import {
-  BusinessPermissionEnum,
   IconTypeEnum,
   InformationEnum,
   QueryStringEnum,
@@ -31,7 +30,6 @@ import {
 } from "interfaces";
 
 import { FilterComponentInterface } from "./interfaces";
-import { PageLinks } from "routes";
 
 function FilterComponent({
   inputFields: {
@@ -280,7 +278,9 @@ function FilterComponent({
             {configuration?.filterLeftChildren}
           </div>
         )}
-        <div className={`w-full flex  flex-row justify-between gap-2`}>
+        <div
+          className={`w-full flex  flex-row justify-between items-start gap-2`}
+        >
           <div
             className={`w-full grid items-start grid-cols-${
               configuration?.inputNumberColumns || 3
@@ -517,8 +517,7 @@ function FilterComponent({
               </>
             )}
           </div>
-
-          <div className={`flex items-end gap-2`}>
+          <div className={`flex items-end gap-2 mt-7`}>
             <MyButton
               type={"submit"}
               name={configuration?.filterButtonTitle || "Apply"}
@@ -527,6 +526,9 @@ function FilterComponent({
             />
           </div>
         </div>
+        {configuration?.filterBottomChildren && (
+          <div>{configuration?.filterBottomChildren}</div>
+        )}
       </Form>
     </Formik>
   );

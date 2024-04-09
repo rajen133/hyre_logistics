@@ -91,7 +91,7 @@ function GenerateInvoicePage() {
             hideSubmitValuesInQuery: true,
             filterButtonIcon: IconTypeEnum.GENERATE,
             filterButtonTitle: "Generate",
-            filterLeftChildren: (
+            filterBottomChildren: (
               <div className={"flex items-center gap-4"}>
                 <MyCheckInput
                   valueTypeBoolean
@@ -110,19 +110,22 @@ function GenerateInvoicePage() {
             onSubmitHandler: onSubmitHandler,
           }}
         />
+
         {invoice?.length > 0 ? (
-          <AuthWrapper
-            hideChild
-            business_permission={BusinessPermissionEnum.INVOICE_PRINT}
-          >
-            <MyButton
-              size={"sm"}
-              isOutline
-              iconType={IconTypeEnum.PRINT}
-              onClick={onPrintSubmitHandler}
-              name={"Print"}
-            />
-          </AuthWrapper>
+          <div className={"border-b-2 pb-2"}>
+            <AuthWrapper
+              hideChild
+              business_permission={BusinessPermissionEnum.INVOICE_PRINT}
+            >
+              <MyButton
+                size={"sm"}
+                isOutline
+                iconType={IconTypeEnum.PRINT}
+                onClick={onPrintSubmitHandler}
+                name={"Print"}
+              />
+            </AuthWrapper>
+          </div>
         ) : (
           <></>
         )}

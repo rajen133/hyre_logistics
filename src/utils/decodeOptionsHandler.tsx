@@ -334,6 +334,14 @@ export const getEventTargetOptionHandler = (): SelectOptionInterface[] => {
       value: TargetEnum.ALL_STAFFS,
     },
     {
+      label: "Parents",
+      value: TargetEnum.PARENTS,
+    },
+    {
+      label: "Student and Teacher",
+      value: TargetEnum.STUDENT_TEACHER,
+    },
+    {
       label: "Others",
       value: TargetEnum.OTHERS,
     },

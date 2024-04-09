@@ -35,7 +35,7 @@ function DiscountGradeFeePage() {
           grade_id: temp_payload?.grade_id,
           fee_category_id: e?.fee_category_id,
           student_id: temp_payload?.student_id,
-          amount: e?.amount,
+          amount: e?.total,
           discount_type: BillDiscountTypeEnum.AMOUNT,
           discount_mode: e?.discount_mode,
           month: String(e?.month),

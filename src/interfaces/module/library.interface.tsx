@@ -17,13 +17,13 @@ export enum BookConditionEnum {
 }
 export enum BookStatusEnum {
   AVAILABLE = "available",
-  ISSUED = "taken",
+  TAKEN = "taken",
   RESERVED = "reserved",
 }
 export enum BookTypeEnum {
-  ISSUE = 1,
-  RETURN = 2,
-  RESERVE = 3,
+  ISSUE = "issue",
+  RETURN = "return",
+  RESERVE = "reserve",
 }
 interface BookReserveReturnInterface {
   expired_on: string;

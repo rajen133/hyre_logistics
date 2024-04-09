@@ -9,12 +9,14 @@ export enum EventTypeEnum {
   EVENTS = 2,
 }
 export enum TargetEnum {
-  ALL = 1,
-  STUDENTS = 2,
-  TEACHERS = 3,
-  OTHER_STAFFS = 4,
-  ALL_STAFFS = 5,
-  OTHERS = 6,
+  ALL = "all",
+  STUDENTS = "student",
+  TEACHERS = "teacher",
+  OTHER_STAFFS = "other staff",
+  ALL_STAFFS = "staff",
+  OTHERS = "others",
+  STUDENT_TEACHER = "student and teacher",
+  PARENTS = "parents",
 }
 export interface EventInterface extends GradeGroupFieldInterface {
   id: string;

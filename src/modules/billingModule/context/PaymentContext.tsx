@@ -89,7 +89,7 @@ const DataContextProvider = ({ children }) => {
       setLoadingState(true);
       const res: any = await postApi(apiUrl.payment.post_take_payment, values);
       if (typeof handler?.onSuccess === "function") {
-        handler?.onSuccess(res);
+        handler?.onSuccess(res?.data);
       }
       setSuccessState(true, res?.message || "Payment recorded successfully");
     } catch (err) {

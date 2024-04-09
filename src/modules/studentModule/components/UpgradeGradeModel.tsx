@@ -23,7 +23,7 @@ function UpgradeGradeModel({ selectedStudents, query }: PropsInterface) {
       const studentDetails = students?.find((e) => e?.id == student);
       payload.push({
         student_id: student,
-        registration_no: studentDetails?.vital_reg_no,
+        registration_no: studentDetails?.registration_no,
         ...GradeGroupFormik.initialValue(value, true),
       });
     });

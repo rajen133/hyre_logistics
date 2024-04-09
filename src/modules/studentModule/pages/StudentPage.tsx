@@ -24,6 +24,8 @@ import {
   StudentAttributeStatusInterface,
   StudentAttributeEnum,
 } from "../interfaces";
+import Popup from "reactjs-popup";
+import { LuMoreVertical } from "react-icons/lu";
 
 function StudentPage() {
   const navigate = useNavigate();
@@ -39,6 +41,7 @@ function StudentPage() {
   } = useContext(AppContext);
   let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
   let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  let SettingIcon = getIconHelper(IconTypeEnum.SETTING);
   const [attributeStatus, setAttributeStatus] =
     useState<StudentAttributeStatusInterface>({
       show_house: false,
@@ -202,46 +205,78 @@ function StudentPage() {
                 ],
               }}
               configuration={{
-                inputNumberColumns: 6,
+                inputNumberColumns: 5,
                 showInLineFilterButton: true,
                 filterLeftChildren: (
-                  <AuthWrapper
-                    business_permission={BusinessPermissionEnum.STUDENT_CREATE}
-                  >
-                    <MyButton
-                      size={"sm"}
-                      colorType={"dark_blue"}
-                      name={"Add"}
-                      iconType={IconTypeEnum.ADD}
-                      onClick={() => navigate(PageLinks.student.createStudent)}
-                    />
-                  </AuthWrapper>
+                  <div className={"flex gap-2 items-center"}>
+                    <Popup
+                      position="bottom right"
+                      closeOnDocumentClick
+                      contentStyle={{ width: "200px" }}
+                      trigger={
+                        <button
+                          className="button"
+                          data-testid="more-options-button"
+                        >
+                          <div
+                            className={
+                              "flex items-center gap-2 text-[14px] text-gray-500 hover:bg-gray-100 bg-gray-50 cursor-pointer px-2 py-1 rounded-sm"
+                            }
+                          >
+                            <SettingIcon fontSize={16} />
+                            <span>Manage Attribute</span>
+                          </div>
+                        </button>
+                      }
+                    >
+                      <div className={"flex flex-col "}>
+                        {Object.keys(AttributeNameValue)?.map((e, key) => {
+                          const isActive =
+                            attributeStatus?.[AttributeNameValue[e]];
+                          const isLastItem =
+                            key == Object.keys(AttributeNameValue).length - 1;
+                          return (
+                            <div
+                              onClick={() =>
+                                onChangeAttributeHandler(AttributeNameValue[e])
+                              }
+                              key={e}
+                              className={`flex cursor-pointer items-center gap-1 text-[14px] ${
+                                !isLastItem && "border-b-[1px] "
+                              } py-1 text-gray-500 select-none`}
+                            >
+                              {isActive ? (
+                                <CheckIcon className={"text-blue-600"} />
+                              ) : (
+                                <UnCheckIcon className={"text-gray-500"} />
+                              )}
+                              <span>{e}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </Popup>
+                    <AuthWrapper
+                      business_permission={
+                        BusinessPermissionEnum.STUDENT_CREATE
+                      }
+                    >
+                      <MyButton
+                        size={"sm"}
+                        colorType={"dark_blue"}
+                        name={"Add"}
+                        iconType={IconTypeEnum.ADD}
+                        onClick={() =>
+                          navigate(PageLinks.student.createStudent)
+                        }
+                      />
+                    </AuthWrapper>
+                  </div>
                 ),
               }}
             />
           </div>
         )}
-        <div className={`flex items-center gap-3 flex-wrap`}>
-          {Object.keys(AttributeNameValue)?.map((e) => {
-            const isActive = attributeStatus?.[AttributeNameValue[e]];
-            return (
-              <div
-                onClick={() => onChangeAttributeHandler(AttributeNameValue[e])}
-                key={e}
-                className={
-                  "flex cursor-pointer items-center gap-1 text-[12px] text-gray-500 select-none"
-                }
-              >
-                {isActive ? (
-                  <CheckIcon className={"text-blue-600"} />
-                ) : (
-                  <UnCheckIcon />
-                )}
-                <span>{e}</span>
-              </div>
-            );
-          })}
-        </div>
         <div className={"overflow-x-scroll"}>
           <TableComponent
             loading={{

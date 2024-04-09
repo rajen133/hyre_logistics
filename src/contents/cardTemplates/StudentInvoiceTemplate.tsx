@@ -2,12 +2,11 @@ import React, { useContext, useMemo } from "react";
 import { InvoiceInterface } from "interfaces";
 import { AppContext, OptionContext } from "context";
 import {
-  capitalizeAfterSpace,
   commaSeparator,
+  convertNumberToWordHandler,
   getInvoiceAmountSummary,
 } from "utils";
 import "./styles.css";
-import NumberConverter from "number-to-words";
 import moment from "moment";
 interface PropsInterface {
   invoice: InvoiceInterface;
@@ -30,7 +29,7 @@ function StudentInvoiceTemplate({
   const SchoolName = profileDetails?.tenant?.name;
   const SchoolAddress = profileDetails?.tenant?.address;
   const SchoolPan = "";
-  const BillNo = invoice?.invoice_no;
+  const InvoiceNo = invoice?.invoice_no;
   const StudentName = invoice?.invoice?.student?.name;
   const RollNo = invoice?.invoice?.student?.roll_no;
   const AccountNo = "";
@@ -38,17 +37,15 @@ function StudentInvoiceTemplate({
   const Faculty =
     streamOptionsObject[invoice?.invoice?.student?.stream_id]?.name;
   const InvoiceIssueDate = moment(invoice?.created_at).format("YYYY-MM-DD");
-  const TransactionDate = "";
 
   const amountDetails = useMemo(() => {
-    return getInvoiceAmountSummary(invoice, feeCategoryOptionsObject);
+    return getInvoiceAmountSummary(invoice);
   }, [invoice]);
-
   const formatAmountHandler = (amount: number) => {
-    return amount ? `Rs. ${commaSeparator(amount)}` : "-";
+    return amount ? `Rs. ${commaSeparator(amount)}` : 0;
   };
   const LeftSideDetails = {
-    "Bill Number": BillNo,
+    "Invoice Number": InvoiceNo,
     "School/College PAN": SchoolPan,
     "School/College Name": SchoolName,
     Address: SchoolAddress,
@@ -58,8 +55,7 @@ function StudentInvoiceTemplate({
     "Account No": AccountNo,
   };
   const RightSideDetails = {
-    "Transaction Date": TransactionDate,
-    "Invoice Issue Date": InvoiceIssueDate,
+    "Issue Date": InvoiceIssueDate,
   };
   const fees = invoice?.invoice?.fees;
   const InvoiceItemSummary = (
@@ -178,9 +174,9 @@ function StudentInvoiceTemplate({
         <div
           className={"flex items-center gap-2 font-displaySemiBold text-[14px]"}
         >
-          <span>Total Amount: </span>
+          <span>Total Payable Amount: </span>
           <span>
-            {formatAmountHandler(amountDetails?.total_amount?.amount)}
+            {formatAmountHandler(invoice?.invoice?.total_payable_amount) || 0}
           </span>
         </div>
         <div
@@ -189,13 +185,7 @@ function StudentInvoiceTemplate({
           <span>In words:</span>
           <span>
             {" "}
-            {capitalizeAfterSpace(
-              NumberConverter?.toWords(
-                amountDetails?.total_amount?.amount,
-              ).replace(",", " "),
-              true,
-            )}{" "}
-            Only.
+            {convertNumberToWordHandler(invoice?.invoice?.total_payable_amount)}
           </span>
         </div>
       </div>

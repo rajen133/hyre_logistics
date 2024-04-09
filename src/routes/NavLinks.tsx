@@ -211,13 +211,13 @@ export const NavLinks: NavLinkInterface[] = [
       },
     ],
   },
-  // {
-  //   name: "My Books",
-  //   only_for: [RoleTypeEnum.STUDENT],
-  //   icon: getIconHelper(IconTypeEnum?.LIBRARY),
-  //   id: "my-books",
-  //   path: PageLinks?.book?.myBookLists,
-  // },
+  {
+    name: "Books",
+    only_for: [RoleTypeEnum.STUDENT],
+    icon: getIconHelper(IconTypeEnum?.LIBRARY),
+    id: "my-books",
+    path: PageLinks?.book?.myBookLists,
+  },
   {
     name: "Notes",
     only_for: [RoleTypeEnum.STUDENT],
@@ -300,7 +300,7 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
-    name: "My Notification",
+    name: "Notification",
     id: "my-notification",
     only_for: [
       RoleTypeEnum.STUDENT,

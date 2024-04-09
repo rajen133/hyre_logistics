@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { PageTemplate } from "templates";
 import {
+  BookConditionEnum,
   BookInterface,
   BookStatusEnum,
   IconTypeEnum,
@@ -30,6 +31,7 @@ import { PageLinks } from "routes";
 import Barcode from "react-barcode";
 import { useReactToPrint } from "react-to-print";
 import { Form, Formik } from "formik";
+import { GenerateBarCodeModal } from "../modal";
 
 function BookDetailsPage() {
   const navigate = useNavigate();
@@ -86,7 +88,13 @@ function BookDetailsPage() {
       title: "Condition",
       render(renderData, key) {
         return (
-          <div className={" text-[12px]"}>
+          <div
+            className={` text-[12px] ${
+              renderData?.condition == BookConditionEnum.RECYCLED
+                ? "text-red-500"
+                : ""
+            }`}
+          >
             {capitalizeAfterSpace(renderData?.condition)}
           </div>
         );
@@ -98,6 +106,15 @@ function BookDetailsPage() {
         const { label, color, bgColor } = decodeBookStatusHandler(
           renderData?.status,
         );
+        if (renderData?.condition == BookConditionEnum.RECYCLED) {
+          return (
+            <div
+              className={`bg-red-500 text-white text-[12px] px-2 text-center rounded-sm`}
+            >
+              Recycled
+            </div>
+          );
+        }
         return (
           <div
             className={`${bgColor} ${color} text-[12px] text-center rounded-sm`}
@@ -114,7 +131,7 @@ function BookDetailsPage() {
           if (renderData?.status === BookStatusEnum.AVAILABLE)
             return "Issue/Reserve";
           if (
-            renderData?.status === BookStatusEnum.ISSUED ||
+            renderData?.status === BookStatusEnum.TAKEN ||
             renderData?.status === BookStatusEnum.RESERVED
           )
             return "Return";
@@ -132,13 +149,15 @@ function BookDetailsPage() {
             >
               <BarcodeIcon />
             </div>
-            <MyButton
-              name={"Recycle"}
-              iconType={IconTypeEnum.RECYCLE}
-              onClick={() => setSelectedBookForRecycle(renderData?.id)}
-              isOutline
-              size={"sm"}
-            />{" "}
+            {renderData?.condition != BookConditionEnum.RECYCLED && (
+              <MyButton
+                name={"Recycle"}
+                iconType={IconTypeEnum.RECYCLE}
+                onClick={() => setSelectedBookForRecycle(renderData?.id)}
+                isOutline
+                size={"sm"}
+              />
+            )}
             <MyButton
               name={buttonLabel}
               onClick={() => {
@@ -196,36 +215,15 @@ function BookDetailsPage() {
             <TableComponent column={tableColumns} dataSource={bookProfile} />
           </div>
           {selectedBookForBarCode && (
-            <BoxModal
+            <GenerateBarCodeModal
               closeHandler={() => setSelectedBookForBarCode(null)}
-              title={`Barcode`}
-            >
-              <div className={"flex flex-col gap-2"}>
-                <div
-                  ref={barCodeRef}
-                  className={`flex items-center justify-center flex-col text-center `}
-                >
-                  <div className={"text-[12px] mb-[-10px] text-center"}>
-                    {selectedBookForBarCode?.name}
-                  </div>
-                  <Barcode
-                    fontSize={10}
-                    background={"transparent"}
-                    height={60}
-                    value={selectedBookForBarCode?.code}
-                  />
-                </div>
-                <div className={"flex justify-center"}>
-                  <MyButton
-                    colorType={"blue"}
-                    name={"Print"}
-                    size={"sm"}
-                    onClick={() => handlePrint()}
-                    iconType={IconTypeEnum.PRINT}
-                  />
-                </div>
-              </div>
-            </BoxModal>
+              books={[
+                {
+                  name: selectedBookForBarCode?.name,
+                  code: selectedBookForBarCode?.code,
+                },
+              ]}
+            />
           )}
           {selectedBookForRecycle && (
             <BoxModal
@@ -236,7 +234,7 @@ function BookDetailsPage() {
                 initialValues={{
                   remarks: "",
                   id: selectedBookForRecycle,
-                  condition: "recycled",
+                  condition: BookConditionEnum.RECYCLED,
                 }}
                 onSubmit={(values) => {
                   recycleBookHandler(values, {

@@ -149,9 +149,10 @@ const TableComponent = ({
                       const shouldSort = e?.sort?.dataIndex;
                       return (
                         <th
-                          onClick={() =>
-                            shouldSort && onSortHandler(e?.sort?.dataIndex)
-                          }
+                          onClick={(property) => {
+                            property?.stopPropagation();
+                            shouldSort && onSortHandler(e?.sort?.dataIndex);
+                          }}
                           scope="col"
                           className={`px-2 py-2 text-gray-700 `}
                           key={index}
@@ -258,7 +259,12 @@ export const TableRow = ({
       }
     >
       {isSelectable && (
-        <td onClick={() => onSelectHandler(index)}>
+        <td
+          onClick={(property) => {
+            property?.stopPropagation();
+            onSelectHandler(index);
+          }}
+        >
           {isSelected ? <SelectedIcon /> : <UnSelectedIcon />}
         </td>
       )}

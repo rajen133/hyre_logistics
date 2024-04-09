@@ -1,2 +1,3 @@
 import AddBookQuantityModal from "./AddBookQuantityModal";
-export { AddBookQuantityModal };
+import GenerateBarCodeModal from "./GenerateBarCodeModal";
+export { AddBookQuantityModal, GenerateBarCodeModal };
