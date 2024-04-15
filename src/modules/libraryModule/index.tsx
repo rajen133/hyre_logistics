@@ -18,6 +18,7 @@ import {
   RackPage,
   RoomPage,
   BookReportPage,
+  BookDetailsPage,
   BarCodeGeneratorPage,
 } from "./pages";
 import ContextProvider from "./context";
@@ -94,6 +95,14 @@ function Index() {
               business_permission={BusinessPermissionEnum.BOOK_UPDATE}
             >
               <EditBookPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`details/:${ParamsStringEnum.ID}`}
+          element={
+            <AuthWrapper business_permission={BusinessPermissionEnum.BOOK_VIEW}>
+              <BookDetailsPage />
             </AuthWrapper>
           }
         />

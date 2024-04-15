@@ -80,7 +80,7 @@ export default function MyTextField({
       )}
       {props?.type === "search" ? (
         <div
-          className={`flex gap-2 items-center input_style rounded-md border-gray-200 border-2 overflow-hidden ${
+          className={`flex  gap-2 items-center input_style rounded-md border-gray-200 border-2 overflow-hidden ${
             inputSize === "sm"
               ? "text-[12px]  h-[30px]"
               : inputSize === "md"
@@ -88,7 +88,7 @@ export default function MyTextField({
                 : "text-[16px] min-h-[40px]"
           }`}
         >
-          <SearchIcon />
+          <SearchIcon className={"text-gray-500 "} />
           <input
             {...field}
             style={{

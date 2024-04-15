@@ -9,6 +9,7 @@ import {
 } from "interfaces";
 import { getIconHelper } from "./index";
 import { EXCEL_EXTENSION, IMAGE_EXTENSION, PDF_EXTENSION } from "configs";
+import NumberConverter from "number-to-words";
 
 export function getFileDetails(filename: string) {
   const ImageIcon = getIconHelper(IconTypeEnum.Images);
@@ -181,15 +182,19 @@ export const decodeTargetNameHandler = (target: TargetEnum) => {
       return "Students";
     case TargetEnum.TEACHERS:
       return "Teachers";
+    case TargetEnum.PARENTS:
+      return "Parents";
+    case TargetEnum.STUDENT_TEACHER:
+      return "Teachers and Students";
     default:
       return "Unknown";
   }
 };
 
 export const decodeBookStatusHandler = (status: BookStatusEnum) => {
-  let label, color, bgColor;
+  let label: string, color: string, bgColor: string;
   switch (status) {
-    case BookStatusEnum.ISSUED:
+    case BookStatusEnum.TAKEN:
       label = "Issued";
       color = "text-blue-500";
       bgColor = "bg-blue-100";
@@ -291,76 +296,51 @@ export const getDiscountSummaryHandler = ({
   };
 };
 
-export const getInvoiceAmountSummary = (
-  invoice: InvoiceInterface,
-  feeCategoryOptionsObject: { [id: string]: FeeCategoryInterface },
-) => {
+export const getInvoiceAmountSummary = (invoice: InvoiceInterface) => {
   const sub_total_amount = (() => {
-    let taxable = 0,
-      non_taxable = 0;
-    invoice?.invoice?.fees &&
-      Object.values(invoice?.invoice?.fees)?.forEach((e) => {
-        if (feeCategoryOptionsObject?.[e?.fee_category_id]?.is_taxable) {
-          taxable += e?.amount;
-        } else {
-          non_taxable += e?.amount;
-        }
-      });
-
+    const tax_subTotal =
+      invoice?.invoice?.taxable_amount ||
+      0 + invoice?.invoice?.total_taxable_discount ||
+      0;
+    const non_tax_subTotal = invoice?.invoice?.total_fees || 0 - tax_subTotal;
     return {
-      taxable,
-      non_taxable,
+      taxable: tax_subTotal,
+      non_taxable: non_tax_subTotal,
     };
   })();
   const discount_amount = (() => {
-    let taxable = 0,
-      non_taxable = 0;
-    invoice?.invoice?.discount &&
-      Object.values(invoice?.invoice?.discount)?.forEach((e) => {
-        if (feeCategoryOptionsObject?.[e?.fee_category_id]?.is_taxable) {
-          taxable += e?.amount;
-        } else {
-          non_taxable += e?.amount;
-        }
-      });
-
     return {
-      taxable,
-      non_taxable,
+      taxable: invoice?.invoice?.total_taxable_discount || 0,
+      non_taxable:
+        invoice?.invoice?.total_discount ||
+        0 - invoice?.invoice?.total_taxable_discount ||
+        0,
     };
   })();
   const discountedAmount = (() => {
     return {
-      taxable: sub_total_amount?.taxable - discount_amount?.taxable || 0,
-      non_taxable:
-        sub_total_amount?.non_taxable - discount_amount?.non_taxable || 0,
+      taxable: sub_total_amount?.taxable - discount_amount?.taxable,
+      non_taxable: sub_total_amount?.non_taxable - discount_amount?.non_taxable,
     };
   })();
-  const taxAmount = discountedAmount?.taxable * 0.01; // 1% tax
-  const totalAmount = (() => {
-    return (
-      discountedAmount?.non_taxable + (discountedAmount?.taxable + taxAmount)
-    );
-  })();
+  const taxAmount = invoice?.invoice?.total_tax || 0;
 
   return {
-    sub_total_amount: {
-      taxable: sub_total_amount?.taxable,
-      non_taxable: sub_total_amount?.non_taxable,
-    },
-    discount_amount: {
-      taxable: discount_amount?.taxable,
-      non_taxable: discount_amount?.non_taxable,
-    },
-    discounted_amount: {
-      taxable: discountedAmount?.taxable,
-      non_taxable: discountedAmount?.non_taxable,
-    },
+    sub_total_amount: sub_total_amount,
+    discount_amount: discount_amount,
+    discounted_amount: discountedAmount,
     tax_amount: taxAmount,
     total_amount: {
       taxable: discountedAmount?.taxable + taxAmount,
       non_taxable: discountedAmount?.non_taxable,
-      amount: totalAmount,
+      total: invoice?.invoice?.total_invoice_amount,
     },
   };
+};
+
+export const convertNumberToWordHandler = (amount: number) => {
+  return `${capitalizeAfterSpace(
+    NumberConverter?.toWords(amount).replace(",", " ")?.replace("-", " "),
+    true,
+  )} only.`;
 };

@@ -1,4 +1,4 @@
-import { BookTypeEnum } from "interfaces";
+import { BookConditionEnum, BookTypeEnum } from "interfaces";
 
 export interface CheckoutBookInterface {
   book_id: string;
@@ -9,5 +9,5 @@ export interface CheckoutBookInterface {
   returned_on?: any;
   issued_on?: any;
   expired_on?: any;
-  status: number;
+  condition?: BookConditionEnum;
 }

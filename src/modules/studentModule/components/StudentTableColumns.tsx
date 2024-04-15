@@ -12,10 +12,19 @@ import { useAuthorizationHook, usePageQueryHook } from "hooks";
 
 import { StudentContext } from "../context";
 import { AppContext } from "context";
+import {
+  StudentAttributeEnum,
+  StudentAttributeStatusInterface,
+} from "../interfaces";
+import { GenderOptionObj } from "utils";
 
-function StudentTableColumns(
-  pageQuery?: any,
-): TableColumnInterface<StudentInterface>[] {
+function StudentTableColumns({
+  pageQuery,
+  attributeStatus,
+}: {
+  pageQuery: any;
+  attributeStatus: StudentAttributeStatusInterface;
+}): TableColumnInterface<StudentInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteStudentHandler, getStudentsHandler },
@@ -34,7 +43,7 @@ function StudentTableColumns(
         return <span>{calcSNHandler(key)}.</span>;
       },
     },
-    {
+    attributeStatus[StudentAttributeEnum.NAME] && {
       title: "Name",
       sort: {
         dataIndex: "first_name",
@@ -59,7 +68,7 @@ function StudentTableColumns(
         );
       },
     },
-    {
+    attributeStatus[StudentAttributeEnum.GRADE] && {
       title: "Grade",
       sort: {
         dataIndex: "grade_id",
@@ -85,22 +94,74 @@ function StudentTableColumns(
       },
     },
 
-    profileDetails?.preference?.features?.show_house && {
-      title: "House",
-      sort: {
-        dataIndex: "house_id",
+    attributeStatus[StudentAttributeEnum.HOUSE] &&
+      profileDetails?.preference?.features?.show_house && {
+        title: "House",
+        sort: {
+          dataIndex: "house_id",
+        },
+        render(renderData) {
+          return <>{renderData?.house_id || "-"}</>;
+        },
       },
-      render(renderData) {
-        return <>{renderData?.house_id || "-"}</>;
-      },
-    },
-    {
+    attributeStatus[StudentAttributeEnum.ROLL_NO] && {
       title: "Roll No.",
       sort: {
         dataIndex: "roll_no",
       },
       render(renderData) {
         return <>{renderData?.roll_no || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.ROLL_NO] && {
+      title: "Roll No.",
+      sort: {
+        dataIndex: "roll_no",
+      },
+      render(renderData) {
+        return <>{renderData?.roll_no || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.NATIONALITY] && {
+      title: "Nationality",
+      render(renderData) {
+        return <>{renderData?.national_id || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.GENDER] && {
+      title: "Gender",
+      render(renderData) {
+        return <>{GenderOptionObj[renderData?.gender] || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.TEMPORARY_ADDRESS] && {
+      title: "Temporary Address",
+      render(renderData) {
+        return <>{renderData?.temporary_address || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.PERMANENT_ADDRESS] && {
+      title: "Permanent Address",
+      render(renderData) {
+        return <>{renderData?.permanent_address || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.EMERGENCY_CONTACT_NO] && {
+      title: "Emergency Contact",
+      render(renderData) {
+        return <>{renderData?.emergency_contact_person_contact_no || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.DOB] && {
+      title: "DOB",
+      render(renderData) {
+        return <>{renderData?.dob_ad || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.BLOOD_GROUP] && {
+      title: "Blood Group",
+      render(renderData) {
+        return <>{renderData?.blood_group || "-"}</>;
       },
     },
     {

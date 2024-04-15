@@ -130,7 +130,7 @@ function MySelectField(
       menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
     },
     value: field?.value ? getSelectedValue() : isMultiple ? [] : "",
-    options: selectOptions,
+    options: selectOptions?.filter((e) => e),
     name: props.name,
     placeholder:
       option?.defaultLabel || (isMultiple ? "Select options" : "Select option"),

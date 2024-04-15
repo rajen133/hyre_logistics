@@ -84,6 +84,8 @@ export interface StudentInterface extends GradeGroupFieldInterface {
   medications: string[];
   notes: string;
 
+  registration_no?: string;
+
   name?: string;
   username?: string;
 }

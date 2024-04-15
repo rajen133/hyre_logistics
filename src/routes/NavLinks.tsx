@@ -212,7 +212,7 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
-    name: "My Books",
+    name: "Books",
     only_for: [RoleTypeEnum.STUDENT],
     icon: getIconHelper(IconTypeEnum?.LIBRARY),
     id: "my-books",
@@ -300,7 +300,7 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
-    name: "My Notification",
+    name: "Notification",
     id: "my-notification",
     only_for: [
       RoleTypeEnum.STUDENT,

@@ -1,14 +1,15 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { InvoiceContext } from "../context";
 import { PageTemplate } from "templates";
 import { FilterComponent, MyButton } from "components";
 import { Table } from "antd";
 import { usePageQueryHook } from "hooks";
 import moment from "moment";
-import { IconTypeEnum, YearTypeEnum } from "interfaces";
+import { IconTypeEnum, PaymentInterface, YearTypeEnum } from "interfaces";
 import { capitalizeAfterSpace, commaSeparator } from "utils";
 import { Excel } from "antd-table-saveas-excel";
 import { OptionContext } from "context";
+import { PaymentBillModel } from "../models";
 
 function PaymentListPage() {
   const { getPaymentHistoryHandler, isPaymentLoading, paymentLists } =
@@ -27,6 +28,8 @@ function PaymentListPage() {
     levels: level_id,
     sections: section_id,
   };
+  const [selectedPayment, setSelectedPayment] =
+    useState<PaymentInterface>(null);
   useEffect(() => {
     getPaymentHistoryHandler(query);
   }, [year_id, grade_id, from, to, stream_id, level_id]);
@@ -73,10 +76,13 @@ function PaymentListPage() {
       title: "Grade",
       dataIndex: "grade_id",
       ellipse: true,
-      render: (text, record) => {
-        const value = gradeOptionsObject[text]?.name;
-        if (record?.stream_id) {
-          value.concat(` ${streamOptionsObject[record?.stream_id]?.name}`);
+      render: (text, record: PaymentInterface) => {
+        const studentDetails = record?.invoice?.invoice?.student;
+        const value = gradeOptionsObject[studentDetails?.grade_id]?.name;
+        if (studentDetails?.stream_id) {
+          value.concat(
+            ` ${streamOptionsObject[studentDetails?.stream_id]?.name}`,
+          );
         }
         return value;
       },
@@ -131,6 +137,24 @@ function PaymentListPage() {
         return commaSeparator(text) || "-";
       },
     },
+    {
+      key: 9,
+      title: "",
+      dataIndex: "amount",
+      render: (text, record: PaymentInterface) => {
+        return (
+          <div>
+            <MyButton
+              isOutline
+              size={"sm"}
+              name={"Receipt"}
+              iconType={IconTypeEnum.BILLING}
+              onClick={() => setSelectedPayment(record)}
+            />
+          </div>
+        );
+      },
+    },
   ];
 
   return (
@@ -172,6 +196,12 @@ function PaymentListPage() {
           columns={tempCols}
           pagination={false}
         />
+        {selectedPayment && (
+          <PaymentBillModel
+            closeHandler={() => setSelectedPayment(null)}
+            paymentDetails={selectedPayment}
+          />
+        )}
       </div>
     </PageTemplate>
   );

@@ -66,6 +66,7 @@ export interface StaffInterface extends StaffProfessionalInterface {
   email: string;
   staff_type_id: string;
   image: string;
+  blood_group: string;
 
   //address
   permanent_address: string;

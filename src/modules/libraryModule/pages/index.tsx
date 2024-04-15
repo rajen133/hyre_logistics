@@ -10,6 +10,7 @@ import EditLibrarySettingPage from "./EditLibrarySettingPage";
 import MyBookPage from "./MyBookPage";
 import BookReportPage from "./BookReportPage";
 import BarCodeGeneratorPage from "./BarCodeGeneratorPage";
+import BookDetailsPage from "./BookDetailsPage";
 
 export {
   BookPage,
@@ -18,6 +19,7 @@ export {
   MyBookPage,
   EditBookPage,
   EditRoomPage,
+  BookDetailsPage,
   EditRackPage,
   EditLibrarySettingPage,
   IssueReturnBookPage,

@@ -13,6 +13,7 @@ import { AppContext } from "context";
 import { PaymentContext } from "../context";
 import { InvoicePaymentFormik } from "../helpers";
 import { InvoicePaymentForm, SelectStudentComponent } from "../components";
+import { PaymentBillModel } from "../models";
 
 function InvoicePaymentPage() {
   const [selectedStudentDetails, setSelectedStudentDetails] =
@@ -23,6 +24,7 @@ function InvoicePaymentPage() {
     state: { fiscalActiveYear },
   } = useContext(AppContext);
   const { paymentHandler } = useContext(PaymentContext);
+  const [selectedPayment, setPaymentDetails] = useState<PaymentInterface>(null);
   const onSubmitHandler = async (values: any, props: FormikBag<any, any>) => {
     const tempPayload: PaymentInterface = { ...values };
     const payload = {
@@ -42,10 +44,14 @@ function InvoicePaymentPage() {
         ...(tempPayload?.paid_by?.ref_number
           ? { ref_number: tempPayload?.paid_by?.ref_number }
           : {}),
+        ...(tempPayload?.paid_by?.remarks
+          ? { remarks: tempPayload?.paid_by?.remarks }
+          : {}),
       },
     };
     await paymentHandler(payload, {
       onSuccess(payload) {
+        setPaymentDetails(payload?.data);
         props?.resetForm({});
         props?.setSubmitting(false);
       },
@@ -103,6 +109,12 @@ function InvoicePaymentPage() {
               >
                 <Form className={"h-full overflow-y-scroll hideScroll"}>
                   <InvoicePaymentForm />
+                  {selectedPayment && (
+                    <PaymentBillModel
+                      paymentDetails={selectedPayment}
+                      closeHandler={() => setPaymentDetails(null)}
+                    />
+                  )}
                 </Form>
               </Formik>
             </div>

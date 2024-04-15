@@ -55,6 +55,7 @@ export interface FilterComponentInterface {
     showInLineFilterButton?: boolean;
     filterRightChildren?: any;
     filterLeftChildren?: any;
+    filterBottomChildren?: any;
     onSubmitHandler?(query?: any): any;
     hideSubmitValuesInQuery?: boolean;
     filterButtonTitle?: string;

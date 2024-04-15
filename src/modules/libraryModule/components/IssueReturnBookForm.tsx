@@ -17,12 +17,17 @@ import {
   BookTypeEnum,
   IconTypeEnum,
 } from "interfaces";
-import { decodeBookStatusHandler, decodeUserOptionsHandler } from "utils";
+import {
+  decodeBookStatusHandler,
+  decodeUserOptionsHandler,
+  getBookConditionOptionHandler,
+} from "utils";
 
 import { CheckoutBookInterface } from "../interfaces";
 
 function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
-  const { values, setFieldValue } = useFormikContext<CheckoutBookInterface>();
+  const { values, setFieldValue, errors } =
+    useFormikContext<CheckoutBookInterface>();
   const userInputRef = useRef<HTMLElement>(null);
   const {
     options: { usersOptions },
@@ -42,7 +47,7 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
     "Published Year": bookDetails?.published_year || "-",
   };
   const { label, color, bgColor } = decodeBookStatusHandler(
-    bookDetails?.status
+    bookDetails?.status,
   );
   const isTypeReserve = values?.type == BookTypeEnum.RESERVE;
   const isTypeIssue = values?.type == BookTypeEnum.ISSUE;
@@ -53,13 +58,17 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
     if (isTypeReserve && values?.reserved_on) {
       await setFieldValue(
         "reserved_till",
-        moment(values?.reserved_on).add(dueDay, "day").format("YYYY-MM-DD")
+        moment(values?.reserved_on)
+          .add(dueDay, "day")
+          .format("YYYY-MM-DD"),
       );
     }
     if (isTypeIssue && values?.issued_on) {
       await setFieldValue(
         "expired_on",
-        moment(values?.expired_on).add(dueDay, "day").format("YYYY-MM-DD")
+        moment(values?.expired_on)
+          .add(dueDay, "day")
+          .format("YYYY-MM-DD"),
       );
     }
   }
@@ -86,7 +95,13 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
     (async () => {
       await set2DateHandler();
     })();
-  }, [values?.issued_on, values?.reserved_on, values?.book_id]);
+  }, [
+    values?.issued_on,
+    values?.reserved_on,
+    values?.book_id,
+    values?.type,
+    librarySettings?.default_validity_day,
+  ]);
   return (
     <div className={"flex flex-col gap-2"}>
       <div className={"grid grid-cols-2 gap-5 "}>
@@ -140,7 +155,7 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
                     nameStyle={"text-[12px] text-gray-500"}
                     name={"Issued on"}
                     value={moment(bookDetails?.borrower?.issued_on).format(
-                      "YYYY-MM-DD"
+                      "YYYY-MM-DD",
                     )}
                   />
                   <NameValueComponent
@@ -151,6 +166,15 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
                     }
                   />
                 </div>
+                <MySelectField
+                  name={"condition"}
+                  inputSize={"sm"}
+                  option={{
+                    selectOptions: getBookConditionOptionHandler(),
+                  }}
+                  label={"Condition"}
+                  isRequired
+                />
 
                 {bookDetails?.borrower?.fine ? (
                   <div
@@ -187,22 +211,26 @@ function IssueReturnBookForm({ bookDetails }: { bookDetails: BookInterface }) {
                       isTypeReserve
                         ? "reserved_till"
                         : isTypeIssue
-                        ? "expired_on"
-                        : "returned_on"
+                          ? "expired_on"
+                          : "returned_on"
                     }
                     minDate={
                       (isTypeIssue || isTypeReturn) && values?.issued_on
-                        ? moment(values?.issued_on).add(1, "day").toDate()
+                        ? moment(values?.issued_on)
+                            .add(1, "day")
+                            .toDate()
                         : isTypeReserve && values?.reserved_on
-                        ? moment(values?.reserved_on).add(1, "day").toDate()
-                        : null
+                          ? moment(values?.reserved_on)
+                              .add(1, "day")
+                              .toDate()
+                          : null
                     }
                     label={
                       isTypeReserve
                         ? "Reserved till"
                         : isTypeIssue
-                        ? "Expired on"
-                        : "Returned on"
+                          ? "Expired on"
+                          : "Returned on"
                     }
                   />
                 </div>

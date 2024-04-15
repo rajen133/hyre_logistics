@@ -10,19 +10,20 @@ export interface RackInterface {
   room_id: string;
 }
 export enum BookConditionEnum {
-  GOOD = 1,
-  READABLE = 2,
-  NEED_TO_DISCARD = 3,
+  GOOD = "good",
+  READABLE = "readable",
+  NEED_TO_DISCARD = "need to recycle",
+  RECYCLED = "recycled",
 }
 export enum BookStatusEnum {
-  AVAILABLE = 0,
-  ISSUED = 1,
-  RESERVED = 2,
+  AVAILABLE = "available",
+  TAKEN = "taken",
+  RESERVED = "reserved",
 }
 export enum BookTypeEnum {
-  ISSUE = 1,
-  RETURN = 2,
-  RESERVE = 3,
+  ISSUE = "issue",
+  RETURN = "return",
+  RESERVE = "reserve",
 }
 interface BookReserveReturnInterface {
   expired_on: string;
@@ -49,6 +50,7 @@ export interface BookInterface
   room_id: string;
   isbn_no: string;
   author?: string;
+  group?: string;
   published_year?: string;
   edition?: string;
   publisher?: string;
