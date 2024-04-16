@@ -15,11 +15,45 @@ import {
   InvoicePage,
   InvoicePaymentPage,
   PaymentListPage,
+  BillSettingPage,
+  EditBillSettingPage,
 } from "./pages";
 
 function Index() {
   return (
     <Route path="/billing" Component={ContextProvider}>
+      <Route path={"setting"}>
+        <Route
+          path={""}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+            >
+              <BillSettingPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={"create"}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_CREATE}
+            >
+              <EditBillSettingPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`edit/:${ParamsStringEnum.ID}`}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_UPDATE}
+            >
+              <EditBillSettingPage />
+            </AuthWrapper>
+          }
+        />
+      </Route>
       <Route
         path={"payment-history"}
         element={

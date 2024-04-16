@@ -477,6 +477,11 @@ function FilterComponent({
                     option={{
                       selectOptions: e?.options,
                       defaultLabel: e?.placeholder,
+                      callbackHandler(value) {
+                        if (typeof e?.callbackHandler === "function") {
+                          e?.callbackHandler(value);
+                        }
+                      },
                     }}
                     label={e?.label}
                   />
@@ -518,12 +523,16 @@ function FilterComponent({
             )}
           </div>
           <div className={`flex items-end gap-2 mt-7`}>
-            <MyButton
-              type={"submit"}
-              name={configuration?.filterButtonTitle || "Apply"}
-              iconType={configuration?.filterButtonIcon || IconTypeEnum.FILTER}
-              size={"sm"}
-            />
+            {!configuration?.hideSubmitButton && (
+              <MyButton
+                type={"submit"}
+                name={configuration?.filterButtonTitle || "Apply"}
+                iconType={
+                  configuration?.filterButtonIcon || IconTypeEnum.FILTER
+                }
+                size={"sm"}
+              />
+            )}
           </div>
         </div>
         {configuration?.filterBottomChildren && (

@@ -352,6 +352,12 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.FEE_CATEGORY_VIEW,
         path: PageLinks?.feeCategory?.list,
       },
+      {
+        name: "Bill Setting",
+        id: "submenu-fee-setting",
+        business_permission_slug: BusinessPermissionEnum.BILL_SETTING_VIEW,
+        path: PageLinks?.billSetting?.list,
+      },
     ],
   },
   {

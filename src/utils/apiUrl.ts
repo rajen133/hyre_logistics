@@ -311,6 +311,13 @@ export default {
     put_edit: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
   },
+  billSetting: {
+    get_lists: "/billing/api/v1/setting",
+    post_add: "/billing/api/v1/setting",
+    get_details: (item_id: string) => `/billing/api/v1/setting/${item_id}`,
+    put_edit: (item_id: string) => `/billing/api/v1/setting/${item_id}`,
+    delete: (item_id: string) => `/billing/api/v1/setting/${item_id}`,
+  },
   grade_invoice: {
     get_lists: "/billing/api/v1/invoices",
     post_generate: "/billing/api/v1/invoices",

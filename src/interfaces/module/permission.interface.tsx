@@ -170,6 +170,11 @@ export enum BusinessPermissionEnum {
   PAYMENT_UPDATE = "payment-update",
   PAYMENT_DELETE = "payment-delete",
 
+  BILL_SETTING_VIEW = "bill-setting-view",
+  BILL_SETTING_CREATE = "bill-setting-create",
+  BILL_SETTING_UPDATE = "bill-setting-update",
+  BILL_SETTING_DELETE = "bill-setting-delete",
+
   "STUDENT_DISCOUNT_CREATE" = "student-discount-create",
   "STUDENT_DISCOUNT_UPDATE" = "student-discount-update",
   "STUDENT_DISCOUNT_DELETE" = "student-discount-delete",

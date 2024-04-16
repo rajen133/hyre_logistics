@@ -1,12 +1,14 @@
 import {
   BillDiscountTypeEnum,
+  BillSettingInterface,
+  BillSettingScopeEnum,
+  BillSettingTypeEnum,
   FeeCategoryInterface,
-  FiscalMonthEnum,
   GradeFeeInterface,
-  InvoiceInterface,
   PaymentInterface,
   PaymentMethodEnum,
   StudentBillDiscountInterface,
+  TargetEnum,
 } from "interfaces";
 import * as yup from "yup";
 import {
@@ -15,7 +17,6 @@ import {
   StudentDiscountFormInterface,
 } from "./interfaces";
 import { getInvoiceAmountSummary, GradeGroupFormik } from "utils";
-import { useMemo } from "react";
 
 export const FeeCategoryFormikValue = {
   initialValues: (values?: FeeCategoryInterface) => {
@@ -97,6 +98,40 @@ export const StudentDiscountFormik = {
         discount: yup.number().typeError(" ").min(0, " "),
       }),
     ),
+  }),
+};
+export const BillSettingFormik = {
+  initialValues: (values?: Partial<BillSettingInterface>) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      ...GradeGroupFormik.initialValue(values),
+      type: values?.type || BillSettingTypeEnum.FINE,
+      scope: values?.scope || BillSettingScopeEnum.ALL,
+      setting: {
+        base_fee: values?.setting?.base_fee,
+        daily_fee: values?.setting?.daily_fee,
+      },
+    };
+  },
+  validationSchema: yup.object().shape({
+    year_id: yup.string().required("Year is required"),
+    type: yup.string().required("Type is required"),
+    scope: yup.string().required("Scope is required"),
+    grade_id: yup.string().when("scope", ([scope], schema) => {
+      if (scope == BillSettingScopeEnum.GRADE)
+        return schema.required("Grade is required");
+      return schema;
+    }),
+    setting: yup.object().shape({
+      base_fee: yup
+        .number()
+        .min(0, "Invalid base fee")
+        .required("Base fee is required"),
+      daily_fee: yup
+        .number()
+        .min(0, "Invalid daily fee")
+        .required("Daily fee is required"),
+    }),
   }),
 };
 
