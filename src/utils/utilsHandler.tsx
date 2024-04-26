@@ -186,6 +186,8 @@ export const decodeTargetNameHandler = (target: TargetEnum) => {
       return "Parents";
     case TargetEnum.STUDENT_TEACHER:
       return "Teachers and Students";
+    case TargetEnum.OTHERS:
+      return "Others";
     default:
       return "Unknown";
   }

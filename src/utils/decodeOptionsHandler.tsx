@@ -1,6 +1,8 @@
 import {
   AssignmentStatusEnum,
   BankInterface,
+  BillSettingScopeEnum,
+  BillSettingTypeEnum,
   BloodGroupTypeEnum,
   BookConditionEnum,
   BookInterface,
@@ -428,6 +430,30 @@ export const getPaymentMethodHandler = (): SelectOptionInterface[] => {
     {
       label: "Bank",
       value: PaymentMethodEnum.BANK,
+    },
+  ];
+};
+export const getBillSettingScopeHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "All",
+      value: BillSettingScopeEnum.ALL,
+    },
+    {
+      label: "Grade",
+      value: BillSettingScopeEnum.GRADE,
+    },
+    {
+      label: "Individual",
+      value: BillSettingScopeEnum.INDIVIDUAL,
+    },
+  ];
+};
+export const getBillSettingTypeHandler = (): SelectOptionInterface[] => {
+  return [
+    {
+      label: "Fine",
+      value: BillSettingTypeEnum.FINE,
     },
   ];
 };

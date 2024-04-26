@@ -7,6 +7,8 @@ import GenerateInvoicePage from "./GenerateInvoicePage";
 import InvoicePage from "./InvoicePage";
 import InvoicePaymentPage from "./InvoicePaymentPage";
 import PaymentListPage from "./PaymentListPage";
+import BillSettingPage from "./BillSettingPage";
+import EditBillSettingPage from "./EditBillSettingPage";
 
 export {
   InvoicePaymentPage,
@@ -18,4 +20,6 @@ export {
   InvoicePage,
   DiscountGradeFeePage,
   PaymentListPage,
+  BillSettingPage,
+  EditBillSettingPage,
 };

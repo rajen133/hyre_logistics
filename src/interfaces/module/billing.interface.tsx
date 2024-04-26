@@ -138,3 +138,21 @@ export interface PaymentInterface extends Partial<GradeGroupFieldInterface> {
   // just for form
   months?: FiscalMonthEnum[];
 }
+
+export enum BillSettingTypeEnum {
+  FINE = "fine",
+}
+export enum BillSettingScopeEnum {
+  ALL = "*",
+  GRADE = "grade",
+  INDIVIDUAL = "individual",
+}
+export interface BillSettingInterface extends GradeGroupFieldInterface {
+  id: string;
+  type: BillSettingTypeEnum;
+  scope: BillSettingScopeEnum;
+  setting: {
+    base_fee: number;
+    daily_fee: number;
+  };
+}

@@ -188,6 +188,11 @@ const PageLinks = {
     create: "/billing/grade-fee/create",
     edit: (id: string) => `/billing/grade-fee/edit/${id}`,
   },
+  billSetting: {
+    list: "/billing/setting",
+    create: "/billing/setting/create",
+    edit: (id: string) => `/billing/setting/edit/${id}`,
+  },
   studentDiscount: {
     list: "/billing/student-discount",
   },

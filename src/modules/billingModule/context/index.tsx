@@ -10,20 +10,25 @@ import DiscountFeeContextProvider, {
 } from "./DiscountFeeContext";
 import InvoiceContextProvider, { InvoiceContext } from "./InvoiceContext";
 import PaymentContextProvider, { PaymentContext } from "./PaymentContext";
+import BillSettingContextProvider, {
+  BillSettingContext,
+} from "./SettingContext";
 
 function ContextProvider() {
   return (
-    <FeeCategoryContextProvider>
-      <GradeFeeContextProvider>
-        <DiscountFeeContextProvider>
-          <InvoiceContextProvider>
-            <PaymentContextProvider>
-              <Outlet />
-            </PaymentContextProvider>
-          </InvoiceContextProvider>
-        </DiscountFeeContextProvider>
-      </GradeFeeContextProvider>
-    </FeeCategoryContextProvider>
+    <BillSettingContextProvider>
+      <FeeCategoryContextProvider>
+        <GradeFeeContextProvider>
+          <DiscountFeeContextProvider>
+            <InvoiceContextProvider>
+              <PaymentContextProvider>
+                <Outlet />
+              </PaymentContextProvider>
+            </InvoiceContextProvider>
+          </DiscountFeeContextProvider>
+        </GradeFeeContextProvider>
+      </FeeCategoryContextProvider>
+    </BillSettingContextProvider>
   );
 }
 export default ContextProvider;
@@ -36,4 +41,5 @@ export {
   FeeCategoryContext,
   PaymentContext,
   DiscountFeeContext,
+  BillSettingContext,
 };

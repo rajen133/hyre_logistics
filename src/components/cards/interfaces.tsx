@@ -32,6 +32,7 @@ export interface FilterComponentInterface {
       isCreatable?: boolean;
       isMultiple?: boolean;
       defaultValue?: string;
+      callbackHandler?(value: string): any;
     }[];
     customTextFields?: {
       name: string;
@@ -60,5 +61,6 @@ export interface FilterComponentInterface {
     hideSubmitValuesInQuery?: boolean;
     filterButtonTitle?: string;
     filterButtonIcon?: IconTypeEnum;
+    hideSubmitButton?: boolean;
   };
 }

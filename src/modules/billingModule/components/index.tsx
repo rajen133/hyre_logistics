@@ -5,8 +5,10 @@ import SelectStudentComponent from "./SelectStudentComponent";
 import DiscountGradeForm from "./DiscountGradeForm";
 import InvoiceTableColumn from "./InvoiceTableColumn";
 import InvoicePaymentForm from "./InvoicePaymentForm";
+import BillSettingTableColumn from "./BillSettingTableColumn";
 
 export {
+  BillSettingTableColumn,
   InvoicePaymentForm,
   FeeCategoryColumn,
   GradeFeeColumn,
