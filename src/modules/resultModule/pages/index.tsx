@@ -1,7 +1,15 @@
-import MarksheetPage from "./MarksheetPage";
-import EditResultPage from "./EditResultPage";
-import ResultPublishPage from "./ResultPublishPage";
-import LedgerPage from "./LedgerPage";
-import ImportResultPage from "./ImportResultPage";
+import { lazy } from "react";
 
-export { EditResultPage,ImportResultPage, MarksheetPage, ResultPublishPage, LedgerPage };
+const MarksheetPage = lazy(() => import("./MarksheetPage"));
+const EditResultPage = lazy(() => import("./EditResultPage"));
+const ResultPublishPage = lazy(() => import("./ResultPublishPage"));
+const LedgerPage = lazy(() => import("./LedgerPage"));
+const ImportResultPage = lazy(() => import("./ImportResultPage"));
+
+export {
+  EditResultPage,
+  ImportResultPage,
+  MarksheetPage,
+  ResultPublishPage,
+  LedgerPage,
+};

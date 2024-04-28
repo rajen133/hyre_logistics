@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
-import { EditBookPage } from "../";
+import EditBookPage from "../EditBookPage";
 import { RoomDataContext } from "../../context";
 
 describe("<EditBookPage/>", () => {
@@ -23,7 +23,7 @@ describe("<EditBookPage/>", () => {
         }}
       >
         <EditBookPage />
-      </RoomDataContext.Provider>
+      </RoomDataContext.Provider>,
     );
     expect(container).toBeInTheDocument();
   });

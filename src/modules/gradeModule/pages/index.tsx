@@ -1,10 +1,12 @@
-import EditGradePage from "./EditGradePage";
-import GradePage from "./GradePage";
-import LevelPage from "./LevelPage";
-import EditLevelPage from "./EditLevelPage";
-import StreamPage from "./StreamPage";
-import EditStreamPage from "./EditStreamPage";
-import AssignSubjectPage from "./AssignSubjectPage";
+import { lazy } from "react";
+
+const EditGradePage = lazy(() => import("./EditGradePage"));
+const GradePage = lazy(() => import("./GradePage"));
+const LevelPage = lazy(() => import("./LevelPage"));
+const EditLevelPage = lazy(() => import("./EditLevelPage"));
+const StreamPage = lazy(() => import("./StreamPage"));
+const EditStreamPage = lazy(() => import("./EditStreamPage"));
+const AssignSubjectPage = lazy(() => import("./AssignSubjectPage"));
 
 export {
   EditGradePage,

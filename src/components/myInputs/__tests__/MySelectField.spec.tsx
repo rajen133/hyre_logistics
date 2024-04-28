@@ -1,5 +1,5 @@
 import React from "react";
-import { MySelectField } from "../";
+import MySelectField from "../MySelectField";
 import { render, screen } from "utils/test-utils";
 import { Formik } from "formik";
 import user from "@testing-library/user-event";
@@ -18,7 +18,7 @@ describe("MySelectField", () => {
           }}
           name={"name"}
         />
-      </Formik>
+      </Formik>,
     );
     expect(container).toBeInTheDocument();
   });
@@ -33,7 +33,7 @@ describe("MySelectField", () => {
             name={"name"}
             label={"Name"}
           />
-        </Formik>
+        </Formik>,
       );
       const inputName = screen.getByText("Name");
       expect(inputName).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe("MySelectField", () => {
             name={"name"}
             isRequired
           />
-        </Formik>
+        </Formik>,
       );
       const inputName = screen.getByText("*");
       expect(inputName).toBeInTheDocument();
@@ -73,7 +73,7 @@ describe("MySelectField", () => {
           }}
           name={"name"}
         />
-      </Formik>
+      </Formik>,
     );
     const inputName = screen.getByText("* " + errMsg);
     expect(inputName).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("MySelectField", () => {
           name={"name"}
           label={"Select Option"}
         />
-      </Formik>
+      </Formik>,
     );
     const selectInput = screen.getByRole("combobox");
     await user.click(selectInput);
@@ -110,7 +110,7 @@ describe("MySelectField", () => {
           name={"name"}
           label={"Select Option"}
         />
-      </Formik>
+      </Formik>,
     );
     const selectInput = screen.getByRole("combobox");
     await user.click(selectInput);

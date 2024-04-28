@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, vi } from "vitest";
-import { AssignSectionModal } from "../";
+import AssignSectionModal from "../AssignSectionModal";
 import { render } from "utils/test-utils";
 import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
@@ -47,7 +47,7 @@ describe("<AssignSectionModal/>", () => {
         >
           <AssignSectionModal />
         </GradeContext.Provider>
-      </OptionContext.Provider>
+      </OptionContext.Provider>,
     );
 
     waitFor(async () => {

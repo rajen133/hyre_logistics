@@ -1,5 +1,5 @@
 import React from "react";
-import { MyCheckInput } from "../";
+import MyCheckInput from "../MyCheckInput";
 import { render } from "utils/test-utils";
 import { Formik } from "formik";
 import user from "@testing-library/user-event";
@@ -10,7 +10,7 @@ describe("MyCheckInput", () => {
       const { container } = render(
         <Formik initialValues={{ grade: "" }} onSubmit={() => {}}>
           <MyCheckInput name={"grade"} label={"Grade V"} defaultValue={"5"} />
-        </Formik>
+        </Formik>,
       );
       expect(container).toBeInTheDocument();
     });
@@ -19,7 +19,7 @@ describe("MyCheckInput", () => {
       const { getByTestId, container } = render(
         <Formik initialValues={{ grade: "" }} onSubmit={() => {}}>
           <MyCheckInput name={"grade"} label={"Grade V"} defaultValue={"5"} />
-        </Formik>
+        </Formik>,
       );
       await user.click(container.firstElementChild);
       let checkboxIcon = getByTestId("check-input-checkbox-icon");
@@ -35,7 +35,7 @@ describe("MyCheckInput", () => {
       const { container } = render(
         <Formik initialValues={{ grade: [] }} onSubmit={() => {}}>
           <MyCheckInput name={"grade"} label={"Grade V"} defaultValue={"5"} />
-        </Formik>
+        </Formik>,
       );
       expect(container).toBeInTheDocument();
     });
@@ -44,7 +44,7 @@ describe("MyCheckInput", () => {
       const { getByTestId, container } = render(
         <Formik initialValues={{ grade: [] }} onSubmit={() => {}}>
           <MyCheckInput name={"grade"} label={"Grade V"} defaultValue={"5"} />
-        </Formik>
+        </Formik>,
       );
       await user.click(container.firstElementChild);
       let checkboxIcon = getByTestId("check-input-checkbox-icon");

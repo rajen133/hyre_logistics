@@ -1,4 +1,6 @@
-import EditSectionPage from "./EditSectionPage";
-import SectionPage from "./SectionPage";
+import { lazy } from "react";
+
+const EditSectionPage = lazy(() => import("./EditSectionPage"));
+const SectionPage = lazy(() => import("./SectionPage"));
 
 export { EditSectionPage, SectionPage };

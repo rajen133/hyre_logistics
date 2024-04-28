@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
-import { EditAttendancePage } from "../";
+import EditAttendancePage from "../EditAttendancePage";
 import { AttendanceDataContext } from "../../context";
 
 describe("<EditAttendancePage/>", () => {
@@ -20,7 +20,7 @@ describe("<EditAttendancePage/>", () => {
         }}
       >
         <EditAttendancePage />
-      </AttendanceDataContext.Provider>
+      </AttendanceDataContext.Provider>,
     );
     expect(container).toBeInTheDocument();
   });

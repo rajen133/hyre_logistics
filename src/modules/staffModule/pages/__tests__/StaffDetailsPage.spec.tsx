@@ -1,7 +1,7 @@
 import React from "react";
 import { render } from "utils/test-utils";
 import { StaffContext } from "../../context";
-import { StaffDetailsPage } from "../";
+import StaffDetailsPage from "../StaffDetailsPage";
 const StaffDetails: any = {
   id: "9a2da379-f87b-48eb-8155-acb631b208d8",
   hired_year: 2059,
@@ -136,7 +136,7 @@ describe("<StaffDetailsPage/>", () => {
         }}
       >
         <StaffDetailsPage />
-      </StaffContext.Provider>
+      </StaffContext.Provider>,
     );
     expect(container).toBeInTheDocument();
   });

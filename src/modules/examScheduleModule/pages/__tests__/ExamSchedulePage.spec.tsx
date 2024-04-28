@@ -4,7 +4,7 @@ import { render } from "utils/test-utils";
 
 import { DataContext } from "../../context";
 
-import { ExamSchedulePage } from "../";
+import ExamSchedulePage from "../ExamSchedulePage";
 
 describe("Exam Schedule Page", () => {
   it("should render the page ", async function () {
@@ -19,7 +19,7 @@ describe("Exam Schedule Page", () => {
         }}
       >
         <ExamSchedulePage />
-      </DataContext.Provider>
+      </DataContext.Provider>,
     );
   });
 });

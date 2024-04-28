@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, vi } from "vitest";
-import { LoginPage } from "../";
+import LoginPage from "../LoginPage";
 import { render } from "utils/test-utils";
 import { screen } from "@testing-library/react";
 import { DataContext } from "../../context";
@@ -50,7 +50,7 @@ describe("<LoginPage/>", () => {
           }}
         >
           <LoginPage />
-        </DataContext.Provider>
+        </DataContext.Provider>,
       );
       const submitBtn = screen.getByRole("button", {
         name: "Login",
@@ -70,7 +70,7 @@ describe("<LoginPage/>", () => {
           }}
         >
           <LoginPage />
-        </DataContext.Provider>
+        </DataContext.Provider>,
       );
       const emailInput = screen.getByLabelText(/Username or Email/i);
       const passwordInput = screen.getByLabelText(/Password/i);
@@ -94,7 +94,7 @@ describe("<LoginPage/>", () => {
           }}
         >
           <LoginPage />
-        </DataContext.Provider>
+        </DataContext.Provider>,
       );
       const emailInput = screen.getByLabelText(/Username or Email/i);
       const passwordInput = screen.getByLabelText(/Password/i);

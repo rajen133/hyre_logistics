@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import {
   AppContextProvider,
   OptionContextProvider,
@@ -11,24 +11,29 @@ import { AuthRoutes } from "../routes";
 import Layout from "layout";
 import "./index.css";
 import AppStartup from "./AppStartup";
+import { Loader } from "components";
 const App = () => {
   return (
-    <ConfirmContextProvider>
-      <AppContextProvider>
-        <OptionContextProvider>
-          <PusherContextProvider>
-            <DashboardContextProvider>
-              <NotificationContextProvider>
-                <Layout>
-                  <AuthRoutes />
-                  <AppStartup />
-                </Layout>
-              </NotificationContextProvider>
-            </DashboardContextProvider>
-          </PusherContextProvider>
-        </OptionContextProvider>
-      </AppContextProvider>
-    </ConfirmContextProvider>
+    <Suspense fallback={<Loader />}>
+      <ConfirmContextProvider>
+        <AppContextProvider>
+          <OptionContextProvider>
+            <PusherContextProvider>
+              <DashboardContextProvider>
+                <NotificationContextProvider>
+                  <Layout>
+                    <Suspense fallback={<Loader />}>
+                      <AuthRoutes />
+                      <AppStartup />
+                    </Suspense>
+                  </Layout>
+                </NotificationContextProvider>
+              </DashboardContextProvider>
+            </PusherContextProvider>
+          </OptionContextProvider>
+        </AppContextProvider>
+      </ConfirmContextProvider>
+    </Suspense>
   );
 };
 

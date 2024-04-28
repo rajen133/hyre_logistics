@@ -1,7 +1,9 @@
-import NameValueComponent from "./NameValueComponent";
-import UserTableProfile from "./UserTableProfile";
-import FormStepperComponent from "./FormStepperComponent";
-import DisplayImageComponent from "./DisplayImageComponent";
+import { lazy } from "react";
+
+const NameValueComponent = lazy(() => import("./NameValueComponent"));
+const UserTableProfile = lazy(() => import("./UserTableProfile"));
+const FormStepperComponent = lazy(() => import("./FormStepperComponent"));
+const DisplayImageComponent = lazy(() => import("./DisplayImageComponent"));
 
 export {
   NameValueComponent,

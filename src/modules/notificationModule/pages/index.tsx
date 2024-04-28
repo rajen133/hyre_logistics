@@ -1,10 +1,12 @@
-import EditNoticePage from "./EditNoticePage";
-import NoticePage from "./NoticePage";
-import SMSPage from "./SMSPage";
-import EditSMSPage from "./EditSMSPage";
-import EditNotificationPage from "./EditNotificationPage";
-import NotificationPage from "./NotificationPage";
-import MyNotificationPage from "./MyNotificationPage";
+import { lazy } from "react";
+
+const EditNoticePage = lazy(() => import("./EditNoticePage"));
+const NoticePage = lazy(() => import("./NoticePage"));
+const SMSPage = lazy(() => import("./SMSPage"));
+const EditSMSPage = lazy(() => import("./EditSMSPage"));
+const EditNotificationPage = lazy(() => import("./EditNotificationPage"));
+const NotificationPage = lazy(() => import("./NotificationPage"));
+const MyNotificationPage = lazy(() => import("./MyNotificationPage"));
 
 export {
   MyNotificationPage,

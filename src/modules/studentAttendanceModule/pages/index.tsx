@@ -1,4 +1,6 @@
-import EditAttendancePage from "./EditAttendancePage";
-import LeaveRequestPage from "./LeaveRequestPage";
+import { lazy } from "react";
+
+const EditAttendancePage = lazy(() => import("./EditAttendancePage"));
+const LeaveRequestPage = lazy(() => import("./LeaveRequestPage"));
 
 export { EditAttendancePage, LeaveRequestPage };

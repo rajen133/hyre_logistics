@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
-import { EditUserLevelPage } from "../";
+import EditUserLevelPage from "../EditUserLevelPage";
 import { UserLevelDataContext } from "../../context";
 
 describe("<EditUserLevelPage/>", () => {
@@ -23,7 +23,7 @@ describe("<EditUserLevelPage/>", () => {
         }}
       >
         <EditUserLevelPage />
-      </UserLevelDataContext.Provider>
+      </UserLevelDataContext.Provider>,
     );
     expect(container).toBeInTheDocument();
   });

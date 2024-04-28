@@ -12,20 +12,7 @@ const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement,
 );
 root.render(
-  // <React.StrictMode>
   <BrowserRouter>
     <App />
   </BrowserRouter>,
-  // </React.StrictMode>
 );
-
-// async function start() {
-//   ReactDOM.render(
-//     <BrowserRouter>
-//       <App />
-//     </BrowserRouter>,
-//     document.getElementById("root")
-//   );
-// }
-//
-// start();

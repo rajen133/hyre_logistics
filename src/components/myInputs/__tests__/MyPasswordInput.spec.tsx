@@ -1,5 +1,5 @@
 import React from "react";
-import { MyPasswordInput } from "../";
+import MyPasswordInput from "../MyPasswordInput";
 import { render, screen } from "utils/test-utils";
 import { Formik } from "formik";
 import user from "@testing-library/user-event";
@@ -9,7 +9,7 @@ describe("MyPasswordInput", () => {
     const { container } = render(
       <Formik initialValues={{ name: "" }} onSubmit={() => {}}>
         <MyPasswordInput name={"name"} />
-      </Formik>
+      </Formik>,
     );
     expect(container).toBeInTheDocument();
   });
@@ -19,7 +19,7 @@ describe("MyPasswordInput", () => {
       render(
         <Formik initialValues={{}} onSubmit={() => {}}>
           <MyPasswordInput name={"name"} label={"Name"} />
-        </Formik>
+        </Formik>,
       );
       const inputName = screen.getByLabelText("Name");
       expect(inputName).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe("MyPasswordInput", () => {
       render(
         <Formik initialValues={{}} onSubmit={() => {}}>
           <MyPasswordInput name={"name"} isRequired />
-        </Formik>
+        </Formik>,
       );
       const inputName = screen.getByLabelText("*");
       expect(inputName).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe("MyPasswordInput", () => {
         onSubmit={() => {}}
       >
         <MyPasswordInput name={"name"} />
-      </Formik>
+      </Formik>,
     );
     const inputName = screen.getByText("* " + errMsg);
     expect(inputName).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe("MyPasswordInput", () => {
     const { container } = render(
       <Formik initialValues={{ name: "" }} onSubmit={() => {}}>
         <MyPasswordInput name={"name"} label={"name"} />
-      </Formik>
+      </Formik>,
     );
     const inputEl = screen.getByLabelText("name");
     await user.type(inputEl, "hello{enter}");
@@ -69,7 +69,7 @@ describe("MyPasswordInput", () => {
     render(
       <Formik initialValues={{ name: "" }} onSubmit={() => {}}>
         <MyPasswordInput name={"name"} label={"name"} />
-      </Formik>
+      </Formik>,
     );
     const inputEl = screen.getByLabelText("name");
     const toggleInput = screen.getByTestId("passwordInput-toggle");

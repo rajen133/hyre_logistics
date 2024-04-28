@@ -1,16 +1,18 @@
-import BookPage from "./BookPage";
-import RoomPage from "./RoomPage";
-import RackPage from "./RackPage";
-import EditBookPage from "./EditBookPage";
-import EditRoomPage from "./EditRoomPage";
-import EditRackPage from "./EditRackPage";
-import ImportBookPage from "./ImportBookPage";
-import IssueReturnBookPage from "./IssueReturnBookPage";
-import EditLibrarySettingPage from "./EditLibrarySettingPage";
-import MyBookPage from "./MyBookPage";
-import BookReportPage from "./BookReportPage";
-import BarCodeGeneratorPage from "./BarCodeGeneratorPage";
-import BookDetailsPage from "./BookDetailsPage";
+import { lazy } from "react";
+
+const BookPage = lazy(() => import("./BookPage"));
+const RoomPage = lazy(() => import("./RoomPage"));
+const RackPage = lazy(() => import("./RackPage"));
+const EditBookPage = lazy(() => import("./EditBookPage"));
+const EditRoomPage = lazy(() => import("./EditRoomPage"));
+const EditRackPage = lazy(() => import("./EditRackPage"));
+const ImportBookPage = lazy(() => import("./ImportBookPage"));
+const IssueReturnBookPage = lazy(() => import("./IssueReturnBookPage"));
+const EditLibrarySettingPage = lazy(() => import("./EditLibrarySettingPage"));
+const MyBookPage = lazy(() => import("./MyBookPage"));
+const BookReportPage = lazy(() => import("./BookReportPage"));
+const BarCodeGeneratorPage = lazy(() => import("./BarCodeGeneratorPage"));
+const BookDetailsPage = lazy(() => import("./BookDetailsPage"));
 
 export {
   BookPage,

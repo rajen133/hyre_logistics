@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, vi } from "vitest";
-import { EditHousePage } from "../";
+import EditHousePage from "../EditHousePage";
 import { render } from "utils/test-utils";
 import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
@@ -41,7 +41,7 @@ describe("<CreateHousePage/>", () => {
           }}
         >
           <EditHousePage />
-        </HouseContext.Provider>
+        </HouseContext.Provider>,
       );
       const submitBtn = screen.getByRole("button", {
         name: "Submit",
@@ -61,7 +61,7 @@ describe("<CreateHousePage/>", () => {
           }}
         >
           <EditHousePage />
-        </HouseContext.Provider>
+        </HouseContext.Provider>,
       );
       const name = screen.getByLabelText(/name/i);
       const code = screen.getByLabelText(/code/i);
@@ -82,7 +82,7 @@ describe("<CreateHousePage/>", () => {
           }),
           expect.objectContaining({
             onSuccess: expect.any(Function),
-          })
+          }),
         );
       });
       expect(submitHandler).toHaveBeenCalled();

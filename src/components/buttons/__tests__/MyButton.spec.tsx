@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen } from "utils/test-utils";
-import { MyButton } from "../index";
+import MyButton from "../MyButton";
 import { IconTypeEnum } from "interfaces";
 import { fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
@@ -18,7 +18,7 @@ describe("MyButton", () => {
   it("should disable click if disabled=true", () => {
     const mockHandler = vi.fn();
     render(
-      <MyButton disabled={true} name={"disabled"} onClick={mockHandler} />
+      <MyButton disabled={true} name={"disabled"} onClick={mockHandler} />,
     );
     const button = screen.getByRole("button", {
       name: "disabled",
@@ -43,10 +43,10 @@ describe("MyButton", () => {
           height: "100px",
           paddingTop: "20px",
         }}
-      />
+      />,
     );
     const { height, paddingTop } = window.getComputedStyle(
-      container?.firstChild
+      container?.firstChild,
     );
 
     expect(parseFloat(height)).toBe(100);

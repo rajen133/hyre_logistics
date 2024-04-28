@@ -1,4 +1,6 @@
-import EditEventPage from "./EditEventPage";
-import EventPage from "./EventPage";
+import { lazy } from "react";
+
+const EditEventPage = lazy(() => import("./EditEventPage"));
+const EventPage = lazy(() => import("./EventPage"));
 
 export { EditEventPage, EventPage };

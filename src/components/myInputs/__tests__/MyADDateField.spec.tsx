@@ -1,5 +1,6 @@
 import React from "react";
-import { MyADDateField, MyBSDateField } from "../";
+import MyBSDateField from "../MyBSDateField";
+import MyADDateField from "../MyADDateField";
 import { render } from "utils/test-utils";
 import { Formik } from "formik";
 import user from "@testing-library/user-event";
@@ -20,7 +21,7 @@ describe("Date selector", () => {
             name={bsDateFieldName}
           />
         </>
-      </Formik>
+      </Formik>,
     );
     expect(container).toBeInTheDocument();
   });

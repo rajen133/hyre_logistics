@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
-import { EditNoticePage } from "../";
+import EditNoticePage from "../EditNoticePage";
 
 describe("<EditNoticePage/>", () => {
   it("should render page", () => {

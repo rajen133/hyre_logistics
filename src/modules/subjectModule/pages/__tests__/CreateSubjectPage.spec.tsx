@@ -5,7 +5,7 @@ import { screen } from "@testing-library/react";
 import user from "@testing-library/user-event";
 
 import { SubjectContext } from "../../context";
-import { EditSubjectPage } from "../";
+import EditSubjectPage from "../EditSubjectPage";
 
 describe("<CreateSubjectPage/>", () => {
   it("should render create subject page", () => {
@@ -45,7 +45,7 @@ describe("<CreateSubjectPage/>", () => {
           }}
         >
           <EditSubjectPage />
-        </SubjectContext.Provider>
+        </SubjectContext.Provider>,
       );
       const submitBtn = screen.getByRole("button", {
         name: "Submit",
@@ -64,7 +64,7 @@ describe("<CreateSubjectPage/>", () => {
           }}
         >
           <EditSubjectPage />
-        </SubjectContext.Provider>
+        </SubjectContext.Provider>,
       );
       const name = screen.getByLabelText(/name/i);
       const code = screen.getByLabelText(/code/i);

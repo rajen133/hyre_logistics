@@ -1,5 +1,5 @@
 import React from "react";
-import { MyTextField } from "../";
+import MyTextField from "../MyTextField";
 import { render, screen } from "utils/test-utils";
 import { Formik } from "formik";
 import user from "@testing-library/user-event";
@@ -9,7 +9,7 @@ describe("MyTextField", () => {
     const { container } = render(
       <Formik initialValues={{ name: "" }} onSubmit={() => {}}>
         <MyTextField name={"name"} />
-      </Formik>
+      </Formik>,
     );
     expect(container).toBeInTheDocument();
   });
@@ -18,7 +18,7 @@ describe("MyTextField", () => {
       render(
         <Formik initialValues={{}} onSubmit={() => {}}>
           <MyTextField name={"name"} label={"Name"} />
-        </Formik>
+        </Formik>,
       );
       const inputName = screen.getByRole("textbox", {
         name: "Name",
@@ -29,7 +29,7 @@ describe("MyTextField", () => {
       render(
         <Formik initialValues={{}} onSubmit={() => {}}>
           <MyTextField name={"name"} isRequired />
-        </Formik>
+        </Formik>,
       );
       const inputName = screen.getByRole("textbox", {
         name: "*",
@@ -51,7 +51,7 @@ describe("MyTextField", () => {
         onSubmit={() => {}}
       >
         <MyTextField name={"name"} />
-      </Formik>
+      </Formik>,
     );
     const inputName = screen.getByText("* " + errMsg);
     expect(inputName).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe("MyTextField", () => {
     render(
       <Formik initialValues={{ name: "" }} onSubmit={() => {}}>
         <MyTextField name={"name"} label={"Name"} />
-      </Formik>
+      </Formik>,
     );
     const inputEl = screen.getByRole("textbox", {
       name: "Name",

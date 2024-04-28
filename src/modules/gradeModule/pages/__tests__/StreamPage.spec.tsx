@@ -2,7 +2,7 @@ import React from "react";
 
 import { render } from "utils/test-utils";
 
-import { StreamPage } from "../";
+import StreamPage from "../StreamPage";
 import { StreamContext } from "../../context";
 
 describe("StreamPage", () => {
@@ -23,7 +23,7 @@ describe("StreamPage", () => {
         }}
       >
         <StreamPage />
-      </StreamContext.Provider>
+      </StreamContext.Provider>,
     );
   });
 });
