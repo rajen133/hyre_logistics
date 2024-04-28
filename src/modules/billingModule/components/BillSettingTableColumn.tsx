@@ -10,7 +10,7 @@ import { AppContext, OptionContext } from "context";
 import { MyMoreOptionButton } from "components";
 
 import { BillSettingContext } from "../context";
-import { commaSeparator } from "utils";
+import { capitalizeAfterSpace, commaSeparator } from "utils";
 import { useAuthorizationHook } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
@@ -81,6 +81,18 @@ function BillSettingTableColumn({
         },
       },
 
+    {
+      title: "Scope",
+      render(renderData) {
+        return <span>{capitalizeAfterSpace(renderData?.scope)}</span>;
+      },
+    },
+    {
+      title: "Type",
+      render(renderData) {
+        return <span>{capitalizeAfterSpace(renderData?.type)}</span>;
+      },
+    },
     {
       title: "Base Fee (Rs.)",
       render(renderData) {
