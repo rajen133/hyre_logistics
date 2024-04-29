@@ -2,7 +2,7 @@ import React from "react";
 
 import { render } from "utils/test-utils";
 
-import { LevelPage } from "../";
+import LevelPage from "../LevelPage";
 import { LevelContext } from "../../context";
 
 describe("LevelPage", () => {
@@ -23,7 +23,7 @@ describe("LevelPage", () => {
         }}
       >
         <LevelPage />
-      </LevelContext.Provider>
+      </LevelContext.Provider>,
     );
   });
 });

@@ -1,9 +1,11 @@
-import StaffPage from "./StaffPage";
-import EditStaffPage from "./EditStaffPage";
-import StaffDetailsPage from "./StaffDetailsPage";
-import TeachingDetailsPage from "./TeachingDetailsPage";
-import ImportStaffDetailsPage from "./ImportStaffDetailsPage";
-import AssignStaffRolePage from "./AssignStaffRolePage";
+import { lazy } from "react";
+
+const StaffPage = lazy(() => import("./StaffPage"));
+const EditStaffPage = lazy(() => import("./EditStaffPage"));
+const StaffDetailsPage = lazy(() => import("./StaffDetailsPage"));
+const TeachingDetailsPage = lazy(() => import("./TeachingDetailsPage"));
+const ImportStaffDetailsPage = lazy(() => import("./ImportStaffDetailsPage"));
+const AssignStaffRolePage = lazy(() => import("./AssignStaffRolePage"));
 
 export {
   EditStaffPage,

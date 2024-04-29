@@ -2,7 +2,7 @@ import React from "react";
 
 import { render } from "utils/test-utils";
 
-import { EditLevelPage } from "../";
+import EditLevelPage from "../EditLevelPage";
 import { LevelContext } from "../../context";
 
 describe("EditLevelPage", () => {
@@ -23,7 +23,7 @@ describe("EditLevelPage", () => {
         }}
       >
         <EditLevelPage />
-      </LevelContext.Provider>
+      </LevelContext.Provider>,
     );
   });
 });

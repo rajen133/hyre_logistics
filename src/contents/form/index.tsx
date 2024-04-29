@@ -1,5 +1,7 @@
-import AD_BSForm from "./AD_BSForm";
-import GradeGroupForm from "./GradeGroupForm";
-import ChangePasswordForm from "./ChangePasswordForm";
+import { lazy } from "react";
+
+const AD_BSForm = lazy(() => import("./AD_BSForm"));
+const GradeGroupForm = lazy(() => import("./GradeGroupForm"));
+const ChangePasswordForm = lazy(() => import("./ChangePasswordForm"));
 
 export { AD_BSForm, GradeGroupForm, ChangePasswordForm };

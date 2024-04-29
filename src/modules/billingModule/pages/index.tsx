@@ -1,14 +1,16 @@
-import FeeCategoryPage from "./FeeCategoryPage";
-import EditFeeCategoryPage from "./EditFeeCategoryPage";
-import GradeFeePage from "./GradeFeePage";
-import EditGradeFeePage from "./EditGradeFeePage";
-import DiscountGradeFeePage from "./DiscountGradeFeePage";
-import GenerateInvoicePage from "./GenerateInvoicePage";
-import InvoicePage from "./InvoicePage";
-import InvoicePaymentPage from "./InvoicePaymentPage";
-import PaymentListPage from "./PaymentListPage";
-import BillSettingPage from "./BillSettingPage";
-import EditBillSettingPage from "./EditBillSettingPage";
+import { lazy } from "react";
+
+const FeeCategoryPage = lazy(() => import("./FeeCategoryPage"));
+const EditFeeCategoryPage = lazy(() => import("./EditFeeCategoryPage"));
+const GradeFeePage = lazy(() => import("./GradeFeePage"));
+const EditGradeFeePage = lazy(() => import("./EditGradeFeePage"));
+const DiscountGradeFeePage = lazy(() => import("./DiscountGradeFeePage"));
+const GenerateInvoicePage = lazy(() => import("./GenerateInvoicePage"));
+const InvoicePage = lazy(() => import("./InvoicePage"));
+const InvoicePaymentPage = lazy(() => import("./InvoicePaymentPage"));
+const PaymentListPage = lazy(() => import("./PaymentListPage"));
+const BillSettingPage = lazy(() => import("./BillSettingPage"));
+const EditBillSettingPage = lazy(() => import("./EditBillSettingPage"));
 
 export {
   InvoicePaymentPage,

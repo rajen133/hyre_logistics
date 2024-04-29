@@ -1,4 +1,6 @@
-import EditExamTypePage from "./EditExamTypePage";
-import ExamTypePage from "./ExamTypePage";
+import { lazy } from "react";
+
+const EditExamTypePage = lazy(() => import("./EditExamTypePage"));
+const ExamTypePage = lazy(() => import("./ExamTypePage"));
 
 export { EditExamTypePage, ExamTypePage };

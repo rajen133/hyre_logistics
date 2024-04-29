@@ -82,6 +82,7 @@ const DataContextProvider = () => {
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const { confirm } = useConfirmHook();
   const {
+    state: { profileDetails },
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
 
@@ -144,7 +145,11 @@ const DataContextProvider = () => {
     async getStudentDetailsHandler(itemID: string) {
       try {
         setDetailsLoading(true);
-        const res = await getApi(apiUrl.student.get_studentDetails(itemID));
+        const res = await getApi(
+          apiUrl.student.get_studentDetails(
+            itemID || profileDetails?.entity_id,
+          ),
+        );
         let data: StudentInterface = res?.data;
         data.families = data?.families?.map((e) => {
           return {

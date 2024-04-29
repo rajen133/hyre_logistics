@@ -1,5 +1,7 @@
-import ForumPage from "./ForumPage";
-import ForumDetailsPage from "./ForumDetailsPage";
-import EditForumPage from "./EditForumPage";
+import { lazy } from "react";
+
+const ForumPage = lazy(() => import("./ForumPage"));
+const ForumDetailsPage = lazy(() => import("./ForumDetailsPage"));
+const EditForumPage = lazy(() => import("./EditForumPage"));
 
 export { ForumDetailsPage, EditForumPage, ForumPage };

@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it } from "vitest";
 import { render } from "utils/test-utils";
 
-import { EditResultPage } from "../";
+import EditResultPage from "../EditResultPage";
 import { ResultDataContext } from "../../context";
 
 describe("<EditQuestionCategoryPage/>", () => {
@@ -23,7 +23,7 @@ describe("<EditQuestionCategoryPage/>", () => {
         }}
       >
         <EditResultPage />
-      </ResultDataContext.Provider>
+      </ResultDataContext.Provider>,
     );
     expect(container).toBeInTheDocument();
   });

@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it } from "vitest";
-import { ChangePasswordPage } from "../";
+import ChangePasswordPage from "../ChangePasswordPage";
 import { render } from "utils/test-utils";
 
 describe("<ChangePasswordPage/>", () => {

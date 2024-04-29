@@ -1,5 +1,9 @@
-import ChangePasswordModal from "./ChangePasswordModal";
-import MyNotificationModal from "./MyNotificationModal";
-import MyNotificationDetailsModal from "./MyNotificationDetailsModal";
+import { lazy } from "react";
+
+const ChangePasswordModal = lazy(() => import("./ChangePasswordModal"));
+const MyNotificationModal = lazy(() => import("./MyNotificationModal"));
+const MyNotificationDetailsModal = lazy(
+  () => import("./MyNotificationDetailsModal"),
+);
 
 export { ChangePasswordModal, MyNotificationModal, MyNotificationDetailsModal };

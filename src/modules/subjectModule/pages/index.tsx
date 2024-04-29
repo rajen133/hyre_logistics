@@ -1,4 +1,6 @@
-import EditSubjectPage from "./EditSubjectPage";
-import SubjectPage from "./SubjectPage";
+import { lazy } from "react";
+
+const EditSubjectPage = lazy(() => import("./EditSubjectPage"));
+const SubjectPage = lazy(() => import("./SubjectPage"));
 
 export { EditSubjectPage, SubjectPage };

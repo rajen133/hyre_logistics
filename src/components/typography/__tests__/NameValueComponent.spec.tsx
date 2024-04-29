@@ -1,7 +1,7 @@
 import React from "react";
 import { screen } from "@testing-library/react";
 
-import { NameValueComponent } from "../";
+import NameValueComponent from "../NameValueComponent";
 import { render } from "utils/test-utils";
 
 describe("<NameValueComponent/>", () => {
@@ -12,7 +12,7 @@ describe("<NameValueComponent/>", () => {
   });
   it("should render loading ", () => {
     render(
-      <NameValueComponent value={"value"} isLoading={true} name={"Name"} />
+      <NameValueComponent value={"value"} isLoading={true} name={"Name"} />,
     );
     expect(screen.getByTestId("name-value-loading")).toBeInTheDocument();
   });

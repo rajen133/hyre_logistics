@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it } from "vitest";
-import { ProfileDetailsPage } from "../";
+import ProfileDetailsPage from "../ProfileDetailsPage";
 import { render } from "utils/test-utils";
 import { screen } from "@testing-library/react";
 import { AppContext } from "context";

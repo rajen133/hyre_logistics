@@ -79,7 +79,7 @@ function EditStudentPage() {
     setActiveStep(index);
   };
   useEffect(() => {
-    if (editID && !isStudent) {
+    if (editID || isStudent) {
       getStudentDetailsHandler(editID);
     }
   }, [editID, isStudent]);
@@ -87,7 +87,6 @@ function EditStudentPage() {
     editStudentHandler(details, actions, {
       onSuccess(): any {
         if (isStudent) {
-          getCurrentProfileHandler();
           navigate(PageLinks.profile?.profileDetails);
         } else {
           navigate(PageLinks.student.viewStudent);
@@ -145,65 +144,11 @@ function EditStudentPage() {
     if (academicDetails?.id) {
       delete academicDetails["id"];
     }
-    if (isStudent) {
-      const details = profileDetails?.entity;
-      return StudentFormikValue.initialValues({
-        id: profileDetails?.entity_id,
-        first_name: details?.first_name,
-        middle_name: details?.middle_name,
-        last_name: details?.last_name,
-        name_in_nepali: details?.name_in_nepali,
-        nationality: details?.nationality,
-
-        dob_bs: details?.dob_bs,
-        dob_ad: details?.dob_ad,
-
-        gender: details?.gender,
-        permanent_address: details?.permanent_address,
-        temporary_address: details?.temporary_address,
-        email: details?.email,
-        contact_no: details?.contact_no,
-        blood_group: details?.blood_group,
-
-        ...(profileDetails?.image ? { image: profileDetails?.image } : {}),
-        ...(details?.caste_id ? { caste_id: details?.caste_id } : {}),
-        ...(details?.disability_id
-          ? { disability_id: details?.disability_id }
-          : {}),
-        ...(details?.mother_tongue
-          ? { mother_tongue: details?.mother_tongue }
-          : {}),
-        ...(details?.national_id ? { national_id: details?.national_id } : {}),
-        ...(details?.birth_certificate_no
-          ? { birth_certificate_no: details?.birth_certificate_no }
-          : {}),
-        ...(details?.blood_group ? { blood_group: details?.blood_group } : {}),
-
-        house_id: details?.current_grade_details?.house_id,
-        grade_id: details?.current_grade_details?.grade_id,
-        stream_id: details?.current_grade_details?.stream_id,
-        symbol_no: details?.current_grade_details?.symbol_no,
-        schooling_source: details?.schooling_source,
-        roll_no: details?.current_grade_details?.roll_no,
-        emergency_contact_person_name: details?.emergency_contact_person_name,
-        emergency_contact_person_relation:
-          details?.emergency_contact_person_relation,
-        emergency_contact_person_contact_no:
-          details?.emergency_contact_person_contact_no,
-
-        // health
-        status: details?.status,
-        disease: details?.disease || [],
-        medications: details?.medications || [],
-        notes: details?.notes,
-      });
-    }
     return {
       ...studentDetails,
       ...academicDetails,
     };
   }, [editID, studentDetails, isStudent]);
-  console.log(initialValues);
   const CurrentForm = (() => {
     switch (activeFormStep) {
       case StudentFormAttributeParentNameEnum.GENERAL_INFORMATION:

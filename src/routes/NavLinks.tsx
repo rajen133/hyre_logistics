@@ -353,7 +353,7 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.feeCategory?.list,
       },
       {
-        name: "Bill Setting",
+        name: "Setting",
         id: "submenu-fee-setting",
         business_permission_slug: BusinessPermissionEnum.BILL_SETTING_VIEW,
         path: PageLinks?.billSetting?.list,

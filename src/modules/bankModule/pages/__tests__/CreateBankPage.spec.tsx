@@ -5,7 +5,7 @@ import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
 
 import { BankContext } from "../../context";
-import { EditBankPage } from "../";
+import EditBankPage from "../EditBankPage";
 
 describe("<CreateBankPage/>", () => {
   it("should render create bank page", () => {
@@ -41,7 +41,7 @@ describe("<CreateBankPage/>", () => {
           }}
         >
           <EditBankPage />
-        </BankContext.Provider>
+        </BankContext.Provider>,
       );
       const submitBtn = screen.getByRole("button", {
         name: "Submit",
@@ -63,7 +63,7 @@ describe("<CreateBankPage/>", () => {
           }}
         >
           <EditBankPage />
-        </BankContext.Provider>
+        </BankContext.Provider>,
       );
       const name = screen.getByLabelText(/name/i);
       const code = screen.getByLabelText(/code/i);
@@ -86,7 +86,7 @@ describe("<CreateBankPage/>", () => {
           }),
           expect.objectContaining({
             onSuccess: expect.any(Function),
-          })
+          }),
         );
       });
       expect(submitHandler).toHaveBeenCalled();

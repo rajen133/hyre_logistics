@@ -1,4 +1,6 @@
-import EditBankPage from "./EditBankPage";
-import BankPage from "./BankPage";
+import { lazy } from "react";
+
+const EditBankPage = lazy(() => import("./EditBankPage"));
+const BankPage = lazy(() => import("./BankPage"));
 
 export { EditBankPage, BankPage };

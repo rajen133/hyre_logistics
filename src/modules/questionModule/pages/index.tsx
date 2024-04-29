@@ -1,5 +1,7 @@
-import EditQuestionPage from "./EditQuestionPage";
-import QuestionPage from "./QuestionPage";
-import GenerateQuestionPage from "./GenerateQuestionPage";
+import { lazy } from "react";
+
+const EditQuestionPage = lazy(() => import("./EditQuestionPage"));
+const QuestionPage = lazy(() => import("./QuestionPage"));
+const GenerateQuestionPage = lazy(() => import("./GenerateQuestionPage"));
 
 export { EditQuestionPage, QuestionPage, GenerateQuestionPage };

@@ -5,7 +5,7 @@ import { screen, waitFor } from "@testing-library/react";
 import user from "@testing-library/user-event";
 
 import { YearContext } from "../../context";
-import { EditYearPage } from "../";
+import EditYearPage from "../EditYearPage";
 import { OptionContext } from "../../../../context/index";
 
 describe("<EditYearPage/>", () => {
@@ -26,7 +26,7 @@ describe("<EditYearPage/>", () => {
         }}
       >
         <EditYearPage />
-      </OptionContext.Provider>
+      </OptionContext.Provider>,
     );
     expect(container).toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe("<EditYearPage/>", () => {
         }}
       >
         <EditYearPage />
-      </OptionContext.Provider>
+      </OptionContext.Provider>,
     );
     const nameInput = screen.getByLabelText(/Name/i);
     const codeInput = screen.getByLabelText(/Code/i);
@@ -100,7 +100,7 @@ describe("<EditYearPage/>", () => {
           >
             <EditYearPage />
           </YearContext.Provider>
-        </OptionContext.Provider>
+        </OptionContext.Provider>,
       );
       const submitBtn = screen.getByRole("button", {
         name: "Submit",
@@ -143,7 +143,7 @@ describe("<EditYearPage/>", () => {
           >
             <EditYearPage />
           </YearContext.Provider>
-        </OptionContext.Provider>
+        </OptionContext.Provider>,
       );
       const name = screen.getByLabelText(/name/i);
       const code = screen.getByLabelText(/code/i);
@@ -173,7 +173,7 @@ describe("<EditYearPage/>", () => {
           }),
           expect.objectContaining({
             onSuccess: expect.any(Function),
-          })
+          }),
         );
       });
       expect(submitHandler).toHaveBeenCalled();

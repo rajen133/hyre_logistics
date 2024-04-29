@@ -1,5 +1,5 @@
 import React from "react";
-import { FormSubmitButtonsComponent } from "../index";
+import FormSubmitButtonsComponent from "../FormSubmitButtonsComponent";
 import { render, screen } from "utils/test-utils";
 import { vi } from "vitest";
 import user from "@testing-library/user-event";
@@ -12,7 +12,7 @@ describe("FormSubmitButtonsComponent", () => {
   });
   it("should render only cancel button if submit button is false", function () {
     render(
-      <FormSubmitButtonsComponent haveCancelButton haveSubmitButton={false} />
+      <FormSubmitButtonsComponent haveCancelButton haveSubmitButton={false} />,
     );
     expect(screen?.getByText("Cancel")).toBeInTheDocument();
     const SubmitBtn = screen.queryByText("Submit");
@@ -32,7 +32,7 @@ describe("FormSubmitButtonsComponent", () => {
         }}
         haveCancelButton
         haveSubmitButton
-      />
+      />,
     );
     const submitButton = screen.getByRole("button", {
       name: "Submit",
