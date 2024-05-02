@@ -17,7 +17,11 @@ export interface PermissionInterface {
 }
 
 export interface BusinessPermissionInterface {
-  [name: string]: PermissionInterface[];
+  [name: string]:
+    | PermissionInterface[]
+    | {
+        [name: string]: PermissionInterface[];
+      };
 }
 
 export interface CustomAttributeListInterface {

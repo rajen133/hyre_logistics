@@ -25,6 +25,7 @@ export enum StaffAttributeEnum {
   NAME = "show_name",
   GENDER = "show_gender",
   USER_LEVEL = "show_user_level",
+  EMAIL = "show_email",
   NATIONALITY = "show_nationality",
   POSITION = "show_position",
   TEMPORARY_ADDRESS = "show_temporary_location",
@@ -48,4 +49,5 @@ export interface StaffAttributeInterface {
   [StaffAttributeEnum.HIRED_BY]: boolean;
   [StaffAttributeEnum.STAFF_TYPE]: boolean;
   [StaffAttributeEnum.EMERGENCY_CONTACT_NO]: boolean;
+  [StaffAttributeEnum.EMAIL]: boolean;
 }

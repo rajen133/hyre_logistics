@@ -56,6 +56,7 @@ function AdditionalForm() {
             ) && (
               <MyTextField
                 isRequired
+                autoFocus
                 inputSize={"sm"}
                 placeholder={"eg: John Doe"}
                 label={"Name"}

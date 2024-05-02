@@ -43,11 +43,11 @@ function GeneralForm() {
   const nationalityOptions = getInformationOptionHandler(
     InformationEnum.NATIONALITY,
   );
-  const languageOptions = getInformationOptionHandler(InformationEnum.LANGUAGE);
-  const casteOptions = getInformationOptionHandler(InformationEnum.CASTE);
-  const disabilityOptions = getInformationOptionHandler(
-    InformationEnum.DISABILITY,
-  );
+  // const languageOptions = getInformationOptionHandler(InformationEnum.LANGUAGE);
+  // const casteOptions = getInformationOptionHandler(InformationEnum.CASTE);
+  // const disabilityOptions = getInformationOptionHandler(
+  //   InformationEnum.DISABILITY,
+  // );
   const bloodGroupOptions = getBloodGroupOptionsHandler();
   const isNepaleseNationality = useMemo(() => {
     return (
@@ -64,6 +64,16 @@ function GeneralForm() {
       setFieldValue("admitted_year", activeYear?.code, false);
     }
   }, [yearOptions]);
+  useEffect(() => {
+    if (!values?.nationality) {
+      const nepaleseId = nationalityOptions?.find(
+        (e) => e?.sub_category == ConstantEnum.NEPALESE,
+      );
+      if (nepaleseId) {
+        setFieldValue("nationality", nepaleseId?.id, false);
+      }
+    }
+  }, [values?.nationality]);
 
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
@@ -266,6 +276,7 @@ function GeneralForm() {
               <MyTextField
                 inputSize={"sm"}
                 isRequired
+                autoFocus
                 name={"first_name"}
                 placeholder={"eg: John"}
                 label={"First Name"}
@@ -451,49 +462,50 @@ function GeneralForm() {
         <FormWrapperComponent title={"Other Information"}>
           <div className={"flex flex-col gap-3  "}>
             <div className={"grid grid-cols-3 gap-3  items-start"}>
-              {CheckStudentFormAccessObj?.haveFieldAccess(
-                GeneralInformationValuesEnum.MOTHER_TONGUE,
-              ) && (
-                <MySelectField
-                  inputSize={"sm"}
-                  name={"mother_tongue"}
-                  label={"Mother tongue"}
-                  option={{
-                    selectOptions:
-                      decodeInformationOptionsHandler(languageOptions),
-                  }}
-                />
-              )}{" "}
-              {CheckStudentFormAccessObj?.haveFieldAccess(
-                GeneralInformationValuesEnum.CASTE_ID,
-              ) && (
-                <MySelectField
-                  inputSize={"sm"}
-                  name={"caste_id"}
-                  label={"Caste"}
-                  option={{
-                    selectOptions:
-                      decodeInformationOptionsHandler(casteOptions),
-                  }}
-                />
-              )}
-              {CheckStudentFormAccessObj?.haveFieldAccess(
-                GeneralInformationValuesEnum.DISABILITY_ID,
-              ) && (
-                <MySelectField
-                  inputSize={"sm"}
-                  name={"disability_id"}
-                  label={"Disability"}
-                  option={{
-                    selectOptions:
-                      decodeInformationOptionsHandler(disabilityOptions),
-                  }}
-                />
-              )}{" "}
+              {/*{CheckStudentFormAccessObj?.haveFieldAccess(*/}
+              {/*  GeneralInformationValuesEnum.MOTHER_TONGUE,*/}
+              {/*) && (*/}
+              {/*  <MySelectField*/}
+              {/*    inputSize={"sm"}*/}
+              {/*    name={"mother_tongue"}*/}
+              {/*    label={"Mother tongue"}*/}
+              {/*    option={{*/}
+              {/*      selectOptions:*/}
+              {/*        decodeInformationOptionsHandler(languageOptions),*/}
+              {/*    }}*/}
+              {/*  />*/}
+              {/*)}{" "}*/}
+              {/*{CheckStudentFormAccessObj?.haveFieldAccess(*/}
+              {/*  GeneralInformationValuesEnum.CASTE_ID,*/}
+              {/*) && (*/}
+              {/*  <MySelectField*/}
+              {/*    inputSize={"sm"}*/}
+              {/*    name={"caste_id"}*/}
+              {/*    label={"Caste"}*/}
+              {/*    option={{*/}
+              {/*      selectOptions:*/}
+              {/*        decodeInformationOptionsHandler(casteOptions),*/}
+              {/*    }}*/}
+              {/*  />*/}
+              {/*)}*/}
+              {/*{CheckStudentFormAccessObj?.haveFieldAccess(*/}
+              {/*  GeneralInformationValuesEnum.DISABILITY_ID,*/}
+              {/*) && (*/}
+              {/*  <MySelectField*/}
+              {/*    inputSize={"sm"}*/}
+              {/*    name={"disability_id"}*/}
+              {/*    label={"Disability"}*/}
+              {/*    option={{*/}
+              {/*      selectOptions:*/}
+              {/*        decodeInformationOptionsHandler(disabilityOptions),*/}
+              {/*    }}*/}
+              {/*  />*/}
+              {/*)}{" "}*/}
               {CheckStudentFormAccessObj?.haveFieldAccess(
                 GeneralInformationValuesEnum.BLOOD_GROUP,
               ) && (
                 <MySelectField
+                  isNiceToHave
                   inputSize={"sm"}
                   name={"blood_group"}
                   label={"Blood Group"}

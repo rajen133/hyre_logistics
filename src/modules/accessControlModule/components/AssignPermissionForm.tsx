@@ -6,7 +6,11 @@ import {
 } from "components";
 import { OptionContext } from "context";
 import { capitalizeAfterSpace, getIconHelper } from "utils";
-import { IconTypeEnum, PermissionInterface } from "interfaces";
+import {
+  IconTypeEnum,
+  PermissionInterface,
+  UserLevelInterface,
+} from "interfaces";
 import { useFormikContext } from "formik";
 
 import { UserLevelDataContext } from "../context";
@@ -44,29 +48,40 @@ function AssignPermissionForm() {
       title: capitalizeAfterSpace(e),
     }));
   }, [businessPermissions]);
-  const activeTabSlugs: PermissionInterface[] = useMemo(() => {
+
+  const activeTabSlugs: {
+    [name: string]: PermissionInterface[];
+  } = useMemo(() => {
     return businessPermissions?.[activeTab] || [];
   }, [activeTab, businessPermissions]);
-  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
-  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
-  const isAllSelected = (level_id: string): boolean => {
+
+  const isAllSelected = (level_id: string, parent_name: string): boolean => {
     const assignedPermissions: string[] = values?.[level_id] || [];
     const thisTabAssignedPermissions = assignedPermissions?.filter(
-      (e) => activeTabSlugs?.some((permission) => permission?.slug == e),
+      (e) =>
+        activeTabSlugs?.[parent_name]?.some(
+          (permission) => permission?.slug == e,
+        ),
     );
-    return thisTabAssignedPermissions?.length == activeTabSlugs?.length;
+    return (
+      thisTabAssignedPermissions?.length ==
+      activeTabSlugs?.[parent_name]?.length
+    );
   };
-  const onCheckAll = async (level_id: string) => {
+  const onCheckAll = async (level_id: string, parent_name: string) => {
     const assignedPermissions: string[] = values?.[level_id] || [];
     const otherTabSelectedPermissions = assignedPermissions?.filter(
-      (e) => !activeTabSlugs?.some((permission) => permission?.slug == e),
+      (e) =>
+        !activeTabSlugs?.[parent_name]?.some(
+          (permission) => permission?.slug == e,
+        ),
     );
-    if (isAllSelected(level_id)) {
+    if (isAllSelected(level_id, parent_name)) {
       await setFieldValue(level_id, otherTabSelectedPermissions);
     } else {
       let newPayload: string[] = [
         ...otherTabSelectedPermissions,
-        ...activeTabSlugs?.map((e) => e?.slug),
+        ...activeTabSlugs?.[parent_name]?.map((e) => e?.slug),
       ];
       await setFieldValue(level_id, newPayload);
     }
@@ -91,61 +106,94 @@ function AssignPermissionForm() {
           },
         }}
       />
-      <div className={"w-full overflow-x-scroll min-h-[50vh]"}>
-        <table
-          className={
-            "table text-left  w-full text-[14px] rounded-md  table-auto"
-          }
-        >
-          <thead className={"table_head"}>
-            <th style={{ textAlign: "left" }}>Ability</th>
-            {userLevels?.map((userLevel, key) => {
-              return (
-                <th className={"text-center"} key={key}>
-                  <div className={"flex items-center justify-center gap-2"}>
-                    <div
-                      className={"text-[20px] cursor-pointer"}
-                      onClick={() => onCheckAll(userLevel?.id)}
-                    >
-                      {isAllSelected(userLevel?.id) ? (
-                        <CheckIcon className={"text-tBlue "} />
-                      ) : (
-                        <UnCheckIcon className={"text-gray-300"} />
-                      )}
-                    </div>
-                    <span>{userLevel?.level} </span>
-                  </div>
-                </th>
-              );
-            })}
-          </thead>
-          <tbody>
-            {activeTabSlugs?.map((e, key) => {
-              return (
-                <tr className={"table_row"} key={key}>
-                  <td className={"whitespace-nowrap"}>{e?.permission}</td>
-                  {userLevels?.map((userLevel, key) => {
-                    return (
-                      <td
-                        style={{ textAlign: "center" }}
-                        key={`${userLevel?.id}.${e?.slug}`}
-                      >
-                        <div className={"flex justify-center"}>
-                          <MyCheckInput
-                            name={userLevel?.id}
-                            defaultValue={`${e?.slug}`}
-                          />
-                        </div>
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className={"flex flex-col gap-2"}>
+        {Object.keys(activeTabSlugs).map((name, key) => {
+          return (
+            <div key={key} className={"flex flex-col gap-2"}>
+              <div className={"text-[14px] font-displaySemiBold"}>
+                {capitalizeAfterSpace(name)}
+              </div>
+              <PermissionTable
+                activeTabSlugs={activeTabSlugs[name]}
+                userLevels={userLevels}
+                isAllSelected={(level_id) => isAllSelected(level_id, name)}
+                onCheckAll={(level_id) => onCheckAll(level_id, name)}
+              />
+            </div>
+          );
+        })}
       </div>
+
       <FormSubmitButtonsComponent />
+    </div>
+  );
+}
+
+function PermissionTable({
+  userLevels,
+  onCheckAll,
+  isAllSelected,
+  activeTabSlugs,
+}: {
+  userLevels: UserLevelInterface[];
+  onCheckAll(id: string): any;
+  isAllSelected(id: string): any;
+  activeTabSlugs: PermissionInterface[];
+}) {
+  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
+  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  return (
+    <div className={"w-full overflow-x-scroll"}>
+      <table
+        className={"table text-left  w-full text-[14px] rounded-md  table-auto"}
+      >
+        <thead className={"table_head"}>
+          <th style={{ textAlign: "left" }}>Ability</th>
+          {userLevels?.map((userLevel, key) => {
+            return (
+              <th className={"text-center"} key={key}>
+                <div className={"flex items-center justify-center gap-2"}>
+                  <div
+                    className={"text-[20px] cursor-pointer"}
+                    onClick={() => onCheckAll(userLevel?.id)}
+                  >
+                    {isAllSelected(userLevel?.id) ? (
+                      <CheckIcon className={"text-tBlue "} />
+                    ) : (
+                      <UnCheckIcon className={"text-gray-300"} />
+                    )}
+                  </div>
+                  <span>{userLevel?.level} </span>
+                </div>
+              </th>
+            );
+          })}
+        </thead>
+        <tbody>
+          {activeTabSlugs?.map((e, key) => {
+            return (
+              <tr className={"table_row"} key={key}>
+                <td className={"whitespace-nowrap"}>{e?.permission}</td>
+                {userLevels?.map((userLevel, key) => {
+                  return (
+                    <td
+                      style={{ textAlign: "center" }}
+                      key={`${userLevel?.id}.${e?.slug}`}
+                    >
+                      <div className={"flex justify-center"}>
+                        <MyCheckInput
+                          name={userLevel?.id}
+                          defaultValue={`${e?.slug}`}
+                        />
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

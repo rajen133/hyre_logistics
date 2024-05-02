@@ -25,7 +25,6 @@ import {
   StudentAttributeEnum,
 } from "../interfaces";
 import Popup from "reactjs-popup";
-import { LuMoreVertical } from "react-icons/lu";
 
 function StudentPage() {
   const navigate = useNavigate();
@@ -55,11 +54,13 @@ function StudentPage() {
       show_permanent_address: false,
       show_temporary_location: false,
       show_emergency_contact_no: true,
+      show_contact: true,
     });
   const AttributeNameValue = {
     Name: StudentAttributeEnum.NAME,
     Grade: StudentAttributeEnum.GRADE,
     "Roll No.": StudentAttributeEnum.ROLL_NO,
+    Contact: StudentAttributeEnum.CONTACT,
     ...(profileDetails?.preference?.features?.show_house
       ? { House: StudentAttributeEnum.HOUSE }
       : {}),

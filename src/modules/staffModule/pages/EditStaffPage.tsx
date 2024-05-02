@@ -17,7 +17,7 @@ import {
 } from "../forms";
 import { PageLinks } from "routes";
 import { ParamsStringEnum } from "interfaces";
-import { AppContext, OptionContext } from "../../../context";
+import { AppContext } from "context";
 
 function EditStaffPage() {
   const navigate = useNavigate();

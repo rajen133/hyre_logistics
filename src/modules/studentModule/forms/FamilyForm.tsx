@@ -52,6 +52,7 @@ function AdditionalForm() {
                         FamilyInformationValuesEnum.NAME,
                       ) && (
                         <MyTextField
+                          autoFocus
                           isRequired
                           inputSize={"sm"}
                           name={`families.${index}.name`}

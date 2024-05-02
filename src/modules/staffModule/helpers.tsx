@@ -101,23 +101,23 @@ export const StepperFormValues = {
   academicDetails: (values?: Partial<StaffInterface>) => {
     return {
       qualifications: values?.qualifications?.map((e) =>
-        StaffFormikValue.qualificationsInitialValue(e)
+        StaffFormikValue.qualificationsInitialValue(e),
       ) || [StaffFormikValue.qualificationsInitialValue()],
       trainings: values?.trainings?.map((e) =>
-        StaffFormikValue.trainingInitialValue(e)
+        StaffFormikValue.trainingInitialValue(e),
       ) || [StaffFormikValue.trainingInitialValue()],
     };
   },
   experienceDetails: (values?: Partial<StaffInterface>) => ({
     professional_experiences: values?.professional_experiences?.map((e) =>
-      StaffFormikValue.professionalExperienceInitialValue(e)
+      StaffFormikValue.professionalExperienceInitialValue(e),
     ) || [StaffFormikValue.professionalExperienceInitialValue()],
   }),
   documentDetails: (values?: StaffInterface) => {
     return {
       //files
       documents: values?.documents?.map((e) =>
-        StaffFormikValue.documentInitialValue(e)
+        StaffFormikValue.documentInitialValue(e),
       ) || [StaffFormikValue.documentInitialValue()],
     };
   },
@@ -144,7 +144,7 @@ export const StaffFormikValue = {
     };
   },
   professionalExperienceInitialValue: (
-    values?: Partial<StaffProfessionalExperienceInterface>
+    values?: Partial<StaffProfessionalExperienceInterface>,
   ) => {
     return {
       organization: values?.organization || undefined,
@@ -196,8 +196,7 @@ export const StaffFormikValue = {
       .min(10, "Invalid contact number")
       .max(10, "Invalid contact number")
       .required("The contact no field is required."),
-    name_in_nepali: yup.string().required("Name in nepali field is required."),
-    email: yup.string().email("Invalid email").required("Email is required"),
+    email: yup.string().email("Invalid email"),
     staff_type_id: yup.string().required("The staff type field is required."),
     status: yup.string().required("Health status field is required"),
     appointed_date: yup
@@ -229,7 +228,7 @@ export const StaffFormikValue = {
             return schema;
           }),
         document: yup.array(),
-      })
+      }),
     ),
   }),
 };
@@ -245,7 +244,7 @@ export const TeachingDetailsFormikValues = {
       ...GradeGroupFormik.initialValue(values),
       class_teacher: values?.class_teacher || "",
       data: values?.data?.map((e) =>
-        TeachingDetailsFormikValues.rowsValues(e)
+        TeachingDetailsFormikValues.rowsValues(e),
       ) || [TeachingDetailsFormikValues.rowsValues()],
     };
   },
@@ -254,7 +253,7 @@ export const TeachingDetailsFormikValues = {
       yup.object().shape({
         staff_id: yup.string().required(""),
         subject_id: yup.array().required(""),
-      })
+      }),
     ),
   }),
 };

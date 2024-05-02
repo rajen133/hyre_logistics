@@ -44,7 +44,7 @@ function DocumentForm() {
                 return (
                   <div
                     key={index}
-                    className={"flex flex-col gap-3 border-b-2 pb-2"}
+                    className={"flex flex-col gap-3 border-b-[1px] pb-2"}
                   >
                     <div className={" grid grid-cols-2 gap-2"}>
                       <div className={"flex flex-col gap-2"}>
@@ -67,7 +67,6 @@ function DocumentForm() {
                           DocumentValuesEnum.DOCUMENT,
                         ) && (
                           <MyUploadFile
-                            isRequired
                             inputSize={"sm"}
                             documentType={"document"}
                             name={`documents.${index}.document`}

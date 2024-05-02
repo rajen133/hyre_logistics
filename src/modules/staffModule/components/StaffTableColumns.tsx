@@ -72,6 +72,12 @@ function StaffTableColumns({
         );
       },
     },
+    attributeStatus?.[StaffAttributeEnum.EMAIL] && {
+      title: "Email",
+      render(renderData) {
+        return <>{renderData?.email || "-"}</>;
+      },
+    },
     attributeStatus?.[StaffAttributeEnum.USER_LEVEL] && {
       title: "User level",
       sort: {

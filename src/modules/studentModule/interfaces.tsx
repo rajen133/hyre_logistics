@@ -28,6 +28,7 @@ export enum StudentAttributeEnum {
   DOB = "show_dob",
   NAME = "show_name",
   GENDER = "show_gender",
+  CONTACT = "show_contact",
   NATIONALITY = "show_nationality",
   TEMPORARY_ADDRESS = "show_temporary_location",
   PERMANENT_ADDRESS = "show_permanent_address",
@@ -48,4 +49,5 @@ export interface StudentAttributeStatusInterface {
   [StudentAttributeEnum.GRADE]: boolean;
   [StudentAttributeEnum.ROLL_NO]: boolean;
   [StudentAttributeEnum.HOUSE]: boolean;
+  [StudentAttributeEnum.CONTACT]: boolean;
 }

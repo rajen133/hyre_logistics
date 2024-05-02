@@ -30,17 +30,29 @@ export const StepperFormValues = {
       last_name: values?.last_name || "",
       ...(values?.name_in_nepali
         ? { name_in_nepali: values?.name_in_nepali }
-        : {}),
+        : { name_in_nepali: "" }),
       ...(values?.nationality ? { nationality: values?.nationality } : {}),
-      ...(values?.dob_bs ? { dob_bs: values?.dob_bs } : {}),
-      ...(values?.dob_ad ? { dob_ad: values?.dob_ad } : {}),
-      ...(values?.contact_no ? { contact_no: values?.contact_no } : {}),
+      ...(values?.dob_bs
+        ? { dob_bs: values?.dob_bs }
+        : {
+            dob_bs: "",
+          }),
+      ...(values?.dob_ad
+        ? { dob_ad: values?.dob_ad }
+        : {
+            dob_ad: "",
+          }),
+      ...(values?.contact_no
+        ? { contact_no: values?.contact_no }
+        : {
+            contact_no: "",
+          }),
       ...(values?.permanent_address
         ? { permanent_address: values?.permanent_address }
-        : {}),
+        : { permanent_address: "" }),
       ...(values?.temporary_address
         ? { temporary_address: values?.temporary_address }
-        : {}),
+        : { temporary_address: "" }),
       ...(values?.blood_group ? { blood_group: values?.blood_group } : {}),
       ...(values?.email ? { email: values?.email } : {}),
       ...(values?.image ? { image: values?.image } : {}),
@@ -85,21 +97,25 @@ export const StepperFormValues = {
             emergency_contact_person_name:
               values?.emergency_contact_person_name,
           }
-        : {}),
+        : { emergency_contact_person_name: "" }),
       ...(values?.emergency_contact_person_relation
         ? {
             emergency_contact_person_relation:
               values?.emergency_contact_person_relation,
           }
-        : {}),
+        : { emergency_contact_person_relation: "" }),
       ...(values?.emergency_contact_person_contact_no
         ? {
             emergency_contact_person_contact_no:
               values?.emergency_contact_person_contact_no,
           }
-        : {}),
+        : { emergency_contact_person_contact_no: "" }),
       // health
-      ...(values?.status ? { status: values?.status } : {}),
+      ...(values?.status
+        ? { status: values?.status }
+        : {
+            status: "",
+          }),
 
       disease: values?.disease || [],
       medications: values?.medications || [],

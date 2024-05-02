@@ -53,10 +53,12 @@ function StaffPage() {
       show_temporary_location: false,
       show_user_level: true,
       show_staff_type: true,
+      show_email: true,
       show_emergency_contact_no: true,
     });
   const AttributeNameValue = {
     Name: StaffAttributeEnum.NAME,
+    Email: StaffAttributeEnum.EMAIL,
     "User Level": StaffAttributeEnum.USER_LEVEL,
     "Staff Type": StaffAttributeEnum.STAFF_TYPE,
     Contact: StaffAttributeEnum.CONTACT_NO,
