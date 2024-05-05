@@ -24,14 +24,7 @@ function NotificationPage() {
   const NotificationColumns = NotificationTableColumns({});
 
   return (
-    <PageTemplate
-      title={"Notification"}
-      breadcrumb={[
-        {
-          name: "Notification",
-        },
-      ]}
-    >
+    <PageTemplate title={"Notification"}>
       <div className={"flex flex-col gap-5"}>
         <div className={"flex items-center justify-end"}>
           <AuthWrapper

@@ -167,6 +167,7 @@ const DataContextProvider = () => {
           res = await putApi(apiUrl.forum.put_edit(isEdit), payload);
         } else {
           res = await postApi(apiUrl.forum.post_add, payload);
+          setMyForum([res?.data, ...myForums]);
         }
         if (typeof callbackHandler?.onSuccess === "function") {
           await callbackHandler.onSuccess(res?.data);

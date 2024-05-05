@@ -31,19 +31,15 @@ function GeneralForm() {
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const nationalityOptions = getInformationOptionHandler(
-    InformationEnum.NATIONALITY
+    InformationEnum.NATIONALITY,
   );
-  const languageOptions = getInformationOptionHandler(InformationEnum.LANGUAGE);
-  const casteOptions = getInformationOptionHandler(InformationEnum.CASTE);
   const hiredByOptions = getInformationOptionHandler(
-    InformationEnum["HIRED-BY"]
+    InformationEnum["HIRED-BY"],
   );
   const staffTypeOptions = getInformationOptionHandler(
-    InformationEnum["STAFF-TYPE"]
+    InformationEnum["STAFF-TYPE"],
   );
-  const disabilityOptions = getInformationOptionHandler(
-    InformationEnum.DISABILITY
-  );
+
   const isNepaleseNationality = useMemo(() => {
     if (
       informationOptionsObject[values?.nationality]?.sub_category ===
@@ -100,6 +96,7 @@ function GeneralForm() {
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MyTextField
             inputSize={"sm"}
+            autoFocus
             isRequired
             name={"first_name"}
             placeholder={"eg: John"}
@@ -125,7 +122,6 @@ function GeneralForm() {
           inputSize={"sm"}
           name={"name_in_nepali"}
           placeholder={"eg: जोन कुमार डो "}
-          isRequired
           label={"Name (in Nepali)"}
         />
         <AD_BSForm
@@ -136,8 +132,8 @@ function GeneralForm() {
             bsName: "dob_bs",
           }}
           label={{
-            bsLabel: "Date of Birth",
-            adLabel: "Date of Birth",
+            bsLabel: "Date of Birth (BS)",
+            adLabel: "Date of Birth (AD)",
           }}
           styleType={"show-all"}
         />
@@ -262,7 +258,6 @@ function GeneralForm() {
           <MyTextField
             inputSize={"sm"}
             name={"email"}
-            isRequired
             placeholder={"eg: johndoe@smis.com"}
             label={"Email"}
           />
@@ -336,37 +331,6 @@ function GeneralForm() {
             placeholder={"eg: 1245125454a54aw45 "}
             label={"CIT No."}
           />
-        </div>
-      </FormWrapperComponent>
-      <FormWrapperComponent title={"Other Information"}>
-        <div className={"flex flex-col gap-3  "}>
-          <div className={"grid grid-cols-3 gap-3  items-start"}>
-            <MySelectField
-              inputSize={"sm"}
-              name={"mother_tongue"}
-              label={"Mother Tongue"}
-              option={{
-                selectOptions: decodeInformationOptionsHandler(languageOptions),
-              }}
-            />
-            <MySelectField
-              inputSize={"sm"}
-              name={"caste_id"}
-              label={"Caste"}
-              option={{
-                selectOptions: decodeInformationOptionsHandler(casteOptions),
-              }}
-            />
-            <MySelectField
-              inputSize={"sm"}
-              name={"disability_id"}
-              label={"Disability"}
-              option={{
-                selectOptions:
-                  decodeInformationOptionsHandler(disabilityOptions),
-              }}
-            />
-          </div>
         </div>
       </FormWrapperComponent>
     </div>

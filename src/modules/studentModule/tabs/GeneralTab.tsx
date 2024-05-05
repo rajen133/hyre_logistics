@@ -63,30 +63,30 @@ function GeneralTab() {
           />
         </div>
       </FormWrapperComponent>
-      <FormWrapperComponent title={"Other"}>
-        <div className={"grid grid-cols-3 gap-5"}>
-          <NameValueComponent
-            name={"Mother tongue"}
-            value={
-              informationOptionsObject[studentDetails?.mother_tongue]
-                ?.sub_category
-            }
-          />
-          <NameValueComponent
-            name={"Caste"}
-            value={
-              informationOptionsObject[studentDetails?.caste_id]?.sub_category
-            }
-          />
-          <NameValueComponent
-            name={"Disability"}
-            value={
-              informationOptionsObject[studentDetails?.disability_id]
-                ?.sub_category
-            }
-          />
-        </div>
-      </FormWrapperComponent>
+      {/*<FormWrapperComponent title={"Other"}>*/}
+      {/*  <div className={"grid grid-cols-3 gap-5"}>*/}
+      {/*    <NameValueComponent*/}
+      {/*      name={"Mother tongue"}*/}
+      {/*      value={*/}
+      {/*        informationOptionsObject[studentDetails?.mother_tongue]*/}
+      {/*          ?.sub_category*/}
+      {/*      }*/}
+      {/*    />*/}
+      {/*    <NameValueComponent*/}
+      {/*      name={"Caste"}*/}
+      {/*      value={*/}
+      {/*        informationOptionsObject[studentDetails?.caste_id]?.sub_category*/}
+      {/*      }*/}
+      {/*    />*/}
+      {/*    <NameValueComponent*/}
+      {/*      name={"Disability"}*/}
+      {/*      value={*/}
+      {/*        informationOptionsObject[studentDetails?.disability_id]*/}
+      {/*          ?.sub_category*/}
+      {/*      }*/}
+      {/*    />*/}
+      {/*  </div>*/}
+      {/*</FormWrapperComponent>*/}
     </div>
   );
 }
