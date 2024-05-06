@@ -52,9 +52,10 @@ function DocumentForm() {
                           DocumentValuesEnum.DOCUMENT_TYPE_ID,
                         ) && (
                           <MySelectField
+                            isRequired
                             inputSize={"sm"}
                             name={`documents.${index}.document_type_id`}
-                            label={"Type"}
+                            label={"Document Category"}
                             option={{
                               selectOptions:
                                 decodeInformationOptionsHandler(
@@ -75,18 +76,18 @@ function DocumentForm() {
                         )}
                       </div>
                     </div>
-                    {index !== 0 && (
-                      <div className={"flex items-start justify-start"}>
-                        <MyButton
-                          size={"md"}
-                          name={"Delete"}
-                          isOutline
-                          colorType={"danger"}
-                          iconType={IconTypeEnum.DELETE}
-                          onClick={() => remove(index)}
-                        />
-                      </div>
-                    )}
+                    {/*{index !== 0 && (*/}
+                    <div className={"flex items-start justify-start"}>
+                      <MyButton
+                        size={"md"}
+                        name={"Delete"}
+                        isOutline
+                        colorType={"danger"}
+                        iconType={IconTypeEnum.DELETE}
+                        onClick={() => remove(index)}
+                      />
+                    </div>
+                    {/*)}*/}
                   </div>
                 );
               })}

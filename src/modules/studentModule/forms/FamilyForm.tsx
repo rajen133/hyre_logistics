@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { FieldArray, useFormikContext } from "formik";
 import {
   FormWrapperComponent,
@@ -16,14 +16,14 @@ import {
 } from "interfaces";
 import { CheckStudentFormAccessClass, StudentFormikValue } from "../helpers";
 import { useAuthorizationHook, useOptionHook } from "hooks";
-import { decodeInformationOptionsHandler } from "utils";
+import { decodeInformationOptionsHandler, getIconHelper } from "utils";
 import { StudentContext } from "../context";
 
 function AdditionalForm() {
-  const { values } = useFormikContext<StudentInterface>();
+  const { values, setFieldValue } = useFormikContext<StudentInterface>();
   const { getInformationOptionHandler } = useOptionHook();
   const relationshipOptions = getInformationOptionHandler(
-    InformationEnum["RELATION"],
+    InformationEnum.RELATION,
   );
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
@@ -34,6 +34,24 @@ function AdditionalForm() {
     isStudent,
     StudentFormAttributeParentNameEnum.FAMILY_INFORMATION,
   );
+  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
+  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  useEffect(() => {
+    if (values?.families?.length - 1 == values?.indexForEmergencyContact) {
+      let details = values?.families?.[values?.indexForEmergencyContact];
+      if (details?.name && details?.contact_no && details?.relationship) {
+        setFieldValue(
+          "emergency_contact_person_contact_no",
+          details?.contact_no,
+        );
+        setFieldValue("emergency_contact_person_name", details?.name);
+        setFieldValue(
+          "emergency_contact_person_relation",
+          details?.relationship,
+        );
+      }
+    }
+  }, [values]);
   return (
     <FormWrapperComponent title={"Family Information"}>
       <FieldArray
@@ -45,7 +63,7 @@ function AdditionalForm() {
                 return (
                   <div
                     key={index}
-                    className={"flex flex-col gap-3 border-b-2 pb-2"}
+                    className={"flex flex-col gap-3 border-b-[1px] pb-2"}
                   >
                     <div className={" grid grid-cols-3 gap-3 items-start"}>
                       {CheckStudentFormAccessObj?.haveFieldAccess(
@@ -98,63 +116,83 @@ function AdditionalForm() {
                           placeholder={"eg: john@gamil.com"}
                         />
                       )}
+                      <div
+                        onClick={() => {
+                          setFieldValue(
+                            "indexForEmergencyContact",
+                            values?.indexForEmergencyContact == index
+                              ? undefined
+                              : index,
+                          );
+                        }}
+                        className={
+                          "mt-7 text-[14px] flex items-center gap-2 cursor-pointer"
+                        }
+                      >
+                        {values?.indexForEmergencyContact === index ? (
+                          <CheckIcon className={"text-blue-500"} />
+                        ) : (
+                          <UnCheckIcon className={"text-gray-500"} />
+                        )}
+                        <span>Use this as emergency contact</span>
+                      </div>
                     </div>
-                    <FormWrapperComponent subTitle={"Professional Information"}>
-                      <div className={"grid grid-cols-3 gap-3"}>
-                        {CheckStudentFormAccessObj?.haveFieldAccess(
-                          FamilyInformationValuesEnum.POSITION,
-                        ) && (
-                          <MyTextField
-                            inputSize={"sm"}
-                            name={`families.${index}.occupation.position`}
-                            label={"Position"}
-                            placeholder={"eg: Software Developer "}
-                          />
-                        )}
-                        {CheckStudentFormAccessObj?.haveFieldAccess(
-                          FamilyInformationValuesEnum.OFFICE_NAME,
-                        ) && (
-                          <MyTextField
-                            inputSize={"sm"}
-                            name={`families.${index}.occupation.office_name`}
-                            label={"Office Name"}
-                            placeholder={"eg: SMIS"}
-                          />
-                        )}
-                        {CheckStudentFormAccessObj?.haveFieldAccess(
-                          FamilyInformationValuesEnum.OFFICE_CONTACT_NO,
-                        ) && (
-                          <MyTextField
-                            inputSize={"sm"}
-                            name={`families.${index}.occupation.office_contact_no`}
-                            label={"Contact"}
-                            placeholder={"eg: 98********"}
-                          />
-                        )}
-                        {CheckStudentFormAccessObj?.haveFieldAccess(
-                          FamilyInformationValuesEnum.ADDRESS,
-                        ) && (
-                          <MyTextField
-                            inputSize={"sm"}
-                            name={`families.${index}.occupation.address`}
-                            label={"Address"}
-                            placeholder={"eg: Naxal, Kathmandu"}
-                          />
-                        )}
-                      </div>
-                    </FormWrapperComponent>
-                    {index !== 0 && (
-                      <div className={"flex items-start justify-start"}>
-                        <MyButton
-                          size={"md"}
-                          name={"Delete"}
-                          isOutline
-                          colorType={"danger"}
-                          iconType={IconTypeEnum.DELETE}
-                          onClick={() => remove(index)}
-                        />
-                      </div>
-                    )}
+                    {/*<FormWrapperComponent subTitle={"Professional Information"}>*/}
+                    {/*  <div className={"grid grid-cols-3 gap-3"}>*/}
+                    {/*    {CheckStudentFormAccessObj?.haveFieldAccess(*/}
+                    {/*      FamilyInformationValuesEnum.POSITION,*/}
+                    {/*    ) && (*/}
+                    {/*      <MyTextField*/}
+                    {/*        inputSize={"sm"}*/}
+                    {/*        name={`families.${index}.occupation.position`}*/}
+                    {/*        label={"Position"}*/}
+                    {/*        placeholder={"eg: Software Developer "}*/}
+                    {/*      />*/}
+                    {/*    )}*/}
+                    {/*    {CheckStudentFormAccessObj?.haveFieldAccess(*/}
+                    {/*      FamilyInformationValuesEnum.OFFICE_NAME,*/}
+                    {/*    ) && (*/}
+                    {/*      <MyTextField*/}
+                    {/*        inputSize={"sm"}*/}
+                    {/*        name={`families.${index}.occupation.office_name`}*/}
+                    {/*        label={"Office Name"}*/}
+                    {/*        placeholder={"eg: SMIS"}*/}
+                    {/*      />*/}
+                    {/*    )}*/}
+                    {/*    {CheckStudentFormAccessObj?.haveFieldAccess(*/}
+                    {/*      FamilyInformationValuesEnum.OFFICE_CONTACT_NO,*/}
+                    {/*    ) && (*/}
+                    {/*      <MyTextField*/}
+                    {/*        inputSize={"sm"}*/}
+                    {/*        name={`families.${index}.occupation.office_contact_no`}*/}
+                    {/*        label={"Contact"}*/}
+                    {/*        placeholder={"eg: 98********"}*/}
+                    {/*      />*/}
+                    {/*    )}*/}
+                    {/*    {CheckStudentFormAccessObj?.haveFieldAccess(*/}
+                    {/*      FamilyInformationValuesEnum.ADDRESS,*/}
+                    {/*    ) && (*/}
+                    {/*      <MyTextField*/}
+                    {/*        inputSize={"sm"}*/}
+                    {/*        name={`families.${index}.occupation.address`}*/}
+                    {/*        label={"Address"}*/}
+                    {/*        placeholder={"eg: Naxal, Kathmandu"}*/}
+                    {/*      />*/}
+                    {/*    )}*/}
+                    {/*  </div>*/}
+                    {/*</FormWrapperComponent>*/}
+                    {/*{index !== 0 && (*/}
+                    <div className={"flex items-start justify-start"}>
+                      <MyButton
+                        size={"md"}
+                        name={"Delete"}
+                        isOutline
+                        colorType={"danger"}
+                        iconType={IconTypeEnum.DELETE}
+                        onClick={() => remove(index)}
+                      />
+                    </div>
+                    {/*)}*/}
                   </div>
                 );
               })}

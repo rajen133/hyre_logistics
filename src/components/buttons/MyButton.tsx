@@ -16,7 +16,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
   ...props
 }: MyButtonInterface) => {
   const getButtonStyle = () => {
-    let styles, iconStyle;
+    let styles: string, iconStyle: string;
     switch (colorType) {
       case "primary":
         if (isOutline) {
