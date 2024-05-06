@@ -282,16 +282,16 @@ function GeneralForm() {
                 label={"First Name"}
               />
             )}
-            {CheckStudentFormAccessObj?.haveFieldAccess(
-              GeneralInformationValuesEnum.MIDDLE_NAME,
-            ) && (
-              <MyTextField
-                inputSize={"sm"}
-                name={"middle_name"}
-                placeholder={"eg: Kumar"}
-                label={"Middle Name"}
-              />
-            )}
+            {/*{CheckStudentFormAccessObj?.haveFieldAccess(*/}
+            {/*  GeneralInformationValuesEnum.MIDDLE_NAME,*/}
+            {/*) && (*/}
+            {/*  <MyTextField*/}
+            {/*    inputSize={"sm"}*/}
+            {/*    name={"middle_name"}*/}
+            {/*    placeholder={"eg: Kumar"}*/}
+            {/*    label={"Middle Name"}*/}
+            {/*  />*/}
+            {/*)}*/}
             {CheckStudentFormAccessObj?.haveFieldAccess(
               GeneralInformationValuesEnum.LAST_NAME,
             ) && (
@@ -303,22 +303,22 @@ function GeneralForm() {
                 label={"Last Name"}
               />
             )}
+            {CheckStudentFormAccessObj?.haveFieldAccess(
+              GeneralInformationValuesEnum.NAME_IN_NEPALI,
+            ) && (
+              <MyTextField
+                inputSize={"sm"}
+                name={"name_in_nepali"}
+                isRequired
+                placeholder={"eg: जोन कुमार डो "}
+                label={"Name"}
+                abbreviation={"in Nepali"}
+              />
+            )}
           </div>
         </FormWrapperComponent>
       )}
       <div className={"grid grid-cols-3 gap-3 items-start"}>
-        {CheckStudentFormAccessObj?.haveFieldAccess(
-          GeneralInformationValuesEnum.NAME_IN_NEPALI,
-        ) && (
-          <MyTextField
-            inputSize={"sm"}
-            name={"name_in_nepali"}
-            isRequired
-            placeholder={"eg: जोन कुमार डो "}
-            label={"Name"}
-            abbreviation={"in Nepali"}
-          />
-        )}
         {(CheckStudentFormAccessObj?.haveFieldAccess(
           GeneralInformationValuesEnum.DOB_AD,
         ) ||
@@ -392,6 +392,7 @@ function GeneralForm() {
           GeneralInformationValuesEnum.NATIONAL_ID,
         ) && (
           <MyTextField
+            isNiceToHave
             inputSize={"sm"}
             name={"national_id"}
             placeholder={"eg: 14-4558-1458-11"}
@@ -403,6 +404,7 @@ function GeneralForm() {
         ) && (
           <MyTextField
             inputSize={"sm"}
+            isNiceToHave
             placeholder={"eg: 14-4558-1458-11"}
             name={"birth_certificate_no"}
             label={"Birth Certificate No."}

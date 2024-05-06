@@ -84,7 +84,13 @@ function EditStudentPage() {
     }
   }, [editID, isStudent]);
   const submitHandler = async (details: any, actions: any) => {
-    editStudentHandler(details, actions, {
+    let tempPayload: StudentInterface = details;
+
+    if (tempPayload?.documents?.length < 1) {
+      delete tempPayload["documents"];
+    }
+    delete tempPayload["indexForEmergencyContact"];
+    editStudentHandler(tempPayload, actions, {
       onSuccess(): any {
         if (isStudent) {
           navigate(PageLinks.profile?.profileDetails);

@@ -70,10 +70,8 @@ function AdditionalForm() {
                 isRequired
                 inputSize={"sm"}
                 option={{
-                  selectOptions: decodeInformationOptionsHandler(
-                    relationOptions,
-                    "category",
-                  ),
+                  selectOptions:
+                    decodeInformationOptionsHandler(relationOptions),
                 }}
                 label={"Relation"}
                 name={"emergency_contact_person_relation"}

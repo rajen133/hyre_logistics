@@ -84,9 +84,10 @@ export const StepperFormValues = {
   },
   familyDetails: (values?: Partial<StudentInterface>) => {
     return {
-      families: values?.families?.map((e) =>
-        StudentFormikValue.familyInitialValue(e),
-      ) || [StudentFormikValue.familyInitialValue()],
+      families:
+        values?.families?.map((e) =>
+          StudentFormikValue.familyInitialValue(e),
+        ) || [],
     };
   },
   additionalDetails: (values?: Partial<StudentInterface>) => {
@@ -124,9 +125,10 @@ export const StepperFormValues = {
   },
   documentDetails: (values?: Partial<StudentInterface>) => {
     return {
-      documents: values?.documents?.map((e) =>
-        StudentFormikValue.documentInitialValue(e),
-      ) || [StudentFormikValue.documentInitialValue()],
+      documents:
+        values?.documents?.map((e) =>
+          StudentFormikValue.documentInitialValue(e),
+        ) || [],
     };
   },
 };
@@ -141,15 +143,19 @@ export const StudentFormikValue = {
     return {
       name: values?.name,
       contact_no: values?.contact_no,
-      email: values?.email,
       relationship: values?.relationship,
-
-      occupation: {
-        position: values?.occupation?.position,
-        office_name: values?.occupation?.office_name,
-        office_contact_no: values?.occupation?.office_contact_no,
-        address: values?.occupation?.address,
-      },
+      ...(values?.email
+        ? { email: values?.email }
+        : {
+            email: "",
+          }),
+      //
+      // occupation: {
+      //   position: values?.occupation?.position,
+      //   office_name: values?.occupation?.office_name,
+      //   office_contact_no: values?.occupation?.office_contact_no,
+      //   address: values?.occupation?.address,
+      // },
     };
   },
   initialValues: (values?: Partial<StudentInterface>) => {
@@ -167,7 +173,7 @@ export const StudentFormikValue = {
       // general form validation
       first_name: yup.string().required("First name field is required"),
       last_name: yup.string().required("Last name field is required"),
-      middle_name: yup.string(),
+      // middle_name: yup.string(),
       nationality: yup.string().required("Nationality field is required"),
       national_id: yup.string(),
       name_in_nepali: yup.string().required("Name in nepali field is required"),
@@ -242,28 +248,22 @@ export const StudentFormikValue = {
             .required("The contact no field is required."),
           email: yup.string().email("Invalid email"),
           relationship: yup.string().required("Relation field is required"),
-          occupation: yup.object().shape({
-            office_contact_no: yup
-              .string()
-              .min(10, "Invalid contact no.")
-              .max(10, "Invalid contact no."),
-          }),
+          // occupation: yup.object().shape({
+          //   office_contact_no: yup
+          //     .string()
+          //     .min(10, "Invalid contact no.")
+          //     .max(10, "Invalid contact no."),
+          // }),
         }),
       ),
       documents: yup
         .array()
-        .min(1, "At least one document should be upload ")
+        // .min(1, "At least one document should be upload ")
         .of(
           yup.object().shape({
-            // document_type_id: yup
-            //   .string()
-            //   .when("document", ([document], schema) => {
-            //     if (document?.length > 0) {
-            //       return schema.required("Document type field is required");
-            //     }
-            //     return schema;
-            //   }),
-            document_type_id: yup.string().required("Type is required"),
+            document_type_id: yup
+              .string()
+              .required("Document category is required"),
             document: yup.array(),
           }),
         ),
