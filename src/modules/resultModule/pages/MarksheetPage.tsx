@@ -101,8 +101,8 @@ function MarksheetPage() {
                     {hasReportData &&
                       report?.results &&
                       Object.values(report?.results)?.map((e, key) => (
-                        <>
-                          <div key={key}>
+                        <div key={key}>
+                          <div>
                             <MarksheetComponent
                               showSchoolDetails={values?.showSchoolDetails}
                               details={report}
@@ -110,7 +110,7 @@ function MarksheetPage() {
                             />
                           </div>
                           <div className={"page-break"} />
-                        </>
+                        </div>
                       ))}
                   </div>
                 )}

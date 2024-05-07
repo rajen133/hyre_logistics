@@ -21,6 +21,7 @@ import {
 
 import { StaffFormikValue } from "../helpers";
 import { OptionContext } from "context";
+import { AD_BSForm } from "contents";
 
 function QualificationForm() {
   const { values } = useFormikContext<StaffInterface>();
@@ -29,13 +30,13 @@ function QualificationForm() {
     options: { subjectOptions },
   } = useContext(OptionContext);
   const qualificationOptions = getInformationOptionHandler(
-    InformationEnum.QUALIFICATION
+    InformationEnum.QUALIFICATION,
   );
   const trainingTypeOptions = getInformationOptionHandler(
-    InformationEnum["TRAINING-TYPE"]
+    InformationEnum["TRAINING-TYPE"],
   );
   const divisionOptions = getInformationOptionHandler(
-    InformationEnum["QUALIFICATION_DIVISION"]
+    InformationEnum["QUALIFICATION_DIVISION"],
   );
   const streamOptions = getInformationOptionHandler(InformationEnum["STREAM"]);
   function QualificationTable({ removeHandler }): TableColumnInterface<any>[] {
@@ -109,7 +110,7 @@ function QualificationForm() {
               option={{
                 selectOptions: decodeInformationOptionsHandler(
                   divisionOptions,
-                  "category"
+                  "category",
                 ),
               }}
               inputSize={"sm"}
@@ -214,25 +215,13 @@ function QualificationForm() {
       {
         title: "From",
         render(renderData, key) {
-          return (
-            <MyTextField
-              type={"date"}
-              inputSize={"sm"}
-              name={`trainings.${key}.from`}
-            />
-          );
+          return <AD_BSForm inputSize={"sm"} name={`trainings.${key}.from`} />;
         },
       },
       {
         title: "To",
         render(renderData, key) {
-          return (
-            <MyTextField
-              type={"date"}
-              inputSize={"sm"}
-              name={`trainings.${key}.to`}
-            />
-          );
+          return <AD_BSForm inputSize={"sm"} name={`trainings.${key}.to`} />;
         },
       },
       {
@@ -286,7 +275,7 @@ function QualificationForm() {
           name={"trainings"}
           render={({ remove, push }) => {
             return (
-              <div className={"flex flex-col gap-5 overflow-x-scroll"}>
+              <div className={"flex flex-col gap-5 "}>
                 <TableComponent
                   column={TrainingTable({ removeHandler: remove })}
                   dataSource={values?.trainings}

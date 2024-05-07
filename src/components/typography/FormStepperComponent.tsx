@@ -88,7 +88,7 @@ function StepperCard({
     >
       <div className={"grid grid-cols-12 items-center gap-2"}>
         <div
-          className={` flex items-center justify-center z-10 text-[12px] border-2  h-[25px] w-[25px] rounded-full ${
+          className={` flex items-center justify-center  text-[12px] border-2  h-[25px] w-[25px] rounded-full ${
             isActive
               ? "border-blue-500 bg-blue-500 text-white"
               : haveError

@@ -73,13 +73,7 @@ function EditSectionPage() {
                     isRequired
                     label={"Name"}
                     name={"name"}
-                    placeholder={"eg: Bhaktapur"}
-                  />
-                  <MyTextField
-                    isRequired
-                    label={"Code"}
-                    name={"code"}
-                    placeholder={"eg: B"}
+                    placeholder={"eg: Section 1"}
                   />
                 </div>
               </FormWrapperComponent>
@@ -87,7 +81,7 @@ function EditSectionPage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
-                isEdit={editID ? true : false}
+                isEdit={!!editID}
               />
             </Form>
           );

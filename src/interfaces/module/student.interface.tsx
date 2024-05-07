@@ -91,6 +91,7 @@ export interface StudentInterface extends GradeGroupFieldInterface {
 
   //   just to handle student form
   indexForEmergencyContact?: number;
+  same_as_permanent_address?: boolean;
 }
 
 export enum StudentFormAttributeParentNameEnum {

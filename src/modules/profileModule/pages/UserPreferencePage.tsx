@@ -15,20 +15,17 @@ import { PageLinks } from "routes";
 function UserPreferencePage() {
   const {
     state: { profileDetails },
-    handlers: { getCurrentProfileHandler },
+    handlers: { getCurrentProfileHandler, editUserPreferenceHandler },
   } = useContext(AppContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const isAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
-  const { editUserPreferenceHandler } = useContext(DataContext);
   const onSubmitHandler = (values: any) => {
     let payload = {
       preference: [values],
       user_id: profileDetails?.entity_id || profileDetails?.id,
     };
     editUserPreferenceHandler(payload, {
-      onSuccess() {
-        getCurrentProfileHandler();
-      },
+      onSuccess() {},
     });
   };
   return (

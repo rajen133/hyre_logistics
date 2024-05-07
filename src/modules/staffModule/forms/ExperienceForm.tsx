@@ -16,6 +16,7 @@ import { FieldArray, useFormikContext } from "formik";
 import { StaffFormikValue } from "../helpers";
 import { useOptionHook } from "hooks";
 import { decodeInformationOptionsHandler } from "utils";
+import { AD_BSForm } from "contents";
 
 function ExperienceForm() {
   const { values } = useFormikContext<StaffInterface>();
@@ -91,8 +92,7 @@ function ExperienceForm() {
         title: "From",
         render(renderData, key) {
           return (
-            <MyTextField
-              type={"date"}
+            <AD_BSForm
               inputSize={"sm"}
               name={`professional_experiences.${key}.from`}
             />
@@ -103,8 +103,7 @@ function ExperienceForm() {
         title: "To",
         render(renderData, key) {
           return (
-            <MyTextField
-              type={"date"}
+            <AD_BSForm
               inputSize={"sm"}
               name={`professional_experiences.${key}.to`}
             />

@@ -66,8 +66,10 @@ function EditSubjectPage() {
             ? subjectDetails
             : {
                 credit_hour: 4,
-                ...(subjects?.length > 0 ? { priority: subjects?.length } : {}),
-              }
+                ...(subjects?.length > 0
+                  ? { priority: subjects?.length }
+                  : { priority: 1 }),
+              },
         )}
         validationSchema={SubjectFormikValue.validationSchema}
         onSubmit={submitHandler}
@@ -92,13 +94,6 @@ function EditSubjectPage() {
                   <MyTextField
                     isRequired
                     type={"number"}
-                    label={"Priority"}
-                    name={"priority"}
-                    placeholder={"eg: 1"}
-                  />
-                  <MyTextField
-                    isRequired
-                    type={"number"}
                     label={"Credit Hour"}
                     name={"credit_hour"}
                     placeholder={"eg: 4"}
@@ -109,7 +104,7 @@ function EditSubjectPage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
-                isEdit={editID ? true : false}
+                isEdit={!!editID}
               />
             </Form>
           );

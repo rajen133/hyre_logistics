@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import {
   FormWrapperComponent,
   MyCheckInput,
@@ -24,7 +24,7 @@ import { OptionContext } from "context";
 import { useFormikContext } from "formik";
 
 function GeneralForm() {
-  const { values } = useFormikContext<StaffInterface>();
+  const { values, setFieldValue } = useFormikContext<StaffInterface>();
   const {
     options: { bankOptions },
     optionObjects: { informationOptionsObject },
@@ -50,6 +50,12 @@ function GeneralForm() {
       return false;
     }
   }, [values?.nationality]);
+
+  useEffect(() => {
+    if (values?.same_as_permanent_address && values?.permanent_address) {
+      setFieldValue("temporary_address", values?.permanent_address, false);
+    }
+  }, [values?.same_as_permanent_address, values?.permanent_address]);
   return (
     <div className={"flex flex-col gap-3"}>
       <FormWrapperComponent title={""}>
@@ -104,26 +110,20 @@ function GeneralForm() {
           />
           <MyTextField
             inputSize={"sm"}
-            name={"middle_name"}
-            placeholder={"eg: Kumar"}
-            label={"Middle Name"}
-          />
-          <MyTextField
-            inputSize={"sm"}
             isRequired
             name={"last_name"}
             placeholder={"eg: Doe"}
             label={"Last Name"}
           />
+          <MyTextField
+            inputSize={"sm"}
+            name={"name_in_nepali"}
+            placeholder={"eg: जोन कुमार डो "}
+            label={"Name (in Nepali)"}
+          />
         </div>
       </FormWrapperComponent>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
-        <MyTextField
-          inputSize={"sm"}
-          name={"name_in_nepali"}
-          placeholder={"eg: जोन कुमार डो "}
-          label={"Name (in Nepali)"}
-        />
         <AD_BSForm
           inputSize={"sm"}
           isRequired
@@ -241,13 +241,24 @@ function GeneralForm() {
             placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
             label={"Permanent Address"}
           />
-          <MyTextField
-            inputSize={"sm"}
-            name={"temporary_address"}
-            isRequired
-            placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
-            label={"Residential Address"}
-          />
+          <div className={"relative"}>
+            <MyTextField
+              inputSize={"sm"}
+              name={"temporary_address"}
+              isRequired
+              disabled={values?.same_as_permanent_address}
+              placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
+              label={"Residential Address"}
+            />
+            <div className={"absolute right-0 top-0 text-[12px]"}>
+              <MyCheckInput
+                valueTypeBoolean={true}
+                name={"same_as_permanent_address"}
+                label={"Same as permanent address"}
+                inputSize={"sm"}
+              />
+            </div>
+          </div>
           <MyTextField
             inputSize={"sm"}
             isRequired
@@ -295,12 +306,11 @@ function GeneralForm() {
             placeholder={"eg: 1245125454a54aw45 "}
             label={"Teacher's License No."}
           />{" "}
-          <MyTextField
+          <AD_BSForm
             inputSize={"sm"}
             name={"license_issued_date"}
-            type={"date"}
             label={"License Issued Date"}
-          />{" "}
+          />
           <MyTextField
             inputSize={"sm"}
             name={"pan_no"}

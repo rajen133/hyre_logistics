@@ -39,12 +39,6 @@ function SubjectTableColumns(): TableColumnInterface<SubjectInterface>[] {
       },
     },
     {
-      title: "Priority",
-      render(renderData) {
-        return <span>{renderData?.priority}</span>;
-      },
-    },
-    {
       title: "Credit Hour",
       render(renderData) {
         return <span>{renderData?.credit_hour}</span>;

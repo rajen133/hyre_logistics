@@ -100,25 +100,29 @@ export const StepperFormValues = {
   },
   academicDetails: (values?: Partial<StaffInterface>) => {
     return {
-      qualifications: values?.qualifications?.map((e) =>
-        StaffFormikValue.qualificationsInitialValue(e),
-      ) || [StaffFormikValue.qualificationsInitialValue()],
-      trainings: values?.trainings?.map((e) =>
-        StaffFormikValue.trainingInitialValue(e),
-      ) || [StaffFormikValue.trainingInitialValue()],
+      qualifications:
+        values?.qualifications?.map((e) =>
+          StaffFormikValue.qualificationsInitialValue(e),
+        ) || [],
+      trainings:
+        values?.trainings?.map((e) =>
+          StaffFormikValue.trainingInitialValue(e),
+        ) || [],
     };
   },
   experienceDetails: (values?: Partial<StaffInterface>) => ({
-    professional_experiences: values?.professional_experiences?.map((e) =>
-      StaffFormikValue.professionalExperienceInitialValue(e),
-    ) || [StaffFormikValue.professionalExperienceInitialValue()],
+    professional_experiences:
+      values?.professional_experiences?.map((e) =>
+        StaffFormikValue.professionalExperienceInitialValue(e),
+      ) || [],
   }),
   documentDetails: (values?: StaffInterface) => {
     return {
       //files
-      documents: values?.documents?.map((e) =>
-        StaffFormikValue.documentInitialValue(e),
-      ) || [StaffFormikValue.documentInitialValue()],
+      documents:
+        values?.documents?.map((e) =>
+          StaffFormikValue.documentInitialValue(e),
+        ) || [],
     };
   },
 };
@@ -280,14 +284,14 @@ export const StaffFormStepper: FormStepperInterface[] = [
     formValues: StepperFormValues.experienceDetails(),
   },
   {
-    name: "Documents",
+    name: "Health and Emergency",
     step: 4,
-    formValues: StepperFormValues.documentDetails(),
+    formValues: StepperFormValues.healthDetails(),
   },
   {
-    name: "Health and Emergency",
+    name: "Documents",
     step: 5,
-    formValues: StepperFormValues.healthDetails(),
+    formValues: StepperFormValues.documentDetails(),
   },
 ];
 export const AssignUserLevelFormikValues = {

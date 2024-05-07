@@ -8,6 +8,7 @@ import {
   decodeYearOptionsHandler,
 } from "utils";
 import { OptionContext } from "context";
+import { AD_BSForm } from "contents";
 
 function ProfessionalForm() {
   const {
@@ -26,7 +27,7 @@ function ProfessionalForm() {
             option={{
               selectOptions: decodeYearOptionsHandler(
                 yearOptions,
-                YearTypeEnum.ACADEMIC
+                YearTypeEnum.ACADEMIC,
               ),
             }}
             inputSize={"sm"}
@@ -35,18 +36,16 @@ function ProfessionalForm() {
             type={"date"}
             isRequired
           />
-          <MyTextField
+          <AD_BSForm
             inputSize={"sm"}
             name={"appointed_date"}
             label={"Appointed on"}
             isRequired
-            type={"date"}
           />
-          <MyTextField
+          <AD_BSForm
             inputSize={"sm"}
             name={"promoted_on"}
             label={"Promoted on"}
-            type={"date"}
           />
           <MySelectField
             option={{

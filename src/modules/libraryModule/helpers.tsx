@@ -102,7 +102,7 @@ export const CheckoutBookFormikValue = {
     };
   },
   validationSchema: yup.object().shape({
-    book_id: yup.string().required("Book is required"),
+    book_id: yup.string(),
     user_id: yup.string().required("User is required"),
     expired_on: yup
       .string()

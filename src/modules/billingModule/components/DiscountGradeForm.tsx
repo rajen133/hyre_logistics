@@ -116,13 +116,13 @@ function DiscountGradeForm() {
     } else {
       const { discount_percentage } = getDiscountSummaryHandler({
         sub_total: payload?.amount,
-        discount: payload?.discount?.total,
+        discount: payload?.discount?.amount,
       });
       tempValues?.push(
         StudentDiscountFormik.discountFee_rows({
           id: payload?.discount?.id,
           month: month,
-          total: payload?.discount?.total,
+          total: payload?.discount?.amount,
           fee_amount: payload?.amount,
           discount_type: payload?.discount?.discount_type,
           fee_category_id: payload?.fee_category_id,
@@ -130,7 +130,7 @@ function DiscountGradeForm() {
           discount:
             values?.discount_type === BillDiscountTypeEnum.PERCENTAGE
               ? discount_percentage
-              : payload?.discount?.total,
+              : payload?.discount?.amount,
         }),
       );
     }
@@ -194,7 +194,7 @@ function DiscountGradeForm() {
                 let amount = 0;
                 fee?.fees?.forEach((e) => {
                   const { total } = getDiscountSummaryHandler({
-                    discount: e?.discount?.total || 0,
+                    discount: e?.discount?.amount || 0,
                     sub_total: e?.amount,
                   });
                   amount += total;
@@ -351,7 +351,7 @@ const FeeTableColumn = ({
       title: "Dis.(Rs)",
       render(renderData, key) {
         return (
-          <span>{commaSeparator(renderData?.discount?.total) || "0"}</span>
+          <span>{commaSeparator(renderData?.discount?.amount) || "0"}</span>
         );
       },
     },
@@ -360,7 +360,7 @@ const FeeTableColumn = ({
       render(renderData, key) {
         const { total } = getDiscountSummaryHandler({
           sub_total: renderData?.amount,
-          discount: renderData?.discount?.total || 0,
+          discount: renderData?.discount?.amount || 0,
         });
         return <span>{commaSeparator(total) || ""}</span>;
       },
@@ -517,14 +517,14 @@ const DiscountFeeSummaryTableColumn =
       {
         title: "Dis.(Rs.)",
         render(renderData, key) {
-          return <div>{commaSeparator(renderData?.total) || "-"}</div>;
+          return <div>{commaSeparator(renderData?.amount) || "-"}</div>;
         },
       },
       {
         title: "Total(Rs.)",
         render(renderData, key) {
           const { total } = getDiscountSummaryHandler({
-            discount: renderData?.total || 0,
+            discount: renderData?.amount || 0,
             sub_total: renderData?.fee_amount || 0,
           });
           return <div>{commaSeparator(total)}</div>;

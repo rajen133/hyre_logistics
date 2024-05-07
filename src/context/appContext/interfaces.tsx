@@ -37,5 +37,9 @@ export interface AppContextInterface {
     setActiveYearHandler(yearID: string, isFiscalYear?: boolean): any;
     getLibrarySettingHandler(): any;
     changePasswordHandler(values: any, callback: HandlerCallbackInterface): any;
+    editUserPreferenceHandler(
+      values: any,
+      callback: HandlerCallbackInterface,
+    ): any;
   };
 }

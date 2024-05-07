@@ -48,7 +48,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
     if (gradeDetails?.subject_wise_attendance && !subject_id) {
       return;
     }
-    if (section_id && date && grade_id) {
+    if (date && grade_id) {
       getDetailsHandler({
         grade_id,
         year_id,

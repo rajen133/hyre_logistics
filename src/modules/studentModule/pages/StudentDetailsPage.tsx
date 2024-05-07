@@ -34,7 +34,7 @@ function StudentDetails() {
   const BloodIcon = getIconHelper(IconTypeEnum.BLOOD_GROUP);
   const getYearAcademicDetails = (): AcademicHistoryInterface => {
     let academicDetails = studentDetails?.academic_histories?.find(
-      (e) => yearOptionsObject[e?.year_id]?.status === 1
+      (e) => yearOptionsObject[e?.year_id]?.status === 1,
     );
     if (!academicDetails) {
       academicDetails =
@@ -100,6 +100,7 @@ function StudentDetails() {
               <div className={"flex flex-col gap-2 items-center"}>
                 {academicDetails?.image ? (
                   <img
+                    alt={"student"}
                     src={academicDetails?.image}
                     className={
                       "flex items-center justify-center w-[90px] h-[90px]  object-cover bg-gray-50  rounded-md"
@@ -138,12 +139,13 @@ function StudentDetails() {
                   <div>
                     <b>Grade: </b>
                     <span>
-                      {gradeOptionsObject[academicDetails?.grade_id]?.name ||
-                        "-"}
-                      {` (${
-                        sectionOptionsObject[academicDetails?.section_id]
-                          ?.name || "-"
-                      })`}
+                      {gradeOptionsObject[academicDetails?.grade_id]?.name}
+                      {` ${
+                        sectionOptionsObject[academicDetails?.section_id]?.name
+                          ? sectionOptionsObject[academicDetails?.section_id]
+                              ?.name
+                          : ""
+                      }`}
                     </span>
                   </div>
                   <div>
