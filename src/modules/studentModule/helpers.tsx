@@ -149,13 +149,6 @@ export const StudentFormikValue = {
         : {
             email: "",
           }),
-      //
-      // occupation: {
-      //   position: values?.occupation?.position,
-      //   office_name: values?.occupation?.office_name,
-      //   office_contact_no: values?.occupation?.office_contact_no,
-      //   address: values?.occupation?.address,
-      // },
     };
   },
   initialValues: (values?: Partial<StudentInterface>) => {
@@ -176,7 +169,7 @@ export const StudentFormikValue = {
       // middle_name: yup.string(),
       nationality: yup.string().required("Nationality field is required"),
       national_id: yup.string(),
-      name_in_nepali: yup.string().required("Name in nepali field is required"),
+      // name_in_nepali: yup.string().required("Name in nepali field is required"),
 
       // gender: yup.number().required("Gender is required"),
       permanent_address: yup

@@ -14,7 +14,7 @@ export const SubjectFormikValue = {
   validationSchema: yup.object().shape({
     name: yup.string().required("Name is required"),
     code: yup.string().required("Code is required"),
-    priority: yup.number().min(0, "invalid").required("Priority is required"),
+    // priority: yup.number().min(0, "invalid").required("Priority is required"),
     credit_hour: yup
       .number()
       .min(0, "invalid")

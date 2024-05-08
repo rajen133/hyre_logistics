@@ -105,16 +105,16 @@ function StaffTableColumns({
         return <>{renderData?.position_id || "-"}</>;
       },
     },
-    attributeStatus?.[StaffAttributeEnum.CONTACT_NO] && {
-      title: "Contact No.",
-      render(renderData) {
-        return <>{renderData?.contact_no || "-"}</>;
-      },
-    },
     attributeStatus?.[StaffAttributeEnum.EMERGENCY_CONTACT_NO] && {
       title: "Emergency Contact No.",
       render(renderData) {
         return <>{renderData?.emergency_contact_person_contact_no || "-"}</>;
+      },
+    },
+    attributeStatus?.[StaffAttributeEnum.CONTACT_NO] && {
+      title: "Contact No.",
+      render(renderData) {
+        return <>{renderData?.contact_no || "-"}</>;
       },
     },
     attributeStatus?.[StaffAttributeEnum.NATIONALITY] && {

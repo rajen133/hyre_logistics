@@ -90,6 +90,7 @@ function EditStudentPage() {
       delete tempPayload["documents"];
     }
     delete tempPayload["indexForEmergencyContact"];
+    delete tempPayload["same_as_permanent_address"];
     editStudentHandler(tempPayload, actions, {
       onSuccess(): any {
         if (isStudent) {

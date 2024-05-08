@@ -44,6 +44,7 @@ function BookForm() {
         <GradeGroupForm
           section={{ hide: true }}
           year={{ hide: true }}
+          grade={{ isNotRequired: true }}
           showLabel
         />
         <MySelectField

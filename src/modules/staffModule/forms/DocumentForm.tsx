@@ -18,7 +18,7 @@ function DocumentForm() {
   const { values } = useFormikContext<StudentInterface>();
   const { getInformationOptionHandler } = useOptionHook();
   const documentTypeOptions = getInformationOptionHandler(
-    InformationEnum.DOCUMENT_TYPE
+    InformationEnum.DOCUMENT_TYPE,
   );
   return (
     <FormWrapperComponent title={"Documents"}>
@@ -38,11 +38,11 @@ function DocumentForm() {
                         <MySelectField
                           inputSize={"sm"}
                           name={`documents.${index}.document_type_id`}
-                          label={"Type"}
+                          label={"Document Category"}
                           option={{
                             selectOptions:
                               decodeInformationOptionsHandler(
-                                documentTypeOptions
+                                documentTypeOptions,
                               ),
                           }}
                         />

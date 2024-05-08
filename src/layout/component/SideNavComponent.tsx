@@ -30,9 +30,7 @@ function SideNavComponent() {
   return (
     <div
       data-testid={"sideNav-tId"}
-      className={
-        "grid overflow-y-scroll hideScroll p-5 border-r-2 border-gray-100 select-none"
-      }
+      className={"grid overflow-y-scroll hideScroll p-5 pr-1  select-none"}
     >
       <div className={"flex flex-col gap-5"}>
         <div
@@ -40,6 +38,7 @@ function SideNavComponent() {
           className={"flex items-center gap-3 w-full cursor-pointer"}
         >
           <img
+            alt={"logo"}
             ref={imageRef}
             onError={() => {
               if (imageRef?.current) {
@@ -52,9 +51,12 @@ function SideNavComponent() {
           <div className={"flex flex-col"}>
             <span
               title={profileDetails?.tenant?.name}
-              className={"font-semibold text-[15px] text-black "}
+              className={
+                "font-displaySemiBold uppercase text-[14px] text-black "
+              }
             >
-              {profileDetails?.tenant?.name || "User"}
+              {profileDetails?.tenant?.name?.slice(0, 15)}
+              {profileDetails?.tenant?.name?.length > 15 ? "..." : ""}
             </span>
           </div>
         </div>

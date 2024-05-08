@@ -15,7 +15,7 @@ function AttendanceBarComponent({
   attendanceData,
 }: {
   title: string;
-  attendanceData;
+  attendanceData: any;
 }) {
   const labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
   const options: any = {

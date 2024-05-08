@@ -301,10 +301,9 @@ export const getDiscountSummaryHandler = ({
 export const getInvoiceAmountSummary = (invoice: InvoiceInterface) => {
   const sub_total_amount = (() => {
     const tax_subTotal =
-      invoice?.invoice?.taxable_amount ||
-      0 + invoice?.invoice?.total_taxable_discount ||
-      0;
-    const non_tax_subTotal = invoice?.invoice?.total_fees || 0 - tax_subTotal;
+      (invoice?.invoice?.taxable_amount || 0) +
+      (invoice?.invoice?.total_taxable_discount || 0);
+    const non_tax_subTotal = (invoice?.invoice?.total_fees || 0) - tax_subTotal;
     return {
       taxable: tax_subTotal,
       non_taxable: non_tax_subTotal,
@@ -314,9 +313,8 @@ export const getInvoiceAmountSummary = (invoice: InvoiceInterface) => {
     return {
       taxable: invoice?.invoice?.total_taxable_discount || 0,
       non_taxable:
-        invoice?.invoice?.total_discount ||
-        0 - invoice?.invoice?.total_taxable_discount ||
-        0,
+        (invoice?.invoice?.total_discount || 0) -
+        (invoice?.invoice?.total_taxable_discount || 0),
     };
   })();
   const discountedAmount = (() => {

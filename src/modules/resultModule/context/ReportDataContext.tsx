@@ -27,7 +27,7 @@ const DataContextProvider = ({ children }) => {
     generateReportCardHandler: async (query: any) => {
       try {
         const res = await postApi(apiUrl.result.post_reportCard, query);
-        setReport(res?.data.data);
+        setReport(res?.data);
       } catch (err) {
         setErrorState(true, err?.message);
       } finally {

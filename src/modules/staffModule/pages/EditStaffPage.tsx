@@ -67,10 +67,10 @@ function EditStaffPage() {
     case 3:
       CurrentForm = <ExperienceForm />;
       break;
-    case 4:
+    case 5:
       CurrentForm = <DocumentForm />;
       break;
-    case 5:
+    case 4:
       CurrentForm = <HealthForm />;
       break;
     default:
@@ -103,11 +103,7 @@ function EditStaffPage() {
                 setActiveStep={setActiveStepHandler}
                 activeStep={activeFormStep}
               />
-              <div
-                className={
-                  "col-span-4 bg-white min-h-[40vh] p-5 rounded-md overflow-x-scroll"
-                }
-              >
+              <div className={"col-span-4 bg-white p-5 rounded-md"}>
                 {CurrentForm}
               </div>
               <FormSubmitButtonsComponent

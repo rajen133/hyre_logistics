@@ -68,12 +68,7 @@ function StudentTableColumns({
         );
       },
     },
-    attributeStatus[StudentAttributeEnum.CONTACT] && {
-      title: "Contact",
-      render(renderData, key) {
-        return <span>{renderData?.contact_no || "-"}</span>;
-      },
-    },
+
     attributeStatus[StudentAttributeEnum.GRADE] && {
       title: "Grade",
       sort: {
@@ -147,6 +142,12 @@ function StudentTableColumns({
       title: "Emergency Contact",
       render(renderData) {
         return <>{renderData?.emergency_contact_person_contact_no || "-"}</>;
+      },
+    },
+    attributeStatus[StudentAttributeEnum.CONTACT] && {
+      title: "Contact",
+      render(renderData, key) {
+        return <span>{renderData?.contact_no || "-"}</span>;
       },
     },
     attributeStatus[StudentAttributeEnum.DOB] && {

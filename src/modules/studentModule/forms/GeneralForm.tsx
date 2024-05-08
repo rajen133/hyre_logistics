@@ -74,6 +74,11 @@ function GeneralForm() {
       }
     }
   }, [values?.nationality]);
+  useEffect(() => {
+    if (values?.same_as_permanent_address && values?.permanent_address) {
+      setFieldValue("temporary_address", values?.permanent_address, false);
+    }
+  }, [values?.same_as_permanent_address, values?.permanent_address]);
 
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
@@ -309,7 +314,6 @@ function GeneralForm() {
               <MyTextField
                 inputSize={"sm"}
                 name={"name_in_nepali"}
-                isRequired
                 placeholder={"eg: जोन कुमार डो "}
                 label={"Name"}
                 abbreviation={"in Nepali"}
@@ -428,13 +432,24 @@ function GeneralForm() {
             {CheckStudentFormAccessObj?.haveFieldAccess(
               GeneralInformationValuesEnum.TEMPORARY_ADDRESS,
             ) && (
-              <MyTextField
-                inputSize={"sm"}
-                name={"temporary_address"}
-                isRequired
-                placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
-                label={"Residential Address"}
-              />
+              <div className={"relative"}>
+                <MyTextField
+                  inputSize={"sm"}
+                  name={"temporary_address"}
+                  isRequired
+                  disabled={values?.same_as_permanent_address}
+                  placeholder={"eg: Sundar tole, Jadibutti, Kathmandu "}
+                  label={"Residential Address"}
+                />
+                <div className={"absolute right-0 top-0 text-[12px]"}>
+                  <MyCheckInput
+                    valueTypeBoolean={true}
+                    name={"same_as_permanent_address"}
+                    label={"Same as permanent address"}
+                    inputSize={"sm"}
+                  />
+                </div>
+              </div>
             )}
             {CheckStudentFormAccessObj?.haveFieldAccess(
               GeneralInformationValuesEnum.CONTACT_NO,
@@ -464,45 +479,6 @@ function GeneralForm() {
         <FormWrapperComponent title={"Other Information"}>
           <div className={"flex flex-col gap-3  "}>
             <div className={"grid grid-cols-3 gap-3  items-start"}>
-              {/*{CheckStudentFormAccessObj?.haveFieldAccess(*/}
-              {/*  GeneralInformationValuesEnum.MOTHER_TONGUE,*/}
-              {/*) && (*/}
-              {/*  <MySelectField*/}
-              {/*    inputSize={"sm"}*/}
-              {/*    name={"mother_tongue"}*/}
-              {/*    label={"Mother tongue"}*/}
-              {/*    option={{*/}
-              {/*      selectOptions:*/}
-              {/*        decodeInformationOptionsHandler(languageOptions),*/}
-              {/*    }}*/}
-              {/*  />*/}
-              {/*)}{" "}*/}
-              {/*{CheckStudentFormAccessObj?.haveFieldAccess(*/}
-              {/*  GeneralInformationValuesEnum.CASTE_ID,*/}
-              {/*) && (*/}
-              {/*  <MySelectField*/}
-              {/*    inputSize={"sm"}*/}
-              {/*    name={"caste_id"}*/}
-              {/*    label={"Caste"}*/}
-              {/*    option={{*/}
-              {/*      selectOptions:*/}
-              {/*        decodeInformationOptionsHandler(casteOptions),*/}
-              {/*    }}*/}
-              {/*  />*/}
-              {/*)}*/}
-              {/*{CheckStudentFormAccessObj?.haveFieldAccess(*/}
-              {/*  GeneralInformationValuesEnum.DISABILITY_ID,*/}
-              {/*) && (*/}
-              {/*  <MySelectField*/}
-              {/*    inputSize={"sm"}*/}
-              {/*    name={"disability_id"}*/}
-              {/*    label={"Disability"}*/}
-              {/*    option={{*/}
-              {/*      selectOptions:*/}
-              {/*        decodeInformationOptionsHandler(disabilityOptions),*/}
-              {/*    }}*/}
-              {/*  />*/}
-              {/*)}{" "}*/}
               {CheckStudentFormAccessObj?.haveFieldAccess(
                 GeneralInformationValuesEnum.BLOOD_GROUP,
               ) && (

@@ -50,6 +50,7 @@ export const AppContext = createContext<AppContextInterface>({
     setActiveYearHandler(yearID) {},
     getLibrarySettingHandler() {},
     changePasswordHandler(payload, callback) {},
+    editUserPreferenceHandler(payload, callback): any {},
   },
 });
 
@@ -223,6 +224,20 @@ const AppProvider = ({ children }) => {
     setPageLimit(limit);
   };
 
+  const editUserPreferenceHandler = async (
+    values: any,
+    callback: HandlerCallbackInterface,
+  ) => {
+    try {
+      const res = await postApi(apiUrl.auth.post_preference, values);
+      await getCurrentProfileHandler();
+      if (callback?.onSuccess) {
+        callback?.onSuccess(res?.data);
+      }
+    } catch (error) {
+    } finally {
+    }
+  };
   const contextValue = {
     state: {
       isLoading,
@@ -256,6 +271,7 @@ const AppProvider = ({ children }) => {
       getLibrarySettingHandler,
       changePasswordHandler,
       setPageErrorHandler,
+      editUserPreferenceHandler,
     },
   };
 

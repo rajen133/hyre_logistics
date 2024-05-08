@@ -114,6 +114,8 @@ export interface StaffInterface extends StaffProfessionalInterface {
 
   //  access_control
   user_level_id: string;
+  //   for staff form
+  same_as_permanent_address?: boolean;
 }
 export enum AccessControlAddEnum {
   ADD = 1,

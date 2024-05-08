@@ -11,6 +11,7 @@ import { MyMoreOptionButton } from "components";
 
 import { InvoiceContext } from "../context";
 import { commaSeparator, getInvoiceAmountSummary } from "utils";
+import moment from "moment";
 
 function InvoiceTableColumn(
   query: any,
@@ -52,13 +53,23 @@ function InvoiceTableColumn(
     {
       title: "Generated Date",
       render(renderData) {
-        return <span>{renderData?.generated_at || "-"}</span>;
+        return (
+          <span>
+            {moment(renderData?.generated_at).format("YYYY-MM-DD hh:mm:ss A") ||
+              "-"}
+          </span>
+        );
       },
     },
     {
       title: "Printed Date",
       render(renderData) {
-        return <span>{renderData?.printed_at || "-"}</span>;
+        return (
+          <span>
+            {moment(renderData?.printed_at).format("YYYY-MM-DD hh:mm:ss A") ||
+              "-"}
+          </span>
+        );
       },
     },
     {
@@ -69,7 +80,7 @@ function InvoiceTableColumn(
       },
     },
     {
-      title: "Payable Amount (Rs.)",
+      title: "Due Amount (Rs.)",
       render(renderData) {
         return (
           <span>

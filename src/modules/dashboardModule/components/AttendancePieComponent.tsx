@@ -8,7 +8,7 @@ function AttendancePieComponent({
   attendanceData,
 }: {
   title: string;
-  attendanceData;
+  attendanceData: any;
 }) {
   const options: any = {
     responsive: true,
@@ -37,7 +37,21 @@ function AttendancePieComponent({
     <div className={"flex flex-col gap-3 bg-white  rounded-md h-full p-5"}>
       <div className={"font-displaySemiBold text-[14px]"}>{title}</div>
       <div className={""}>
-        <Pie options={options} data={data} />
+        <Pie
+          options={{
+            ...options,
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  afterBody(tooltipItems) {
+                    return ["Grade Attendance"];
+                  },
+                },
+              },
+            },
+          }}
+          data={data}
+        />
       </div>
     </div>
   );

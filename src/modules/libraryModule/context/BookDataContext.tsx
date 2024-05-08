@@ -299,7 +299,7 @@ const DataContextProvider = ({ children }) => {
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
-        setSuccessState(true, res?.message);
+        setSuccessState(true, res?.data?.message);
       } catch (err) {
         if (typeof err?.message === "object") {
           Object.keys(err?.message).map((e) => {
