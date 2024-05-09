@@ -15,7 +15,7 @@ function AttendanceForm() {
 
   const isAllOnTime = useMemo(() => {
     let value = values?.attendances?.find(
-      (e) => e?.status !== AttendanceStatusEnum.onTime
+      (e) => e?.status !== AttendanceStatusEnum.PRESENT,
     );
     if (value) {
       return false;
@@ -26,7 +26,7 @@ function AttendanceForm() {
 
   const isAllLate = useMemo(() => {
     let value = values?.attendances?.find(
-      (e) => e?.status !== AttendanceStatusEnum.late
+      (e) => e?.status !== AttendanceStatusEnum.LATE,
     );
     if (value) {
       return false;
@@ -41,11 +41,14 @@ function AttendanceForm() {
   const checkAllHandler = async (checkAllLate) => {
     if (checkAllLate) {
       values?.attendances?.forEach((e, key) => {
-        setFieldValue(`attendances.${key}.status`, AttendanceStatusEnum.late);
+        setFieldValue(`attendances.${key}.status`, AttendanceStatusEnum.LATE);
       });
     } else {
       values?.attendances?.forEach((e, key) => {
-        setFieldValue(`attendances.${key}.status`, AttendanceStatusEnum.onTime);
+        setFieldValue(
+          `attendances.${key}.status`,
+          AttendanceStatusEnum.PRESENT,
+        );
       });
     }
   };

@@ -19,6 +19,7 @@ import {
 import { StaffContext } from "../context";
 import { AssignUserLevelFormikValues } from "../helpers";
 import { AssignLevelFormInterface } from "../interface";
+import { useConfirmHook } from "hooks";
 
 function AssignUserLevelModal() {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ function AssignUserLevelModal() {
     state: { profileDetails },
   } = useContext(AppContext);
   const staffID = query.get(QueryStringEnum.STAFF_ID);
+  const { confirm } = useConfirmHook();
 
   const {
     handlers: { assignUserLevelHandler },
@@ -35,7 +37,13 @@ function AssignUserLevelModal() {
   const closeHandler = () => {
     navigate(PageLinks.staff.viewStaff);
   };
-  const onSubmitHandler = (values) => {
+  const onSubmitHandler = async (values) => {
+    const isConfirm = await confirm(
+      "Are you sure you want to change the access level?",
+    );
+    if (!isConfirm) {
+      return;
+    }
     assignUserLevelHandler(values, {
       onSuccess(payload?: any): any {
         closeHandler();
@@ -43,7 +51,7 @@ function AssignUserLevelModal() {
     });
   };
   return (
-    <BoxModal closeHandler={closeHandler} title={"Assign User Level"}>
+    <BoxModal closeHandler={closeHandler} title={"Assign User Role"}>
       <Formik
         enableReinitialize
         initialValues={AssignUserLevelFormikValues.initialValues({
@@ -94,7 +102,7 @@ const FormComponent = () => {
       />{" "}
       <MySelectField
         isRequired
-        label={"User Level"}
+        label={"User Role"}
         option={{
           selectOptions: decodeUserLevelOptionsHandler(userLevels),
         }}

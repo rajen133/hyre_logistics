@@ -8,14 +8,16 @@ import { useAuthorizationHook, useOptionHook } from "hooks";
 import { GradeGroupForm } from "contents";
 
 interface propsInterface {
-  printHandler?();
+  printHandler?(): any;
   hideSchoolDetails?: boolean;
   from?: "ledger" | "marksheet";
+  setSubmitHandler?(flag: boolean): any;
 }
 function LedgerFilterComponent({
   printHandler,
   from,
   hideSchoolDetails,
+  setSubmitHandler,
 }: propsInterface) {
   const [isExporting, setExporting] = useState(false);
   const { values, setFieldValue } = useFormikContext<any>();
@@ -43,6 +45,7 @@ function LedgerFilterComponent({
             grade={{
               onChange() {
                 setFieldValue("exam_id", "");
+                setSubmitHandler(false);
               },
             }}
             showLabel={true}
@@ -60,6 +63,9 @@ function LedgerFilterComponent({
               examOptionsObject,
               true,
             ),
+            callbackHandler(value) {
+              setSubmitHandler(false);
+            },
             defaultLabel: "Select Exam",
           }}
           name={"exam_id"}

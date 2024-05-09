@@ -459,7 +459,7 @@ function GeneralForm() {
                 isRequired
                 name={"contact_no"}
                 placeholder={"eg: 98********"}
-                label={"Contact No."}
+                label={"Contact"}
               />
             )}
             {CheckStudentFormAccessObj?.haveFieldAccess(

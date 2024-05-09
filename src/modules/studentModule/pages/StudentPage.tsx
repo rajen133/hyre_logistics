@@ -64,7 +64,7 @@ function StudentPage() {
     ...(profileDetails?.preference?.features?.show_house
       ? { House: StudentAttributeEnum.HOUSE }
       : {}),
-    "Emergency Contact No.": StudentAttributeEnum.EMERGENCY_CONTACT_NO,
+    "Emergency Contact": StudentAttributeEnum.EMERGENCY_CONTACT_NO,
     Nationality: StudentAttributeEnum.NATIONALITY,
     DOB: StudentAttributeEnum.DOB,
     "Permanent Address": StudentAttributeEnum.PERMANENT_ADDRESS,

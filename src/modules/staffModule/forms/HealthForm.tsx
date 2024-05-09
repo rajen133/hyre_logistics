@@ -34,7 +34,7 @@ function HealthForm() {
             option={{
               selectOptions: decodeInformationOptionsHandler(
                 relationOptions,
-                "category"
+                "category",
               ),
             }}
             label={"Relation"}
@@ -44,7 +44,7 @@ function HealthForm() {
             isRequired
             inputSize={"sm"}
             placeholder={"eg: 977"}
-            label={"Contact No."}
+            label={"Contact"}
             name={"emergency_contact_person_contact_no"}
           />
         </div>

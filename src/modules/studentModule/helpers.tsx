@@ -181,8 +181,8 @@ export const StudentFormikValue = {
       email: yup.string().email("Invalid email"),
       contact_no: yup
         .string()
-        .min(10, "Invalid contact no.")
-        .max(10, "Invalid contact no.")
+        .min(10, "Invalid contact")
+        .max(10, "Invalid contact")
         .required("The contact no field is required."),
       blood_group: yup.string(),
 
@@ -227,8 +227,8 @@ export const StudentFormikValue = {
         .required("Relation field is required"),
       emergency_contact_person_contact_no: yup
         .string()
-        .min(10, "Invalid contact no.")
-        .max(10, "Invalid contact no.")
+        .min(10, "Invalid contact")
+        .max(10, "Invalid contact")
         .required("The contact no field is required."),
 
       families: yup.array().of(
@@ -236,8 +236,8 @@ export const StudentFormikValue = {
           name: yup.string().required("Name field is required"),
           contact_no: yup
             .string()
-            .min(10, "Invalid contact no.")
-            .max(10, "Invalid contact no.")
+            .min(10, "Invalid contact")
+            .max(10, "Invalid contact")
             .required("The contact no field is required."),
           email: yup.string().email("Invalid email"),
           relationship: yup.string().required("Relation field is required"),

@@ -12,10 +12,10 @@ function Index({ children }) {
   const [showSideBar, setSideBar] = useState(true);
   const [sideBarHover, setSideBarHover] = useState(false);
   useEffect(() => {
-    if (!profileDetails?.preference?.show_side_bar && isAuthenticated) {
+    if (profileDetails?.preference?.hide_side_bar && isAuthenticated) {
       setSideBar(false);
     }
-  }, [profileDetails?.preference?.show_side_bar, isAuthenticated]);
+  }, [profileDetails?.preference?.hide_side_bar, isAuthenticated]);
   const LeftIcon = getIconHelper(IconTypeEnum.LEFT);
   const RightIcon = getIconHelper(IconTypeEnum.RIGHT);
 
@@ -24,7 +24,7 @@ function Index({ children }) {
       preference: [
         {
           ...profileDetails?.preference,
-          show_side_bar: status,
+          hide_side_bar: status,
         },
       ],
       user_id: profileDetails?.entity_id || profileDetails?.id,
@@ -36,7 +36,7 @@ function Index({ children }) {
 
   const SideBarToggleBar = (
     <div
-      className={`border-r-[2px] relative w-[20px] flex-1 mr-4 ${
+      className={`border-r-[2px] relative w-[20px] flex-1 mr-4 h-full ${
         sideBarHover ? "bg-white" : ""
       } `}
     >
@@ -47,7 +47,7 @@ function Index({ children }) {
               setSideBarHover(false);
             }
             setSideBar((e) => !e);
-            onToggleSideBarHandler(!showSideBar);
+            onToggleSideBarHandler(showSideBar);
           }}
           className={
             "rounded-full p-1 shadow-2xl border-[1px] hover:border-none text-black bg-white hover:bg-blue-500 hover:text-white cursor-pointer"
@@ -80,7 +80,7 @@ function Index({ children }) {
           className={"h-full w-full flex   overflow-y-scroll hideScroll"}
         >
           {showSideBar && (
-            <div className={"w-full"}>
+            <div className={"w-full overflow-y-scroll hideScroll"}>
               <SideNavComponent />
             </div>
           )}
@@ -90,7 +90,11 @@ function Index({ children }) {
                 "fixed top-0 left-0 w-[250px]  flex h-screen overflow-y-scroll hideScroll  z-10"
               }
             >
-              <div className={"h-full w-full bg-white"}>
+              <div
+                className={
+                  "h-full w-full bg-white overflow-y-scroll hideScroll"
+                }
+              >
                 <SideNavComponent />
               </div>
               {SideBarToggleBar}

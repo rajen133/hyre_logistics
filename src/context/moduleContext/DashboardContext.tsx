@@ -4,7 +4,7 @@ import moment from "moment";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { NoticeInterface } from "interfaces";
+import { AttendanceStatusEnum, NoticeInterface } from "interfaces";
 
 import { DashboardContextInterface } from "./interface";
 
@@ -15,7 +15,14 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     studentAttendance: [],
     staffAttendance: [],
     teacherAttendance: [],
-    studentTodaysAttendance: [],
+    studentTodayAttendance: {
+      absentDetails: [],
+      presentDetails: [],
+      lateDetails: [],
+      absent: 0,
+      late: 0,
+      present: 0,
+    },
   },
   details: {
     totalStaffs: 0,
@@ -31,7 +38,7 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     getEventHandler(query) {},
     getNoticeHandler() {},
     getStudentAttendanceHandler() {},
-    getTodaysAttendanceHandler(query) {},
+    getTodayAttendanceHandler(query) {},
     noticeSeenHandler(notice_id: string) {},
     addNoticeHandler(newNotice) {},
   },
@@ -44,7 +51,14 @@ const DataContextProvider = ({ children }) => {
   const [isLoading, setLoading] = useState(false);
   const [isAssignmentLoading, setIsAssignmentLoading] = useState(false);
   const [studentAttendance, setStudentAttendance] = useState({});
-  const [studentTodaysAttendance, setStudentTodaysAttendance] = useState({});
+  const [studentTodayAttendance, setStudentTodayAttendance] = useState({
+    absentDetails: [],
+    presentDetails: [],
+    lateDetails: [],
+    absent: 0,
+    late: 0,
+    present: 0,
+  });
 
   const [myAssignments, setMyAssignments] = useState([]);
   const [staffAttendance, setStaffAttendance] = useState([]);
@@ -133,9 +147,11 @@ const DataContextProvider = ({ children }) => {
 
     async getStudentAttendanceHandler() {
       try {
-        const res = await getApi(
-          apiUrl.studentAttendance.dashboard + "?previous_week=1",
-        );
+        const res = await getApi(apiUrl.studentAttendance.dashboard, {
+          previous_week: 1,
+          // order_by_grades: true,
+          // processed: true,
+        });
         if (res?.data.length > 0) {
           let data = {
             present: [],
@@ -161,31 +177,39 @@ const DataContextProvider = ({ children }) => {
       } finally {
       }
     },
-    async getTodaysAttendanceHandler(query) {
+    async getTodayAttendanceHandler(query) {
       try {
         const res = await getApi(apiUrl.studentAttendance.dashboard, {
           ...query,
+          order_by_grades: true,
+          processed: true,
         });
         let data = {
           absent: 0,
           present: 0,
           late: 0,
+          absentDetails: [],
+          presentDetails: [],
+          lateDetails: [],
         };
         if (res?.data.length > 0) {
           res?.data?.forEach((e) => {
-            if (e.status === 0) {
+            if (e.status === AttendanceStatusEnum.ABSENT) {
               data.absent = e.total;
+              data.absentDetails = e?.grades;
             }
-            if (e.status === 1) {
+            if (e.status === AttendanceStatusEnum.PRESENT) {
               data.present = e.total;
+              data.presentDetails = e?.grades;
             }
-            if (e.status === 2) {
+            if (e.status === AttendanceStatusEnum.LATE) {
               data.late = e.total;
+              data.lateDetails = e?.grades;
             }
           });
-          setStudentTodaysAttendance(data);
+          setStudentTodayAttendance(data);
         } else {
-          setStudentTodaysAttendance({});
+          setStudentTodayAttendance(data);
         }
       } catch (err) {
       } finally {
@@ -203,7 +227,7 @@ const DataContextProvider = ({ children }) => {
       studentAttendance,
       staffAttendance,
       teacherAttendance,
-      studentTodaysAttendance,
+      studentTodayAttendance,
     },
     notices,
     events,
