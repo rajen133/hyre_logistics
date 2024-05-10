@@ -1,348 +1,421 @@
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useFormikContext } from "formik";
 
-import { MyCheckInput, MySelectField, MyTextField } from "components";
-import { decodeGradeExamOptionsHandler, getFullNameHandler } from "utils";
-import { ResultsInterface, SelectOptionInterface } from "interfaces";
+import {
+  FormSubmitButtonsComponent,
+  MySelectField,
+  MyTextField,
+  UserTableProfile,
+  VirtualTableComponent,
+} from "components";
+import { decodeGradeExamOptionsHandler } from "utils";
 import { GradeGroupForm } from "contents";
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 
-import { ResultDataContext } from "../context";
-import { ResultFormikValue } from "../helpers";
-import { ResultFormikInterface } from "../interfaces";
-import "./styles.css";
 import { useOptionHook } from "hooks";
+import {
+  GradeExamInterface,
+  MarkCategoryEnum,
+  SelectOptionInterface,
+  StudentInterface,
+} from "interfaces";
+
+import { ResultFormikValue } from "../helpers";
+import { ResultDataContext } from "../context";
+import { ResultFormikInterface } from "../interfaces";
 
 function ResultForm() {
+  const [isMarkSet, setMarkSetStatus] = useState(false);
   const { values, setFieldValue } = useFormikContext<ResultFormikInterface>();
   const {
     handlers: { getDetailsHandler },
-    students,
-    lists,
-    examRoutine,
   } = useContext(ResultDataContext);
+  const {
+    handlers: { setLoadingState },
+    state: { profileDetails },
+  } = useContext(AppContext);
+
+  const [gradeExamOptions, setGradeExamOptions] = useState<
+    GradeExamInterface[]
+  >([]);
+  const [students, setStudents] = useState<StudentInterface[]>([]);
+  const { getGradeExamHandler, getGradeStudentHandler, canSelectGradeRelated } =
+    useOptionHook({
+      ...values,
+    });
+
+  useEffect(() => {
+    (async () => {
+      await setFieldValue("exam_id", "");
+      await setFieldValue("subject_id", "");
+      if (canSelectGradeRelated()) {
+        setLoadingState(true);
+
+        const res = await Promise.all([
+          getGradeExamHandler(values?.grade_id, values?.year_id, {
+            level_id: values?.level_id,
+            stream_id: values?.stream_id,
+          }),
+          getGradeStudentHandler(values?.grade_id, values?.year_id, {
+            level_id: values?.level_id,
+            stream_id: values?.stream_id,
+          }),
+        ]);
+
+        setStudents(res?.[1] || []);
+        setGradeExamOptions(res?.[0] || []);
+        setLoadingState(false);
+      } else {
+        setGradeExamOptions([]);
+        setStudents([]);
+      }
+    })();
+  }, [
+    values?.year_id,
+    values?.grade_id,
+    values?.level_id,
+    values?.section_id,
+    values?.stream_id,
+    values?.shouldHaveLevelID,
+    values?.shouldHaveStreamID,
+  ]);
+
+  useEffect(() => {
+    (async () => {
+      setMarkSetStatus(false);
+      if (values?.exam_id && values?.subject_id && students?.length > 0) {
+        setLoadingState(true);
+
+        const res = await getDetailsHandler({
+          year_id: values?.year_id,
+          grade_id: values?.grade_id,
+          level_id: values?.level_id,
+          stream_id: values?.stream_id,
+          section_id: values?.section_id,
+          subject_id: values?.subject_id,
+          exam_id: values?.exam_id,
+        });
+        await setFieldValue(
+          "marks",
+          students?.map((e) => {
+            const stdResultDetails = res?.find(
+              (result: any) => result?.student_id == e?.id,
+            );
+            return ResultFormikValue.marksValues({
+              ...e,
+              obtained_marks: {
+                pr: stdResultDetails?.obtained_marks?.pr,
+                th: stdResultDetails?.obtained_marks?.th,
+                cas: stdResultDetails?.obtained_marks?.cas,
+              },
+              student_id: e?.id,
+            });
+          }),
+        );
+        setMarkSetStatus(true);
+
+        setLoadingState(false);
+      } else {
+        await setFieldValue("marks", []);
+        await setFieldValue("subject_id", "");
+      }
+    })();
+  }, [values?.exam_id, values?.subject_id, students]);
   const {
     optionObjects: { subjectOptionsObject, examOptionsObject },
   } = useContext(OptionContext);
 
-  const subjectOptions: SelectOptionInterface[] = examRoutine?.details
-    ?.sort((a, b) => {
-      let aSubPriority = subjectOptionsObject[a?.subject_id]?.priority;
-      let bSubPriority = subjectOptionsObject[b?.subject_id]?.priority;
-      return aSubPriority - bSubPriority;
-    })
-    .map((e) => {
-      return {
-        value: e?.subject_id,
-        label: subjectOptionsObject[e?.subject_id]?.name || "-",
-      };
-    });
-  useEffect(() => {
-    (async () => {
-      if (
-        (values?.shouldHaveStreamID && !values?.stream_id) ||
-        (values?.shouldHaveLevelID && !values?.level_id)
-      ) {
-        return;
-      }
-      if (
-        values?.grade_id &&
-        values?.section_id &&
-        values?.year_id &&
-        values?.exam_id
-      ) {
-        const query = {
-          grade_id: values?.grade_id,
-          section_id: values?.section_id,
-          year_id: values?.year_id,
-          exam_id: values?.exam_id,
-        };
-        await getDetailsHandler(query);
-      }
-    })();
-  }, [
-    values?.grade_id,
-    values?.year_id,
-    values?.section_id,
-    values?.exam_id,
-    values?.stream_id,
-    values?.level_id,
-  ]);
-  useEffect(() => {
-    setFieldValue(
-      "marks",
-      students?.map((e) => {
-        if (lists?.[e?.id]) {
-          return ResultFormikValue?.marksValues(lists?.[e?.id]);
-        } else {
-          return ResultFormikValue?.marksValues({
-            student_id: e?.id,
-          });
-        }
-      }),
+  const examSubjects = useMemo(() => {
+    if (!values?.exam_id) return [];
+
+    let selectedExam = gradeExamOptions?.find(
+      (e) => e?.exam_id === values?.exam_id,
     );
-  }, [students, lists]);
-  useEffect(() => {
-    let newMarks: Partial<ResultsInterface[]> = [...values?.marks];
-    newMarks = newMarks?.map((e) => {
-      values?.subject_id?.find((i) => {
-        const isAlreadyIncluded = e?.subjects?.some((s) => s?.subject_id === i);
-        if (!isAlreadyIncluded) {
-          e?.subjects?.push({
-            subject_id: i,
-          });
-        }
-      });
-      return e;
-    });
-    setFieldValue("marks", newMarks);
-  }, [values?.subject_id]);
-  const { gradeExamOptions } = useOptionHook({
-    year_id: values?.year_id,
-    grade_id: values?.grade_id,
-    fetchGradeExam: true,
-  });
+
+    return selectedExam?.details
+      ?.sort((a, b) => {
+        let aSubPriority = subjectOptionsObject[a?.subject_id]?.priority;
+        let bSubPriority = subjectOptionsObject[b?.subject_id]?.priority;
+        return aSubPriority - bSubPriority;
+      })
+      .map((e) => e);
+  }, [values?.exam_id]);
 
   const getSubjectFullMarks = (subjectId: string) => {
-    const subjectExamDetails = examRoutine?.details?.find(
+    const subjectExamDetails = examSubjects?.find(
       (e) => e?.subject_id === subjectId,
     );
-    const havePr = !!subjectExamDetails?.full_marks?.pr;
-    const haveTh = !!subjectExamDetails?.full_marks?.th;
+    const havePr =
+      !!subjectExamDetails?.full_marks?.pr &&
+      profileDetails?.preference?.marks_category?.some(
+        (e) => e === MarkCategoryEnum.PRACTICAL,
+      );
+    const haveTh =
+      !!subjectExamDetails?.full_marks?.th &&
+      profileDetails?.preference?.marks_category?.some(
+        (e) => e === MarkCategoryEnum.THEORY,
+      );
+    const haveCAS =
+      !!subjectExamDetails?.full_marks?.cas &&
+      profileDetails?.preference?.marks_category?.some(
+        (e) => e === MarkCategoryEnum.CAS,
+      );
     return {
-      prFullMarks: subjectExamDetails?.full_marks?.pr,
-      thFullMarks: subjectExamDetails?.full_marks?.th,
+      prFullMarks:
+        typeof subjectExamDetails?.full_marks?.pr === "string"
+          ? parseInt(subjectExamDetails?.full_marks?.pr)
+          : subjectExamDetails?.full_marks?.pr,
+      thFullMarks:
+        typeof subjectExamDetails?.full_marks?.th === "string"
+          ? parseInt(subjectExamDetails?.full_marks?.th)
+          : subjectExamDetails?.full_marks?.th,
+      casFullMarks:
+        typeof subjectExamDetails?.full_marks?.cas === "string"
+          ? parseInt(subjectExamDetails?.full_marks?.cas)
+          : subjectExamDetails?.full_marks?.cas,
+      prPassMarks:
+        typeof subjectExamDetails?.pass_marks?.pr === "string"
+          ? parseInt(subjectExamDetails?.pass_marks?.pr)
+          : subjectExamDetails?.pass_marks?.pr,
+      thPassMarks:
+        typeof subjectExamDetails?.pass_marks?.th === "string"
+          ? parseInt(subjectExamDetails?.pass_marks?.th)
+          : subjectExamDetails?.pass_marks?.th,
+      casPassMarks:
+        typeof subjectExamDetails?.pass_marks?.cas === "string"
+          ? parseInt(subjectExamDetails?.pass_marks?.cas)
+          : subjectExamDetails?.pass_marks?.cas,
       havePr,
       haveTh,
+      haveCAS,
     };
   };
-  const tempMarks = useMemo(() => [...values?.marks], [values?.marks]);
+
   const showLists =
     values?.grade_id &&
     values?.year_id &&
     values?.exam_id &&
-    values?.marks?.length > 0 &&
-    subjectOptions?.length > 0;
-  const showNoExamMessage =
-    values?.year_id && values?.exam_id && !subjectOptions?.length;
-  return (
-    <>
-      <div className={"grid grid-cols-4 gap-2 items-start"}>
-        <GradeGroupForm showLabel inputSize={"sm"} />
-        <MySelectField
-          inputSize={"sm"}
-          isRequired
-          option={{
-            selectOptions: decodeGradeExamOptionsHandler(
-              gradeExamOptions,
-              examOptionsObject,
-              true,
-            ),
-          }}
-          disabled={!values?.year_id || !values?.grade_id}
-          label={"Exam"}
-          name={"exam_id"}
-        />
-        <MySelectField
-          inputSize={"sm"}
-          option={{
-            selectOptions: subjectOptions,
-          }}
-          label={"Subjects"}
-          name={"subject_id"}
-          disabled={!values?.exam_id}
-        />
-      </div>
-      <div className={"flex items-center gap-5 col-span-2 "}>
-        <span className={"input_label text-[14px]"}>Marks Category</span>
-        <MyCheckInput name={"haveTheoryMarks"} inputSize={"md"} label={"TH"} />
-        <MyCheckInput
-          name={"havePracticalMarks"}
-          inputSize={"md"}
-          label={"PR"}
-        />
-      </div>
-      {showLists && (
-        <div className={"w-full overflow-y-scroll"}>
-          <table
-            className={
-              "studentAttendance table text-[14px] rounded-md  table-auto overflow-x-scroll w-full"
-            }
-          >
-            <tr>
-              <th rowSpan={2} className={"w-[100px]"}>
-                Roll No.
-              </th>
-              <th rowSpan={2} className={"w-[30%]"}>
-                Student Name
-              </th>
-              <th className={"w-[100px]"} rowSpan={2}>
-                Symbol Number
-              </th>
+    values?.subject_id &&
+    values?.marks?.length > 0;
+
+  const {
+    havePr,
+    haveTh,
+    haveCAS,
+    thFullMarks,
+    prFullMarks,
+    casFullMarks,
+    casPassMarks,
+    thPassMarks,
+    prPassMarks,
+  } = getSubjectFullMarks(values?.subject_id);
+
+  const subjectOptions: SelectOptionInterface[] = (() => {
+    return examSubjects?.map((e) => {
+      return {
+        label: `[${subjectOptionsObject[e?.subject_id]
+          ?.code}] ${subjectOptionsObject[e?.subject_id]?.name}`,
+        value: e?.subject_id,
+      };
+    });
+  })();
+
+  const ResultListTable = useMemo(() => {
+    if (isMarkSet) {
+      return (
+        <VirtualTableComponent
+          height={500}
+          headers={[
+            "SN.",
+            "Roll no.",
+            "Student",
+            ...[
+              haveTh ? `Theory [FM:${thFullMarks}]  [PM=${thPassMarks}]` : "",
+            ],
+            ...[
+              havePr
+                ? `Practical [FM:${prFullMarks}]  [PM=${prPassMarks}]`
+                : "",
+            ],
+            ...[haveCAS ? `CAS [FM:${casFullMarks}] [PM=${casPassMarks}]` : ""],
+          ]}
+          totalCount={values?.marks.length}
+          itemContent={(index) => {
+            const student = values?.marks?.[index];
+            if (!student) return null;
+            return (
               <>
-                {values?.subject_id?.map((e, key) => {
-                  const { havePr, haveTh } = getSubjectFullMarks(e);
-
-                  const colSpan =
-                    values?.haveTheoryMarks &&
-                    havePr &&
-                    haveTh &&
-                    values?.havePracticalMarks
-                      ? 2
-                      : 1;
-                  return (
-                    <th
-                      style={{ textAlign: "center" }}
-                      colSpan={colSpan}
-                      key={key + subjectOptionsObject[e]?.id + e}
-                    >
-                      {subjectOptionsObject[e]?.name}
-                    </th>
-                  );
-                })}
-              </>
-            </tr>
-            {values?.subject_id?.length > 0 && (
-              <tr>
-                <>
-                  {values?.subject_id?.map((e, key) => {
-                    return (
-                      <>
-                        {values?.haveTheoryMarks ? (
-                          <th
-                            style={{ textAlign: "center", width: "80px" }}
-                            key={key + e + "th"}
-                          >
-                            TH
-                          </th>
-                        ) : (
-                          <></>
-                        )}
-                        {values?.havePracticalMarks ? (
-                          <th
-                            style={{ textAlign: "center", width: "80px" }}
-                            key={key + e + "pr"}
-                          >
-                            PR
-                          </th>
-                        ) : (
-                          <></>
-                        )}
-                        {!values?.haveTheoryMarks &&
-                        !values?.havePracticalMarks ? (
-                          <td key={key + e + "empty"}></td>
-                        ) : (
-                          <></>
-                        )}
-                      </>
-                    );
-                  })}
-                </>
-              </tr>
-            )}
-
-            <tbody>
-              {tempMarks?.map((e, key) => {
-                return (
-                  <ResultRowComponent
-                    getSubjectFullMarks={getSubjectFullMarks}
-                    key={key}
-                    index={key}
+                <td>{index + 1}.</td>
+                <td className={"w-[100px]"}>{student?.roll_no || "-"}</td>
+                <td>
+                  <UserTableProfile
+                    user_id={student?.id}
+                    configuration={{
+                      show_role: true,
+                    }}
+                    details={{
+                      firstName: student?.first_name,
+                      middleName: student?.middle_name,
+                      lastName: student?.last_name,
+                      profile: student?.image,
+                      role: student?.registration_no,
+                    }}
                   />
-                );
-              })}
-            </tbody>
-          </table>
+                </td>
+
+                {haveTh ? (
+                  <td className={"w-[100px]"}>
+                    <MyTextField
+                      maxNumber={thFullMarks}
+                      disabled={!haveTh}
+                      type={"number"}
+                      inputSize={"sm"}
+                      placeholder={"00.00"}
+                      name={`marks.${index}.obtained_marks.th`}
+                    />
+                  </td>
+                ) : (
+                  <></>
+                )}
+                {havePr ? (
+                  <td className={"w-[100px]"}>
+                    <MyTextField
+                      disabled={!haveTh}
+                      maxNumber={prFullMarks}
+                      type={"number"}
+                      inputSize={"sm"}
+                      placeholder={"00.00"}
+                      name={`marks.${index}.obtained_marks.pr`}
+                    />
+                  </td>
+                ) : (
+                  <></>
+                )}
+                {haveCAS ? (
+                  <td className={"w-[150px]"}>
+                    <MyTextField
+                      disabled={!haveTh}
+                      maxNumber={casFullMarks}
+                      type={"number"}
+                      inputSize={"sm"}
+                      placeholder={"00.00"}
+                      name={`marks.${index}.obtained_marks.cas`}
+                    />
+                  </td>
+                ) : (
+                  <></>
+                )}
+              </>
+            );
+          }}
+        />
+      );
+    }
+    return <></>;
+  }, [isMarkSet, havePr, haveTh, haveCAS]);
+
+  return (
+    <div
+      className={"grid  gap-2 h-full"}
+      style={{
+        gridTemplateColumns: "220px 1fr",
+      }}
+    >
+      <div className={" h-full bg-white p-2 shadow-sm"}>
+        <SelectGradeExamComponent
+          examOptions={gradeExamOptions}
+          subjectOptions={subjectOptions}
+        />
+      </div>
+      {values?.subject_id ? (
+        <div className={"flex flex-col gap-4  bg-white p-4 rounded-md"}>
+          <div className={"flex items-center justify-between"}>
+            <div className={"font-displaySemiBold text-[16px]"}>
+              '{subjectOptionsObject?.[values?.subject_id]?.name}' Subject Marks
+            </div>
+          </div>
+
+          {showLists ? (
+            <>
+              {ResultListTable}
+              <FormSubmitButtonsComponent
+                haveCancelButton={false}
+                submitButton={{
+                  title: "Save",
+                }}
+                cancelButton={{ disable: true }}
+              />
+            </>
+          ) : (
+            <div className={"text-center text-[14px] text-gray-500"}>
+              No students record found
+            </div>
+          )}
         </div>
+      ) : (
+        <div></div>
       )}
-      {showNoExamMessage && (
-        <div className={"text-center text-[14px] text-gray-300"}>
-          Grade exam not found
-        </div>
-      )}
-    </>
+    </div>
   );
 }
-const ResultRowComponent = ({
-  index,
-  getSubjectFullMarks,
+
+const SelectGradeExamComponent = ({
+  examOptions,
+  subjectOptions,
 }: {
-  index: number;
-  getSubjectFullMarks(id: string): {
-    prFullMarks: any;
-    thFullMarks: any;
-    havePr: boolean;
-    haveTh: boolean;
-  };
+  examOptions: GradeExamInterface[];
+  subjectOptions: SelectOptionInterface[];
 }) => {
-  const { values } = useFormikContext<ResultFormikInterface>();
-  const { students } = useContext(ResultDataContext);
-  const studentDetails = students?.find(
-    (e) => e?.id == values?.marks[index]?.student_id,
-  );
-  const selectedSubjects = useMemo(
-    () => [...values?.subject_id],
-    [values?.subject_id],
-  );
+  const { values, setFieldValue } = useFormikContext<ResultFormikInterface>();
+  const {
+    optionObjects: { subjectOptionsObject, examOptionsObject },
+  } = useContext(OptionContext);
+
   return (
-    <tr>
-      <td>{studentDetails?.roll_no || "-"}</td>
-      <td>{getFullNameHandler(studentDetails)}</td>
-      <td>{studentDetails?.symbol_no || "-"}</td>
-      {selectedSubjects?.map((e, subjectIndex) => {
-        const { prFullMarks, thFullMarks, havePr, haveTh } =
-          getSubjectFullMarks(e);
-        return (
+    <div className={"flex flex-col gap-2 bg-white"}>
+      <GradeGroupForm showLabel inputSize={"sm"} />
+      <MySelectField
+        inputSize={"sm"}
+        isRequired
+        option={{
+          selectOptions: decodeGradeExamOptionsHandler(
+            examOptions,
+            examOptionsObject,
+            true,
+          ),
+          callbackHandler(value) {
+            setFieldValue("subject_id", "");
+          },
+        }}
+        disabled={!values?.year_id || !values?.grade_id}
+        label={"Exam"}
+        name={"exam_id"}
+      />
+      <>
+        {values?.exam_id ? (
           <>
-            {values?.haveTheoryMarks ? (
-              <td key={e + studentDetails?.id + subjectIndex + "th"}>
-                <div
-                  style={{
-                    width: "80px",
-                  }}
-                >
-                  <MyTextField
-                    disabled={!haveTh}
-                    type={"number"}
-                    maxNumber={thFullMarks}
-                    inputSize={"sm"}
-                    placeholder={"00.00"}
-                    name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.th`}
-                  />
-                </div>
-              </td>
-            ) : (
-              <></>
-            )}
-            {values?.havePracticalMarks ? (
-              <td key={e + studentDetails?.id + subjectIndex + "pr"}>
-                <div
-                  style={{
-                    width: "80px",
-                  }}
-                >
-                  <MyTextField
-                    type={"number"}
-                    disabled={!havePr}
-                    maxNumber={prFullMarks}
-                    inputSize={"sm"}
-                    placeholder={"00.00"}
-                    name={`marks.${index}.subjects.${subjectIndex}.obtained_marks.pr`}
-                  />
-                </div>
-              </td>
-            ) : (
-              <></>
-            )}
-            {!values?.haveTheoryMarks && !values?.havePracticalMarks ? (
-              <td key={e + studentDetails?.id + subjectIndex + "empty"}></td>
-            ) : (
-              <></>
-            )}
+            <span className={"font-displaySemiBold text-[14px]"}>Subjects</span>
+            <div>
+              {subjectOptions?.map((subject, key) => {
+                const isSelected = subject?.value === values?.subject_id;
+                return (
+                  <div
+                    className={`cursor-pointer p-2 ${
+                      isSelected ? "bg-blue-500 text-white" : "bg-gray-50 "
+                    } hover:bg-blue-500 hover:text-white text-[14px] border-b-[1px]`}
+                    onClick={() => setFieldValue("subject_id", subject?.value)}
+                  >
+                    {subject?.label}
+                  </div>
+                );
+              })}
+            </div>
           </>
-        );
-      })}
-    </tr>
+        ) : (
+          <></>
+        )}
+      </>
+    </div>
   );
 };
 

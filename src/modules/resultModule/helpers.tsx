@@ -1,33 +1,27 @@
-import { ResultsInterface } from "interfaces";
 import * as yup from "yup";
-import { GradeGroupFormik } from "../../utils";
+import { GradeGroupFormik } from "utils";
+import { ResultsRowInterface } from "./interfaces";
 
 export const ResultFormikValue = {
-  marksValues: (values: Partial<ResultsInterface>) => {
+  marksValues: (values: Partial<ResultsRowInterface>) => {
     return {
+      ...values,
       student_id: values?.student_id,
-      subjects:
-        values?.subjects?.map((e) => {
-          return {
-            subject_id: e?.subject_id || "",
-            obtained_marks: {
-              th: e?.obtained_marks?.th,
-              pr: e?.obtained_marks?.pr,
-              cas: e?.obtained_marks?.cas,
-            },
-          };
-        }) || [],
+      subject_id: values?.subject_id || "",
+      obtained_marks: {
+        th: values?.obtained_marks?.th,
+        pr: values?.obtained_marks?.pr,
+        cas: values?.obtained_marks?.cas,
+      },
     };
   },
-  initialValues: (values) => {
+  initialValues: (values: any) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       ...GradeGroupFormik.initialValue(values),
-      subject_id: [],
+      subject_id: "",
       exam_id: "",
       marks: [],
-      haveTheoryMarks: true,
-      havePracticalMarks: true,
     };
   },
   validationSchema: yup
@@ -38,14 +32,13 @@ export const ResultFormikValue = {
       exam_id: yup.string().required("Exam is required"),
       marks: yup.array().of(
         yup.object().shape({
-          student_id: yup.string().required("Exam is required"),
-          subjects: yup.array().of(
-            yup.object().shape({
-              subject_id: yup.string().required("Subject is required"),
-              obtained_marks: yup.object().shape({}),
-            })
-          ),
-        })
+          student_id: yup.string().required("Student is required"),
+          obtained_marks: yup.object().shape({
+            th: yup.number().min(0, " "),
+            pr: yup.number().min(0, " "),
+            cas: yup.number().min(0, " "),
+          }),
+        }),
       ),
     })
     .concat(GradeGroupFormik?.validationSchema),
