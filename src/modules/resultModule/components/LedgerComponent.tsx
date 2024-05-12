@@ -27,7 +27,7 @@ function LedgerComponent() {
   const examSubjects: ReportExamSubjectsInterface[] = useMemo(() => {
     let subjects = [];
     const examSubjects = gradeExamOptions?.find(
-      (e) => e?.exam_id === values?.exam_id
+      (e) => e?.exam_id === values?.exam_id,
     )?.details;
     if (!examSubjects) {
       return [];
@@ -108,7 +108,7 @@ function LedgerComponent() {
                       dataIndex: "result",
                       render: (results) => {
                         const resultDetails: ResultInterface = results?.find(
-                          (r) => r?.subject?.id == exam_subject?._id
+                          (r) => r?.subject?.id == exam_subject?._id,
                         );
                         switch (colsKey) {
                           case 0:
@@ -195,7 +195,7 @@ function LedgerComponent() {
         from={"ledger"}
         printHandler={hasReportData && exportHandler}
       />
-      {data?.length ? (
+      {data?.length && values?.grade_id && values?.exam_id ? (
         <div className={"overflow-x-scroll w-full"}>
           <Table
             bordered

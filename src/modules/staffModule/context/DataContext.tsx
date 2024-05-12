@@ -29,12 +29,12 @@ interface ContextInterface {
     editTeachingDetailsHandler(
       values,
       actions?: FormikHelpers<TeachingDetailsInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     editStaffHandler(
       values,
       actions?: FormikHelpers<StaffInterface>,
-      callback?: HandlerCallbackInterface
+      callback?: HandlerCallbackInterface,
     );
     deleteStaffHandler(itemID: string, callback?: HandlerCallbackInterface);
   };
@@ -91,7 +91,7 @@ const DataContextProvider = () => {
         setLoading(true);
         const res = await getApi(
           apiUrl.staff.get_teachingDetails(year_id),
-          query
+          query,
         );
         setTeachingDetails(res?.data);
       } catch (err) {
@@ -145,7 +145,7 @@ const DataContextProvider = () => {
     editStaffHandler: async (
       values,
       actions: FormikHelpers<StaffInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -170,7 +170,7 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
@@ -182,7 +182,7 @@ const DataContextProvider = () => {
     editTeachingDetailsHandler: async (
       values,
       actions: FormikHelpers<TeachingDetailsInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -200,7 +200,7 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
         if (typeof callback.onError === "function") {
           await callback.onError(err);
@@ -211,11 +211,11 @@ const DataContextProvider = () => {
     },
     deleteStaffHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this Staff?"
+          "Are you sure you want to delete this Staff?",
         );
         if (!isConfirm) {
           return;
@@ -238,11 +238,11 @@ const DataContextProvider = () => {
     },
     assignUserLevelHandler: async (
       values,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to change the access level?"
+          "Are you sure you want to change the access level?",
         );
         if (!isConfirm) {
           return;
@@ -265,20 +265,20 @@ const DataContextProvider = () => {
     },
     bulkAssignUserLevelHandler: async (
       values,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
         let res: any = await postApi(
           apiUrl.userLevel?.post_assignUserLevelBulk,
-          values
+          values,
         );
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
         setSuccessState(
           true,
-          res?.message || "User Level assigned successfully"
+          res?.message || "User Level assigned successfully",
         );
       } catch (err) {
         setErrorState(true, err?.message);

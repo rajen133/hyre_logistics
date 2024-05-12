@@ -1,7 +1,9 @@
 export enum AttendanceStatusEnum {
-  onTime = 1,
-  late = 2,
+  ABSENT = 0,
+  PRESENT = 1, // on time
+  LATE = 2,
 }
+
 export interface AttendanceInterface {
   id: string;
   year_id: string;

@@ -79,7 +79,7 @@ function StaffTableColumns({
       },
     },
     attributeStatus?.[StaffAttributeEnum.USER_LEVEL] && {
-      title: "User level",
+      title: "User Role",
       sort: {
         dataIndex: "user_level_id",
       },
@@ -106,13 +106,13 @@ function StaffTableColumns({
       },
     },
     attributeStatus?.[StaffAttributeEnum.EMERGENCY_CONTACT_NO] && {
-      title: "Emergency Contact No.",
+      title: "Emergency Contact",
       render(renderData) {
         return <>{renderData?.emergency_contact_person_contact_no || "-"}</>;
       },
     },
     attributeStatus?.[StaffAttributeEnum.CONTACT_NO] && {
-      title: "Contact No.",
+      title: "Contact",
       render(renderData) {
         return <>{renderData?.contact_no || "-"}</>;
       },

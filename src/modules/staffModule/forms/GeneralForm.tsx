@@ -264,7 +264,7 @@ function GeneralForm() {
             isRequired
             name={"contact_no"}
             placeholder={"eg: 977"}
-            label={"Contact No."}
+            label={"Contact"}
           />
           <MyTextField
             inputSize={"sm"}

@@ -1,12 +1,19 @@
-import { GradeGroupFieldInterface, ResultsInterface } from "interfaces";
+import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
 
+export interface ResultsRowInterface extends StudentInterface {
+  student_id?: string;
+  subject_id?: string;
+  obtained_marks?: {
+    th?: number;
+    pr?: number;
+    cas?: number;
+  };
+}
 export interface ResultFormikInterface extends GradeGroupFieldInterface {
-  subject_id: string[];
+  subject_id: string;
   exam_id: string;
   marks_category: string;
-  havePracticalMarks: boolean;
-  haveTheoryMarks: boolean;
-  marks: Partial<ResultsInterface>[];
+  marks: Partial<ResultsRowInterface>[];
 }
 
 interface MarksInterface {

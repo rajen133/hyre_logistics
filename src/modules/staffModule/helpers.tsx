@@ -214,9 +214,9 @@ export const StaffFormikValue = {
       .required("The relation field is required."),
     emergency_contact_person_contact_no: yup
       .string()
-      .min(10, "Invalid contact no.")
-      .max(10, "Invalid contact no.")
-      .required("The contact no field is required."),
+      .min(10, "Invalid contact")
+      .max(10, "Invalid contact")
+      .required("The contact field is required."),
     position_id: yup.string().required("The position field is required."),
     year_id: yup.string().required("The year field is required."),
     nationality: yup.string().required("Nationality is required"),

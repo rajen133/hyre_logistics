@@ -110,6 +110,11 @@ export default function MyTextField({
         <input
           {...field}
           {...props}
+          onBlur={() => {
+            if (maxNumber < field?.value && props?.type === "number") {
+              helpers.setValue("");
+            }
+          }}
           onChange={onChangeHandler}
           id={props?.name}
           className={` input_style rounded-md border-gray-200 border-2  ${

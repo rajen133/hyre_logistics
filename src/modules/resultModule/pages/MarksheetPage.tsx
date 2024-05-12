@@ -37,7 +37,9 @@ function MarksheetPage() {
     setLoading(false);
   };
   const hasReportData =
-    typeof report === "object" && Object.keys(report?.results || {}).length > 0;
+    typeof report === "object" &&
+    Object.keys(report?.results || {}).length > 0 &&
+    isSubmittedBefore;
   const formInitialValues = useMemo(() => {
     if (!isStudentRole) return {};
     const currentGradeDetails = profileDetails?.entity?.current_grade_details;
@@ -75,6 +77,7 @@ function MarksheetPage() {
             return (
               <Form className={"flex flex-col gap-5"}>
                 <LedgerFilterComponent
+                  setSubmitHandler={setSubmittedBefore}
                   hideSchoolDetails={isStudentRole}
                   printHandler={hasReportData && handlePrint}
                 />
@@ -84,7 +87,7 @@ function MarksheetPage() {
                   </div>
                 ) : !hasReportData ? (
                   <div className={"text-center mt-5 text-gray-500"}>
-                    {values?.exam_id
+                    {values?.exam_id && isSubmittedBefore
                       ? "The result is not published yet, please contact the administration for more information."
                       : ""}
                   </div>

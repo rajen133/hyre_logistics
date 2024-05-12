@@ -48,7 +48,7 @@ function DashboardPage() {
       getEventHandler,
       getNoticeHandler,
       getStudentAttendanceHandler,
-      getTodaysAttendanceHandler,
+      getTodayAttendanceHandler,
       addNoticeHandler,
       getAssignmentHandler,
     },
@@ -70,7 +70,7 @@ function DashboardPage() {
     }
     if (isAdmin || haveAttendanceAccess) {
       getStudentAttendanceHandler();
-      getTodaysAttendanceHandler({
+      getTodayAttendanceHandler({
         date: moment().format("YYYY-MM-DD"),
       });
     }
@@ -136,10 +136,7 @@ function DashboardPage() {
         {(isAdmin || haveAttendanceAccess) && (
           <div className={"grid grid-cols-12 gap-5"}>
             <div className="col-span-4">
-              <AttendancePieComponent
-                title={"Student Attendance - Today "}
-                attendanceData={attendance.studentTodaysAttendance}
-              />
+              <AttendancePieComponent title={"Student Attendance - Today "} />
             </div>
             <div className="col-span-8">
               <AttendanceBarComponent

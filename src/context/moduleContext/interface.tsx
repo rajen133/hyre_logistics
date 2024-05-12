@@ -17,7 +17,29 @@ export interface DashboardContextInterface {
     teacherAttendance: DashboardAttendanceInterface[];
     staffAttendance: DashboardAttendanceInterface[];
     studentAttendance: {};
-    studentTodaysAttendance: {};
+    studentTodayAttendance: {
+      absent: number;
+      present: number;
+      late: number;
+      absentDetails: {
+        grade_id: string;
+        level_id: string;
+        stream_id: string;
+        total: number;
+      }[];
+      presentDetails: {
+        grade_id: string;
+        level_id: string;
+        stream_id: string;
+        total: number;
+      }[];
+      lateDetails: {
+        grade_id: string;
+        level_id: string;
+        stream_id: string;
+        total: number;
+      }[];
+    };
   };
   events: {
     [date: string]: EventInterface[];
@@ -30,7 +52,7 @@ export interface DashboardContextInterface {
     getAssignmentHandler(query: any): any;
     getNoticeHandler(): any;
     getStudentAttendanceHandler(): any;
-    getTodaysAttendanceHandler(query: any): any;
+    getTodayAttendanceHandler(query: any): any;
     noticeSeenHandler(notice_id: string): any;
     addNoticeHandler(notice: NoticeInterface): any;
   };

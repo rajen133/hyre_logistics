@@ -35,7 +35,7 @@ export interface PreferenceInterface {
     primary_color?: string;
     border_color?: string;
   };
-  show_side_bar?: boolean;
+  hide_side_bar?: boolean;
   features?: {
     show_house: boolean;
     show_level: boolean;

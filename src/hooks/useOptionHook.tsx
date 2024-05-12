@@ -244,6 +244,7 @@ function UseOptionHook(props?: PropsInterface) {
     query?: {
       stream_id: string;
       level_id: string;
+      section_id?: string;
     },
   ): Promise<StudentInterface[]> => {
     try {
@@ -253,6 +254,7 @@ function UseOptionHook(props?: PropsInterface) {
         year_id: year_id,
         stream_id: query?.stream_id,
         level_id: query?.level_id,
+        section_id: query?.section_id,
       });
       setStudents(res?.data);
       return res?.data;

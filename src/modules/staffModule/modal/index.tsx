@@ -1,2 +1,3 @@
 import AssignUserLevelModal from "./AssignUserLevelModal";
-export { AssignUserLevelModal };
+import AssignMultipleUserLevelModal from "./AssignMultipleUserLevelModal";
+export { AssignUserLevelModal, AssignMultipleUserLevelModal };

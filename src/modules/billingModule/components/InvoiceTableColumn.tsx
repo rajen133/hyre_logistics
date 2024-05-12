@@ -53,9 +53,12 @@ function InvoiceTableColumn(
     {
       title: "Generated Date",
       render(renderData) {
+        if (!renderData?.generated_at) {
+          return <span>-</span>;
+        }
         return (
-          <span>
-            {moment(renderData?.generated_at).format("YYYY-MM-DD hh:mm:ss A") ||
+          <span className={"text-[14px]"}>
+            {moment(renderData?.generated_at).format("YYYY-MM-DD hh:mm A") ||
               "-"}
           </span>
         );
@@ -64,10 +67,12 @@ function InvoiceTableColumn(
     {
       title: "Printed Date",
       render(renderData) {
+        if (!renderData?.printed_at) {
+          return <span>-</span>;
+        }
         return (
-          <span>
-            {moment(renderData?.printed_at).format("YYYY-MM-DD hh:mm:ss A") ||
-              "-"}
+          <span className={"text-[14px]"}>
+            {moment(renderData?.printed_at).format("YYYY-MM-DD hh:mm A") || "-"}
           </span>
         );
       },

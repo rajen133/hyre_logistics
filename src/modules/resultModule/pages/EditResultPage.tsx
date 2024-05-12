@@ -1,7 +1,6 @@
 import React, { useContext } from "react";
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
-import { FormSubmitButtonsComponent } from "components";
 
 import { ResultDataContext } from "../context";
 import { ResultForm } from "../components";
@@ -13,29 +12,29 @@ function EditResultPage() {
     handlers: { editDetailsHandler },
   } = useContext(ResultDataContext);
 
-  const submitHandler = (value, actions) => {
-    let payload: ResultFormikInterface = { ...value };
-    let marks = [];
-    payload?.marks?.forEach((e) => {
-      const identicalSubjectMarks = e?.subjects?.map((subject) => {
-        return {
+  const submitHandler = (values: any, actions) => {
+    let payload = {
+      year_id: values?.year_id,
+      grade_id: values?.grade_id,
+      ...(values?.stream_id ? { stream_id: values?.stream_id } : {}),
+      ...(values?.level_id ? { level_id: values?.level_id } : {}),
+      ...(values?.section_id ? { section_id: values?.section_id } : {}),
+      exam_id: values?.exam_id,
+      marks: [],
+    };
+    const marks = [];
+
+    values?.marks?.forEach((e) => {
+      if (e?.obtained_marks?.th || e?.obtained_marks?.pr) {
+        marks.push({
           student_id: e?.student_id,
-          subject_id: subject?.subject_id,
+          subject_id: values?.subject_id,
           obtained_marks: {
-            th: subject?.obtained_marks?.th,
-            pr: subject?.obtained_marks?.pr,
+            th: e?.obtained_marks?.th,
+            pr: e?.obtained_marks?.pr,
           },
-        };
-      });
-      identicalSubjectMarks?.forEach((e) => {
-        // push only if subjectID is selected
-        if (
-          payload?.subject_id?.includes(e?.subject_id) &&
-          (e?.obtained_marks?.pr || e?.obtained_marks?.th)
-        ) {
-          marks.push(e);
-        }
-      });
+        });
+      }
     });
     payload.marks = marks;
 
@@ -45,13 +44,14 @@ function EditResultPage() {
   };
   return (
     <PageTemplate
-      title={"Create Result"}
+      transparentBg
+      title={"Grade wise marks"}
       breadcrumb={[
         {
-          name: "Question",
+          name: "Result",
         },
         {
-          name: "Add",
+          name: "Grade wise marks",
         },
       ]}
     >
@@ -60,20 +60,9 @@ function EditResultPage() {
         validationSchema={ResultFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
-        {({ values }) => {
-          return (
-            <Form
-              className={
-                "flex flex-col gap-5 overflow-x-scroll hideScroll w-full"
-              }
-            >
-              <ResultForm />
-              {values?.marks?.length > 0 && values?.subject_id?.length > 0 && (
-                <FormSubmitButtonsComponent />
-              )}
-            </Form>
-          );
-        }}
+        <Form className={"overflow-x-scroll hideScroll w-full h-full"}>
+          <ResultForm />
+        </Form>
       </Formik>
     </PageTemplate>
   );
