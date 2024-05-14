@@ -31,7 +31,7 @@ function AuthTemplate({ children }) {
         </div>
         <div className={"flex flex-col gap-2 items-center"}>
           <h1 className=" font-displayBold text-[22px]">
-            GSCAPS - "Empower, Engage and Excel"
+            GSCAPS - "Empower. Engage. Excel"
           </h1>
           <p className={"text-[16px] text-center"}>
             "Empower Education, Simplify Success: Unleash Potential with Our
