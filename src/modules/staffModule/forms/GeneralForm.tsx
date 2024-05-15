@@ -50,6 +50,18 @@ function GeneralForm() {
       return false;
     }
   }, [values?.nationality]);
+  useEffect(() => {
+    (async () => {
+      if (!values?.nationality) {
+        const nepaleseId = nationalityOptions?.find(
+          (e) => e?.sub_category == ConstantEnum.NEPALESE,
+        );
+        if (nepaleseId) {
+          await setFieldValue("nationality", nepaleseId?.id, false);
+        }
+      }
+    })();
+  }, [values?.nationality, nationalityOptions]);
 
   useEffect(() => {
     if (values?.same_as_permanent_address && values?.permanent_address) {

@@ -43,11 +43,6 @@ function GeneralForm() {
   const nationalityOptions = getInformationOptionHandler(
     InformationEnum.NATIONALITY,
   );
-  // const languageOptions = getInformationOptionHandler(InformationEnum.LANGUAGE);
-  // const casteOptions = getInformationOptionHandler(InformationEnum.CASTE);
-  // const disabilityOptions = getInformationOptionHandler(
-  //   InformationEnum.DISABILITY,
-  // );
   const bloodGroupOptions = getBloodGroupOptionsHandler();
   const isNepaleseNationality = useMemo(() => {
     return (
@@ -73,7 +68,7 @@ function GeneralForm() {
         setFieldValue("nationality", nepaleseId?.id, false);
       }
     }
-  }, [values?.nationality]);
+  }, [values?.nationality, nationalityOptions]);
   useEffect(() => {
     if (values?.same_as_permanent_address && values?.permanent_address) {
       setFieldValue("temporary_address", values?.permanent_address, false);

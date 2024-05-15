@@ -26,7 +26,7 @@ import {
   StudentFormAttributeParentNameEnum,
   StudentInterface,
 } from "interfaces";
-import { AppContext, OptionContext } from "context";
+import { OptionContext } from "context";
 import { useAuthorizationHook } from "hooks";
 
 function EditStudentPage() {
@@ -42,10 +42,7 @@ function EditStudentPage() {
       getStudentAttributeHandler,
     },
   } = useContext(StudentContext);
-  const {
-    state: { profileDetails },
-    handlers: { getCurrentProfileHandler },
-  } = useContext(AppContext);
+
   const {
     optionObjects: { yearOptionsObject },
   } = useContext(OptionContext);
