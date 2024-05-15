@@ -48,6 +48,7 @@ function ExamPage() {
           }}
           configuration={{
             showInLineFilterButton: true,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <AuthWrapper
                 hideChild

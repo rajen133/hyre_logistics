@@ -208,6 +208,7 @@ function StudentPage() {
               configuration={{
                 inputNumberColumns: 5,
                 showInLineFilterButton: true,
+                doSubmitOnChange: true,
                 filterLeftChildren: (
                   <div className={"flex gap-2 items-center"}>
                     <Popup

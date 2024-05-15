@@ -10,7 +10,6 @@ import {
   IconTypeEnum,
   BusinessPermissionEnum,
   StaffInterface,
-  StudentInterface,
 } from "interfaces";
 import {
   AuthWrapper,
@@ -23,7 +22,6 @@ import { StaffTableColumns } from "../components";
 import { StaffContext } from "../context";
 import { StaffAttributeEnum, StaffAttributeInterface } from "../interface";
 import Popup from "reactjs-popup";
-import { UpgradeGradeModel } from "../../studentModule/components";
 import { AssignMultipleUserLevelModal } from "../modal";
 
 function StaffPage() {
@@ -143,6 +141,8 @@ function StaffPage() {
           ) : (
             <FilterComponent
               configuration={{
+                doSubmitOnChange: true,
+                inputNumberColumns: 4,
                 filterRightChildren: (
                   <div className={"flex gap-2 items-center"}>
                     <Popup

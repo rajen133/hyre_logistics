@@ -49,6 +49,7 @@ function ExamSchedulePage() {
     >
       <div className={"flex flex-col gap-5"}>
         <Formik
+          enableReinitialize
           initialValues={{
             year_id: activeYear || "",
             grade_id: [],
@@ -63,49 +64,61 @@ function ExamSchedulePage() {
             setSubmitted(true);
           }}
         >
-          <Form className={"flex flex-col gap-2"}>
-            <div className={"grid grid-cols-3 gap-2 items-start"}>
-              <MySelectField
-                isRequired
-                inputSize={"sm"}
-                option={{
-                  selectOptions: decodeYearOptionsHandler(yearOptions),
-                }}
-                label={"Year"}
-                name={"year_id"}
-              />
-              <MySelectField
-                isRequired
-                inputSize={"sm"}
-                option={{
-                  selectOptions: decodeExamOptionsHandler(examOptions),
-                }}
-                label={"Exam"}
-                name={"exam_id"}
-              />
-              <MySelectField
-                inputSize={"sm"}
-                option={{
-                  selectOptions: decodeGradeOptionsHandler(gradeOptions),
-                }}
-                label={"Grade"}
-                name={"grade_id"}
-              />
-            </div>
-            <div className={"flex items-center justify-end gap-2"}>
-              {lists?.length > 0 && (
-                <MyButton
-                  size={"md"}
-                  colorType={"white"}
-                  type={"button"}
-                  onClick={() => toPDF()}
-                  name={"Download Schedule"}
-                  iconType={IconTypeEnum.DOWNLOAD}
-                />
-              )}
-              <MyButton size={"md"} type={"submit"} name={"Apply"} />
-            </div>
-          </Form>
+          {({ handleSubmit }) => {
+            return (
+              <Form className={"flex flex-col gap-2"}>
+                <div className={"grid grid-cols-3 gap-2 items-start"}>
+                  <MySelectField
+                    isRequired
+                    inputSize={"sm"}
+                    option={{
+                      selectOptions: decodeYearOptionsHandler(yearOptions),
+                      callbackHandler() {
+                        handleSubmit();
+                      },
+                    }}
+                    label={"Year"}
+                    name={"year_id"}
+                  />
+                  <MySelectField
+                    isRequired
+                    inputSize={"sm"}
+                    option={{
+                      selectOptions: decodeExamOptionsHandler(examOptions),
+                      callbackHandler() {
+                        handleSubmit();
+                      },
+                    }}
+                    label={"Exam"}
+                    name={"exam_id"}
+                  />
+                  <MySelectField
+                    inputSize={"sm"}
+                    option={{
+                      selectOptions: decodeGradeOptionsHandler(gradeOptions),
+                      callbackHandler() {
+                        handleSubmit();
+                      },
+                    }}
+                    label={"Grade"}
+                    name={"grade_id"}
+                  />
+                </div>
+                <div className={"flex items-center justify-end gap-2"}>
+                  {lists?.length > 0 && (
+                    <MyButton
+                      size={"md"}
+                      colorType={"white"}
+                      type={"button"}
+                      onClick={() => toPDF()}
+                      name={"Download Schedule"}
+                      iconType={IconTypeEnum.DOWNLOAD}
+                    />
+                  )}
+                </div>
+              </Form>
+            );
+          }}
         </Formik>
         {isLoading && (
           <div className={"text-center text-gray-300 text-[14px]"}>

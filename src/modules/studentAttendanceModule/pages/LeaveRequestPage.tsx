@@ -67,6 +67,7 @@ function LeaveRequestPage() {
           inputFields={{ haveDateFilter: true }}
           configuration={{
             showInLineFilterButton: true,
+            doSubmitOnChange: true,
             inputNumberColumns: 4,
             filterRightChildren: canRequestLeave && (
               <div>

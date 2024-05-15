@@ -16,13 +16,13 @@ import { AssignSubjectPayloadInterface } from "../interfaces";
 
 function AssignSubjectForm() {
   const { values } = useFormikContext<AssignSubjectPayloadInterface>();
-  console.log(values);
   return (
     <>
       <FormWrapperComponent
         title={"Subjects"}
         rightChildren={
           <MyCheckInput
+            inputSize={"sm"}
             name={"copy_previous_field"}
             label={"Copy the Previous field"}
           />
@@ -32,7 +32,7 @@ function AssignSubjectForm() {
           name={"subjects"}
           render={({ push, remove }) => {
             return (
-              <div className={"flex flex-col gap-2"}>
+              <div className={"flex flex-col gap-2 "}>
                 {values?.subjects?.map((e, index) => {
                   return (
                     <div
@@ -70,7 +70,7 @@ function AssignSubjectForm() {
                             cas: "",
                             pr: "",
                           },
-                        })
+                        }),
                       );
                     }}
                     iconType={IconTypeEnum.ADD}
@@ -95,13 +95,13 @@ function SubjectFormComponent({ index }: { index: number }) {
     options: { subjectOptions },
   } = useContext(OptionContext);
   const haveThCategory = profileDetails?.preference?.marks_category?.includes(
-    MarkCategoryEnum.THEORY
+    MarkCategoryEnum.THEORY,
   );
   const havePrCategory = profileDetails?.preference?.marks_category?.includes(
-    MarkCategoryEnum.PRACTICAL
+    MarkCategoryEnum.PRACTICAL,
   );
   const haveCasCategory = profileDetails?.preference?.marks_category?.includes(
-    MarkCategoryEnum.CAS
+    MarkCategoryEnum.CAS,
   );
 
   const getRemainingSubjectOptionsHandler = (): SubjectInterface[] => {
@@ -118,7 +118,7 @@ function SubjectFormComponent({ index }: { index: number }) {
 
         return acc;
       },
-      []
+      [],
     );
     return subjects;
   };
@@ -138,17 +138,17 @@ function SubjectFormComponent({ index }: { index: number }) {
               havePrCategory &&
                 setFieldValue(
                   `subjects.${index}.code.pr`,
-                  res?.code ? res?.code : ""
+                  res?.code ? res?.code : "",
                 );
               haveThCategory &&
                 setFieldValue(
                   `subjects.${index}.code.th`,
-                  res?.code ? res?.code : ""
+                  res?.code ? res?.code : "",
                 );
               haveCasCategory &&
                 setFieldValue(
                   `subjects.${index}.code.cas`,
-                  res?.code ? res?.code : ""
+                  res?.code ? res?.code : "",
                 );
             },
           }}

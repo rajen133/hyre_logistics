@@ -87,16 +87,16 @@ function BillSettingPage() {
                 name: "scope",
                 defaultValue: BillSettingScopeEnum.ALL,
                 options: getBillSettingScopeHandler(),
-                callbackHandler(value): any {
-                  onFilterSubmitHandler(value);
-                },
               },
             ],
           }}
           configuration={{
-            hideSubmitButton: true,
+            doSubmitOnChange: true,
             inputNumberColumns: 4,
             hideSubmitValuesInQuery: true,
+            onSubmitHandler(query?: any) {
+              onFilterSubmitHandler(query?.scope);
+            },
           }}
         />
         <div>

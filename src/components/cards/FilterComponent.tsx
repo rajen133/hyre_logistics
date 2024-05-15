@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import * as yup from "yup";
 import { useSearchParams } from "react-router-dom";
 
@@ -17,7 +17,7 @@ import {
   GradeGroupFormik,
   validateDateHandler,
 } from "utils";
-import { Form, Formik } from "formik";
+import { Form, Formik, useFormikContext } from "formik";
 import { AppContext, OptionContext } from "context";
 import { AD_BSForm, GradeGroupForm } from "contents";
 import { useAuthorizationHook, useOptionHook, usePageQueryHook } from "hooks";
@@ -278,6 +278,9 @@ function FilterComponent({
             {configuration?.filterLeftChildren}
           </div>
         )}
+        <PropsChildComponent
+          doSubmitOnChange={configuration?.doSubmitOnChange}
+        />
         <div
           className={`w-full flex  flex-row justify-between items-start gap-2`}
         >
@@ -523,7 +526,7 @@ function FilterComponent({
             )}
           </div>
           <div className={`flex items-end gap-2 mt-7`}>
-            {!configuration?.hideSubmitButton && (
+            {!configuration?.doSubmitOnChange && (
               <MyButton
                 type={"submit"}
                 name={configuration?.filterButtonTitle || "Apply"}
@@ -541,6 +544,21 @@ function FilterComponent({
       </Form>
     </Formik>
   );
+}
+
+function PropsChildComponent({
+  doSubmitOnChange,
+}: {
+  doSubmitOnChange: boolean;
+}) {
+  const { values, handleSubmit } = useFormikContext<any>();
+
+  useEffect(() => {
+    if (doSubmitOnChange) {
+      handleSubmit();
+    }
+  }, [values, doSubmitOnChange]);
+  return <></>;
 }
 
 export default FilterComponent;

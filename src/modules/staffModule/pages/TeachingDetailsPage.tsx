@@ -28,7 +28,7 @@ function TeachingDetailsPage() {
     Partial<GradeGroupFieldInterface>
   >({});
 
-  const submitHandler = async (formikValues, actions) => {
+  const submitHandler = async (formikValues: any, actions: any) => {
     const values: TeachingDetailsFormInterface = { ...formikValues };
     let tempRowData: TeachingDetailsInterface[] = [];
     values?.data?.forEach((e) => {
@@ -45,7 +45,7 @@ function TeachingDetailsPage() {
     let removedData: TeachingDetailsInterface[] = [];
     teachingDetails?.forEach((e) => {
       let isFound = tempRowData?.find(
-        (_e) => _e?.subject_id == e?.subject_id && _e?.staff_id === e?.staff_id
+        (_e) => _e?.subject_id == e?.subject_id && _e?.staff_id === e?.staff_id,
       );
       if (!isFound) {
         removedData.push({
@@ -65,11 +65,11 @@ function TeachingDetailsPage() {
       actions,
       {
         onSuccess() {},
-      }
+      },
     );
   };
 
-  const onFilterSubmitHandler = (values) => {
+  const onFilterSubmitHandler = (values: any) => {
     getTeachingDetailsHandler(values?.year_id, {
       ...GradeGroupFormik.initialValue(values),
     });
@@ -137,13 +137,14 @@ function TeachingDetailsPage() {
           configuration={{
             inputNumberColumns: 6,
             hideSubmitValuesInQuery: true,
+            doSubmitOnChange: true,
             onSubmitHandler: onFilterSubmitHandler,
           }}
         />
         <Formik
           enableReinitialize
           initialValues={TeachingDetailsFormikValues.initialValues(
-            FormInitialValue
+            FormInitialValue,
           )}
           validationSchema={TeachingDetailsFormikValues.validationSchema}
           onSubmit={submitHandler}
