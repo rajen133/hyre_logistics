@@ -1,13 +1,10 @@
-import React, { lazy } from "react";
-const NoticeContextProvider = lazy(() => import("./NoticeDataContext"));
-const SMSDataContextProvider = lazy(() => import("./SMSDataContext"));
-const NotificationDataContextProvider = lazy(
-  () => import("./NotificationDataContext"),
-);
+import React from "react";
 
-import { NoticeContext } from "./NoticeDataContext";
-import { SMSDataContext } from "./SMSDataContext";
-import { NotificationContext } from "./NotificationDataContext";
+import NoticeContextProvider, { NoticeContext } from "./NoticeDataContext";
+import SMSDataContextProvider, { SMSDataContext } from "./SMSDataContext";
+import NotificationDataContextProvider, {
+  NotificationContext,
+} from "./NotificationDataContext";
 import { Outlet } from "react-router-dom";
 
 export default function () {

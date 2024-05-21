@@ -1,0 +1,209 @@
+import React, { createContext, useContext, useState } from "react";
+
+import { Outlet } from "react-router-dom";
+import { Api } from "services";
+
+import { apiUrl } from "utils";
+import { AppContext } from "context";
+import { AttendanceStatusEnum } from "interfaces";
+
+import { ContextInterface } from "./interface";
+
+export const DataContext = createContext<ContextInterface>({
+  isDailyAggregateAttendanceLoading: false,
+  dailyAggregateAttendance: { none: [] },
+  handlers: {
+    getDailyAggregateAttendanceReportHandler: function (payload: any) {},
+  },
+});
+
+const DataContextProvider = () => {
+  const { getApi } = Api();
+  const {
+    handlers: { setErrorState },
+  } = useContext(AppContext);
+  const [
+    isDailyAggregateAttendanceLoading,
+    setDailyAggregateAttendanceLoading,
+  ] = useState(false);
+
+  const [dailyAggregateAttendance, setDailyAggregateAttendance] = useState<any>(
+    {},
+  );
+
+  const dataHandlers = {
+    async getDailyAggregateAttendanceReportHandler(payload?: any) {
+      try {
+        setDailyAggregateAttendanceLoading(true);
+        const res = await getApi(apiUrl.studentAttendance.dashboard, {
+          ...payload,
+          order_by_grades: true,
+          processed: true,
+        });
+        let data = {};
+        if (res?.data.length > 0) {
+          res?.data?.forEach((e: any) => {
+            e?.grades?.forEach((grade_details: any) => {
+              if (grade_details?.level_id) {
+                if (data?.[grade_details?.level_id]) {
+                  //   find and replace
+                  let findIndex = data?.[grade_details?.level_id]?.findIndex(
+                    (_e: any) =>
+                      _e?.grade_id == grade_details?.grade_id && _e?.stream_id
+                        ? _e?.stream_id == grade_details?.stream_id
+                        : true,
+                  );
+                  if (findIndex > -1) {
+                    data[grade_details?.level_id][findIndex] = {
+                      ...data[grade_details?.level_id][findIndex],
+                      ...(e.status === AttendanceStatusEnum.ABSENT
+                        ? {
+                            absent: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.PRESENT
+                        ? {
+                            present: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.LATE
+                        ? {
+                            late: e?.total,
+                          }
+                        : {}),
+                    };
+                  } else {
+                    data[grade_details?.level_id].push({
+                      grade_id: grade_details?.grade_id,
+                      stream_id: grade_details?.stream_id,
+                      ...(e.status === AttendanceStatusEnum.ABSENT
+                        ? {
+                            absent: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.PRESENT
+                        ? {
+                            present: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.LATE
+                        ? {
+                            late: e?.total,
+                          }
+                        : {}),
+                    });
+                  }
+                } else {
+                  data[grade_details?.level_id] = [
+                    {
+                      grade_id: grade_details?.grade_id,
+                      stream_id: grade_details?.stream_id,
+                      absent:
+                        e.status === AttendanceStatusEnum.ABSENT ? e?.total : 0,
+                      present:
+                        e.status === AttendanceStatusEnum.PRESENT
+                          ? e?.total
+                          : 0,
+                      late:
+                        e.status === AttendanceStatusEnum.LATE ? e?.total : 0,
+                    },
+                  ];
+                }
+              } else {
+                if (data?.["none"]) {
+                  //   find and replace
+                  let findIndex = data?.["none"]?.findIndex((_e: any) => {
+                    if (_e?.stream_id) {
+                      return (
+                        _e?.grade_id == grade_details?.grade_id &&
+                        _e?.stream_id == grade_details?.stream_id
+                      );
+                    } else {
+                      return _e?.grade_id == grade_details?.grade_id;
+                    }
+                  });
+                  if (findIndex > -1) {
+                    data["none"][findIndex] = {
+                      ...data["none"][findIndex],
+                      ...(e.status === AttendanceStatusEnum.ABSENT
+                        ? {
+                            absent: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.PRESENT
+                        ? {
+                            present: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.LATE
+                        ? {
+                            late: e?.total,
+                          }
+                        : {}),
+                    };
+                  } else {
+                    data["none"].push({
+                      grade_id: grade_details?.grade_id,
+                      stream_id: grade_details?.stream_id,
+                      ...(e.status === AttendanceStatusEnum.ABSENT
+                        ? {
+                            absent: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.PRESENT
+                        ? {
+                            present: e?.total,
+                          }
+                        : {}),
+                      ...(e.status === AttendanceStatusEnum.LATE
+                        ? {
+                            late: e?.total,
+                          }
+                        : {}),
+                    });
+                  }
+                } else {
+                  data["none"] = [
+                    {
+                      grade_id: grade_details?.grade_id,
+                      stream_id: grade_details?.stream_id,
+                      absent:
+                        e.status === AttendanceStatusEnum.ABSENT ? e?.total : 0,
+                      present:
+                        e.status === AttendanceStatusEnum.PRESENT
+                          ? e?.total
+                          : 0,
+                      late:
+                        e.status === AttendanceStatusEnum.LATE ? e?.total : 0,
+                    },
+                  ];
+                }
+              }
+            });
+          });
+          setDailyAggregateAttendance(data);
+        } else {
+          setDailyAggregateAttendance(data);
+        }
+      } catch (err) {
+        setErrorState(true, new Error(err)?.message);
+      } finally {
+        setDailyAggregateAttendanceLoading(false);
+      }
+    },
+  };
+
+  const contextValues = {
+    isDailyAggregateAttendanceLoading,
+    dailyAggregateAttendance,
+    handlers: dataHandlers,
+  };
+
+  return (
+    <DataContext.Provider value={contextValues}>
+      <Outlet />
+    </DataContext.Provider>
+  );
+};
+
+export default DataContextProvider;

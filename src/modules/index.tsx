@@ -25,6 +25,7 @@ import AccessControlRoutes from "./accessControlModule";
 import BillingRoutes from "./billingModule";
 import ForumRoutes from "./forumModule";
 import NoteRoutes from "./noteModule";
+import ReportRoutes from "./reportModule";
 
 export {
   NoteRoutes,
@@ -54,4 +55,5 @@ export {
   StudentAttendanceRoutes,
   QuestionRoutes,
   EventRoutes,
+  ReportRoutes,
 };

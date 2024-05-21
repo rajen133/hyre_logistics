@@ -1,11 +1,12 @@
-import React, { lazy } from "react";
+import React from "react";
 import { Outlet } from "react-router-dom";
 
-const ResultDataContextProvider = lazy(() => import("./ResultDataContext"));
-const ReportDataContextProvider = lazy(() => import("./ReportDataContext"));
-
-import { ResultDataContext } from "./ResultDataContext";
-import { ReportDataContext } from "./ReportDataContext";
+import ResultDataContextProvider, {
+  ResultDataContext,
+} from "./ResultDataContext";
+import ReportDataContextProvider, {
+  ReportDataContext,
+} from "./ReportDataContext";
 
 export default function () {
   return (

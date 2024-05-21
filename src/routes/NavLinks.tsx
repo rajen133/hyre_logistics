@@ -212,6 +212,20 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum?.REPORT),
+    name: "Report",
+    id: "submenu-report",
+    children: [
+      {
+        path: PageLinks?.reports?.dailyAggregateAttendance,
+        name: "Daily Aggregate Attendance",
+        id: "report-daily-aggregate",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
+    ],
+  },
+  {
     name: "Books",
     only_for: [RoleTypeEnum.STUDENT],
     icon: getIconHelper(IconTypeEnum?.LIBRARY),
