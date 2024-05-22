@@ -224,7 +224,7 @@ function ResultForm() {
     if (isMarkSet) {
       return (
         <VirtualTableComponent
-          height={500}
+          height={"60vh"}
           headers={[
             "SN.",
             "Roll no.",

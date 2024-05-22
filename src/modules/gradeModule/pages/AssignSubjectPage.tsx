@@ -28,7 +28,7 @@ function AssignSubjectPage() {
   const [rerenderForm, setRerenderForm] = useState(false);
   const submitHandler = async (
     values: AssignSubjectPayloadInterface,
-    actions
+    actions,
   ) => {
     assignSubjectHandler(values, actions, {
       onSuccess(payload) {
@@ -36,7 +36,7 @@ function AssignSubjectPage() {
       },
     });
   };
-  const onFilterSubmit = async (values) => {
+  const onFilterSubmit = async (values: any) => {
     setLoadingState(true);
     setSelectedGradeGroup(GradeGroupFormik.initialValue(values));
     await getGradeSubjectsByYear(values?.grade_id, values?.year_id, {
@@ -68,9 +68,14 @@ function AssignSubjectPage() {
           haveGradeGroupFilter: true,
           hideSectionFilter: true,
         }}
+        submitValidation={{
+          isYearRequired: true,
+          isGradeRequired: true,
+        }}
         configuration={{
           hideSubmitValuesInQuery: true,
           inputNumberColumns: 5,
+          doSubmitOnChange: true,
           onSubmitHandler: onFilterSubmit,
         }}
       />
@@ -81,7 +86,7 @@ function AssignSubjectPage() {
           validationSchema={AssignSubjectFormikValue.validationSchema}
           onSubmit={submitHandler}
         >
-          <Form className={"flex flex-col gap-5"}>
+          <Form className={"flex flex-col gap-5 mt-2"}>
             <AssignSubjectForm />
             <FormSubmitButtonsComponent />
           </Form>

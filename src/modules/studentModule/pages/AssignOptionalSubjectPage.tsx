@@ -18,17 +18,13 @@ function AssignOptionalSubjectPage() {
   const [isLoading, setLoading] = useState(false);
   const {
     students,
-    handlers: {
-      getStudentsHandler,
-      assignOptionalSubjectHandler,
-      getAssignedOptionalSubjectHandler,
-    },
+    handlers: { getStudentsHandler, assignOptionalSubjectHandler },
   } = useContext(StudentContext);
   const [selectedQuery, setSelectedQuery] = useState<
     Partial<GradeGroupFieldInterface>
   >({});
 
-  const onFilterHandler = async (values) => {
+  const onFilterHandler = async (values: any) => {
     setLoading(true);
     const query = GradeGroupFormik.initialValue(values);
     await getStudentsHandler(query);
@@ -44,7 +40,7 @@ function AssignOptionalSubjectPage() {
           AssignSubjectFormikValues.rowInitialValues({
             ...e,
             subjects: [],
-          })
+          }),
         );
       });
     }
@@ -73,7 +69,7 @@ function AssignOptionalSubjectPage() {
       { data },
       {
         onSuccess() {},
-      }
+      },
     );
   };
 
@@ -100,6 +96,7 @@ function AssignOptionalSubjectPage() {
             inputNumberColumns: 6,
             showInLineFilterButton: true,
             hideSubmitValuesInQuery: true,
+            doSubmitOnChange: true,
             onSubmitHandler: onFilterHandler,
           }}
         />

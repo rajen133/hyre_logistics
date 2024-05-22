@@ -2,7 +2,7 @@ import React from "react";
 import { TableVirtuoso, ItemContent } from "react-virtuoso";
 
 interface PropsInterface {
-  height: number;
+  height: number | string;
   totalCount: number;
   headers: string[];
   itemContent: ItemContent<any, any>; // data, context

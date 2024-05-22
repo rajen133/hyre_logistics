@@ -20,7 +20,7 @@ function InvoiceDetailsModel({ invoice, onCloseHandler }: PropsInterface) {
       title={`Invoice Details | ${invoice?.invoice?.student?.name}`}
       closeHandler={() => onCloseHandler()}
     >
-      <div className={"pr-2"}>
+      <div className={"pr-2 flex flex-col gap-2"}>
         <div>
           <MyButton
             isOutline

@@ -175,7 +175,7 @@ const TableComponent = ({
               <tbody>
                 {loading?.isLoading
                   ? Array.apply(0, new Array(loading?.loadingRow || 8)).map(
-                      (e, key) => {
+                      (e: any, key: number) => {
                         return (
                           <TableRow
                             isSelectable={selectable?.isSelectable}
@@ -252,6 +252,7 @@ export const TableRow = ({
       ref={provided?.innerRef}
       {...provided?.draggableProps}
       {...provided?.dragHandleProps}
+      key={index}
       className={`table_row  ${isDragging && "opacity-50"}`}
       onClick={() =>
         typeof onRowClickHandler === "function" &&

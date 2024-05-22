@@ -31,7 +31,7 @@ export const StepperFormValues = {
       caste_id: values?.caste_id,
       disability_id: values?.disability_id,
       mother_tongue: values?.mother_tongue,
-      nationality: values?.nationality,
+      nationality: values?.nationality || "",
       citizenship_no: values?.citizenship_no,
       marital_status: values?.marital_status || 0,
       contact_no: values?.contact_no,

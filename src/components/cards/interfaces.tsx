@@ -61,6 +61,6 @@ export interface FilterComponentInterface {
     hideSubmitValuesInQuery?: boolean;
     filterButtonTitle?: string;
     filterButtonIcon?: IconTypeEnum;
-    hideSubmitButton?: boolean;
+    doSubmitOnChange?: boolean;
   };
 }

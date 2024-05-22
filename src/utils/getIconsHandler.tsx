@@ -99,12 +99,15 @@ import {
   FaPrint,
   FaRecycle,
   FaRegCalendarTimes,
+  FaRegChartBar,
   FaRegSquare,
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
+    case IconTypeEnum.REPORT:
+      return FaRegChartBar;
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
     case IconTypeEnum.NOTE:

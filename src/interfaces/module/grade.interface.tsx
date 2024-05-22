@@ -10,6 +10,7 @@ export interface GradeInterface {
   show_levels?: number;
   show_streams?: number;
   subject_wise_attendance?: number;
+  priority?: number;
 }
 
 export interface LevelInterface {

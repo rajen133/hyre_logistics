@@ -1,13 +1,10 @@
-import React, { lazy } from "react";
+import React from "react";
 import { Outlet } from "react-router-dom";
 
-const UserLevelDataContextProvider = lazy(
-  () => import("./UserLevelDataContext"),
-);
-const AttributeContextProvider = lazy(() => import("./AttributeContext"));
-
-import { UserLevelDataContext } from "./UserLevelDataContext";
-import { AttributeContext } from "./AttributeContext";
+import UserLevelDataContextProvider, {
+  UserLevelDataContext,
+} from "./UserLevelDataContext";
+import AttributeContextProvider, { AttributeContext } from "./AttributeContext";
 
 function ContextProvider() {
   return (

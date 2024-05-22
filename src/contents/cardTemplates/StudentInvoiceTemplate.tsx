@@ -143,7 +143,9 @@ function StudentInvoiceTemplate({
   }
   return (
     <div
-      className={"flex flex-col gap-2 text-[14px] border-[2px] p-4 rounded-md"}
+      className={
+        "flex flex-col gap-2 text-[14px] border-[2px] border-black p-4 rounded-md"
+      }
     >
       <div className={"text-center font-displaySemiBold"}>Invoice</div>
       <div className={"flex justify-between items-start"}>

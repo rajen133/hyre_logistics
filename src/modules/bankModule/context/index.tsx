@@ -1,7 +1,3 @@
-import { lazy } from "react";
-
-const BankContextProvider = lazy(() => import("./DataContext"));
-
-import { BankContext } from "./DataContext";
+import BankContextProvider, { BankContext } from "./DataContext";
 
 export { BankContextProvider, BankContext };

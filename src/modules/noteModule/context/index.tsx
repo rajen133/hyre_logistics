@@ -1,7 +1,3 @@
-import { lazy } from "react";
-
-const NotesContextProvider = lazy(() => import("./DataContext"));
-
-import { NotesContext } from "./DataContext";
+import NotesContextProvider, { NotesContext } from "./DataContext";
 
 export { NotesContextProvider, NotesContext };

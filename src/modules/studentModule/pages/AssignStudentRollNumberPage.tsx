@@ -20,6 +20,7 @@ import {
 } from "../helpers";
 import { AssignRollNumberForm } from "../components";
 import { AssignStudentDetailsFormInterface } from "../interfaces";
+import { useOptionHook } from "hooks";
 
 function AssignStudentRollNumberPage() {
   const [isLoading, setLoading] = useState(false);
@@ -44,7 +45,8 @@ function AssignStudentRollNumberPage() {
       value: "assign_roll_number",
     },
   ];
-  const onFilterHandler = async (values) => {
+  const onFilterHandler = async (values: any) => {
+    if (!values?.year_id && !values?.grade_id) return;
     setLoading(true);
     await getStudentsHandler(values);
     setSelectedQuery(values);
@@ -88,7 +90,7 @@ function AssignStudentRollNumberPage() {
       { data: payload },
       {
         onSuccess() {},
-      }
+      },
     );
   };
 
@@ -106,7 +108,12 @@ function AssignStudentRollNumberPage() {
           haveGradeGroupFilter: true,
           haveYearFilter: true,
         }}
+        submitValidation={{
+          isYearRequired: true,
+          isGradeRequired: true,
+        }}
         configuration={{
+          doSubmitOnChange: true,
           inputNumberColumns: 6,
           showInLineFilterButton: true,
           hideSubmitValuesInQuery: true,
@@ -236,7 +243,7 @@ function FormChangeListener() {
           1,
           tempStudents?.length,
           key + 1,
-          values?.prefix || null
+          values?.prefix || null,
         );
         return {
           ...e,

@@ -222,6 +222,9 @@ const PageLinks = {
     edit: (id: string) => `/notes/edit/${id}`,
     details: (id: string) => `/notes/details/${id}`,
   },
+  reports: {
+    dailyAggregateAttendance: "/report/daily-aggregate-attendance",
+  },
 };
 
 export default PageLinks;

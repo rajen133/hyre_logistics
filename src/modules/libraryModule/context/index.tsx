@@ -1,13 +1,9 @@
-import React, { lazy } from "react";
+import React from "react";
 import { Outlet } from "react-router-dom";
 
-const RoomDataContextProvider = lazy(() => import("./RoomDataContext"));
-const BookDataContextProvider = lazy(() => import("./BookDataContext"));
-const RackDataContextProvider = lazy(() => import("./RackDataContext"));
-
-import { RoomDataContext } from "./RoomDataContext";
-import { BookDataContext } from "./BookDataContext";
-import { RackDataContext } from "./RackDataContext";
+import RoomDataContextProvider, { RoomDataContext } from "./RoomDataContext";
+import BookDataContextProvider, { BookDataContext } from "./BookDataContext";
+import RackDataContextProvider, { RackDataContext } from "./RackDataContext";
 
 function ContextProvider() {
   return (
