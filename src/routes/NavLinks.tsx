@@ -223,6 +223,13 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug:
           BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
       },
+      {
+        path: PageLinks?.reports?.attendanceLedger,
+        name: "Attendance Ledger",
+        id: "attendance-ledger",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
     ],
   },
   {

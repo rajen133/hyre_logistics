@@ -1,9 +1,12 @@
 import { useContext, useEffect, useState } from "react";
-import { apiUrl } from "utils";
+import { apiUrl, DecodeDayValue, getDateRangeHandler } from "utils";
 import { Api } from "services";
 
 import { AppContext, OptionContext } from "context";
 import {
+  DateEventRangeInterface,
+  EventInterface,
+  EventTypeEnum,
   GradeExamInterface,
   GradeGroupFieldInterface,
   GradeSubjectInterface,
@@ -17,6 +20,8 @@ import {
   StudentInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "./index";
+import ApiUrl from "../utils/apiUrl";
+import moment from "moment";
 
 interface PropsInterface extends Partial<GradeGroupFieldInterface> {
   fetchGradeSubject?: boolean;
@@ -269,6 +274,41 @@ function UseOptionHook(props?: PropsInterface) {
     }
     return !(shouldHaveLevelID && !level_id);
   };
+
+  const getDateEventsRangeHandler = async (
+    startDate: string,
+    endDate: string,
+  ): Promise<DateEventRangeInterface[]> => {
+    try {
+      const res = await getApi(ApiUrl.events.get_lists_dashboard, {
+        from: startDate,
+        to: endDate,
+      });
+      const events: EventInterface[] = res?.data;
+      const dates = getDateRangeHandler(startDate, endDate);
+
+      return dates?.map((e) => {
+        const haveEvent = events?.find(
+          (event) =>
+            moment(event?.date).format("YYYY-MM-DD") ===
+            moment(e).format("YYYY-MM-DD"),
+        );
+        const isWeekend = profileDetails?.preference?.weekend?.some(
+          (day) => day == new Date(e).getDay(),
+        );
+        return {
+          date: e,
+          haveEvent: !!(haveEvent || isWeekend),
+          title: haveEvent?.title || (isWeekend ? "Weekend" : ""),
+          day: DecodeDayValue[new Date(e).getDay()],
+          event_type: isWeekend ? EventTypeEnum.HOLIDAY : haveEvent?.event_type,
+        };
+      });
+    } catch (err) {
+      console.log("Error:", new Error(err).message);
+      return [];
+    }
+  };
   return {
     gradeSubjectOptions,
     gradeExamOptions,
@@ -282,6 +322,7 @@ function UseOptionHook(props?: PropsInterface) {
     getStreamOptionsHandler,
     getGradeSubjectsByYear,
     getGradeLevelOptionsHandler,
+    getDateEventsRangeHandler,
   };
 }
 

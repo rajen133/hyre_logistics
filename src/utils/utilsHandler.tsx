@@ -10,6 +10,7 @@ import {
 import { getIconHelper } from "./index";
 import { EXCEL_EXTENSION, IMAGE_EXTENSION, PDF_EXTENSION } from "configs";
 import NumberConverter from "number-to-words";
+import moment from "moment";
 
 export function getFileDetails(filename: string) {
   const ImageIcon = getIconHelper(IconTypeEnum.Images);
@@ -71,6 +72,15 @@ export const HealthOptionObj = {
   0: "Healthy",
   1: "Mild Disease",
   2: "Complicated Disease",
+};
+export const DecodeDayValue = {
+  0: "Sun",
+  1: "Mon",
+  2: "Tue",
+  3: "Wed",
+  4: "Thu",
+  5: "Fri",
+  6: "Sat",
 };
 
 export function commaSeparator(number: any) {
@@ -343,4 +353,14 @@ export const convertNumberToWordHandler = (amount: number) => {
     NumberConverter?.toWords(amount).replace(",", " ")?.replace("-", " "),
     true,
   )} only.`;
+};
+
+export const getDateRangeHandler = (startDate: string, endDate: string) => {
+  if (!startDate || !endDate) return [];
+  let date: string[] = [];
+  while (moment(startDate) <= moment(endDate)) {
+    date.push(startDate);
+    startDate = moment(startDate).add(1, "days").format("YYYY-MM-DD");
+  }
+  return date;
 };

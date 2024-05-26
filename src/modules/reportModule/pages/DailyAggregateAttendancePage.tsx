@@ -60,6 +60,9 @@ function DailyAggregateAttendancePage() {
           inputFields={{
             haveDateFilter: true,
           }}
+          submitValidation={{
+            isDateRequired: true,
+          }}
           configuration={{
             inputNumberColumns: 4,
             doSubmitOnChange: true,
@@ -69,7 +72,7 @@ function DailyAggregateAttendancePage() {
           <div className={"text-center text-gray-500 text-[14px]"}>
             Loading...
           </div>
-        ) : Object.keys(sortedData)?.length === 0 ? (
+        ) : Object.keys(sortedData)?.length === 0 || !date ? (
           <div className={"text-center text-gray-500 text-[14px]"}>
             No report
           </div>

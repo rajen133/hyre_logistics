@@ -149,6 +149,9 @@ const TableComponent = ({
                       const shouldSort = e?.sort?.dataIndex;
                       return (
                         <th
+                          style={{
+                            backgroundColor: e?.tableHeadBackgroundColor,
+                          }}
                           onClick={(property) => {
                             property?.stopPropagation();
                             shouldSort && onSortHandler(e?.sort?.dataIndex);
@@ -158,7 +161,7 @@ const TableComponent = ({
                           key={index}
                         >
                           <div
-                            className={`flex items-center justify-between  ${
+                            className={`flex w-full  ${
                               shouldSort && "cursor-pointer  hover:opacity-80"
                             }`}
                           >

@@ -11,9 +11,12 @@ import { ContextInterface } from "./interface";
 
 export const DataContext = createContext<ContextInterface>({
   isDailyAggregateAttendanceLoading: false,
+  isAttendanceLedgerLoading: false,
   dailyAggregateAttendance: { none: [] },
+  attendanceLedger: [],
   handlers: {
     getDailyAggregateAttendanceReportHandler: function (payload: any) {},
+    getAttendanceLedgerHandler(payload?: any): any {},
   },
 });
 
@@ -26,10 +29,13 @@ const DataContextProvider = () => {
     isDailyAggregateAttendanceLoading,
     setDailyAggregateAttendanceLoading,
   ] = useState(false);
+  const [isAttendanceLedgerLoading, setAttendanceLedgerLoading] =
+    useState(false);
 
   const [dailyAggregateAttendance, setDailyAggregateAttendance] = useState<any>(
     {},
   );
+  const [attendanceLedger, setAttendanceLedger] = useState([]);
 
   const dataHandlers = {
     async getDailyAggregateAttendanceReportHandler(payload?: any) {
@@ -191,11 +197,28 @@ const DataContextProvider = () => {
         setDailyAggregateAttendanceLoading(false);
       }
     },
+    async getAttendanceLedgerHandler(payload?: any) {
+      try {
+        setAttendanceLedgerLoading(true);
+        const res = await getApi(apiUrl.studentAttendance.get_ledger, {
+          ...payload,
+          order_by_grades: true,
+          processed: true,
+        });
+        setAttendanceLedger(res?.data);
+      } catch (err) {
+        setErrorState(true, new Error(err)?.message);
+      } finally {
+        setAttendanceLedgerLoading(false);
+      }
+    },
   };
 
   const contextValues = {
     isDailyAggregateAttendanceLoading,
+    isAttendanceLedgerLoading,
     dailyAggregateAttendance,
+    attendanceLedger,
     handlers: dataHandlers,
   };
 

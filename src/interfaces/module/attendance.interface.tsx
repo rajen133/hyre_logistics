@@ -1,3 +1,5 @@
+import { StudentInterface } from "./student.interface";
+
 export enum AttendanceStatusEnum {
   ABSENT = 0,
   PRESENT = 1, // on time
@@ -14,6 +16,9 @@ export interface AttendanceInterface {
   remarks: string;
   status: AttendanceStatusEnum;
   date: Date;
+}
+export interface AttendanceLedgerInterface extends StudentInterface {
+  attendances: AttendanceInterface[];
 }
 
 export enum LeaveRequestStatusEnum {
