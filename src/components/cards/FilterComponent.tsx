@@ -56,6 +56,7 @@ function FilterComponent({
     haveFiscalMonthFilter,
     haveIdenticalStreamFilter,
     haveIdenticalLevelFilter,
+    haveAttendanceSubjectFilter,
   },
   submitValidation,
   custom_label,
@@ -205,6 +206,9 @@ function FilterComponent({
       ...(haveFiscalMonthFilter && isFiscalMonthRequired
         ? { month: yup?.string().required("Month is required") }
         : {}),
+      ...(haveDateFilter && submitValidation?.isDateRequired
+        ? { date: yup?.string().required("Date is required") }
+        : {}),
       ...(haveFromToDateFilter
         ? {
             to: yup
@@ -216,6 +220,12 @@ function FilterComponent({
                   const { message, isError } = validateDateHandler(value, {
                     minDate: this.parent.from,
                   });
+                  if (submitValidation?.isToFromRequired && !value) {
+                    return this.createError({
+                      path: "to",
+                      message: "To is required",
+                    });
+                  }
                   return (
                     !isError ||
                     this.createError({
@@ -225,6 +235,7 @@ function FilterComponent({
                   );
                 },
               ),
+            from: yup.string().required("From is required"),
           }
         : {}),
       ...customInputValidationSchema,
@@ -326,6 +337,7 @@ function FilterComponent({
                 hide: !haveExamFilter,
                 isNotRequired: isExamRequired,
               }}
+              showAttendanceSubject={haveAttendanceSubjectFilter}
               inputSize={"sm"}
               showLabel={true}
             />
@@ -505,6 +517,7 @@ function FilterComponent({
               })}
             {haveDateFilter && (
               <AD_BSForm
+                isRequired={submitValidation?.isDateRequired}
                 label={custom_label?.forDate || "Date"}
                 inputSize={"sm"}
                 name={QueryStringEnum.DATE}
@@ -513,11 +526,13 @@ function FilterComponent({
             {haveFromToDateFilter && (
               <>
                 <AD_BSForm
+                  isRequired={submitValidation?.isToFromRequired}
                   label={"From"}
                   inputSize={"sm"}
                   name={QueryStringEnum.FROM}
                 />
                 <AD_BSForm
+                  isRequired={submitValidation?.isToFromRequired}
                   label={"To"}
                   inputSize={"sm"}
                   name={QueryStringEnum.TO}
@@ -552,7 +567,6 @@ function PropsChildComponent({
   doSubmitOnChange: boolean;
 }) {
   const { values, handleSubmit } = useFormikContext<any>();
-
   useEffect(() => {
     if (doSubmitOnChange) {
       handleSubmit();

@@ -1,7 +1,9 @@
 import { lazy } from "react";
 
-const YearPaDailyAggregateAttendancePage = lazy(
+const DailyAggregateAttendancePage = lazy(
   () => import("./DailyAggregateAttendancePage"),
 );
 
-export { YearPaDailyAggregateAttendancePage };
+const AttendanceLedgerPage = lazy(() => import("./AttendanceLedgerPage"));
+
+export { DailyAggregateAttendancePage, AttendanceLedgerPage };

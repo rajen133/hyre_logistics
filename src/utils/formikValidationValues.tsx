@@ -58,5 +58,12 @@ export const GradeGroupFormik = {
           return schema.required("Section field is required");
         return schema;
       }),
+    subject_id: yup
+      .string()
+      .when("shouldHaveSubjectID", ([shouldHaveSectionID], schema) => {
+        if (shouldHaveSectionID)
+          return schema.required("Subject field is required");
+        return schema;
+      }),
   }),
 };

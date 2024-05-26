@@ -1,7 +1,8 @@
-import React from "react";
+import React, { JSX } from "react";
 import { DraggableProvided, DraggableStateSnapshot } from "react-beautiful-dnd";
-import { BusinessPermissionEnum, RoleTypeEnum, RoomInterface } from "../module";
+import { BusinessPermissionEnum, EventTypeEnum, RoleTypeEnum } from "../module";
 import { FormikHelpers } from "formik";
+import { DecodeDayValue } from "utils";
 
 export interface NavLinkInterface {
   icon?: React.ElementType;
@@ -20,14 +21,15 @@ export interface BreadcrumbInterface {
 
 export interface HandlerCallbackInterface {
   onSuccess(payload?: any): Promise<any> | any;
-  onError?(error?: any);
+  onError?(error?: any): Promise<any> | any;
 }
 
 export interface TableColumnInterface<dataType> {
-  title?: string;
+  title?: string | JSX.Element;
   sort?: {
     dataIndex: any;
   };
+  tableHeadBackgroundColor?: string;
   render(renderData: dataType, key?: number): React.JSX.Element;
 }
 
@@ -53,7 +55,7 @@ export interface TableInterface {
 
 export interface TableRowInterface {
   index?: number;
-  column: any[];
+  column: TableColumnInterface<any>[];
   isLoading?: boolean;
   item?: any;
   provided?: DraggableProvided;
@@ -78,14 +80,21 @@ export interface FormStepperInterface {
   };
 }
 
+export interface DateEventRangeInterface {
+  date: string;
+  haveEvent: boolean;
+  day: string;
+  title?: string;
+  event_type?: EventTypeEnum;
+}
 export interface ModuleDataContextInterface<t> {
   isLoading?: boolean;
   isDetailsLoading?: boolean;
   lists?: t[];
   details?: t;
   handlers?: {
-    getListsHandler?(query?: any);
-    getDetailsHandler?(itemId?: string);
+    getListsHandler?(query?: any): any;
+    getDetailsHandler?(itemId?: string): any;
     editDetailsHandler?(
       values: any,
       actions?: FormikHelpers<t>,

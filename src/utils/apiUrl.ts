@@ -113,6 +113,7 @@ export default {
   },
   studentAttendance: {
     get_lists: "/attendance/api/v1/student-attendances",
+    get_ledger: "/attendance/api/v1/student-attendances/ledger",
     post_add: "/attendance/api/v1/student-attendances",
     dashboard: "/attendance/api/v1/student-attendances/dashboard",
   },

@@ -40,6 +40,7 @@ interface PropsInterface {
   grade_subject?: fieldInterface;
   grade_exam?: fieldInterface;
   prefixName?: string;
+  showAttendanceSubject?: boolean;
   shouldNotValidateField?: boolean;
 }
 function GradeGroupForm({
@@ -56,6 +57,7 @@ function GradeGroupForm({
   grade_exam,
   yearType = YearTypeEnum.ACADEMIC,
   shouldNotValidateField,
+  showAttendanceSubject,
 }: PropsInterface) {
   let { values, setFieldValue } = useFormikContext<GradeGroupFieldInterface>();
 
@@ -91,6 +93,7 @@ function GradeGroupForm({
       subject: "subject_id",
       exam: "exam_id",
       shouldHaveStreamID: "shouldHaveStreamID",
+      shouldHaveSubjectID: "shouldHaveSubjectID",
       shouldHaveLevelID: "shouldHaveLevelID",
       shouldHaveSectionID: "shouldHaveSectionID",
     };
@@ -200,7 +203,11 @@ function GradeGroupForm({
   // get subject options
   useEffect(() => {
     (async () => {
-      if (showSubject && gradeValue && canFetchGradeRelatedOptions()) {
+      if (
+        (showSubject || showAttendanceSubject) &&
+        gradeValue &&
+        canFetchGradeRelatedOptions()
+      ) {
         await getGradeSubjectsByYear(gradeValue, yearValue, {
           stream_id: streamValue,
           level_id: levelValue,
@@ -239,6 +246,23 @@ function GradeGroupForm({
   }, [gradeValue, showLevel, shouldNotValidateField]);
   useEffect(() => {
     (async () => {
+      const currentState = dot.pick(
+        fieldFormikName?.shouldHaveSubjectID,
+        values,
+      );
+      const isSubjectWiseAttendance =
+        gradeOptionsObject[gradeValue]?.subject_wise_attendance;
+      if (showAttendanceSubject && gradeValue && isSubjectWiseAttendance) {
+        if (currentState) return;
+        await setFieldValue(fieldFormikName?.shouldHaveSubjectID, true);
+      } else {
+        if (!currentState) return;
+        await setFieldValue(fieldFormikName?.shouldHaveSubjectID, false);
+      }
+    })();
+  }, [gradeValue, shouldNotValidateField, showAttendanceSubject]);
+  useEffect(() => {
+    (async () => {
       if (shouldNotValidateField) return;
       const currentState = dot.pick(
         fieldFormikName?.shouldHaveStreamID,
@@ -269,7 +293,12 @@ function GradeGroupForm({
       }
     })();
   }, [gradeValue, showSection, shouldNotValidateField, isSectionOptional]);
-
+  const isSubjectWiseAttendance = useMemo(() => {
+    if (!values?.grade_id || !showAttendanceSubject) {
+      return false;
+    }
+    return gradeOptionsObject[gradeValue]?.subject_wise_attendance;
+  }, [values?.grade_id, showAttendanceSubject]);
   return (
     <>
       {showGrade && (
@@ -355,7 +384,7 @@ function GradeGroupForm({
           name={fieldFormikName?.section}
         />
       )}
-      {showSubject && (
+      {showSubject || isSubjectWiseAttendance ? (
         <MySelectField
           inputSize={inputSize}
           disabled={!gradeValue}
@@ -377,6 +406,8 @@ function GradeGroupForm({
           label={showLabel ? "Subject" : ""}
           name={fieldFormikName?.subject}
         />
+      ) : (
+        <></>
       )}
       {showGradeExam && (
         <MySelectField

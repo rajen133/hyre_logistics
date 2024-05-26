@@ -5,6 +5,7 @@ export interface FilterComponentInterface {
   inputFields: {
     haveYearFilter?: boolean;
     haveGradeGroupFilter?: boolean;
+    haveAttendanceSubjectFilter?: boolean;
     haveIdenticalLevelFilter?: boolean;
     haveIdenticalStreamFilter?: boolean;
     haveStaffTypeFilter?: boolean;
@@ -49,7 +50,9 @@ export interface FilterComponentInterface {
     isYearRequired?: boolean;
     isExamRequired?: boolean;
     isGradeRequired?: boolean;
+    isDateRequired?: boolean;
     isFiscalMonthRequired?: boolean;
+    isToFromRequired?: boolean;
   };
   configuration: {
     inputNumberColumns?: number;

@@ -182,6 +182,7 @@ export enum StatusColorEnum {
   BLUE = "#3498DB",
   RED = "#EA425C",
   PINK = "#EA425C",
+  GRAY = "#f1f1f1",
 }
 
 export enum FiscalMonthEnum {

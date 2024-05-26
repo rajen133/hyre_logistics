@@ -1,5 +1,8 @@
+import { AttendanceLedgerInterface } from "interfaces";
+
 export interface ContextInterface {
   isDailyAggregateAttendanceLoading: boolean;
+  isAttendanceLedgerLoading: boolean;
   dailyAggregateAttendance: {
     none: {
       absent: number;
@@ -16,7 +19,9 @@ export interface ContextInterface {
       stream_id: string;
     }[];
   };
+  attendanceLedger: AttendanceLedgerInterface[];
   handlers: {
     getDailyAggregateAttendanceReportHandler(payload?: any): any;
+    getAttendanceLedgerHandler(payload?: any): any;
   };
 }
