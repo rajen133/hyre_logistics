@@ -31,7 +31,6 @@ function BookPage() {
   const [selectedBooks, setSelectedBooks] = useState<BookInterface[]>([]);
   const [generateBarCodeModalOpen, setBarCodeModal] = useState(false);
   const tableColumn = BookColumns({});
-
   useEffect(() => {
     getListsHandler({});
   }, []);
@@ -103,6 +102,7 @@ function BookPage() {
               hideSubmitValuesInQuery: true,
               onSubmitHandler: onSubmitQueryHandle,
               showInLineFilterButton: true,
+              doSubmitOnChange: true,
               inputNumberColumns: 5,
               filterRightChildren: (
                 <div className={"flex items-center gap-2"}>

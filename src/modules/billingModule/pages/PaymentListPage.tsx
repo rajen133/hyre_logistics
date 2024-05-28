@@ -176,6 +176,7 @@ function PaymentListPage() {
           }}
           configuration={{
             inputNumberColumns: 6,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <div>
                 <MyButton

@@ -126,12 +126,9 @@ function FilterComponent({
     haveYearFilter && query.set(QueryStringEnum.YEAR_ID, values?.year_id || "");
     if (haveGradeGroupFilter && !isStudentRole) {
       query.set(QueryStringEnum.GRADE_ID, values?.grade_id || "");
-      values?.level_id &&
-        query.set(QueryStringEnum.LEVEL_ID, values?.level_id || "");
-      values?.stream_id &&
-        query.set(QueryStringEnum.STREAM_ID, values?.stream_id || "");
-      values?.section_id &&
-        query.set(QueryStringEnum.SECTION_ID, values?.section_id || "");
+      query.set(QueryStringEnum.LEVEL_ID, values?.level_id || "");
+      query.set(QueryStringEnum.STREAM_ID, values?.stream_id || "");
+      query.set(QueryStringEnum.SECTION_ID, values?.section_id || "");
     }
     haveIdenticalStreamFilter &&
       query.set(QueryStringEnum.STREAM_ID, values?.stream_id || "");
@@ -209,7 +206,7 @@ function FilterComponent({
       ...(haveDateFilter && submitValidation?.isDateRequired
         ? { date: yup?.string().required("Date is required") }
         : {}),
-      ...(haveFromToDateFilter
+      ...(haveFromToDateFilter && submitValidation?.isToFromRequired
         ? {
             to: yup
               .string()

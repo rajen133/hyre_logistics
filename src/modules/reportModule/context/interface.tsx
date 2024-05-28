@@ -1,8 +1,9 @@
-import { AttendanceLedgerInterface } from "interfaces";
+import { AttendanceLedgerInterface, PaymentInterface } from "interfaces";
 
 export interface ContextInterface {
   isDailyAggregateAttendanceLoading: boolean;
   isAttendanceLedgerLoading: boolean;
+  isPaymentReportLoading: boolean;
   dailyAggregateAttendance: {
     none: {
       absent: number;
@@ -20,8 +21,10 @@ export interface ContextInterface {
     }[];
   };
   attendanceLedger: AttendanceLedgerInterface[];
+  paymentReports: PaymentInterface[];
   handlers: {
     getDailyAggregateAttendanceReportHandler(payload?: any): any;
     getAttendanceLedgerHandler(payload?: any): any;
+    getPaymentReportsHandler(payload?: any): any;
   };
 }

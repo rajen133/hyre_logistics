@@ -11,7 +11,7 @@ import {
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
 import { usePageQueryHook } from "hooks";
-import { BusinessPermissionEnum, YearTypeEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum, YearTypeEnum } from "interfaces";
 
 import { GradeFeeColumn } from "../components";
 import { GradeFeeContext } from "../context";
@@ -53,6 +53,7 @@ function GradeFeePage() {
             hideSectionFilter: true,
           }}
           configuration={{
+            doSubmitOnChange: true,
             filterRightChildren: (
               <AuthWrapper
                 hideChild
@@ -61,9 +62,9 @@ function GradeFeePage() {
                 }
               >
                 <MyButton
-                  isOutline
                   size={"sm"}
-                  colorType={"primary"}
+                  colorType={"dark_blue"}
+                  iconType={IconTypeEnum.SETTING}
                   name={"Manage Fees"}
                   onClick={() => navigate(PageLinks.gradeFee.create)}
                 />

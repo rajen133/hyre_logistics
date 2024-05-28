@@ -327,6 +327,7 @@ export default {
   },
   payment: {
     get_list: "/billing/api/v1/payments",
+    getReports: "/billing/api/v1/payments/reports",
     post_take_payment: "/billing/api/v1/payments",
   },
   student_discount: {

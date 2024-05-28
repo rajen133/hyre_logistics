@@ -67,6 +67,9 @@ function GradeGroupForm({
       gradeOptionsObject,
       subjectOptionsObject,
       examOptionsObject,
+      sectionOptionsObject,
+      streamOptionsObject,
+      gradeLevelOptionsObject,
     },
   } = useContext(OptionContext);
 
@@ -129,15 +132,15 @@ function GradeGroupForm({
 
   let sectionOptions = useMemo(
     () => getSectionOptionsHandler(gradeValue),
-    [gradeValue],
+    [gradeValue, sectionOptionsObject],
   );
   let streamOptions = useMemo(
     () => getStreamOptionsHandler(gradeValue),
-    [gradeValue],
+    [gradeValue, streamOptionsObject],
   );
   let levelOptions = useMemo(
     () => getGradeLevelOptionsHandler(gradeValue),
-    [gradeValue],
+    [gradeValue, gradeLevelOptionsObject],
   );
   const showYear = !year?.hide;
   const showGrade = !grade?.hide;

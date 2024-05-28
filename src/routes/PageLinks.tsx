@@ -225,6 +225,7 @@ const PageLinks = {
   reports: {
     dailyAggregateAttendance: "/report/daily-aggregate-attendance",
     attendanceLedger: "/report/attendance-ledger",
+    paymentReport: "/report/payment",
   },
 };
 

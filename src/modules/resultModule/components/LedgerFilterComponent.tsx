@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { MyButton, MyCheckInput, MySelectField } from "components";
 import { decodeGradeExamOptionsHandler } from "utils";
 import { IconTypeEnum, RoleTypeEnum } from "interfaces";
@@ -20,7 +20,7 @@ function LedgerFilterComponent({
   setSubmitHandler,
 }: propsInterface) {
   const [isExporting, setExporting] = useState(false);
-  const { values, setFieldValue } = useFormikContext<any>();
+  const { values, setFieldValue, submitForm } = useFormikContext<any>();
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const { gradeExamOptions } = useOptionHook({
@@ -36,6 +36,9 @@ function LedgerFilterComponent({
     printHandler();
     setExporting(false);
   };
+  useEffect(() => {
+    submitForm();
+  }, [values]);
 
   return (
     <div className={"flex flex-col gap-2"}>
@@ -133,12 +136,12 @@ function LedgerFilterComponent({
               }
             />
           )}
-          <MyButton
-            size={"sm"}
-            type={"submit"}
-            iconType={IconTypeEnum.FILTER}
-            name={"Apply"}
-          />
+          {/*<MyButton*/}
+          {/*  size={"sm"}*/}
+          {/*  type={"submit"}*/}
+          {/*  iconType={IconTypeEnum.FILTER}*/}
+          {/*  name={"Apply"}*/}
+          {/*/>*/}
         </div>
       </div>
     </div>

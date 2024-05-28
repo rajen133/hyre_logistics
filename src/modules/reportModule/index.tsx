@@ -4,7 +4,11 @@ import { BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 import { DataContextProvider } from "./context";
-import { DailyAggregateAttendancePage, AttendanceLedgerPage } from "./pages";
+import {
+  DailyAggregateAttendancePage,
+  AttendanceLedgerPage,
+  PaymentReportPage,
+} from "./pages";
 
 function Index() {
   return (
@@ -24,6 +28,15 @@ function Index() {
           // TODO: update business permission
           <AuthWrapper business_permission={BusinessPermissionEnum.YEAR_CREATE}>
             <AttendanceLedgerPage />
+          </AuthWrapper>
+        }
+      />{" "}
+      <Route
+        path={"payment"}
+        element={
+          // TODO: update business permission
+          <AuthWrapper business_permission={BusinessPermissionEnum.YEAR_CREATE}>
+            <PaymentReportPage />
           </AuthWrapper>
         }
       />

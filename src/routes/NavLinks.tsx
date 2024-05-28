@@ -230,6 +230,13 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug:
           BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
       },
+      {
+        path: PageLinks?.reports?.paymentReport,
+        name: "Payment",
+        id: "payment-report",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
     ],
   },
   {
