@@ -56,6 +56,7 @@ function GradeExamPage() {
           }}
           configuration={{
             inputNumberColumns: 4,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <AuthWrapper
                 hideChild

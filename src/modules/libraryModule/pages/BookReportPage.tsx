@@ -52,6 +52,7 @@ function BookReportPage() {
             haveFromToDateFilter: true,
           }}
           configuration={{
+            doSubmitOnChange: true,
             showInLineFilterButton: true,
             inputNumberColumns: 4,
           }}

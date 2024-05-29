@@ -5,5 +5,10 @@ const DailyAggregateAttendancePage = lazy(
 );
 
 const AttendanceLedgerPage = lazy(() => import("./AttendanceLedgerPage"));
+const PaymentReportPage = lazy(() => import("./PaymentReportPage"));
 
-export { DailyAggregateAttendancePage, AttendanceLedgerPage };
+export {
+  DailyAggregateAttendancePage,
+  AttendanceLedgerPage,
+  PaymentReportPage,
+};

@@ -45,15 +45,15 @@ function EventPage() {
       <div className={"flex flex-col gap-5"}>
         <FilterComponent
           configuration={{
-            inputNumberColumns: 3,
+            inputNumberColumns: 5,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <AuthWrapper
                 hideChild
                 business_permission={BusinessPermissionEnum.EVENT_VIEW}
               >
                 <MyButton
-                  isOutline
-                  colorType={"primary"}
+                  colorType={"dark_blue"}
                   name={"New Event"}
                   size={"sm"}
                   iconType={IconTypeEnum.ADD}

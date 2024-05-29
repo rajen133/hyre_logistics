@@ -53,11 +53,13 @@ function NotePage() {
           inputFields={{
             haveGradeGroupFilter: true,
             haveSubjectFilter: true,
+            hideSectionFilter: true,
           }}
           configuration={{
             showInLineFilterButton: true,
             hideSubmitValuesInQuery: false,
             inputNumberColumns: 4,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <>
                 <AuthWrapper

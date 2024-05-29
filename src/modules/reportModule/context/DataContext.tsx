@@ -12,11 +12,14 @@ import { ContextInterface } from "./interface";
 export const DataContext = createContext<ContextInterface>({
   isDailyAggregateAttendanceLoading: false,
   isAttendanceLedgerLoading: false,
+  isPaymentReportLoading: false,
   dailyAggregateAttendance: { none: [] },
   attendanceLedger: [],
+  paymentReports: [],
   handlers: {
     getDailyAggregateAttendanceReportHandler: function (payload: any) {},
     getAttendanceLedgerHandler(payload?: any): any {},
+    getPaymentReportsHandler(payload?: any): any {},
   },
 });
 
@@ -29,6 +32,7 @@ const DataContextProvider = () => {
     isDailyAggregateAttendanceLoading,
     setDailyAggregateAttendanceLoading,
   ] = useState(false);
+  const [isPaymentReportLoading, setPaymentReportLoading] = useState(false);
   const [isAttendanceLedgerLoading, setAttendanceLedgerLoading] =
     useState(false);
 
@@ -36,6 +40,7 @@ const DataContextProvider = () => {
     {},
   );
   const [attendanceLedger, setAttendanceLedger] = useState([]);
+  const [paymentReports, setPaymentReports] = useState([]);
 
   const dataHandlers = {
     async getDailyAggregateAttendanceReportHandler(payload?: any) {
@@ -212,11 +217,26 @@ const DataContextProvider = () => {
         setAttendanceLedgerLoading(false);
       }
     },
+    async getPaymentReportsHandler(payload?: any) {
+      try {
+        setPaymentReportLoading(true);
+        const res = await getApi(apiUrl.payment.getReports, {
+          ...payload,
+        });
+        setPaymentReports(res?.data);
+      } catch (err) {
+        setErrorState(true, new Error(err)?.message);
+      } finally {
+        setPaymentReportLoading(false);
+      }
+    },
   };
 
   const contextValues = {
     isDailyAggregateAttendanceLoading,
     isAttendanceLedgerLoading,
+    isPaymentReportLoading,
+    paymentReports,
     dailyAggregateAttendance,
     attendanceLedger,
     handlers: dataHandlers,

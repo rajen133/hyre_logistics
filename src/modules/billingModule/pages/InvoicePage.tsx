@@ -13,6 +13,7 @@ import { PageTemplate } from "templates";
 import { usePageQueryHook } from "hooks";
 import {
   BusinessPermissionEnum,
+  IconTypeEnum,
   InvoiceInterface,
   YearTypeEnum,
 } from "interfaces";
@@ -68,13 +69,16 @@ function InvoicePage() {
             hideSectionFilter: true,
           }}
           configuration={{
+            inputNumberColumns: 6,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <AuthWrapper
                 hideChild={true}
                 business_permission={BusinessPermissionEnum.INVOICE_GENERATE}
               >
                 <MyButton
-                  isOutline
+                  iconType={IconTypeEnum.SETTING}
+                  colorType={"dark_blue"}
                   name={"Generate"}
                   size={"sm"}
                   onClick={() => navigate(PageLinks.invoice.generate)}
