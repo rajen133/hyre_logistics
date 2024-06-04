@@ -149,24 +149,24 @@ const DataContextProvider = ({ children }) => {
       try {
         const res = await getApi(apiUrl.studentAttendance.dashboard, {
           previous_week: 1,
-          // order_by_grades: true,
-          // processed: true,
         });
         if (res?.data.length > 0) {
           let data = {
-            present: [],
-            absent: [],
-            late: [],
+            present: [0, 0, 0, 0, 0, 0],
+            absent: [0, 0, 0, 0, 0, 0],
+            late: [0, 0, 0, 0, 0, 0],
           };
-          res?.data?.forEach((e) => {
-            if (e.status === 0) {
-              data.absent.push(e.total);
+          res?.data?.forEach((e: any) => {
+            const position = new Date(e?.date).getDay();
+            if (position > 5) return;
+            if (e.status == 0) {
+              data.absent[position] = e.total;
             }
             if (e.status === 1) {
-              data.present.push(e.total);
+              data.present[position] = e.total;
             }
             if (e.status === 2) {
-              data.late.push(e.total);
+              data.late[position] = e.total;
             }
           });
           setStudentAttendance(data);

@@ -325,6 +325,29 @@ export default {
     post_print: "/billing/api/v1/invoices/print",
     delete: (itemID: string) => `/billing/api/v1/invoices/${itemID}`,
   },
+  salary_topics: {
+    get_lists: "/payroll/api/v1/salary-topics",
+    get_details: (item_id: string) =>
+      `/payroll/api/v1/salary-topics/${item_id}`,
+    post_add: "/payroll/api/v1/salary-topics",
+    put_edit: (itemID: string) => `/payroll/api/v1/salary-topics/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/salary-topics/${itemID}`,
+  },
+  basic_salary: {
+    get_lists: "/payroll/api/v1/basic-salaries",
+    post_add: "/payroll/api/v1/basic-salaries",
+    get_details: (item_id: string) =>
+      `/payroll/api/v1/basic-salaries/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/basic-salaries/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/basic-salaries/${itemID}`,
+  },
+  tax_rule: {
+    get_lists: "/payroll/api/v1/tax-rules",
+    post_add: "/payroll/api/v1/tax-rules",
+    get_details: (item_id: string) => `/payroll/api/v1/tax-rules/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/tax-rules/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/tax-rules/${itemID}`,
+  },
   payment: {
     get_list: "/billing/api/v1/payments",
     getReports: "/billing/api/v1/payments/reports",

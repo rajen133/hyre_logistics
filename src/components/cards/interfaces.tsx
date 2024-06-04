@@ -24,6 +24,7 @@ export interface FilterComponentInterface {
     haveFromToDateFilter?: boolean;
     hideSectionFilter?: boolean;
     haveFiscalMonthFilter?: boolean;
+    haveDateRangeFilter?: boolean;
     yearType?: YearTypeEnum;
     customSelectFields?: {
       name: string;
@@ -53,6 +54,7 @@ export interface FilterComponentInterface {
     isDateRequired?: boolean;
     isFiscalMonthRequired?: boolean;
     isToFromRequired?: boolean;
+    isDateRangeRequired?: boolean;
   };
   configuration: {
     inputNumberColumns?: number;

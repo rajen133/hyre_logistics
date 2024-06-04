@@ -31,6 +31,7 @@ import {
   ForumRoutes,
   NoteRoutes,
   ReportRoutes,
+  PayrollRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -67,6 +68,7 @@ export default function AuthRoute() {
         {AccessControlRoutes()}
         {BillingRoutes()}
         {ReportRoutes()}
+        {PayrollRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

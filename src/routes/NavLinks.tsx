@@ -231,8 +231,15 @@ export const NavLinks: NavLinkInterface[] = [
           BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
       },
       {
+        path: PageLinks?.reports?.dailyPaymentReport,
+        name: "Daily Payment",
+        id: "payment-report",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
+      {
         path: PageLinks?.reports?.paymentReport,
-        name: "Payment",
+        name: "Payment Report",
         id: "payment-report",
         business_permission_slug:
           BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
@@ -489,6 +496,34 @@ export const NavLinks: NavLinkInterface[] = [
         id: "submenu-question",
         business_permission_slug: BusinessPermissionEnum.QUESTION_CATEGORY_VIEW,
         path: PageLinks?.questionCategory?.list,
+      },
+    ],
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.PAYROLL),
+    name: "Payroll",
+    id: "submenu-payroll",
+    children: [
+      {
+        path: PageLinks?.taxRule?.list,
+        name: "Tax Rule",
+        id: "tax-rule",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
+      {
+        path: PageLinks?.basicSalary?.list,
+        name: "Basic Salary",
+        id: "basic-salary",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
+      {
+        path: PageLinks?.salaryTopics?.list,
+        name: "Salary Topic",
+        id: "salary-topic",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
       },
     ],
   },

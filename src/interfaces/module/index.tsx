@@ -26,3 +26,4 @@ export * from "./notification.interface";
 export * from "./billing.interface";
 export * from "./forum.interface";
 export * from "./notes.interface";
+export * from "./payroll.interface";

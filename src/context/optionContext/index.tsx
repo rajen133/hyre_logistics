@@ -37,6 +37,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     usersOptionsObject: {},
     feeCategoryOptionsObject: {},
     usersDetailsObject: {},
+    salaryTopicOptionsObject: {},
   },
   options: {
     feeCategoryOptions: [],
@@ -60,6 +61,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     rackOptions: [],
     roomOptions: [],
     bookOptions: [],
+    salaryTopicOptions: [],
   },
   handlers: {
     getFeeCategoryOptionsHandler() {},
@@ -84,6 +86,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     getExamOptionsHandler() {},
     getQuestionCategoryOptionsHandler() {},
     getUserDetailsHandler(id) {},
+    getSalaryTopicHandler() {},
   },
 });
 
@@ -108,6 +111,7 @@ const OptionProvider = ({ children }) => {
   const [roomOptions, setRoomOptions] = useState([]);
   const [rackOptions, setRackOptions] = useState([]);
   const [bookOptions, setBookOptions] = useState([]);
+  const [salaryTopicOptions, setSalaryTopicOptions] = useState([]);
   const [userLevels, setUserLevels] = useState([]);
   const [usersOptions, setUsersOptions] = useState([]);
   const [streamOptions, setStreamOptions] = useState([]);
@@ -132,6 +136,7 @@ const OptionProvider = ({ children }) => {
   const [examOptionsObject, setExamOptionsObject] = useState({});
   const [staffOptionsObject, setStaffOptionsObject] = useState({});
   const [usersDetailsObject, setUsersDetailsObject] = useState({});
+  const [salaryTopicOptionsObject, setSalaryTopicOptionsObject] = useState({});
   const [questionCategoryOptionsObject, setQuestionCategoryOptionsObject] =
     useState({});
   useEffect(() => {
@@ -218,6 +223,12 @@ const OptionProvider = ({ children }) => {
         null,
         "api_level_permission",
       );
+      // TODO: update business permssion
+      const haveSalaryTopicAccess = checkHaveAccess(
+        PermissionEnum.VIEW_LEVEL,
+        null,
+        "api_level_permission",
+      );
       await Promise.all([
         haveRoomAccess && handlers.getRoomOptionsHandler(),
         haveFeeCategoryAccess && handlers.getFeeCategoryOptionsHandler(),
@@ -238,6 +249,7 @@ const OptionProvider = ({ children }) => {
         isOnlyAdmin && handlers.getUserLevelOptionHandler(),
         haveStreamAccess && handlers.getStreamOptionsHandler(),
         haveLevelAccess && handlers.getGradeLevelOptionsHandler(),
+        haveSalaryTopicAccess && handlers.getSalaryTopicHandler(),
         handlers?.getUserOptionHandler(),
       ]);
     })();
@@ -272,6 +284,20 @@ const OptionProvider = ({ children }) => {
           }
         });
         setUsersOptionsObject(object);
+      } catch (err) {}
+    },
+    getSalaryTopicHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.salary_topics.get_lists, {});
+        const data = res?.data;
+        setSalaryTopicOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setSalaryTopicOptionsObject(object);
       } catch (err) {}
     },
     getUserDetailsHandler: async (id: string) => {
@@ -572,6 +598,7 @@ const OptionProvider = ({ children }) => {
       usersOptionsObject,
       feeCategoryOptionsObject,
       usersDetailsObject,
+      salaryTopicOptionsObject,
     },
     options: {
       feeCategoryOptions,
@@ -595,6 +622,7 @@ const OptionProvider = ({ children }) => {
       rackOptions,
       bookOptions,
       smsPackageOptions,
+      salaryTopicOptions,
     },
     handlers,
   };

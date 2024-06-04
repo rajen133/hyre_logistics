@@ -27,6 +27,7 @@ export enum QueryStringEnum {
   MONTH = "month",
   ASSIGNMENT_ID = "assignment_id",
   RETURN_URL = "return_url",
+  DATE_FILTER_TYPE = "date_filter_type",
 }
 
 export enum ParamsStringEnum {
@@ -41,6 +42,7 @@ export enum BookQueryTypeEnum {
 }
 export enum IconTypeEnum {
   ADD = "ADD",
+  PAYROLL = "PAYROLL",
   BARCODE = "BARCODE",
   REPORT = "REPORT",
   PDF = "PDF",
@@ -198,4 +200,12 @@ export enum FiscalMonthEnum {
   BAISHAKH = 10,
   JESTHA = 11,
   ASHAD = 12,
+}
+
+export enum DateFilterTypeEnum {
+  LAST_7_DAYS = "last_7_days",
+  THIS_MONTH = "this_month",
+  LAST_MONTH = "last_month",
+  THIS_YEAR = "this_year",
+  CUSTOM = "custom",
 }

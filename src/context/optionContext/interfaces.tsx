@@ -20,6 +20,7 @@ import {
   UserInterface,
   SMSPackageInterface,
   FeeCategoryInterface,
+  SalaryTopicInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -45,10 +46,14 @@ export interface OptionContextInterface {
     usersOptions: UserInterface[];
     smsPackageOptions: SMSPackageInterface[];
     feeCategoryOptions: FeeCategoryInterface[];
+    salaryTopicOptions: SalaryTopicInterface[];
   };
   optionObjects: {
     feeCategoryOptionsObject: {
       [fee_id: string]: FeeCategoryInterface;
+    };
+    salaryTopicOptionsObject: {
+      [salary_topic: string]: SalaryTopicInterface;
     };
     staffOptionsObject: {
       [staffID: string]: StaffInterface;
@@ -131,5 +136,6 @@ export interface OptionContextInterface {
     getUserLevelOptionHandler();
     getUserOptionHandler();
     getUserDetailsHandler(id: string): any;
+    getSalaryTopicHandler(): any;
   };
 }
