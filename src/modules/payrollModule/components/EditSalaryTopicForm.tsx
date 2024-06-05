@@ -55,8 +55,8 @@ function EditSalaryTopicForm() {
         {[
           { title: "Festival allowance", name: "festival_allowance" },
           { title: "Taxable", name: "taxable" },
-          { title: "overtime", name: "overtime" },
-          { title: "is_recurring", name: "Recurring" },
+          { title: "Overtime", name: "overtime" },
+          { title: "Recurring", name: "is_recurring" },
         ].map((e, key) => {
           return (
             <MyCheckInput
