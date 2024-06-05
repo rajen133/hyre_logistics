@@ -57,7 +57,6 @@ export const TaxRuleFormik = {
       min_amount: values?.min_amount,
       max_amount: values?.max_amount,
       base_amount: values?.base_amount,
-      gender: values?.gender || GenderTypeEnum.MALE,
       marital_status: values?.marital_status || "married",
       tax_percentage: values?.tax_percentage,
     };

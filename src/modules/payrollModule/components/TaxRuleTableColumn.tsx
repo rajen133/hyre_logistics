@@ -11,7 +11,7 @@ import { MyMoreOptionButton } from "components";
 
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
-import { GenderOptionObj, MaritalOptionObj } from "utils";
+import { capitalizeAfterSpace, commaSeparator, MaritalOptionObj } from "utils";
 
 import { TaxRuleContext } from "../context";
 
@@ -22,7 +22,7 @@ function TaxRuleTableColumn(
     handlers: { deleteHandler, getListsHandler },
   } = useContext(TaxRuleContext);
   const {
-    optionObjects: { salaryTopicOptionsObject, yearOptionsObject },
+    optionObjects: { yearOptionsObject },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
@@ -30,7 +30,6 @@ function TaxRuleTableColumn(
   const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
 
-  // tax_percentage: number;
   return [
     {
       title: "S.N",
@@ -53,31 +52,25 @@ function TaxRuleTableColumn(
     {
       title: "Base Amount",
       render(renderData) {
-        return <span>{renderData?.base_amount || 0}</span>;
+        return <span>{commaSeparator(renderData?.base_amount) || 0}</span>;
       },
     },
     {
       title: "Min Amount",
       render(renderData) {
-        return <span>{renderData?.min_amount || 0}</span>;
+        return <span>{commaSeparator(renderData?.min_amount) || 0}</span>;
       },
     },
     {
       title: "Max Amount",
       render(renderData) {
-        return <span>{renderData?.max_amount || 0}</span>;
-      },
-    },
-    {
-      title: "Gender",
-      render(renderData) {
-        return <span>{GenderOptionObj[renderData?.gender] || "-"}</span>;
+        return <span>{commaSeparator(renderData?.max_amount) || 0}</span>;
       },
     },
     {
       title: "Marital Status",
       render(renderData) {
-        return <span>{MaritalOptionObj[renderData?.marital_status]}</span>;
+        return <span>{capitalizeAfterSpace(renderData?.marital_status)}</span>;
       },
     },
     {

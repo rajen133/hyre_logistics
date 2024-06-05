@@ -32,6 +32,6 @@ export interface TaxRuleInterface {
   max_amount: number;
   base_amount: number;
   gender: GenderTypeEnum;
-  marital_status: MaritalStatusEnum;
+  marital_status: string;
   tax_percentage: number;
 }

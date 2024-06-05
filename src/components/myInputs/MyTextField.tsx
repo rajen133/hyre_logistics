@@ -21,8 +21,6 @@ export default function MyTextField({
   const onChangeHandler = (e) => {
     let value = e?.target?.value;
     if (props?.type === "number") {
-      // Remove leading zeros
-      value = value.replace(/^0+/, "");
       // Check if the remaining value is a valid number
       const isNumeric = /^[+-]?\d+(\.\d+)?$/.test(value);
       if (isNumeric) {

@@ -1,17 +1,8 @@
 import React, { useContext } from "react";
-import {
-  GenderTypeEnum,
-  IconTypeEnum,
-  MaritalStatusEnum,
-  YearTypeEnum,
-} from "interfaces";
+import { IconTypeEnum, YearTypeEnum } from "interfaces";
 import { OptionContext } from "context";
 import { MyCheckInput, MySelectField, MyTextField } from "components";
-import {
-  capitalizeAfterSpace,
-  decodeYearOptionsHandler,
-  MaritalOptionObj,
-} from "utils";
+import { capitalizeAfterSpace, decodeYearOptionsHandler } from "utils";
 
 function EditBasicSalaryForm() {
   const {
@@ -56,27 +47,6 @@ function EditBasicSalaryForm() {
             />
           );
         })}
-      </div>
-      <div className={"flex items-center gap-5"}>
-        <span className={"input_label"}>Gender: </span>
-        <div className={"flex items-center gap-2"}>
-          {[
-            GenderTypeEnum.MALE,
-            GenderTypeEnum.FEMALE,
-            GenderTypeEnum.OTHER,
-          ].map((e, key) => {
-            return (
-              <MyCheckInput
-                label={capitalizeAfterSpace(GenderTypeEnum[e])}
-                name={"gender"}
-                iconType={IconTypeEnum.RADIO}
-                key={key}
-                defaultValue={e}
-                valueTypeBoolean
-              />
-            );
-          })}
-        </div>
       </div>
       <div className={"flex items-center gap-5"}>
         <span className={"input_label"}>Marital Status: </span>
