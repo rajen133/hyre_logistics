@@ -48,10 +48,10 @@ function PaymentReportPage() {
   };
 
   const onSubmitHandler = (query: any) => {
-    if (!query?.date && !query?.from && !query?.to) {
+    if (!isDailyReport && !query?.from && !query?.to) {
       return;
     }
-    if (isDailyReport) {
+    if (isDailyReport && query?.date) {
       getPaymentReportsHandler({
         from: query?.date,
       });
@@ -154,6 +154,9 @@ function PaymentReportPage() {
     >
       <div className={"flex flex-col gap-2"}>
         <FilterComponent
+          defaultValue={{
+            date: isDailyReport ? moment().format("YYYY-MM-DD") : "",
+          }}
           inputFields={{
             haveDateFilter: isDailyReport,
             haveDateRangeFilter: !isDailyReport,
@@ -166,22 +169,27 @@ function PaymentReportPage() {
             hideSubmitValuesInQuery: true,
             onSubmitHandler,
             doSubmitOnChange: true,
-            filterRightChildren: (
-              <div>
-                {paymentReports?.length > 0 ? (
-                  <MyButton
-                    name={"Export CSV"}
-                    size={"sm"}
-                    isOutline
-                    iconType={IconTypeEnum.EXCEL}
-                    onClick={exportHandler}
-                  />
-                ) : (
-                  <></>
-                )}
-              </div>
-            ),
+            filterRightChildren:
+              paymentReports?.length > 0 ? (
+                <MyButton
+                  name={"Export CSV"}
+                  size={"sm"}
+                  isOutline
+                  iconType={IconTypeEnum.EXCEL}
+                  onClick={exportHandler}
+                />
+              ) : (
+                <></>
+              ),
           }}
+        />
+
+        <Table
+          loading={isPaymentReportLoading}
+          bordered
+          dataSource={paymentReports}
+          columns={TableColumns}
+          pagination={false}
         />
         {paymentReports?.length > 0 && (
           <div className={"bg-gray-100 p-4 rounded-md text-[14px]"}>
@@ -192,13 +200,6 @@ function PaymentReportPage() {
             </span>
           </div>
         )}
-        <Table
-          loading={isPaymentReportLoading}
-          bordered
-          dataSource={paymentReports}
-          columns={TableColumns}
-          pagination={false}
-        />
       </div>
     </PageTemplate>
   );

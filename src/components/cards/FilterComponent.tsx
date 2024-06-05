@@ -63,6 +63,7 @@ function FilterComponent({
   submitValidation,
   custom_label,
   configuration,
+  defaultValue,
 }: FilterComponentInterface) {
   const {
     options: {
@@ -266,7 +267,7 @@ function FilterComponent({
         staff_type_id: staff_type_id || "",
         position_id: position_id || "",
         subject_id: subject_id || "",
-        date: date || "",
+        date: date || defaultValue?.date || "",
         exam_id: exam_id || "",
         question_type: question_type || "",
         question_category_id: question_category_id || "",

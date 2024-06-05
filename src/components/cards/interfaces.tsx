@@ -47,6 +47,9 @@ export interface FilterComponentInterface {
   custom_label?: {
     forDate?: string;
   };
+  defaultValue?: {
+    date?: string;
+  };
   submitValidation?: {
     isYearRequired?: boolean;
     isExamRequired?: boolean;
