@@ -1,14 +1,20 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 import { PageTemplate } from "templates";
 import { FilterComponent, MyButton } from "components";
 import { Table } from "antd";
 import moment from "moment";
-import { IconTypeEnum, LanguageTypeEnum, PaymentInterface } from "interfaces";
+import {
+  IconTypeEnum,
+  LanguageTypeEnum,
+  ParamsStringEnum,
+  PaymentInterface,
+} from "interfaces";
 import { capitalizeAfterSpace, commaSeparator } from "utils";
 import { Excel } from "antd-table-saveas-excel";
 
 import { DataContext } from "../context";
 import { useDateHook } from "hooks";
+import { useParams } from "react-router-dom";
 
 function PaymentReportPage() {
   const {
@@ -19,6 +25,10 @@ function PaymentReportPage() {
   const { systemFormatDate } = useDateHook({
     language: LanguageTypeEnum.ENGLISH,
   });
+  const params = useParams<ParamsStringEnum>();
+
+  const isDailyReport = params.type === "daily";
+
   const exportHandler = () => {
     const excel = new Excel();
     excel.defaultTheadCellStyle = {
@@ -38,11 +48,27 @@ function PaymentReportPage() {
   };
 
   const onSubmitHandler = (query: any) => {
-    getPaymentReportsHandler({
-      from: query?.from,
-      to: query?.to,
-    });
+    if (!query?.date && !query?.from && !query?.to) {
+      return;
+    }
+    if (isDailyReport) {
+      getPaymentReportsHandler({
+        from: query?.date,
+      });
+    } else {
+      getPaymentReportsHandler({
+        from: query?.from,
+        to: query?.to,
+      });
+    }
   };
+  const totalAmount = useMemo(() => {
+    let total = 0;
+    paymentReports?.forEach((e) => {
+      total += e?.amount;
+    });
+    return total;
+  }, [paymentReports]);
 
   const TableColumns = [
     {
@@ -119,7 +145,7 @@ function PaymentReportPage() {
 
   return (
     <PageTemplate
-      title={"Payment Report"}
+      title={isDailyReport ? "Daily Payment Report" : "Payment Report"}
       breadcrumb={[
         {
           name: "Bill",
@@ -129,10 +155,11 @@ function PaymentReportPage() {
       <div className={"flex flex-col gap-2"}>
         <FilterComponent
           inputFields={{
-            haveFromToDateFilter: true,
+            haveDateFilter: isDailyReport,
+            haveDateRangeFilter: !isDailyReport,
           }}
           submitValidation={{
-            isToFromRequired: true,
+            isDateRequired: true,
           }}
           configuration={{
             inputNumberColumns: 6,
@@ -156,6 +183,15 @@ function PaymentReportPage() {
             ),
           }}
         />
+        {paymentReports?.length > 0 && (
+          <div className={"bg-gray-100 p-4 rounded-md text-[14px]"}>
+            Total net amount for the period{" "}
+            <span className={"font-displaySemiBold"}>
+              {" "}
+              Rs. {commaSeparator(totalAmount)}
+            </span>
+          </div>
+        )}
         <Table
           loading={isPaymentReportLoading}
           bordered

@@ -19,6 +19,7 @@ export enum InformationEnum {
   "SCHOOL-TYPE-EMIS" = "school-type-emis",
   "SITTING-ARRANGEMENT" = "sitting-arrangement",
   "STREAM" = "stream",
+  "SALARY_CATEGORY" = "salary-category",
   "RELATION" = "relation",
   "DOCUMENT_TYPE" = "document-type",
   "TEACHER-TYPE" = "teacher-type",

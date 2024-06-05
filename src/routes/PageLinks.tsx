@@ -222,10 +222,26 @@ const PageLinks = {
     edit: (id: string) => `/notes/edit/${id}`,
     details: (id: string) => `/notes/details/${id}`,
   },
+  salaryTopics: {
+    list: "/payroll/salary-topics",
+    create: "/payroll/salary-topics/create",
+    edit: (id: string) => `/payroll/salary-topics/edit/${id}`,
+  },
+  basicSalary: {
+    list: "/payroll/basic-salary",
+    create: "/payroll/basic-salary/create",
+    edit: (id: string) => `/payroll/basic-salary/edit/${id}`,
+  },
+  taxRule: {
+    list: "/payroll/tax-rule",
+    create: "/payroll/tax-rule/create",
+    edit: (id: string) => `/payroll/tax-rule/edit/${id}`,
+  },
   reports: {
     dailyAggregateAttendance: "/report/daily-aggregate-attendance",
     attendanceLedger: "/report/attendance-ledger",
-    paymentReport: "/report/payment",
+    dailyPaymentReport: "/report/payment/daily",
+    paymentReport: "/report/payment/custom",
   },
 };
 

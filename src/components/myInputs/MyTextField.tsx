@@ -110,6 +110,7 @@ export default function MyTextField({
         <input
           {...field}
           {...props}
+          step={"any"}
           onBlur={() => {
             if (maxNumber < field?.value && props?.type === "number") {
               helpers.setValue("");

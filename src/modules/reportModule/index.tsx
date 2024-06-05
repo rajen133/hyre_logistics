@@ -1,6 +1,6 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { BusinessPermissionEnum } from "interfaces";
+import { BusinessPermissionEnum, ParamsStringEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
 import { DataContextProvider } from "./context";
@@ -32,7 +32,7 @@ function Index() {
         }
       />{" "}
       <Route
-        path={"payment"}
+        path={`payment/:${ParamsStringEnum.TYPE}`}
         element={
           // TODO: update business permission
           <AuthWrapper business_permission={BusinessPermissionEnum.YEAR_CREATE}>

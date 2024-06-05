@@ -25,6 +25,7 @@ import {
   QuestionTypeEnum,
   RackInterface,
   RoomInterface,
+  SalaryTopicInterface,
   SectionInterface,
   SelectOptionInterface,
   SMSPackageInterface,
@@ -267,6 +268,16 @@ export const decodeRoomOptionsHandler = (
   return options?.map((e) => {
     return {
       label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeSalaryTopicOptionsHandler = (
+  options: SalaryTopicInterface[],
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.topic,
       value: e?.id,
     };
   });

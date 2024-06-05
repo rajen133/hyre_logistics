@@ -3,6 +3,8 @@ import { DraggableProvided, DraggableStateSnapshot } from "react-beautiful-dnd";
 import { BusinessPermissionEnum, EventTypeEnum, RoleTypeEnum } from "../module";
 import { FormikHelpers } from "formik";
 import { DecodeDayValue } from "utils";
+import { DateFilterTypeEnum } from "./enum.interface";
+import moment from "moment";
 
 export interface NavLinkInterface {
   icon?: React.ElementType;
@@ -103,4 +105,38 @@ export interface ModuleDataContextInterface<t> {
     setPriorityHandler?(values: any, callback?: HandlerCallbackInterface): any;
     deleteHandler?(itemID: string, callback?: HandlerCallbackInterface): any;
   };
+}
+
+export function getFromToDateHandler(type: DateFilterTypeEnum) {
+  switch (type) {
+    case DateFilterTypeEnum.LAST_7_DAYS:
+      return {
+        from: moment(
+          new Date(new Date().setDate(new Date().getDate() - 6)).toDateString(),
+        ).format("YYYY-MM-DD"),
+        to: moment(new Date().toDateString()).format("YYYY-MM-DD"),
+      };
+    case DateFilterTypeEnum.THIS_MONTH:
+      return {
+        from: moment(new Date(new Date().setDate(0))).format("YYYY-MM-DD"),
+        to: moment(new Date().toDateString()).format("YYYY-MM-DD"),
+      };
+    case DateFilterTypeEnum.LAST_MONTH:
+      return {
+        from: moment(
+          new Date(new Date().setMonth(new Date().getMonth() - 1)),
+        ).format("YYYY-MM-DD"),
+        to: moment(new Date(new Date().setDate(0))).format("YYYY-MM-DD"),
+      };
+    case DateFilterTypeEnum.THIS_YEAR:
+      return {
+        from: moment(new Date(new Date().setMonth(0))).format("YYYY-MM-DD"),
+        to: moment().format("YYYY-MM-DD"),
+      };
+    default:
+      return {
+        from: "",
+        to: "",
+      };
+  }
 }

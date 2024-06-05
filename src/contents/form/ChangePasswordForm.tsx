@@ -7,7 +7,7 @@ import { AppContext } from "context";
 function ChangePasswordForm({
   onSuccessCallbackHandler,
 }: {
-  onSuccessCallbackHandler?();
+  onSuccessCallbackHandler?(): any;
 }) {
   const {
     handlers: { changePasswordHandler, getCurrentProfileHandler },
@@ -16,7 +16,7 @@ function ChangePasswordForm({
     if (values?.password !== values?.confirmation) {
       props?.setFieldError(
         "confirmation",
-        "Your password and confirmation password do not match."
+        "Your password and confirmation password do not match.",
       );
       return;
     }

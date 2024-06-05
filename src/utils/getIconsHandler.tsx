@@ -80,6 +80,7 @@ import {
   TbArrowBigUpFilled,
   TbCirclesRelation,
   TbMail,
+  TbMoneybag,
   TbReportAnalytics,
 } from "react-icons/tb";
 import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
@@ -108,6 +109,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.REPORT:
       return FaRegChartBar;
+    case IconTypeEnum.PAYROLL:
+      return TbMoneybag;
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
     case IconTypeEnum.NOTE:

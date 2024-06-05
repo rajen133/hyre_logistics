@@ -42,6 +42,7 @@ function usePageQueryHooks() {
   let from = query.get(QueryStringEnum.FROM);
   let to = query.get(QueryStringEnum.TO);
   let month = query.get(QueryStringEnum.MONTH);
+  let dateFilterType = query.get(QueryStringEnum.DATE_FILTER_TYPE);
   let return_url = query.get(QueryStringEnum.RETURN_URL);
   let current_page = parseInt(query.get(QueryStringEnum.CURRENT_PAGE)) || 1;
   if (isStudent) {
@@ -94,6 +95,7 @@ function usePageQueryHooks() {
     month,
     return_url,
     current_page,
+    dateFilterType,
     navigateWithReturnURL,
     calcSNHandler,
     setCurrentPageHandler,

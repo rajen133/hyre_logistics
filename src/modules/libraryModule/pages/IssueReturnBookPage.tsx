@@ -5,7 +5,7 @@ import { Form, Formik, FormikBag } from "formik";
 
 import { PageTemplate } from "templates";
 import { MyTextField } from "components";
-import { BookStatusEnum, BookTypeEnum } from "interfaces";
+import { BookConditionEnum, BookStatusEnum, BookTypeEnum } from "interfaces";
 
 import { BookDataContext } from "../context";
 import { IssueReturnBookForm } from "../components";
@@ -84,6 +84,10 @@ function IssueReturnBookPage() {
       });
     } catch (err) {}
   };
+  const cannotIssueReserveBook =
+    (bookDetails?.condition === BookConditionEnum.RECYCLED ||
+      bookDetails?.condition === BookConditionEnum.NEED_TO_DISCARD) &&
+    bookDetails?.status !== BookStatusEnum.TAKEN;
   return (
     <PageTemplate
       title={"Issue Return Book"}
@@ -110,17 +114,24 @@ function IssueReturnBookPage() {
               />
             </Form>
           </Formik>
-          {!isSearchLoading && !bookDetails && (
+          {!isSearchLoading && !bookDetails ? (
             <div className={"text-center text-[14px] text-gray-500"}>
               No Book details
             </div>
+          ) : cannotIssueReserveBook ? (
+            <div className={"text-center text-[14px] text-gray-500"}>
+              Book is not available to issue or reserve
+            </div>
+          ) : (
+            <></>
           )}
+
           {isSearchLoading && (
             <div className={"text-center text-[14px] text-gray-500"}>
               Loading...
             </div>
           )}
-          {bookDetails && (
+          {bookDetails && !cannotIssueReserveBook && (
             <Formik
               enableReinitialize
               initialValues={CheckoutBookFormikValue.initialValues({
