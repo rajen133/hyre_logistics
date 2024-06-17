@@ -24,8 +24,8 @@ function GradePage() {
   const navigate = useNavigate();
   const { stream_id, level_id } = usePageQueryHook();
   const query = {
-    stream_id: stream_id,
-    level_id: level_id,
+    stream_id,
+    level_id,
   };
   const GradeTable = GradeTableColumns(query);
 
@@ -49,6 +49,8 @@ function GradePage() {
           }}
           configuration={{
             showInLineFilterButton: true,
+            doSubmitOnChange: true,
+            inputNumberColumns: 4,
             filterRightChildren: (
               <div className={"flex justify-end gap-2"}>
                 <AuthWrapper

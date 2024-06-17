@@ -6,7 +6,6 @@ import { PageTemplate } from "templates";
 import { RoleTypeEnum } from "interfaces";
 import { FormSubmitButtonsComponent, TabComponent } from "components";
 
-import { DataContext } from "../context";
 import { UserPreferenceFormik } from "../helpers";
 import { useAuthorizationHook } from "hooks";
 import { Outlet } from "react-router-dom";
@@ -15,7 +14,7 @@ import { PageLinks } from "routes";
 function UserPreferencePage() {
   const {
     state: { profileDetails },
-    handlers: { getCurrentProfileHandler, editUserPreferenceHandler },
+    handlers: { editUserPreferenceHandler, setSuccessState },
   } = useContext(AppContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const isAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
@@ -25,7 +24,9 @@ function UserPreferencePage() {
       user_id: profileDetails?.entity_id || profileDetails?.id,
     };
     editUserPreferenceHandler(payload, {
-      onSuccess() {},
+      onSuccess() {
+        setSuccessState(true, "Updated successfully");
+      },
     });
   };
   return (

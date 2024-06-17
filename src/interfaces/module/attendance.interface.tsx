@@ -28,10 +28,16 @@ export enum LeaveRequestStatusEnum {
 }
 export interface LeaveRequestInterface {
   id: string;
-  student_id: string;
-  date: string;
+  student_id?: string;
+  staff_id?: string;
+  leave_type_id?: string;
+  from?: string;
+  to?: string;
+  year_id?: string;
+
+  date?: string;
   remarks: string;
-  file: string;
+  file?: string;
   status: LeaveRequestStatusEnum;
   approved_by: string;
   response: string;

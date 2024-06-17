@@ -17,6 +17,7 @@ import {
 import {
   BsArrowLeftShort,
   BsBuilding,
+  BsCalendar2X,
   BsCheck,
   BsFileEarmarkPdf,
   BsImages,
@@ -150,7 +151,7 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
     case IconTypeEnum.WARNING:
       return IoIosWarning;
     case IconTypeEnum.LEAVE:
-      return FaRegCalendarTimes;
+      return BsCalendar2X;
     case IconTypeEnum.FILTER:
       return MdFilterList;
     case IconTypeEnum.REFRESH:

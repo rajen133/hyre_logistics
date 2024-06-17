@@ -1,16 +1,31 @@
 import React, { useContext, useState } from "react";
-import { LeaveRequestContext } from "../context";
-import { BoxModal, MyButton, MyTextAreaInput } from "components";
+
 import { BusinessPermissionEnum, LeaveRequestStatusEnum } from "interfaces";
 import { useAuthorizationHook, useDateHook } from "hooks";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
 
-import { decodeLeaveRequestStatus } from "../helpers";
-import { OptionContext } from "context";
+import { BoxModal, MyButton, MyTextAreaInput } from "components";
+import { AppContext, OptionContext } from "context";
+import { getFullNameHandler } from "utils";
 
-function LeaveRequestDetailsModal({ id, closeHandler }) {
-  const { lists } = useContext(LeaveRequestContext);
+import { decodeLeaveRequestStatus } from "../helpers";
+import {
+  StaffLeaveRequestContext,
+  StudentLeaveRequestContext,
+} from "../context";
+
+function LeaveRequestDetailsModal({ id, closeHandler, isForStaff }) {
+  const { lists: studentLists } = useContext(StudentLeaveRequestContext);
+  const { lists: staffLists } = useContext(StaffLeaveRequestContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  let lists = studentLists;
+  if (isForStaff) {
+    lists = staffLists;
+  }
+
   const { systemFormatDate } = useDateHook();
   const {
     optionObjects: {
@@ -19,6 +34,7 @@ function LeaveRequestDetailsModal({ id, closeHandler }) {
       streamOptionsObject,
       gradeOptionsObject,
       userLevelOptionsObject,
+      staffOptionsObject,
     },
   } = useContext(OptionContext);
   const details = lists?.find((e) => e?.id == id);
@@ -49,6 +65,7 @@ function LeaveRequestDetailsModal({ id, closeHandler }) {
   }`;
   const requestedLevel =
     userLevelOptionsObject[details?.requested?.position_id]?.level;
+  const staffDetails = staffOptionsObject?.[details?.staff_id];
   return (
     <BoxModal
       width={500}
@@ -70,12 +87,14 @@ function LeaveRequestDetailsModal({ id, closeHandler }) {
               </div>
             </div>
           </div>
-          <div className={"grid grid-cols-3 border-b-[1px] py-1"}>
-            <span>Requested To :</span>
-            <span className={"col-span-2"}>
-              {details?.requested?.name || "-"}
-            </span>
-          </div>
+          {!isForStaff && (
+            <div className={"grid grid-cols-3 border-b-[1px] py-1"}>
+              <span>Requested To :</span>
+              <span className={"col-span-2"}>
+                {details?.requested?.name || "-"}
+              </span>
+            </div>
+          )}
           {(isApproved || isDeclined) && (
             <div className={"grid grid-cols-3 py-1  border-b-[1px]"}>
               <span>{isApproved ? "Approved By" : "Declined By"}:</span>
@@ -89,27 +108,35 @@ function LeaveRequestDetailsModal({ id, closeHandler }) {
               {details?.response}
             </div>
           )}
-          {!isDeclined && !isApproved && ActionButtons({ id })}
+          {!isDeclined && !isApproved && !isForStaff && ActionButtons({ id })}
         </div>
         <div
           className={
             "flex flex-col gap-4 text-[14px] p-3 border-[1px] rounded-md"
           }
         >
+          {isForStaff ? <></> : <div>{systemFormatDate(details?.date)}</div>}
           <div className={"flex flex-col"}>
-            <span>To </span>
-            <span>{details?.requested?.name || "-"}</span>
-            {requestedLevel && <span>[{requestedLevel}]</span>}
+            <span>To, </span>
+            <span>
+              {isForStaff
+                ? profileDetails?.tenant?.name || "-"
+                : details?.requested?.name || "-"}
+            </span>
+            {requestedLevel && !isForStaff && <span>[{requestedLevel}]</span>}
           </div>
-          <div>[{systemFormatDate(details?.date)}]</div>
           <p className={"text-justify"}>{details?.remarks}</p>
           <div className={"flex flex-col"}>
             <span className={"underline"}>Yours Sincerely</span>
             <span>{details?.requested_by?.name}</span>
-            <span>
-              [{gradeOptionsObject[details?.requested_by?.grade_id]?.name} (
-              {gradeDetails || "-"})]
-            </span>
+            {isForStaff ? (
+              <span>{getFullNameHandler(staffDetails)}</span>
+            ) : (
+              <span>
+                {gradeOptionsObject[details?.requested_by?.grade_id]?.name} (
+                {gradeDetails || ""})
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -120,7 +147,7 @@ function LeaveRequestDetailsModal({ id, closeHandler }) {
 const ActionButtons = ({ id }) => {
   const {
     handlers: { editDetailsHandler },
-  } = useContext(LeaveRequestContext);
+  } = useContext(StudentLeaveRequestContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const [isDeclineOpen, setDeclineOpen] = useState(false);
   const canDelete = checkHaveAccess(

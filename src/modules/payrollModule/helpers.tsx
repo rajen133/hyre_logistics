@@ -1,6 +1,9 @@
 import {
+  AmountTypeEnum,
   BasicSalaryInterface,
   PayTypeEnum,
+  PolicyTypeEnum,
+  RulePolicyInterface,
   SalaryTopicInterface,
   StaffInsuranceInterface,
   StaffLoanInterface,
@@ -91,6 +94,29 @@ export const TaxRuleFormik = {
       .max(1000, "should be less than or equal to 100")
       .typeError("Invalid")
       .required("Tax percentage is required"),
+  }),
+};
+export const RulePolicyFormik = {
+  initialValues: (values?: Partial<RulePolicyInterface>) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      year_id: values?.year_id || "",
+      policy_type: values?.policy_type || PolicyTypeEnum.DEDUCTION,
+      policy: values?.policy,
+      value: values?.value,
+      value_type: values?.value_type || AmountTypeEnum.PERCENTAGE,
+    };
+  },
+  validationSchema: yup.object().shape({
+    year_id: yup.string().required("Year is required"),
+    policy_type: yup.string().required("Policy type is required"),
+    policy: yup.string().required("Policy is required"),
+    value_type: yup.string().required("Value type is required"),
+    value: yup
+      .number()
+      .min(0, "should be greater than 0")
+      .typeError("Invalid")
+      .required("Value is required"),
   }),
 };
 export const StaffSalaryFormik = {

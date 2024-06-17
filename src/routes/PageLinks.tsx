@@ -203,11 +203,13 @@ const PageLinks = {
     generate: "/billing/invoice/generate",
   },
   studentAttendance: {
-    list: "/students/attendance",
+    list: "/attendance",
   },
   leaveRequest: {
-    list: "/students/leave-request",
-    request: "/students/leave-request/request",
+    studentList: "/leave-request/student",
+    studentLeaveRequest: "/leave-request/student/request",
+    staffList: "/leave-request/staff",
+    staffLeaveRequest: "/leave-request/staff/request",
   },
   forum: {
     list: "/forum",
@@ -251,6 +253,11 @@ const PageLinks = {
     list: "/payroll/tax-rule",
     create: "/payroll/tax-rule/create",
     edit: (id: string) => `/payroll/tax-rule/edit/${id}`,
+  },
+  rulePolicy: {
+    list: "/payroll/rule-policy",
+    create: "/payroll/rule-policy/create",
+    edit: (id: string) => `/payroll/rule-policy/edit/${id}`,
   },
   reports: {
     dailyAggregateAttendance: "/report/daily-aggregate-attendance",

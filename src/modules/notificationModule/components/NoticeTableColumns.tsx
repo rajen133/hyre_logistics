@@ -7,7 +7,6 @@ import {
 } from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { useNavigate } from "react-router-dom";
-import moment from "moment";
 import { PageLinks } from "routes";
 import { decodeTargetNameHandler } from "utils";
 import { useAuthorizationHook, useDateHook } from "hooks";

@@ -54,7 +54,7 @@ export interface MySelectFieldInterface extends formikSelectInputType {
 }
 
 export interface MyCheckFieldInterface extends formikTextInputType {
-  defaultValue?: string | number;
+  defaultValue?: any;
   iconType?: IconTypeEnum.CHECK | IconTypeEnum.RADIO | "Toggle";
   valueMustCheck?: boolean;
   valueTypeBoolean?: boolean;

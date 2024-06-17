@@ -1,19 +1,28 @@
 import AttendanceContextProvider, {
   AttendanceDataContext,
 } from "./AttendanceDataContext";
-import LeaveRequestContextProvider, {
-  LeaveRequestContext,
-} from "./LeaveRequestContext";
+import StudentLeaveRequestContextProvider, {
+  StudentLeaveRequestContext,
+} from "./StudentLeaveRequestContext";
+import StaffLeaveRequestContextProvider, {
+  StaffLeaveRequestContext,
+} from "./StaffLeaveRequestContext";
 
 import { Outlet } from "react-router-dom";
 
 export default function ContextProvider() {
   return (
-    <LeaveRequestContextProvider>
+    <StudentLeaveRequestContextProvider>
       <AttendanceContextProvider>
-        <Outlet />
+        <StaffLeaveRequestContextProvider>
+          <Outlet />
+        </StaffLeaveRequestContextProvider>
       </AttendanceContextProvider>
-    </LeaveRequestContextProvider>
+    </StudentLeaveRequestContextProvider>
   );
 }
-export { LeaveRequestContext, AttendanceDataContext };
+export {
+  StaffLeaveRequestContext,
+  StudentLeaveRequestContext,
+  AttendanceDataContext,
+};

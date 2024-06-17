@@ -3,14 +3,13 @@ import {
   DateTypeEum,
   LanguageTypeEnum,
   PreferenceInterface,
-  StatusColorEnum,
   StudentIdCardTemplateEnum,
 } from "interfaces";
 
 export const UserPreferenceFormik = {
-  initialValues: (values: PreferenceInterface) => ({
+  initialValues: (values: PreferenceInterface): PreferenceInterface => ({
     default_date: values?.default_date || DateTypeEum.ENGLISH,
-    default_datepicker: values?.default_datepicker || LanguageTypeEnum.ENGLISH,
+    default_datepicker: values?.default_datepicker || DateTypeEum.ENGLISH,
     default_language: values?.default_language || LanguageTypeEnum.ENGLISH,
     weekend: values?.weekend || [],
     marks_category: values?.marks_category || [],
@@ -24,6 +23,16 @@ export const UserPreferenceFormik = {
       show_stream: values?.features?.show_stream || false,
       show_level: values?.features?.show_level || false,
     },
+    allowed_leave_per_annum: {
+      annual_leave: values?.allowed_leave_per_annum?.annual_leave || 0,
+      sick_leave: values?.allowed_leave_per_annum?.sick_leave || 0,
+    },
+    skip_holiday: values?.skip_holiday || false,
   }),
-  validationSchema: yup.object().shape({}),
+  validationSchema: yup.object().shape({
+    allowed_leave_per_annum: yup.object().shape({
+      annual_leave: yup.number().min(0, "Invalid input"),
+      sick_leave: yup.number().min(0, "Invalid input"),
+    }),
+  }),
 };

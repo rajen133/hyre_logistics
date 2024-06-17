@@ -41,4 +41,6 @@ export interface PreferenceInterface {
     show_level: boolean;
     show_stream: boolean;
   };
+  skip_holiday: boolean;
+  allowed_leave_per_annum: { sick_leave: number; annual_leave: number };
 }
