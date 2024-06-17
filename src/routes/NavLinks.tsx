@@ -505,6 +505,13 @@ export const NavLinks: NavLinkInterface[] = [
     id: "submenu-payroll",
     children: [
       {
+        path: PageLinks?.staff_salary.list,
+        name: "Staff Benefits and Payroll",
+        id: "staff-benefits-payroll",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
+      {
         path: PageLinks?.taxRule?.list,
         name: "Tax Rule",
         id: "tax-rule",

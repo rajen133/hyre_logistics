@@ -227,6 +227,21 @@ const PageLinks = {
     create: "/payroll/salary-topics/create",
     edit: (id: string) => `/payroll/salary-topics/edit/${id}`,
   },
+  staff_insurance: {
+    list: "/payroll/benefits-payroll/insurance",
+    create: "/payroll/benefits-payroll/insurance/create",
+    edit: (id: string) => `/payroll/benefits-payroll/insurance/edit/${id}`,
+  },
+  staff_loan: {
+    list: "/payroll/benefits-payroll/loan",
+    create: "/payroll/benefits-payroll/loan/create",
+    edit: (id: string) => `/payroll/benefits-payroll/loan/edit/${id}`,
+  },
+  staff_salary: {
+    list: "/payroll/benefits-payroll",
+    create: "/payroll/benefits-payroll/create",
+    edit: (id: string) => `/payroll/benefits-payroll/edit/${id}`,
+  },
   basicSalary: {
     list: "/payroll/basic-salary",
     create: "/payroll/basic-salary/create",

@@ -113,7 +113,7 @@ export function getFullNameHandler(student: {
 }
 
 export function validateDateHandler(
-  dateInput,
+  dateInput: any,
   dateValidation: {
     minDate?: Date;
     maxDate?: Date;

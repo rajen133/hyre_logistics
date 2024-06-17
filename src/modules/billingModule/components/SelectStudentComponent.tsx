@@ -3,11 +3,7 @@ import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
 import { Form, Formik, useFormikContext } from "formik";
 import { GradeGroupForm } from "contents";
 import { useOptionHook } from "hooks";
-import {
-  getFullNameHandler,
-  GradeGroupFormik,
-  searchArrayObjectHandler,
-} from "utils";
+import { getFullNameHandler, searchArrayObjectHandler } from "utils";
 import * as yup from "yup";
 import { DisplayImageComponent, MyTextField } from "components";
 interface propsInterface {

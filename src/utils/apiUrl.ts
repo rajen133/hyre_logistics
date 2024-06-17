@@ -359,6 +359,27 @@ export default {
     put_edit: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
   },
+  staff_insurance: {
+    get_lists: "/payroll/api/v1/insurances",
+    post_add: "/payroll/api/v1/insurances",
+    get_details: (item_id: string) => `/payroll/api/v1/insurances/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/insurances/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/insurances/${itemID}`,
+  },
+  staff_loan: {
+    get_lists: "/payroll/api/v1/loans",
+    post_add: "/payroll/api/v1/loans",
+    get_details: (item_id: string) => `/payroll/api/v1/loans/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/loans/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/loans/${itemID}`,
+  },
+  staff_salary: {
+    get_lists: "/payroll/api/v1/salaries",
+    post_add: "/payroll/api/v1/salaries",
+    get_details: (item_id: string) => `/payroll/api/v1/salaries/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/salaries/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/salaries/${itemID}`,
+  },
   notes: {
     get_lists: "/library/api/v1/notes",
     post_add: "/library/api/v1/notes",

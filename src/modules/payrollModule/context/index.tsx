@@ -8,13 +8,22 @@ import BasicSalaryContextProvider, {
   BasicSalaryContext,
 } from "./BasicSalaryContext";
 import TaxRuleContextProvider, { TaxRuleContext } from "./TaxRuleContext";
+import LoanContextProvider, { LoanContext } from "./LoanContext";
+import SalaryContextProvider, { SalaryContext } from "./SalaryContext";
+import InsuranceContextProvider, { InsuranceContext } from "./InsuranceContext";
 
 function ContextProvider() {
   return (
     <TaxRuleContextProvider>
       <BasicSalaryContextProvider>
         <SalaryTopicContextProvider>
-          <Outlet />
+          <LoanContextProvider>
+            <SalaryContextProvider>
+              <InsuranceContextProvider>
+                <Outlet />
+              </InsuranceContextProvider>
+            </SalaryContextProvider>
+          </LoanContextProvider>
         </SalaryTopicContextProvider>
       </BasicSalaryContextProvider>
     </TaxRuleContextProvider>
@@ -22,4 +31,11 @@ function ContextProvider() {
 }
 export default ContextProvider;
 
-export { SalaryTopicContext, BasicSalaryContext, TaxRuleContext };
+export {
+  SalaryTopicContext,
+  BasicSalaryContext,
+  TaxRuleContext,
+  LoanContext,
+  SalaryContext,
+  InsuranceContext,
+};

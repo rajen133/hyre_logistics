@@ -1,12 +1,14 @@
 import {
   BasicSalaryInterface,
-  GenderTypeEnum,
-  MaritalStatusEnum,
   PayTypeEnum,
   SalaryTopicInterface,
+  StaffInsuranceInterface,
+  StaffLoanInterface,
+  StaffSalaryInterface,
   TaxRuleInterface,
 } from "interfaces";
 import * as yup from "yup";
+import { validateDateHandler } from "utils";
 
 export const SalaryTopicFormik = {
   initialValues: (values?: Partial<SalaryTopicInterface>) => {
@@ -89,5 +91,136 @@ export const TaxRuleFormik = {
       .max(1000, "should be less than or equal to 100")
       .typeError("Invalid")
       .required("Tax percentage is required"),
+  }),
+};
+export const StaffSalaryFormik = {
+  initialValues: (values?: Partial<StaffSalaryInterface>) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      staff_id: values?.staff_id,
+      salary_topic_id: values?.salary_topic_id,
+      amount: values?.amount,
+    };
+  },
+  validationSchema: yup.object().shape({
+    staff_id: yup.string().required("Staff is required"),
+    salary_topic_id: yup.string().required("Topic is required"),
+    amount: yup
+      .number()
+      .typeError("Invalid")
+      .min(0, "Invalid")
+      .required("Amount is required"),
+  }),
+};
+export const StaffInsuranceFormik = {
+  initialValues: (values?: Partial<StaffInsuranceInterface>) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+
+      staff_id: values?.staff_id,
+      insurance_company_name: values?.insurance_company_name,
+      policy_no: values?.policy_no,
+      start_date: values?.start_date,
+      till_date: values?.till_date,
+      premium_amount: values?.premium_amount,
+    };
+  },
+  validationSchema: yup.object().shape({
+    staff_id: yup.string().required("Staff is required"),
+    insurance_company_name: yup
+      .string()
+      .required("Insurance company is required"),
+    policy_no: yup.string().required("Policy number is required"),
+    start_date: yup.string().required("Start date is required"),
+    till_date: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const { message, isError } = validateDateHandler(value, {
+          minDate: this.parent.start_date,
+        });
+
+        return (
+          !isError ||
+          this.createError({
+            path: "till_date",
+            message: message,
+          })
+        );
+      })
+      .required("Till date is required"),
+    expired_on: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const { message, isError } = validateDateHandler(value, {
+          minDate: this.parent.start_date,
+        });
+
+        return (
+          !isError ||
+          this.createError({
+            path: "expired_on",
+            message: message,
+          })
+        );
+      })
+      .required("Till date is required"),
+    premium_amount: yup
+      .number()
+      .typeError("Invalid")
+      .min(0, "Invalid")
+      .required("Amount is required"),
+  }),
+};
+export const StaffLoanFormik = {
+  initialValues: (values?: Partial<StaffLoanInterface>) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+
+      staff_id: values?.staff_id,
+      bank_id: values?.bank_id,
+      purpose_of_loan: values?.purpose_of_loan,
+      loan_amount: values?.loan_amount,
+      emi_amount: values?.emi_amount,
+      payback_time: values?.payback_time,
+      issued_on: values?.issued_on,
+      expired_on: values?.expired_on,
+    };
+  },
+  validationSchema: yup.object().shape({
+    staff_id: yup.string().required("Staff is required"),
+    bank_id: yup.string().required("Bank is required"),
+    purpose_of_loan: yup.string().required("Purpose is required"),
+    loan_amount: yup
+      .number()
+      .typeError("Invalid")
+      .min(0, "Invalid")
+      .required("Loan amount is required"),
+    emi_amount: yup
+      .number()
+      .typeError("Invalid")
+      .min(0, "Invalid")
+      .required("EMI amount is required"),
+    payback_time: yup
+      .number()
+      .typeError("Invalid")
+      .min(0, "Invalid")
+      .required("Payback time is required"),
+    issued_on: yup.string().required("Issued on is required"),
+    expired_on: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const { message, isError } = validateDateHandler(value, {
+          minDate: this.parent.issued_on,
+        });
+
+        return (
+          !isError ||
+          this.createError({
+            path: "expired_on",
+            message: message,
+          })
+        );
+      })
+      .required("Expired on is required"),
   }),
 };

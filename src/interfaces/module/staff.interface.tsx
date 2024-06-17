@@ -129,3 +129,33 @@ export interface TeachingDetailsInterface
   class_teacher?: number;
   is_added: AccessControlAddEnum;
 }
+
+export interface StaffInsuranceInterface {
+  id: string;
+
+  staff_id: string;
+  insurance_company_name: string;
+  policy_no: string;
+  start_date: string;
+  till_date: string;
+  expired_on: string;
+  premium_amount: number;
+}
+export interface StaffLoanInterface {
+  id: string;
+
+  staff_id: string;
+  bank_id: string;
+  purpose_of_loan: string;
+  loan_amount: number;
+  emi_amount: number;
+  payback_time: number;
+  issued_on: string;
+  expired_on: string;
+}
+export interface StaffSalaryInterface {
+  id: string;
+  staff_id: string;
+  salary_topic_id: string;
+  amount: number;
+}
