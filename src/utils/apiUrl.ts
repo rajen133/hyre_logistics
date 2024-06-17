@@ -95,6 +95,13 @@ export default {
     put_edit: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
     delete: (itemID: string) => `/exam/api/v1/question-categories/${itemID}`,
   },
+  rulePolicy: {
+    get_lists: "/payroll/api/v1/rule-policies",
+    post_add: "/payroll/api/v1/rule-policies",
+    get_details: (itemID: string) => `/payroll/api/v1/rule-policies/${itemID}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/rule-policies/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/rule-policies/${itemID}`,
+  },
   question: {
     get_lists: "/exam/api/v1/questions",
     post_add: "/exam/api/v1/questions",
@@ -117,11 +124,17 @@ export default {
     post_add: "/attendance/api/v1/student-attendances",
     dashboard: "/attendance/api/v1/student-attendances/dashboard",
   },
-  leaveRequest: {
+  studentLeaveRequest: {
     get_lists: "/attendance/api/v1/student-leave-request",
     post_leave_request: "/attendance/api/v1/student-leave-request",
     post_approve_decline: (id: string) =>
       `/attendance/api/v1/student-leave-request/${id}/approve-decline`,
+  },
+  staffLeaveRequest: {
+    get_lists: "/payroll/api/v1/leaves",
+    post_leave_request: "/payroll/api/v1/leaves",
+    put_editLeaveRequest: (id: string) => `/payroll/api/v1/leaves/${id}`,
+    delete_leaveRequest: (id: string) => `/payroll/api/v1/leaves/${id}`,
   },
   result: {
     get_list: "/exam/api/v1/results",
@@ -358,6 +371,27 @@ export default {
     post_add: "/billing/api/v1/student-discount/bulk",
     put_edit: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/student-discount/${itemID}`,
+  },
+  staff_insurance: {
+    get_lists: "/payroll/api/v1/insurances",
+    post_add: "/payroll/api/v1/insurances",
+    get_details: (item_id: string) => `/payroll/api/v1/insurances/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/insurances/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/insurances/${itemID}`,
+  },
+  staff_loan: {
+    get_lists: "/payroll/api/v1/loans",
+    post_add: "/payroll/api/v1/loans",
+    get_details: (item_id: string) => `/payroll/api/v1/loans/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/loans/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/loans/${itemID}`,
+  },
+  staff_salary: {
+    get_lists: "/payroll/api/v1/salaries",
+    post_add: "/payroll/api/v1/salaries",
+    get_details: (item_id: string) => `/payroll/api/v1/salaries/${item_id}`,
+    put_edit: (itemID: string) => `/payroll/api/v1/salaries/${itemID}`,
+    delete: (itemID: string) => `/payroll/api/v1/salaries/${itemID}`,
   },
   notes: {
     get_lists: "/library/api/v1/notes",

@@ -203,11 +203,13 @@ const PageLinks = {
     generate: "/billing/invoice/generate",
   },
   studentAttendance: {
-    list: "/students/attendance",
+    list: "/attendance",
   },
   leaveRequest: {
-    list: "/students/leave-request",
-    request: "/students/leave-request/request",
+    studentList: "/leave-request/student",
+    studentLeaveRequest: "/leave-request/student/request",
+    staffList: "/leave-request/staff",
+    staffLeaveRequest: "/leave-request/staff/request",
   },
   forum: {
     list: "/forum",
@@ -227,6 +229,21 @@ const PageLinks = {
     create: "/payroll/salary-topics/create",
     edit: (id: string) => `/payroll/salary-topics/edit/${id}`,
   },
+  staff_insurance: {
+    list: "/payroll/benefits-payroll/insurance",
+    create: "/payroll/benefits-payroll/insurance/create",
+    edit: (id: string) => `/payroll/benefits-payroll/insurance/edit/${id}`,
+  },
+  staff_loan: {
+    list: "/payroll/benefits-payroll/loan",
+    create: "/payroll/benefits-payroll/loan/create",
+    edit: (id: string) => `/payroll/benefits-payroll/loan/edit/${id}`,
+  },
+  staff_salary: {
+    list: "/payroll/benefits-payroll",
+    create: "/payroll/benefits-payroll/create",
+    edit: (id: string) => `/payroll/benefits-payroll/edit/${id}`,
+  },
   basicSalary: {
     list: "/payroll/basic-salary",
     create: "/payroll/basic-salary/create",
@@ -236,6 +253,11 @@ const PageLinks = {
     list: "/payroll/tax-rule",
     create: "/payroll/tax-rule/create",
     edit: (id: string) => `/payroll/tax-rule/edit/${id}`,
+  },
+  rulePolicy: {
+    list: "/payroll/rule-policy",
+    create: "/payroll/rule-policy/create",
+    edit: (id: string) => `/payroll/rule-policy/edit/${id}`,
   },
   reports: {
     dailyAggregateAttendance: "/report/daily-aggregate-attendance",

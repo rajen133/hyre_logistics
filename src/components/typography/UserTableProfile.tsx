@@ -30,11 +30,13 @@ function UserTableProfile({
       className={"flex items-center gap-2"}
       onClick={onClick ? onClick : undefined}
     >
-      <DisplayImageComponent
-        customStyle={isSizeSm ? "h-[22px] w-[18px] text-[10px]" : ""}
-        name={userDetails?.name || details?.firstName}
-        imagePath={userDetails?.image || details?.profile}
-      />
+      {(userDetails?.name || details?.firstName) && (
+        <DisplayImageComponent
+          customStyle={isSizeSm ? "h-[22px] w-[18px] text-[10px]" : ""}
+          name={userDetails?.name || details?.firstName}
+          imagePath={userDetails?.image || details?.profile}
+        />
+      )}
       <div className={"flex flex-col flex-1"}>
         <span
           className={`font-displaySemiBold ${

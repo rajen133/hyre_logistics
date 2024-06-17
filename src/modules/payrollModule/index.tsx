@@ -12,6 +12,15 @@ import {
   SalaryTopicPage,
   TaxRulePage,
   EditTaxRulePage,
+  RulePolicyPage,
+  EditRulePolicyPage,
+  EmployeeBenefitsAndPayroll,
+  InsurancePage,
+  LoanPage,
+  SalaryPage,
+  EditInsurancePage,
+  EditLoanPage,
+  EditSalaryPage,
 } from "./pages";
 
 function Index() {
@@ -46,6 +55,38 @@ function Index() {
               business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
             >
               <EditSalaryTopicPage />
+            </AuthWrapper>
+          }
+        />
+      </Route>
+      <Route path={"rule-policy"}>
+        <Route
+          path={""}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+            >
+              <RulePolicyPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={"create"}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+            >
+              <EditRulePolicyPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`edit/:${ParamsStringEnum.ID}`}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+            >
+              <EditRulePolicyPage />
             </AuthWrapper>
           }
         />
@@ -113,6 +154,110 @@ function Index() {
             </AuthWrapper>
           }
         />
+      </Route>
+      <Route
+        path={"benefits-payroll"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+          >
+            <EmployeeBenefitsAndPayroll />
+          </AuthWrapper>
+        }
+      >
+        <Route
+          path={"insurance"}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+            >
+              <InsurancePage />
+            </AuthWrapper>
+          }
+        >
+          <Route
+            path={"create"}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              >
+                <EditInsurancePage />
+              </AuthWrapper>
+            }
+          />{" "}
+          <Route
+            path={`edit/:${ParamsStringEnum.ID}`}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              >
+                <EditInsurancePage />
+              </AuthWrapper>
+            }
+          />
+        </Route>
+        <Route
+          path={"loan"}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+            >
+              <LoanPage />
+            </AuthWrapper>
+          }
+        >
+          <Route
+            path={"create"}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              >
+                <EditLoanPage />
+              </AuthWrapper>
+            }
+          />
+          <Route
+            path={`edit/:${ParamsStringEnum.ID}`}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              >
+                <EditLoanPage />
+              </AuthWrapper>
+            }
+          />
+        </Route>
+        <Route
+          path={""}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+            >
+              <SalaryPage />
+            </AuthWrapper>
+          }
+        >
+          <Route
+            path={"create"}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              >
+                <EditSalaryPage />
+              </AuthWrapper>
+            }
+          />
+          <Route
+            path={`edit/:${ParamsStringEnum.ID}`}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              >
+                <EditSalaryPage />
+              </AuthWrapper>
+            }
+          />
+        </Route>
       </Route>
     </Route>
   );

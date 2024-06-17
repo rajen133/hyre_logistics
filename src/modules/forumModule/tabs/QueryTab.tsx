@@ -60,6 +60,7 @@ function QueryTab() {
             showInLineFilterButton: true,
             inputNumberColumns: 4,
             hideSubmitValuesInQuery: true,
+            doSubmitOnChange: true,
             onSubmitHandler: onSubmitFilterHandler,
           }}
         />

@@ -10,7 +10,7 @@ import { AddLeaveRequestModal } from "./modal";
 
 function Index() {
   return (
-    <Route path="/students" Component={ContextProvider}>
+    <Route path="" Component={ContextProvider}>
       <Route
         path={"attendance"}
         element={
@@ -22,7 +22,7 @@ function Index() {
         }
       />
       <Route
-        path={"leave-request"}
+        path={"leave-request/student"}
         element={
           <AuthWrapper
             alsoFor={RoleTypeEnum.STUDENT}
@@ -40,6 +40,27 @@ function Index() {
               business_permission={BusinessPermissionEnum.LEAVE_REQUEST_CREATE}
             >
               <AddLeaveRequestModal />
+            </AuthWrapper>
+          }
+        />
+      </Route>
+      <Route
+        path={"leave-request/staff"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.LEAVE_REQUEST_VIEW}
+          >
+            <LeaveRequestPage isForStaff={true} />
+          </AuthWrapper>
+        }
+      >
+        <Route
+          path={"request"}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.LEAVE_REQUEST_CREATE}
+            >
+              <AddLeaveRequestModal isForStaff={true} />
             </AuthWrapper>
           }
         />

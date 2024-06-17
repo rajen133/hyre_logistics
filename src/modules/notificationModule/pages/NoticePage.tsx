@@ -52,6 +52,7 @@ function NoticePage() {
           }}
           configuration={{
             inputNumberColumns: 3,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <AuthWrapper
                 hideChild

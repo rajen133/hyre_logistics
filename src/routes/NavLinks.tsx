@@ -120,14 +120,32 @@ export const NavLinks: NavLinkInterface[] = [
     name: "Leave Request",
     business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
     id: "menu-leave-request",
-    path: PageLinks?.leaveRequest?.list,
+    path: PageLinks?.leaveRequest?.studentList,
+    only_for: RoleTypeEnum.STUDENT,
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.LEAVE),
+    name: "Leave Request",
+    id: "menu-leave-request-admin",
+    children: [
+      {
+        path: PageLinks?.leaveRequest?.studentList,
+        name: "Student",
+        business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
+      },
+      {
+        path: PageLinks?.leaveRequest?.staffList,
+        name: "Staff",
+        business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
+      },
+    ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.LEAVE),
     name: "Leave Request",
     only_for: RoleTypeEnum.STUDENT,
     id: "menu-leave-request",
-    path: PageLinks?.leaveRequest?.list,
+    path: PageLinks?.leaveRequest?.studentList,
   },
   {
     icon: getIconHelper(IconTypeEnum?.QUESTION),
@@ -505,9 +523,23 @@ export const NavLinks: NavLinkInterface[] = [
     id: "submenu-payroll",
     children: [
       {
+        path: PageLinks?.staff_salary.list,
+        name: "Staff Benefits and Payroll",
+        id: "staff-benefits-payroll",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
+      {
         path: PageLinks?.taxRule?.list,
         name: "Tax Rule",
         id: "tax-rule",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+      },
+      {
+        path: PageLinks?.rulePolicy?.list,
+        name: "Rule Policy",
+        id: "rule-policy",
         business_permission_slug:
           BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
       },

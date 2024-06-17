@@ -1,11 +1,16 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
 import { useAuthorizationHook, usePageQueryHook } from "hooks";
-import { IconTypeEnum, LeaveRequestStatusEnum, RoleTypeEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  IconTypeEnum,
+  LeaveRequestStatusEnum,
+  RoleTypeEnum,
+} from "interfaces";
 import {
   FilterComponent,
   MyButton,
@@ -13,19 +18,44 @@ import {
   TableComponent,
 } from "components";
 
-import { LeaveRequestContext } from "../context";
+import {
+  StaffLeaveRequestContext,
+  StudentLeaveRequestContext,
+} from "../context";
 import { LeaveRequestDetailsModal } from "../modal";
 import { LeaveRequestTableColumns } from "../components";
 
-function LeaveRequestPage() {
+function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
   const {
-    isLoading,
-    lists,
-    handlers: { getListsHandler },
-  } = useContext(LeaveRequestContext);
-  const { checkRoleType } = useAuthorizationHook();
-  const navigate = useNavigate();
-  const { date } = usePageQueryHook();
+    isLoading: isStudentLeaveRequestLoading,
+    lists: studentLeaveRequestLists,
+    handlers: { getListsHandler: getStudentLeaveRequestHandler },
+  } = useContext(StudentLeaveRequestContext);
+  const {
+    isLoading: isStaffLeaveRequestLoading,
+    lists: staffLeaveRequestLists,
+    handlers: { getListsHandler: getStaffLeaveRequestHandler },
+  } = useContext(StaffLeaveRequestContext);
+
+  let lists = studentLeaveRequestLists;
+  let isLoading = isStudentLeaveRequestLoading;
+  let getListsHandler = getStudentLeaveRequestHandler;
+  if (isForStaff) {
+    lists = staffLeaveRequestLists;
+    isLoading = isStaffLeaveRequestLoading;
+    getListsHandler = getStaffLeaveRequestHandler;
+  }
+
+  const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
+
+  let canRequestLeave = checkRoleType(RoleTypeEnum.STUDENT);
+  if (isForStaff) {
+    canRequestLeave = checkHaveAccess(
+      BusinessPermissionEnum.LEAVE_REQUEST_CREATE,
+    );
+  }
+
+  const { date, navigateWithReturnURL } = usePageQueryHook();
 
   const [activeTab, setActiveTab] = useState<any>(
     LeaveRequestStatusEnum.PENDING,
@@ -54,14 +84,16 @@ function LeaveRequestPage() {
   useEffect(() => {
     getListsHandler(query);
   }, [date]);
-  const canRequestLeave = checkRoleType(RoleTypeEnum.STUDENT);
   const tableColumns = LeaveRequestTableColumns({
     openDetailsHandler(id: string) {
       setActiveRowModal(id);
     },
+    isForStaff,
   });
   return (
-    <PageTemplate title={"Leave Requests"}>
+    <PageTemplate
+      title={isForStaff ? "Staff Leave Requests" : "Student Leave Requests"}
+    >
       <div className={"flex flex-col gap-5"}>
         <FilterComponent
           inputFields={{ haveDateFilter: true }}
@@ -72,9 +104,15 @@ function LeaveRequestPage() {
             filterRightChildren: canRequestLeave && (
               <div>
                 <MyButton
-                  onClick={() => navigate(PageLinks.leaveRequest.request)}
+                  onClick={() =>
+                    navigateWithReturnURL(
+                      isForStaff
+                        ? PageLinks.leaveRequest.staffLeaveRequest
+                        : PageLinks.leaveRequest.studentLeaveRequest,
+                    )
+                  }
                   size={"sm"}
-                  isOutline
+                  colorType={"dark_blue"}
                   name={"Request"}
                   iconType={IconTypeEnum.ADD}
                 />
@@ -119,6 +157,7 @@ function LeaveRequestPage() {
         {activeRowModal && (
           <LeaveRequestDetailsModal
             id={activeRowModal}
+            isForStaff={isForStaff}
             closeHandler={() => setActiveRowModal(null)}
           />
         )}

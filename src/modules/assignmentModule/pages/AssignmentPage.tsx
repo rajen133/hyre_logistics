@@ -72,6 +72,7 @@ function AssignmentPage() {
   useEffect(() => {
     getAssignmentHandler(pageQuery);
   }, [grade_id, section_id, subject_id, level_id, stream_id, date]);
+
   return (
     <PageTemplate title={"Assignment"}>
       <div className={"flex flex-col gap-5"}>
@@ -85,6 +86,7 @@ function AssignmentPage() {
             showInLineFilterButton: isStudentRole,
             hideSubmitValuesInQuery: false,
             inputNumberColumns: 4,
+            doSubmitOnChange: true,
             filterRightChildren: (
               <>
                 <AuthWrapper

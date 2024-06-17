@@ -1,5 +1,5 @@
 import React from "react";
-import { MyCheckInput, MySelectField } from "components";
+import { MyCheckInput, MySelectField, MyTextField } from "components";
 import {
   DateTypeEum,
   IconTypeEnum,
@@ -13,13 +13,11 @@ import { useAuthorizationHook } from "hooks";
 function GeneralPreferenceTab() {
   const { checkHaveAccess } = useAuthorizationHook();
   const isAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
-  return (
-    <div>
-      <div className={"grid grid-cols-3 border-b-[1px] py-4"}>
-        <div className={""}>
-          <span>Default Date</span>
-        </div>
-        <div className={"flex items-center gap-10 col-span-2"}>
+  const Lists = [
+    {
+      title: "Default Date",
+      Content: (
+        <>
           <MyCheckInput
             valueMustCheck
             iconType={IconTypeEnum.RADIO}
@@ -34,13 +32,13 @@ function GeneralPreferenceTab() {
             label={"BS"}
             name={"default_date"}
           />
-        </div>
-      </div>
-      <div className={"grid grid-cols-3 border-b-[1px] py-4"}>
-        <div className={""}>
-          <span>Default Date Picker</span>
-        </div>
-        <div className={"flex items-center gap-10 col-span-2"}>
+        </>
+      ),
+    },
+    {
+      title: "Default Date Picker",
+      Content: (
+        <>
           <MyCheckInput
             valueMustCheck
             iconType={IconTypeEnum.RADIO}
@@ -55,13 +53,13 @@ function GeneralPreferenceTab() {
             label={"BS"}
             name={"default_datepicker"}
           />
-        </div>
-      </div>
-      <div className={"grid grid-cols-3 border-b-[1px]  py-4"}>
-        <div className={""}>
-          <span>Default Date Language</span>
-        </div>
-        <div className={"flex items-center gap-10 col-span-2"}>
+        </>
+      ),
+    },
+    {
+      title: "Default Date Language",
+      Content: (
+        <>
           <MyCheckInput
             valueMustCheck
             iconType={IconTypeEnum.RADIO}
@@ -76,69 +74,130 @@ function GeneralPreferenceTab() {
             label={"Nepali"}
             name={"default_language"}
           />
-        </div>
-      </div>
-      {isAdmin && (
-        <>
-          <div className={"grid grid-cols-3 items-center border-b-[1px] py-4"}>
-            <div className={""}>
-              <span>Weekend</span>
-            </div>
-            <div className={"flex items-center gap-10 col-span-2"}>
-              <MySelectField
-                option={{
-                  selectOptions: getWeekendOptionHandler(),
-                }}
-                name={"weekend"}
-              />
-            </div>
-          </div>{" "}
-          <div className={"grid grid-cols-3 border-b-[1px] py-4"}>
-            <div className={""}>
-              <span>Marks Category</span>
-            </div>
-            <div className={"flex items-center gap-10 col-span-2"}>
-              <MyCheckInput
-                label={"Theory"}
-                defaultValue={MarkCategoryEnum.THEORY}
-                name={"marks_category"}
-              />
-              <MyCheckInput
-                label={"Practical"}
-                defaultValue={MarkCategoryEnum.PRACTICAL}
-                name={"marks_category"}
-              />
-              <MyCheckInput
-                label={"CAS (Creativity, activity, service)"}
-                defaultValue={MarkCategoryEnum.CAS}
-                name={"marks_category"}
-              />
-            </div>
-          </div>
-          <div className={"grid grid-cols-3  py-4"}>
-            <div className={""}>
-              <span>Features</span>
-            </div>
-            <div className={"flex items-center gap-10 col-span-2"}>
-              <MyCheckInput
-                label={"House"}
-                valueTypeBoolean
-                name={"features.show_house"}
-              />
-              <MyCheckInput
-                valueTypeBoolean
-                label={"Stream"}
-                name={"features.show_stream"}
-              />
-              <MyCheckInput
-                valueTypeBoolean
-                label={"Level"}
-                name={"features.show_level"}
-              />
-            </div>
-          </div>
         </>
-      )}
+      ),
+    },
+    ...(isAdmin
+      ? [
+          {
+            title: "Weekend",
+            Content: (
+              <>
+                {" "}
+                <MySelectField
+                  option={{
+                    selectOptions: getWeekendOptionHandler(),
+                  }}
+                  name={"weekend"}
+                />
+              </>
+            ),
+          },
+          {
+            title: "Marks Category",
+            Content: (
+              <>
+                <MyCheckInput
+                  label={"Theory"}
+                  defaultValue={MarkCategoryEnum.THEORY}
+                  name={"marks_category"}
+                />
+                <MyCheckInput
+                  label={"Practical"}
+                  defaultValue={MarkCategoryEnum.PRACTICAL}
+                  name={"marks_category"}
+                />
+                <MyCheckInput
+                  label={"CAS (Creativity, activity, service)"}
+                  defaultValue={MarkCategoryEnum.CAS}
+                  name={"marks_category"}
+                />
+              </>
+            ),
+          },
+          {
+            title: "Features",
+            Content: (
+              <>
+                <MyCheckInput
+                  label={"House"}
+                  valueTypeBoolean
+                  name={"features.show_house"}
+                />
+                <MyCheckInput
+                  valueTypeBoolean
+                  label={"Stream"}
+                  name={"features.show_stream"}
+                />
+                <MyCheckInput
+                  valueTypeBoolean
+                  label={"Level"}
+                  name={"features.show_level"}
+                />
+              </>
+            ),
+          },
+          {
+            title: "Do Not Count Holidays and Weekends as Leave Days",
+            Content: (
+              <>
+                <MyCheckInput
+                  defaultValue={true}
+                  label={"Yes"}
+                  valueTypeBoolean
+                  name={"skip_holiday"}
+                />
+                <MyCheckInput
+                  defaultValue={false}
+                  valueTypeBoolean
+                  label={"No"}
+                  name={"skip_holiday"}
+                />
+              </>
+            ),
+          },
+          {
+            title: "Maximum Leave Allowed Per Year",
+            Content: (
+              <>
+                <MyTextField
+                  label={"Sick leave"}
+                  placeholder={"eg: 10"}
+                  name={"allowed_leave_per_annum.sick_leave"}
+                  type={"number"}
+                />
+                <MyTextField
+                  type={"number"}
+                  label={"Annual leave"}
+                  placeholder={"eg: 10"}
+                  name={"allowed_leave_per_annum.annual_leave"}
+                />
+              </>
+            ),
+          },
+        ]
+      : []),
+  ];
+  return (
+    <div>
+      {Lists?.map((e, key) => {
+        const isLastIndex = Lists.length - 1 == key;
+        return (
+          <div
+            key={key}
+            className={`grid grid-cols-3 items-center ${
+              isLastIndex ? "" : "border-b-[1px] "
+            } py-4`}
+          >
+            <div className={""}>
+              <span>{e?.title}</span>
+            </div>
+            <div className={"flex items-start gap-10 col-span-2"}>
+              {e?.Content}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

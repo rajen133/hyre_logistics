@@ -1,4 +1,4 @@
-import { GenderTypeEnum, MaritalStatusEnum } from "interfaces";
+import { AmountTypeEnum, GenderTypeEnum, MaritalStatusEnum } from "interfaces";
 
 export enum PayTypeEnum {
   MONTHLY = "monthly",
@@ -34,4 +34,16 @@ export interface TaxRuleInterface {
   gender: GenderTypeEnum;
   marital_status: string;
   tax_percentage: number;
+}
+
+export enum PolicyTypeEnum {
+  DEDUCTION = "deduction",
+}
+export interface RulePolicyInterface {
+  id: string;
+  year_id: string;
+  policy_type: PolicyTypeEnum;
+  policy: string;
+  value: number;
+  value_type: AmountTypeEnum;
 }

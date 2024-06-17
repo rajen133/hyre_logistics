@@ -1,7 +1,11 @@
 import * as yup from "yup";
 import { StudentAttendanceFormInterface } from "./interface";
 import { GradeGroupFormik, validateDateHandler } from "utils";
-import { LeaveRequestStatusEnum, StatusColorEnum } from "interfaces";
+import {
+  LeaveRequestInterface,
+  LeaveRequestStatusEnum,
+  StatusColorEnum,
+} from "interfaces";
 
 export const StudentAttendanceFormik = {
   initialValues: (values?: Partial<StudentAttendanceFormInterface>) => {
@@ -43,14 +47,46 @@ export const StudentAttendanceFormik = {
     .concat(GradeGroupFormik.validationSchema),
 };
 export const LeaveRequestFormik = {
-  initialValues: () => {
+  studentInitialValues: () => {
     return {
       from: "",
       to: "",
       remarks: "",
     };
   },
-  validationSchema: yup.object().shape({
+  staffInitialValues: (values: Partial<LeaveRequestInterface>) => {
+    return {
+      year_id: values?.year_id,
+      staff_id: values?.staff_id,
+      leave_type_id: values?.leave_type_id,
+      from: values?.from,
+      to: values?.to,
+      remarks: values?.remarks,
+    };
+  },
+  staffValidationSchema: yup.object().shape({
+    year_id: yup.string().required("Year is required"),
+    staff_id: yup.string().required("Staff is required"),
+    leave_type_id: yup.string().required("Type is required"),
+    from: yup.string().required("From date is required"),
+    remarks: yup.string().required("Reason for leave is required"),
+    to: yup
+      .string()
+      .test("custom-validation", "Invalid field value", function (value) {
+        const { message, isError } = validateDateHandler(value, {
+          minDate: this.parent.from,
+        });
+        return (
+          !isError ||
+          this.createError({
+            path: "to",
+            message: message,
+          })
+        );
+      }),
+  }),
+
+  studentValidationSchema: yup.object().shape({
     from: yup.string().required("From date is required"),
     remarks: yup.string().required("Reason for leave is required"),
     to: yup

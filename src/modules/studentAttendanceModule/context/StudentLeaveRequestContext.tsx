@@ -18,7 +18,7 @@ interface ContextProviderInterface
     callback?: HandlerCallbackInterface,
   ): any;
 }
-export const LeaveRequestContext = createContext<ContextProviderInterface>({
+export const StudentLeaveRequestContext = createContext<ContextProviderInterface>({
   isLoading: false,
   lists: [],
   handlers: {
@@ -41,7 +41,7 @@ const LeaveRequestContextProvider = ({ children }) => {
     getListsHandler: async (query) => {
       try {
         setLoading(true);
-        let res = await getApi(apiUrl.leaveRequest.get_lists, query);
+        let res = await getApi(apiUrl.studentLeaveRequest.get_lists, query);
         setLists(res?.data || []);
       } catch (err) {
         setErrorState(true, err?.message);
@@ -68,7 +68,7 @@ const LeaveRequestContextProvider = ({ children }) => {
           setLists(tempLists);
         }
         let res: any = await postApi(
-          apiUrl.leaveRequest.post_approve_decline(values?.id),
+          apiUrl.studentLeaveRequest.post_approve_decline(values?.id),
           values,
         );
         if (typeof callback?.onSuccess === "function") {
@@ -91,7 +91,7 @@ const LeaveRequestContextProvider = ({ children }) => {
       try {
         setLoadingState(true);
         let apiCalls = values?.map((e) => {
-          return postApi(apiUrl.leaveRequest.post_leave_request, e);
+          return postApi(apiUrl.studentLeaveRequest.post_leave_request, e);
         });
         await Promise.all(apiCalls);
         if (typeof callback?.onSuccess === "function") {
@@ -117,9 +117,9 @@ const LeaveRequestContextProvider = ({ children }) => {
   };
 
   return (
-    <LeaveRequestContext.Provider value={contextValues}>
+    <StudentLeaveRequestContext.Provider value={contextValues}>
       {children}
-    </LeaveRequestContext.Provider>
+    </StudentLeaveRequestContext.Provider>
   );
 };
 
