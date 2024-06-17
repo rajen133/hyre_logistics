@@ -29,11 +29,7 @@ function FormConcludeButtons({
               if (typeof cancelButton?.handler == "function") {
                 cancelButton.handler();
               } else {
-                if (return_url) {
-                  navigate(return_url);
-                } else {
-                  navigate(-1);
-                }
+                navigate(-1);
               }
             }}
           />

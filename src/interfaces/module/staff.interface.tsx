@@ -138,7 +138,6 @@ export interface StaffInsuranceInterface {
   policy_no: string;
   start_date: string;
   till_date: string;
-  expired_on: string;
   premium_amount: number;
 }
 export interface StaffLoanInterface {

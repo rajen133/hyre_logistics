@@ -62,7 +62,7 @@ function LoanTableColumn(
       },
     },
     {
-      title: "Payback Time",
+      title: "Payback Time (Month)",
       render(renderData, key) {
         return <span>{renderData?.payback_time}</span>;
       },

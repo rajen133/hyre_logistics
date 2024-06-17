@@ -77,7 +77,6 @@ function EditInsurancePage() {
               />
               <AD_BSForm name={"start_date"} label={"Start Date"} isRequired />
               <AD_BSForm name={"till_date"} label={"Till Date"} isRequired />
-              <AD_BSForm name={"expired_on"} label={"Expired On"} isRequired />
             </div>
             <FormSubmitButtonsComponent />
           </Form>

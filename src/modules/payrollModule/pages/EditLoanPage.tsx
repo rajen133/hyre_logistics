@@ -97,10 +97,10 @@ function EditLoanPage() {
               />
               <MyTextField
                 name={"payback_time"}
-                label={"Payback Time (Days)"}
+                label={"Payback Time (Month)"}
                 type={"number"}
                 isRequired
-                placeholder={"Eg: 180 Days"}
+                placeholder={"Eg: 2 Month"}
               />
               <div className={"col-span-2 grid items-start gap-2 grid-cols-2"}>
                 <AD_BSForm

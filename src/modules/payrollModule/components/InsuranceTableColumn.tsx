@@ -64,12 +64,6 @@ function InsuranceTableColumn(
         return <span>{systemFormatDate(renderData?.till_date)}</span>;
       },
     },
-    {
-      title: "Expired On",
-      render(renderData, key) {
-        return <span>{systemFormatDate(renderData?.expired_on) || "-"}</span>;
-      },
-    },
 
     {
       title: "Action",

@@ -142,7 +142,6 @@ export const StaffInsuranceFormik = {
   initialValues: (values?: Partial<StaffInsuranceInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
-
       staff_id: values?.staff_id,
       insurance_company_name: values?.insurance_company_name,
       policy_no: values?.policy_no,
@@ -164,27 +163,10 @@ export const StaffInsuranceFormik = {
         const { message, isError } = validateDateHandler(value, {
           minDate: this.parent.start_date,
         });
-
         return (
           !isError ||
           this.createError({
             path: "till_date",
-            message: message,
-          })
-        );
-      })
-      .required("Till date is required"),
-    expired_on: yup
-      .string()
-      .test("custom-validation", "Invalid field value", function (value) {
-        const { message, isError } = validateDateHandler(value, {
-          minDate: this.parent.start_date,
-        });
-
-        return (
-          !isError ||
-          this.createError({
-            path: "expired_on",
             message: message,
           })
         );
