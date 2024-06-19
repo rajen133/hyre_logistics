@@ -21,11 +21,15 @@ import {
   SMSPackageInterface,
   FeeCategoryInterface,
   SalaryTopicInterface,
+  InventoryProductInterface,
+  InventoryVendorInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
   options: {
     yearType: YearTypeInterface[];
+    inventoryProductOptions: InventoryProductInterface[];
+    inventoryVendorOptions: InventoryVendorInterface[];
     yearOptions: YearInterface[];
     subjectOptions: SubjectInterface[];
     gradeOptions: GradeInterface[];
@@ -49,6 +53,12 @@ export interface OptionContextInterface {
     salaryTopicOptions: SalaryTopicInterface[];
   };
   optionObjects: {
+    inventoryProductOptionsObject: {
+      [id: string]: InventoryProductInterface;
+    };
+    inventoryVendorOptionsObject: {
+      [id: string]: InventoryVendorInterface;
+    };
     feeCategoryOptionsObject: {
       [fee_id: string]: FeeCategoryInterface;
     };
@@ -114,27 +124,29 @@ export interface OptionContextInterface {
     };
   };
   handlers: {
-    getFeeCategoryOptionsHandler();
-    getYearTypeOptionsHandler();
-    getSMSPackageOptionsHandler();
-    getRoomOptionsHandler();
-    getGradeLevelOptionsHandler();
-    getStreamOptionsHandler();
-    getBookOptionsHandler();
-    getRackOptionsHandler();
-    getStaffOptionsHandler();
-    getYearOptionsHandler();
-    getHouseOptionsHandler();
-    getSubjectOptionsHandler();
-    getGradeOptionsHandler();
-    getSectionOptionsHandler();
-    getInformationHandler();
-    getBankOptionsHandler();
-    getExamTypeOptionsHandler();
-    getExamOptionsHandler();
-    getQuestionCategoryOptionsHandler();
-    getUserLevelOptionHandler();
-    getUserOptionHandler();
+    getFeeCategoryOptionsHandler(): any;
+    getYearTypeOptionsHandler(): any;
+    getSMSPackageOptionsHandler(): any;
+    getRoomOptionsHandler(): any;
+    getGradeLevelOptionsHandler(): any;
+    getStreamOptionsHandler(): any;
+    getBookOptionsHandler(): any;
+    getRackOptionsHandler(): any;
+    getStaffOptionsHandler(): any;
+    getYearOptionsHandler(): any;
+    getHouseOptionsHandler(): any;
+    getSubjectOptionsHandler(): any;
+    getGradeOptionsHandler(): any;
+    getSectionOptionsHandler(): any;
+    getInformationHandler(): any;
+    getBankOptionsHandler(): any;
+    getExamTypeOptionsHandler(): any;
+    getExamOptionsHandler(): any;
+    getQuestionCategoryOptionsHandler(): any;
+    getUserLevelOptionHandler(): any;
+    getUserOptionHandler(): any;
+    getInventoryProductOptionHandler(): any;
+    getInventoryVendorOptionHandler(): any;
     getUserDetailsHandler(id: string): any;
     getSalaryTopicHandler(): any;
   };

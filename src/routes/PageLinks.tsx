@@ -259,6 +259,21 @@ const PageLinks = {
     create: "/payroll/rule-policy/create",
     edit: (id: string) => `/payroll/rule-policy/edit/${id}`,
   },
+  inventoryProduct: {
+    list: "/inventory/product",
+    create: "/inventory/product/create",
+    edit: (id: string) => `/inventory/product/edit/${id}`,
+  },
+  inventoryVendor: {
+    list: "/inventory/vendor",
+    create: "/inventory/vendor/create",
+    edit: (id: string) => `/inventory/vendor/edit/${id}`,
+  },
+  inventoryPurchaseOrder: {
+    list: "/inventory/purchase-order",
+    create: "/inventory/purchase-order/create",
+    edit: (id: string) => `/inventory/purchase-order/edit/${id}`,
+  },
   reports: {
     dailyAggregateAttendance: "/report/daily-aggregate-attendance",
     attendanceLedger: "/report/attendance-ledger",

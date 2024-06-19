@@ -27,8 +27,10 @@ import ForumRoutes from "./forumModule";
 import NoteRoutes from "./noteModule";
 import ReportRoutes from "./reportModule";
 import PayrollRoutes from "./payrollModule";
+import InventoryRoutes from "./inventoryModule";
 
 export {
+  InventoryRoutes,
   PayrollRoutes,
   NoteRoutes,
   ForumRoutes,
