@@ -32,6 +32,7 @@ import {
   NoteRoutes,
   ReportRoutes,
   PayrollRoutes,
+  InventoryRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -41,6 +42,7 @@ export default function AuthRoute() {
         {AuthRoutes()}
       </Route>
       <Route path="/" element={<PrivateRouteComponent />}>
+        {InventoryRoutes()}
         {NoteRoutes()}
         {DashboardRoutes()}
         {ForumRoutes()}

@@ -42,6 +42,7 @@ export enum BookQueryTypeEnum {
 }
 export enum IconTypeEnum {
   ADD = "ADD",
+  INVENTORY = "INVENTORY",
   PAYROLL = "PAYROLL",
   BARCODE = "BARCODE",
   REPORT = "REPORT",

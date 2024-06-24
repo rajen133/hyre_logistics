@@ -401,6 +401,29 @@ export default {
     post_assign: (item_id: string) => `/library/api/v1/notes/${item_id}/assign`,
     delete: (item_id: string) => `/library/api/v1/notes/${item_id}`,
   },
+  inventoryVendor: {
+    get_lists: "/inventory/api/v1/vendors",
+    post_add: "/inventory/api/v1/vendors",
+    get_details: (item_id: string) => `/inventory/api/v1/vendors/${item_id}`,
+    put_edit: (item_id: string) => `/inventory/api/v1/vendors/${item_id}`,
+    delete: (item_id: string) => `/inventory/api/v1/vendors/${item_id}`,
+  },
+  inventoryProducts: {
+    get_lists: "/inventory/api/v1/products",
+    post_add: "/inventory/api/v1/products",
+    get_details: (item_id: string) => `/inventory/api/v1/products/${item_id}`,
+    put_edit: (item_id: string) => `/inventory/api/v1/products/${item_id}`,
+    delete: (item_id: string) => `/inventory/api/v1/products/${item_id}`,
+  },
+  inventoryPurchaseOrder: {
+    get_lists: "/inventory/api/v1/purchase-orders",
+    post_add: "/inventory/api/v1/purchase-orders",
+    get_details: (item_id: string) =>
+      `/inventory/api/v1/purchase-orders/${item_id}`,
+    put_edit: (item_id: string) =>
+      `/inventory/api/v1/purchase-orders/${item_id}`,
+    delete: (item_id: string) => `/inventory/api/v1/purchase-orders/${item_id}`,
+  },
   forum: {
     get_lists: "/forum/api/v1/queries",
     get_details: (forum_id: string) => `/forum/api/v1/queries/${forum_id}`,

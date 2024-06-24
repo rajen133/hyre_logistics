@@ -17,6 +17,8 @@ import { OptionContextInterface } from "./interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
   optionObjects: {
+    inventoryProductOptionsObject: {},
+    inventoryVendorOptionsObject: {},
     gradeLevelOptionsObject: {},
     staffOptionsObject: {},
     streamOptionsObject: {},
@@ -40,6 +42,8 @@ export const OptionContext = createContext<OptionContextInterface>({
     salaryTopicOptionsObject: {},
   },
   options: {
+    inventoryProductOptions: [],
+    inventoryVendorOptions: [],
     feeCategoryOptions: [],
     smsPackageOptions: [],
     usersOptions: [],
@@ -64,6 +68,8 @@ export const OptionContext = createContext<OptionContextInterface>({
     salaryTopicOptions: [],
   },
   handlers: {
+    getInventoryProductOptionHandler() {},
+    getInventoryVendorOptionHandler() {},
     getFeeCategoryOptionsHandler() {},
     getSMSPackageOptionsHandler() {},
     getUserOptionHandler() {},
@@ -139,6 +145,14 @@ const OptionProvider = ({ children }) => {
   const [salaryTopicOptionsObject, setSalaryTopicOptionsObject] = useState({});
   const [questionCategoryOptionsObject, setQuestionCategoryOptionsObject] =
     useState({});
+  const [inventoryProductOptionsObject, setInventoryProductOptionsObject] =
+    useState({});
+  const [inventoryVendorOptionsObject, setInventoryVendorOptionsObject] =
+    useState({});
+
+  const [inventoryProductOptions, setInventoryProductOptions] = useState([]);
+  const [inventoryVendorOptions, setInventoryVendorOptions] = useState([]);
+
   useEffect(() => {
     (async () => {
       if (!isAuthenticated) return;
@@ -223,13 +237,28 @@ const OptionProvider = ({ children }) => {
         null,
         "api_level_permission",
       );
-      // TODO: update business permssion
+      // TODO: update business permission
       const haveSalaryTopicAccess = checkHaveAccess(
         PermissionEnum.VIEW_LEVEL,
         null,
         "api_level_permission",
       );
+      // TODO: update business permission
+      const haveInventoryProductAccess = checkHaveAccess(
+        PermissionEnum.VIEW_LEVEL,
+        null,
+        "api_level_permission",
+      );
+      // TODO: update business permission
+      const haveInventoryVendorAccess = checkHaveAccess(
+        PermissionEnum.VIEW_LEVEL,
+        null,
+        "api_level_permission",
+      );
       await Promise.all([
+        haveInventoryProductAccess &&
+          handlers.getInventoryProductOptionHandler(),
+        haveInventoryVendorAccess && handlers.getInventoryVendorOptionHandler(),
         haveRoomAccess && handlers.getRoomOptionsHandler(),
         haveFeeCategoryAccess && handlers.getFeeCategoryOptionsHandler(),
         haveRackAccess && handlers.getRackOptionsHandler(),
@@ -286,6 +315,35 @@ const OptionProvider = ({ children }) => {
         setUsersOptionsObject(object);
       } catch (err) {}
     },
+    async getInventoryProductOptionHandler() {
+      try {
+        const res = await getApi(apiUrl.inventoryProducts.get_lists, {});
+        const data = res?.data;
+        setInventoryProductOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setInventoryProductOptionsObject(object);
+      } catch (err) {}
+    },
+    async getInventoryVendorOptionHandler() {
+      try {
+        const res = await getApi(apiUrl.inventoryVendor.get_lists, {});
+        const data = res?.data;
+        setInventoryVendorOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setInventoryVendorOptionsObject(object);
+      } catch (err) {}
+    },
+
     getSalaryTopicHandler: async () => {
       try {
         const res = await getApi(apiUrl.salary_topics.get_lists, {});
@@ -599,6 +657,8 @@ const OptionProvider = ({ children }) => {
       feeCategoryOptionsObject,
       usersDetailsObject,
       salaryTopicOptionsObject,
+      inventoryVendorOptionsObject,
+      inventoryProductOptionsObject,
     },
     options: {
       feeCategoryOptions,
@@ -623,6 +683,8 @@ const OptionProvider = ({ children }) => {
       bookOptions,
       smsPackageOptions,
       salaryTopicOptions,
+      inventoryVendorOptions,
+      inventoryProductOptions,
     },
     handlers,
   };

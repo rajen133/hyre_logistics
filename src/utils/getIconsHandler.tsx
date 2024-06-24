@@ -58,6 +58,7 @@ import {
   PiStudentFill,
   PiChalkboardTeacher,
   PiReceipt,
+  PiWarehouseDuotone,
 } from "react-icons/pi";
 import { MdLogout } from "react-icons/md";
 import { BiUser } from "react-icons/bi";
@@ -88,11 +89,7 @@ import { ImCheckboxUnchecked, ImCheckboxChecked } from "react-icons/im";
 import { GoDotFill } from "react-icons/go";
 import { LiaBookReaderSolid } from "react-icons/lia";
 import { RxCaretSort } from "react-icons/rx";
-import {
-  LuArrowBigDownDash,
-  LuArrowBigUpDash,
-  LuSettings2,
-} from "react-icons/lu";
+import { LuSettings2 } from "react-icons/lu";
 import {
   FaCheckSquare,
   FaFileExcel,
@@ -100,7 +97,6 @@ import {
   FaMinusSquare,
   FaPrint,
   FaRecycle,
-  FaRegCalendarTimes,
   FaRegChartBar,
   FaRegSquare,
 } from "react-icons/fa";
@@ -108,6 +104,8 @@ import { TiBusinessCard } from "react-icons/ti";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
+    case IconTypeEnum.INVENTORY:
+      return PiWarehouseDuotone;
     case IconTypeEnum.REPORT:
       return FaRegChartBar;
     case IconTypeEnum.PAYROLL:

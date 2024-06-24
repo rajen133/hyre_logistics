@@ -18,6 +18,8 @@ import {
   HealthStatusType,
   HouseInterface,
   InformationInterface,
+  InventoryProductInterface,
+  InventoryVendorInterface,
   LeaveRequestStatusEnum,
   LevelInterface,
   PaymentMethodEnum,
@@ -316,6 +318,26 @@ export const decodeStreamOptionsHandler = (
 };
 export const decodeGradeLevelOptionsHandler = (
   options: LevelInterface[],
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeInventoryProductOptionsHandler = (
+  options: InventoryProductInterface[],
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeInventoryVendorOptionsHandler = (
+  options: InventoryVendorInterface[],
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {

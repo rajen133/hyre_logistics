@@ -1,0 +1,23 @@
+export interface InventoryVendorInterface {
+  id: string;
+  name: string;
+  address: string;
+  email: string;
+  contact_no: string;
+  contact_person: string;
+}
+export interface InventoryProductInterface {
+  id: string;
+  name: string;
+  sku: string;
+  price: number;
+  stocked_qty: number;
+}
+export interface InventoryPurchaseOrderInterface {
+  id: string;
+  vendor_id: string;
+  product_id: string;
+  price: number;
+  price_per_unit: number;
+  qty: number;
+}
