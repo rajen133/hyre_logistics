@@ -47,11 +47,7 @@ function EditPurchaseOrderPage() {
         path: PageLinks.inventoryPurchaseOrder.list,
         name: "Back",
       }}
-      breadcrumb={[
-        {
-          name: "Inventory",
-        },
-      ]}
+      hideProfileDetails
     >
       <div className={"flex flex-col gap-5"}>
         <Formik

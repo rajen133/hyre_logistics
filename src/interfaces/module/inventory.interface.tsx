@@ -21,3 +21,9 @@ export interface InventoryPurchaseOrderInterface {
   price_per_unit: number;
   qty: number;
 }
+export interface InventoryPurchaseRequestInterface {
+  id: string;
+  user_id: string;
+  product_id: string;
+  qty: number;
+}

@@ -39,16 +39,12 @@ function EditProductPage() {
 
   return (
     <PageTemplate
+      hideProfileDetails
       title={isEdit ? "Edit Product" : "Create Product"}
       haveBackPath={{
         path: PageLinks.inventoryProduct.list,
         name: "Back",
       }}
-      breadcrumb={[
-        {
-          name: "Inventory",
-        },
-      ]}
     >
       <div className={"flex flex-col gap-5"}>
         <Formik

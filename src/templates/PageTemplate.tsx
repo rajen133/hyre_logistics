@@ -17,6 +17,7 @@ function PageTemplate({
   isFloatingLogButton,
   transparentBg,
   haveBackPath,
+  hideProfileDetails,
 }: PageTemplateInterface) {
   const navigate = useNavigate();
   const {
@@ -42,21 +43,27 @@ function PageTemplate({
 
   return (
     <div
-      className={"grid overflow-y-scroll hideScroll px-5"}
+      className={`grid overflow-y-scroll hideScroll ${
+        hideProfileDetails ? "" : "px-5"
+      } `}
       style={{
         gridTemplateRows: isAuthenticated ? "auto 1fr" : "1fr",
       }}
     >
       <div>
         {isAuthenticated && (
-          <TopNavComponent title={title} breadcrumb={breadcrumb} />
+          <TopNavComponent
+            hideProfileDetails={hideProfileDetails}
+            title={title}
+            breadcrumb={breadcrumb}
+          />
         )}
         {haveBackPath && (
           <div className={"flex items-start"}>
             <div
               onClick={onBackHandler}
               className={
-                "flex items-center gap-1 cursor-pointer hover:bg-gray-100 p-1 px-2 mb-2 text-[14px] rounded-md"
+                "flex items-center gap-1 cursor-pointer hover:bg-gray-100 p-1 px-2 text-[14px] rounded-md"
               }
             >
               <LeftArrow className={"text-[22px]"} />{" "}
@@ -67,7 +74,7 @@ function PageTemplate({
       </div>
       <div
         className={`${
-          !transparentBg ? "bg-white  p-5" : " py-2"
+          !transparentBg || !hideProfileDetails ? "bg-white  p-5" : " py-2"
         } rounded-md  overflow-x-scroll `}
       >
         {havePageError ? (

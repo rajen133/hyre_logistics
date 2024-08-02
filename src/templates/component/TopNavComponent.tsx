@@ -15,8 +15,13 @@ import { MyNotificationModal } from "contents";
 interface PropsInterface {
   title?: string;
   breadcrumb?: BreadcrumbInterface[];
+  hideProfileDetails?: boolean;
 }
-function TopNavComponent({ title, breadcrumb }: PropsInterface) {
+function TopNavComponent({
+  title,
+  breadcrumb,
+  hideProfileDetails,
+}: PropsInterface) {
   const {
     handlers,
     state: { profileDetails },
@@ -50,104 +55,110 @@ function TopNavComponent({ title, breadcrumb }: PropsInterface) {
           </div>
         )}
       </div>
-      <div className={"flex items-center gap-4"}>
-        <MyNotificationModal />
-        <div className={"flex items-center gap-2 "}>
-          <Popup
-            key={`tp-sd`}
-            position={"bottom right"}
-            on={["click"]}
-            contentStyle={{
-              backgroundColor: "transparent",
-              width: "250px",
-              boxShadow: "none",
-              border: "none",
-            }}
-            arrow={false}
-            className={"shadow-lg"}
-            trigger={() => (
-              <button>
-                <div className={"flex items-center gap-2"}>
-                  {profileDetails?.image ? (
-                    <div
-                      className={
-                        " w-[40px] h-[40px] flex items-center bg-white  justify-center  rounded-full"
-                      }
-                    >
-                      <img
-                        ref={imageRef}
-                        onError={() => {
-                          if (imageRef?.current) {
-                            imageRef.current.src = Logo;
+      {!hideProfileDetails && (
+        <div className={"flex items-center gap-4"}>
+          <MyNotificationModal />
+          <div className={"flex items-center gap-2 "}>
+            <Popup
+              key={`tp-sd`}
+              position={"bottom right"}
+              on={["click"]}
+              contentStyle={{
+                backgroundColor: "transparent",
+                width: "250px",
+                boxShadow: "none",
+                border: "none",
+              }}
+              arrow={false}
+              className={"shadow-lg"}
+              trigger={() => (
+                <button>
+                  <div className={"flex items-center gap-2"}>
+                    {profileDetails?.image ? (
+                      <div
+                        className={
+                          " w-[40px] h-[40px] flex items-center bg-white  justify-center  rounded-full"
+                        }
+                      >
+                        <img
+                          ref={imageRef}
+                          onError={() => {
+                            if (imageRef?.current) {
+                              imageRef.current.src = Logo;
+                            }
+                          }}
+                          src={profileDetails?.image || Logo}
+                          className={
+                            "h-full w-full object-contain rounded-full"
                           }
-                        }}
-                        src={profileDetails?.image || Logo}
-                        className={"h-full w-full object-contain rounded-full"}
-                        alt={"profile"}
-                      />
-                    </div>
-                  ) : (
+                          alt={"profile"}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        className={
+                          "flex items-center justify-center bg-primary text-white font-semibold cursor-pointer rounded-full h-[40px] w-[40px] text-[16px]"
+                        }
+                      >
+                        <span>{profileDetails?.name?.charAt(0)}</span>
+                      </div>
+                    )}
                     <div
                       className={
-                        "flex items-center justify-center bg-primary text-white font-semibold cursor-pointer rounded-full h-[40px] w-[40px] text-[16px]"
+                        "flex  flex-col text-left w-[120px] overflow-hidden "
                       }
                     >
-                      <span>{profileDetails?.name?.charAt(0)}</span>
+                      <span
+                        title={profileDetails?.name}
+                        className={
+                          "font-semibold truncate text-[15px] text-black "
+                        }
+                      >
+                        {profileDetails?.name}
+                      </span>
+                      <span className={" truncate text-[14px] text-gray-500 "}>
+                        {profileDetails?.role?.role}
+                      </span>
                     </div>
-                  )}
-                  <div
-                    className={
-                      "flex  flex-col text-left w-[120px] overflow-hidden "
-                    }
-                  >
-                    <span
-                      title={profileDetails?.name}
-                      className={
-                        "font-semibold truncate text-[15px] text-black "
-                      }
-                    >
-                      {profileDetails?.name}
-                    </span>
-                    <span className={" truncate text-[14px] text-gray-500 "}>
-                      {profileDetails?.role?.role}
-                    </span>
                   </div>
-                </div>
-              </button>
-            )}
-          >
-            <div
-              className={"flex flex-col gap-2  bg-white shadow-md  rounded-md"}
+                </button>
+              )}
             >
-              <span className={"font-bold px-3 pt-4 text-[14px]"}>
-                My Account
-              </span>
-              <div className={"flex flex-col"}>
-                {TopNavLinks.map((e) => {
-                  const Icon = e?.icon;
-                  return (
-                    <NavLink
-                      key={e?.id}
-                      to={e?.path}
-                      className="flex items-center gap-2 p-2 px-3 hover:bg-gray-50 text-[14px] text-gray-500"
-                    >
-                      <Icon />
-                      <span>{e?.name}</span>
-                    </NavLink>
-                  );
-                })}
+              <div
+                className={
+                  "flex flex-col gap-2  bg-white shadow-md  rounded-md"
+                }
+              >
+                <span className={"font-bold px-3 pt-4 text-[14px]"}>
+                  My Account
+                </span>
+                <div className={"flex flex-col"}>
+                  {TopNavLinks.map((e) => {
+                    const Icon = e?.icon;
+                    return (
+                      <NavLink
+                        key={e?.id}
+                        to={e?.path}
+                        className="flex items-center gap-2 p-2 px-3 hover:bg-gray-50 text-[14px] text-gray-500"
+                      >
+                        <Icon />
+                        <span>{e?.name}</span>
+                      </NavLink>
+                    );
+                  })}
+                </div>
               </div>
+            </Popup>
+            <div
+              className="flex items-center gap-1 p-3 text-[18px] cursor-pointer text-gray-500"
+              onClick={handlers?.logoutHandler}
+            >
+              <LogoutIcon />
+              <span className={"text-[14px]"}>Logout</span>
             </div>
-          </Popup>
-          <div
-            className="flex items-center gap-1 p-3 text-[18px] cursor-pointer text-gray-500"
-            onClick={handlers?.logoutHandler}
-          >
-            <LogoutIcon />
-            <span className={"text-[14px]"}>Logout</span>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

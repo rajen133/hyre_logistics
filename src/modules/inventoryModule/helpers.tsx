@@ -1,6 +1,7 @@
 import {
   InventoryProductInterface,
   InventoryPurchaseOrderInterface,
+  InventoryPurchaseRequestInterface,
   InventoryVendorInterface,
 } from "interfaces";
 import * as yup from "yup";
@@ -68,6 +69,25 @@ export const PurchaseOrderFormik = {
       .typeError("Invalid")
       .min(0, "Invalid")
       .required("Contact Number is required"),
+    qty: yup
+      .number()
+      .typeError("Invalid")
+      .min(0, "Invalid")
+      .required("quantity is required"),
+  }),
+};
+
+export const ProductRequestFormik = {
+  initialValues: (values?: Partial<InventoryPurchaseRequestInterface>) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
+      user_id: values?.user_id,
+      product_id: values?.product_id,
+      qty: values?.qty,
+    };
+  },
+  validationSchema: yup.object().shape({
+    product_id: yup.string().required("Product is required"),
     qty: yup
       .number()
       .typeError("Invalid")

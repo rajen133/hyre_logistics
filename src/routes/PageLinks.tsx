@@ -260,9 +260,14 @@ const PageLinks = {
     edit: (id: string) => `/payroll/rule-policy/edit/${id}`,
   },
   inventoryProduct: {
-    list: "/inventory/product",
-    create: "/inventory/product/create",
-    edit: (id: string) => `/inventory/product/edit/${id}`,
+    list: "/inventory",
+    create: "/inventory/create",
+    edit: (id: string) => `/inventory/edit/${id}`,
+  },
+  inventoryProductRequest: {
+    list: "/inventory/product-request",
+    create: "/inventory/product-request/create",
+    edit: (id: string) => `/inventory/product-request/edit/${id}`,
   },
   inventoryVendor: {
     list: "/inventory/vendor",

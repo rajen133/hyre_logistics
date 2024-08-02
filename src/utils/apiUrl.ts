@@ -408,6 +408,16 @@ export default {
     put_edit: (item_id: string) => `/inventory/api/v1/vendors/${item_id}`,
     delete: (item_id: string) => `/inventory/api/v1/vendors/${item_id}`,
   },
+  inventoryRequest: {
+    get_lists: "/inventory/api/v1/product-requests",
+    post_add: "/inventory/api/v1/product-requests",
+    get_details: (item_id: string) =>
+      `/inventory/api/v1/product-requests/${item_id}`,
+    put_edit: (item_id: string) =>
+      `/inventory/api/v1/product-requests/${item_id}`,
+    delete: (item_id: string) =>
+      `/inventory/api/v1/product-requests/${item_id}`,
+  },
   inventoryProducts: {
     get_lists: "/inventory/api/v1/products",
     post_add: "/inventory/api/v1/products",
