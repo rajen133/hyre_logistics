@@ -44,11 +44,7 @@ function EditVendorPage() {
         path: PageLinks.inventoryVendor.list,
         name: "Back",
       }}
-      breadcrumb={[
-        {
-          name: "Inventory",
-        },
-      ]}
+      hideProfileDetails
     >
       <div className={"flex flex-col gap-5"}>
         <Formik

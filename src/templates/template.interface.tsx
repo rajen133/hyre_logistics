@@ -12,4 +12,5 @@ export interface PageTemplateInterface {
     path?: string;
   };
   permission?: BusinessPermissionEnum;
+  hideProfileDetails?: boolean;
 }

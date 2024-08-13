@@ -344,26 +344,7 @@ export const NavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum?.INVENTORY),
     name: "Inventory",
     id: "menu-inventory",
-    children: [
-      {
-        name: "Purchase Order",
-        business_permission_slug: BusinessPermissionEnum.NOTES_VIEW,
-        id: "submenu-purchase-order",
-        path: PageLinks?.inventoryPurchaseOrder?.list,
-      },
-      {
-        name: "Products",
-        business_permission_slug: BusinessPermissionEnum.NOTES_VIEW,
-        id: "submenu-products",
-        path: PageLinks?.inventoryProduct?.list,
-      },
-      {
-        name: "Vendors",
-        business_permission_slug: BusinessPermissionEnum.NOTES_VIEW,
-        id: "submenu-vendors",
-        path: PageLinks?.inventoryVendor?.list,
-      },
-    ],
+    path: PageLinks?.inventoryProduct?.list,
   },
   {
     icon: getIconHelper(IconTypeEnum?.CALENDER),

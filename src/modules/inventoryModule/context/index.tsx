@@ -6,13 +6,18 @@ import PurchaseOrderContextProvider, {
   PurchaseOrderContext,
 } from "./PurchaseOrderContext";
 import ProductContextProvider, { ProductContext } from "./ProductContext";
+import ProductRequestContextProvider, {
+  ProductRequestContext,
+} from "./ProductRequestContext";
 
 function ContextProvider() {
   return (
     <VendorContextProvider>
       <PurchaseOrderContextProvider>
         <ProductContextProvider>
-          <Outlet />
+          <ProductRequestContextProvider>
+            <Outlet />
+          </ProductRequestContextProvider>
         </ProductContextProvider>
       </PurchaseOrderContextProvider>
     </VendorContextProvider>
@@ -20,4 +25,9 @@ function ContextProvider() {
 }
 export default ContextProvider;
 
-export { VendorContext, PurchaseOrderContext, ProductContext };
+export {
+  VendorContext,
+  PurchaseOrderContext,
+  ProductContext,
+  ProductRequestContext,
+};
