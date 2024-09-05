@@ -344,6 +344,7 @@ export const NavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum?.INVENTORY),
     name: "Inventory",
     id: "menu-inventory",
+    business_permission_slug: BusinessPermissionEnum.RACK_VIEW,
     path: PageLinks?.inventoryProduct?.list,
   },
   {
