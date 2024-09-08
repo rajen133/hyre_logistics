@@ -27,6 +27,7 @@ function Index() {
             path={""}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <ProductPage />
@@ -37,6 +38,7 @@ function Index() {
             path={"create"}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditProductPage />
@@ -47,6 +49,7 @@ function Index() {
             path={`edit/:${ParamsStringEnum.ID}`}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditProductPage />
@@ -59,6 +62,7 @@ function Index() {
             path={""}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <PurchaseOrderPage />
@@ -69,6 +73,7 @@ function Index() {
             path={"create"}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditPurchaseOrderPage />
@@ -79,6 +84,7 @@ function Index() {
             path={`edit/:${ParamsStringEnum.ID}`}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditPurchaseOrderPage />
@@ -91,6 +97,7 @@ function Index() {
             path={""}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <ProductRequestPage />
@@ -101,6 +108,7 @@ function Index() {
             path={"create"}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditProductRequestPage />
@@ -111,6 +119,7 @@ function Index() {
             path={`edit/:${ParamsStringEnum.ID}`}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditProductRequestPage />
@@ -123,6 +132,7 @@ function Index() {
             path={""}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <VendorPage />
@@ -133,6 +143,7 @@ function Index() {
             path={"create"}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditVendorPage />
@@ -143,6 +154,7 @@ function Index() {
             path={`edit/:${ParamsStringEnum.ID}`}
             element={
               <AuthWrapper
+                onlyShowMessage
                 business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
               >
                 <EditVendorPage />

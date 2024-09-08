@@ -10,6 +10,7 @@ interface PropsInterface {
   children?: any;
   onlyFor?: RoleTypeEnum | RoleTypeEnum[];
   alsoFor?: RoleTypeEnum | RoleTypeEnum[];
+  onlyShowMessage?: boolean;
 }
 
 function AuthWrapper({
@@ -18,6 +19,7 @@ function AuthWrapper({
   children,
   onlyFor,
   alsoFor,
+  onlyShowMessage = false,
 }: PropsInterface) {
   const { checkHaveAccess } = useAuthorizationHook();
   const haveAccess = checkHaveAccess(
@@ -32,9 +34,11 @@ function AuthWrapper({
   if (!hideChild && !haveAccess) {
     return (
       <div className={"h-full "}>
-        <TopNavComponent />
+        {!onlyShowMessage && <TopNavComponent />}
         <div
-          className={`flex items-center h-full  justify-center rounded-md  overflow-x-scroll `}
+          className={`flex items-center h-full  justify-center rounded-md  overflow-x-scroll ${
+            onlyShowMessage && "mt-11"
+          }`}
         >
           <UnAuthorizeCard />
         </div>

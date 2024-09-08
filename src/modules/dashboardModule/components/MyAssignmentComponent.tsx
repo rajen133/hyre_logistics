@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { AppContext, DashboardContext } from "context";
+import { DashboardContext } from "context";
 import {
   AssignmentInterface,
   AssignmentStatusEnum,
@@ -10,6 +10,7 @@ import { getIconHelper } from "utils";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 import { MyButton } from "components";
+import moment from "moment";
 
 function MyAssignmentComponent() {
   const { myAssignments } = useContext(DashboardContext);
@@ -60,6 +61,13 @@ function AssignmentCard({
   };
   const { systemFormatDate } = useDateHook();
   const AssignmentIcon = getIconHelper(IconTypeEnum.ASSIGNMENT);
+  const canSubmitAssignment = () => {
+    return !!(
+      assignment?.status === AssignmentStatusEnum.PENDING &&
+      (assignment?.submit_after_deadline ||
+        moment(assignment?.due_date).isAfter(new Date()))
+    );
+  };
   return (
     <div
       onClick={onClickHandler}
@@ -83,7 +91,7 @@ function AssignmentCard({
           </div>
         </div>
       </div>
-      {assignment?.status === AssignmentStatusEnum.PENDING && (
+      {canSubmitAssignment() && (
         <div>
           <MyButton
             isOutline
