@@ -20,10 +20,12 @@ export interface InventoryPurchaseOrderInterface {
   price: number;
   price_per_unit: number;
   qty: number;
+  status?: string;
 }
 export interface InventoryPurchaseRequestInterface {
   id: string;
   user_id: string;
   product_id: string;
   qty: number;
+  status?: string;
 }

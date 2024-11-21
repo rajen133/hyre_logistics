@@ -8,6 +8,7 @@ import { PageLinks } from "routes";
 
 import { ProductRequestTableColumn } from "../components";
 import { ProductRequestContext } from "../context";
+import { PageTemplate } from "templates";
 
 function ProductRequestPage() {
   const navigate = useNavigate();
@@ -23,27 +24,29 @@ function ProductRequestPage() {
     getListsHandler({});
   }, []);
   return (
-    <div className={"flex flex-col gap-5"}>
-      <div className={"flex justify-end"}>
-        {/*TODO: business permission*/}
-        <AuthWrapper hideChild={true}>
-          <MyButton
-            onClick={() => navigate(PageLinks.inventoryProductRequest.create)}
-            size={"sm"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            colorType={"dark_blue"}
-          />
-        </AuthWrapper>
+    <PageTemplate title={"Product Request"}>
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-end"}>
+          {/*TODO: business permission*/}
+          <AuthWrapper hideChild={true}>
+            <MyButton
+              onClick={() => navigate(PageLinks.inventoryProductRequest.create)}
+              size={"sm"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              colorType={"dark_blue"}
+            />
+          </AuthWrapper>
+        </div>
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={TableColumns}
+          dataSource={lists}
+        />
       </div>
-      <TableComponent
-        loading={{
-          isLoading: isLoading,
-        }}
-        column={TableColumns}
-        dataSource={lists}
-      />
-    </div>
+    </PageTemplate>
   );
 }
 

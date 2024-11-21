@@ -345,7 +345,32 @@ export const NavLinks: NavLinkInterface[] = [
     name: "Inventory",
     id: "menu-inventory",
     business_permission_slug: BusinessPermissionEnum.RACK_VIEW,
-    path: PageLinks?.inventoryProduct?.list,
+    children: [
+      {
+        name: "Product",
+        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        id: "submenu-product",
+        path: PageLinks?.inventoryProduct?.list,
+      },
+      {
+        name: "Product Request",
+        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        id: "submenu-request",
+        path: PageLinks?.inventoryProductRequest?.list,
+      },
+      {
+        name: "Purchase Order",
+        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        id: "submenu-order",
+        path: PageLinks?.inventoryPurchaseOrder?.list,
+      },
+      {
+        name: "Vendor",
+        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        id: "submenu-vendor",
+        path: PageLinks?.inventoryVendor?.list,
+      },
+    ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.CALENDER),

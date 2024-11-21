@@ -13,6 +13,7 @@ import { PageLinks } from "routes";
 
 import { ProductRequestContext } from "../context";
 import { OptionContext } from "context";
+import { capitalizeAfterSpace } from "utils";
 
 function ProductRequestTableColumn(
   query?: any,
@@ -58,6 +59,12 @@ function ProductRequestTableColumn(
       title: "Qty.",
       render(renderData) {
         return <span>{renderData?.qty}</span>;
+      },
+    },
+    {
+      title: "Status",
+      render(renderData) {
+        return <span>{capitalizeAfterSpace(renderData?.status)}</span>;
       },
     },
 

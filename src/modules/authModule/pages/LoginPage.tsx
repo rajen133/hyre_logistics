@@ -13,6 +13,7 @@ import { AuthTemplate } from "../components";
 function LoginPage() {
   const { loginHandler } = useContext(DataContext);
   const navigate = useNavigate();
+  const CONTACT_LINK = "https://www.gscaps.com/contact-us/";
   return (
     <AuthTemplate>
       <Formik onSubmit={loginHandler} {...LoginFormik}>
@@ -74,8 +75,20 @@ function LoginPage() {
               >
                 <span className={"cursor-pointer"}>Terms of Use</span>
                 <span className={"cursor-pointer"}>Privacy Policy</span>
-                <span className={"cursor-pointer"}>Contact Us</span>
-                <span className={"cursor-pointer"}>Help</span>
+                <a
+                  className={"cursor-pointer"}
+                  href={CONTACT_LINK}
+                  target={"_blank"}
+                >
+                  Contact Us
+                </a>
+                <a
+                  className={"cursor-pointer"}
+                  href={CONTACT_LINK}
+                  target={"_blank"}
+                >
+                  Help
+                </a>
               </div>
             </Form>
           );

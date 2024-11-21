@@ -44,7 +44,6 @@ function EditProductRequestPage() {
         path: PageLinks.inventoryProductRequest.list,
         name: "Back",
       }}
-      hideProfileDetails
     >
       <div className={"flex flex-col gap-5"}>
         <Formik

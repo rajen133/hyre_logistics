@@ -1,31 +1,36 @@
 import React from "react";
 import Logo from "assets/images/gsLogo.png";
-import LoginImage from "assets/images/login_image.svg";
+import LoginImage from "assets/images/features.jpg";
 
 function AuthTemplate({ children }) {
   return (
-    <div className={"grid grid-cols-12 h-[100vh] "}>
+    <div className={"grid grid-cols-12 h-[100vh]"}>
       <div
         className={
-          "flex flex-col justify-around col-span-7 p-10 bg-blue-500  text-white "
+          "flex flex-col items-center justify-around col-span-7 p-10 bg-blue-500  text-white "
         }
       >
+        <div className={"w-full"}>
+          <div
+            className={
+              "flex flex-col bg-white w-[60px] h-[60px] rounded-full shadow-md"
+            }
+          >
+            <img
+              alt={"logo"}
+              src={Logo}
+              className={"w-full h-full object-contain"}
+            />
+          </div>
+        </div>
         <div
           className={
-            "flex flex-col bg-white w-[100px] h-[100px] rounded-full shadow-md"
+            "flex h-[380px] overflow-hidden w-[380px] bg-white  shadow-md items-center justify-center rounded-full"
           }
         >
           <img
-            alt={"logo"}
-            src={Logo}
-            className={"w-full h-full object-contain"}
-          />
-        </div>
-
-        <div className={"flex items-center justify-center"}>
-          <img
             alt={"loginImage"}
-            className={"object-contain h-[300px] w-[300px]"}
+            className={"object-cover h-full w-full "}
             src={LoginImage}
           />
         </div>

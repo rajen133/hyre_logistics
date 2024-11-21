@@ -8,6 +8,7 @@ import { PageLinks } from "routes";
 
 import { PurchaseOrderTableColumn } from "../components";
 import { PurchaseOrderContext } from "../context";
+import { PageTemplate } from "templates";
 
 function PurchaseOrderPage() {
   const navigate = useNavigate();
@@ -23,27 +24,33 @@ function PurchaseOrderPage() {
     getListsHandler({});
   }, []);
   return (
-    <div className={"flex flex-col gap-5"}>
-      <div className={"flex justify-end"}>
-        {/*TODO: business permission*/}
-        <AuthWrapper hideChild={true}>
-          <MyButton
-            onClick={() => navigate(PageLinks.inventoryPurchaseOrder.create)}
-            size={"sm"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            colorType={"dark_blue"}
+    <PageTemplate title={"Purchase Order"}>
+      <div className={"Purchase Order"}>
+        <div className={"flex flex-col gap-5"}>
+          <div className={"flex justify-end"}>
+            {/*TODO: business permission*/}
+            <AuthWrapper hideChild={true}>
+              <MyButton
+                onClick={() =>
+                  navigate(PageLinks.inventoryPurchaseOrder.create)
+                }
+                size={"sm"}
+                name={"Add"}
+                iconType={IconTypeEnum.ADD}
+                colorType={"dark_blue"}
+              />
+            </AuthWrapper>
+          </div>
+          <TableComponent
+            loading={{
+              isLoading: isLoading,
+            }}
+            column={TableColumns}
+            dataSource={lists}
           />
-        </AuthWrapper>
+        </div>
       </div>
-      <TableComponent
-        loading={{
-          isLoading: isLoading,
-        }}
-        column={TableColumns}
-        dataSource={lists}
-      />
-    </div>
+    </PageTemplate>
   );
 }
 
