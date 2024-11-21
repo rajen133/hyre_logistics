@@ -6,6 +6,9 @@ const StaffDetailsPage = lazy(() => import("./StaffDetailsPage"));
 const TeachingDetailsPage = lazy(() => import("./TeachingDetailsPage"));
 const ImportStaffDetailsPage = lazy(() => import("./ImportStaffDetailsPage"));
 const AssignStaffRolePage = lazy(() => import("./AssignStaffRolePage"));
+const StaffTeachingDetailsPage = lazy(
+  () => import("./StaffTeachingDetailsPage"),
+);
 
 export {
   EditStaffPage,
@@ -14,4 +17,5 @@ export {
   AssignStaffRolePage,
   ImportStaffDetailsPage,
   TeachingDetailsPage,
+  StaffTeachingDetailsPage,
 };

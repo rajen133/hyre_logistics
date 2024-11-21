@@ -209,7 +209,7 @@ function GradeGroupForm({
       if (
         (showSubject || showAttendanceSubject) &&
         gradeValue &&
-        canFetchGradeRelatedOptions()
+        canFetchGradeRelatedOptions(true)
       ) {
         await getGradeSubjectsByYear(gradeValue, yearValue, {
           stream_id: streamValue,

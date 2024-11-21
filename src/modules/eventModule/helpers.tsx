@@ -5,8 +5,7 @@ import {
   EventVisibilityEnum,
 } from "interfaces";
 import * as yup from "yup";
-import { GradeFormikValue } from "../gradeModule/helpers";
-import { GradeGroupFormik } from "../../utils";
+import { GradeGroupFormik } from "utils";
 
 export const EventFormikValues = {
   initialValues: (values?: Partial<EventInterface>) => {

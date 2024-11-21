@@ -4,13 +4,11 @@ import { useNavigate } from "react-router-dom";
 import {
   BloodGroupTypeEnum,
   BusinessPermissionEnum,
-  GenderTypeEnum,
   QueryStringEnum,
   StaffInterface,
   TableColumnInterface,
 } from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
-import { OptionContext } from "context";
 import { PageLinks } from "routes";
 
 import { StaffContext } from "../context";
@@ -24,23 +22,13 @@ function StaffTableColumns({
   attributeStatus: StaffAttributeInterface;
 }): TableColumnInterface<StaffInterface>[] {
   const {
-    options: { informationOptions },
-  } = useContext(OptionContext);
-  const teacherIDs = informationOptions
-    ?.filter(
-      (e) =>
-        e?.category === "teacher-type" &&
-        e?.sub_category?.toLowerCase()?.includes("teacher"),
-    )
-    ?.map((e) => e?.id);
-  const {
     handlers: { deleteStaffHandler, getStaffsHandler },
   } = useContext(StaffContext);
   const navigate = useNavigate();
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.STAFF_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.STAFF_UPDATE);
-  const canTeachingDetails = checkHaveAccess(
+  const canAssignTeachingDetails = checkHaveAccess(
     BusinessPermissionEnum.STAFF_TEACHING_DETAILS,
   );
 
@@ -174,9 +162,6 @@ function StaffTableColumns({
     {
       title: "Action",
       render(renderData) {
-        const isTeacher = teacherIDs?.some(
-          (e) => e == renderData?.staff_type_id,
-        );
         return (
           <MyMoreOptionButton
             options={[
@@ -186,16 +171,15 @@ function StaffTableColumns({
                   navigate(PageLinks.staff.viewStaffDetails(renderData?.id));
                 },
               },
-              canTeachingDetails &&
-                isTeacher && {
-                  name: "Teaching Details",
-                  handler() {
-                    navigate(
-                      PageLinks.staff.teachingDetails +
-                        `?${QueryStringEnum.STAFF_ID}=${renderData?.id}`,
-                    );
-                  },
+              canAssignTeachingDetails && {
+                name: "Teaching Details",
+                handler() {
+                  navigate(
+                    PageLinks.staff.staffTeachingDetails +
+                      `?${QueryStringEnum.STAFF_ID}=${renderData?.id}`,
+                  );
                 },
+              },
               canEdit && {
                 name: "Edit",
                 handler() {
