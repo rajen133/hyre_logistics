@@ -33,6 +33,23 @@ function ProfileDetailsPage() {
       navigate(PageLinks.student.editProfile);
     }
   };
+  const hasLevel =
+    gradeLevelOptionsObject?.[
+      profileDetails?.entity?.current_grade_details?.level_id
+    ]?.name;
+  const hasStream =
+    streamOptionsObject?.[
+      profileDetails?.entity?.current_grade_details?.stream_id
+    ]?.name;
+  const hasHouse =
+    houseOptionsObject?.[
+      profileDetails?.entity?.current_grade_details?.house_id
+    ]?.name;
+  const hasRegistrationNo =
+    profileDetails?.entity?.current_grade_details?.registration_no;
+  const hasRollNo = profileDetails?.entity?.current_grade_details?.roll_no;
+  const hasSymbolNo = profileDetails?.entity?.current_grade_details?.symbol_no;
+
   const StudentDetails = {
     "Admitted Year": profileDetails?.entity?.admitted_year,
     Grade: `${gradeOptionsObject?.[
@@ -40,24 +57,12 @@ function ProfileDetailsPage() {
     ]?.name} ${sectionOptionsObject?.[
       profileDetails?.entity?.current_grade_details?.section_id
     ]?.name}`,
-
-    Level:
-      gradeLevelOptionsObject?.[
-        profileDetails?.entity?.current_grade_details?.level_id
-      ]?.name || "-",
-    Stream:
-      streamOptionsObject?.[
-        profileDetails?.entity?.current_grade_details?.stream_id
-      ]?.name || "-",
-    House:
-      houseOptionsObject?.[
-        profileDetails?.entity?.current_grade_details?.house_id
-      ]?.name || "-",
-    "Registration No.":
-      profileDetails?.entity?.current_grade_details?.registration_no,
-    "Roll No.": profileDetails?.entity?.current_grade_details?.roll_no || "-",
-    "Symbol No.":
-      profileDetails?.entity?.current_grade_details?.symbol_no || "-",
+    ...(hasLevel && { Level: hasLevel }),
+    ...(hasStream && { Stream: hasStream }),
+    ...(hasHouse && { House: hasHouse }),
+    ...(hasRegistrationNo && { "Registration No.": hasRegistrationNo }),
+    ...(hasRollNo && { "Roll No.": hasRollNo }),
+    ...(hasSymbolNo && { "Symbol No.": hasSymbolNo }),
   };
 
   return (
