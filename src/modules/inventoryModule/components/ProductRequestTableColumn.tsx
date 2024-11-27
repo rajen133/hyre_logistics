@@ -14,6 +14,7 @@ import { PageLinks } from "routes";
 import { ProductRequestContext } from "../context";
 import { OptionContext } from "context";
 import { capitalizeAfterSpace } from "utils";
+import { getColorByStatus } from "../helpers";
 
 function ProductRequestTableColumn(
   query?: any,
@@ -64,7 +65,19 @@ function ProductRequestTableColumn(
     {
       title: "Status",
       render(renderData) {
-        return <span>{capitalizeAfterSpace(renderData?.status)}</span>;
+        const color = getColorByStatus(renderData?.status);
+        return (
+          <div>
+            <span
+              style={{
+                backgroundColor: color,
+              }}
+              className={`text-[12px] text-white text-center px-2 py-1 rounded-full`}
+            >
+              {capitalizeAfterSpace(renderData?.status)}
+            </span>
+          </div>
+        );
       },
     },
 

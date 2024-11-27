@@ -12,10 +12,13 @@ import { useNavigate } from "react-router-dom";
 import moment from "moment";
 
 import { AD_BSForm } from "contents";
-import { AppContext } from "context";
-import { useOptionHook } from "hooks";
-import { InformationEnum } from "interfaces";
-import { decodeInformationOptionsHandler } from "utils";
+import { AppContext, OptionContext } from "context";
+import { useAuthorizationHook, useOptionHook } from "hooks";
+import { InformationEnum, RoleTypeEnum } from "interfaces";
+import {
+  decodeInformationOptionsHandler,
+  decodeStaffOptionsHandler,
+} from "utils";
 
 import { LeaveRequestFormik } from "../helpers";
 import {
@@ -32,8 +35,13 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
     handlers: { editDetailsHandler, getListsHandler: getStaffListHandler },
   } = useContext(StaffLeaveRequestContext);
   const {
+    options: { staffOptions },
+  } = useContext(OptionContext);
+  const {
     state: { profileDetails, activeYear },
   } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
   const navigate = useNavigate();
   const closeHandler = () => {
     navigate(-1);
@@ -93,7 +101,7 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
             isForStaff
               ? LeaveRequestFormik.staffInitialValues({
                   year_id: activeYear,
-                  staff_id: profileDetails?.id,
+                  staff_id: isAdmin ? "" : profileDetails?.id,
                 })
               : LeaveRequestFormik.studentInitialValues()
           }
@@ -103,7 +111,18 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
               : LeaveRequestFormik.studentValidationSchema
           }
         >
-          <Form className={"flex flex-col gap-5"}>
+          <Form className={"flex flex-col gap-3"}>
+            {isForStaff && isAdmin && (
+              <MySelectField
+                inputSize={"sm"}
+                name={"staff_id"}
+                label={"Staff"}
+                isRequired
+                option={{
+                  selectOptions: decodeStaffOptionsHandler(staffOptions),
+                }}
+              />
+            )}
             <div>
               <div className={"grid grid-cols-2 gap-2"}>
                 <AD_BSForm

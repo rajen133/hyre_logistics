@@ -1,7 +1,6 @@
 import {
   AmountTypeEnum,
   BookStatusEnum,
-  FeeCategoryInterface,
   IconTypeEnum,
   InvoiceInterface,
   SelectOptionInterface,
@@ -161,8 +160,8 @@ export function validateDateHandler(
 }
 
 export const searchArrayObjectHandler = (data: any[], searchText: string) => {
-  let result = data.filter((e) => {
-    let isFound = (() => {
+  return data.filter((e) => {
+    return (() => {
       let isFound = false;
       let objectValues = Object.values(e);
       if (
@@ -175,9 +174,7 @@ export const searchArrayObjectHandler = (data: any[], searchText: string) => {
       }
       return isFound;
     })();
-    return isFound;
   });
-  return result;
 };
 
 export const decodeTargetNameHandler = (target: TargetEnum) => {

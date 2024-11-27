@@ -14,6 +14,7 @@ import { PageLinks } from "routes";
 import { PurchaseOrderContext } from "../context";
 import { OptionContext } from "context";
 import { capitalizeAfterSpace, commaSeparator } from "utils";
+import { getColorByStatus } from "../helpers";
 
 function PurchaseOrderTableColumn(
   query?: any,
@@ -77,7 +78,19 @@ function PurchaseOrderTableColumn(
     {
       title: "Status",
       render(renderData) {
-        return <span>{capitalizeAfterSpace(renderData?.status)}</span>;
+        const color = getColorByStatus(renderData?.status);
+        return (
+          <div>
+            <span
+              style={{
+                backgroundColor: color,
+              }}
+              className={`text-[12px] text-white text-center px-2 py-1 rounded-full`}
+            >
+              {capitalizeAfterSpace(renderData?.status)}
+            </span>
+          </div>
+        );
       },
     },
     {

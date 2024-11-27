@@ -13,6 +13,12 @@ export interface InventoryProductInterface {
   price: number;
   stocked_qty: number;
 }
+
+export enum PurchaseOrderStatusEnum {
+  PENDING = "pending",
+  APPROVED = "approved",
+  DECLINED = "declined",
+}
 export interface InventoryPurchaseOrderInterface {
   id: string;
   vendor_id: string;
@@ -20,12 +26,12 @@ export interface InventoryPurchaseOrderInterface {
   price: number;
   price_per_unit: number;
   qty: number;
-  status?: string;
+  status?: PurchaseOrderStatusEnum;
 }
 export interface InventoryPurchaseRequestInterface {
   id: string;
   user_id: string;
   product_id: string;
   qty: number;
-  status?: string;
+  status?: PurchaseOrderStatusEnum;
 }
