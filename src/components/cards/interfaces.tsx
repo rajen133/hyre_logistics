@@ -1,4 +1,3 @@
-import React from "react";
 import { IconTypeEnum, SelectOptionInterface, YearTypeEnum } from "interfaces";
 
 export interface FilterComponentInterface {
@@ -25,6 +24,7 @@ export interface FilterComponentInterface {
     hideSectionFilter?: boolean;
     haveFiscalMonthFilter?: boolean;
     haveDateRangeFilter?: boolean;
+    haveStaffFilter?: boolean;
     yearType?: YearTypeEnum;
     customSelectFields?: {
       name: string;
@@ -52,6 +52,7 @@ export interface FilterComponentInterface {
   };
   submitValidation?: {
     isYearRequired?: boolean;
+    isStaffRequired?: boolean;
     isExamRequired?: boolean;
     isGradeRequired?: boolean;
     isDateRequired?: boolean;

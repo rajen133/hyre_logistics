@@ -10,6 +10,13 @@ export interface TeachingDetailsFormInterface extends GradeGroupFieldInterface {
   class_teacher?: string;
 }
 
+export interface StaffTeachingFormDetailsRowInterface
+  extends GradeGroupFieldInterface {
+  subject_id: string[];
+}
+export interface StaffTeachingFormInterface {
+  data: Partial<StaffTeachingFormDetailsRowInterface>[];
+}
 export interface AssignLevelFormInterface {
   user_level_id: string;
   staff_id: string;

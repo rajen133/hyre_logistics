@@ -10,6 +10,8 @@ import {
 import * as yup from "yup";
 import {
   AssignLevelFormInterface,
+  StaffTeachingFormInterface,
+  StaffTeachingFormDetailsRowInterface,
   TeachingDetailsFormInterface,
   TeachingDetailsRowFormInterface,
 } from "./interface";
@@ -257,6 +259,27 @@ export const TeachingDetailsFormikValues = {
       yup.object().shape({
         staff_id: yup.string().required(""),
         subject_id: yup.array().required(""),
+      }),
+    ),
+  }),
+};
+
+export const StaffTeachingDetailsFormikValues = {
+  rowsValues: (values?: Partial<StaffTeachingFormDetailsRowInterface>) => {
+    return {
+      ...GradeGroupFormik.initialValue(values),
+      subject_id: values?.subject_id || [],
+    };
+  },
+  initialValues: (values?: Partial<StaffTeachingFormInterface>) => {
+    return {
+      data: values?.data,
+    };
+  },
+  validationSchema: yup.object().shape({
+    data: yup.array().of(
+      yup.object().shape({
+        subject_id: yup.array().required(" "),
       }),
     ),
   }),

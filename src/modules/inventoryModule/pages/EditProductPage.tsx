@@ -39,7 +39,6 @@ function EditProductPage() {
 
   return (
     <PageTemplate
-      hideProfileDetails
       title={isEdit ? "Edit Product" : "Create Product"}
       haveBackPath={{
         path: PageLinks.inventoryProduct.list,

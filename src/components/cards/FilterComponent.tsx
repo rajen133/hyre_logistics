@@ -7,6 +7,7 @@ import {
   decodeGradeLevelOptionsHandler,
   decodeInformationOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
+  decodeStaffOptionsHandler,
   decodeStreamOptionsHandler,
   getEventTargetOptionHandler,
   getEventTypeOptionHandler,
@@ -59,6 +60,7 @@ function FilterComponent({
     haveIdenticalLevelFilter,
     haveAttendanceSubjectFilter,
     haveDateRangeFilter,
+    haveStaffFilter,
   },
   submitValidation,
   custom_label,
@@ -71,6 +73,7 @@ function FilterComponent({
       streamOptions,
       examTypeOptions,
       questionCategoryOptions,
+      staffOptions,
     },
   } = useContext(OptionContext);
   const {
@@ -80,6 +83,7 @@ function FilterComponent({
   const isGradeRequired = submitValidation?.isGradeRequired;
   const isExamRequired = submitValidation?.isExamRequired;
   const isFiscalMonthRequired = submitValidation?.isFiscalMonthRequired;
+  const isStaffRequired = submitValidation?.isStaffRequired;
 
   const { getInformationOptionHandler } = useOptionHook();
   const { checkRoleType } = useAuthorizationHook();
@@ -108,6 +112,7 @@ function FilterComponent({
     to,
     month,
     dateFilterType,
+    staff_id,
   } = usePageQueryHook();
   const eventTargetOptions = getEventTargetOptionHandler();
   const eventTypeOptions = getEventTypeOptionHandler();
@@ -165,6 +170,8 @@ function FilterComponent({
       query.set(QueryStringEnum.NOTICE_TYPE_ID, values?.notice_type_id || "");
     haveExamTypeFilter &&
       query.set(QueryStringEnum.EXAM_TYPE_ID, values?.exam_type_id || "");
+    haveStaffFilter &&
+      query.set(QueryStringEnum.STAFF_ID, values?.staff_id || "");
     haveQuestionCategoryFilter &&
       query.set(
         QueryStringEnum.QUESTION_CATEGORY_ID,
@@ -214,6 +221,9 @@ function FilterComponent({
         : {}),
       ...(haveDateFilter && submitValidation?.isDateRequired
         ? { date: yup?.string().required("Date is required") }
+        : {}),
+      ...(haveStaffFilter && submitValidation?.isStaffRequired
+        ? { staff_id: yup?.string().required("Staff is required") }
         : {}),
       ...(haveDateRangeFilter && submitValidation?.isDateRangeRequired
         ? {
@@ -267,6 +277,7 @@ function FilterComponent({
         staff_type_id: staff_type_id || "",
         position_id: position_id || "",
         subject_id: subject_id || "",
+        staff_id: staff_id || "",
         date: date || defaultValue?.date || "",
         exam_id: exam_id || "",
         question_type: question_type || "",
@@ -409,6 +420,17 @@ function FilterComponent({
                       defaultLabel: "Select Type",
                     }}
                     name={QueryStringEnum.EXAM_TYPE_ID}
+                  />
+                )}
+                {haveStaffFilter && (
+                  <MySelectField
+                    inputSize={"sm"}
+                    label={"Staff"}
+                    option={{
+                      selectOptions: decodeStaffOptionsHandler(staffOptions),
+                      defaultLabel: "Select Staff",
+                    }}
+                    name={QueryStringEnum.STAFF_ID}
                   />
                 )}
                 {haveQuestionCategoryFilter && (

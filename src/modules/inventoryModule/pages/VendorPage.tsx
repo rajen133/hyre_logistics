@@ -8,6 +8,7 @@ import { PageLinks } from "routes";
 
 import { VendorTableColumn } from "../components";
 import { VendorContext } from "../context";
+import { PageTemplate } from "templates";
 
 function VendorPage() {
   const navigate = useNavigate();
@@ -23,27 +24,29 @@ function VendorPage() {
     getListsHandler({});
   }, []);
   return (
-    <div className={"flex flex-col gap-5"}>
-      <div className={"flex justify-end"}>
-        {/*TODO: business permission*/}
-        <AuthWrapper hideChild={true}>
-          <MyButton
-            onClick={() => navigate(PageLinks.inventoryVendor.create)}
-            size={"sm"}
-            name={"Add"}
-            iconType={IconTypeEnum.ADD}
-            colorType={"dark_blue"}
-          />
-        </AuthWrapper>
+    <PageTemplate title={"Vendor"}>
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-end"}>
+          {/*TODO: business permission*/}
+          <AuthWrapper hideChild={true}>
+            <MyButton
+              onClick={() => navigate(PageLinks.inventoryVendor.create)}
+              size={"sm"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              colorType={"dark_blue"}
+            />
+          </AuthWrapper>
+        </div>
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={TableColumns}
+          dataSource={lists}
+        />
       </div>
-      <TableComponent
-        loading={{
-          isLoading: isLoading,
-        }}
-        column={TableColumns}
-        dataSource={lists}
-      />
-    </div>
+    </PageTemplate>
   );
 }
 

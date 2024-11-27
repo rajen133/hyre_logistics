@@ -13,7 +13,7 @@ import { PageLinks } from "routes";
 
 import { PurchaseOrderContext } from "../context";
 import { OptionContext } from "context";
-import { commaSeparator } from "utils";
+import { capitalizeAfterSpace, commaSeparator } from "utils";
 
 function PurchaseOrderTableColumn(
   query?: any,
@@ -72,6 +72,12 @@ function PurchaseOrderTableColumn(
       title: "Quantity",
       render(renderData) {
         return <span>{renderData?.qty}</span>;
+      },
+    },
+    {
+      title: "Status",
+      render(renderData) {
+        return <span>{capitalizeAfterSpace(renderData?.status)}</span>;
       },
     },
     {

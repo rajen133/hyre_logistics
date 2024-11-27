@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 
 import { MyButton } from "components";
 import { PageTemplate } from "templates";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { getIconHelper } from "utils";
 import { IconTypeEnum, RoleTypeEnum } from "interfaces";
 import { useAuthorizationHook } from "hooks";
@@ -13,6 +13,15 @@ function ProfileDetailsPage() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const {
+    optionObjects: {
+      gradeOptionsObject,
+      gradeLevelOptionsObject,
+      houseOptionsObject,
+      streamOptionsObject,
+      sectionOptionsObject,
+    },
+  } = useContext(OptionContext);
   const navigate = useNavigate();
   const EmailIcon = getIconHelper(IconTypeEnum.EMAIL);
   const PhoneIcon = getIconHelper(IconTypeEnum.PHONE);
@@ -24,54 +33,84 @@ function ProfileDetailsPage() {
       navigate(PageLinks.student.editProfile);
     }
   };
+  const StudentDetails = {
+    "Admitted Year": profileDetails?.entity?.admitted_year,
+    Grade: `${gradeOptionsObject?.[
+      profileDetails?.entity?.current_grade_details?.grade_id
+    ]?.name} ${sectionOptionsObject?.[
+      profileDetails?.entity?.current_grade_details?.section_id
+    ]?.name}`,
+
+    Level:
+      gradeLevelOptionsObject?.[
+        profileDetails?.entity?.current_grade_details?.level_id
+      ]?.name || "-",
+    Stream:
+      streamOptionsObject?.[
+        profileDetails?.entity?.current_grade_details?.stream_id
+      ]?.name || "-",
+    House:
+      houseOptionsObject?.[
+        profileDetails?.entity?.current_grade_details?.house_id
+      ]?.name || "-",
+    "Registration No.":
+      profileDetails?.entity?.current_grade_details?.registration_no,
+    "Roll No.": profileDetails?.entity?.current_grade_details?.roll_no || "-",
+    "Symbol No.":
+      profileDetails?.entity?.current_grade_details?.symbol_no || "-",
+  };
+
   return (
     <PageTemplate transparentBg={true} title={"Profile"}>
       <div className={"grid grid-cols-2 gap-8"}>
-        <div className={"p-5 rounded-xl bg-white shadow-sm"}>
-          <div className={"flex flex-col gap-2"}>
-            <div
-              className={"flex items-center justify-center rounded-md bg-white"}
-            >
-              {profileDetails?.image && (
-                <img
-                  alt={"profile-image"}
-                  className={"h-[200px]  object-contain"}
-                  src={profileDetails?.image}
-                />
-              )}
-            </div>
-            <div className={"flex justify-between items-center"}>
-              <h2 className={"font-semibold text-[18px]"}>
-                {profileDetails?.name}
-              </h2>
-              {isStudent && (
-                <MyButton
-                  onClick={onEditHandler}
-                  name={"Edit"}
-                  size={"md"}
-                  colorType={"white"}
-                />
-              )}
-            </div>
-            <div className={"flex items-center gap-2"}>
-              <EmailIcon className={"text-gray-500"} />
-              <span>{profileDetails?.email || "-"}</span>
-            </div>
-            <div className={"flex items-center gap-2"}>
-              <RoleIcon className={"text-gray-500"} />
-              <span>{profileDetails?.role?.role || "-"}</span>
+        <div>
+          <div className={"p-5 rounded-xl bg-white shadow-sm border"}>
+            <div className={"flex flex-col gap-2"}>
+              <div
+                className={
+                  "flex items-center justify-center rounded-md bg-white"
+                }
+              >
+                {profileDetails?.image && (
+                  <img
+                    alt={"profile-image"}
+                    className={"h-[200px]  object-contain"}
+                    src={profileDetails?.image}
+                  />
+                )}
+              </div>
+              <div className={"flex justify-between items-center"}>
+                <h2 className={"font-semibold text-[18px]"}>
+                  {profileDetails?.name}
+                </h2>
+                {isStudent && (
+                  <MyButton
+                    onClick={onEditHandler}
+                    name={"Edit"}
+                    size={"md"}
+                    colorType={"white"}
+                  />
+                )}
+              </div>
+              <div className={"flex items-center gap-2"}>
+                <EmailIcon className={"text-gray-500"} />
+                <span>{profileDetails?.email || "-"}</span>
+              </div>
+              <div className={"flex items-center gap-2"}>
+                <RoleIcon className={"text-gray-500"} />
+                <span>{profileDetails?.role?.role || "-"}</span>
+              </div>
             </div>
           </div>
         </div>
-        <div>
+        <div className={"flex flex-col gap-5"}>
+          {/*Organization details*/}
           <div
-            className={"flex flex-col gap-5 bg-white shadow-sm p-3 rounded-xl"}
+            className={
+              "flex flex-col gap-2 bg-white shadow-sm p-3 border rounded-xl"
+            }
           >
-            <h2
-              className={
-                "font-semibold text-[18px] text-gray-500 border-b-2 pb-2"
-              }
-            >
+            <h2 className={"font-semibold text-[16px] text-gray-500 "}>
               Organization Information
             </h2>
             <div className={"flex items-start gap-5"}>
@@ -95,6 +134,35 @@ function ProfileDetailsPage() {
               </div>
             </div>
           </div>
+          {/*  academic details*/}
+          {isStudent && (
+            <div
+              className={
+                "flex flex-col gap-2  bg-white shadow-sm p-3 border rounded-xl"
+              }
+            >
+              <h2 className={"font-semibold text-[16px] text-gray-500"}>
+                Academic Details
+              </h2>
+              <div className={"flex flex-col bg-gray-50 p-3 rounded-md"}>
+                {Object.keys(StudentDetails)?.map((e, key) => {
+                  return (
+                    <div
+                      className={`grid grid-cols-3 text-[14px] ${
+                        key == Object.keys(StudentDetails).length - 1
+                          ? ""
+                          : "border-b"
+                      }  py-1`}
+                      key={key}
+                    >
+                      <div>{e}</div>
+                      <div className={"col-span-2"}>{StudentDetails?.[e]}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </PageTemplate>

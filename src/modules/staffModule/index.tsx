@@ -10,6 +10,7 @@ import {
   StaffDetailsPage,
   StaffPage,
   TeachingDetailsPage,
+  StaffTeachingDetailsPage,
 } from "./pages";
 import {
   DocumentTab,
@@ -71,7 +72,17 @@ function Index() {
           <AuthWrapper
             business_permission={BusinessPermissionEnum.STAFF_TEACHING_DETAILS}
           >
-            <TeachingDetailsPage />{" "}
+            <TeachingDetailsPage />
+          </AuthWrapper>
+        }
+      />
+      <Route
+        path={"staff-teaching-details"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_TEACHING_DETAILS}
+          >
+            <StaffTeachingDetailsPage />
           </AuthWrapper>
         }
       />
