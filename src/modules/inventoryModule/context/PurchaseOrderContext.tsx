@@ -12,10 +12,17 @@ import {
 } from "interfaces";
 import { FormikHelpers } from "formik";
 import { AxiosResponse } from "axios";
+import { string } from "yup";
 
-export const PurchaseOrderContext = createContext<
-  ModuleDataContextInterface<InventoryPurchaseOrderInterface>
->({
+interface PurchaseOrderInterface
+  extends ModuleDataContextInterface<InventoryPurchaseOrderInterface> {
+  approvePurchaseOrderHandler(
+    id: string,
+    callback?: HandlerCallbackInterface,
+  ): any;
+}
+
+export const PurchaseOrderContext = createContext<PurchaseOrderInterface>({
   isDetailsLoading: false,
   isLoading: false,
   lists: [],
@@ -26,6 +33,7 @@ export const PurchaseOrderContext = createContext<
     editDetailsHandler(values, actions, callback): any {},
     deleteHandler(itemID: string, callback): any {},
   },
+  approvePurchaseOrderHandler(id, callback) {},
 });
 
 const DataContextProvider = ({ children }) => {
@@ -137,12 +145,37 @@ const DataContextProvider = ({ children }) => {
     },
   };
 
+  const extraHandlers = {
+    approvePurchaseOrderHandler: async (
+      productId: string,
+      callback: HandlerCallbackInterface,
+    ) => {
+      try {
+        setLoadingState(true);
+        const res = await putApi(
+          apiUrl.inventoryPurchaseOrder.put_approvePurchaseOrder(productId),
+        );
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string" ? err?.message : "Validation error",
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+  };
   const contextValues = {
     isLoading,
     isDetailsLoading,
     details,
     lists,
     handlers: dataHandlers,
+    ...extraHandlers,
   };
 
   return (

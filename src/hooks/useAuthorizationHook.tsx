@@ -1,7 +1,8 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import {
-  NavLinkInterface,
   BusinessPermissionEnum,
+  MarkCategoryEnum,
+  NavLinkInterface,
   PermissionEnum,
   RoleTypeEnum,
 } from "interfaces";
@@ -15,6 +16,18 @@ function useAuthorizationHook() {
   const showHouse = preference?.show_house || false;
   const showStream = preference?.show_stream || false;
   const showLevel = preference?.show_level || false;
+  const canHaveCASMarks =
+    profileDetails?.preference?.marks_category?.some(
+      (e) => e == MarkCategoryEnum.CAS,
+    ) || false;
+  const canHavePRMarks =
+    profileDetails?.preference?.marks_category?.some(
+      (e) => e == MarkCategoryEnum.PRACTICAL,
+    ) || false;
+  const canHaveTHMarks =
+    profileDetails?.preference?.marks_category?.some(
+      (e) => e == MarkCategoryEnum.THEORY,
+    ) || false;
 
   function checkRoleType(roleType: RoleTypeEnum[] | RoleTypeEnum): boolean {
     if (typeof roleType === "string") {
@@ -102,6 +115,12 @@ function useAuthorizationHook() {
     checkRoleType,
     checkHaveAccess,
     getAuthorizeNavLinks,
+    showHouse,
+    showStream,
+    showLevel,
+    canHaveCASMarks,
+    canHavePRMarks,
+    canHaveTHMarks,
   };
 }
 

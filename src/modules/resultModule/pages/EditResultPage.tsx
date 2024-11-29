@@ -6,13 +6,16 @@ import { ResultDataContext } from "../context";
 import { ResultForm } from "../components";
 import { ResultFormikValue } from "../helpers";
 import { ResultFormikInterface } from "../interfaces";
+import { useAuthorizationHook } from "hooks";
 
 function EditResultPage() {
   const {
     handlers: { editDetailsHandler },
   } = useContext(ResultDataContext);
+  const { canHaveCASMarks, canHaveTHMarks, canHavePRMarks } =
+    useAuthorizationHook();
 
-  const submitHandler = (values: any, actions) => {
+  const submitHandler = (values: any, actions: any) => {
     let payload = {
       year_id: values?.year_id,
       grade_id: values?.grade_id,
@@ -25,13 +28,18 @@ function EditResultPage() {
     const marks = [];
 
     values?.marks?.forEach((e) => {
-      if (e?.obtained_marks?.th || e?.obtained_marks?.pr) {
+      if (
+        e?.obtained_marks?.th ||
+        e?.obtained_marks?.pr ||
+        e?.obtained_marks?.cas
+      ) {
         marks.push({
           student_id: e?.student_id,
           subject_id: values?.subject_id,
           obtained_marks: {
-            th: e?.obtained_marks?.th,
-            pr: e?.obtained_marks?.pr,
+            ...(canHaveCASMarks ? { cas: e?.obtained_marks?.cas } : {}),
+            ...(canHaveTHMarks ? { th: e?.obtained_marks?.th } : {}),
+            ...(canHavePRMarks ? { pr: e?.obtained_marks?.pr } : {}),
           },
         });
       }

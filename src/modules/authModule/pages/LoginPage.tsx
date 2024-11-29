@@ -82,13 +82,13 @@ function LoginPage() {
                 >
                   Contact Us
                 </a>
-                <a
-                  className={"cursor-pointer"}
-                  href={CONTACT_LINK}
-                  target={"_blank"}
-                >
-                  Help
-                </a>
+                {/*<a*/}
+                {/*  className={"cursor-pointer"}*/}
+                {/*  href={CONTACT_LINK}*/}
+                {/*  target={"_blank"}*/}
+                {/*>*/}
+                {/*  Help*/}
+                {/*</a>*/}
               </div>
             </Form>
           );

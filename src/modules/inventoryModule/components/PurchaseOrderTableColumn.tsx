@@ -3,23 +3,26 @@ import React, { useContext } from "react";
 import {
   BusinessPermissionEnum,
   InventoryPurchaseOrderInterface,
+  PurchaseOrderStatusEnum,
+  StatusColorEnum,
   TableColumnInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
-import { MyMoreOptionButton } from "components";
+import { MyMoreOptionButton, StatusButton } from "components";
 
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 
 import { PurchaseOrderContext } from "../context";
 import { OptionContext } from "context";
-import { capitalizeAfterSpace, commaSeparator } from "utils";
+import { commaSeparator } from "utils";
 
 function PurchaseOrderTableColumn(
   query?: any,
 ): TableColumnInterface<InventoryPurchaseOrderInterface>[] {
   const {
     handlers: { deleteHandler, getListsHandler },
+    approvePurchaseOrderHandler,
   } = useContext(PurchaseOrderContext);
   const {
     optionObjects: {
@@ -77,7 +80,33 @@ function PurchaseOrderTableColumn(
     {
       title: "Status",
       render(renderData) {
-        return <span>{capitalizeAfterSpace(renderData?.status)}</span>;
+        return (
+          <StatusButton
+            isDisabled={renderData?.status == PurchaseOrderStatusEnum.APPROVED}
+            status={[
+              {
+                color: StatusColorEnum.YELLOW,
+                label: "Pending",
+                value: PurchaseOrderStatusEnum.PENDING,
+              },
+              {
+                color: StatusColorEnum.GREEN,
+                label: "Approved",
+                value: PurchaseOrderStatusEnum.APPROVED,
+              },
+            ]}
+            active={renderData?.status}
+            onChangeHandler={() => {
+              if (renderData?.status == PurchaseOrderStatusEnum.PENDING) {
+                approvePurchaseOrderHandler(renderData?.id, {
+                  onSuccess(payload?: any): any {
+                    getListsHandler(query);
+                  },
+                });
+              }
+            }}
+          />
+        );
       },
     },
     {
