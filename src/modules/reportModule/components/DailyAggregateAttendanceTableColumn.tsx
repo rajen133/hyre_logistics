@@ -2,11 +2,14 @@ import React, { useContext } from "react";
 import { TableColumnInterface } from "interfaces";
 
 import { OptionContext } from "context";
+import UseAuthorizationHook from "../../../hooks/useAuthorizationHook";
 
 function DailyAggregateAttendanceTableColumn(): TableColumnInterface<any>[] {
   const {
     optionObjects: { gradeOptionsObject, streamOptionsObject },
   } = useContext(OptionContext);
+
+  const { showStream } = UseAuthorizationHook();
 
   return [
     {
@@ -21,7 +24,7 @@ function DailyAggregateAttendanceTableColumn(): TableColumnInterface<any>[] {
         return <div>{gradeOptionsObject?.[renderData?.grade_id]?.name}</div>;
       },
     },
-    {
+    showStream && {
       title: "Stream",
       render(renderData) {
         return (

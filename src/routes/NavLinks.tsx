@@ -284,7 +284,7 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-library",
     children: [
       {
-        name: "Notes",
+        name: "eBook",
         business_permission_slug: BusinessPermissionEnum.NOTES_VIEW,
         id: "submenu-notes",
         path: PageLinks?.notes?.list,
@@ -301,12 +301,7 @@ export const NavLinks: NavLinkInterface[] = [
         id: "submenu-issue-reserve",
         path: PageLinks?.book?.issueReturn,
       },
-      {
-        name: "Import Book",
-        business_permission_slug: BusinessPermissionEnum.BOOK_IMPORT,
-        id: "submenu-list-import",
-        path: PageLinks?.book?.import,
-      },
+
       {
         name: "Report",
         business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
@@ -336,6 +331,12 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.LIBRARY_SETTING,
         id: "submenu-library",
         path: PageLinks?.library?.settings,
+      },
+      {
+        name: "Import",
+        business_permission_slug: BusinessPermissionEnum.BOOK_IMPORT,
+        id: "submenu-list-import",
+        path: PageLinks?.book?.import,
       },
     ],
   },

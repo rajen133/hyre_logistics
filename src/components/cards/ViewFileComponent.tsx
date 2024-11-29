@@ -15,7 +15,7 @@ interface PropsInterface {
   closeHandler(): any;
 }
 function ViewFileComponent({ file, closeHandler, file_name }: PropsInterface) {
-  const BackIcon = getIconHelper(IconTypeEnum.LEFT_ARROW);
+  const CloseIcon = getIconHelper(IconTypeEnum.CLOSE);
   const FILE_PATH = file.replace("/file", "/file/api/v1/files");
   const { extension } = getFileDetails(file);
 
@@ -33,7 +33,7 @@ function ViewFileComponent({ file, closeHandler, file_name }: PropsInterface) {
           className={"flex items-center gap-2 cursor-pointer  pl-5 pt-2"}
           onClick={() => closeHandler()}
         >
-          <BackIcon className={"text-[30px]"} />
+          <CloseIcon className={"text-[30px]"} />
           <span className={"font-displaySemiBold"}>
             {file_name || "Preview File"}
           </span>

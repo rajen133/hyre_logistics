@@ -1,7 +1,7 @@
 import React from "react";
 import { NameValueTextInterface } from "./interfaces";
 import Skeleton from "react-loading-skeleton";
-import { capitalizeAfterSpace } from "../../utils";
+import { capitalizeAfterSpace } from "utils";
 
 function NameValueText({
   name,
@@ -13,6 +13,7 @@ function NameValueText({
   alignDirection,
   onValueClickHandler,
   abbreviation,
+  isLink,
 }: NameValueTextInterface) {
   const isClickable = typeof onValueClickHandler === "function";
   return (
@@ -33,6 +34,14 @@ function NameValueText({
         <div data-testid={"name-value-loading"}>
           <Skeleton width={100} />
         </div>
+      ) : isLink ? (
+        <a
+          href={String(value)}
+          className={"text-blue-600 underline"}
+          target={"_blank"}
+        >
+          {value}
+        </a>
       ) : (
         <span
           onClick={isClickable ? onValueClickHandler : undefined}

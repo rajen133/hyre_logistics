@@ -101,12 +101,12 @@ function PaymentReportPage() {
     {
       key: 4,
       title: "Paid at",
-      dataIndex: "paid_at",
+      dataIndex: "paid_by",
       ellipse: true,
-      render: (text: string) => {
+      render: (text: string, record: PaymentInterface) => {
         return `${systemFormatDate(
-          moment(text)?.format("YYYY-MM-DD"),
-        )} ${moment(text)?.format("hh:mm A")}`;
+          moment(record?.paid_by?.paid_at)?.format("YYYY-MM-DD"),
+        )} ${moment(record?.paid_by?.paid_at)?.format("hh:mm A")}`;
       },
     },
     {

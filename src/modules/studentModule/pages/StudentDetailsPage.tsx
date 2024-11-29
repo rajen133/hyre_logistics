@@ -26,12 +26,14 @@ function StudentDetails() {
       yearOptionsObject,
       gradeOptionsObject,
       sectionOptionsObject,
+      informationOptionsObject,
     },
   } = useContext(OptionContext);
   const PhoneIcon = getIconHelper(IconTypeEnum.PHONE);
   const UserIcon = getIconHelper(IconTypeEnum.USER);
   const RelationIcon = getIconHelper(IconTypeEnum.RELATION);
   const BloodIcon = getIconHelper(IconTypeEnum.BLOOD_GROUP);
+
   const getYearAcademicDetails = (): AcademicHistoryInterface => {
     let academicDetails = studentDetails?.academic_histories?.find(
       (e) => yearOptionsObject[e?.year_id]?.status === 1,
@@ -183,7 +185,9 @@ function StudentDetails() {
               <div className={"flex items-center gap-2"}>
                 <RelationIcon />
                 <span>
-                  {studentDetails?.emergency_contact_person_relation || "-"}
+                  {informationOptionsObject?.[
+                    studentDetails?.emergency_contact_person_relation
+                  ]?.sub_category || "-"}
                 </span>
               </div>
               <div className={"flex items-center gap-2"}>

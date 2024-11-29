@@ -497,38 +497,38 @@ export const getAssignmentOptionsHandler = (
     return [
       {
         label: "Done",
-        value: String(AssignmentStatusEnum.DONE),
+        value: AssignmentStatusEnum.DONE,
       },
       {
         label: "Redo",
-        value: String(AssignmentStatusEnum.REDO),
+        value: AssignmentStatusEnum.REDO,
       },
       {
         label: "Rejected",
-        value: String(AssignmentStatusEnum.REJECTED),
+        value: AssignmentStatusEnum.REJECTED,
       },
     ];
   }
   return [
     {
       label: "Submitted",
-      value: String(AssignmentStatusEnum.SUBMITTED),
+      value: AssignmentStatusEnum.SUBMITTED,
     },
     {
       label: "Redo",
-      value: String(AssignmentStatusEnum.REDO),
+      value: AssignmentStatusEnum.REDO,
     },
     {
       label: "Done",
-      value: String(AssignmentStatusEnum.DONE),
+      value: AssignmentStatusEnum.DONE,
     },
     {
       label: "Rejected",
-      value: String(AssignmentStatusEnum.REJECTED),
+      value: AssignmentStatusEnum.REJECTED,
     },
     {
       label: "Pending",
-      value: String(AssignmentStatusEnum.PENDING),
+      value: AssignmentStatusEnum.PENDING,
     },
   ];
 };
