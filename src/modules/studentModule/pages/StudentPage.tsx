@@ -25,6 +25,7 @@ import {
   StudentAttributeEnum,
 } from "../interfaces";
 import Popup from "reactjs-popup";
+import { exportStudentHandler } from "../helpers";
 
 function StudentPage() {
   const navigate = useNavigate();
@@ -258,6 +259,19 @@ function StudentPage() {
                         })}
                       </div>
                     </Popup>
+                    <MyButton
+                      size={"sm"}
+                      colorType={"white"}
+                      name={"Export CSV"}
+                      iconType={IconTypeEnum.EXCEL}
+                      onClick={() =>
+                        exportStudentHandler(
+                          tempData,
+                          attributeStatus,
+                          profileDetails?.preference,
+                        )
+                      }
+                    />
                     <AuthWrapper
                       business_permission={
                         BusinessPermissionEnum.STUDENT_CREATE

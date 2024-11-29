@@ -6,6 +6,9 @@ import {
   StaffProfessionalExperienceInterface,
   FormStepperInterface,
   GenderTypeEnum,
+  StudentInterface,
+  PreferenceInterface,
+  BloodGroupTypeEnum,
 } from "interfaces";
 import * as yup from "yup";
 import {
@@ -14,8 +17,14 @@ import {
   StaffTeachingFormDetailsRowInterface,
   TeachingDetailsFormInterface,
   TeachingDetailsRowFormInterface,
+  StaffAttributeInterface,
 } from "./interface";
-import { GradeGroupFormik } from "utils";
+import { GenderOptionObj, getFullNameHandler, GradeGroupFormik } from "utils";
+import { StaffAttributeEnum } from "./interface";
+import { Excel } from "antd-table-saveas-excel";
+import { UserTableProfile } from "components";
+import { PageLinks } from "routes";
+import React from "react";
 
 export const StepperFormValues = {
   generalDetails: (values?: StaffInterface) => {
@@ -344,4 +353,152 @@ export const AssignLevelBulkFormikValue = {
     );
   },
   validationSchema: yup.object().shape({}),
+};
+
+export const exportStaffHandler = (
+  students: StaffInterface[],
+  attributeStatus: StaffAttributeInterface,
+) => {
+  try {
+    const excel = new Excel();
+    excel.defaultTheadCellStyle = {
+      background: "f1f1f1",
+      color: "black",
+      fontSize: 12,
+      bold: true,
+      border: true,
+      v: "center",
+      wrapText: true,
+    };
+
+    let tableColumns = [
+      {
+        title: "S.N",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface, index) {
+          return index + 1;
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.NAME] && {
+        title: "Name",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return getFullNameHandler(record);
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.EMAIL] && {
+        title: "Email",
+        dataIndex: "id",
+
+        render(renderData, record: StaffInterface) {
+          return record?.email || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.USER_LEVEL] && {
+        title: "User Role",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.user_level_id || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.STAFF_TYPE] && {
+        title: "Staff Type",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.staff_type_id || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.POSITION] && {
+        title: "Position",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.position_id || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.EMERGENCY_CONTACT_NO] && {
+        title: "Emergency Contact",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.emergency_contact_person_contact_no || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.CONTACT_NO] && {
+        title: "Contact",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.contact_no || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.NATIONALITY] && {
+        title: "Nationality",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.nationality || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.DOB] && {
+        title: "DOB",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.dob_ad || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.PERMANENT_ADDRESS] && {
+        title: "Permanent Address",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.permanent_address || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.TEMPORARY_ADDRESS] && {
+        title: "Temporary Address",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.temporary_address || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.HIRED_BY] && {
+        title: "Hired by",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.hired_by || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.POSITION] && {
+        title: "Position",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.position_id || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.BLOOD_GROUP] && {
+        title: "Blood Group",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.blood_group || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.CITIZENSHIP_NO] && {
+        title: "Citizenship No.",
+        dataIndex: "id",
+        render(renderData, record: StaffInterface) {
+          return record?.citizenship_no || "-";
+        },
+      },
+      attributeStatus?.[StaffAttributeEnum.GENDER] && {
+        title: "Gender",
+        dataIndex: "id",
+        render(renderData) {
+          return GenderOptionObj[renderData?.gender] || "-";
+        },
+      },
+    ];
+
+    tableColumns = tableColumns?.filter((e) => e);
+
+    excel.addSheet("staffs").addColumns(tableColumns).addDataSource(students);
+    excel.saveAs(`staff-${new Date().toLocaleTimeString()}.xlsx`, "blob", true);
+  } catch (e) {
+    console.log(new Error(e).stack);
+  }
 };
