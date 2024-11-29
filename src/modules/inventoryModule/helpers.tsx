@@ -3,6 +3,8 @@ import {
   InventoryPurchaseOrderInterface,
   InventoryPurchaseRequestInterface,
   InventoryVendorInterface,
+  PurchaseOrderStatusEnum,
+  StatusColorEnum,
 } from "interfaces";
 import * as yup from "yup";
 
@@ -94,4 +96,15 @@ export const ProductRequestFormik = {
       .min(0, "Invalid")
       .required("quantity is required"),
   }),
+};
+
+export const getColorByStatus = (status: PurchaseOrderStatusEnum) => {
+  switch (status) {
+    case PurchaseOrderStatusEnum.APPROVED:
+      return StatusColorEnum.GREEN;
+    case PurchaseOrderStatusEnum.PENDING:
+      return StatusColorEnum.YELLOW;
+    case PurchaseOrderStatusEnum.DECLINED:
+      return StatusColorEnum.RED;
+  }
 };
