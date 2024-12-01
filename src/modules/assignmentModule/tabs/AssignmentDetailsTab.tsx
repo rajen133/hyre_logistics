@@ -54,7 +54,11 @@ function AssignmentDetailsTab() {
           <NameValueComponent name={"Point"} value={assignmentDetails?.point} />
         )}
         {assignmentDetails?.link && (
-          <NameValueComponent name={"Link"} value={assignmentDetails?.link} />
+          <NameValueComponent
+            isLink
+            name={"Link"}
+            value={assignmentDetails?.link}
+          />
         )}
         {assignmentDetails?.due_date && (
           <NameValueComponent

@@ -146,51 +146,34 @@ function LeaveRequestTableColumns({
         );
       },
     },
-    isForStaff
-      ? {
-          title: "",
-          render(renderData) {
-            const canEdit = renderData?.staff_id === profileDetails?.id;
-            return (
-              <MyMoreOptionButton
-                options={[
-                  {
-                    name: "View",
-                    handler(): any {
-                      openDetailsHandler(renderData?.id);
+    isForStaff && {
+      title: "",
+      render(renderData) {
+        const canEdit = renderData?.staff_id === profileDetails?.id;
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "View",
+                handler(): any {
+                  openDetailsHandler(renderData?.id);
+                },
+              },
+              canEdit && {
+                name: "Delete",
+                handler(): any {
+                  deleteHandler(renderData?.id, {
+                    onSuccess(payload?: any): any {
+                      getListsHandler();
                     },
-                  },
-                  canEdit && {
-                    name: "Delete",
-                    handler(): any {
-                      deleteHandler(renderData?.id, {
-                        onSuccess(payload?: any): any {
-                          getListsHandler();
-                        },
-                      });
-                    },
-                  },
-                ]}
-              />
-            );
-          },
-        }
-      : {
-          title: "",
-          render(renderData) {
-            return (
-              <>
-                <MyButton
-                  name={"View"}
-                  isOutline
-                  size={"sm"}
-                  colorType={"blue"}
-                  onClick={() => openDetailsHandler(renderData?.id)}
-                />
-              </>
-            );
-          },
-        },
+                  });
+                },
+              },
+            ]}
+          />
+        );
+      },
+    },
   ];
 }
 

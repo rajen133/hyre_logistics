@@ -9,6 +9,7 @@ export interface NameValueTextInterface {
   onValueClickHandler?(): any;
   abbreviation?: string;
   isNiceToHave?: boolean;
+  isLink?: boolean;
 }
 
 export interface UserTableProfileInterface {

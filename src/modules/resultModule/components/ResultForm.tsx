@@ -12,7 +12,7 @@ import { decodeGradeExamOptionsHandler } from "utils";
 import { GradeGroupForm } from "contents";
 import { AppContext, OptionContext } from "context";
 
-import { useOptionHook } from "hooks";
+import { useAuthorizationHook, useOptionHook } from "hooks";
 import {
   GradeExamInterface,
   MarkCategoryEnum,
@@ -43,6 +43,8 @@ function ResultForm() {
     useOptionHook({
       ...values,
     });
+  const { canHavePRMarks, canHaveTHMarks, canHaveCASMarks } =
+    useAuthorizationHook();
 
   useEffect(() => {
     (async () => {
@@ -145,21 +147,9 @@ function ResultForm() {
     const subjectExamDetails = examSubjects?.find(
       (e) => e?.subject_id === subjectId,
     );
-    const havePr =
-      !!subjectExamDetails?.full_marks?.pr &&
-      profileDetails?.preference?.marks_category?.some(
-        (e) => e === MarkCategoryEnum.PRACTICAL,
-      );
-    const haveTh =
-      !!subjectExamDetails?.full_marks?.th &&
-      profileDetails?.preference?.marks_category?.some(
-        (e) => e === MarkCategoryEnum.THEORY,
-      );
-    const haveCAS =
-      !!subjectExamDetails?.full_marks?.cas &&
-      profileDetails?.preference?.marks_category?.some(
-        (e) => e === MarkCategoryEnum.CAS,
-      );
+    const havePr = !!subjectExamDetails?.full_marks?.pr && canHavePRMarks;
+    const haveTh = !!subjectExamDetails?.full_marks?.th && canHaveTHMarks;
+    const haveCAS = !!subjectExamDetails?.full_marks?.cas && canHaveCASMarks;
     return {
       prFullMarks:
         typeof subjectExamDetails?.full_marks?.pr === "string"

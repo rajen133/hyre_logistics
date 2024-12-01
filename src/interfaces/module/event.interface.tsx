@@ -1,8 +1,8 @@
 import { GradeGroupFieldInterface } from "./utils.interface";
 
 export enum EventVisibilityEnum {
-  OPEN = 1,
-  CLOSE = 2,
+  OPEN = "open",
+  CLOSE = "close",
 }
 export enum EventTypeEnum {
   HOLIDAY = 1,

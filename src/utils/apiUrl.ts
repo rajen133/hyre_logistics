@@ -413,6 +413,8 @@ export default {
     post_add: "/inventory/api/v1/product-requests",
     get_details: (item_id: string) =>
       `/inventory/api/v1/product-requests/${item_id}`,
+    put_approveProductRequest: (item_id: string) =>
+      `/inventory/api/v1/product-requests/${item_id}/approve`,
     put_edit: (item_id: string) =>
       `/inventory/api/v1/product-requests/${item_id}`,
     delete: (item_id: string) =>
@@ -428,6 +430,8 @@ export default {
   inventoryPurchaseOrder: {
     get_lists: "/inventory/api/v1/purchase-orders",
     post_add: "/inventory/api/v1/purchase-orders",
+    put_approvePurchaseOrder: (item_id: string) =>
+      `/inventory/api/v1/purchase-orders/${item_id}/approve`,
     get_details: (item_id: string) =>
       `/inventory/api/v1/purchase-orders/${item_id}`,
     put_edit: (item_id: string) =>

@@ -23,6 +23,7 @@ import { StaffContext } from "../context";
 import { StaffAttributeEnum, StaffAttributeInterface } from "../interface";
 import Popup from "reactjs-popup";
 import { AssignMultipleUserLevelModal } from "../modal";
+import { exportStaffHandler } from "../helpers";
 
 function StaffPage() {
   const navigate = useNavigate();
@@ -192,6 +193,15 @@ function StaffPage() {
                         })}
                       </div>
                     </Popup>
+                    <MyButton
+                      size={"sm"}
+                      colorType={"white"}
+                      name={"Export"}
+                      iconType={IconTypeEnum.EXCEL}
+                      onClick={() =>
+                        exportStaffHandler(tempData, attributeStatus)
+                      }
+                    />
                     <AuthWrapper
                       hideChild
                       business_permission={BusinessPermissionEnum.STAFF_CREATE}

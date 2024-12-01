@@ -7,12 +7,14 @@ interface StatusButtonInterface {
   status: { label: string; value: string; color: StatusColorEnum }[];
   active: string;
   width?: string;
+  isDisabled?: boolean;
   onChangeHandler(active_value: string): any;
 }
 export default function StatusButton({
   active,
   width,
   status,
+  isDisabled,
   onChangeHandler,
 }: StatusButtonInterface) {
   const activeDetails = useMemo(() => {
@@ -23,6 +25,7 @@ export default function StatusButton({
       position="bottom right"
       closeOnDocumentClick
       contentStyle={{ width: width || "150px" }}
+      disabled={isDisabled}
       trigger={
         <button
           style={{

@@ -3,24 +3,25 @@ import React, { useContext } from "react";
 import {
   BusinessPermissionEnum,
   InventoryPurchaseRequestInterface,
+  PurchaseOrderStatusEnum,
+  StatusColorEnum,
   TableColumnInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
-import { MyMoreOptionButton } from "components";
+import { MyMoreOptionButton, StatusButton } from "components";
 
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 
 import { ProductRequestContext } from "../context";
 import { OptionContext } from "context";
-import { capitalizeAfterSpace } from "utils";
-import { getColorByStatus } from "../helpers";
 
 function ProductRequestTableColumn(
   query?: any,
 ): TableColumnInterface<InventoryPurchaseRequestInterface>[] {
   const {
     handlers: { deleteHandler, getListsHandler },
+    approveProductRequestHandler,
   } = useContext(ProductRequestContext);
   const {
     optionObjects: { usersOptionsObject, inventoryProductOptionsObject },
@@ -65,18 +66,32 @@ function ProductRequestTableColumn(
     {
       title: "Status",
       render(renderData) {
-        const color = getColorByStatus(renderData?.status);
         return (
-          <div>
-            <span
-              style={{
-                backgroundColor: color,
-              }}
-              className={`text-[12px] text-white text-center px-2 py-1 rounded-full`}
-            >
-              {capitalizeAfterSpace(renderData?.status)}
-            </span>
-          </div>
+          <StatusButton
+            isDisabled={renderData?.status == PurchaseOrderStatusEnum.APPROVED}
+            status={[
+              {
+                color: StatusColorEnum.YELLOW,
+                label: "Pending",
+                value: PurchaseOrderStatusEnum.PENDING,
+              },
+              {
+                color: StatusColorEnum.GREEN,
+                label: "Approved",
+                value: PurchaseOrderStatusEnum.APPROVED,
+              },
+            ]}
+            active={renderData?.status}
+            onChangeHandler={() => {
+              if (renderData?.status == PurchaseOrderStatusEnum.PENDING) {
+                approveProductRequestHandler(renderData?.id, {
+                  onSuccess(payload?: any): any {
+                    getListsHandler(query);
+                  },
+                });
+              }
+            }}
+          />
         );
       },
     },

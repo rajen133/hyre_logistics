@@ -10,14 +10,22 @@ import {
   StudentFormAttributeParentNameEnum,
   StudentInterface,
   FormStepperInterface,
+  PreferenceInterface,
 } from "interfaces";
 import * as yup from "yup";
 import {
   AssignOptionalSubjectFormInterface,
   AssignOptionalSubjectRowFormInterface,
   AssignStudentDetailsFormInterface,
+  StudentAttributeEnum,
+  StudentAttributeStatusInterface,
 } from "./interfaces";
-import { GradeGroupFormik } from "utils";
+import { GenderOptionObj, getFullNameHandler, GradeGroupFormik } from "utils";
+import { Excel } from "antd-table-saveas-excel";
+import { UserTableProfile } from "components";
+import { PageLinks } from "routes";
+import React from "react";
+import moment from "moment";
 
 export const StepperFormValues = {
   generalDetails: (values?: Partial<StudentInterface>) => {
@@ -373,3 +381,139 @@ export class CheckStudentFormAccessClass {
     return parentValues?.some((e) => e === fieldName);
   }
 }
+
+export const exportStudentHandler = (
+  students: StudentInterface[],
+  attributeStatus: StudentAttributeStatusInterface,
+  preference: PreferenceInterface,
+) => {
+  try {
+    const excel = new Excel();
+    excel.defaultTheadCellStyle = {
+      background: "f1f1f1",
+      color: "black",
+      fontSize: 12,
+      bold: true,
+      border: true,
+      v: "center",
+      wrapText: true,
+    };
+
+    let tableColumns = [
+      {
+        title: "S.N",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface, index) {
+          return index + 1;
+        },
+      },
+      attributeStatus[StudentAttributeEnum.NAME] && {
+        title: "Name",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return getFullNameHandler(record);
+        },
+      },
+      attributeStatus[StudentAttributeEnum.GRADE] && {
+        title: "Grade",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          let name = record?.grade_id || "";
+          if (record?.level_id && preference?.features?.show_level) {
+            name = name.concat(` ${record?.level_id}`);
+          }
+          if (record?.stream_id && preference?.features?.show_level) {
+            name = name.concat(` ${record?.stream_id}`);
+          }
+          if (record?.section_id) {
+            name = name.concat(` ${record?.section_id}`);
+          }
+          return name;
+        },
+      },
+
+      attributeStatus[StudentAttributeEnum.HOUSE] &&
+        preference?.features?.show_house && {
+          title: "House",
+          dataIndex: "id",
+          render(renderData, record: StudentInterface) {
+            return record?.house_id || "-";
+          },
+        },
+      attributeStatus[StudentAttributeEnum.ROLL_NO] && {
+        title: "Roll No.",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.roll_no || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.NATIONALITY] && {
+        title: "Nationality",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.national_id || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.GENDER] && {
+        title: "Gender",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return GenderOptionObj?.[record?.gender] || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.TEMPORARY_ADDRESS] && {
+        title: "Temporary Address",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.temporary_address || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.PERMANENT_ADDRESS] && {
+        title: "Permanent Address",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.permanent_address || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.EMERGENCY_CONTACT_NO] && {
+        title: "Emergency Contact",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.emergency_contact_person_contact_no || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.CONTACT] && {
+        title: "Contact",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.contact_no || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.DOB] && {
+        title: "DOB",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.dob_ad || "-";
+        },
+      },
+      attributeStatus[StudentAttributeEnum.BLOOD_GROUP] && {
+        title: "Blood Group",
+        dataIndex: "id",
+        render(renderData, record: StudentInterface) {
+          return record?.blood_group || "-";
+        },
+      },
+    ];
+
+    tableColumns = tableColumns?.filter((e) => e);
+
+    excel.addSheet("students").addColumns(tableColumns).addDataSource(students);
+    excel.saveAs(
+      `student${new Date().toLocaleTimeString()}.xlsx`,
+      "blob",
+      true,
+    );
+  } catch (e) {
+    console.log(new Error(e).stack);
+  }
+};

@@ -33,7 +33,7 @@ function EditNoticePage() {
     handlers: { editNoticeHandler, getNoticeDetailsHandler },
   } = useContext(NoticeContext);
 
-  const submitHandler = async (values, actions) => {
+  const submitHandler = async (values: any, actions: any) => {
     let payload: EventInterface = { ...values };
     let activeYear = yearOptions?.find(
       (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1,

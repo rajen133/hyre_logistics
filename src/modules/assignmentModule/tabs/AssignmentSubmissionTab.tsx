@@ -327,15 +327,16 @@ function ReviewComponent({
   const {
     handlers: { checkAssignmentHandler },
   } = useContext(AssignmentContext);
-  const onSubmitHandler = (values) => {
+  const onSubmitHandler = (values: any) => {
     let payload = { ...values };
-    payload.status = parseInt(payload?.status);
     checkAssignmentHandler(payload, {
       onSuccess() {},
     });
   };
   const validationSchema = yup.object().shape({
-    // status: yup.string().required("Status is required"),
+    ...(!showDeadlineToggleOnly && {
+      status: yup.string().required("Status is required"),
+    }),
     ...(assignmentDetails?.point
       ? {
           point: yup
@@ -353,12 +354,9 @@ function ReviewComponent({
       <Formik
         enableReinitialize
         initialValues={{
-          id: selectedAssignment?.id,
-          status: selectedAssignment?.status,
-          remarks: selectedAssignment?.remarks || "",
-          point: selectedAssignment?.point || "",
           allow_submission_after_deadline:
             selectedAssignment?.allow_submission_after_deadline || 0,
+          // status: selectedAssignment?.status,
         }}
         validationSchema={validationSchema}
         onSubmit={onSubmitHandler}
