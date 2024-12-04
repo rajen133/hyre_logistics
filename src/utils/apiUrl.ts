@@ -184,6 +184,7 @@ export default {
     post_assignOptionalSubject: `/record/api/v1/students/optional-subjects`,
     post_importStudent: `/record/api/v1/students/import`,
     post_createUser: `/admin/api/v1/students/create-user`,
+    put_uploadProfileImage: `/record/api/v1/students/update-image`,
     put_editStudent: (sID: string) => `/record/api/v1/students/${sID}`,
     delete_student: (sID: string) => `/record/api/v1/students/${sID}`,
   },
@@ -197,6 +198,7 @@ export default {
     post_importStaff: `/record/api/v1/staff/import`,
     delete_staff: (id: string) => `/record/api/v1/staff/${id}`,
     put_editStaff: (id: string) => `/record/api/v1/staff/${id}`,
+    put_uploadProfileImage: `/record/api/v1/staff/update-image`,
   },
   yearType: {
     get_yearType: "/setting/api/v1/year-types",

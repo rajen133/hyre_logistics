@@ -51,6 +51,7 @@ export const AppContext = createContext<AppContextInterface>({
     getLibrarySettingHandler() {},
     changePasswordHandler(payload, callback) {},
     editUserPreferenceHandler(payload, callback): any {},
+    uploadProfileImageHandler(values, callback) {},
   },
 });
 
@@ -75,7 +76,7 @@ const AppProvider = ({ children }) => {
   const { confirm } = useConfirmHook();
   const navigate = useNavigate();
 
-  const { getApi, postApi } = Api();
+  const { getApi, postApi, putApi } = Api();
 
   const logoutRedirectHandler = () => {
     navigate(PageLinks.auth.login);
@@ -121,7 +122,7 @@ const AppProvider = ({ children }) => {
     }
   };
   const changePasswordHandler = async (
-    values,
+    values: any,
     callback: HandlerCallbackInterface,
   ) => {
     try {
@@ -238,6 +239,25 @@ const AppProvider = ({ children }) => {
     } finally {
     }
   };
+  const uploadProfileImageHandler = async (
+    values: any,
+    callback: HandlerCallbackInterface,
+  ) => {
+    try {
+      const res = await putApi(
+        values?.staff_id
+          ? apiUrl.staff.put_uploadProfileImage
+          : apiUrl.student.put_uploadProfileImage,
+        values,
+      );
+      await getCurrentProfileHandler();
+      if (callback?.onSuccess) {
+        callback?.onSuccess(res?.data);
+      }
+    } catch (error) {
+    } finally {
+    }
+  };
   const contextValue = {
     state: {
       isLoading,
@@ -272,6 +292,7 @@ const AppProvider = ({ children }) => {
       changePasswordHandler,
       setPageErrorHandler,
       editUserPreferenceHandler,
+      uploadProfileImageHandler,
     },
   };
 

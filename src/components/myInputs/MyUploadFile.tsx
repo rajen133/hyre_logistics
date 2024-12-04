@@ -15,6 +15,7 @@ export default function MyUploadFile({
   isRequired,
   uploadInputLabel,
   supportedFormat,
+  onChangeCallback,
   ...props
 }: MyUploadDocumentInterface) {
   const [field, meta, helpers] = useField(props);
@@ -22,7 +23,6 @@ export default function MyUploadFile({
 
   const { handlers } = useContext(AppContext);
   const UploadIcon = getIconHelper(IconTypeEnum.UPLOAD);
-  let { setValue } = helpers;
   let isError = meta.touched && typeof meta?.error === "string";
   const isMultiple = Array.isArray(field.value);
   const changeHandler = async (e) => {
@@ -49,9 +49,12 @@ export default function MyUploadFile({
       );
       if (isMultiple) {
         let value = [...field.value, res?.file_url];
-        setValue(value);
+        helpers?.setValue(value);
       } else {
-        setValue(res?.file_url);
+        helpers?.setValue(res?.file_url);
+      }
+      if (typeof onChangeCallback == "function") {
+        onChangeCallback(res?.file_url);
       }
     } catch (error) {
       handlers.setErrorState(true, error?.message || "Something went wrong");
@@ -63,13 +66,13 @@ export default function MyUploadFile({
   const removeFileHandler = async (index: number) => {
     let fileName: string;
     if (typeof field?.value === "string") {
-      setValue("");
+      helpers?.setValue("");
       fileName = field?.value;
     } else {
       let value = [...field.value];
       fileName = value?.[index];
       value.splice(index, 1);
-      setValue(value);
+      helpers?.setValue(value);
     }
     if (fileName) {
       await postApi(apiUrl.file.post_deleteFile, {
@@ -117,6 +120,10 @@ export default function MyUploadFile({
                     </span>
                   </div>
                 </div>
+              ) : documentType == "upload_staff_student_profile" ? (
+                <span className={"cursor-pointer text-blue-600 text-[14px]"}>
+                  Change profile image
+                </span>
               ) : (
                 <div
                   className={`flex items-center justify-center gap-2 hover:border-blue-500 ${
@@ -163,31 +170,33 @@ export default function MyUploadFile({
         </div>
       )}
       {/*selected doc*/}
-      <div className="flex flex-1 flex-col gap-2 ">
-        {isMultiple
-          ? field?.value?.length > 0 && (
-              <>
-                {field?.value?.map((e: string, key: number) => {
-                  return (
-                    <DocumentViewCard
-                      isImageView={documentType === "image"}
-                      key={key}
-                      deleteHandler={() => removeFileHandler(key)}
-                      filePath={e}
-                    />
-                  );
-                })}
-              </>
-            )
-          : field.value && (
-              <DocumentViewCard
-                isImageView={documentType === "image"}
-                deleteHandler={() => removeFileHandler(0)}
-                filePath={meta.value}
-                key={0}
-              />
-            )}
-      </div>
+      {documentType !== "upload_staff_student_profile" && (
+        <div className="flex flex-1 flex-col gap-2 ">
+          {isMultiple
+            ? field?.value?.length > 0 && (
+                <>
+                  {field?.value?.map((e: string, key: number) => {
+                    return (
+                      <DocumentViewCard
+                        isImageView={documentType === "image"}
+                        key={key}
+                        deleteHandler={() => removeFileHandler(key)}
+                        filePath={e}
+                      />
+                    );
+                  })}
+                </>
+              )
+            : field.value && (
+                <DocumentViewCard
+                  isImageView={documentType === "image"}
+                  deleteHandler={() => removeFileHandler(0)}
+                  filePath={meta.value}
+                  key={0}
+                />
+              )}
+        </div>
+      )}
     </div>
   );
 }

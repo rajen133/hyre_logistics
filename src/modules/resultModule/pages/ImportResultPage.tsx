@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import secrets from "secrets";
 import { MyButton, MyUploadFile } from "components";
-import { IconTypeEnum } from "interfaces";
+import { FileExtension, IconTypeEnum } from "interfaces";
 import { PageTemplate } from "templates";
 import { Form, Formik } from "formik";
 import { AppContext } from "context";
@@ -52,7 +52,7 @@ function ImportStudentDetailsPage() {
               <Form className={"flex flex-col gap-2 "}>
                 <div className={"grid grid-cols-3"}>
                   <MyUploadFile
-                    supportedFormat={["xlsx"]}
+                    supportedFormat={[FileExtension.XLSX]}
                     accept={".xlsx"}
                     label={"File"}
                     documentType={"document"}

@@ -1,13 +1,14 @@
 import React, { useContext } from "react";
 
-import { MyButton } from "components";
+import { MyButton, MyUploadFile } from "components";
 import { PageTemplate } from "templates";
 import { AppContext, OptionContext } from "context";
 import { getIconHelper } from "utils";
-import { IconTypeEnum, RoleTypeEnum } from "interfaces";
+import { FileExtension, IconTypeEnum, RoleTypeEnum } from "interfaces";
 import { useAuthorizationHook } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
+import { Form, Formik } from "formik";
 
 function ProfileDetailsPage() {
   const {
@@ -73,7 +74,7 @@ function ProfileDetailsPage() {
             <div className={"flex flex-col gap-2"}>
               <div
                 className={
-                  "flex items-center justify-center rounded-md bg-white"
+                  "flex flex-col items-center justify-center rounded-md bg-white"
                 }
               >
                 {profileDetails?.image && (
@@ -83,6 +84,7 @@ function ProfileDetailsPage() {
                     src={profileDetails?.image}
                   />
                 )}
+                <UploadImageContainer />
               </div>
               <div className={"flex justify-between items-center"}>
                 <h2 className={"font-semibold text-[18px]"}>
@@ -173,5 +175,63 @@ function ProfileDetailsPage() {
     </PageTemplate>
   );
 }
+
+const UploadImageContainer = () => {
+  const {
+    state: { profileDetails },
+    handlers: { uploadProfileImageHandler },
+  } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const isStaff = checkRoleType([
+    RoleTypeEnum.TEACHER,
+    RoleTypeEnum.OTHER_STAFF,
+  ]);
+  const onSubmitHandler = async (imageUrl: string) => {
+    try {
+      if (!imageUrl) return;
+      let payload = {
+        ...(isStaff
+          ? { staff_id: profileDetails?.id }
+          : { student_id: profileDetails?.entity_id }),
+        image: imageUrl,
+      };
+      await uploadProfileImageHandler(payload, {
+        onSuccess(payload) {},
+      });
+    } catch (err) {}
+  };
+
+  if (!(isStaff || isStudent)) return <></>;
+
+  return (
+    <Formik
+      initialValues={{
+        image: "",
+      }}
+      onSubmit={() => {}}
+    >
+      {({ setFieldValue }) => {
+        return (
+          <Form>
+            <MyUploadFile
+              onChangeCallback={async (vl) => {
+                await onSubmitHandler(vl);
+                await setFieldValue("image", "");
+              }}
+              documentType={"upload_staff_student_profile"}
+              name={"image"}
+              supportedFormat={[
+                FileExtension.JPG,
+                FileExtension.PNG,
+                FileExtension.JPEG,
+              ]}
+            />
+          </Form>
+        );
+      }}
+    </Formik>
+  );
+};
 
 export default ProfileDetailsPage;

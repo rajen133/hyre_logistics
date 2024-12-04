@@ -41,5 +41,9 @@ export interface AppContextInterface {
       values: any,
       callback: HandlerCallbackInterface,
     ): any;
+    uploadProfileImageHandler(
+      values: any,
+      callback: HandlerCallbackInterface,
+    ): any;
   };
 }

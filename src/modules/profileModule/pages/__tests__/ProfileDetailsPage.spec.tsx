@@ -4,7 +4,7 @@ import ProfileDetailsPage from "../ProfileDetailsPage";
 import { render } from "utils/test-utils";
 import { screen } from "@testing-library/react";
 import { AppContext } from "context";
-import { UserInterface } from "interfaces";
+import { HandlerCallbackInterface, UserInterface } from "interfaces";
 const ProfileDetails: Partial<UserInterface> = {
   status: 0,
   name: "John",
@@ -35,6 +35,12 @@ describe("<ProfileDetailsPage/>", () => {
         value={{
           state: {
             profileDetails: ProfileDetails,
+          },
+          handlers: {
+            uploadProfileImageHandler(
+              values: any,
+              callback: HandlerCallbackInterface,
+            ): any {},
           },
         }}
       >

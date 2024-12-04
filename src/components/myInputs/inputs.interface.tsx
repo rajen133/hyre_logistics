@@ -1,6 +1,6 @@
 import React from "react";
 import { FieldConfig } from "formik";
-import { IconTypeEnum, SelectOptionInterface } from "interfaces";
+import { FileExtension, IconTypeEnum, SelectOptionInterface } from "interfaces";
 
 export interface InputInterface {
   label?: string;
@@ -65,9 +65,10 @@ type formikDocumentType = React.InputHTMLAttributes<HTMLInputElement> &
   FieldConfig<any> &
   InputInterface;
 export interface MyUploadDocumentInterface extends formikDocumentType {
-  documentType: "image" | "document";
+  documentType: "image" | "document" | "upload_staff_student_profile";
   uploadInputLabel?: string;
-  supportedFormat?: string[];
+  supportedFormat?: FileExtension[];
+  onChangeCallback?(value: any): void;
 }
 type formikTextAreaType = React.InputHTMLAttributes<HTMLTextAreaElement> &
   FieldConfig<any> &
