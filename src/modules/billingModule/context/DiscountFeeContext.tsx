@@ -53,7 +53,7 @@ const DataContextProvider = ({ children }) => {
       let discountRes = await getApi(apiUrl.student_discount.get_lists, {
         year: f_year_id,
         students: student_id,
-        month: months,
+        months: months?.join(","),
       });
       const feeRes = await getApi(apiUrl.grade_fee.get_lists, {
         year_id: gradeDetails?.year_id,

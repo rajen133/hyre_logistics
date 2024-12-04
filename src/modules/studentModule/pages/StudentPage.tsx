@@ -262,7 +262,7 @@ function StudentPage() {
                     <MyButton
                       size={"sm"}
                       colorType={"white"}
-                      name={"Export CSV"}
+                      name={"Export"}
                       iconType={IconTypeEnum.EXCEL}
                       onClick={() =>
                         exportStudentHandler(

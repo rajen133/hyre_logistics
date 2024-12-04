@@ -41,6 +41,7 @@ function GenerateInvoicePage() {
     const payload = {
       year_id: query?.year_id,
       grade_id: query?.grade_id,
+      deduct_from_deposit: query?.deduct_from_deposit,
       ...(query?.stream_id ? { stream_id: query?.stream_id } : {}),
       ...(query?.level_id ? { level_id: query?.level_id } : {}),
       month: String(query?.month),
@@ -104,6 +105,12 @@ function GenerateInvoicePage() {
                   inputSize={"sm"}
                   name={"send_sms"}
                   label={"Send SMS"}
+                />
+                <MyCheckInput
+                  valueTypeBoolean
+                  inputSize={"sm"}
+                  name={"deduct_from_deposit"}
+                  label={"Deduct from deposit"}
                 />
               </div>
             ),

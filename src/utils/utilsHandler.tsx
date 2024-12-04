@@ -81,6 +81,20 @@ export const DecodeDayValue = {
   5: "Fri",
   6: "Sat",
 };
+export const DecodeFiscalMonthValue = {
+  1: "SHRAWAN",
+  2: "BHADRA",
+  3: "ASHWIN",
+  4: "KARTIK",
+  5: "MANGSIR",
+  6: "POUSH",
+  7: "MAGH",
+  8: "FALGUN",
+  9: "CHAITRA",
+  10: "BAISHAKH",
+  11: "JESTHA",
+  12: "ASHAD",
+};
 
 export function commaSeparator(number: any) {
   if (!number) return number;

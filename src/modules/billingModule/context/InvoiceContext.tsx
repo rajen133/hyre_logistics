@@ -11,6 +11,7 @@ import {
   ModuleDataContextInterface,
   PaymentInterface,
 } from "interfaces";
+import moment from "moment";
 
 interface ContextInterface
   extends ModuleDataContextInterface<InvoiceInterface> {
@@ -82,6 +83,15 @@ const DataContextProvider = ({ children }) => {
       await postApi(apiUrl.grade_invoice.post_print, {
         ...payload,
       });
+
+      let tempInvoices: InvoiceInterface[] = [...lists];
+      payload?.invoice_ids?.forEach((e) => {
+        let index = tempInvoices?.findIndex((_e) => _e?.id == e);
+        if (index > -1) {
+          tempInvoices[index].printed_at = new Date().toDateString();
+        }
+      });
+      setLists(tempInvoices);
     } catch (err) {
       setErrorState(true, err?.message);
     } finally {

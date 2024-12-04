@@ -1,8 +1,9 @@
-import React, { useRef } from "react";
+import React, { useContext, useRef } from "react";
 import { IconTypeEnum, InvoiceInterface } from "interfaces";
 import { BoxModal, MyButton } from "components";
 import { StudentInvoiceTemplate } from "contents";
 import { useReactToPrint } from "react-to-print";
+import { InvoiceContext } from "../context";
 
 interface PropsInterface {
   invoice: InvoiceInterface;
@@ -14,7 +15,7 @@ function InvoiceDetailsModel({ invoice, onCloseHandler }: PropsInterface) {
   const handlePrint = useReactToPrint({
     content: () => invoiceRef.current,
   });
-
+  const { onPrintHandler } = useContext(InvoiceContext);
   return (
     <BoxModal
       title={`Invoice Details | ${invoice?.invoice?.student?.name}`}
@@ -25,7 +26,12 @@ function InvoiceDetailsModel({ invoice, onCloseHandler }: PropsInterface) {
           <MyButton
             isOutline
             size={"sm"}
-            onClick={handlePrint}
+            onClick={() => {
+              handlePrint();
+              onPrintHandler({
+                invoice_ids: [invoice?.id],
+              });
+            }}
             name={"Print"}
             iconType={IconTypeEnum.PRINT}
           />

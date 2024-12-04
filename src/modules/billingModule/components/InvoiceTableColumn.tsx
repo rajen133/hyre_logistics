@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 
 import {
   BusinessPermissionEnum,
+  FiscalMonthEnum,
   InvoiceInterface,
   TableColumnInterface,
 } from "interfaces";
@@ -10,7 +11,12 @@ import { useAuthorizationHook } from "hooks";
 import { MyMoreOptionButton } from "components";
 
 import { InvoiceContext } from "../context";
-import { commaSeparator, getInvoiceAmountSummary } from "utils";
+import {
+  capitalizeAfterSpace,
+  commaSeparator,
+  DecodeFiscalMonthValue,
+  getInvoiceAmountSummary,
+} from "utils";
 import moment from "moment";
 
 function InvoiceTableColumn(
@@ -21,7 +27,11 @@ function InvoiceTableColumn(
     handlers: { deleteHandler, getListsHandler },
   } = useContext(InvoiceContext);
   const {
-    optionObjects: { gradeOptionsObject, streamOptionsObject },
+    optionObjects: {
+      gradeOptionsObject,
+      streamOptionsObject,
+      yearOptionsObject,
+    },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
@@ -73,6 +83,22 @@ function InvoiceTableColumn(
         return (
           <span className={"text-[14px]"}>
             {moment(renderData?.printed_at).format("YYYY-MM-DD hh:mm A") || "-"}
+          </span>
+        );
+      },
+    },
+    {
+      title: "Year",
+      render(renderData) {
+        return <span>{yearOptionsObject?.[renderData?.year_id]?.name}</span>;
+      },
+    },
+    {
+      title: "Month",
+      render(renderData) {
+        return (
+          <span>
+            {capitalizeAfterSpace(DecodeFiscalMonthValue?.[renderData?.month])}
           </span>
         );
       },

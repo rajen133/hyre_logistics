@@ -114,8 +114,8 @@ export const BillSettingFormik = {
     };
   },
   validationSchema: yup.object().shape({
-    year_id: yup.string().required("Year is required"),
     type: yup.string().required("Type is required"),
+    year_id: yup.string().required("Year is required"),
     scope: yup.string().required("Scope is required"),
     grade_id: yup.string().when("scope", ([scope], schema) => {
       if (scope == BillSettingScopeEnum.GRADE)

@@ -81,7 +81,8 @@ function EditBillSettingPage() {
         validationSchema={BillSettingFormik.validationSchema}
         onSubmit={submitHandler}
       >
-        {({ values }) => {
+        {({ values, errors }) => {
+          console.log(errors);
           return (
             <Form className={"flex flex-col gap-5"}>
               <div className={"grid grid-cols-3 gap-5 items-start"}>
@@ -103,23 +104,22 @@ function EditBillSettingPage() {
                   }}
                 />
               </div>
-              {values?.scope === BillSettingScopeEnum.GRADE && (
-                <div className={"grid grid-cols-3 gap-5 items-start"}>
-                  <GradeGroupForm
-                    year={{
-                      isNotRequired: false,
-                    }}
-                    grade={{
-                      isNotRequired: false,
-                    }}
-                    section={{
-                      hide: true,
-                    }}
-                    showLabel
-                    yearType={YearTypeEnum.FISCAL}
-                  />
-                </div>
-              )}
+              <div className={"grid grid-cols-3 gap-5 items-start"}>
+                <GradeGroupForm
+                  year={{
+                    isNotRequired: false,
+                  }}
+                  grade={{
+                    isNotRequired: false,
+                    hide: values?.scope !== BillSettingScopeEnum.GRADE,
+                  }}
+                  section={{
+                    hide: true,
+                  }}
+                  showLabel
+                  yearType={YearTypeEnum.FISCAL}
+                />
+              </div>
               {values?.type === BillSettingTypeEnum.FINE && (
                 <div className={"grid grid-cols-3 gap-5 items-start"}>
                   <MyTextField
