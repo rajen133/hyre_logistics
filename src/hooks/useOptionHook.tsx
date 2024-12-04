@@ -22,6 +22,7 @@ import {
 import { useAuthorizationHook } from "./index";
 import ApiUrl from "../utils/apiUrl";
 import moment from "moment";
+import { AssignOptionalSubjectInterface } from "../modules/studentModule/interfaces";
 
 interface PropsInterface extends Partial<GradeGroupFieldInterface> {
   fetchGradeSubject?: boolean;
@@ -33,10 +34,13 @@ function UseOptionHook(props?: PropsInterface) {
   const year_id = props?.year_id;
   const stream_id = props?.stream_id;
   const level_id = props?.level_id;
+  const sectionId = props?.section_id;
   const shouldHaveLevelID = props?.shouldHaveLevelID;
   const shouldHaveStreamID = props?.shouldHaveStreamID;
+  const shouldHaveSectionId = props?.shouldHaveSectionID;
   const fetchGradeSubject = props?.fetchGradeSubject;
   const fetchGradeExam = props?.fetchGradeExam;
+
   const { getApi } = Api();
   const {
     state: { profileDetails },
@@ -267,12 +271,22 @@ function UseOptionHook(props?: PropsInterface) {
       return [];
     }
   };
-  const canSelectGradeRelated = () => {
+  const canSelectGradeRelated = (checkSection?: boolean): boolean => {
     if (!grade_id) return false;
     if (shouldHaveStreamID && !stream_id) {
       return false;
     }
-    return !(shouldHaveLevelID && !level_id);
+    if (shouldHaveLevelID && !level_id) {
+      return false;
+    }
+
+    if (checkSection) {
+      if (shouldHaveSectionId && !sectionId) {
+        return false;
+      }
+    }
+
+    return true;
   };
 
   const getDateEventsRangeHandler = async (
@@ -309,6 +323,30 @@ function UseOptionHook(props?: PropsInterface) {
       return [];
     }
   };
+
+  const getStudentOptionalSubjectsHandler = async (
+    gradeDetails: GradeGroupFieldInterface,
+  ): Promise<{
+    [name: string]: string[];
+  }> => {
+    let data: { [name: string]: string[] } = {};
+    try {
+      const res = await getApi(ApiUrl.student.get_assignOptionalSubject, {
+        ...gradeDetails,
+      });
+      res?.data?.forEach((e: AssignOptionalSubjectInterface) => {
+        if (!data[e?.student_id]) {
+          data[e?.student_id] = [...e.subjects];
+        } else {
+          data[e.student_id].push(...e?.subjects);
+        }
+      });
+    } catch (err) {
+      console.log("Error:", new Error(err).message);
+    }
+    return data;
+  };
+
   return {
     gradeSubjectOptions,
     gradeExamOptions,
@@ -323,6 +361,7 @@ function UseOptionHook(props?: PropsInterface) {
     getGradeSubjectsByYear,
     getGradeLevelOptionsHandler,
     getDateEventsRangeHandler,
+    getStudentOptionalSubjectsHandler,
   };
 }
 

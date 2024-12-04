@@ -25,7 +25,7 @@ const AssignOptionalSubjectForm = memo(() => {
   } = useContext(StudentContext);
   const { values, setFieldValue } =
     useFormikContext<AssignOptionalSubjectFormInterface>();
-  const { gradeSubjectOptions } = useOptionHook({
+  const { gradeSubjectOptions, canSelectGradeRelated } = useOptionHook({
     ...GradeGroupFormik.initialValue(values),
     fetchGradeSubject: true,
   });
@@ -47,11 +47,16 @@ const AssignOptionalSubjectForm = memo(() => {
   };
   useEffect(() => {
     (async () => {
-      if (values?.students?.length > 0) {
+      if (canSelectGradeRelated(true)) {
         await setAssignedSubjectsHandler();
       }
     })();
-  }, []);
+  }, [
+    values?.grade_id,
+    values?.section_id,
+    values?.stream_id,
+    values?.level_id,
+  ]);
   const optionalSubjects = useMemo(() => {
     return decodeGradeSubjectOptionsHandler(
       gradeSubjectOptions?.filter((e) => e?.is_optional),

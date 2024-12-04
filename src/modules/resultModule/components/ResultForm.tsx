@@ -15,7 +15,6 @@ import { AppContext, OptionContext } from "context";
 import { useAuthorizationHook, useOptionHook } from "hooks";
 import {
   GradeExamInterface,
-  MarkCategoryEnum,
   SelectOptionInterface,
   StudentInterface,
 } from "interfaces";
@@ -34,15 +33,25 @@ function ResultForm() {
     handlers: { setLoadingState },
     state: { profileDetails },
   } = useContext(AppContext);
+  const [studentOptionalSubjects, setStudentOptionSubjects] = useState<{
+    [student_id: string]: string[];
+  }>({});
 
   const [gradeExamOptions, setGradeExamOptions] = useState<
     GradeExamInterface[]
   >([]);
   const [students, setStudents] = useState<StudentInterface[]>([]);
-  const { getGradeExamHandler, getGradeStudentHandler, canSelectGradeRelated } =
-    useOptionHook({
-      ...values,
-    });
+  const {
+    getGradeExamHandler,
+    getGradeStudentHandler,
+    canSelectGradeRelated,
+    getStudentOptionalSubjectsHandler,
+    gradeSubjectOptions,
+  } = useOptionHook({
+    ...values,
+    fetchGradeSubject: true,
+  });
+
   const { canHavePRMarks, canHaveTHMarks, canHaveCASMarks } =
     useAuthorizationHook();
 
@@ -61,11 +70,20 @@ function ResultForm() {
           getGradeStudentHandler(values?.grade_id, values?.year_id, {
             level_id: values?.level_id,
             stream_id: values?.stream_id,
+            section_id: values?.section_id,
+          }),
+          getStudentOptionalSubjectsHandler({
+            year_id: values?.year_id,
+            grade_id: values?.grade_id,
+            level_id: values?.level_id,
+            stream_id: values?.stream_id,
+            section_id: values?.section_id,
           }),
         ]);
 
         setStudents(res?.[1] || []);
         setGradeExamOptions(res?.[0] || []);
+        setStudentOptionSubjects(res?.[2] || {});
         setLoadingState(false);
       } else {
         setGradeExamOptions([]);
@@ -87,20 +105,39 @@ function ResultForm() {
       setMarkSetStatus(false);
       if (values?.exam_id && values?.subject_id && students?.length > 0) {
         setLoadingState(true);
+        const res = await Promise.all([
+          getDetailsHandler({
+            year_id: values?.year_id,
+            grade_id: values?.grade_id,
+            level_id: values?.level_id,
+            stream_id: values?.stream_id,
+            section_id: values?.section_id,
+            subject_id: values?.subject_id,
+            exam_id: values?.exam_id,
+          }),
+        ]);
 
-        const res = await getDetailsHandler({
-          year_id: values?.year_id,
-          grade_id: values?.grade_id,
-          level_id: values?.level_id,
-          stream_id: values?.stream_id,
-          section_id: values?.section_id,
-          subject_id: values?.subject_id,
-          exam_id: values?.exam_id,
-        });
+        const resultDetails = res?.[0];
+        let tempStudents = (() => {
+          if (!isOptionalSubject) {
+            return students;
+          } else {
+            return students?.filter(
+              (e) =>
+                !(
+                  isOptionalSubject &&
+                  !studentOptionalSubjects?.[e?.id]?.some(
+                    (e) => e == values?.subject_id,
+                  )
+                ),
+            );
+          }
+        })();
+
         await setFieldValue(
           "marks",
-          students?.map((e) => {
-            const stdResultDetails = res?.find(
+          tempStudents?.map((e) => {
+            const stdResultDetails = resultDetails?.find(
               (result: any) => result?.student_id == e?.id,
             );
             return ResultFormikValue.marksValues({
@@ -115,7 +152,6 @@ function ResultForm() {
           }),
         );
         setMarkSetStatus(true);
-
         setLoadingState(false);
       } else {
         await setFieldValue("marks", []);
@@ -124,7 +160,7 @@ function ResultForm() {
     })();
   }, [values?.exam_id, values?.subject_id, students]);
   const {
-    optionObjects: { subjectOptionsObject, examOptionsObject },
+    optionObjects: { subjectOptionsObject },
   } = useContext(OptionContext);
 
   const examSubjects = useMemo(() => {
@@ -147,6 +183,10 @@ function ResultForm() {
     const subjectExamDetails = examSubjects?.find(
       (e) => e?.subject_id === subjectId,
     );
+    const subjectDetails = gradeSubjectOptions?.find(
+      (e) => e?.subject_id == subjectExamDetails?.subject_id,
+    );
+
     const havePr = !!subjectExamDetails?.full_marks?.pr && canHavePRMarks;
     const haveTh = !!subjectExamDetails?.full_marks?.th && canHaveTHMarks;
     const haveCAS = !!subjectExamDetails?.full_marks?.cas && canHaveCASMarks;
@@ -178,6 +218,7 @@ function ResultForm() {
       havePr,
       haveTh,
       haveCAS,
+      isOptionalSubject: !!subjectDetails?.is_optional,
     };
   };
 
@@ -198,7 +239,10 @@ function ResultForm() {
     casPassMarks,
     thPassMarks,
     prPassMarks,
-  } = getSubjectFullMarks(values?.subject_id);
+    isOptionalSubject,
+  } = useMemo(() => {
+    return getSubjectFullMarks(values?.subject_id);
+  }, [values?.subject_id]);
 
   const subjectOptions: SelectOptionInterface[] = (() => {
     return examSubjects?.map((e) => {
@@ -233,6 +277,7 @@ function ResultForm() {
           itemContent={(index) => {
             const student = values?.marks?.[index];
             if (!student) return null;
+
             return (
               <>
                 <td>{index + 1}.</td>
@@ -390,6 +435,7 @@ const SelectGradeExamComponent = ({
                 const isSelected = subject?.value === values?.subject_id;
                 return (
                   <div
+                    key={key}
                     className={`cursor-pointer p-2 ${
                       isSelected ? "bg-blue-500 text-white" : "bg-gray-50 "
                     } hover:bg-blue-500 hover:text-white text-[14px] border-b-[1px]`}
