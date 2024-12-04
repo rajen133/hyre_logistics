@@ -22,9 +22,8 @@ function VendorTableColumn(
 
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.VENDOR_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.VENDOR_UPDATE);
 
   return [
     {

@@ -26,9 +26,8 @@ function LoanTableColumn(
   const {
     optionObjects: { bankOptionsObject },
   } = useContext(OptionContext);
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.STAFF_LOAN_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.STAFF_LOAN_UPDATE);
   const { systemFormatDate } = useDateHook();
   return [
     {

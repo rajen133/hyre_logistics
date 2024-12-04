@@ -101,11 +101,14 @@ import {
   FaRegSquare,
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
+import { GrAnnounce } from "react-icons/gr";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
     case IconTypeEnum.INVENTORY:
       return PiWarehouseDuotone;
+    case IconTypeEnum.ANNOUNCEMENT:
+      return GrAnnounce;
     case IconTypeEnum.REPORT:
       return FaRegChartBar;
     case IconTypeEnum.PAYROLL:

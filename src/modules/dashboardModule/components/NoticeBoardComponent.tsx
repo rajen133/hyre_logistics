@@ -1,17 +1,24 @@
 import React, { useContext, useState } from "react";
 import { AppContext, DashboardContext } from "context";
-import { NoticeInterface } from "interfaces";
+import { IconTypeEnum, NoticeInterface } from "interfaces";
 import { BoxModal } from "components";
-import { capitalizeAfterSpace } from "utils";
+import { capitalizeAfterSpace, getIconHelper } from "utils";
 
 function NoticeBoardComponent() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
   const { notices } = useContext(DashboardContext);
+  const AnnouncementIcon = getIconHelper(IconTypeEnum.ANNOUNCEMENT);
+
   return (
-    <div className={"flex flex-col gap-3 bg-white  rounded-md h-full  p-5"}>
-      <div className={"font-displaySemiBold text-[18px]"}>Notice Board</div>
+    <div className={"flex flex-col gap-2 bg-white  rounded-md h-full p-5 "}>
+      <div
+        className={"flex items-center gap-2 font-displaySemiBold text-[16px]"}
+      >
+        <AnnouncementIcon />
+        Notice Board
+      </div>
       <div className={"flex flex-col h-[390px] overflow-y-scroll"}>
         {notices?.length < 1 && (
           <div
@@ -69,32 +76,27 @@ function NoticeCard({
         onClick={onClickHandler}
         className={` flex items-center gap-2 ${isTop && "rounded-t-md"} ${
           isBottom && "rounded-b-md"
-        } cursor-pointer p-2 border-b-[1px] ${
+        } cursor-pointer p-2  border-b-[1px] ${
           isRead ? " hover:bg-gray-50" : "bg-blue-100"
         }`}
       >
-        <div
-          className={
-            " flex items-center justify-center text-[12px] font-bold bg-gray-50 text-black rounded-full w-[30px] h-[30px]"
-          }
-        >
-          {notice?.thumbnail !== null ? (
-            <img src={notice?.thumbnail} />
-          ) : (
-            notice?.added_by_name?.charAt(0) || "N"
-          )}
-        </div>
-        <div className={"flex flex-col"}>
-          <span className={"text-[14px] "}>{notice?.title}</span>
-          <span className={"text-[12px] text-gray-500"}>
-            {notice?.date}
-            {notice?.added_by_name && ","} {notice?.added_by_name}
+        <div className={"flex flex-col gap-2 w-full"}>
+          <span className={"text-[12px] font-displaySemiBold "}>
+            {notice?.title}
           </span>
-          <span className={"text-[12px] text-gray-400"}>
-            {notice?.description?.length > 35
-              ? notice?.description.substring(0, 35) + " ..."
-              : notice?.description}
-          </span>
+          <div
+            className={
+              "flex items-center justify-between text-[11px] text-gray-800"
+            }
+          >
+            <div>{notice?.added_by_name}</div>
+            <div>{notice?.date}</div>
+          </div>
+          {/*<span className={"text-[12px] text-gray-400"}>*/}
+          {/*  {notice?.description?.length > 35*/}
+          {/*    ? notice?.description.substring(0, 35) + " ..."*/}
+          {/*    : notice?.description}*/}
+          {/*</span>*/}
         </div>
       </div>
       {isModalOpen && (

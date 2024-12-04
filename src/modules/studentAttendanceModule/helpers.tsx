@@ -105,23 +105,3 @@ export const LeaveRequestFormik = {
       }),
   }),
 };
-
-export const decodeLeaveRequestStatus = (status: LeaveRequestStatusEnum) => {
-  switch (status) {
-    case LeaveRequestStatusEnum.APPROVED:
-      return {
-        text: "Approved",
-        color: StatusColorEnum.GREEN,
-      };
-    case LeaveRequestStatusEnum.DECLINED:
-      return {
-        text: "Declined",
-        color: StatusColorEnum.RED,
-      };
-    default:
-      return {
-        text: "Pending",
-        color: StatusColorEnum.YELLOW,
-      };
-  }
-};

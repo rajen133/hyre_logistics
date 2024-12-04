@@ -74,7 +74,7 @@ function PageTemplate({
       </div>
       <div
         className={`${
-          !transparentBg || !hideProfileDetails ? "bg-white  p-5" : " py-2"
+          !transparentBg ? "bg-white  p-5" : ` py-2`
         } rounded-md  overflow-x-scroll `}
       >
         {havePageError ? (

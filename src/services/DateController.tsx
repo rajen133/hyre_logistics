@@ -54,7 +54,6 @@ class DateController {
   }
 
   public monthStartEndDateHandler(adDate: string | Date) {
-    // FIXME: package issue;
     const monthCountIncrement = this.mode === DateTypeEum.NEPALI ? 2 : 1;
     const { lastDate, firstDate } = getMonthFirstLastDateHandler({
       ad_date: {

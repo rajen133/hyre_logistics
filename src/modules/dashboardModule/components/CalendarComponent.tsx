@@ -14,7 +14,7 @@ import {
 import moment from "moment";
 import { DateController } from "services";
 
-function CalendarComponent() {
+function CalendarComponent({ eventHeight }: { eventHeight: string }) {
   const {
     events,
     handlers: { getEventHandler },
@@ -63,8 +63,9 @@ function CalendarComponent() {
           weekends={weedEnds}
         />
       </div>
+
       <div
-        className={"col-span-5 flex flex-col gap-5 h-[340px] overflow-y-scroll"}
+        className={`col-span-5 flex flex-col gap-5 ${eventHeight}   overflow-y-scroll`}
       >
         {Object?.keys(events)?.length < 1 && (
           <div
@@ -76,15 +77,6 @@ function CalendarComponent() {
           </div>
         )}
         {Object?.keys(events).map((e, key) => {
-          const eventDate = new Date(e);
-
-          // const dateString =
-          //   calendarMode === DateTypeEum.NEPALI
-          //     ? NepaliDate.fromAD(eventDate).format(
-          //         "DD MMMM YYYY",
-          //         calendarLanguage
-          //       )
-          //     : e;
           const dateString = SystemDateObject.systemFormatDate(e);
 
           return (

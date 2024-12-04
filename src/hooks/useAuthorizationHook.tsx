@@ -37,7 +37,10 @@ function useAuthorizationHook() {
     return roleType?.some((e) => e == profileDetails?.type);
   }
   function checkHaveAccess(
-    permissionKey?: BusinessPermissionEnum | PermissionEnum,
+    permissionKey?:
+      | BusinessPermissionEnum
+      | PermissionEnum
+      | BusinessPermissionEnum[],
     onlyFor?: RoleTypeEnum | RoleTypeEnum[], // can access by only this role
     checkType:
       | "business_level_permission"
@@ -60,6 +63,20 @@ function useAuthorizationHook() {
         ) || checkRoleType(alsoFor)
       );
     }
+
+    if (Array.isArray(permissionKey)) {
+      let hasPermission = (() => {
+        let status = false;
+        permissionKey?.forEach((e) => {
+          if (profileDetails?.business_permission?.includes(e)) {
+            status = true;
+          }
+        });
+        return status;
+      })();
+      return hasPermission || checkRoleType(alsoFor);
+    }
+
     return (
       !!profileDetails?.business_permission?.includes(
         permissionKey as BusinessPermissionEnum,

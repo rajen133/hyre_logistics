@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 
 import {
   BusinessPermissionEnum,
-  InventoryPurchaseRequestInterface,
+  ProductRequestInterface,
   PurchaseOrderStatusEnum,
   StatusColorEnum,
   TableColumnInterface,
@@ -18,7 +18,7 @@ import { OptionContext } from "context";
 
 function ProductRequestTableColumn(
   query?: any,
-): TableColumnInterface<InventoryPurchaseRequestInterface>[] {
+): TableColumnInterface<ProductRequestInterface>[] {
   const {
     handlers: { deleteHandler, getListsHandler },
     approveProductRequestHandler,
@@ -28,9 +28,15 @@ function ProductRequestTableColumn(
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(
+    BusinessPermissionEnum.PRODUCT_REQUEST_DELETE,
+  );
+  const canEdit = checkHaveAccess(
+    BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE,
+  );
+  const canApprove = checkHaveAccess(
+    BusinessPermissionEnum.PRODUCT_REQUEST_APPROVE,
+  );
 
   return [
     {
@@ -64,11 +70,36 @@ function ProductRequestTableColumn(
       },
     },
     {
+      title: "Billable",
+      render(renderData) {
+        return (
+          <span>{renderData?.is_billable ? "Billable" : "Non-billable"}</span>
+        );
+      },
+    },
+    {
+      title: "Instant Billing",
+      render(renderData) {
+        return <span>{renderData?.instant_billing ? "Yes" : "No"}</span>;
+      },
+    },
+    {
+      title: "Total Amount",
+      render(renderData) {
+        return <span>{renderData?.total_amount}</span>;
+      },
+    },
+    {
       title: "Status",
       render(renderData) {
         return (
           <StatusButton
-            isDisabled={renderData?.status == PurchaseOrderStatusEnum.APPROVED}
+            isDisabled={
+              !(
+                canApprove &&
+                renderData?.status == PurchaseOrderStatusEnum.PENDING
+              )
+            }
             status={[
               {
                 color: StatusColorEnum.YELLOW,

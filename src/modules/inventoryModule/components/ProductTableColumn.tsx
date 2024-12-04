@@ -23,9 +23,8 @@ function ProductTableColumn(
 
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.PRODUCT_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.PRODUCT_UPDATE);
 
   return [
     {

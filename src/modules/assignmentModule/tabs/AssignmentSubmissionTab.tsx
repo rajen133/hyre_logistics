@@ -144,7 +144,8 @@ function AssignmentDetailsTab() {
                 <DisplayImageComponent name={e?.first_name} />
                 <div className={"flex flex-col items-start"}>
                   <span className={"text-[16px]"}>
-                    {getFullNameHandler(e)} ({e?.roll_no || "-"})
+                    {getFullNameHandler(e)}{" "}
+                    {e?.roll_no ? `(${e?.roll_no})` : ""}
                   </span>
                   <div>
                     <div

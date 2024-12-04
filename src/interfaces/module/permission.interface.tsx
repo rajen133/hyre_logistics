@@ -28,9 +28,9 @@ export enum BusinessPermissionEnum {
   "NOTES_DELETE" = "notes-delete",
   "NOTES_VIEW" = "notes-view",
 
-  "STUDENT_ASSIGNMENT_VIEW" = "student_assignment_view",
-  "STUDENT_ASSIGNMENT_DELETE" = "student_assignment_delete",
-  "STUDENT_ASSIGNMENT_CHECK" = "student_assignment_check",
+  "STUDENT_ASSIGNMENT_VIEW" = "student-assignment-view",
+  "STUDENT_ASSIGNMENT_DELETE" = "student-assignment-delete",
+  "STUDENT_ASSIGNMENT_CHECK" = "student-assignment-check",
 
   "QUESTION_VIEW" = "question-view",
   "QUESTION_CREATE" = "question-create",
@@ -72,6 +72,8 @@ export enum BusinessPermissionEnum {
   "BOOK_UPDATE" = "book-update",
   "BOOK_DELETE" = "book-delete",
   "BOOK_IMPORT" = "book-import",
+  BOOK_ADD_QUANTITY = "book-add-quantity",
+  BOOK_ISSUE_RETURN = "book-issue-return",
 
   "LIBRARY_SETTING" = "library-setting",
 
@@ -179,12 +181,100 @@ export enum BusinessPermissionEnum {
   "STUDENT_DISCOUNT_UPDATE" = "student-discount-update",
   "STUDENT_DISCOUNT_DELETE" = "student-discount-delete",
   "STUDENT_DISCOUNT_VIEW" = "student-discount-view",
+
+  // INVENTORY
+  // PRODUCT
+  PRODUCT_CREATE = "product-create",
+  PRODUCT_UPDATE = "product-update",
+  PRODUCT_VIEW = "product-view",
+  PRODUCT_DELETE = "product-delete",
+  // VENDOR
+  VENDOR_CREATE = "vendor-create",
+  VENDOR_UPDATE = "vendor-update",
+  VENDOR_VIEW = "vendor-view",
+  VENDOR_DELETE = "vendor-delete",
+  // PRODUCT REQUEST
+  PRODUCT_REQUEST_CREATE = "product-request-create",
+  PRODUCT_REQUEST_UPDATE = "product-request-update",
+  PRODUCT_REQUEST_VIEW = "product-request-view",
+  PRODUCT_REQUEST_DELETE = "product-request-delete",
+  PRODUCT_REQUEST_APPROVE = "product-request-approve",
+  // PURCHASE ORDER
+  PURCHASE_ORDER_CREATE = "purchase-order-create",
+  PURCHASE_ORDER_UPDATE = "purchase-order-update",
+  PURCHASE_ORDER_VIEW = "purchase-order-view",
+  PURCHASE_ORDER_DELETE = "purchase-order-delete",
+  PURCHASE_ORDER_APPROVE = "purchase-order-approve",
+
+  // SALARY TOPIC,
+  SALARY_TOPIC_CREATE = "salary-topic-create",
+  SALARY_TOPIC_UPDATE = "salary-topic-update",
+  SALARY_TOPIC_VIEW = "salary-topic-view",
+  SALARY_TOPIC_DELETE = "salary-topic-delete",
+  // BASIC SALARY
+  BASIC_SALARY_CREATE = "basic-salary-create",
+  BASIC_SALARY_UPDATE = "basic-salary-update",
+  BASIC_SALARY_VIEW = "basic-salary-view",
+  BASIC_SALARY_DELETE = "basic-salary-delete",
+  // RULE POLICY
+  RULE_POLICY_CREATE = "rule-policy-create",
+  RULE_POLICY_UPDATE = "rule-policy-update",
+  RULE_POLICY_VIEW = "rule-policy-view",
+  RULE_POLICY_DELETE = "rule-policy-delete",
+  // STAFF SALARY
+  STAFF_SALARY_CREATE = "staff-salary-create",
+  STAFF_SALARY_UPDATE = "staff-salary-update",
+  STAFF_SALARY_VIEW = "staff-salary-view",
+  STAFF_SALARY_DELETE = "staff-salary-delete",
+  // STAFF INSURANCE
+  STAFF_INSURANCE_CREATE = "staff-insurance-create",
+  STAFF_INSURANCE_UPDATE = "staff-insurance-update",
+  STAFF_INSURANCE_VIEW = "staff-insurance-view",
+  STAFF_INSURANCE_DELETE = "staff-insurance-delete",
+  // STAFF LOAN
+  STAFF_LOAN_CREATE = "staff-loan-create",
+  STAFF_LOAN_UPDATE = "staff-loan-update",
+  STAFF_LOAN_VIEW = "staff-loan-view",
+  STAFF_LOAN_DELETE = "staff-loan-delete",
+  // TAX RULE
+  TAX_RULE_CREATE = "tax-rule-create",
+  TAX_RULE_UPDATE = "tax-rule-update",
+  TAX_RULE_VIEW = "tax-rule-view",
+  TAX_RULE_DELETE = "tax-rule-delete",
+
+  //ATTENDANCE LEDGER
+  ATTENDANCE_LEDGER_VIEW = "attendance-ledger-view",
+
+  // ATTENDANCE REPORT
+  ATTENDANCE_REPORT_VIEW = "attendance-report-view",
+
+  // STAFF LEAVE REQUEST
+  STAFF_LEAVE_REQUEST_CREATE = "staff-leave-request-create",
+  STAFF_LEAVE_REQUEST_VIEW = "staff-leave-request-view",
+  STAFF_LEAVE_REQUEST_UPDATE = "staff-leave-request-update",
+  STAFF_LEAVE_REQUEST_DELETE = "staff-leave-request-delete",
+  STAFF_LEAVE_REQUEST_APPROVE = "staff-leave-request-approve",
+
+  // PAYMENT REPORT
+  PAYMENT_REPORT_VIEW = "payment-report-view",
+
+  // DAILY PAYMENT REPORT
+  DAILY_PAYMENT_REPORT_VIEW = "daily-payment-report-view",
+
+  // INVOICE
+  INVOICE_CREATE = "invoice-create",
+
+  // LIBRARY SETTING
+  LIBRARY_SETTING_CREATE = "library-setting-create",
 }
 
 export enum PermissionEnum {
   VIEW_ROOM = "view-room",
+  VIEW_SALARY_TOPIC = "view-salary-topic",
   VIEW_RACK = "view-rack",
+  VIEW_PRODUCT = "view-product",
   VIEW_HOUSE = "view-house",
+  VIEW_VENDOR = "view-vendor",
   VIEW_FEE_CATEGORY = "view-fee-category",
   "UPDATE_SUBJECT" = "update-subject",
   "VIEW_STAFF" = "view-staff",
@@ -230,7 +320,6 @@ export enum PermissionEnum {
   "VIEW_ATTENDANCE" = "view-attendance",
   "VIEW_STUDENT_ATTENDANCE" = "view-student-attendance",
   "DELETE_EXAM" = "delete-exam",
-  "VIEW_EXAN" = "view-exan",
   "VIEW_EXAM_TYPE" = "view-exam-type",
   "VIEW_EXAMINATION" = "view-examination",
   "VIEW_BOOK" = "view-book",

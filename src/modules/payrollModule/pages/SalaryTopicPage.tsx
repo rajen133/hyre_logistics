@@ -7,7 +7,7 @@ import { PageTemplate } from "templates";
 
 import { SalaryTopicTableColumn } from "../components";
 import { SalaryTopicContext } from "../context";
-import { IconTypeEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 function SalaryTopicPage() {
@@ -34,8 +34,10 @@ function SalaryTopicPage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          {/*TODO: business permission*/}
-          <AuthWrapper hideChild={true}>
+          <AuthWrapper
+            hideChild={true}
+            business_permission={BusinessPermissionEnum.SALARY_TOPIC_CREATE}
+          >
             <MyButton
               onClick={() => navigate(PageLinks.salaryTopics.create)}
               size={"sm"}

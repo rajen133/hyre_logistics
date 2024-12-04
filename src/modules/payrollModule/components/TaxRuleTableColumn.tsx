@@ -26,9 +26,8 @@ function TaxRuleTableColumn(
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.TAX_RULE_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.TAX_RULE_UPDATE);
 
   return [
     {

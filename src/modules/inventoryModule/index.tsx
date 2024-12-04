@@ -15,17 +15,17 @@ import {
   ProductRequestPage,
   EditProductRequestPage,
 } from "./pages";
+import { ProductRequestDetailsModal } from "./modal";
 
 function Index() {
   return (
     <Route path="/inventory" Component={ContextProvider}>
-      {/*TODO: update business permission*/}
       <Route path={""}>
         <Route
           path={""}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.PRODUCT_VIEW}
             >
               <ProductPage />
             </AuthWrapper>
@@ -35,7 +35,7 @@ function Index() {
           path={"create"}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.PRODUCT_CREATE}
             >
               <EditProductPage />
             </AuthWrapper>
@@ -45,7 +45,7 @@ function Index() {
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.PRODUCT_UPDATE}
             >
               <EditProductPage />
             </AuthWrapper>
@@ -57,7 +57,7 @@ function Index() {
           path={""}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.PURCHASE_ORDER_VIEW}
             >
               <PurchaseOrderPage />
             </AuthWrapper>
@@ -67,7 +67,7 @@ function Index() {
           path={"create"}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.PURCHASE_ORDER_CREATE}
             >
               <EditPurchaseOrderPage />
             </AuthWrapper>
@@ -77,7 +77,7 @@ function Index() {
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.PURCHASE_ORDER_UPDATE}
             >
               <EditPurchaseOrderPage />
             </AuthWrapper>
@@ -89,17 +89,32 @@ function Index() {
           path={""}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_VIEW}
             >
               <ProductRequestPage />
             </AuthWrapper>
           }
-        />
+        >
+          <Route
+            path={`details/:${ParamsStringEnum.ID}`}
+            element={
+              <AuthWrapper
+                business_permission={
+                  BusinessPermissionEnum.PRODUCT_REQUEST_VIEW
+                }
+              >
+                <ProductRequestDetailsModal />
+              </AuthWrapper>
+            }
+          />
+        </Route>
         <Route
           path={"create"}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={
+                BusinessPermissionEnum.PRODUCT_REQUEST_CREATE
+              }
             >
               <EditProductRequestPage />
             </AuthWrapper>
@@ -109,7 +124,9 @@ function Index() {
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={
+                BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE
+              }
             >
               <EditProductRequestPage />
             </AuthWrapper>
@@ -121,7 +138,7 @@ function Index() {
           path={""}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.VENDOR_VIEW}
             >
               <VendorPage />
             </AuthWrapper>
@@ -131,7 +148,7 @@ function Index() {
           path={"create"}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.VENDOR_CREATE}
             >
               <EditVendorPage />
             </AuthWrapper>
@@ -141,7 +158,7 @@ function Index() {
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW}
+              business_permission={BusinessPermissionEnum.VENDOR_UPDATE}
             >
               <EditVendorPage />
             </AuthWrapper>

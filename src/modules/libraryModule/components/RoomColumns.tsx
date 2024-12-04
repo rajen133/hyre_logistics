@@ -1,17 +1,25 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { TableColumnInterface, RoomInterface } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  RoomInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 
 import { RoomDataContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function RoomColumns(query): TableColumnInterface<RoomInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteHandler, getListsHandler },
   } = useContext(RoomDataContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.ROOM_DELETE);
+  const canUpdate = checkHaveAccess(BusinessPermissionEnum.ROOM_UPDATE);
 
   return [
     {
@@ -32,13 +40,13 @@ function RoomColumns(query): TableColumnInterface<RoomInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canUpdate && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.room.edit(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

@@ -23,9 +23,12 @@ function InsuranceTableColumn(
   const { checkHaveAccess } = useAuthorizationHook();
   const { navigateWithReturnURL } = usePageQueryHook();
   const { systemFormatDate } = useDateHook();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(
+    BusinessPermissionEnum.STAFF_INSURANCE_DELETE,
+  );
+  const canEdit = checkHaveAccess(
+    BusinessPermissionEnum.STAFF_INSURANCE_UPDATE,
+  );
 
   return [
     {

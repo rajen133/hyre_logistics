@@ -8,7 +8,6 @@ import {
 import { useAuthorizationHook } from "hooks";
 import { MyMoreOptionButton } from "components";
 
-import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 
 import { OptionContext } from "context";
@@ -29,10 +28,8 @@ function SalaryTableColumn(
   const { navigateWithReturnURL } = usePageQueryHooks();
 
   const { checkHaveAccess } = useAuthorizationHook();
-  const navigate = useNavigate();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.STAFF_SALARY_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.STAFF_SALARY_CREATE);
 
   return [
     {

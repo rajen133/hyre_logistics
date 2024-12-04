@@ -1,14 +1,19 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { TableColumnInterface, BookInterface } from "interfaces";
+import {
+  TableColumnInterface,
+  BookInterface,
+  BusinessPermissionEnum,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { OptionContext } from "context";
 import { PageLinks } from "routes";
 
 import { BookDataContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
-function BookColumns(query): TableColumnInterface<BookInterface>[] {
+function BookColumns(query: any): TableColumnInterface<BookInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteHandler, getListsHandler },
@@ -16,6 +21,12 @@ function BookColumns(query): TableColumnInterface<BookInterface>[] {
   const {
     optionObjects: { gradeOptionsObject, rackOptionsObject, roomOptionsObject },
   } = useContext(OptionContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.BOOK_DELETE);
+  const canUpdate = checkHaveAccess(BusinessPermissionEnum.BOOK_UPDATE);
+  const canAddQuantity = checkHaveAccess(
+    BusinessPermissionEnum.BOOK_ADD_QUANTITY,
+  );
   return [
     {
       title: "S.N",
@@ -95,19 +106,19 @@ function BookColumns(query): TableColumnInterface<BookInterface>[] {
                   navigate(PageLinks.book.details(renderData?.group));
                 },
               },
-              {
+              canAddQuantity && {
                 name: "Add Quantity",
                 handler() {
                   navigate(PageLinks.book.quantity(renderData?.id));
                 },
               },
-              {
+              canUpdate && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.book.edit(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

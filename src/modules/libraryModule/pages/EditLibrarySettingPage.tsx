@@ -5,12 +5,8 @@ import { useParams } from "react-router-dom";
 
 import { AppContext } from "context";
 import { PageTemplate } from "templates";
-import { DateTypeEum, IconTypeEnum, ParamsStringEnum } from "interfaces";
-import {
-  FormSubmitButtonsComponent,
-  MyCheckInput,
-  MyTextField,
-} from "components";
+import { ParamsStringEnum } from "interfaces";
+import { FormSubmitButtonsComponent, MyTextField } from "components";
 
 import { LibrarySettingFormikValue } from "../helpers";
 import { BookDataContext } from "../context";

@@ -29,7 +29,9 @@ function DisplayImageComponent({
         backgroundColor:
           !haveError && imagePath ? "transparent" : selectedBGColor,
       }}
-      className={`flex  items-center justify-center w-[30px] h-[30px] text-[12px] ${customStyle} font-displaySemiBold rounded-full text-white uppercase`}
+      className={`flex  items-center justify-center  ${
+        customStyle || "w-[30px] h-[30px] text-[12px]"
+      } font-displaySemiBold rounded-full text-white uppercase`}
     >
       {imagePath && !haveError ? (
         <img

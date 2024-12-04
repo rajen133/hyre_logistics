@@ -27,9 +27,8 @@ function SalaryTopicTableColumn(
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
 
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.SALARY_TOPIC_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.SALARY_TOPIC_UPDATE);
 
   return [
     {

@@ -1,20 +1,28 @@
 import React, { useContext } from "react";
-import { TableColumnInterface, ExamInterface } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ExamInterface,
+  TableColumnInterface,
+} from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { OptionContext } from "context";
 
 import { DataContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function ExamColumns(query): TableColumnInterface<ExamInterface>[] {
   const navigate = useNavigate();
+  const { checkHaveAccess } = useAuthorizationHook();
   const {
     handlers: { deleteHandler, getListsHandler },
   } = useContext(DataContext);
   const {
     optionObjects: { examTypeOptionsObject },
   } = useContext(OptionContext);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.EXAMINATION_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.EXAMINATION_DELETE);
   return [
     {
       title: "S.N",
@@ -50,13 +58,13 @@ function ExamColumns(query): TableColumnInterface<ExamInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canEdit && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.exam.editExam(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

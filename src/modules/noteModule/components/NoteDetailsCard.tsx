@@ -35,8 +35,8 @@ function NoteDetailsCard({
   } = useContext(NotesContext);
   const navigate = useNavigate();
   const { checkHaveAccess, checkRoleType } = useAuthorizationHook();
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_UPDATE);
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.ASSIGNMENT_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.NOTES_UPDATE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.NOTES_DELETE);
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   if (isLoading) {
     return (

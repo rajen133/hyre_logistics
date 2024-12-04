@@ -33,9 +33,13 @@ function PurchaseOrderTableColumn(
 
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(
+    BusinessPermissionEnum.PURCHASE_ORDER_DELETE,
+  );
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.PURCHASE_ORDER_UPDATE);
+  const canApprove = checkHaveAccess(
+    BusinessPermissionEnum.PURCHASE_ORDER_APPROVE,
+  );
 
   return [
     {
@@ -82,7 +86,12 @@ function PurchaseOrderTableColumn(
       render(renderData) {
         return (
           <StatusButton
-            isDisabled={renderData?.status == PurchaseOrderStatusEnum.APPROVED}
+            isDisabled={
+              !(
+                canApprove ||
+                renderData?.status == PurchaseOrderStatusEnum.APPROVED
+              )
+            }
             status={[
               {
                 color: StatusColorEnum.YELLOW,

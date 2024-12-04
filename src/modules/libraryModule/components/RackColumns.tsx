@@ -1,12 +1,17 @@
 import React, { useContext } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { TableColumnInterface, RackInterface } from "interfaces";
+import {
+  TableColumnInterface,
+  RackInterface,
+  BusinessPermissionEnum,
+} from "interfaces";
 import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 import { OptionContext } from "context";
 
 import { RackDataContext } from "../context";
+import { useAuthorizationHook } from "hooks";
 
 function RackColumns(query): TableColumnInterface<RackInterface>[] {
   const navigate = useNavigate();
@@ -16,6 +21,9 @@ function RackColumns(query): TableColumnInterface<RackInterface>[] {
   const {
     optionObjects: { roomOptionsObject },
   } = useContext(OptionContext);
+  const { checkHaveAccess } = useAuthorizationHook();
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.RACK_DELETE);
+  const canUpdate = checkHaveAccess(BusinessPermissionEnum.RACK_UPDATE);
 
   return [
     {
@@ -44,13 +52,13 @@ function RackColumns(query): TableColumnInterface<RackInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              {
+              canUpdate && {
                 name: "Edit",
                 handler() {
                   navigate(PageLinks.rack.edit(renderData?.id));
                 },
               },
-              {
+              canDelete && {
                 name: "Delete",
                 handler() {
                   deleteHandler(renderData?.id, {

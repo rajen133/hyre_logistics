@@ -1,9 +1,9 @@
 import React, { useContext, useEffect } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { ProductRequestTableColumn } from "../components";
@@ -27,8 +27,10 @@ function ProductRequestPage() {
     <PageTemplate title={"Product Request"}>
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          {/*TODO: business permission*/}
-          <AuthWrapper hideChild={true}>
+          <AuthWrapper
+            hideChild={true}
+            business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_CREATE}
+          >
             <MyButton
               onClick={() => navigate(PageLinks.inventoryProductRequest.create)}
               size={"sm"}
@@ -39,12 +41,16 @@ function ProductRequestPage() {
           </AuthWrapper>
         </div>
         <TableComponent
+          onRowClickHandler={(key, details: any) => {
+            navigate(PageLinks.inventoryProductRequest.details(details?.id));
+          }}
           loading={{
             isLoading: isLoading,
           }}
           column={TableColumns}
           dataSource={lists}
         />
+        <Outlet />
       </div>
     </PageTemplate>
   );

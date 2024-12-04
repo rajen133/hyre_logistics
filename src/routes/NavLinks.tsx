@@ -136,7 +136,8 @@ export const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.leaveRequest?.staffList,
         name: "Staff",
-        business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
+        business_permission_slug:
+          BusinessPermissionEnum.STAFF_LEAVE_REQUEST_VIEW,
       },
     ],
   },
@@ -218,7 +219,7 @@ export const NavLinks: NavLinkInterface[] = [
         name: "Publish",
         id: "submenu-publish", // TODO: add slug
         business_permission_slug:
-          BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS,
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS,
       },
       {
         path: PageLinks?.result?.import,
@@ -238,29 +239,26 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.reports?.dailyAggregateAttendance,
         name: "Daily Aggregate Attendance",
         id: "report-daily-aggregate",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: BusinessPermissionEnum.ATTENDANCE_REPORT_VIEW,
       },
       {
         path: PageLinks?.reports?.attendanceLedger,
         name: "Attendance Ledger",
         id: "attendance-ledger",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: BusinessPermissionEnum.ATTENDANCE_LEDGER_VIEW,
       },
       {
         path: PageLinks?.reports?.dailyPaymentReport,
         name: "Daily Payment",
         id: "payment-report",
         business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+          BusinessPermissionEnum.DAILY_PAYMENT_REPORT_VIEW,
       },
       {
         path: PageLinks?.reports?.paymentReport,
         name: "Payment Report",
         id: "payment-report",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: BusinessPermissionEnum.PAYMENT_REPORT_VIEW,
       },
     ],
   },
@@ -297,14 +295,14 @@ export const NavLinks: NavLinkInterface[] = [
       },
       {
         name: "Issue Return Book",
-        business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
+        business_permission_slug: BusinessPermissionEnum.BOOK_ISSUE_RETURN,
         id: "submenu-issue-reserve",
         path: PageLinks?.book?.issueReturn,
       },
 
       {
         name: "Report",
-        business_permission_slug: BusinessPermissionEnum.BOOK_VIEW,
+        business_permission_slug: BusinessPermissionEnum.BOOK_ISSUE_RETURN,
         id: "submenu-list-report",
         path: PageLinks?.book?.report,
       },
@@ -328,7 +326,7 @@ export const NavLinks: NavLinkInterface[] = [
       },
       {
         name: "Setting",
-        business_permission_slug: BusinessPermissionEnum.LIBRARY_SETTING,
+        business_permission_slug: BusinessPermissionEnum.LIBRARY_SETTING_CREATE,
         id: "submenu-library",
         path: PageLinks?.library?.settings,
       },
@@ -341,33 +339,31 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
-    // TODO: Business permission
     icon: getIconHelper(IconTypeEnum?.INVENTORY),
     name: "Inventory",
     id: "menu-inventory",
-    business_permission_slug: BusinessPermissionEnum.RACK_VIEW,
     children: [
       {
         name: "Product",
-        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        business_permission_slug: BusinessPermissionEnum.PRODUCT_VIEW,
         id: "submenu-product",
         path: PageLinks?.inventoryProduct?.list,
       },
       {
         name: "Product Request",
-        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        business_permission_slug: BusinessPermissionEnum.PRODUCT_REQUEST_VIEW,
         id: "submenu-request",
         path: PageLinks?.inventoryProductRequest?.list,
       },
       {
         name: "Purchase Order",
-        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        business_permission_slug: BusinessPermissionEnum.PURCHASE_ORDER_VIEW,
         id: "submenu-order",
         path: PageLinks?.inventoryPurchaseOrder?.list,
       },
       {
         name: "Vendor",
-        business_permission_slug: BusinessPermissionEnum.EVENT_VIEW,
+        business_permission_slug: BusinessPermissionEnum.VENDOR_VIEW,
         id: "submenu-vendor",
         path: PageLinks?.inventoryVendor?.list,
       },
@@ -531,12 +527,6 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.YEAR_VIEW,
         path: PageLinks?.year?.viewYear,
       },
-      // {
-      //   name: "Bank",
-      //   id: "submenu-bank",
-      //   business_permission_slug: BusinessPermissionEnum.BANK_VIEW,
-      //   path: PageLinks?.bank?.listBank,
-      // },
       {
         name: "Exam Type",
         id: "submenu-exam-type",
@@ -560,36 +550,35 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.staff_salary.list,
         name: "Staff Benefits and Payroll",
         id: "staff-benefits-payroll",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: [
+          BusinessPermissionEnum.STAFF_SALARY_VIEW,
+          BusinessPermissionEnum.STAFF_LOAN_VIEW,
+          BusinessPermissionEnum.STAFF_INSURANCE_VIEW,
+        ],
       },
       {
         path: PageLinks?.taxRule?.list,
         name: "Tax Rule",
         id: "tax-rule",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: BusinessPermissionEnum.TAX_RULE_VIEW,
       },
       {
         path: PageLinks?.rulePolicy?.list,
         name: "Rule Policy",
         id: "rule-policy",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: BusinessPermissionEnum.RULE_POLICY_VIEW,
       },
       {
         path: PageLinks?.basicSalary?.list,
         name: "Basic Salary",
         id: "basic-salary",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: BusinessPermissionEnum.BASIC_SALARY_VIEW,
       },
       {
         path: PageLinks?.salaryTopics?.list,
         name: "Salary Topic",
         id: "salary-topic",
-        business_permission_slug:
-          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, // TODO: update slog
+        business_permission_slug: BusinessPermissionEnum.SALARY_TOPIC_VIEW,
       },
     ],
   },

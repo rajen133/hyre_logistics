@@ -3,7 +3,10 @@ import {
   BookStatusEnum,
   IconTypeEnum,
   InvoiceInterface,
+  LeaveRequestStatusEnum,
+  PermissionInterface,
   SelectOptionInterface,
+  StatusColorEnum,
   TargetEnum,
 } from "interfaces";
 import { getIconHelper } from "./index";
@@ -374,4 +377,39 @@ export const getDateRangeHandler = (startDate: string, endDate: string) => {
     startDate = moment(startDate).add(1, "days").format("YYYY-MM-DD");
   }
   return date;
+};
+
+export const getBusinessPermissionFormatHandler = (value: {
+  [name: string]: PermissionInterface[];
+}) => {
+  let array = [];
+  for (let key in value) {
+    array.push(`// ${key.toUpperCase()}`);
+
+    for (let permission of value[key]) {
+      let keyName = permission.slug.replaceAll("-", "_");
+      array.push(`${keyName.toUpperCase()} = '${permission.slug}'`);
+    }
+  }
+  console.log(array.join(","));
+};
+
+export const decodeLeaveRequestStatus = (status: LeaveRequestStatusEnum) => {
+  switch (status) {
+    case LeaveRequestStatusEnum.APPROVED:
+      return {
+        text: "Approved",
+        color: StatusColorEnum.GREEN,
+      };
+    case LeaveRequestStatusEnum.DECLINED:
+      return {
+        text: "Declined",
+        color: StatusColorEnum.RED,
+      };
+    default:
+      return {
+        text: "Pending",
+        color: StatusColorEnum.YELLOW,
+      };
+  }
 };

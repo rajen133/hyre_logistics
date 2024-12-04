@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { InsuranceTableColumn } from "../components";
@@ -25,8 +25,10 @@ function InsurancePage() {
   return (
     <div className={"flex flex-col gap-5"}>
       <div className={"flex justify-end"}>
-        {/*TODO: business permission*/}
-        <AuthWrapper hideChild={true}>
+        <AuthWrapper
+          hideChild={true}
+          business_permission={BusinessPermissionEnum.STAFF_INSURANCE_CREATE}
+        >
           <MyButton
             onClick={() =>
               navigateWithReturnURL(PageLinks.staff_insurance.create)

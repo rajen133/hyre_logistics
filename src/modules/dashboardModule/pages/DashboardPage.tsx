@@ -1,10 +1,16 @@
 import React, { useContext, useEffect } from "react";
 import { PageTemplate } from "templates";
 
-import { AppContext, DashboardContext, PusherContext } from "context";
+import {
+  AppContext,
+  DashboardContext,
+  PusherContext,
+  StudentLeaveRequestContext,
+} from "context";
 import moment from "moment";
 import {
   AssignmentStatusEnum,
+  BusinessPermissionEnum,
   PermissionEnum,
   PusherEventEnum,
   RoleTypeEnum,
@@ -13,6 +19,7 @@ import {
   AttendanceBarComponent,
   AttendancePieComponent,
   CalendarComponent,
+  LeaveRequestComponent,
   MyAssignmentComponent,
   NoticeBoardComponent,
   TotalCardComponent,
@@ -30,8 +37,10 @@ function DashboardPage() {
     null,
     "api_level_permission",
   );
+  const canAccessStudentLeaveRequest = checkHaveAccess(
+    BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
+  );
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
-  const isStaff = checkRoleType(RoleTypeEnum.OTHER_STAFF);
   const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
   const { general_channel } = useContext(PusherContext);
   const dateMode = profileDetails?.preference?.default_date;
@@ -53,33 +62,47 @@ function DashboardPage() {
       getAssignmentHandler,
     },
   } = useContext(DashboardContext);
+  const {
+    handlers: { getListsHandler: getStudentLeaveRequestHandler },
+  } = useContext(StudentLeaveRequestContext);
   useEffect(() => {
-    let dateQuery: any = {
-      date: moment().format("YYYY-MM-DD"),
-    };
-    if (lastDate && firstDate) {
-      dateQuery = {
-        to: moment(new Date(lastDate)).format("YYYY-MM-DD"),
-        from: moment(new Date(firstDate)).format("YYYY-MM-DD"),
-      };
-    }
-    getEventHandler(dateQuery);
-    getNoticeHandler();
-    if (isAdmin) {
-      getCountHandler();
-    }
-    if (isAdmin || haveAttendanceAccess) {
-      getStudentAttendanceHandler();
-      getTodayAttendanceHandler({
-        date: moment().format("YYYY-MM-DD"),
-      });
-    }
-    if (isStudent) {
-      getAssignmentHandler({
-        status: AssignmentStatusEnum.PENDING,
-      });
-    }
-  }, [isStudent, haveAttendanceAccess]);
+    (async () => {
+      try {
+        let dateQuery: any = {
+          date: moment().format("YYYY-MM-DD"),
+        };
+        if (lastDate && firstDate) {
+          dateQuery = {
+            to: moment(new Date(lastDate)).format("YYYY-MM-DD"),
+            from: moment(new Date(firstDate)).format("YYYY-MM-DD"),
+          };
+        }
+        await Promise.all([
+          getEventHandler(dateQuery),
+          getNoticeHandler(),
+          ...(isAdmin ? [getCountHandler()] : []),
+          ...(canAccessStudentLeaveRequest
+            ? [getStudentLeaveRequestHandler()]
+            : []),
+          ...(isAdmin || haveAttendanceAccess
+            ? [
+                getStudentAttendanceHandler(),
+                getTodayAttendanceHandler({
+                  date: moment().format("YYYY-MM-DD"),
+                }),
+              ]
+            : []),
+          ...(isStudent
+            ? [
+                getAssignmentHandler({
+                  status: AssignmentStatusEnum.PENDING,
+                }),
+              ]
+            : []),
+        ]);
+      } catch (err) {}
+    })();
+  }, [isStudent, haveAttendanceAccess, canAccessStudentLeaveRequest]);
   useEffect(() => {
     const eventName = PusherEventEnum.NOTICE;
     if (general_channel) {
@@ -98,11 +121,11 @@ function DashboardPage() {
 
   return (
     <PageTemplate transparentBg title={"Dashboard"}>
-      <div className={"flex flex-col gap-5"}>
-        <div className={"grid grid-cols-12 gap-5"}>
-          <div className={"flex flex-col gap-5  col-span-8"}>
+      <div className={"flex flex-col gap-4"}>
+        <div className={"grid grid-cols-12 gap-4"}>
+          <div className={"flex flex-col gap-4  col-span-8"}>
             {isAdmin && (
-              <div className={"grid grid-cols-3 gap-5"}>
+              <div className={"grid grid-cols-3 gap-2"}>
                 <TotalCardComponent
                   type={"student"}
                   count={details?.totalStudents}
@@ -119,7 +142,13 @@ function DashboardPage() {
             )}
 
             <div>
-              <CalendarComponent />
+              <CalendarComponent
+                eventHeight={`${
+                  canAccessStudentLeaveRequest || isAdmin
+                    ? "h-[490px]"
+                    : "h-[340px]"
+                }  `}
+              />
             </div>
             {isStudent && (
               <div>
@@ -127,10 +156,19 @@ function DashboardPage() {
               </div>
             )}
           </div>
-          <div className={"col-span-4 h-full"}>
-            <div>
+          <div className={"flex flex-col gap-5 col-span-4 h-full"}>
+            <div
+              className={`${
+                (canAccessStudentLeaveRequest || isAdmin) && `h-[300px]`
+              }`}
+            >
               <NoticeBoardComponent />
             </div>
+            {(isAdmin || canAccessStudentLeaveRequest) && (
+              <div className={"h-[300px]"}>
+                <LeaveRequestComponent />
+              </div>
+            )}
           </div>
         </div>
         {(isAdmin || haveAttendanceAccess) && (

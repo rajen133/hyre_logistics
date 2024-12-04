@@ -16,8 +16,9 @@ function Index() {
       <Route
         path={"daily-aggregate-attendance"}
         element={
-          // TODO: update business permission
-          <AuthWrapper business_permission={BusinessPermissionEnum.YEAR_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.ATTENDANCE_REPORT_VIEW}
+          >
             <DailyAggregateAttendancePage />
           </AuthWrapper>
         }
@@ -25,8 +26,9 @@ function Index() {
       <Route
         path={"attendance-ledger"}
         element={
-          // TODO: update business permission
-          <AuthWrapper business_permission={BusinessPermissionEnum.YEAR_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.ATTENDANCE_LEDGER_VIEW}
+          >
             <AttendanceLedgerPage />
           </AuthWrapper>
         }
@@ -34,8 +36,9 @@ function Index() {
       <Route
         path={`payment/:${ParamsStringEnum.TYPE}`}
         element={
-          // TODO: update business permission
-          <AuthWrapper business_permission={BusinessPermissionEnum.YEAR_CREATE}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.PAYMENT_REPORT_VIEW}
+          >
             <PaymentReportPage />
           </AuthWrapper>
         }

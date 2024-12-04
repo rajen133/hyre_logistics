@@ -3,7 +3,7 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { AuthWrapper, MyButton, TableComponent } from "components";
-import { IconTypeEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { PurchaseOrderTableColumn } from "../components";
@@ -28,8 +28,10 @@ function PurchaseOrderPage() {
       <div className={"Purchase Order"}>
         <div className={"flex flex-col gap-5"}>
           <div className={"flex justify-end"}>
-            {/*TODO: business permission*/}
-            <AuthWrapper hideChild={true}>
+            <AuthWrapper
+              hideChild={true}
+              business_permission={BusinessPermissionEnum.PURCHASE_ORDER_CREATE}
+            >
               <MyButton
                 onClick={() =>
                   navigate(PageLinks.inventoryPurchaseOrder.create)

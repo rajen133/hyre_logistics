@@ -4,6 +4,7 @@ import NoticeBoardComponent from "./NoticeBoardComponent";
 import AttendanceBarComponent from "./AttendanceBarComponent";
 import AttendancePieComponent from "./AttendancePieComponent";
 import MyAssignmentComponent from "./MyAssignmentComponent";
+import LeaveRequestComponent from "./LeaveRequestComponent";
 
 export {
   TotalCardComponent,
@@ -12,4 +13,5 @@ export {
   AttendanceBarComponent,
   AttendancePieComponent,
   MyAssignmentComponent,
+  LeaveRequestComponent,
 };

@@ -27,12 +27,12 @@ function UserTableProfile({
   }, [user_id, usersDetailsObject]);
   return (
     <div
-      className={"flex items-center gap-2"}
+      className={`flex items-center ${isSizeSm ? "gap-1" : "gap-2"} `}
       onClick={onClick ? onClick : undefined}
     >
       {(userDetails?.name || details?.firstName) && (
         <DisplayImageComponent
-          customStyle={isSizeSm ? "h-[22px] w-[18px] text-[10px]" : ""}
+          customStyle={isSizeSm ? "h-[20px] w-[20px] text-[8px]" : ""}
           name={userDetails?.name || details?.firstName}
           imagePath={userDetails?.image || details?.profile}
         />

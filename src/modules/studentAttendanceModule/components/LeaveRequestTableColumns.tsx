@@ -1,15 +1,13 @@
 import React, { useContext } from "react";
 
-import { MyButton, MyMoreOptionButton, UserTableProfile } from "components";
-import { AppContext, OptionContext } from "context";
+import { MyMoreOptionButton, UserTableProfile } from "components";
+import { AppContext, OptionContext, StaffLeaveRequestContext } from "context";
 import {
   LeaveRequestInterface,
   RoleTypeEnum,
   TableColumnInterface,
 } from "interfaces";
-
 import { useAuthorizationHook, useDateHook } from "hooks";
-import { StaffLeaveRequestContext } from "../context";
 
 function LeaveRequestTableColumns({
   openDetailsHandler,
@@ -52,7 +50,7 @@ function LeaveRequestTableColumns({
             renderData?.requested_by?.grade_id
               ? gradeOptionsObject?.[renderData?.requested_by?.grade_id]
                   ?.name || ""
-              : "-"
+              : ""
           }${
             renderData?.requested_by?.level_id
               ? `-${
@@ -77,7 +75,8 @@ function LeaveRequestTableColumns({
           }`;
           return (
             <>
-              {renderData?.requested_by?.name || "-"} ({gradeDetails})
+              {renderData?.requested_by?.name || "-"}{" "}
+              {gradeDetails && `(${gradeDetails})`}
             </>
           );
         },

@@ -237,21 +237,18 @@ const OptionProvider = ({ children }) => {
         null,
         "api_level_permission",
       );
-      // TODO: update business permission
       const haveSalaryTopicAccess = checkHaveAccess(
-        PermissionEnum.VIEW_STAFF,
+        PermissionEnum.VIEW_SALARY_TOPIC,
         null,
         "api_level_permission",
       );
-      // TODO: update business permission
       const haveInventoryProductAccess = checkHaveAccess(
-        PermissionEnum.VIEW_STAFF,
+        PermissionEnum.VIEW_PRODUCT,
         null,
         "api_level_permission",
       );
-      // TODO: update business permission
       const haveInventoryVendorAccess = checkHaveAccess(
-        PermissionEnum.VIEW_STAFF,
+        PermissionEnum.VIEW_VENDOR,
         null,
         "api_level_permission",
       );

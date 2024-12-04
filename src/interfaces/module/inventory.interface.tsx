@@ -28,10 +28,15 @@ export interface InventoryPurchaseOrderInterface {
   qty: number;
   status?: PurchaseOrderStatusEnum;
 }
-export interface InventoryPurchaseRequestInterface {
+export interface ProductRequestInterface {
   id: string;
   user_id: string;
   product_id: string;
   qty: number;
   status?: PurchaseOrderStatusEnum;
+  price: number;
+  price_per_unit: number;
+  total_amount: number;
+  is_billable: boolean;
+  instant_billing: boolean;
 }

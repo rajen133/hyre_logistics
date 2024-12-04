@@ -269,6 +269,7 @@ const PageLinks = {
     list: "/inventory/product-request",
     create: "/inventory/product-request/create",
     edit: (id: string) => `/inventory/product-request/edit/${id}`,
+    details: (id: string) => `/inventory/product-request/details/${id}`,
   },
   inventoryVendor: {
     list: "/inventory/vendor",

@@ -48,7 +48,9 @@ function Index() {
         path={"leave-request/staff"}
         element={
           <AuthWrapper
-            business_permission={BusinessPermissionEnum.LEAVE_REQUEST_VIEW}
+            business_permission={
+              BusinessPermissionEnum.STAFF_LEAVE_REQUEST_VIEW
+            }
           >
             <LeaveRequestPage isForStaff={true} />
           </AuthWrapper>
@@ -58,7 +60,9 @@ function Index() {
           path={"request"}
           element={
             <AuthWrapper
-              business_permission={BusinessPermissionEnum.LEAVE_REQUEST_CREATE}
+              business_permission={
+                BusinessPermissionEnum.STAFF_LEAVE_REQUEST_CREATE
+              }
             >
               <AddLeaveRequestModal isForStaff={true} />
             </AuthWrapper>

@@ -17,12 +17,9 @@ import {
   TabComponent,
   TableComponent,
 } from "components";
+import { StudentLeaveRequestContext, StaffLeaveRequestContext } from "context";
+import { LeaveRequestDetailsModal } from "contents";
 
-import {
-  StaffLeaveRequestContext,
-  StudentLeaveRequestContext,
-} from "../context";
-import { LeaveRequestDetailsModal } from "../modal";
 import { LeaveRequestTableColumns } from "../components";
 
 function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {

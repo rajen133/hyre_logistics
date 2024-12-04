@@ -11,7 +11,7 @@ export interface NavLinkInterface {
   name: string;
   path?: string;
   id?: string;
-  business_permission_slug?: BusinessPermissionEnum;
+  business_permission_slug?: BusinessPermissionEnum | BusinessPermissionEnum[];
   only_for?: RoleTypeEnum | RoleTypeEnum[];
   children?: NavLinkInterface[];
 }

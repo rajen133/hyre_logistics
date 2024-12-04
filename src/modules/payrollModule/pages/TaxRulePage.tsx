@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import { AuthWrapper, MyButton, TableComponent } from "components";
 import { PageTemplate } from "templates";
-import { IconTypeEnum } from "interfaces";
+import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
 import { PageLinks } from "routes";
 
 import { TaxRuleContext } from "../context";
@@ -34,8 +34,10 @@ function TaxRulePage() {
     >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
-          {/*TODO: business permission*/}
-          <AuthWrapper hideChild={true}>
+          <AuthWrapper
+            hideChild={true}
+            business_permission={BusinessPermissionEnum.TAX_RULE_CREATE}
+          >
             <MyButton
               onClick={() => navigate(PageLinks.taxRule.create)}
               size={"sm"}

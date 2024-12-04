@@ -7,14 +7,14 @@ import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 import {
   HandlerCallbackInterface,
-  InventoryPurchaseRequestInterface,
+  ProductRequestInterface,
   ModuleDataContextInterface,
 } from "interfaces";
 import { FormikHelpers } from "formik";
 import { AxiosResponse } from "axios";
 
 interface ProductContextInterface
-  extends ModuleDataContextInterface<InventoryPurchaseRequestInterface> {
+  extends ModuleDataContextInterface<ProductRequestInterface> {
   approveProductRequestHandler(
     productId: string,
     callback?: HandlerCallbackInterface,
@@ -77,7 +77,7 @@ const DataContextProvider = ({ children }) => {
     },
     editDetailsHandler: async (
       values: any,
-      actions: FormikHelpers<InventoryPurchaseRequestInterface>,
+      actions: FormikHelpers<ProductRequestInterface>,
       callback: HandlerCallbackInterface,
     ) => {
       try {

@@ -27,6 +27,9 @@ function StaffTableColumns({
   const navigate = useNavigate();
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.STAFF_DELETE);
+  const canAssignUserRole = checkHaveAccess(
+    BusinessPermissionEnum.STAFF_USER_ROLE,
+  );
   const canEdit = checkHaveAccess(BusinessPermissionEnum.STAFF_UPDATE);
   const canAssignTeachingDetails = checkHaveAccess(
     BusinessPermissionEnum.STAFF_TEACHING_DETAILS,
@@ -186,8 +189,7 @@ function StaffTableColumns({
                   navigate(PageLinks.staff.editStaffDetails(renderData?.id));
                 },
               },
-              // TODO: permission assign user level
-              {
+              canAssignUserRole && {
                 name: "Assign User Role",
                 handler() {
                   navigate(PageLinks.staff.assignUserLevel(renderData?.id));

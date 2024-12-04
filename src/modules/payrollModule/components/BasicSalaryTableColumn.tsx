@@ -26,9 +26,8 @@ function BasicSalaryTableColumn(
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
-  // TODO: update permission
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
+  const canDelete = checkHaveAccess(BusinessPermissionEnum.BASIC_SALARY_DELETE);
+  const canEdit = checkHaveAccess(BusinessPermissionEnum.BASIC_SALARY_UPDATE);
 
   return [
     {

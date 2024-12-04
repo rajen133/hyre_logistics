@@ -6,16 +6,25 @@ import { Form, Formik } from "formik";
 import * as yup from "yup";
 
 import { BoxModal, MyButton, MyTextAreaInput } from "components";
-import { AppContext, OptionContext } from "context";
-import { getFullNameHandler } from "utils";
-
-import { decodeLeaveRequestStatus } from "../helpers";
 import {
-  StaffLeaveRequestContext,
+  AppContext,
+  OptionContext,
   StudentLeaveRequestContext,
-} from "../context";
+  StaffLeaveRequestContext,
+} from "context";
+import { getFullNameHandler, decodeLeaveRequestStatus } from "utils";
 
-function LeaveRequestDetailsModal({ id, closeHandler, isForStaff }) {
+function LeaveRequestDetailsModal({
+  id,
+  closeHandler,
+  isForStaff,
+  onSubmitHandler,
+}: {
+  id: string;
+  closeHandler(): any;
+  onSubmitHandler?(): any;
+  isForStaff: boolean;
+}) {
   const { lists: studentLists } = useContext(StudentLeaveRequestContext);
   const { lists: staffLists } = useContext(StaffLeaveRequestContext);
   const {
@@ -108,7 +117,10 @@ function LeaveRequestDetailsModal({ id, closeHandler, isForStaff }) {
               {details?.response}
             </div>
           )}
-          {!isDeclined && !isApproved && !isForStaff && ActionButtons({ id })}
+          {!isDeclined &&
+            !isApproved &&
+            !isForStaff &&
+            ActionButtons({ id, onSuccessHandler: onSubmitHandler })}
         </div>
         <div
           className={
@@ -133,8 +145,8 @@ function LeaveRequestDetailsModal({ id, closeHandler, isForStaff }) {
               <span>{getFullNameHandler(staffDetails)}</span>
             ) : (
               <span>
-                {gradeOptionsObject[details?.requested_by?.grade_id]?.name} (
-                {gradeDetails || ""})
+                {gradeOptionsObject[details?.requested_by?.grade_id]?.name}
+                {gradeDetails || ""}
               </span>
             )}
           </div>
@@ -144,7 +156,13 @@ function LeaveRequestDetailsModal({ id, closeHandler, isForStaff }) {
   );
 }
 
-const ActionButtons = ({ id }) => {
+const ActionButtons = ({
+  id,
+  onSuccessHandler,
+}: {
+  id: string;
+  onSuccessHandler?(): any;
+}) => {
   const {
     handlers: { editDetailsHandler },
   } = useContext(StudentLeaveRequestContext);
@@ -166,6 +184,7 @@ const ActionButtons = ({ id }) => {
     editDetailsHandler(payload, null, {
       onSuccess() {
         setDeclineOpen(false);
+        typeof onSuccessHandler == "function" && onSuccessHandler();
       },
     });
   };
