@@ -23,7 +23,7 @@ function SalaryTableColumn(
     handlers: { deleteHandler, getListsHandler },
   } = useContext(SalaryContext);
   const {
-    optionObjects: { salaryTopicOptionsObject },
+    optionObjects: { salaryTopicOptionsObject, yearOptionsObject },
   } = useContext(OptionContext);
   const { navigateWithReturnURL } = usePageQueryHooks();
 
@@ -36,6 +36,14 @@ function SalaryTableColumn(
       title: "S.N",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
+      },
+    },
+    {
+      title: "Fiscal Year",
+      render(renderData, key) {
+        return (
+          <span>{yearOptionsObject?.[renderData?.year_id]?.name || "-"}</span>
+        );
       },
     },
     {

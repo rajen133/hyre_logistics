@@ -114,6 +114,7 @@ function UseOptionHook(props?: PropsInterface) {
     props?.year_id,
     props?.stream_id,
     props?.level_id,
+    props?.section_id,
     props?.shouldHaveLevelID,
     props?.shouldHaveStreamID,
     props?.fetchGradeStudent,

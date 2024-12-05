@@ -1,36 +1,36 @@
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 
 import { OptionContext } from "context";
 import { getFullNameHandler } from "utils";
 import { DisplayImageComponent } from "components";
 
 import { UserTableProfileInterface } from "./interfaces";
+import { RoleTypeEnum } from "interfaces";
 
 function UserTableProfile({
   user_id,
   details,
   onClick,
   configuration,
+  userRole,
 }: UserTableProfileInterface) {
   const {
-    optionObjects: { usersDetailsObject },
-    handlers: { getUserDetailsHandler },
+    optionObjects: { studentOptionsObject },
   } = useContext(OptionContext);
-  useEffect(() => {
-    if (user_id && !usersDetailsObject[user_id]) {
-      getUserDetailsHandler(user_id);
-    }
-  }, [user_id]);
+
   const isSizeSm = configuration?.size === "sm";
   const userDetails = useMemo(() => {
-    return usersDetailsObject?.[user_id];
-  }, [user_id, usersDetailsObject]);
+    if (userRole == RoleTypeEnum.STUDENT) {
+      return studentOptionsObject?.[user_id];
+    }
+  }, [user_id, userRole, studentOptionsObject]);
+
   return (
     <div
       className={`flex items-center ${isSizeSm ? "gap-1" : "gap-2"} `}
       onClick={onClick ? onClick : undefined}
     >
-      {(userDetails?.name || details?.firstName) && (
+      {(userDetails?.first_name || details?.firstName) && (
         <DisplayImageComponent
           customStyle={isSizeSm ? "h-[20px] w-[20px] text-[8px]" : ""}
           name={userDetails?.name || details?.firstName}
@@ -43,12 +43,11 @@ function UserTableProfile({
             isSizeSm ? "text-[12px]" : "text-[14px]"
           } `}
         >
-          {userDetails?.name ||
-            getFullNameHandler({
-              first_name: details?.firstName,
-              last_name: details?.lastName,
-              middle_name: details?.middleName,
-            })}
+          {getFullNameHandler({
+            first_name: userDetails?.first_name || details?.firstName,
+            last_name: userDetails?.last_name || details?.lastName,
+            middle_name: userDetails?.middle_name || details?.middleName,
+          })}
         </span>
         {((configuration?.show_role && details?.role) ||
           (configuration?.show_user_name && details?.user_name)) && (

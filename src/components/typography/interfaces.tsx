@@ -1,3 +1,5 @@
+import { RoleTypeEnum } from "interfaces";
+
 export interface NameValueTextInterface {
   name: string;
   value: string | number | JSX.Element | JSX.Element[];
@@ -14,6 +16,7 @@ export interface NameValueTextInterface {
 
 export interface UserTableProfileInterface {
   user_id?: string;
+  userRole?: RoleTypeEnum;
   details?: {
     firstName?: string;
     middleName?: string;

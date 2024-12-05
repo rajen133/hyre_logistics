@@ -6,6 +6,7 @@ import {
   InformationInterface,
   PermissionEnum,
   RoleTypeEnum,
+  StudentInterface,
   YearInterface,
 } from "interfaces";
 import { Api } from "services";
@@ -40,6 +41,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     feeCategoryOptionsObject: {},
     usersDetailsObject: {},
     salaryTopicOptionsObject: {},
+    studentOptionsObject: {},
   },
   options: {
     inventoryProductOptions: [],
@@ -93,6 +95,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     getQuestionCategoryOptionsHandler() {},
     getUserDetailsHandler(id) {},
     getSalaryTopicHandler() {},
+    getStudentDetailsHandler(props) {},
   },
 });
 
@@ -133,6 +136,7 @@ const OptionProvider = ({ children }) => {
   const [rackOptionsObject, setRackOptionsObject] = useState({});
   const [gradeOptionsObject, setGradeOptionsObject] = useState({});
   const [houseOptionsObject, setHouseOptionsObject] = useState({});
+  const [studentOptionsObject, setStudentOptionsObject] = useState({});
   const [sectionOptionsObject, setSectionOptionsObject] = useState({});
   const [informationOptionsObject, setInformationOptionsObject] = useState({});
   const [yearOptionsObject, setYearOptionsObject] = useState({});
@@ -310,6 +314,35 @@ const OptionProvider = ({ children }) => {
           }
         });
         setUsersOptionsObject(object);
+      } catch (err) {}
+    },
+    getStudentDetailsHandler: async (props: {
+      students?: StudentInterface[];
+      id?: string;
+    }) => {
+      try {
+        let object = { ...studentOptionsObject };
+        if (props?.students?.length > 0) {
+          props?.students?.map((e) => {
+            object[e?.id] = e;
+          });
+        }
+        if (props?.id && !studentOptionsObject[props?.id]) {
+          const res = await getApi(
+            apiUrl.student.get_studentDetails(props?.id),
+            {
+              attribute:
+                "first_name,middle_name,last_name,name_in_nepali,gender,id,image,username",
+            },
+          );
+          object[props.id] = res?.data;
+        }
+        setStudentOptionsObject((e) => {
+          return {
+            ...e,
+            ...object,
+          };
+        });
       } catch (err) {}
     },
     async getInventoryProductOptionHandler() {
@@ -656,6 +689,7 @@ const OptionProvider = ({ children }) => {
       salaryTopicOptionsObject,
       inventoryVendorOptionsObject,
       inventoryProductOptionsObject,
+      studentOptionsObject,
     },
     options: {
       feeCategoryOptions,

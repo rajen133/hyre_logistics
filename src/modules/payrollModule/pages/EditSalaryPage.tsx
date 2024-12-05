@@ -4,7 +4,7 @@ import { Form, Formik } from "formik";
 import { useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, YearTypeEnum } from "interfaces";
 import {
   BoxModal,
   FormSubmitButtonsComponent,
@@ -12,9 +12,12 @@ import {
   MyTextField,
 } from "components";
 
-import { OptionContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { usePageQueryHook } from "hooks";
-import { decodeSalaryTopicOptionsHandler } from "utils";
+import {
+  decodeSalaryTopicOptionsHandler,
+  decodeYearOptionsHandler,
+} from "utils";
 
 import { SalaryContext } from "../context";
 import { StaffSalaryFormik } from "../helpers";
@@ -23,13 +26,15 @@ function EditSalaryPage() {
   const params = useParams<ParamsStringEnum>();
 
   const isEdit = params.id;
-
+  const {
+    state: { fiscalActiveYear },
+  } = useContext(AppContext);
   const {
     details,
     handlers: { editDetailsHandler, getDetailsHandler, getListsHandler },
   } = useContext(SalaryContext);
   const {
-    options: { salaryTopicOptions },
+    options: { salaryTopicOptions, yearOptions },
   } = useContext(OptionContext);
   const { staff_id, navigateWithReturnURL } = usePageQueryHook();
 
@@ -61,12 +66,26 @@ function EditSalaryPage() {
               ? details
               : {
                   staff_id: staff_id,
+                  year_id: fiscalActiveYear,
                 },
           )}
           validationSchema={StaffSalaryFormik.validationSchema}
           onSubmit={submitHandler}
         >
           <Form className={"flex flex-col gap-5 w-full"}>
+            <div className={"grid grid-cols-2 gap-2 items-start"}>
+              <MySelectField
+                name={"year_id"}
+                isRequired
+                label={"Fiscal Year"}
+                option={{
+                  selectOptions: decodeYearOptionsHandler(
+                    yearOptions,
+                    YearTypeEnum.FISCAL,
+                  ),
+                }}
+              />
+            </div>{" "}
             <div className={"grid grid-cols-2 gap-2 items-start"}>
               <MySelectField
                 name={"salary_topic_id"}

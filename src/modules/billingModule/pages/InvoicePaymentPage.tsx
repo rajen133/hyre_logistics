@@ -7,12 +7,13 @@ import {
 } from "interfaces";
 import { Form, Formik, FormikBag } from "formik";
 import { GradeGroupFormik } from "utils";
+import { SelectStudentContent } from "contents";
 import { PageTemplate } from "templates";
 import { AppContext } from "context";
 
 import { PaymentContext } from "../context";
 import { InvoicePaymentFormik } from "../helpers";
-import { InvoicePaymentForm, SelectStudentComponent } from "../components";
+import { InvoicePaymentForm } from "../components";
 import { PaymentBillModel } from "../models";
 
 function InvoicePaymentPage() {
@@ -71,7 +72,7 @@ function InvoicePaymentPage() {
         <div
           className={"bg-white h-full overflow-y-scroll shadow-sm hideScroll"}
         >
-          <SelectStudentComponent
+          <SelectStudentContent
             onStudentSelectHandler={(
               student_id,
               grade_details,

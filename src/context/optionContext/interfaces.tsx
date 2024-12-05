@@ -23,6 +23,7 @@ import {
   SalaryTopicInterface,
   InventoryProductInterface,
   InventoryVendorInterface,
+  StudentInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -55,6 +56,9 @@ export interface OptionContextInterface {
   optionObjects: {
     inventoryProductOptionsObject: {
       [id: string]: InventoryProductInterface;
+    };
+    studentOptionsObject: {
+      [id: string]: StudentInterface;
     };
     inventoryVendorOptionsObject: {
       [id: string]: InventoryVendorInterface;
@@ -125,6 +129,10 @@ export interface OptionContextInterface {
   };
   handlers: {
     getFeeCategoryOptionsHandler(): any;
+    getStudentDetailsHandler(props: {
+      students?: StudentInterface[];
+      id?: string;
+    }): any;
     getYearTypeOptionsHandler(): any;
     getSMSPackageOptionsHandler(): any;
     getRoomOptionsHandler(): any;

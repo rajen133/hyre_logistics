@@ -13,6 +13,7 @@ import PaymentContextProvider, { PaymentContext } from "./PaymentContext";
 import BillSettingContextProvider, {
   BillSettingContext,
 } from "./SettingContext";
+import DepositContextProvider, { DepositContext } from "./DepositContext";
 
 function ContextProvider() {
   return (
@@ -22,7 +23,9 @@ function ContextProvider() {
           <DiscountFeeContextProvider>
             <InvoiceContextProvider>
               <PaymentContextProvider>
-                <Outlet />
+                <DepositContextProvider>
+                  <Outlet />
+                </DepositContextProvider>
               </PaymentContextProvider>
             </InvoiceContextProvider>
           </DiscountFeeContextProvider>
@@ -42,4 +45,5 @@ export {
   PaymentContext,
   DiscountFeeContext,
   BillSettingContext,
+  DepositContext,
 };

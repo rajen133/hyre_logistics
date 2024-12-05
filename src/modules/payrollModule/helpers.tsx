@@ -124,13 +124,15 @@ export const StaffSalaryFormik = {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       staff_id: values?.staff_id,
-      salary_topic_id: values?.salary_topic_id,
-      amount: values?.amount,
+      salary_topic_id: values?.salary_topic_id || "",
+      amount: values?.amount || "",
+      year_id: values?.year_id || "",
     };
   },
   validationSchema: yup.object().shape({
     staff_id: yup.string().required("Staff is required"),
     salary_topic_id: yup.string().required("Topic is required"),
+    year_id: yup.string().required("Year is required"),
     amount: yup
       .number()
       .typeError("Invalid")

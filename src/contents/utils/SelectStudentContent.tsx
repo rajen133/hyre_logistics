@@ -17,7 +17,7 @@ interface selectStudentFormInterface extends GradeGroupFieldInterface {
   search_text: string;
   selected_student: string;
 }
-function SelectStudentComponent(props: propsInterface) {
+function SelectStudentContent(props: propsInterface) {
   return (
     <Formik
       initialValues={{}}
@@ -114,4 +114,4 @@ const StudentListComponent = (props: propsInterface) => {
   );
 };
 
-export default SelectStudentComponent;
+export default SelectStudentContent;

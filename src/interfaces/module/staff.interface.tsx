@@ -154,6 +154,7 @@ export interface StaffLoanInterface {
 }
 export interface StaffSalaryInterface {
   id: string;
+  year_id: string;
   staff_id: string;
   salary_topic_id: string;
   amount: number;

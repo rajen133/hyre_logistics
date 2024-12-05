@@ -194,6 +194,11 @@ const PageLinks = {
     create: "/billing/setting/create",
     edit: (id: string) => `/billing/setting/edit/${id}`,
   },
+  deposit: {
+    list: "/billing/student-deposit",
+    create: "/billing/student-deposit/create",
+    edit: (id: string) => `/billing/student-deposit/edit/${id}`,
+  },
   studentDiscount: {
     list: "/billing/student-discount",
   },

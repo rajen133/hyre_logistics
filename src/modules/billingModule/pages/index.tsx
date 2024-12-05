@@ -11,8 +11,11 @@ const InvoicePaymentPage = lazy(() => import("./InvoicePaymentPage"));
 const PaymentListPage = lazy(() => import("./PaymentListPage"));
 const BillSettingPage = lazy(() => import("./BillSettingPage"));
 const EditBillSettingPage = lazy(() => import("./EditBillSettingPage"));
+const DepositPage = lazy(() => import("./DepositPage"));
+const EditDepositPage = lazy(() => import("./EditDepositPage"));
 
 export {
+  DepositPage,
   InvoicePaymentPage,
   FeeCategoryPage,
   EditFeeCategoryPage,
@@ -24,4 +27,5 @@ export {
   PaymentListPage,
   BillSettingPage,
   EditBillSettingPage,
+  EditDepositPage,
 };

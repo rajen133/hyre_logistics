@@ -21,17 +21,17 @@ function DailyAggregateAttendanceTableColumn(): TableColumnInterface<any>[] {
     {
       title: "Grade",
       render(renderData) {
-        return <div>{gradeOptionsObject?.[renderData?.grade_id]?.name}</div>;
-      },
-    },
-    showStream && {
-      title: "Stream",
-      render(renderData) {
         return (
-          <div>{streamOptionsObject?.[renderData?.stream_id]?.name || "-"}</div>
+          <div className={"flex items-center gap-2"}>
+            <div>{gradeOptionsObject?.[renderData?.grade_id]?.name}</div>
+            {showStream && (
+              <div>{streamOptionsObject?.[renderData?.stream_id]?.name}</div>
+            )}
+          </div>
         );
       },
     },
+
     {
       title: "Absent",
       render(renderData) {

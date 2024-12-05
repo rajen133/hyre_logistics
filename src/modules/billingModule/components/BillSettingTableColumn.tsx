@@ -84,7 +84,13 @@ function BillSettingTableColumn({
     {
       title: "Scope",
       render(renderData) {
-        return <span>{capitalizeAfterSpace(renderData?.scope)}</span>;
+        return (
+          <span>
+            {renderData?.scope == BillSettingScopeEnum.ALL
+              ? "All"
+              : capitalizeAfterSpace(renderData?.scope)}
+          </span>
+        );
       },
     },
     {

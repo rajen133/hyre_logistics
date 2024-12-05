@@ -7,4 +7,5 @@ export interface BoxModalInterface {
   width?: any;
   titleFontSize?: string;
   closeSize?: string;
+  CloseContent?: React.ReactElement;
 }

@@ -12,7 +12,7 @@ function NoticeBoardComponent() {
   const AnnouncementIcon = getIconHelper(IconTypeEnum.ANNOUNCEMENT);
 
   return (
-    <div className={"flex flex-col gap-2 bg-white  rounded-md h-full p-5 "}>
+    <div className={"flex flex-col gap-2 bg-white  rounded-md h-full p-3 "}>
       <div
         className={"flex items-center gap-2 font-displaySemiBold text-[16px]"}
       >

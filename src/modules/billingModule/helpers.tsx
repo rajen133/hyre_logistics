@@ -3,12 +3,13 @@ import {
   BillSettingInterface,
   BillSettingScopeEnum,
   BillSettingTypeEnum,
+  DepositInterface,
+  DepositTypeEnum,
   FeeCategoryInterface,
   GradeFeeInterface,
   PaymentInterface,
   PaymentMethodEnum,
   StudentBillDiscountInterface,
-  TargetEnum,
 } from "interfaces";
 import * as yup from "yup";
 import {
@@ -176,6 +177,28 @@ export const InvoicePaymentFormik = {
           return schema;
         }),
     }),
+  }),
+};
+export const DepositFormik = {
+  initialValues: (values?: Partial<DepositInterface>) => {
+    return {
+      student_id: values?.student_id,
+      type: values?.type || DepositTypeEnum.DEPOSIT,
+      amount: values?.amount || "",
+      deposited_by: values?.deposited_by || "",
+      contact_no: values?.contact_no || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    student_id: yup.string().required("Student is required"),
+    type: yup.string().required("Type is required"),
+    deposited_by: yup.string().required("Deposited by is required"),
+    contact_no: yup.string().required("Contact no. is required"),
+    amount: yup
+      .number()
+      .typeError("Invalid amount")
+      .min(0, "Invalid amount")
+      .required("Amount is required"),
   }),
 };
 

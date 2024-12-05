@@ -14,7 +14,7 @@ interface FormInterface {
   search_text: string;
   selected_id: string;
 }
-function SelectStudentComponent(props: PropsInterface) {
+function SelectStaffComponent(props: PropsInterface) {
   const { staff_id } = usePageQueryHook();
   return (
     <Formik
@@ -94,4 +94,4 @@ const ListComponent = (props: PropsInterface) => {
   );
 };
 
-export default SelectStudentComponent;
+export default SelectStaffComponent;

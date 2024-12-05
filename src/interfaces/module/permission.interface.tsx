@@ -182,6 +182,11 @@ export enum BusinessPermissionEnum {
   "STUDENT_DISCOUNT_DELETE" = "student-discount-delete",
   "STUDENT_DISCOUNT_VIEW" = "student-discount-view",
 
+  "DEPOSIT_CREATE" = "deposit-create",
+  "DEPOSIT_UPDATE" = "deposit-update",
+  "DEPOSIT_DELETE" = "deposit-delete",
+  "DEPOSIT_VIEW" = "deposit-view",
+
   // INVENTORY
   // PRODUCT
   PRODUCT_CREATE = "product-create",

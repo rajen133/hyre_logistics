@@ -156,3 +156,15 @@ export interface BillSettingInterface extends GradeGroupFieldInterface {
     daily_fee: number;
   };
 }
+
+export enum DepositTypeEnum {
+  DEPOSIT = "deposit",
+}
+export interface DepositInterface {
+  id: string;
+  student_id: string;
+  amount: number;
+  type: DepositTypeEnum;
+  deposited_by: string;
+  contact_no: string;
+}

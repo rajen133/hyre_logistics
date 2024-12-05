@@ -12,8 +12,9 @@ import { PageTemplate } from "templates";
 import { DiscountFeeContext } from "../context";
 import { StudentDiscountFormik } from "../helpers";
 import { StudentDiscountFormInterface } from "../interfaces";
-import { DiscountGradeForm, SelectStudentComponent } from "../components";
+import { DiscountGradeForm } from "../components";
 import { AppContext } from "context";
+import { SelectStudentContent } from "contents";
 
 function DiscountGradeFeePage() {
   const [selectedStudentDetails, setSelectedStudentDetails] =
@@ -66,7 +67,7 @@ function DiscountGradeFeePage() {
         <div
           className={"bg-white h-full overflow-y-scroll shadow-sm hideScroll"}
         >
-          <SelectStudentComponent
+          <SelectStudentContent
             onStudentSelectHandler={(
               student_id,
               grade_details,

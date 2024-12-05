@@ -58,7 +58,7 @@ function PaymentListPage() {
       title: "S.No.",
       width: 60,
       dataIndex: "key",
-      render: (text, record, index) => {
+      render: (text: any, record: PaymentInterface, index) => {
         return index + 1;
       },
     },
@@ -67,8 +67,8 @@ function PaymentListPage() {
       title: "Student",
       dataIndex: "invoice",
       ellipse: true,
-      render: (text) => {
-        return text?.invoice?.student?.name || "-";
+      render: (text: any, record: PaymentInterface) => {
+        return record?.invoice?.invoice?.student?.name || "-";
       },
     },
     {
@@ -76,7 +76,7 @@ function PaymentListPage() {
       title: "Grade",
       dataIndex: "grade_id",
       ellipse: true,
-      render: (text, record: PaymentInterface) => {
+      render: (text: any, record: PaymentInterface) => {
         const studentDetails = record?.invoice?.invoice?.student;
         const value = gradeOptionsObject[studentDetails?.grade_id]?.name;
         if (studentDetails?.stream_id) {
@@ -92,8 +92,8 @@ function PaymentListPage() {
       title: "Invoice No.",
       dataIndex: "invoice",
       ellipse: true,
-      render: (text) => {
-        return text.invoice_no || "-";
+      render: (text: any, record: PaymentInterface) => {
+        return record?.invoice_no || "-";
       },
     },
     {
@@ -101,15 +101,15 @@ function PaymentListPage() {
       title: "Paid at",
       dataIndex: "paid_at",
       ellipse: true,
-      render: (text, record, index) => {
-        return moment(text)?.format("YYYY-MM-DD hh:mm A");
+      render: (text: any, record: PaymentInterface) => {
+        return moment(record?.paid_by?.paid_at)?.format("YYYY-MM-DD hh:mm A");
       },
     },
     {
       key: 5,
       title: "Paid by",
       dataIndex: "type",
-      render: (text, record) => {
+      render: (text: any, record: PaymentInterface) => {
         return record?.paid_by?.name || "-";
       },
     },
@@ -117,7 +117,7 @@ function PaymentListPage() {
       key: 6,
       title: "Method",
       dataIndex: "paid_by.payment_method",
-      render: (text, record) => {
+      render: (text: any, record: PaymentInterface) => {
         return capitalizeAfterSpace(record?.paid_by?.payment_method);
       },
     },
@@ -125,7 +125,7 @@ function PaymentListPage() {
       key: 8,
       title: "Ref. No.",
       dataIndex: "paid_by.payment_method",
-      render: (text, record) => {
+      render: (text: any, record: PaymentInterface) => {
         return record?.paid_by?.ref_number || "-";
       },
     },
@@ -133,15 +133,15 @@ function PaymentListPage() {
       key: 7,
       title: "Amount (Rs.)",
       dataIndex: "amount",
-      render: (text) => {
-        return commaSeparator(text) || "-";
+      render: (text: any, record: PaymentInterface) => {
+        return commaSeparator(record?.amount) || "-";
       },
     },
     {
       key: 9,
       title: "",
       dataIndex: "amount",
-      render: (text, record: PaymentInterface) => {
+      render: (text: any, record: PaymentInterface) => {
         return (
           <div>
             <MyButton

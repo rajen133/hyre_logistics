@@ -12,6 +12,7 @@ export default function ModalComponent({
   titleFontSize,
   width,
   closeSize,
+  CloseContent,
 }: BoxModalInterface) {
   const CloseIcon = getIconHelper(IconTypeEnum.CLOSE);
   const haveCloseHandler = (() => {
@@ -35,18 +36,19 @@ export default function ModalComponent({
           >
             {title}
           </span>
-          {haveCloseHandler && (
-            <CloseIcon
-              style={{
-                fontSize: closeSize,
-              }}
-              data-testid={"box-modal-close-button"}
-              className={`${
-                !closeSize && "text-[40px]"
-              } text-gray-300 cursor-pointer`}
-              onClick={() => closeHandler()}
-            />
-          )}
+          {haveCloseHandler &&
+            (CloseContent || (
+              <CloseIcon
+                style={{
+                  fontSize: closeSize,
+                }}
+                data-testid={"box-modal-close-button"}
+                className={`${
+                  !closeSize && "text-[40px]"
+                } text-gray-300 cursor-pointer`}
+                onClick={() => closeHandler()}
+              />
+            ))}
         </div>
         <div className=" pt-5 pb-2 max-h-[60vh] overflow-y-scroll ">
           {children}
