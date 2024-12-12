@@ -19,7 +19,7 @@ export enum PurchaseOrderStatusEnum {
   APPROVED = "approved",
   DECLINED = "declined",
 }
-export interface InventoryPurchaseOrderInterface {
+export interface PurchaseOrderInterface {
   id: string;
   vendor_id: string;
   product_id: string;
@@ -27,6 +27,21 @@ export interface InventoryPurchaseOrderInterface {
   price_per_unit: number;
   qty: number;
   status?: PurchaseOrderStatusEnum;
+
+  description: string;
+  approved_by: string;
+  approved_at: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string;
+  deleted_by: string;
+  added_by: string;
+  audit: {
+    added_on: string;
+    id: string;
+    name: string;
+    type: string;
+  }[];
 }
 export interface ProductRequestInterface {
   id: string;

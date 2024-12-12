@@ -2,13 +2,13 @@ import React, { useContext } from "react";
 
 import {
   BusinessPermissionEnum,
-  InventoryPurchaseOrderInterface,
+  PurchaseOrderInterface,
   PurchaseOrderStatusEnum,
   StatusColorEnum,
   TableColumnInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
-import { MyMoreOptionButton, StatusButton } from "components";
+import { MyButton, MyMoreOptionButton, StatusButton } from "components";
 
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
@@ -19,7 +19,7 @@ import { commaSeparator } from "utils";
 
 function PurchaseOrderTableColumn(
   query?: any,
-): TableColumnInterface<InventoryPurchaseOrderInterface>[] {
+): TableColumnInterface<PurchaseOrderInterface>[] {
   const {
     handlers: { deleteHandler, getListsHandler },
     approvePurchaseOrderHandler,
@@ -81,6 +81,7 @@ function PurchaseOrderTableColumn(
         return <span>{renderData?.qty}</span>;
       },
     },
+
     {
       title: "Status",
       render(renderData) {
@@ -115,6 +116,27 @@ function PurchaseOrderTableColumn(
               }
             }}
           />
+        );
+      },
+    },
+    {
+      title: "Letter",
+      render(renderData) {
+        return (
+          renderData?.status == PurchaseOrderStatusEnum.APPROVED && (
+            <div>
+              <MyButton
+                isOutline
+                name={"View"}
+                size={"sm"}
+                onClick={() =>
+                  navigate(
+                    PageLinks.inventoryPurchaseOrder.viewLetter(renderData?.id),
+                  )
+                }
+              />
+            </div>
+          )
         );
       },
     },

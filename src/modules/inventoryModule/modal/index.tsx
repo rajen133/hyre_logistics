@@ -1,3 +1,4 @@
 import ProductRequestDetailsModal from "./ProductRequestDetailsModal";
+import PurchaseOrderLetterModal from "./PurchaseOrderLetterModal";
 
-export { ProductRequestDetailsModal };
+export { ProductRequestDetailsModal, PurchaseOrderLetterModal };

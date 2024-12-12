@@ -23,6 +23,19 @@ export interface TenantInterface {
     sms: number;
   };
   // Add more properties as needed
+  local_level_id: string;
+  province_id: string;
+  district_id: string;
+  tole: string;
+  ward_number: string;
+  see_code: string;
+  hseb_code: string;
+  registration_no: string;
+  latitude: string;
+  longitude: string;
+  status: number;
+  additional_details: string;
+  domain_name: string;
 }
 export interface UserTeachingDetailsInterface {
   id: string;

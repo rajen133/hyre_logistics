@@ -7,34 +7,35 @@ import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 import {
   HandlerCallbackInterface,
-  InventoryPurchaseOrderInterface,
+  PurchaseOrderInterface,
   ModuleDataContextInterface,
 } from "interfaces";
 import { FormikHelpers } from "formik";
 import { AxiosResponse } from "axios";
 import { string } from "yup";
 
-interface PurchaseOrderInterface
-  extends ModuleDataContextInterface<InventoryPurchaseOrderInterface> {
+interface PurchaseOrderContextInterface
+  extends ModuleDataContextInterface<PurchaseOrderInterface> {
   approvePurchaseOrderHandler(
     id: string,
     callback?: HandlerCallbackInterface,
   ): any;
 }
 
-export const PurchaseOrderContext = createContext<PurchaseOrderInterface>({
-  isDetailsLoading: false,
-  isLoading: false,
-  lists: [],
-  details: undefined,
-  handlers: {
-    getListsHandler(query) {},
-    getDetailsHandler(itemId) {},
-    editDetailsHandler(values, actions, callback): any {},
-    deleteHandler(itemID: string, callback): any {},
-  },
-  approvePurchaseOrderHandler(id, callback) {},
-});
+export const PurchaseOrderContext =
+  createContext<PurchaseOrderContextInterface>({
+    isDetailsLoading: false,
+    isLoading: false,
+    lists: [],
+    details: undefined,
+    handlers: {
+      getListsHandler(query) {},
+      getDetailsHandler(itemId) {},
+      editDetailsHandler(values, actions, callback): any {},
+      deleteHandler(itemID: string, callback): any {},
+    },
+    approvePurchaseOrderHandler(id, callback) {},
+  });
 
 const DataContextProvider = ({ children }) => {
   const { postApi, getApi, putApi, deleteApi } = Api();
@@ -80,7 +81,7 @@ const DataContextProvider = ({ children }) => {
     },
     editDetailsHandler: async (
       values: any,
-      actions: FormikHelpers<InventoryPurchaseOrderInterface>,
+      actions: FormikHelpers<PurchaseOrderInterface>,
       callback: HandlerCallbackInterface,
     ) => {
       try {

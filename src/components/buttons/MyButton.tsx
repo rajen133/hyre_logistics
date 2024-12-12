@@ -59,7 +59,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
           styles = "border-blue-500  text-blue-500";
           iconStyle = "text-blue-500";
         } else {
-          styles = "bg-blue-500  text-white ";
+          styles = "bg-blue-500 border-blue-500  text-white ";
           iconStyle = "text-white";
         }
         break;
@@ -90,7 +90,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
 
   return (
     <button
-      className={`btn cursor-pointer  border-[1px] hover:bg-opacity-95
+      className={`btn cursor-pointer  border hover:bg-opacity-95
      ${
        size === "sm"
          ? "text-[12px] h-[28px]  px-3"

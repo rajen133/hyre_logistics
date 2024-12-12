@@ -1,6 +1,6 @@
 import {
   InventoryProductInterface,
-  InventoryPurchaseOrderInterface,
+  PurchaseOrderInterface,
   ProductRequestInterface,
   InventoryVendorInterface,
   PurchaseOrderStatusEnum,
@@ -53,7 +53,7 @@ export const ProductFormik = {
   }),
 };
 export const PurchaseOrderFormik = {
-  initialValues: (values?: Partial<InventoryPurchaseOrderInterface>) => {
+  initialValues: (values?: Partial<PurchaseOrderInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       vendor_id: values?.vendor_id,

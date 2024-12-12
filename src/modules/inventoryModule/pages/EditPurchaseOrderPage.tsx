@@ -5,7 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { InventoryPurchaseOrderInterface, ParamsStringEnum } from "interfaces";
+import { PurchaseOrderInterface, ParamsStringEnum } from "interfaces";
 import { FormSubmitButtonsComponent } from "components";
 
 import { PurchaseOrderContext } from "../context";
@@ -30,7 +30,7 @@ function EditPurchaseOrderPage() {
   }, [isEdit]);
 
   const submitHandler = async (values: any, actions?: FormikBag<any, any>) => {
-    let payload: InventoryPurchaseOrderInterface = { ...values };
+    let payload: PurchaseOrderInterface = { ...values };
     payload.price =
       parseInt(String(payload.price_per_unit)) * parseInt(String(payload.qty));
     editDetailsHandler(payload, actions, {

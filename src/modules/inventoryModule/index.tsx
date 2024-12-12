@@ -15,7 +15,7 @@ import {
   ProductRequestPage,
   EditProductRequestPage,
 } from "./pages";
-import { ProductRequestDetailsModal } from "./modal";
+import { ProductRequestDetailsModal, PurchaseOrderLetterModal } from "./modal";
 
 function Index() {
   return (
@@ -62,7 +62,12 @@ function Index() {
               <PurchaseOrderPage />
             </AuthWrapper>
           }
-        />
+        >
+          <Route
+            path={`letter/:${ParamsStringEnum.ID}`}
+            element={<PurchaseOrderLetterModal />}
+          />
+        </Route>
         <Route
           path={"create"}
           element={

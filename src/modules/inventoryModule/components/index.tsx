@@ -8,6 +8,8 @@ import ProductTableColumn from "./ProductTableColumn";
 import VendorTableColumn from "./VendorTableColumn";
 import ProductRequestTableColumn from "./ProductRequestTableColumn";
 
+import PurchaseOrderTemplate from "./PurchaseOrderTemplate";
+
 export {
   VendorTableColumn,
   ProductTableColumn,
@@ -17,4 +19,5 @@ export {
   EditProductRequestForm,
   EditVendorForm,
   EditProductForm,
+  PurchaseOrderTemplate,
 };

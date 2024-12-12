@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 
 import { AuthWrapper, MyButton, TableComponent } from "components";
 import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
@@ -23,34 +23,35 @@ function PurchaseOrderPage() {
   useEffect(() => {
     getListsHandler({});
   }, []);
+
   return (
     <PageTemplate title={"Purchase Order"}>
-      <div className={"Purchase Order"}>
-        <div className={"flex flex-col gap-5"}>
-          <div className={"flex justify-end"}>
-            <AuthWrapper
-              hideChild={true}
-              business_permission={BusinessPermissionEnum.PURCHASE_ORDER_CREATE}
-            >
-              <MyButton
-                onClick={() =>
-                  navigate(PageLinks.inventoryPurchaseOrder.create)
-                }
-                size={"sm"}
-                name={"Add"}
-                iconType={IconTypeEnum.ADD}
-                colorType={"dark_blue"}
-              />
-            </AuthWrapper>
-          </div>
-          <TableComponent
-            loading={{
-              isLoading: isLoading,
-            }}
-            column={TableColumns}
-            dataSource={lists}
-          />
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-end"}>
+          <AuthWrapper
+            hideChild={true}
+            business_permission={BusinessPermissionEnum.PURCHASE_ORDER_CREATE}
+          >
+            <MyButton
+              onClick={() => {
+                navigate(PageLinks.inventoryPurchaseOrder.create);
+              }}
+              size={"sm"}
+              name={"Add"}
+              iconType={IconTypeEnum.ADD}
+              colorType={"dark_blue"}
+            />
+          </AuthWrapper>
         </div>
+
+        <TableComponent
+          loading={{
+            isLoading: isLoading,
+          }}
+          column={TableColumns}
+          dataSource={lists}
+        />
+        <Outlet />
       </div>
     </PageTemplate>
   );

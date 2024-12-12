@@ -290,6 +290,7 @@ const PageLinks = {
     list: "/inventory/purchase-order",
     create: "/inventory/purchase-order/create",
     edit: (id: string) => `/inventory/purchase-order/edit/${id}`,
+    viewLetter: (id: string) => `/inventory/purchase-order/letter/${id}`,
   },
   reports: {
     dailyAggregateAttendance: "/report/daily-aggregate-attendance",
