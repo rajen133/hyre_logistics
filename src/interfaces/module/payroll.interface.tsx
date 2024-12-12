@@ -1,4 +1,9 @@
-import { AmountTypeEnum, GenderTypeEnum, MaritalStatusEnum } from "interfaces";
+import {
+  AmountTypeEnum,
+  FiscalMonthEnum,
+  GenderTypeEnum,
+  MaritalStatusEnum,
+} from "interfaces";
 
 export enum PayTypeEnum {
   MONTHLY = "monthly",
@@ -22,6 +27,14 @@ export interface BasicSalaryInterface {
   year_id: string;
   salary_topic_id: string;
   basic_salary: number;
+}
+export interface PayslipInterface {
+  id: string;
+  year_id: string;
+  salary_topic_id: string;
+  basic_salary: number;
+  month: FiscalMonthEnum;
+  staff_id: string;
 }
 
 export interface TaxRuleInterface {

@@ -17,6 +17,8 @@ const SalaryPage = lazy(() => import("./SalaryPage"));
 const EditSalaryPage = lazy(() => import("./EditSalaryPage"));
 const EditLoanPage = lazy(() => import("./EditLoanPage"));
 const EditInsurancePage = lazy(() => import("./EditInsurancePage"));
+const PayslipPage = lazy(() => import("./PayslipPage"));
+const GeneratePaySlipPage = lazy(() => import("./GeneratePaySlipPage"));
 
 export {
   SalaryTopicPage,
@@ -34,4 +36,6 @@ export {
   EditLoanPage,
   EditInsurancePage,
   EditSalaryPage,
+  PayslipPage,
+  GeneratePaySlipPage,
 };

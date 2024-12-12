@@ -23,7 +23,7 @@ function LeaveRequestComponent() {
         className={"flex items-center gap-2 font-displaySemiBold text-[16px]"}
       >
         <LeaveIcon />
-        Student Leave Request
+        Leave Request
       </div>
       <div className={"flex flex-col h-[390px] overflow-y-scroll"}>
         {pendingLeaveRequests?.length < 1 && (

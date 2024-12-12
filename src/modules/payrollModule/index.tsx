@@ -21,6 +21,8 @@ import {
   EditInsurancePage,
   EditLoanPage,
   EditSalaryPage,
+  PayslipPage,
+  GeneratePaySlipPage,
 } from "./pages";
 
 function Index() {
@@ -196,6 +198,30 @@ function Index() {
               </AuthWrapper>
             }
           />
+        </Route>{" "}
+        {/*TODO: business permission update*/}
+        <Route
+          path={"payslips"}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.STAFF_INSURANCE_VIEW}
+            >
+              <PayslipPage />
+            </AuthWrapper>
+          }
+        >
+          <Route
+            path={`generate/:${ParamsStringEnum.ID}`}
+            element={
+              <AuthWrapper
+                business_permission={
+                  BusinessPermissionEnum.STAFF_INSURANCE_UPDATE
+                }
+              >
+                <GeneratePaySlipPage />
+              </AuthWrapper>
+            }
+          />
         </Route>
         <Route
           path={"loan"}
@@ -224,6 +250,37 @@ function Index() {
                 business_permission={BusinessPermissionEnum.STAFF_LOAN_UPDATE}
               >
                 <EditLoanPage />
+              </AuthWrapper>
+            }
+          />
+        </Route>
+        <Route
+          path={""}
+          element={
+            <AuthWrapper
+              business_permission={BusinessPermissionEnum.STAFF_SALARY_VIEW}
+            >
+              <SalaryPage />
+            </AuthWrapper>
+          }
+        >
+          <Route
+            path={"create"}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.STAFF_SALARY_CREATE}
+              >
+                <EditSalaryPage />
+              </AuthWrapper>
+            }
+          />
+          <Route
+            path={`edit/:${ParamsStringEnum.ID}`}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.STAFF_SALARY_UPDATE}
+              >
+                <EditSalaryPage />
               </AuthWrapper>
             }
           />

@@ -10,9 +10,9 @@ import { PageTemplate } from "templates";
 import { GradeGroupFieldInterface, YearTypeEnum } from "interfaces";
 import { FilterComponent, FormSubmitButtonsComponent } from "components";
 
-import { FeeCategoryContext, GradeFeeContext } from "../context";
+import { GradeFeeContext } from "../context";
 import { EditGradeFeeForm } from "../components";
-import { FeeCategoryFormikValue, GradeFeeFormikValue } from "../helpers";
+import { GradeFeeFormikValue } from "../helpers";
 import { GradeFeeFormInterface } from "../interfaces";
 
 function EditGradeFeePage() {

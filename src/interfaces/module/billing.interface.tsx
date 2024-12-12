@@ -1,6 +1,7 @@
 import { GradeGroupFieldInterface } from "./utils.interface";
 import { FiscalMonthEnum } from "../system";
 import { StudentInterface } from "./student.interface";
+import { RoleTypeEnum } from "./profile.interface";
 
 export interface FeeCategoryInterface {
   id?: string;
@@ -159,6 +160,7 @@ export interface BillSettingInterface extends GradeGroupFieldInterface {
 
 export enum DepositTypeEnum {
   DEPOSIT = "deposit",
+  WITHDRAW = "withdraw",
 }
 export interface DepositInterface {
   id: string;
@@ -167,4 +169,19 @@ export interface DepositInterface {
   type: DepositTypeEnum;
   deposited_by: string;
   contact_no: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string;
+  deleted_by: string;
+  added_by: string;
+  audit: {
+    amount: number;
+    contact_no: string;
+    deposited_by: string;
+    deposited_on: string;
+    id: string;
+    name: string;
+    type: DepositTypeEnum;
+    user_type: RoleTypeEnum;
+  }[];
 }

@@ -424,7 +424,7 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.invoice?.payment,
       },
       {
-        name: "Student Deposit",
+        name: "Deposit",
         id: "submenu-deposit",
         business_permission_slug: BusinessPermissionEnum.PAYMENT_CREATE,
         path: PageLinks?.deposit?.list,

@@ -17,6 +17,7 @@ import { usePageQueryHook } from "hooks";
 import {
   decodeSalaryTopicOptionsHandler,
   decodeYearOptionsHandler,
+  getFiscalMonthOptionHandler,
 } from "utils";
 
 import { SalaryContext } from "../context";
@@ -45,6 +46,7 @@ function EditSalaryPage() {
   }, [isEdit]);
 
   const submitHandler = async (values: any, actions?: any) => {
+    values.month = String(values.month);
     editDetailsHandler(values, actions, {
       onSuccess() {
         getListsHandler({ staff_id });
@@ -83,6 +85,14 @@ function EditSalaryPage() {
                     yearOptions,
                     YearTypeEnum.FISCAL,
                   ),
+                }}
+              />
+              <MySelectField
+                name={"month"}
+                isRequired
+                label={"Fiscal Month"}
+                option={{
+                  selectOptions: getFiscalMonthOptionHandler(),
                 }}
               />
             </div>{" "}

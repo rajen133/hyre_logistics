@@ -6,9 +6,6 @@ import { MyCheckInput, MySelectField, MyTextField } from "components";
 import { capitalizeAfterSpace, decodeInformationOptionsHandler } from "utils";
 
 function EditSalaryTopicForm() {
-  const {
-    optionObjects: { informationOptionsObject },
-  } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const salaryCategories = getInformationOptionHandler(
     InformationEnum.SALARY_CATEGORY,

@@ -28,7 +28,7 @@ export default function ModalComponent({
         onClick={(e) => e?.stopPropagation()}
         className={`bg-white ${width || "min-w-[40vw]"}  rounded-md p-5 `}
       >
-        <div className="flex justify-between items-center border-b-2 pb-2">
+        <div className="flex justify-between items-center border-b pb-2">
           <span
             className={`font-bold ${
               titleFontSize || "text-[18px]"

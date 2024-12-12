@@ -1,5 +1,6 @@
 import { DocumentInterface } from "./general.interface";
 import { GradeGroupFieldInterface } from "./utils.interface";
+import { FiscalMonthEnum } from "../system";
 
 export interface StaffQualificationsInterface {
   qualification: string;
@@ -155,6 +156,7 @@ export interface StaffLoanInterface {
 export interface StaffSalaryInterface {
   id: string;
   year_id: string;
+  month: FiscalMonthEnum;
   staff_id: string;
   salary_topic_id: string;
   amount: number;

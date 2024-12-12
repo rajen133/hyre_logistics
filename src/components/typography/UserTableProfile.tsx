@@ -33,7 +33,7 @@ function UserTableProfile({
       {(userDetails?.first_name || details?.firstName) && (
         <DisplayImageComponent
           customStyle={isSizeSm ? "h-[20px] w-[20px] text-[8px]" : ""}
-          name={userDetails?.name || details?.firstName}
+          name={userDetails?.first_name || details?.firstName}
           imagePath={userDetails?.image || details?.profile}
         />
       )}

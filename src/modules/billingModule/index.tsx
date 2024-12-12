@@ -166,32 +166,21 @@ function Index() {
           }
         />
       </Route>
-      <Route path={"student-deposit"}>
-        <Route
-          path={""}
-          element={
-            <AuthWrapper
-              business_permission={BusinessPermissionEnum.DEPOSIT_VIEW}
-            >
-              <DepositPage />
-            </AuthWrapper>
-          }
-        />
+      <Route
+        path={"student-deposit"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.DEPOSIT_VIEW}
+          >
+            <DepositPage />
+          </AuthWrapper>
+        }
+      >
         <Route
           path={"create"}
           element={
             <AuthWrapper
               business_permission={BusinessPermissionEnum.DEPOSIT_CREATE}
-            >
-              <EditDepositPage />
-            </AuthWrapper>
-          }
-        />
-        <Route
-          path={`edit/:${ParamsStringEnum.ID}`}
-          element={
-            <AuthWrapper
-              business_permission={BusinessPermissionEnum.DEPOSIT_UPDATE}
             >
               <EditDepositPage />
             </AuthWrapper>

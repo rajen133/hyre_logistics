@@ -11,7 +11,11 @@ import { MyMoreOptionButton } from "components";
 import { PageLinks } from "routes";
 
 import { OptionContext } from "context";
-import { commaSeparator } from "utils";
+import {
+  capitalizeAfterSpace,
+  commaSeparator,
+  DecodeFiscalMonthValue,
+} from "utils";
 
 import { SalaryContext } from "../context";
 import usePageQueryHooks from "../../../hooks/usePageQueryHook";
@@ -43,6 +47,18 @@ function SalaryTableColumn(
       render(renderData, key) {
         return (
           <span>{yearOptionsObject?.[renderData?.year_id]?.name || "-"}</span>
+        );
+      },
+    },
+    {
+      title: "Month",
+      render(renderData, key) {
+        return (
+          <span>
+            {capitalizeAfterSpace(
+              DecodeFiscalMonthValue?.[renderData?.month],
+            ) || "-"}
+          </span>
         );
       },
     },

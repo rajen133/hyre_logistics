@@ -5,7 +5,7 @@ import DiscountGradeForm from "./DiscountGradeForm";
 import InvoiceTableColumn from "./InvoiceTableColumn";
 import InvoicePaymentForm from "./InvoicePaymentForm";
 import BillSettingTableColumn from "./BillSettingTableColumn";
-import DepositTableColumn from "./DepositTableColumn";
+import EditDepositForm from "./EditDepositForm";
 
 export {
   BillSettingTableColumn,
@@ -15,5 +15,5 @@ export {
   EditGradeFeeForm,
   DiscountGradeForm,
   InvoiceTableColumn,
-  DepositTableColumn,
+  EditDepositForm,
 };

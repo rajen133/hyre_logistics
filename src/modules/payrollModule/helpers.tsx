@@ -1,6 +1,8 @@
 import {
   AmountTypeEnum,
   BasicSalaryInterface,
+  FiscalMonthEnum,
+  PayslipInterface,
   PayTypeEnum,
   PolicyTypeEnum,
   RulePolicyInterface,
@@ -127,17 +129,35 @@ export const StaffSalaryFormik = {
       salary_topic_id: values?.salary_topic_id || "",
       amount: values?.amount || "",
       year_id: values?.year_id || "",
+      month: values?.month || FiscalMonthEnum.SHRAWAN,
     };
   },
   validationSchema: yup.object().shape({
     staff_id: yup.string().required("Staff is required"),
     salary_topic_id: yup.string().required("Topic is required"),
     year_id: yup.string().required("Year is required"),
+    month: yup.string().required("Month is required"),
     amount: yup
       .number()
       .typeError("Invalid")
       .min(0, "Invalid")
       .required("Amount is required"),
+  }),
+};
+export const PayslipFormik = {
+  initialValues: (values?: Partial<PayslipInterface>) => {
+    return {
+      // staff_id: [values?.staff_id],
+      year_id: values?.year_id || "",
+      month: values?.month || FiscalMonthEnum.SHRAWAN,
+      payslip_type: "salary",
+      fiscal_year: "2080/81",
+    };
+  },
+  validationSchema: yup.object().shape({
+    // staff_id: yup.array().of(yup.string()),
+    year_id: yup.string().required("Year is required"),
+    month: yup.string().required("Month is required"),
   }),
 };
 export const StaffInsuranceFormik = {

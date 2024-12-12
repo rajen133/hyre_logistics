@@ -356,6 +356,10 @@ export default {
     put_edit: (itemID: string) => `/payroll/api/v1/basic-salaries/${itemID}`,
     delete: (itemID: string) => `/payroll/api/v1/basic-salaries/${itemID}`,
   },
+  payslip: {
+    get_lists: "/payroll/api/v1/payslips",
+    post_generate: "/payroll/api/v1/payslips",
+  },
   tax_rule: {
     get_lists: "/payroll/api/v1/tax-rules",
     post_add: "/payroll/api/v1/tax-rules",
