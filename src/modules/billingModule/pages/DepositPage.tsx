@@ -102,10 +102,7 @@ function DepositPage() {
 }
 
 const DepositDetails = ({ studentId }: { studentId: string }) => {
-  const {
-    details,
-    handlers: { getDetailsHandler },
-  } = useContext(DepositContext);
+  const { details } = useContext(DepositContext);
   const {
     optionObjects: { studentOptionsObject },
   } = useContext(OptionContext);

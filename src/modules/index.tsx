@@ -28,8 +28,10 @@ import NoteRoutes from "./noteModule";
 import ReportRoutes from "./reportModule";
 import PayrollRoutes from "./payrollModule";
 import InventoryRoutes from "./inventoryModule";
+import TenantRoutes from "./tenantModule";
 
 export {
+  TenantRoutes,
   InventoryRoutes,
   PayrollRoutes,
   NoteRoutes,

@@ -24,6 +24,9 @@ import {
   InventoryProductInterface,
   InventoryVendorInterface,
   StudentInterface,
+  DistrictInterface,
+  ProvinceInterface,
+  LocalLevelInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -52,8 +55,20 @@ export interface OptionContextInterface {
     smsPackageOptions: SMSPackageInterface[];
     feeCategoryOptions: FeeCategoryInterface[];
     salaryTopicOptions: SalaryTopicInterface[];
+    districtOptions: DistrictInterface[];
+    provinceOptions: ProvinceInterface[];
+    localLevelOptions: LocalLevelInterface[];
   };
   optionObjects: {
+    provinceOptionsObject: {
+      [id: string]: ProvinceInterface;
+    };
+    localLevelOptionsObject: {
+      [id: string]: LocalLevelInterface;
+    };
+    districtOptionsObject: {
+      [id: string]: DistrictInterface;
+    };
     inventoryProductOptionsObject: {
       [id: string]: InventoryProductInterface;
     };
@@ -134,6 +149,9 @@ export interface OptionContextInterface {
       id?: string;
     }): any;
     getYearTypeOptionsHandler(): any;
+    getLocalLevelOptionsHandler(): any;
+    getDistrictOptionsHandler(): any;
+    getProvinceOptionsHandler(): any;
     getSMSPackageOptionsHandler(): any;
     getRoomOptionsHandler(): any;
     getGradeLevelOptionsHandler(): any;

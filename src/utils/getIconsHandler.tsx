@@ -101,7 +101,7 @@ import {
   FaRegSquare,
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
-import { GrAnnounce } from "react-icons/gr";
+import { GrAnnounce, GrHomeRounded } from "react-icons/gr";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
@@ -113,6 +113,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return FaRegChartBar;
     case IconTypeEnum.PAYROLL:
       return TbMoneybag;
+    case IconTypeEnum.TENANT:
+      return GrHomeRounded;
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
     case IconTypeEnum.NOTE:

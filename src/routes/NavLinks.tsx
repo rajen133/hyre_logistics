@@ -618,13 +618,34 @@ export const NavLinks: NavLinkInterface[] = [
     icon: getIconHelper(IconTypeEnum.FORUM),
     name: "Forum",
     path: PageLinks?.forum?.list,
+    only_for: [
+      RoleTypeEnum.ADMIN,
+      RoleTypeEnum.STUDENT,
+      RoleTypeEnum.OTHER_STAFF,
+      RoleTypeEnum.STAFF,
+      RoleTypeEnum.TEACHER,
+    ],
     id: "forum",
   },
   {
     icon: getIconHelper(IconTypeEnum.SETTING),
     name: "Preference",
+    only_for: [
+      RoleTypeEnum.ADMIN,
+      RoleTypeEnum.STUDENT,
+      RoleTypeEnum.OTHER_STAFF,
+      RoleTypeEnum.STAFF,
+      RoleTypeEnum.TEACHER,
+    ],
     path: PageLinks?.profile?.preference,
     id: "preference",
+  },
+  {
+    icon: getIconHelper(IconTypeEnum.TENANT),
+    name: "Tenants",
+    only_for: [RoleTypeEnum.SUPER_ADMIN],
+    path: PageLinks?.tenant?.list,
+    id: "tenants",
   },
 ];
 export const TopNavLinks: NavLinkInterface[] = [

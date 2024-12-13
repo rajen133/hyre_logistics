@@ -5,12 +5,6 @@ import {
   PreferenceInterface,
 } from "interfaces";
 
-export interface Role {
-  id: string;
-  role: string;
-  slug: "admin" | "staff" | "student";
-}
-
 export interface TenantInterface {
   id: string;
   number: string;
@@ -19,13 +13,13 @@ export interface TenantInterface {
   email: string;
   contact_number: string;
   address?: string;
+  province_id: string;
+  district_id: string;
+  local_level_id: string;
+
   additional_purchase?: {
     sms: number;
   };
-  // Add more properties as needed
-  local_level_id: string;
-  province_id: string;
-  district_id: string;
   tole: string;
   ward_number: string;
   see_code: string;
@@ -47,7 +41,9 @@ export interface UserTeachingDetailsInterface {
 export enum RoleTypeEnum {
   ADMIN = "admin",
   TEACHER = "teacher",
+  SUPER_ADMIN = "super-admin",
   OTHER_STAFF = "other_staff",
+  STAFF = "staff",
   STUDENT = "student",
 }
 export interface StudentEntityInterface {
@@ -113,7 +109,11 @@ export interface UserInterface {
   name: string;
   permissions: PermissionEnum[];
   business_permission: BusinessPermissionEnum[];
-  role: Role;
+  role: {
+    id: string;
+    role: string;
+    slug: RoleTypeEnum;
+  };
   type: RoleTypeEnum;
   change_password?: "force" | "recommended";
   role_id: string;

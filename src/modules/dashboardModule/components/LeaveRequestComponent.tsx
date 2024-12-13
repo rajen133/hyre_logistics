@@ -32,7 +32,7 @@ function LeaveRequestComponent() {
               "bg-blue-50 text-center text-blue-500 text-[14px] rounded-md py-2"
             }
           >
-            No Notices
+            No Leave Requests
           </div>
         )}
         {pendingLeaveRequests?.map((e, key) => {

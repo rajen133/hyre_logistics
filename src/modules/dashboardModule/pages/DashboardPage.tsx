@@ -42,6 +42,7 @@ function DashboardPage() {
   );
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
+  const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
   const { general_channel } = useContext(PusherContext);
   const dateMode = profileDetails?.preference?.default_date;
   const SystemDate = new DateController(dateMode);
@@ -78,8 +79,8 @@ function DashboardPage() {
           };
         }
         await Promise.all([
-          getEventHandler(dateQuery),
-          getNoticeHandler(),
+          !isSuperAdmin && getEventHandler(dateQuery),
+          !isSuperAdmin && getNoticeHandler(),
           ...(isAdmin ? [getCountHandler()] : []),
           ...(canAccessStudentLeaveRequest
             ? [getStudentLeaveRequestHandler()]
@@ -102,7 +103,13 @@ function DashboardPage() {
         ]);
       } catch (err) {}
     })();
-  }, [isStudent, haveAttendanceAccess, canAccessStudentLeaveRequest]);
+  }, [
+    isStudent,
+    haveAttendanceAccess,
+    canAccessStudentLeaveRequest,
+    isAdmin,
+    isSuperAdmin,
+  ]);
   useEffect(() => {
     const eventName = PusherEventEnum.NOTICE;
     if (general_channel) {
@@ -157,13 +164,15 @@ function DashboardPage() {
             )}
           </div>
           <div className={"flex flex-col gap-5 col-span-4 h-full"}>
-            <div
-              className={`${
-                (canAccessStudentLeaveRequest || isAdmin) && `h-[300px]`
-              }`}
-            >
-              <NoticeBoardComponent />
-            </div>
+            {!isSuperAdmin && (
+              <div
+                className={`${
+                  (canAccessStudentLeaveRequest || isAdmin) && `h-[300px]`
+                }`}
+              >
+                <NoticeBoardComponent />
+              </div>
+            )}
             {(isAdmin || canAccessStudentLeaveRequest) && (
               <div className={"h-[300px]"}>
                 <LeaveRequestComponent />

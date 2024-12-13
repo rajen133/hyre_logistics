@@ -1,18 +1,15 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 
 import {
   ExamTypesInterface,
   HouseInterface,
   InformationInterface,
-  PermissionEnum,
-  RoleTypeEnum,
   StudentInterface,
   YearInterface,
 } from "interfaces";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { useAuthorizationHook } from "hooks";
 
 import { OptionContextInterface } from "./interfaces";
 
@@ -42,8 +39,14 @@ export const OptionContext = createContext<OptionContextInterface>({
     usersDetailsObject: {},
     salaryTopicOptionsObject: {},
     studentOptionsObject: {},
+    districtOptionsObject: {},
+    localLevelOptionsObject: {},
+    provinceOptionsObject: {},
   },
   options: {
+    districtOptions: [],
+    provinceOptions: [],
+    localLevelOptions: [],
     inventoryProductOptions: [],
     inventoryVendorOptions: [],
     feeCategoryOptions: [],
@@ -96,14 +99,23 @@ export const OptionContext = createContext<OptionContextInterface>({
     getUserDetailsHandler(id) {},
     getSalaryTopicHandler() {},
     getStudentDetailsHandler(props) {},
+    getProvinceOptionsHandler() {},
+    getDistrictOptionsHandler() {},
+    getLocalLevelOptionsHandler() {},
   },
 });
 
 const OptionProvider = ({ children }) => {
   const {
-    state: { isAuthenticated, profileDetails },
+    state: { profileDetails },
   } = useContext(AppContext);
-  const { checkHaveAccess } = useAuthorizationHook();
+
+  const [districtOptions, setDistrictOptions] = useState([]);
+  const [provinceOptions, setProvinceOptions] = useState([]);
+  const [localLevelOptions, setLocalLevelOptions] = useState([]);
+  const [districtOptionsObject, setDistrictOptionsObject] = useState({});
+  const [localLevelOptionsObject, setLocalLevelOptionsObject] = useState({});
+  const [provinceOptionsObject, setProvinceOptionsObject] = useState({});
   const [yearType, setYearType] = useState([]);
   const [smsPackageOptions, setSMSPackageOptions] = useState([]);
   const [staffOptions, setStaffOptions] = useState([]);
@@ -156,134 +168,6 @@ const OptionProvider = ({ children }) => {
 
   const [inventoryProductOptions, setInventoryProductOptions] = useState([]);
   const [inventoryVendorOptions, setInventoryVendorOptions] = useState([]);
-
-  useEffect(() => {
-    (async () => {
-      if (!isAuthenticated) return;
-      const haveRoomAccess = checkHaveAccess(
-        PermissionEnum.VIEW_ROOM,
-        null,
-        "api_level_permission",
-      );
-      const haveFeeCategoryAccess = checkHaveAccess(
-        PermissionEnum.VIEW_FEE_CATEGORY,
-        null,
-        "api_level_permission",
-      );
-      const haveRackAccess = checkHaveAccess(
-        PermissionEnum.VIEW_RACK,
-        null,
-        "api_level_permission",
-      );
-      const haveSectionAccess = checkHaveAccess(
-        PermissionEnum.VIEW_SECTION,
-        null,
-        "api_level_permission",
-      );
-      const haveGradeAccess = checkHaveAccess(
-        PermissionEnum.VIEW_GRADE,
-        null,
-        "api_level_permission",
-      );
-      const haveHouseAccess = checkHaveAccess(
-        PermissionEnum.VIEW_HOUSE,
-        null,
-        "api_level_permission",
-      );
-      const haveYearAccess = checkHaveAccess(
-        PermissionEnum.VIEW_YEAR,
-        null,
-        "api_level_permission",
-      );
-      const haveBankAccess = checkHaveAccess(
-        PermissionEnum.VIEW_BANK,
-        null,
-        "api_level_permission",
-      );
-      const haveSubjectAccess = checkHaveAccess(
-        PermissionEnum.VIEW_SUBJECT,
-        null,
-        "api_level_permission",
-      );
-      const haveExamTypeAccess = checkHaveAccess(
-        PermissionEnum.VIEW_EXAM_TYPE,
-        null,
-        "api_level_permission",
-      );
-      const haveExamAccess = checkHaveAccess(
-        PermissionEnum.VIEW_EXAM,
-        null,
-        "api_level_permission",
-      );
-      const haveQuestionCategoryAccess = checkHaveAccess(
-        PermissionEnum.VIEW_QUESTION_CATAGORY,
-        null,
-        "api_level_permission",
-      );
-      const haveStaffAccess = checkHaveAccess(
-        PermissionEnum.VIEW_STAFF,
-        null,
-        "api_level_permission",
-      );
-      const haveBookAccess = checkHaveAccess(
-        PermissionEnum.VIEW_BOOK,
-        null,
-        "api_level_permission",
-      );
-      const isOnlyAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
-      const haveStreamAccess = checkHaveAccess(
-        PermissionEnum.VIEW_STREAM,
-        null,
-        "api_level_permission",
-      );
-      const haveLevelAccess = checkHaveAccess(
-        PermissionEnum.VIEW_LEVEL,
-        null,
-        "api_level_permission",
-      );
-      const haveSalaryTopicAccess = checkHaveAccess(
-        PermissionEnum.VIEW_SALARY_TOPIC,
-        null,
-        "api_level_permission",
-      );
-      const haveInventoryProductAccess = checkHaveAccess(
-        PermissionEnum.VIEW_PRODUCT,
-        null,
-        "api_level_permission",
-      );
-      const haveInventoryVendorAccess = checkHaveAccess(
-        PermissionEnum.VIEW_VENDOR,
-        null,
-        "api_level_permission",
-      );
-      await Promise.all([
-        haveInventoryProductAccess &&
-          handlers.getInventoryProductOptionHandler(),
-        haveInventoryVendorAccess && handlers.getInventoryVendorOptionHandler(),
-        haveRoomAccess && handlers.getRoomOptionsHandler(),
-        haveFeeCategoryAccess && handlers.getFeeCategoryOptionsHandler(),
-        haveRackAccess && handlers.getRackOptionsHandler(),
-        handlers.getInformationHandler(),
-        haveSectionAccess && handlers.getSectionOptionsHandler(),
-        haveGradeAccess && handlers.getGradeOptionsHandler(),
-        haveHouseAccess && handlers.getHouseOptionsHandler(),
-        haveYearAccess && handlers.getYearOptionsHandler(),
-        haveBankAccess && handlers.getBankOptionsHandler(),
-        haveSubjectAccess && handlers.getSubjectOptionsHandler(),
-        haveExamTypeAccess && handlers.getExamTypeOptionsHandler(),
-        haveExamAccess && handlers.getExamOptionsHandler(),
-        haveQuestionCategoryAccess &&
-          handlers.getQuestionCategoryOptionsHandler(),
-        haveStaffAccess && handlers.getStaffOptionsHandler(),
-        haveBookAccess && handlers.getBookOptionsHandler(),
-        isOnlyAdmin && handlers.getUserLevelOptionHandler(),
-        haveStreamAccess && handlers.getStreamOptionsHandler(),
-        haveLevelAccess && handlers.getGradeLevelOptionsHandler(),
-        haveSalaryTopicAccess && handlers.getSalaryTopicHandler(),
-        handlers?.getUserOptionHandler(),
-      ]);
-    })();
-  }, [isAuthenticated]);
 
   const { getApi, postApi } = Api();
 
@@ -398,6 +282,48 @@ const OptionProvider = ({ children }) => {
         };
         object[id] = data;
         setUsersDetailsObject(object);
+      } catch (err) {}
+    },
+    getDistrictOptionsHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.utils.get_district);
+        const data = res?.data;
+        setDistrictOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setDistrictOptionsObject(object);
+      } catch (err) {}
+    },
+    getLocalLevelOptionsHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.utils.get_localLevel);
+        const data = res?.data;
+        setLocalLevelOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setLocalLevelOptionsObject(object);
+      } catch (err) {}
+    },
+    getProvinceOptionsHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.utils.get_province);
+        const data = res?.data;
+        setProvinceOptions(data);
+        let object = {};
+        data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setProvinceOptionsObject(object);
       } catch (err) {}
     },
     getFeeCategoryOptionsHandler: async () => {
@@ -690,6 +616,9 @@ const OptionProvider = ({ children }) => {
       inventoryVendorOptionsObject,
       inventoryProductOptionsObject,
       studentOptionsObject,
+      provinceOptionsObject,
+      districtOptionsObject,
+      localLevelOptionsObject,
     },
     options: {
       feeCategoryOptions,
@@ -716,6 +645,9 @@ const OptionProvider = ({ children }) => {
       salaryTopicOptions,
       inventoryVendorOptions,
       inventoryProductOptions,
+      districtOptions,
+      localLevelOptions,
+      provinceOptions,
     },
     handlers,
   };

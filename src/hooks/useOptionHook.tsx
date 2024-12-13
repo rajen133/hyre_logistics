@@ -53,7 +53,13 @@ function UseOptionHook(props?: PropsInterface) {
   >([]);
   const [students, setStudents] = useState<StudentInterface[]>([]);
   const {
-    options: { informationOptions, gradeOptions, rackOptions },
+    options: {
+      informationOptions,
+      gradeOptions,
+      rackOptions,
+      districtOptions,
+      localLevelOptions,
+    },
     optionObjects: { gradeLevelOptionsObject, streamOptionsObject },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
@@ -348,7 +354,16 @@ function UseOptionHook(props?: PropsInterface) {
     return data;
   };
 
+  const getDistrictOptionsHandler = (province_id: string) => {
+    return districtOptions?.filter((e) => e?.province_id === province_id);
+  };
+  const getLocalLevelOptionsHandler = (districtId: string) => {
+    return localLevelOptions?.filter((e) => e?.district_id === districtId);
+  };
+
   return {
+    getDistrictOptionsHandler,
+    getLocalLevelOptionsHandler,
     gradeSubjectOptions,
     gradeExamOptions,
     students,

@@ -6,6 +6,7 @@ import {
   BloodGroupTypeEnum,
   BookConditionEnum,
   BookInterface,
+  DistrictInterface,
   EventTypeEnum,
   EventVisibilityEnum,
   ExamInterface,
@@ -22,7 +23,9 @@ import {
   InventoryVendorInterface,
   LeaveRequestStatusEnum,
   LevelInterface,
+  LocalLevelInterface,
   PaymentMethodEnum,
+  ProvinceInterface,
   QuestionCategoryInterface,
   QuestionTypeEnum,
   RackInterface,
@@ -308,6 +311,36 @@ export const decodeRackOptionsHandler = (
 };
 export const decodeStreamOptionsHandler = (
   options: StreamInterface[],
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeLocalLevelOptionsHandler = (
+  options: LocalLevelInterface[],
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeProvinceOptionsHandler = (
+  options: ProvinceInterface[],
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeDistrictOptionsHandler = (
+  options: DistrictInterface[],
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {

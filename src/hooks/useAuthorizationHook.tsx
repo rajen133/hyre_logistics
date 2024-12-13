@@ -1,10 +1,10 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import {
-  NavLinkInterface,
   BusinessPermissionEnum,
+  MarkCategoryEnum,
+  NavLinkInterface,
   PermissionEnum,
   RoleTypeEnum,
-  MarkCategoryEnum,
 } from "interfaces";
 import { AppContext } from "context";
 
@@ -31,10 +31,9 @@ function useAuthorizationHook() {
 
   function checkRoleType(roleType: RoleTypeEnum[] | RoleTypeEnum): boolean {
     if (typeof roleType === "string") {
-      const type = profileDetails?.type;
-      return type == roleType;
+      return profileDetails?.role?.slug == roleType;
     }
-    return roleType?.some((e) => e == profileDetails?.type);
+    return roleType?.some((e) => e == profileDetails?.role?.slug);
   }
   function checkHaveAccess(
     permissionKey?:
@@ -50,7 +49,7 @@ function useAuthorizationHook() {
     if (onlyFor && !checkRoleType(onlyFor)) {
       return false;
     }
-    if (profileDetails?.role?.slug === "admin") {
+    if (profileDetails?.role?.slug === RoleTypeEnum.ADMIN) {
       return true;
     }
     if (!permissionKey) {

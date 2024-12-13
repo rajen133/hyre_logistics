@@ -5,6 +5,7 @@ import { isSkipChangePasswordCookieExists } from "utils";
 import { useAuthorizationHook } from "hooks";
 import {
   BusinessPermissionEnum,
+  PermissionEnum,
   RoleTypeEnum,
   YearEnumStatus,
   YearTypeEnum,
@@ -17,6 +18,7 @@ function AppStartup() {
   } = useContext(AppContext);
   const {
     options: { yearOptions },
+    handlers,
   } = useContext(OptionContext);
   const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
@@ -53,6 +55,138 @@ function AppStartup() {
       }
     }
   }, [isAuthenticated, yearOptions, isStudent, profileDetails]);
+
+  useEffect(() => {
+    (async () => {
+      if (!isAuthenticated) return;
+      const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
+      const haveRoomAccess = checkHaveAccess(
+        PermissionEnum.VIEW_ROOM,
+        null,
+        "api_level_permission",
+      );
+      const haveFeeCategoryAccess = checkHaveAccess(
+        PermissionEnum.VIEW_FEE_CATEGORY,
+        null,
+        "api_level_permission",
+      );
+      const haveRackAccess = checkHaveAccess(
+        PermissionEnum.VIEW_RACK,
+        null,
+        "api_level_permission",
+      );
+      const haveSectionAccess = checkHaveAccess(
+        PermissionEnum.VIEW_SECTION,
+        null,
+        "api_level_permission",
+      );
+      const haveGradeAccess = checkHaveAccess(
+        PermissionEnum.VIEW_GRADE,
+        null,
+        "api_level_permission",
+      );
+      const haveHouseAccess = checkHaveAccess(
+        PermissionEnum.VIEW_HOUSE,
+        null,
+        "api_level_permission",
+      );
+      const haveYearAccess = checkHaveAccess(
+        PermissionEnum.VIEW_YEAR,
+        null,
+        "api_level_permission",
+      );
+      const haveBankAccess = checkHaveAccess(
+        PermissionEnum.VIEW_BANK,
+        null,
+        "api_level_permission",
+      );
+      const haveSubjectAccess = checkHaveAccess(
+        PermissionEnum.VIEW_SUBJECT,
+        null,
+        "api_level_permission",
+      );
+      const haveExamTypeAccess = checkHaveAccess(
+        PermissionEnum.VIEW_EXAM_TYPE,
+        null,
+        "api_level_permission",
+      );
+      const haveExamAccess = checkHaveAccess(
+        PermissionEnum.VIEW_EXAM,
+        null,
+        "api_level_permission",
+      );
+      const haveQuestionCategoryAccess = checkHaveAccess(
+        PermissionEnum.VIEW_QUESTION_CATAGORY,
+        null,
+        "api_level_permission",
+      );
+      const haveStaffAccess = checkHaveAccess(
+        PermissionEnum.VIEW_STAFF,
+        null,
+        "api_level_permission",
+      );
+      const haveBookAccess = checkHaveAccess(
+        PermissionEnum.VIEW_BOOK,
+        null,
+        "api_level_permission",
+      );
+      const isOnlyAdmin = checkHaveAccess(null, RoleTypeEnum.ADMIN);
+      const haveStreamAccess = checkHaveAccess(
+        PermissionEnum.VIEW_STREAM,
+        null,
+        "api_level_permission",
+      );
+      const haveLevelAccess = checkHaveAccess(
+        PermissionEnum.VIEW_LEVEL,
+        null,
+        "api_level_permission",
+      );
+      const haveSalaryTopicAccess = checkHaveAccess(
+        PermissionEnum.VIEW_SALARY_TOPIC,
+        null,
+        "api_level_permission",
+      );
+      const haveInventoryProductAccess = checkHaveAccess(
+        PermissionEnum.VIEW_PRODUCT,
+        null,
+        "api_level_permission",
+      );
+      const haveInventoryVendorAccess = checkHaveAccess(
+        PermissionEnum.VIEW_VENDOR,
+        null,
+        "api_level_permission",
+      );
+      await Promise.all([
+        haveInventoryProductAccess &&
+          handlers.getInventoryProductOptionHandler(),
+        haveInventoryVendorAccess && handlers.getInventoryVendorOptionHandler(),
+        haveRoomAccess && handlers.getRoomOptionsHandler(),
+        haveFeeCategoryAccess && handlers.getFeeCategoryOptionsHandler(),
+        haveRackAccess && handlers.getRackOptionsHandler(),
+        !isSuperAdmin && handlers.getInformationHandler(),
+        haveSectionAccess && handlers.getSectionOptionsHandler(),
+        haveGradeAccess && handlers.getGradeOptionsHandler(),
+        haveHouseAccess && handlers.getHouseOptionsHandler(),
+        haveYearAccess && handlers.getYearOptionsHandler(),
+        haveBankAccess && handlers.getBankOptionsHandler(),
+        haveSubjectAccess && handlers.getSubjectOptionsHandler(),
+        haveExamTypeAccess && handlers.getExamTypeOptionsHandler(),
+        haveExamAccess && handlers.getExamOptionsHandler(),
+        haveQuestionCategoryAccess &&
+          handlers.getQuestionCategoryOptionsHandler(),
+        haveStaffAccess && handlers.getStaffOptionsHandler(),
+        haveBookAccess && handlers.getBookOptionsHandler(),
+        isOnlyAdmin && handlers.getUserLevelOptionHandler(),
+        haveStreamAccess && handlers.getStreamOptionsHandler(),
+        haveLevelAccess && handlers.getGradeLevelOptionsHandler(),
+        haveSalaryTopicAccess && handlers.getSalaryTopicHandler(),
+        !isSuperAdmin && handlers?.getUserOptionHandler(),
+        handlers?.getLocalLevelOptionsHandler(),
+        handlers?.getDistrictOptionsHandler(),
+        handlers?.getProvinceOptionsHandler(),
+      ]);
+    })();
+  }, [isAuthenticated]);
 
   const showPasswordChangeModal = (() => {
     if (!isAuthenticated) return false;

@@ -99,6 +99,11 @@ const PageLinks = {
     create: "/question/category/create",
     edit: (id: string) => `/question/category/edit/${id}`,
   },
+  tenant: {
+    list: "/tenant",
+    create: "/tenant/create",
+    edit: (id: string) => `/tenant/edit/${id}`,
+  },
   question: {
     list: "/question",
     generateQuestion: "/question/generate",

@@ -29,6 +29,7 @@ function ProfileDetailsPage() {
   const RoleIcon = getIconHelper(IconTypeEnum.KEY);
   const { checkRoleType } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
   const onEditHandler = () => {
     if (isStudent) {
       navigate(PageLinks.student.editProfile);
@@ -112,35 +113,37 @@ function ProfileDetailsPage() {
         </div>
         <div className={"flex flex-col gap-5"}>
           {/*Organization details*/}
-          <div
-            className={
-              "flex flex-col gap-2 bg-white shadow-sm p-3 border rounded-xl"
-            }
-          >
-            <h2 className={"font-semibold text-[16px] text-gray-500 "}>
-              Organization Information
-            </h2>
-            <div className={"flex items-start gap-5"}>
-              <div>
-                <img
-                  alt={"organization-image"}
-                  src={profileDetails?.tenant?.logo}
-                  className={"h-[80px] w-[80px]"}
-                />
-              </div>
-              <div className={"flex flex-col gap-1"}>
-                <b>{profileDetails?.tenant?.name}</b>
-                <div className={"flex items-center gap-2"}>
-                  <EmailIcon className={"text-gray-500 text-[16px]"} />
-                  <span>{profileDetails?.tenant?.email || "-"}</span>
-                </div>{" "}
-                <div className={"flex items-center gap-2"}>
-                  <PhoneIcon className={"text-gray-500 text-[16px]"} />
-                  <span>{profileDetails?.tenant?.contact_number}</span>
+          {!isSuperAdmin && (
+            <div
+              className={
+                "flex flex-col gap-2 bg-white shadow-sm p-3 border rounded-xl"
+              }
+            >
+              <h2 className={"font-semibold text-[16px] text-gray-500 "}>
+                Organization Information
+              </h2>
+              <div className={"flex items-start gap-5"}>
+                <div>
+                  <img
+                    alt={"organization-image"}
+                    src={profileDetails?.tenant?.logo}
+                    className={"h-[80px] w-[80px]"}
+                  />
+                </div>
+                <div className={"flex flex-col gap-1"}>
+                  <b>{profileDetails?.tenant?.name}</b>
+                  <div className={"flex items-center gap-2"}>
+                    <EmailIcon className={"text-gray-500 text-[16px]"} />
+                    <span>{profileDetails?.tenant?.email || "-"}</span>
+                  </div>{" "}
+                  <div className={"flex items-center gap-2"}>
+                    <PhoneIcon className={"text-gray-500 text-[16px]"} />
+                    <span>{profileDetails?.tenant?.contact_number}</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
           {/*  academic details*/}
           {isStudent && (
             <div

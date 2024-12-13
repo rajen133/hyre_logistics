@@ -5,9 +5,10 @@ import {
   IconTypeEnum,
   NotificationCategoryEnum,
   NotificationInterface,
+  RoleTypeEnum,
 } from "interfaces";
 import Popup from "reactjs-popup";
-import { useDateHook } from "hooks";
+import { useAuthorizationHook, useDateHook } from "hooks";
 import { MyButton } from "components";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
@@ -21,11 +22,13 @@ function MyNotificationModal() {
     seenNotificationHandler,
     getMyNotificationHandler,
   } = useContext(MyNotificationContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
   useEffect(() => {
-    if (!isFetchedAlready) {
+    if (!isFetchedAlready && !isSuperAdmin) {
       getMyNotificationHandler();
     }
-  }, [isFetchedAlready]);
+  }, [isFetchedAlready, isSuperAdmin]);
 
   const NotificationIcon = getIconHelper(IconTypeEnum.NOTIFICATION);
   const { systemFormatDate } = useDateHook();

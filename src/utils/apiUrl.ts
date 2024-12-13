@@ -12,6 +12,11 @@ export default {
     post_login: "/admin/api/v1/login",
     post_changePassword: "/admin/api/v1/password/change",
   },
+  utils: {
+    get_district: "/admin/api/v1/districts",
+    get_localLevel: "/admin/api/v1/local-levels",
+    get_province: "/admin/api/v1/provinces",
+  },
   forgotPassword: {
     post_search: "/admin/api/v1/forgot-password/search/user",
     post_validate_send_otp: "/admin/api/v1/forgot-password/validate-user",
@@ -117,6 +122,13 @@ export default {
     put_edit: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
     delete: (itemID: string) => `/calendar/api/v1/events/${itemID}`,
     get_lists_dashboard: "/calendar/api/v1/events/dashboard",
+  },
+  tenant: {
+    get_lists: "/admin/api/v1/tenants",
+    post_add: "/admin/api/v1/tenants",
+    get_details: (itemID: string) => `/admin/api/v1/tenants/${itemID}`,
+    put_edit: (itemID: string) => `/admin/api/v1/tenants/${itemID}`,
+    delete: (itemID: string) => `/admin/api/v1/tenants/${itemID}`,
   },
   studentAttendance: {
     get_lists: "/attendance/api/v1/student-attendances",

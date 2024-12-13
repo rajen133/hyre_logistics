@@ -4,7 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 
 import Logo from "assets/images/gsLogo.png";
 
-import { IconTypeEnum, NavLinkInterface } from "interfaces";
+import { IconTypeEnum, NavLinkInterface, RoleTypeEnum } from "interfaces";
 import { NavLinks, PageLinks } from "routes";
 import { useAuthorizationHook } from "hooks";
 import { getIconHelper } from "utils";
@@ -18,7 +18,8 @@ function SideNavComponent() {
   } = useContext(AppContext);
   const navigate = useNavigate();
   const [globalActiveState, setGlobalActiveState] = useState(null);
-  const { getAuthorizeNavLinks } = useAuthorizationHook();
+  const { getAuthorizeNavLinks, checkRoleType } = useAuthorizationHook();
+  const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
   const authorizedNavLinks = useMemo(() => {
     return getAuthorizeNavLinks(NavLinks);
   }, [
@@ -49,15 +50,19 @@ function SideNavComponent() {
             className={"w-[40px] h-[40px] object-contain bg-white rounded-md"}
           />
           <div className={"flex flex-col"}>
-            <span
-              title={profileDetails?.tenant?.name}
-              className={
-                "font-displaySemiBold uppercase text-[14px] text-black "
-              }
-            >
-              {profileDetails?.tenant?.name?.slice(0, 15)}
-              {profileDetails?.tenant?.name?.length > 15 ? "..." : ""}
-            </span>
+            {isSuperAdmin ? (
+              <span>GSCAPS</span>
+            ) : (
+              <span
+                title={profileDetails?.tenant?.name}
+                className={
+                  "font-displaySemiBold uppercase text-[14px] text-black "
+                }
+              >
+                {profileDetails?.tenant?.name?.slice(0, 15)}
+                {profileDetails?.tenant?.name?.length > 15 ? "..." : ""}
+              </span>
+            )}
           </div>
         </div>
         <div className={"flex flex-col gap-1"}>

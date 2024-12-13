@@ -17,7 +17,7 @@ function EditDepositForm({ hideStudent }: { hideStudent?: boolean }) {
         <div className={"flex items-start gap-2"}>
           {[
             { name: "Deposit", value: DepositTypeEnum.DEPOSIT },
-            { name: "Withdraw", value: DepositTypeEnum.WITHDRAW },
+            // { name: "Withdraw", value: DepositTypeEnum.WITHDRAW },
           ].map((e, key) => {
             return (
               <MyCheckInput
