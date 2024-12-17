@@ -36,7 +36,7 @@ function EditNoticePage() {
   const submitHandler = async (values: any, actions: any) => {
     let payload: EventInterface = { ...values };
     let activeYear = yearOptions?.find(
-      (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1,
+      (e) => e?.year_type === YearTypeEnum.ACADEMIC && e?.status == 1,
     );
     payload.year_id = activeYear?.id;
     if (payload?.hasOwnProperty("grade_id")) {

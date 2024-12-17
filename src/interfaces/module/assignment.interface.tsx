@@ -45,6 +45,7 @@ export interface AssignmentInterface extends GradeGroupFieldInterface {
   allow_publish_to_forum: number;
   query_id?: string;
   added_by?: string;
+  send_notification: boolean;
   submission_count: {
     [AssignmentStatusEnum.PENDING]: number;
     [AssignmentStatusEnum.REDO]: number;

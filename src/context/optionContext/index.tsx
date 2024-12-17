@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useState } from "react";
 
 import {
+  CountryEnum,
   ExamTypesInterface,
+  FiscalYearInterface,
   HouseInterface,
   InformationInterface,
   StudentInterface,
   YearInterface,
+  YearTypeEnum,
 } from "interfaces";
 import { Api } from "services";
 import { apiUrl } from "utils";
@@ -39,14 +42,12 @@ export const OptionContext = createContext<OptionContextInterface>({
     usersDetailsObject: {},
     salaryTopicOptionsObject: {},
     studentOptionsObject: {},
-    districtOptionsObject: {},
-    localLevelOptionsObject: {},
     provinceOptionsObject: {},
+    localLevelOptionsObject: {},
+    districtOptionsObject: {},
+    fiscalYearOptionsObject: {},
   },
   options: {
-    districtOptions: [],
-    provinceOptions: [],
-    localLevelOptions: [],
     inventoryProductOptions: [],
     inventoryVendorOptions: [],
     feeCategoryOptions: [],
@@ -55,7 +56,6 @@ export const OptionContext = createContext<OptionContextInterface>({
     streamOptions: [],
     gradeLevelOptions: [],
     userLevels: [],
-    yearType: [],
     staffOptions: [],
     gradeOptions: [],
     yearOptions: [],
@@ -71,8 +71,13 @@ export const OptionContext = createContext<OptionContextInterface>({
     roomOptions: [],
     bookOptions: [],
     salaryTopicOptions: [],
+    districtOptions: [],
+    provinceOptions: [],
+    localLevelOptions: [],
+    fiscalYearOptions: [],
   },
   handlers: {
+    getFiscalYearOptionsHandler() {},
     getInventoryProductOptionHandler() {},
     getInventoryVendorOptionHandler() {},
     getFeeCategoryOptionsHandler() {},
@@ -84,7 +89,6 @@ export const OptionContext = createContext<OptionContextInterface>({
     getBookOptionsHandler() {},
     getRoomOptionsHandler() {},
     getRackOptionsHandler() {},
-    getYearTypeOptionsHandler() {},
     getStaffOptionsHandler() {},
     getSubjectOptionsHandler() {},
     getYearOptionsHandler() {},
@@ -111,12 +115,15 @@ const OptionProvider = ({ children }) => {
   } = useContext(AppContext);
 
   const [districtOptions, setDistrictOptions] = useState([]);
+  const [fiscalYearOptions, setFiscalYearOptions] = useState<
+    FiscalYearInterface[]
+  >([]);
   const [provinceOptions, setProvinceOptions] = useState([]);
   const [localLevelOptions, setLocalLevelOptions] = useState([]);
   const [districtOptionsObject, setDistrictOptionsObject] = useState({});
   const [localLevelOptionsObject, setLocalLevelOptionsObject] = useState({});
   const [provinceOptionsObject, setProvinceOptionsObject] = useState({});
-  const [yearType, setYearType] = useState([]);
+  const [fiscalYearOptionsObject, setFiscalYearOptionsObject] = useState({});
   const [smsPackageOptions, setSMSPackageOptions] = useState([]);
   const [staffOptions, setStaffOptions] = useState([]);
   const [gradeOptions, setGradeOptions] = useState([]);
@@ -172,16 +179,23 @@ const OptionProvider = ({ children }) => {
   const { getApi, postApi } = Api();
 
   const handlers = {
-    getYearTypeOptionsHandler: async () => {
-      try {
-        const res = await getApi(apiUrl.yearType.get_yearType);
-        setYearType(res?.data);
-      } catch (err) {}
-    },
     getSMSPackageOptionsHandler: async () => {
       try {
         const res = await getApi(apiUrl.auth.get_sms_package);
         setSMSPackageOptions(res?.data);
+      } catch (err) {}
+    },
+    getFiscalYearOptionsHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.year.get_fiscalYears);
+        setFiscalYearOptions(res?.data);
+        let object = {};
+        res.data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setFiscalYearOptionsObject(object);
       } catch (err) {}
     },
     getUserOptionHandler: async () => {
@@ -619,6 +633,7 @@ const OptionProvider = ({ children }) => {
       provinceOptionsObject,
       districtOptionsObject,
       localLevelOptionsObject,
+      fiscalYearOptionsObject,
     },
     options: {
       feeCategoryOptions,
@@ -626,7 +641,6 @@ const OptionProvider = ({ children }) => {
       streamOptions,
       gradeLevelOptions,
       userLevels,
-      yearType,
       subjectOptions,
       gradeOptions,
       yearOptions,
@@ -648,6 +662,7 @@ const OptionProvider = ({ children }) => {
       districtOptions,
       localLevelOptions,
       provinceOptions,
+      fiscalYearOptions,
     },
     handlers,
   };

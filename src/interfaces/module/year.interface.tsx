@@ -1,4 +1,4 @@
-import { YearTypeEnum } from "./general.enum";
+import { CountryEnum, YearTypeEnum } from "./general.enum";
 export enum YearEnumStatus {
   ACTIVE = 1,
   IN_ACTIVE = 0,
@@ -6,14 +6,16 @@ export enum YearEnumStatus {
 export interface YearInterface {
   name: string;
   code: string;
-  year_type_id: string;
   grade_id: string;
   status: YearEnumStatus;
   id: string;
-  year_type: YearTypeInterface;
+  year_type: YearTypeEnum;
 }
-export interface YearTypeInterface {
-  name: string;
+export interface FiscalYearInterface {
   id: string;
-  code: YearTypeEnum;
+  name: string;
+  added_by: string;
+  year_type: YearTypeEnum | string;
+  country: CountryEnum | string;
+  status: "active" | "inactive";
 }

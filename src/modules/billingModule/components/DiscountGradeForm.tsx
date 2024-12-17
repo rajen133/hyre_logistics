@@ -11,7 +11,7 @@ import {
 import { AppContext, OptionContext } from "context";
 import {
   commaSeparator,
-  decodeYearOptionsHandler,
+  decodeFiscalYearOptionsHandler,
   FiscalMonthConstant,
   getDiscountSummaryHandler,
   getFiscalMonthOptionHandler,
@@ -37,7 +37,7 @@ import { StudentDiscountFormik } from "../helpers";
 
 function DiscountGradeForm() {
   const {
-    options: { yearOptions },
+    options: { fiscalYearOptions },
   } = useContext(OptionContext);
   const { getStudentFeeAlongWithDiscountHandler } =
     useContext(DiscountFeeContext);
@@ -160,10 +160,8 @@ function DiscountGradeForm() {
             <MySelectField
               inputSize={"sm"}
               option={{
-                selectOptions: decodeYearOptionsHandler(
-                  yearOptions,
-                  YearTypeEnum.FISCAL,
-                ),
+                selectOptions:
+                  decodeFiscalYearOptionsHandler(fiscalYearOptions),
               }}
               name={"year_id"}
               label={"Fiscal Year"}

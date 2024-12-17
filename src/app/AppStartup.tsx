@@ -5,6 +5,7 @@ import { isSkipChangePasswordCookieExists } from "utils";
 import { useAuthorizationHook } from "hooks";
 import {
   BusinessPermissionEnum,
+  CountryEnum,
   PermissionEnum,
   RoleTypeEnum,
   YearEnumStatus,
@@ -17,7 +18,7 @@ function AppStartup() {
     handlers: { getLibrarySettingHandler, setActiveYearHandler },
   } = useContext(AppContext);
   const {
-    options: { yearOptions },
+    options: { yearOptions, fiscalYearOptions },
     handlers,
   } = useContext(OptionContext);
   const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
@@ -40,12 +41,13 @@ function AppStartup() {
       const academicActiveYear = yearOptions?.find(
         (e) =>
           e?.status === YearEnumStatus.ACTIVE &&
-          e?.year_type?.code === YearTypeEnum.ACADEMIC,
+          e?.year_type === YearTypeEnum.ACADEMIC,
       );
-      const fiscalActiveYear = yearOptions?.find(
+      const fiscalActiveYear = fiscalYearOptions?.find(
         (e) =>
-          e?.status === YearEnumStatus.ACTIVE &&
-          e?.year_type?.code === YearTypeEnum.FISCAL,
+          e?.status === "active" &&
+          e?.year_type === YearTypeEnum.FISCAL &&
+          e?.country == CountryEnum.NEPAL,
       );
       if (academicActiveYear) {
         setActiveYearHandler(academicActiveYear?.id);
@@ -168,6 +170,7 @@ function AppStartup() {
         haveGradeAccess && handlers.getGradeOptionsHandler(),
         haveHouseAccess && handlers.getHouseOptionsHandler(),
         haveYearAccess && handlers.getYearOptionsHandler(),
+        handlers.getFiscalYearOptionsHandler(),
         haveBankAccess && handlers.getBankOptionsHandler(),
         haveSubjectAccess && handlers.getSubjectOptionsHandler(),
         haveExamTypeAccess && handlers.getExamTypeOptionsHandler(),

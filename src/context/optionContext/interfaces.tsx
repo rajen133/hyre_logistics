@@ -2,7 +2,6 @@ import {
   GradeInterface,
   SubjectInterface,
   YearInterface,
-  YearTypeInterface,
   SectionInterface,
   HouseInterface,
   InformationInterface,
@@ -27,11 +26,11 @@ import {
   DistrictInterface,
   ProvinceInterface,
   LocalLevelInterface,
+  FiscalYearInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
   options: {
-    yearType: YearTypeInterface[];
     inventoryProductOptions: InventoryProductInterface[];
     inventoryVendorOptions: InventoryVendorInterface[];
     yearOptions: YearInterface[];
@@ -58,10 +57,14 @@ export interface OptionContextInterface {
     districtOptions: DistrictInterface[];
     provinceOptions: ProvinceInterface[];
     localLevelOptions: LocalLevelInterface[];
+    fiscalYearOptions: FiscalYearInterface[];
   };
   optionObjects: {
     provinceOptionsObject: {
       [id: string]: ProvinceInterface;
+    };
+    fiscalYearOptionsObject: {
+      [id: string]: FiscalYearInterface;
     };
     localLevelOptionsObject: {
       [id: string]: LocalLevelInterface;
@@ -148,8 +151,8 @@ export interface OptionContextInterface {
       students?: StudentInterface[];
       id?: string;
     }): any;
-    getYearTypeOptionsHandler(): any;
     getLocalLevelOptionsHandler(): any;
+    getFiscalYearOptionsHandler(): any;
     getDistrictOptionsHandler(): any;
     getProvinceOptionsHandler(): any;
     getSMSPackageOptionsHandler(): any;

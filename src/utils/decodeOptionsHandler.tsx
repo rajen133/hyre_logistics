@@ -6,6 +6,7 @@ import {
   BloodGroupTypeEnum,
   BookConditionEnum,
   BookInterface,
+  CountryEnum,
   DistrictInterface,
   EventTypeEnum,
   EventVisibilityEnum,
@@ -13,6 +14,7 @@ import {
   ExamTypesInterface,
   FeeCategoryInterface,
   FiscalMonthEnum,
+  FiscalYearInterface,
   GradeExamInterface,
   GradeInterface,
   GradeSubjectInterface,
@@ -24,6 +26,7 @@ import {
   LeaveRequestStatusEnum,
   LevelInterface,
   LocalLevelInterface,
+  MaritalStatusEnum,
   PaymentMethodEnum,
   ProvinceInterface,
   QuestionCategoryInterface,
@@ -43,20 +46,9 @@ import {
   WeekEnum,
   YearInterface,
   YearTypeEnum,
-  YearTypeInterface,
 } from "interfaces";
 import { getFullNameHandler } from "./utilsHandler";
 
-export const decodeYearTypeOptionsHandler = (
-  data: YearTypeInterface[],
-): SelectOptionInterface[] => {
-  return data?.map((e) => {
-    return {
-      label: e?.name,
-      value: e?.id,
-    };
-  });
-};
 export const decodeStaffOptionsHandler = (
   data: StaffInterface[],
 ): SelectOptionInterface[] => {
@@ -99,15 +91,25 @@ export const decodeSMSPackageOptionsHandler = (
 };
 export const decodeYearOptionsHandler = (
   data: YearInterface[],
-  yearType?: YearTypeEnum,
 ): SelectOptionInterface[] => {
-  if (yearType) {
-    data = data?.filter((e) => e?.year_type?.code === yearType);
-  }
+  data = data?.filter((e) => e?.year_type === YearTypeEnum.ACADEMIC);
   return data?.map((e) => {
     return {
       label: e?.name,
       value: e?.id,
+    };
+  });
+};
+export const decodeFiscalYearOptionsHandler = (
+  data: FiscalYearInterface[],
+  country: CountryEnum = CountryEnum.NEPAL,
+  selectionField: "name" | "id" = "id",
+): SelectOptionInterface[] => {
+  data = data?.filter((e) => e?.country === country);
+  return data?.map((e) => {
+    return {
+      label: e?.name,
+      value: selectionField == "id" ? e?.id : e?.name,
     };
   });
 };
@@ -611,5 +613,11 @@ export const getFiscalMonthOptionHandler = (): SelectOptionInterface[] => {
     { label: "Baishakh", value: FiscalMonthEnum.BAISHAKH },
     { label: "Jestha", value: FiscalMonthEnum.JESTHA },
     { label: "Ashad", value: FiscalMonthEnum.ASHAD },
+  ];
+};
+export const getMaritalStatusHandler = (): SelectOptionInterface[] => {
+  return [
+    { label: "Married", value: MaritalStatusEnum.MARRIED },
+    { label: "Single", value: MaritalStatusEnum.SINGLE },
   ];
 };

@@ -4,7 +4,7 @@ import { Form, Formik } from "formik";
 import { useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
-import { ParamsStringEnum, YearTypeEnum } from "interfaces";
+import { ParamsStringEnum } from "interfaces";
 import {
   BoxModal,
   FormSubmitButtonsComponent,
@@ -15,8 +15,8 @@ import {
 import { AppContext, OptionContext } from "context";
 import { usePageQueryHook } from "hooks";
 import {
+  decodeFiscalYearOptionsHandler,
   decodeSalaryTopicOptionsHandler,
-  decodeYearOptionsHandler,
   getFiscalMonthOptionHandler,
 } from "utils";
 
@@ -35,7 +35,7 @@ function EditSalaryPage() {
     handlers: { editDetailsHandler, getDetailsHandler, getListsHandler },
   } = useContext(SalaryContext);
   const {
-    options: { salaryTopicOptions, yearOptions },
+    options: { salaryTopicOptions, fiscalYearOptions },
   } = useContext(OptionContext);
   const { staff_id, navigateWithReturnURL } = usePageQueryHook();
 
@@ -81,10 +81,8 @@ function EditSalaryPage() {
                 isRequired
                 label={"Fiscal Year"}
                 option={{
-                  selectOptions: decodeYearOptionsHandler(
-                    yearOptions,
-                    YearTypeEnum.FISCAL,
-                  ),
+                  selectOptions:
+                    decodeFiscalYearOptionsHandler(fiscalYearOptions),
                 }}
               />
               <MySelectField

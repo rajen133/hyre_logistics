@@ -26,6 +26,7 @@ export interface FilterComponentInterface {
     haveDateRangeFilter?: boolean;
     haveStaffFilter?: boolean;
     yearType?: YearTypeEnum;
+    fiscalYearSelectValue?: "name" | "id";
     customSelectFields?: {
       name: string;
       options: SelectOptionInterface[];
@@ -33,6 +34,8 @@ export interface FilterComponentInterface {
       placeholder?: string;
       isCreatable?: boolean;
       isMultiple?: boolean;
+      isRequired?: boolean;
+      errorMessage?: string;
       defaultValue?: string;
       callbackHandler?(value: string): any;
     }[];

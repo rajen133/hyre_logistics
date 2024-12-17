@@ -1,12 +1,12 @@
 import React, { useContext } from "react";
-import { IconTypeEnum, YearTypeEnum } from "interfaces";
+import { IconTypeEnum } from "interfaces";
 import { OptionContext } from "context";
 import { MyCheckInput, MySelectField, MyTextField } from "components";
-import { capitalizeAfterSpace, decodeYearOptionsHandler } from "utils";
+import { capitalizeAfterSpace, decodeFiscalYearOptionsHandler } from "utils";
 
 function EditBasicSalaryForm() {
   const {
-    options: { yearOptions },
+    options: { fiscalYearOptions },
   } = useContext(OptionContext);
 
   return (
@@ -17,10 +17,7 @@ function EditBasicSalaryForm() {
           name={"year_id"}
           label={"Year"}
           option={{
-            selectOptions: decodeYearOptionsHandler(
-              yearOptions,
-              YearTypeEnum.FISCAL,
-            ),
+            selectOptions: decodeFiscalYearOptionsHandler(fiscalYearOptions),
           }}
         />
       </div>

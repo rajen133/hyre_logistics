@@ -23,6 +23,7 @@ export const AssignmentFormikValues = {
       time: values?.due_date && moment(values?.due_date)?.format("hh:mm"),
       submit_after_deadline: values?.submit_after_deadline || 0,
       is_compulsory: values?.is_compulsory || 0,
+      send_notification: values?.send_notification || false,
       file: values?.file || [],
     };
   },

@@ -1,19 +1,13 @@
 import React, { useContext } from "react";
-import {
-  AmountTypeEnum,
-  IconTypeEnum,
-  PolicyTypeEnum,
-  YearTypeEnum,
-} from "interfaces";
+import { AmountTypeEnum, IconTypeEnum, PolicyTypeEnum } from "interfaces";
 import { OptionContext } from "context";
 import { MyCheckInput, MySelectField, MyTextField } from "components";
-import { capitalizeAfterSpace, decodeYearOptionsHandler } from "utils";
+import { capitalizeAfterSpace, decodeFiscalYearOptionsHandler } from "utils";
 
 function EditRulePolicyForm() {
   const {
-    options: { yearOptions },
+    options: { fiscalYearOptions },
   } = useContext(OptionContext);
-  //   "value_type": "percentage"
   return (
     <>
       <div className={"grid grid-cols-2 gap-2 items-start"}>
@@ -22,10 +16,7 @@ function EditRulePolicyForm() {
           name={"year_id"}
           label={"Year"}
           option={{
-            selectOptions: decodeYearOptionsHandler(
-              yearOptions,
-              YearTypeEnum.FISCAL,
-            ),
+            selectOptions: decodeFiscalYearOptionsHandler(fiscalYearOptions),
           }}
         />
       </div>

@@ -148,8 +148,8 @@ export enum GenderTypeEnum {
   OTHER = 2,
 }
 export enum MaritalStatusEnum {
-  UN_MARRIED = 1,
-  MARRIED = 0,
+  SINGLE = "single",
+  MARRIED = "married",
 }
 
 export enum RelationshipType {

@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo } from "react";
 import dot from "dot-object";
 
 import {
+  decodeFiscalYearOptionsHandler,
   decodeGradeExamOptionsHandler,
   decodeGradeLevelOptionsHandler,
   decodeGradeOptionsHandler,
@@ -15,6 +16,7 @@ import { useFormikContext } from "formik";
 import { MySelectField } from "components";
 import { AppContext, OptionContext } from "context";
 import {
+  CountryEnum,
   GradeGroupFieldInterface,
   GradeInterface,
   YearTypeEnum,
@@ -31,6 +33,7 @@ interface PropsInterface {
   customInputStyle?: {
     width?: string;
   };
+  fiscalYearSelectionField?: "name" | "id";
   yearType?: YearTypeEnum;
   section?: fieldInterface;
   grade?: fieldInterface;
@@ -55,6 +58,7 @@ function GradeGroupForm({
   prefixName,
   grade_subject,
   grade_exam,
+  fiscalYearSelectionField,
   yearType = YearTypeEnum.ACADEMIC,
   shouldNotValidateField,
   showAttendanceSubject,
@@ -62,7 +66,7 @@ function GradeGroupForm({
   let { values, setFieldValue } = useFormikContext<GradeGroupFieldInterface>();
 
   const {
-    options: { yearOptions, gradeOptions },
+    options: { yearOptions, gradeOptions, fiscalYearOptions },
     optionObjects: {
       gradeOptionsObject,
       subjectOptionsObject,
@@ -443,7 +447,14 @@ function GradeGroupForm({
             width: customInputStyle?.width,
           }}
           option={{
-            selectOptions: decodeYearOptionsHandler(yearOptions, yearType),
+            selectOptions:
+              yearType == YearTypeEnum.FISCAL
+                ? decodeFiscalYearOptionsHandler(
+                    fiscalYearOptions,
+                    CountryEnum.NEPAL,
+                    fiscalYearSelectionField,
+                  )
+                : decodeYearOptionsHandler(yearOptions),
             defaultLabel: "Select Year",
             callbackHandler(value) {
               typeof year?.onChange === "function" && year?.onChange(value);

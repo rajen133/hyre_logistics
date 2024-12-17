@@ -11,7 +11,6 @@ import {
   EditSalaryTopicPage,
   SalaryTopicPage,
   TaxRulePage,
-  EditTaxRulePage,
   RulePolicyPage,
   EditRulePolicyPage,
   EmployeeBenefitsAndPayroll,
@@ -132,26 +131,6 @@ function Index() {
               business_permission={BusinessPermissionEnum.TAX_RULE_VIEW}
             >
               <TaxRulePage />
-            </AuthWrapper>
-          }
-        />
-        <Route
-          path={"create"}
-          element={
-            <AuthWrapper
-              business_permission={BusinessPermissionEnum.TAX_RULE_CREATE}
-            >
-              <EditTaxRulePage />
-            </AuthWrapper>
-          }
-        />
-        <Route
-          path={`edit/:${ParamsStringEnum.ID}`}
-          element={
-            <AuthWrapper
-              business_permission={BusinessPermissionEnum.TAX_RULE_UPDATE}
-            >
-              <EditTaxRulePage />
             </AuthWrapper>
           }
         />

@@ -1,18 +1,18 @@
 import React, { useContext } from "react";
 import { FormWrapperComponent, MySelectField, MyTextField } from "components";
-import { InformationEnum, YearTypeEnum } from "interfaces";
+import { InformationEnum } from "interfaces";
 import { useOptionHook } from "hooks";
 import {
   decodeInformationOptionsHandler,
   decodeSubjectOptionsHandler,
-  decodeYearOptionsHandler,
+  decodeFiscalYearOptionsHandler,
 } from "utils";
 import { OptionContext } from "context";
 import { AD_BSForm } from "contents";
 
 function ProfessionalForm() {
   const {
-    options: { yearOptions, subjectOptions },
+    options: { fiscalYearOptions, subjectOptions },
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const positionOptions = getInformationOptionHandler(InformationEnum.POSITION);
@@ -25,10 +25,7 @@ function ProfessionalForm() {
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MySelectField
             option={{
-              selectOptions: decodeYearOptionsHandler(
-                yearOptions,
-                YearTypeEnum.ACADEMIC,
-              ),
+              selectOptions: decodeFiscalYearOptionsHandler(fiscalYearOptions),
             }}
             inputSize={"sm"}
             name={"year_id"}

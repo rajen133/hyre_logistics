@@ -27,7 +27,7 @@ function SalaryTableColumn(
     handlers: { deleteHandler, getListsHandler },
   } = useContext(SalaryContext);
   const {
-    optionObjects: { salaryTopicOptionsObject, yearOptionsObject },
+    optionObjects: { salaryTopicOptionsObject, fiscalYearOptionsObject },
   } = useContext(OptionContext);
   const { navigateWithReturnURL } = usePageQueryHooks();
 
@@ -46,7 +46,9 @@ function SalaryTableColumn(
       title: "Fiscal Year",
       render(renderData, key) {
         return (
-          <span>{yearOptionsObject?.[renderData?.year_id]?.name || "-"}</span>
+          <span>
+            {fiscalYearOptionsObject?.[renderData?.year_id]?.name || "-"}
+          </span>
         );
       },
     },

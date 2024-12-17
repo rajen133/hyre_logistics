@@ -100,6 +100,7 @@ function AssignmentForm() {
           name={"submit_after_deadline"}
         />
         <MyCheckInput label={"Is Compulsory"} name={"is_compulsory"} />
+        <MyCheckInput label={"Send Notification"} name={"send_notification"} />
         <MyCheckInput
           label={"Allow publish to forum"}
           name={"allow_publish_to_forum"}

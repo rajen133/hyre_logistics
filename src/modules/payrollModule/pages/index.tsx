@@ -4,7 +4,6 @@ const SalaryTopicPage = lazy(() => import("./SalaryTopicPage"));
 const EditSalaryTopicPage = lazy(() => import("./EditSalaryTopicPage"));
 const EditBasicSalaryPage = lazy(() => import("./EditBasicSalaryPage"));
 const BasicSalaryPage = lazy(() => import("./BasicSalaryPage"));
-const EditTaxRulePage = lazy(() => import("./EditTaxRulePage"));
 const TaxRulePage = lazy(() => import("./TaxRulePage"));
 const RulePolicyPage = lazy(() => import("./RulePolicyPage"));
 const EditRulePolicyPage = lazy(() => import("./EditRulePolicyPage"));
@@ -25,7 +24,6 @@ export {
   EditSalaryTopicPage,
   BasicSalaryPage,
   EditBasicSalaryPage,
-  EditTaxRulePage,
   TaxRulePage,
   RulePolicyPage,
   EditRulePolicyPage,

@@ -195,7 +195,7 @@ function GeneralForm() {
             <MyCheckInput
               inputSize={"sm"}
               iconType={IconTypeEnum.RADIO}
-              defaultValue={MaritalStatusEnum?.UN_MARRIED}
+              defaultValue={MaritalStatusEnum?.SINGLE}
               label={"Unmarried"}
               name={"marital_status"}
             />

@@ -48,12 +48,6 @@ function YearTableColumns(): TableColumnInterface<YearInterface>[] {
       },
     },
     {
-      title: "Type",
-      render(renderData) {
-        return <span>{renderData?.year_type?.name}</span>;
-      },
-    },
-    {
       title: "Associated Grade",
       render(renderData) {
         return <span>{gradeOptionsObject[renderData?.grade_id]?.name}</span>;

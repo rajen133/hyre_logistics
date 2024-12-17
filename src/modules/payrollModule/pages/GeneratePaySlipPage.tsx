@@ -3,7 +3,7 @@ import React, { useContext } from "react";
 import { Form, Formik } from "formik";
 
 import { PageLinks } from "routes";
-import { YearTypeEnum } from "interfaces";
+import { CountryEnum, ParamsStringEnum } from "interfaces";
 import {
   BoxModal,
   FormSubmitButtonsComponent,
@@ -12,11 +12,13 @@ import {
 
 import { AppContext, OptionContext } from "context";
 import { usePageQueryHook } from "hooks";
-import { decodeYearOptionsHandler, getFiscalMonthOptionHandler } from "utils";
-
-import { SalaryContext } from "../context";
+import {
+  decodeFiscalYearOptionsHandler,
+  getFiscalMonthOptionHandler,
+} from "utils";
 import { PayslipFormik } from "../helpers";
 import { PayslipContext } from "../context/PayslipContext";
+import { useParams } from "react-router-dom";
 
 function GeneratePaySlipPage() {
   const {
@@ -26,9 +28,11 @@ function GeneratePaySlipPage() {
     handlers: { editDetailsHandler },
   } = useContext(PayslipContext);
   const {
-    options: { yearOptions },
+    options: { fiscalYearOptions },
   } = useContext(OptionContext);
-  const { staff_id, navigateWithReturnURL } = usePageQueryHook();
+  const { navigateWithReturnURL } = usePageQueryHook();
+  const params = useParams<ParamsStringEnum>();
+  const staffId = params?.id;
 
   const submitHandler = async (values: any, actions?: any) => {
     values.month = String(values.month);
@@ -48,7 +52,7 @@ function GeneratePaySlipPage() {
         <Formik
           enableReinitialize
           initialValues={PayslipFormik.initialValues({
-            // staff_id: staff_id,
+            staff_id: staffId,
             year_id: fiscalActiveYear,
           })}
           validationSchema={PayslipFormik.validationSchema}
@@ -61,9 +65,9 @@ function GeneratePaySlipPage() {
                 isRequired
                 label={"Fiscal Year"}
                 option={{
-                  selectOptions: decodeYearOptionsHandler(
-                    yearOptions,
-                    YearTypeEnum.FISCAL,
+                  selectOptions: decodeFiscalYearOptionsHandler(
+                    fiscalYearOptions,
+                    CountryEnum.NEPAL,
                   ),
                 }}
               />

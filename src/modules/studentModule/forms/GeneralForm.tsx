@@ -20,9 +20,9 @@ import {
 } from "interfaces";
 import { useAuthorizationHook, useOptionHook } from "hooks";
 import {
+  decodeFiscalYearOptionsHandler,
   decodeHouseOptionsHandler,
   decodeInformationOptionsHandler,
-  decodeYearOptionsHandler,
   getBloodGroupOptionsHandler,
 } from "utils";
 import { AppContext, OptionContext } from "context";
@@ -33,7 +33,7 @@ import { CheckStudentFormAccessClass } from "../helpers";
 function GeneralForm() {
   const { values, setFieldValue } = useFormikContext<StudentInterface>();
   const {
-    options: { yearOptions, houseOptions },
+    options: { fiscalYearOptions, houseOptions, yearOptions },
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
   const {
@@ -51,13 +51,15 @@ function GeneralForm() {
     );
   }, [values?.nationality]);
   useEffect(() => {
-    if (!values?.year_id) {
-      let activeYear = yearOptions?.find(
-        (e) => e?.year_type?.code === YearTypeEnum.ACADEMIC && e?.status == 1,
-      );
-      setFieldValue("year_id", activeYear?.id, false);
-      setFieldValue("admitted_year", activeYear?.code, false);
-    }
+    (async () => {
+      if (!values?.year_id) {
+        let activeYear = yearOptions?.find(
+          (e) => e?.year_type === YearTypeEnum.ACADEMIC && e?.status == 1,
+        );
+        await setFieldValue("year_id", activeYear?.id, false);
+        await setFieldValue("admitted_year", activeYear?.code, false);
+      }
+    })();
   }, [yearOptions]);
   useEffect(() => {
     if (!values?.nationality) {
@@ -188,10 +190,8 @@ function GeneralForm() {
                   inputSize={"sm"}
                   isRequired
                   option={{
-                    selectOptions: decodeYearOptionsHandler(
-                      yearOptions,
-                      YearTypeEnum.ACADEMIC,
-                    ),
+                    selectOptions:
+                      decodeFiscalYearOptionsHandler(fiscalYearOptions),
                   }}
                   abbreviation={"Current year"}
                   label={"Academic Year"}

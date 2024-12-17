@@ -168,6 +168,7 @@ export default {
   },
   year: {
     get_years: "/setting/api/v1/years",
+    get_fiscalYears: "/admin/api/v1/years",
     get_setActiveYears: (itemID: string) =>
       `/setting/api/v1/years/${itemID}/set-active`,
     post_addYear: "/setting/api/v1/years",
@@ -211,9 +212,6 @@ export default {
     delete_staff: (id: string) => `/record/api/v1/staff/${id}`,
     put_editStaff: (id: string) => `/record/api/v1/staff/${id}`,
     put_uploadProfileImage: `/record/api/v1/staff/update-image`,
-  },
-  yearType: {
-    get_yearType: "/setting/api/v1/year-types",
   },
   information: {
     get_information: "/setting/api/v1/information/",
@@ -373,11 +371,7 @@ export default {
     post_generate: "/payroll/api/v1/payslips",
   },
   tax_rule: {
-    get_lists: "/payroll/api/v1/tax-rules",
-    post_add: "/payroll/api/v1/tax-rules",
-    get_details: (item_id: string) => `/payroll/api/v1/tax-rules/${item_id}`,
-    put_edit: (itemID: string) => `/payroll/api/v1/tax-rules/${itemID}`,
-    delete: (itemID: string) => `/payroll/api/v1/tax-rules/${itemID}`,
+    get_lists: "/admin/api/v1/tax-rules",
   },
   payment: {
     get_list: "/billing/api/v1/payments",

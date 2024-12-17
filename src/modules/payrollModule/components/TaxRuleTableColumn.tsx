@@ -1,34 +1,10 @@
-import React, { useContext } from "react";
+import React from "react";
 
-import {
-  BusinessPermissionEnum,
-  TableColumnInterface,
-  TaxRuleInterface,
-} from "interfaces";
-import { OptionContext } from "context";
-import { useAuthorizationHook } from "hooks";
-import { MyMoreOptionButton } from "components";
+import { TableColumnInterface, TaxRuleInterface } from "interfaces";
 
-import { useNavigate } from "react-router-dom";
-import { PageLinks } from "routes";
-import { capitalizeAfterSpace, commaSeparator, MaritalOptionObj } from "utils";
+import { capitalizeAfterSpace, commaSeparator } from "utils";
 
-import { TaxRuleContext } from "../context";
-
-function TaxRuleTableColumn(
-  query: any,
-): TableColumnInterface<TaxRuleInterface>[] {
-  const {
-    handlers: { deleteHandler, getListsHandler },
-  } = useContext(TaxRuleContext);
-  const {
-    optionObjects: { yearOptionsObject },
-  } = useContext(OptionContext);
-  const { checkHaveAccess } = useAuthorizationHook();
-  const navigate = useNavigate();
-  const canDelete = checkHaveAccess(BusinessPermissionEnum.TAX_RULE_DELETE);
-  const canEdit = checkHaveAccess(BusinessPermissionEnum.TAX_RULE_UPDATE);
-
+function TaxRuleTableColumn(): TableColumnInterface<TaxRuleInterface>[] {
   return [
     {
       title: "S.N",
@@ -39,31 +15,7 @@ function TaxRuleTableColumn(
     {
       title: "Year",
       render(renderData) {
-        return <span>{yearOptionsObject[renderData?.year_id]?.name}</span>;
-      },
-    },
-    {
-      title: "Tax Slab",
-      render(renderData) {
-        return <span>{renderData?.tax_slab || 0}</span>;
-      },
-    },
-    {
-      title: "Base Amount",
-      render(renderData) {
-        return <span>{commaSeparator(renderData?.base_amount) || 0}</span>;
-      },
-    },
-    {
-      title: "Min Amount",
-      render(renderData) {
-        return <span>{commaSeparator(renderData?.min_amount) || 0}</span>;
-      },
-    },
-    {
-      title: "Max Amount",
-      render(renderData) {
-        return <span>{commaSeparator(renderData?.max_amount) || 0}</span>;
+        return <span>{renderData?.year}</span>;
       },
     },
     {
@@ -72,38 +24,35 @@ function TaxRuleTableColumn(
         return <span>{capitalizeAfterSpace(renderData?.marital_status)}</span>;
       },
     },
+
+    {
+      title: "Base Amount",
+      render(renderData) {
+        return <span>Rs. {commaSeparator(renderData?.base_amount) || 0}</span>;
+      },
+    },
+    {
+      title: "Min Amount",
+      render(renderData) {
+        return <span>Rs. {commaSeparator(renderData?.min_amount) || 0}</span>;
+      },
+    },
+    {
+      title: "Max Amount",
+      render(renderData) {
+        return <span>Rs. {commaSeparator(renderData?.max_amount) || 0}</span>;
+      },
+    },
     {
       title: "Tax (%)",
       render(renderData) {
         return <span>{renderData?.tax_percentage}%</span>;
       },
     },
-
     {
-      title: "Action",
+      title: "Tax Slab",
       render(renderData) {
-        return (
-          <MyMoreOptionButton
-            options={[
-              canEdit && {
-                name: "Edit",
-                handler() {
-                  navigate(PageLinks.taxRule.edit(renderData?.id));
-                },
-              },
-              canDelete && {
-                name: "Delete",
-                handler() {
-                  deleteHandler(renderData?.id, {
-                    onSuccess(): any {
-                      getListsHandler(query);
-                    },
-                  });
-                },
-              },
-            ]}
-          />
-        );
+        return <span>{renderData?.tax_slab || 0}</span>;
       },
     },
   ];

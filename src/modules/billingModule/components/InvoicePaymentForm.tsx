@@ -12,7 +12,7 @@ import {
   capitalizeAfterSpace,
   commaSeparator,
   decodeBankOptionsHandler,
-  decodeYearOptionsHandler,
+  decodeFiscalYearOptionsHandler,
   FiscalMonthConstant,
   getFiscalMonthOptionHandler,
   getPaymentMethodHandler,
@@ -32,8 +32,8 @@ import { getInvoicePaymentAmountDetails } from "../helpers";
 
 function InvoicePaymentForm() {
   const {
-    options: { yearOptions },
-    optionObjects: { yearOptionsObject, feeCategoryOptionsObject },
+    options: { fiscalYearOptions },
+    optionObjects: { yearOptionsObject },
   } = useContext(OptionContext);
   const { getInvoiceAlongWithPaymentHandler } = useContext(PaymentContext);
   const {
@@ -90,10 +90,8 @@ function InvoicePaymentForm() {
             <MySelectField
               inputSize={"sm"}
               option={{
-                selectOptions: decodeYearOptionsHandler(
-                  yearOptions,
-                  YearTypeEnum.FISCAL,
-                ),
+                selectOptions:
+                  decodeFiscalYearOptionsHandler(fiscalYearOptions),
               }}
               name={"year_id"}
               label={"Fiscal Year"}

@@ -4,41 +4,25 @@ import { Api } from "services";
 
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { useConfirmHook } from "hooks";
-import {
-  HandlerCallbackInterface,
-  ModuleDataContextInterface,
-  TaxRuleInterface,
-} from "interfaces";
-import { FormikHelpers } from "formik";
-import { AxiosResponse } from "axios";
+import { ModuleDataContextInterface, TaxRuleInterface } from "interfaces";
 
 export const TaxRuleContext = createContext<
   ModuleDataContextInterface<TaxRuleInterface>
 >({
-  isDetailsLoading: false,
   isLoading: false,
   lists: [],
-  details: undefined,
   handlers: {
     getListsHandler(query) {},
-    getDetailsHandler(itemId) {},
-    editDetailsHandler(values, actions, callback): any {},
-    deleteHandler(itemID: string, callback): any {},
   },
 });
 
 const DataContextProvider = ({ children }) => {
-  const { postApi, getApi, putApi, deleteApi } = Api();
-  const { confirm } = useConfirmHook();
+  const { getApi } = Api();
   const {
-    handlers: { setSuccessState, setErrorState, setLoadingState },
+    handlers: { setErrorState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
-  const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
-  const [isPaymentLoading, setPaymentLoading] = useState(false);
-  const [details, setDetails] = useState(null);
 
   const dataHandlers = {
     getListsHandler: async (query?: any) => {
@@ -55,87 +39,11 @@ const DataContextProvider = ({ children }) => {
         setLoading(false);
       }
     },
-    getDetailsHandler: async (itemId: string) => {
-      try {
-        setDetailsLoading(true);
-        setDetails(undefined);
-        let res = await getApi(apiUrl.tax_rule.get_details(itemId));
-        let data = res?.data;
-        setDetails(data);
-      } catch (err) {
-        setErrorState(true, err?.message);
-      } finally {
-        setDetailsLoading(false);
-      }
-    },
-    editDetailsHandler: async (
-      values: any,
-      actions: FormikHelpers<TaxRuleInterface>,
-      callback: HandlerCallbackInterface,
-    ) => {
-      try {
-        setLoadingState(true);
-        const isEdit = values?.id;
-        let res: AxiosResponse<any, any>, message: string;
-        if (isEdit) {
-          res = await putApi(apiUrl.tax_rule.put_edit(isEdit), values);
-          message = "Tax rule updated successfully";
-        } else {
-          res = await postApi(apiUrl.tax_rule.post_add, values);
-          message = "Tax rule added successfully";
-        }
-        if (typeof callback?.onSuccess === "function") {
-          await callback.onSuccess(res?.data);
-        }
-        setSuccessState(true, message);
-      } catch (err) {
-        if (typeof err?.message === "object") {
-          Object.keys(err?.message).map((e) => {
-            actions?.setFieldError(e, err?.message[e]?.join(","));
-          });
-        }
-        setErrorState(
-          true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
-        );
-      } finally {
-        setLoadingState(false);
-      }
-    },
-    deleteHandler: async (
-      itemsID: string,
-      callback: HandlerCallbackInterface,
-    ) => {
-      try {
-        const isConfirm = await confirm(
-          "Are you sure you want to delete this tax rule?",
-        );
-        if (!isConfirm) {
-          return;
-        }
-        setLoadingState(true);
-        let res = await deleteApi(apiUrl.tax_rule.delete(itemsID));
-        if (typeof callback?.onSuccess === "function") {
-          await callback.onSuccess(res?.data);
-        }
-        setSuccessState(true, "Tax rule deleted successfully");
-      } catch (err) {
-        setErrorState(true, err?.message);
-        if (typeof callback.onError === "function") {
-          await callback.onError(err);
-        }
-      } finally {
-        setLoadingState(false);
-      }
-    },
   };
 
   const contextValues = {
     isLoading,
-    isDetailsLoading,
-    details,
     lists,
-    isPaymentLoading,
     handlers: dataHandlers,
   };
 

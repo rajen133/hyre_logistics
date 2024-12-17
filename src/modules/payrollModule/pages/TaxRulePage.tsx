@@ -1,14 +1,14 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 
 import { useNavigate } from "react-router-dom";
 
-import { AuthWrapper, MyButton, TableComponent } from "components";
+import { FilterComponent, TableComponent } from "components";
 import { PageTemplate } from "templates";
-import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
-import { PageLinks } from "routes";
+import { CountryEnum, YearTypeEnum } from "interfaces";
 
 import { TaxRuleContext } from "../context";
 import { TaxRuleTableColumn } from "../components";
+import { getMaritalStatusHandler } from "utils";
 
 function TaxRulePage() {
   const navigate = useNavigate();
@@ -18,11 +18,8 @@ function TaxRulePage() {
     handlers: { getListsHandler },
   } = useContext(TaxRuleContext);
 
-  const TableColumns = TaxRuleTableColumn({});
+  const TableColumns = TaxRuleTableColumn();
 
-  useEffect(() => {
-    getListsHandler({});
-  }, []);
   return (
     <PageTemplate
       title={"Tax Rule"}
@@ -33,20 +30,36 @@ function TaxRulePage() {
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-end"}>
-          <AuthWrapper
-            hideChild={true}
-            business_permission={BusinessPermissionEnum.TAX_RULE_CREATE}
-          >
-            <MyButton
-              onClick={() => navigate(PageLinks.taxRule.create)}
-              size={"sm"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              colorType={"dark_blue"}
-            />
-          </AuthWrapper>
-        </div>
+        <FilterComponent
+          submitValidation={{
+            isYearRequired: true,
+          }}
+          inputFields={{
+            haveYearFilter: true,
+            yearType: YearTypeEnum.FISCAL,
+            fiscalYearSelectValue: "name",
+            customSelectFields: [
+              {
+                name: "marital_status",
+                isRequired: true,
+                errorMessage: "Marital status is required",
+                label: "Marital Status",
+                options: getMaritalStatusHandler(),
+              },
+            ],
+          }}
+          configuration={{
+            hideSubmitValuesInQuery: true,
+            doSubmitOnChange: true,
+            onSubmitHandler(values) {
+              getListsHandler({
+                country: CountryEnum.NEPAL,
+                marital_status: values?.marital_status,
+                year: values?.year_id,
+              });
+            },
+          }}
+        />
         <TableComponent
           loading={{
             isLoading: isLoading,

@@ -61,6 +61,7 @@ function FilterComponent({
     haveAttendanceSubjectFilter,
     haveDateRangeFilter,
     haveStaffFilter,
+    fiscalYearSelectValue,
   },
   submitValidation,
   custom_label,
@@ -195,14 +196,17 @@ function FilterComponent({
   };
 
   let customInputValidationSchema: any = useMemo(() => {
-    const requiredFields = customTextFields?.filter((e) => e?.isRequired);
+    const requiredFields = [
+      ...(customTextFields?.filter((e) => e?.isRequired) || []),
+      ...(customSelectFields?.filter((e) => e?.isRequired) || []),
+    ];
     return Object.fromEntries(
       requiredFields?.map((e) => [
         e?.name,
         yup.string().required(e?.errorMessage),
       ]) ?? [],
     );
-  }, [customTextFields]);
+  }, [customTextFields, customSelectFields]);
 
   const validationSchema = yup
     .object()
@@ -357,6 +361,7 @@ function FilterComponent({
                   level={{
                     hide: isStudentRole || !haveGradeGroupFilter,
                   }}
+                  fiscalYearSelectionField={fiscalYearSelectValue}
                   stream={{
                     hide: isStudentRole || !haveGradeGroupFilter,
                   }}
@@ -529,6 +534,7 @@ function FilterComponent({
                   customSelectFields?.map((e, key) => {
                     return (
                       <MySelectField
+                        isRequired={e?.isRequired}
                         isCreatable={e?.isCreatable}
                         key={key}
                         inputSize={"sm"}

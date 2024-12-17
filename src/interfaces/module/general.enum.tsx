@@ -34,6 +34,11 @@ export enum InformationEnum {
 }
 
 export enum YearTypeEnum {
-  ACADEMIC = "AC",
-  FISCAL = "FC",
+  ACADEMIC = "academic",
+  FISCAL = "fiscal",
+}
+
+export enum CountryEnum {
+  "UK" = "uk",
+  "NEPAL" = "nepal",
 }

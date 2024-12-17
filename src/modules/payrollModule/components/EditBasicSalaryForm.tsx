@@ -1,16 +1,14 @@
 import React, { useContext } from "react";
-import { YearTypeEnum } from "interfaces";
 import { OptionContext } from "context";
 import { MySelectField, MyTextField } from "components";
 import {
+  decodeFiscalYearOptionsHandler,
   decodeSalaryTopicOptionsHandler,
-  decodeYearOptionsHandler,
 } from "utils";
-import { useFormikContext } from "formik";
 
 function EditBasicSalaryForm() {
   const {
-    options: { salaryTopicOptions, yearOptions },
+    options: { salaryTopicOptions, fiscalYearOptions },
   } = useContext(OptionContext);
 
   return (
@@ -21,16 +19,13 @@ function EditBasicSalaryForm() {
           name={"year_id"}
           label={"Year"}
           option={{
-            selectOptions: decodeYearOptionsHandler(
-              yearOptions,
-              YearTypeEnum.FISCAL,
-            ),
+            selectOptions: decodeFiscalYearOptionsHandler(fiscalYearOptions),
           }}
         />
         <MySelectField
           isRequired
           name={"salary_topic_id"}
-          label={"Salary Category"}
+          label={"Salary Topic"}
           option={{
             selectOptions: decodeSalaryTopicOptionsHandler(salaryTopicOptions),
           }}

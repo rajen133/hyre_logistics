@@ -1,5 +1,6 @@
 import {
   AmountTypeEnum,
+  CountryEnum,
   FiscalMonthEnum,
   GenderTypeEnum,
   MaritalStatusEnum,
@@ -39,14 +40,14 @@ export interface PayslipInterface {
 
 export interface TaxRuleInterface {
   id?: string;
-  year_id: string;
-  tax_slab: number;
-  min_amount: number;
-  max_amount: number;
   base_amount: number;
-  gender: GenderTypeEnum;
-  marital_status: string;
+  country: CountryEnum;
+  marital_status: MaritalStatusEnum;
+  max_amount: number;
+  min_amount: number;
   tax_percentage: number;
+  tax_slab: number;
+  year: string;
 }
 
 export enum PolicyTypeEnum {

@@ -13,7 +13,7 @@ import { AppContext, OptionContext } from "context";
 
 import { YearFormikValue } from "../helpers";
 import { YearContext } from "../context";
-import { decodeGradeOptionsHandler, decodeYearTypeOptionsHandler } from "utils";
+import { decodeGradeOptionsHandler } from "utils";
 import { useNavigate, useParams } from "react-router-dom";
 import { PageLinks } from "routes";
 
@@ -28,8 +28,8 @@ function EditYearPage() {
     handlers: { editYearHandler, getYearDetailsHandler },
   } = useContext(YearContext);
   const {
-    options: { yearType, gradeOptions },
-    handlers: { getYearTypeOptionsHandler, getGradeOptionsHandler },
+    options: { gradeOptions },
+    handlers: { getGradeOptionsHandler },
   } = useContext(OptionContext);
   const editID = params.id;
   useEffect(() => {
@@ -37,7 +37,6 @@ function EditYearPage() {
       setLoadingState(true);
       await Promise.all([
         editID && getYearDetailsHandler(editID),
-        getYearTypeOptionsHandler(),
         getGradeOptionsHandler(),
       ]);
       setLoadingState(false);
@@ -74,15 +73,6 @@ function EditYearPage() {
             <Form className={"flex flex-col gap-5"}>
               <FormWrapperComponent>
                 <div className={"grid grid-cols-2 gap-5 items-start"}>
-                  <MySelectField
-                    isRequired
-                    label={"Year Type"}
-                    option={{
-                      selectOptions: decodeYearTypeOptionsHandler(yearType),
-                      defaultLabel: "Select year type",
-                    }}
-                    name={"year_type_id"}
-                  />
                   <MyTextField
                     isRequired
                     label={"Name"}
@@ -110,7 +100,7 @@ function EditYearPage() {
                 submitButton={{
                   isLoading: isSubmitting,
                 }}
-                isEdit={editID ? true : false}
+                isEdit={!!editID}
               />
             </Form>
           );
