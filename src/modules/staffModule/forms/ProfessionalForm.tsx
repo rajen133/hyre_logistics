@@ -6,13 +6,14 @@ import {
   decodeInformationOptionsHandler,
   decodeSubjectOptionsHandler,
   decodeFiscalYearOptionsHandler,
+  decodeYearOptionsHandler,
 } from "utils";
 import { OptionContext } from "context";
 import { AD_BSForm } from "contents";
 
 function ProfessionalForm() {
   const {
-    options: { fiscalYearOptions, subjectOptions },
+    options: { yearOptions, subjectOptions },
   } = useContext(OptionContext);
   const { getInformationOptionHandler } = useOptionHook();
   const positionOptions = getInformationOptionHandler(InformationEnum.POSITION);
@@ -25,7 +26,7 @@ function ProfessionalForm() {
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MySelectField
             option={{
-              selectOptions: decodeFiscalYearOptionsHandler(fiscalYearOptions),
+              selectOptions: decodeYearOptionsHandler(yearOptions),
             }}
             inputSize={"sm"}
             name={"year_id"}
