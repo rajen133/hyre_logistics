@@ -21,6 +21,8 @@ function DailyAggregateAttendancePage() {
   const { date } = usePageQueryHook();
 
   useEffect(() => {
+    if (!date) return;
+
     getDailyAggregateAttendanceReportHandler({
       order_by_grades: true,
       processed: true,

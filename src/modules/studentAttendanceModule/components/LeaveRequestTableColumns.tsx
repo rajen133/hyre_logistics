@@ -148,17 +148,11 @@ function LeaveRequestTableColumns({
     isForStaff && {
       title: "",
       render(renderData) {
-        const canEdit = renderData?.staff_id === profileDetails?.id;
+        const canDelete = renderData?.staff_id === profileDetails?.id;
         return (
           <MyMoreOptionButton
             options={[
-              {
-                name: "View",
-                handler(): any {
-                  openDetailsHandler(renderData?.id);
-                },
-              },
-              canEdit && {
+              canDelete && {
                 name: "Delete",
                 handler(): any {
                   deleteHandler(renderData?.id, {

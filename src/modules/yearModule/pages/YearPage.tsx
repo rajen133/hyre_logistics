@@ -9,6 +9,7 @@ import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 
 import { YearTableColumns } from "../components";
 import { YearContext } from "../context";
+import { AppContext } from "context";
 
 function YearPage() {
   const navigate = useNavigate();
@@ -17,6 +18,9 @@ function YearPage() {
     isLoading,
     handlers: { getYearsHandler },
   } = useContext(YearContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const YearTable = YearTableColumns();
 
   useEffect(() => {
@@ -32,20 +36,22 @@ function YearPage() {
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-end"}>
-          <AuthWrapper
-            hideChild
-            business_permission={BusinessPermissionEnum.YEAR_CREATE}
-          >
-            <MyButton
-              size={"sm"}
-              colorType={"dark_blue"}
-              name={"Add"}
-              iconType={IconTypeEnum.ADD}
-              onClick={() => navigate(PageLinks.year.createYear)}
-            />
-          </AuthWrapper>
-        </div>
+        {!profileDetails?.local_level_managed && (
+          <div className={"flex justify-end"}>
+            <AuthWrapper
+              hideChild
+              business_permission={BusinessPermissionEnum.YEAR_CREATE}
+            >
+              <MyButton
+                size={"sm"}
+                colorType={"dark_blue"}
+                name={"Add"}
+                iconType={IconTypeEnum.ADD}
+                onClick={() => navigate(PageLinks.year.createYear)}
+              />
+            </AuthWrapper>
+          </div>
+        )}
         <TableComponent
           loading={{
             isLoading: isLoading,

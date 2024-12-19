@@ -17,6 +17,7 @@ interface ProductContextInterface
   extends ModuleDataContextInterface<ProductRequestInterface> {
   approveProductRequestHandler(
     productId: string,
+    payload: any,
     callback?: HandlerCallbackInterface,
   ): any;
 }
@@ -32,7 +33,7 @@ export const ProductRequestContext = createContext<ProductContextInterface>({
     editDetailsHandler(values, actions, callback): any {},
     deleteHandler(itemID, callback): any {},
   },
-  approveProductRequestHandler(productId, callback): any {},
+  approveProductRequestHandler(productId, payload, callback): any {},
 });
 
 const DataContextProvider = ({ children }) => {
@@ -140,12 +141,14 @@ const DataContextProvider = ({ children }) => {
   const extraHandlers = {
     approveProductRequestHandler: async (
       productId: string,
+      payload: any,
       callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
         const res = await putApi(
           apiUrl.inventoryRequest.put_approveProductRequest(productId),
+          payload,
         );
 
         if (typeof callback?.onSuccess === "function") {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Route } from "react-router-dom";
 import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 
@@ -14,8 +14,12 @@ import {
 import ContextProvider from "./context";
 import { AssignSectionModal, ReplicateSubjectModal } from "./modal";
 import { AuthWrapper } from "components";
+import { AppContext } from "context";
 
 function Index() {
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   return (
     <Route path="/setup" Component={ContextProvider}>
       <Route path={"grades"}>
@@ -54,26 +58,30 @@ function Index() {
             }
           />
         </Route>
-        <Route
-          path={"create"}
-          element={
-            <AuthWrapper
-              business_permission={BusinessPermissionEnum.GRADE_CREATE}
-            >
-              <EditGradePage />
-            </AuthWrapper>
-          }
-        />
-        <Route
-          path={`edit/:${ParamsStringEnum.ID}`}
-          element={
-            <AuthWrapper
-              business_permission={BusinessPermissionEnum.GRADE_UPDATE}
-            >
-              <EditGradePage />
-            </AuthWrapper>
-          }
-        />
+        {!profileDetails?.local_level_managed && (
+          <Route
+            path={"create"}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.GRADE_CREATE}
+              >
+                <EditGradePage />
+              </AuthWrapper>
+            }
+          />
+        )}
+        {!profileDetails?.local_level_managed && (
+          <Route
+            path={`edit/:${ParamsStringEnum.ID}`}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.GRADE_UPDATE}
+              >
+                <EditGradePage />
+              </AuthWrapper>
+            }
+          />
+        )}
         <Route
           path={"assign-subjects"}
           element={

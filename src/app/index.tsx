@@ -7,6 +7,7 @@ import {
   PusherContextProvider,
   NotificationContextProvider,
   StudentLeaveRequestContextProvider,
+  StaffLeaveRequestContextProvider,
 } from "context";
 import { AuthRoutes } from "routes";
 import Layout from "layout";
@@ -22,14 +23,16 @@ const App = () => {
             <PusherContextProvider>
               <DashboardContextProvider>
                 <StudentLeaveRequestContextProvider>
-                  <NotificationContextProvider>
-                    <Layout>
-                      <Suspense fallback={<Loader />}>
-                        <AuthRoutes />
-                        <AppStartup />
-                      </Suspense>
-                    </Layout>
-                  </NotificationContextProvider>
+                  <StaffLeaveRequestContextProvider>
+                    <NotificationContextProvider>
+                      <Layout>
+                        <Suspense fallback={<Loader />}>
+                          <AuthRoutes />
+                          <AppStartup />
+                        </Suspense>
+                      </Layout>
+                    </NotificationContextProvider>
+                  </StaffLeaveRequestContextProvider>
                 </StudentLeaveRequestContextProvider>
               </DashboardContextProvider>
             </PusherContextProvider>

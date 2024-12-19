@@ -18,7 +18,7 @@ import {
   StudentLeaveRequestContext,
   StaffLeaveRequestContext,
 } from "context";
-import { useAuthorizationHook, useOptionHook } from "hooks";
+import { useAuthorizationHook, useOptionHook, usePageQueryHook } from "hooks";
 import { InformationEnum, RoleTypeEnum } from "interfaces";
 import {
   decodeInformationOptionsHandler,
@@ -26,6 +26,7 @@ import {
 } from "utils";
 
 import { LeaveRequestFormik } from "../helpers";
+import { PageLinks } from "routes";
 
 function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
   const {
@@ -42,10 +43,15 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
     state: { profileDetails, activeYear },
   } = useContext(AppContext);
   const { checkRoleType } = useAuthorizationHook();
+  const { navigateToReturnURL } = usePageQueryHook();
   const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
   const navigate = useNavigate();
   const closeHandler = () => {
-    navigate(-1);
+    navigateToReturnURL(
+      isForStaff
+        ? PageLinks.leaveRequest.staffLeaveRequest
+        : PageLinks.leaveRequest.studentLeaveRequest,
+    );
   };
   const { getInformationOptionHandler } = useOptionHook();
   const leaveOptions = getInformationOptionHandler(InformationEnum.LEAVE_TYPE);
@@ -112,54 +118,60 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
               : LeaveRequestFormik.studentValidationSchema
           }
         >
-          <Form className={"flex flex-col gap-3"}>
-            {isForStaff && isAdmin && (
-              <MySelectField
-                inputSize={"sm"}
-                name={"staff_id"}
-                label={"Staff"}
-                isRequired
-                option={{
-                  selectOptions: decodeStaffOptionsHandler(staffOptions),
-                }}
-              />
-            )}
-            <div>
-              <div className={"grid grid-cols-2 gap-2"}>
-                <AD_BSForm
-                  isRequired
-                  inputSize={"sm"}
-                  name={"from"}
-                  label={"From"}
-                />
-                <AD_BSForm inputSize={"sm"} name={"to"} label={"To"} />
-              </div>
-              {!isForStaff ?? (
-                <i className={"text-gray-500 text-[12px]"}>
-                  For single day, please select from date only.
-                </i>
-              )}
-            </div>
-            {isForStaff && (
-              <MySelectField
-                inputSize={"sm"}
-                name={"leave_type_id"}
-                label={"Leave type"}
-                isRequired
-                option={{
-                  selectOptions: decodeInformationOptionsHandler(leaveOptions),
-                }}
-              />
-            )}
+          {({ errors }) => {
+            console.log(errors);
+            return (
+              <Form className={"flex flex-col gap-3"}>
+                {isForStaff && isAdmin && (
+                  <MySelectField
+                    inputSize={"sm"}
+                    name={"staff_id"}
+                    label={"Staff"}
+                    isRequired
+                    option={{
+                      selectOptions: decodeStaffOptionsHandler(staffOptions),
+                    }}
+                  />
+                )}
+                <div>
+                  <div className={"grid grid-cols-2 gap-2"}>
+                    <AD_BSForm
+                      isRequired
+                      inputSize={"sm"}
+                      name={"from"}
+                      label={"From"}
+                    />
+                    <AD_BSForm inputSize={"sm"} name={"to"} label={"To"} />
+                  </div>
+                  {!isForStaff ?? (
+                    <i className={"text-gray-500 text-[12px]"}>
+                      For single day, please select from date only.
+                    </i>
+                  )}
+                </div>
+                {isForStaff && (
+                  <MySelectField
+                    inputSize={"sm"}
+                    name={"leave_type_id"}
+                    label={"Leave type"}
+                    isRequired
+                    option={{
+                      selectOptions:
+                        decodeInformationOptionsHandler(leaveOptions),
+                    }}
+                  />
+                )}
 
-            <MyTextAreaInput
-              inputSize={"sm"}
-              name={"remarks"}
-              label={"Reason for leave"}
-              isRequired
-            />
-            <FormSubmitButtonsComponent />
-          </Form>
+                <MyTextAreaInput
+                  inputSize={"sm"}
+                  name={"remarks"}
+                  label={"Reason for leave"}
+                  isRequired
+                />
+                <FormSubmitButtonsComponent />
+              </Form>
+            );
+          }}
         </Formik>
       </div>
     </BoxModal>

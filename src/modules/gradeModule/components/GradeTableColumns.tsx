@@ -10,12 +10,16 @@ import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 import { GradeContext } from "../context";
 import { useAuthorizationHook } from "hooks";
+import { AppContext } from "context";
 
 function GradeTableColumns(query: any): TableColumnInterface<GradeInterface>[] {
   const navigate = useNavigate();
   const {
     handlers: { deleteGradeHandler, getGradeHandler },
   } = useContext(GradeContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.GRADE_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.GRADE_UPDATE);
@@ -50,12 +54,13 @@ function GradeTableColumns(query: any): TableColumnInterface<GradeInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              canEdit && {
-                name: "Edit",
-                handler() {
-                  navigate(PageLinks.grade.editGrade(renderData?.id));
+              canEdit &&
+                !profileDetails?.local_level_managed && {
+                  name: "Edit",
+                  handler() {
+                    navigate(PageLinks.grade.editGrade(renderData?.id));
+                  },
                 },
-              },
               canAssignSubject && {
                 name: "Assign Subject",
                 handler() {

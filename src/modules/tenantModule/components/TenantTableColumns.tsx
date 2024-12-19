@@ -1,11 +1,22 @@
 import React from "react";
 
-import { TableColumnInterface, TenantInterface } from "interfaces";
-import { DisplayImageComponent } from "components";
+import {
+  StatusColorEnum,
+  TableColumnInterface,
+  TenantInterface,
+} from "interfaces";
+import {
+  DisplayImageComponent,
+  MyMoreOptionButton,
+  StatusButton,
+} from "components";
+import { PageLinks } from "routes";
+import { useNavigate } from "react-router-dom";
 
 function TenantTableColumn(
   query: any,
 ): TableColumnInterface<TenantInterface>[] {
+  const navigate = useNavigate();
   return [
     {
       title: "S.N",
@@ -27,34 +38,48 @@ function TenantTableColumn(
         );
       },
     },
+    {
+      title: "Status",
+      render(renderData) {
+        return (
+          <StatusButton
+            onChangeHandler={() => {}}
+            active={renderData?.status?.toString()}
+            isDisabled={true}
+            status={[
+              {
+                label: "Active",
+                color: StatusColorEnum.GREEN,
+                value: "1",
+              },
+              {
+                label: "Inactive",
+                color: StatusColorEnum.RED,
+                value: "0",
+              },
+            ]}
+          />
+        );
+      },
+    },
 
-    // {
-    //   title: "Action",
-    //   render(renderData) {
-    //     return (
-    //       <MyMoreOptionButton
-    //         options={[
-    //           {
-    //             name: "Edit",
-    //             handler() {
-    //               navigate(PageLinks.tenant.edit(renderData?.id));
-    //             },
-    //           },
-    //           {
-    //             name: "Delete",
-    //             handler() {
-    //               deleteHandler(renderData?.id, {
-    //                 onSuccess(payload?: any): any {
-    //                   getListsHandler(query);
-    //                 },
-    //               });
-    //             },
-    //           },
-    //         ]}
-    //       />
-    //     );
-    //   },
-    // },
+    {
+      title: "Action",
+      render(renderData) {
+        return (
+          <MyMoreOptionButton
+            options={[
+              {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.tenant.edit(renderData?.id));
+                },
+              },
+            ]}
+          />
+        );
+      },
+    },
   ];
 }
 

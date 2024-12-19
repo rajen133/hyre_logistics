@@ -66,17 +66,18 @@ export const LedgerFormikValue = {
   initialValues: () => {
     return {
       year_id: "",
-      grade_id: "",
-      section_id: "",
       exam_id: "",
+      ...GradeGroupFormik.initialValue(),
     };
   },
-  validationSchema: yup.object().shape({
-    year_id: yup.string().required("Year is required"),
-    grade_id: yup.string().required("Grade is required"),
-    section_id: yup.string().required("Section is required"),
-    exam_id: yup.string().required("Exam is required"),
-  }),
+  validationSchema: yup
+    .object()
+    .shape({
+      year_id: yup.string().required("Year is required"),
+      grade_id: yup.string().required("Grade is required"),
+      exam_id: yup.string().required("Exam is required"),
+    })
+    .concat(GradeGroupFormik.validationSchema),
 };
 
 export const tempReport: any = {

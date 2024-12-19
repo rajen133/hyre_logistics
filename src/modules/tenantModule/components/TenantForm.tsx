@@ -77,6 +77,7 @@ function TenantForm() {
       <FormWrapperComponent title={"Address"}>
         <div className={"grid grid-cols-3 gap-5 items-start"}>
           <MySelectField
+            isRequired
             option={{
               selectOptions: decodeProvinceOptionsHandler(provinceOptions),
             }}
@@ -84,6 +85,7 @@ function TenantForm() {
             label={"Province"}
           />
           <MySelectField
+            isRequired
             option={{
               selectOptions: decodeDistrictOptionsHandler(districtOptions),
             }}
@@ -91,12 +93,48 @@ function TenantForm() {
             label={"District"}
           />
           <MySelectField
+            isRequired
             option={{
               selectOptions: decodeLocalLevelOptionsHandler(localLevelOptions),
             }}
             name={"local_level_id"}
             label={"Local Level"}
           />{" "}
+        </div>
+      </FormWrapperComponent>
+      <FormWrapperComponent title={"Contact Person Details"}>
+        <div className={"grid grid-cols-3 gap-5 items-start"}>
+          <MyTextField
+            name={"additional_details.contact_person_name"}
+            label={"Name"}
+            placeholder={"eg: John Doe"}
+          />{" "}
+          <MyTextField
+            name={"additional_details.contact_person_contact_no"}
+            label={"Phone number"}
+            placeholder={"eg: +977 980000000"}
+          />
+        </div>
+      </FormWrapperComponent>
+      <FormWrapperComponent title={"Additional Details"}>
+        <div className={"grid grid-cols-3 gap-5 items-start"}>
+          <MyTextField
+            name={"additional_details.headteacher_name"}
+            label={"Head Teacher Name"}
+            placeholder={"eg: John Doe"}
+          />{" "}
+          <div className={"col-span-3"}>
+            <MyUploadFile
+              documentType={"image"}
+              supportedFormat={[
+                FileExtension.JPEG,
+                FileExtension.JPG,
+                FileExtension.PNG,
+              ]}
+              name={"additional_details.signature"}
+              label={"Signature"}
+            />{" "}
+          </div>
         </div>
       </FormWrapperComponent>
     </div>

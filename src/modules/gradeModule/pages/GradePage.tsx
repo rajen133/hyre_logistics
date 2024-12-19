@@ -14,6 +14,7 @@ import { GradeTableColumns } from "../components";
 import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
 import { usePageQueryHook } from "hooks";
+import { AppContext } from "context";
 
 function GradePage() {
   const {
@@ -21,6 +22,9 @@ function GradePage() {
     isLoading,
     handlers: { getGradeHandler, setGradePriorityHandler },
   } = useContext(GradeContext);
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
   const navigate = useNavigate();
   const { stream_id, level_id } = usePageQueryHook();
   const query = {
@@ -67,18 +71,20 @@ function GradePage() {
                     onClick={() => navigate(PageLinks.grade.replicateSubject)}
                   />
                 </AuthWrapper>
-                <AuthWrapper
-                  hideChild
-                  business_permission={BusinessPermissionEnum.GRADE_CREATE}
-                >
-                  <MyButton
-                    size={"sm"}
-                    colorType={"dark_blue"}
-                    name={"Add"}
-                    iconType={IconTypeEnum.ADD}
-                    onClick={() => navigate(PageLinks.grade.createGrade)}
-                  />
-                </AuthWrapper>
+                {!profileDetails?.local_level_managed && (
+                  <AuthWrapper
+                    hideChild
+                    business_permission={BusinessPermissionEnum.GRADE_CREATE}
+                  >
+                    <MyButton
+                      size={"sm"}
+                      colorType={"dark_blue"}
+                      name={"Add"}
+                      iconType={IconTypeEnum.ADD}
+                      onClick={() => navigate(PageLinks.grade.createGrade)}
+                    />
+                  </AuthWrapper>
+                )}
               </div>
             ),
           }}

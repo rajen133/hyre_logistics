@@ -87,7 +87,6 @@ function EditSalaryPage() {
               />
               <MySelectField
                 name={"month"}
-                isRequired
                 label={"Fiscal Month"}
                 option={{
                   selectOptions: getFiscalMonthOptionHandler(),

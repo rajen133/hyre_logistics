@@ -103,6 +103,7 @@ const PageLinks = {
     list: "/tenant",
     create: "/tenant/create",
     edit: (id: string) => `/tenant/edit/${id}`,
+    details: (id: string) => `/tenant/details/${id}`,
   },
   question: {
     list: "/question",

@@ -8,13 +8,19 @@ import {
   TableColumnInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
-import { MyMoreOptionButton, StatusButton } from "components";
+import {
+  MyButton,
+  MyCheckInput,
+  MyMoreOptionButton,
+  StatusButton,
+} from "components";
 
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 
 import { ProductRequestContext } from "../context";
 import { OptionContext } from "context";
+import { Form, Formik } from "formik";
 
 function ProductRequestTableColumn(
   query?: any,
@@ -94,6 +100,44 @@ function ProductRequestTableColumn(
       render(renderData) {
         return (
           <StatusButton
+            topChildren={
+              <Formik
+                initialValues={{
+                  is_billable: renderData?.is_billable || false,
+                  instant_billing: renderData?.instant_billing || false,
+                }}
+                onSubmit={(values) => {
+                  if (renderData?.status == PurchaseOrderStatusEnum.PENDING) {
+                    approveProductRequestHandler(renderData?.id, values, {
+                      onSuccess(payload?: any): any {
+                        getListsHandler(query);
+                      },
+                    });
+                  }
+                }}
+              >
+                <Form className={"flex flex-col gap-1 w-full"}>
+                  <MyCheckInput
+                    valueTypeBoolean
+                    inputSize={"sm"}
+                    name={"is_billable"}
+                    label={"Billable"}
+                  />
+                  <MyCheckInput
+                    inputSize={"sm"}
+                    valueTypeBoolean
+                    name={"instant_billing"}
+                    label={"Instant Billing"}
+                  />
+                  <MyButton
+                    size={"sm"}
+                    name={"Approve"}
+                    type={"submit"}
+                    colorType={"blue"}
+                  />
+                </Form>
+              </Formik>
+            }
             isDisabled={
               !(
                 canApprove &&
@@ -105,23 +149,17 @@ function ProductRequestTableColumn(
                 color: StatusColorEnum.YELLOW,
                 label: "Pending",
                 value: PurchaseOrderStatusEnum.PENDING,
+                hide: true,
               },
               {
                 color: StatusColorEnum.GREEN,
                 label: "Approved",
+                hide: true,
                 value: PurchaseOrderStatusEnum.APPROVED,
               },
             ]}
             active={renderData?.status}
-            onChangeHandler={() => {
-              if (renderData?.status == PurchaseOrderStatusEnum.PENDING) {
-                approveProductRequestHandler(renderData?.id, {
-                  onSuccess(payload?: any): any {
-                    getListsHandler(query);
-                  },
-                });
-              }
-            }}
+            onChangeHandler={() => {}}
           />
         );
       },

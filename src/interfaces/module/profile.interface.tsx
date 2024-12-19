@@ -28,7 +28,13 @@ export interface TenantInterface {
   latitude: string;
   longitude: string;
   status: number;
-  additional_details: string;
+  additional_details: {
+    headteacher_name: string;
+    signature: string;
+    contact_no: string;
+    contact_person_name: string;
+    contact_person_contact_no: string;
+  };
   domain_name: string;
 }
 export interface UserTeachingDetailsInterface {
@@ -114,6 +120,7 @@ export interface UserInterface {
     role: string;
     slug: RoleTypeEnum;
   };
+  local_level_managed?: boolean;
   type: RoleTypeEnum;
   change_password?: "force" | "recommended";
   role_id: string;

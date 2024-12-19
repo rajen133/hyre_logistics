@@ -1,12 +1,18 @@
-import React, { useMemo } from "react";
+import React, { JSX, useMemo } from "react";
 import Popup from "reactjs-popup";
 
 import { StatusColorEnum } from "interfaces";
 
 interface StatusButtonInterface {
-  status: { label: string; value: string; color: StatusColorEnum }[];
+  status: {
+    label: string;
+    value: string;
+    color: StatusColorEnum;
+    hide?: boolean;
+  }[];
   active: string;
   width?: string;
+  topChildren?: JSX.Element;
   isDisabled?: boolean;
   onChangeHandler(active_value: string): any;
 }
@@ -15,6 +21,7 @@ export default function StatusButton({
   width,
   status,
   isDisabled,
+  topChildren,
   onChangeHandler,
 }: StatusButtonInterface) {
   const activeDetails = useMemo(() => {
@@ -39,7 +46,9 @@ export default function StatusButton({
       }
     >
       <div className={"flex flex-col gap-2 p-2 "}>
+        {topChildren && topChildren}
         {status?.map((e, key) => {
+          if (e?.hide) return;
           return (
             <div
               style={{ backgroundColor: e?.color }}

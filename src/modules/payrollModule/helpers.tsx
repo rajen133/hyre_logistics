@@ -85,14 +85,14 @@ export const StaffSalaryFormik = {
       salary_topic_id: values?.salary_topic_id || "",
       amount: values?.amount || "",
       year_id: values?.year_id || "",
-      month: values?.month || FiscalMonthEnum.SHRAWAN,
+      month: values?.month,
     };
   },
   validationSchema: yup.object().shape({
     staff_id: yup.string().required("Staff is required"),
     salary_topic_id: yup.string().required("Topic is required"),
     year_id: yup.string().required("Year is required"),
-    month: yup.string().required("Month is required"),
+    // month: yup.string().required("Month is required"),
     amount: yup
       .number()
       .typeError("Invalid")

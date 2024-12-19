@@ -13,6 +13,15 @@ export const TenantFormik = {
       contact_number: values?.contact_number || "",
       email: values?.email || "",
       logo: values?.logo,
+      additional_details: {
+        headteacher_name: values?.additional_details?.headteacher_name || "",
+        signature: values?.additional_details?.signature || "",
+        contact_no: values?.additional_details?.contact_no || "",
+        contact_person_name:
+          values?.additional_details?.contact_person_name || "",
+        contact_person_contact_no:
+          values?.additional_details?.contact_person_contact_no || "",
+      },
     };
   },
   validationSchema: yup.object().shape({

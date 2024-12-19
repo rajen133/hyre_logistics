@@ -36,6 +36,9 @@ function TenantPage() {
           loading={{
             isLoading: isLoading,
           }}
+          onRowClickHandler={(index, details) => {
+            navigate(PageLinks.tenant.details(details?.id));
+          }}
           column={TenantTableColumns({})}
           dataSource={lists}
         />

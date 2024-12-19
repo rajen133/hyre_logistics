@@ -184,9 +184,9 @@ function AppStartup() {
         haveLevelAccess && handlers.getGradeLevelOptionsHandler(),
         haveSalaryTopicAccess && handlers.getSalaryTopicHandler(),
         !isSuperAdmin && handlers?.getUserOptionHandler(),
-        handlers?.getLocalLevelOptionsHandler(),
-        handlers?.getDistrictOptionsHandler(),
-        handlers?.getProvinceOptionsHandler(),
+        isSuperAdmin && handlers?.getLocalLevelOptionsHandler(),
+        isSuperAdmin && handlers?.getDistrictOptionsHandler(),
+        isSuperAdmin && handlers?.getProvinceOptionsHandler(),
       ]);
     })();
   }, [isAuthenticated]);

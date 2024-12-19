@@ -17,7 +17,7 @@ function usePageQueryHooks() {
     state: { profileDetails, pageLimit },
   } = useContext(AppContext);
   const location = useLocation();
-  const navigation = useNavigate();
+  const navigate = useNavigate();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const entity = profileDetails?.entity;
   let staff_id = query.get(QueryStringEnum.STAFF_ID);
@@ -57,12 +57,15 @@ function usePageQueryHooks() {
     returnPath?: string,
     otherQuery?: string,
   ) => {
-    navigation({
+    navigate({
       pathname: to,
       search: `${query.toString()}&${QueryStringEnum.RETURN_URL}=${
         returnPath || location.pathname
       }&${otherQuery || ""}`,
     });
+  };
+  const navigateToReturnURL = (path: string) => {
+    navigate(return_url || path);
   };
   const setCurrentPageHandler = (index: any) => {
     query.set(QueryStringEnum.CURRENT_PAGE, index);
@@ -98,6 +101,7 @@ function usePageQueryHooks() {
     current_page,
     dateFilterType,
     staff_id,
+    navigateToReturnURL,
     navigateWithReturnURL,
     calcSNHandler,
     setCurrentPageHandler,

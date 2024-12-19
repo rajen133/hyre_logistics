@@ -20,9 +20,9 @@ import {
 } from "interfaces";
 import { useAuthorizationHook, useOptionHook } from "hooks";
 import {
-  decodeFiscalYearOptionsHandler,
   decodeHouseOptionsHandler,
   decodeInformationOptionsHandler,
+  decodeYearOptionsHandler,
   getBloodGroupOptionsHandler,
 } from "utils";
 import { AppContext, OptionContext } from "context";
@@ -33,7 +33,7 @@ import { CheckStudentFormAccessClass } from "../helpers";
 function GeneralForm() {
   const { values, setFieldValue } = useFormikContext<StudentInterface>();
   const {
-    options: { fiscalYearOptions, houseOptions, yearOptions },
+    options: { houseOptions, yearOptions },
     optionObjects: { informationOptionsObject },
   } = useContext(OptionContext);
   const {
@@ -190,8 +190,7 @@ function GeneralForm() {
                   inputSize={"sm"}
                   isRequired
                   option={{
-                    selectOptions:
-                      decodeFiscalYearOptionsHandler(fiscalYearOptions),
+                    selectOptions: decodeYearOptionsHandler(yearOptions),
                   }}
                   abbreviation={"Current year"}
                   label={"Academic Year"}

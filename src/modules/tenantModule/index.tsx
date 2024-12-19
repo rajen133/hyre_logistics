@@ -4,7 +4,7 @@ import { Route } from "react-router-dom";
 import { ParamsStringEnum, RoleTypeEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
-import { EditTenantPage, TenantPage } from "./pages";
+import { EditTenantPage, TenantDetailsPage, TenantPage } from "./pages";
 import { TenantContextProvider } from "./context";
 
 function Index() {
@@ -31,6 +31,14 @@ function Index() {
         element={
           <AuthWrapper onlyFor={RoleTypeEnum.SUPER_ADMIN}>
             <EditTenantPage />
+          </AuthWrapper>
+        }
+      />{" "}
+      <Route
+        path={`details/:${ParamsStringEnum.ID}`}
+        element={
+          <AuthWrapper onlyFor={RoleTypeEnum.SUPER_ADMIN}>
+            <TenantDetailsPage />
           </AuthWrapper>
         }
       />
