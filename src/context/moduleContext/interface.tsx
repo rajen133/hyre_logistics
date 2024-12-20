@@ -12,6 +12,7 @@ export interface DashboardContextInterface {
     totalStudents: number;
     totalTeacher: number;
     totalStaffs: number;
+    totalSchools: number;
   };
   attendance: {
     teacherAttendance: DashboardAttendanceInterface[];

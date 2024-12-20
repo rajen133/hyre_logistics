@@ -1,3 +1,21 @@
-import TenantContextProvider, { TenantContext } from "./DataContext";
+import TenantContextProvider, { TenantContext } from "./TenantContext";
+import SchoolContextProvider, { SchoolContext } from "./SchoolContext";
+import { Outlet } from "react-router-dom";
 
-export { TenantContextProvider, TenantContext };
+const ContextProvider = () => {
+  return (
+    <TenantContextProvider>
+      <SchoolContextProvider>
+        <Outlet />
+      </SchoolContextProvider>
+    </TenantContextProvider>
+  );
+};
+
+export default ContextProvider;
+export {
+  TenantContextProvider,
+  SchoolContextProvider,
+  SchoolContext,
+  TenantContext,
+};

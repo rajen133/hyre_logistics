@@ -7,13 +7,14 @@ function TotalCardComponent({
   type,
   count,
 }: {
-  type: "student" | "teacher" | "staff" | "user";
+  type: "student" | "teacher" | "staff" | "user" | "school";
   count: number;
 }) {
   let title, Icon, bgColor, iconColor, navigateLink;
   const StudentIcon = getIconHelper(IconTypeEnum.STUDENT);
   const TeacherIcon = getIconHelper(IconTypeEnum.TEACHER);
   const StaffIcon = getIconHelper(IconTypeEnum.STAFF);
+  const SchoolIcon = getIconHelper(IconTypeEnum.SCHOOL);
   const SystemUserIcon = getIconHelper(IconTypeEnum.USER);
   switch (type) {
     case "student":
@@ -43,6 +44,13 @@ function TotalCardComponent({
       Icon = SystemUserIcon;
       bgColor = "bg-pink-50";
       iconColor = "bg-pink-400";
+      break;
+    case "school":
+      title = "Total Schools";
+      navigateLink = PageLinks.dashboard;
+      Icon = SchoolIcon;
+      bgColor = "bg-green-100";
+      iconColor = "bg-green-400";
       break;
   }
   return (

@@ -21,6 +21,7 @@ function usePageQueryHooks() {
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const entity = profileDetails?.entity;
   let staff_id = query.get(QueryStringEnum.STAFF_ID);
+  let school_id = query.get(QueryStringEnum.SCHOOL);
   let grade_id = query.get(QueryStringEnum.GRADE_ID);
   let level_id = query.get(QueryStringEnum.LEVEL_ID);
   let stream_id = query.get(QueryStringEnum.STREAM_ID);
@@ -100,6 +101,7 @@ function usePageQueryHooks() {
     return_url,
     current_page,
     dateFilterType,
+    school_id,
     staff_id,
     navigateToReturnURL,
     navigateWithReturnURL,

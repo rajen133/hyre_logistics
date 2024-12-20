@@ -4,9 +4,14 @@ import moment from "moment";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { AttendanceStatusEnum, NoticeInterface } from "interfaces";
+import {
+  AttendanceStatusEnum,
+  NoticeInterface,
+  RoleTypeEnum,
+} from "interfaces";
 
 import { DashboardContextInterface } from "./interface";
+import { useAuthorizationHook } from "hooks";
 
 export const DashboardContext = createContext<DashboardContextInterface>({
   isLoading: false,
@@ -28,6 +33,7 @@ export const DashboardContext = createContext<DashboardContextInterface>({
     totalStaffs: 0,
     totalStudents: 0,
     totalTeacher: 0,
+    totalSchools: 0,
   },
   myAssignments: [],
   notices: [],
@@ -48,6 +54,7 @@ const DataContextProvider = ({ children }) => {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
   const [isLoading, setLoading] = useState(false);
   const [isAssignmentLoading, setIsAssignmentLoading] = useState(false);
   const [studentAttendance, setStudentAttendance] = useState({});
@@ -69,7 +76,9 @@ const DataContextProvider = ({ children }) => {
     totalStaffs: 0,
     totalStudents: 0,
     totalTeacher: 0,
+    totalSchools: 0,
   });
+  const isLocalLevel = checkRoleType(RoleTypeEnum.LOCAL_LEVEL);
   const { getApi, postApi } = Api();
   const handlers = {
     getAssignmentHandler: async (query: any) => {
@@ -91,11 +100,13 @@ const DataContextProvider = ({ children }) => {
           getApi(apiUrl.count.get_staffCount),
           getApi(apiUrl.count.get_teacherCount),
           getApi(apiUrl.count.get_studentCount),
+          isLocalLevel && getApi(apiUrl.count.get_schoolCount),
         ]);
         setDetails({
           totalStaffs: res?.[0]?.count || "-",
           totalStudents: res?.[2]?.count || "-",
           totalTeacher: res?.[1]?.count || "-",
+          totalSchools: res?.[3]?.count || "-",
         });
       } catch (err) {
       } finally {

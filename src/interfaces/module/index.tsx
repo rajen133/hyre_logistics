@@ -28,3 +28,4 @@ export * from "./forum.interface";
 export * from "./notes.interface";
 export * from "./payroll.interface";
 export * from "./inventory.interface";
+export * from "./school.interface";

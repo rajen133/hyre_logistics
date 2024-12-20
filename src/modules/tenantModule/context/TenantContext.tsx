@@ -133,7 +133,7 @@ const DataContextProvider = ({ children }) => {
 
   return (
     <TenantContext.Provider value={contextValues}>
-      <Outlet />
+      {children}
     </TenantContext.Provider>
   );
 };

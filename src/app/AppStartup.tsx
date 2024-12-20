@@ -23,6 +23,7 @@ function AppStartup() {
   } = useContext(OptionContext);
   const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const isLocalLevel = checkRoleType(RoleTypeEnum.LOCAL_LEVEL);
   const canFetchLibrarySetting = checkHaveAccess(
     BusinessPermissionEnum.LIBRARY_SETTING,
   );
@@ -184,9 +185,14 @@ function AppStartup() {
         haveLevelAccess && handlers.getGradeLevelOptionsHandler(),
         haveSalaryTopicAccess && handlers.getSalaryTopicHandler(),
         !isSuperAdmin && handlers?.getUserOptionHandler(),
-        isSuperAdmin && handlers?.getLocalLevelOptionsHandler(),
-        isSuperAdmin && handlers?.getDistrictOptionsHandler(),
-        isSuperAdmin && handlers?.getProvinceOptionsHandler(),
+        ...(isSuperAdmin
+          ? [
+              handlers?.getLocalLevelOptionsHandler(),
+              handlers?.getDistrictOptionsHandler(),
+              handlers?.getProvinceOptionsHandler(),
+            ]
+          : []),
+        ...(isLocalLevel ? [handlers?.getSchoolOptionsHandler()] : []),
       ]);
     })();
   }, [isAuthenticated]);

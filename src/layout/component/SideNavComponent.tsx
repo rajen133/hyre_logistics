@@ -20,6 +20,7 @@ function SideNavComponent() {
   const [globalActiveState, setGlobalActiveState] = useState(null);
   const { getAuthorizeNavLinks, checkRoleType } = useAuthorizationHook();
   const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
+  const isLocalLevel = checkRoleType(RoleTypeEnum.LOCAL_LEVEL);
   const authorizedNavLinks = useMemo(() => {
     return getAuthorizeNavLinks(NavLinks);
   }, [
@@ -50,7 +51,7 @@ function SideNavComponent() {
             className={"w-[40px] h-[40px] object-contain bg-white rounded-md"}
           />
           <div className={"flex flex-col"}>
-            {isSuperAdmin ? (
+            {isSuperAdmin || isLocalLevel ? (
               <span>GSCAPS</span>
             ) : (
               <span

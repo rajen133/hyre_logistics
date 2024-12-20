@@ -32,6 +32,7 @@ export default {
     get_staffCount: "/record/api/v1/staff/count/other",
     get_teacherCount: "/record/api/v1/staff/count/teacher",
     get_studentCount: "/record/api/v1/students/count",
+    get_schoolCount: "/admin/api/v1/schools/count",
   },
   grade: {
     get_grades: "setting/api/v1/grades",
@@ -129,6 +130,13 @@ export default {
     get_details: (itemID: string) => `/admin/api/v1/tenants/${itemID}`,
     put_edit: (itemID: string) => `/admin/api/v1/tenants/${itemID}`,
     delete: (itemID: string) => `/admin/api/v1/tenants/${itemID}`,
+  },
+  school: {
+    get_lists: "/admin/api/v1/schools",
+    post_add: "/admin/api/v1/schools",
+    get_details: (itemID: string) => `/admin/api/v1/schools/${itemID}`,
+    put_edit: (itemID: string) => `/admin/api/v1/schools/${itemID}`,
+    delete: (itemID: string) => `/admin/api/v1/schools/${itemID}`,
   },
   studentAttendance: {
     get_lists: "/attendance/api/v1/student-attendances",

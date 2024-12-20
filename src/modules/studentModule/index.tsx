@@ -44,6 +44,7 @@ function Index() {
         path={""}
         element={
           <AuthWrapper
+            alsoFor={[RoleTypeEnum.LOCAL_LEVEL]}
             business_permission={BusinessPermissionEnum.STUDENT_VIEW}
           >
             <StudentPage />

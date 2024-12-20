@@ -25,6 +25,7 @@ export interface FilterComponentInterface {
     haveFiscalMonthFilter?: boolean;
     haveDateRangeFilter?: boolean;
     haveStaffFilter?: boolean;
+    haveSchoolFilter?: boolean;
     yearType?: YearTypeEnum;
     fiscalYearSelectValue?: "name" | "id";
     customSelectFields?: {
@@ -59,6 +60,7 @@ export interface FilterComponentInterface {
     isExamRequired?: boolean;
     isGradeRequired?: boolean;
     isDateRequired?: boolean;
+    isSchoolRequired?: boolean;
     isFiscalMonthRequired?: boolean;
     isToFromRequired?: boolean;
     isDateRangeRequired?: boolean;

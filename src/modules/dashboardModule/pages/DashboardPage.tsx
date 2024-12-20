@@ -43,6 +43,7 @@ function DashboardPage() {
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
   const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
+  const isLocalLevel = checkRoleType(RoleTypeEnum.LOCAL_LEVEL);
   const { general_channel } = useContext(PusherContext);
   const dateMode = profileDetails?.preference?.default_date;
   const SystemDate = new DateController(dateMode);
@@ -81,7 +82,7 @@ function DashboardPage() {
         await Promise.all([
           !isSuperAdmin && getEventHandler(dateQuery),
           !isSuperAdmin && getNoticeHandler(),
-          ...(isAdmin ? [getCountHandler()] : []),
+          ...(isAdmin || isLocalLevel ? [getCountHandler()] : []),
           ...(canAccessStudentLeaveRequest
             ? [getStudentLeaveRequestHandler()]
             : []),
@@ -130,9 +131,23 @@ function DashboardPage() {
     <PageTemplate transparentBg title={"Dashboard"}>
       <div className={"flex flex-col gap-4"}>
         <div className={"grid grid-cols-12 gap-4"}>
-          <div className={"flex flex-col gap-4  col-span-8"}>
-            {isAdmin && (
-              <div className={"grid grid-cols-3 gap-2"}>
+          <div
+            className={`flex flex-col gap-4  ${
+              isLocalLevel ? " col-span-12" : " col-span-8"
+            }`}
+          >
+            {(isAdmin || isLocalLevel) && (
+              <div
+                className={`grid ${
+                  isLocalLevel ? "grid-cols-4" : "grid-cols-3"
+                }  gap-2`}
+              >
+                {isLocalLevel && (
+                  <TotalCardComponent
+                    type={"school"}
+                    count={details?.totalSchools}
+                  />
+                )}
                 <TotalCardComponent
                   type={"student"}
                   count={details?.totalStudents}
@@ -148,15 +163,17 @@ function DashboardPage() {
               </div>
             )}
 
-            <div>
-              <CalendarComponent
-                eventHeight={`${
-                  canAccessStudentLeaveRequest || isAdmin
-                    ? "h-[490px]"
-                    : "h-[340px]"
-                }  `}
-              />
-            </div>
+            {!isLocalLevel && (
+              <div>
+                <CalendarComponent
+                  eventHeight={`${
+                    canAccessStudentLeaveRequest || isAdmin
+                      ? "h-[490px]"
+                      : "h-[340px]"
+                  }  `}
+                />
+              </div>
+            )}
             {isStudent && (
               <div>
                 <MyAssignmentComponent />
@@ -164,7 +181,7 @@ function DashboardPage() {
             )}
           </div>
           <div className={"flex flex-col gap-5 col-span-4 h-full"}>
-            {!isSuperAdmin && (
+            {!(isSuperAdmin || isLocalLevel) && (
               <div
                 className={`${
                   (canAccessStudentLeaveRequest || isAdmin) && `h-[300px]`

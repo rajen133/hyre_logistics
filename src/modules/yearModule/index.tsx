@@ -5,13 +5,15 @@ import { YearContextProvider } from "./context";
 import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
 import { AuthWrapper } from "components";
 import { AppContext } from "context";
+import { useAuthorizationHook } from "hooks";
 function Index() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const { isLocalLevelManaged } = useAuthorizationHook();
   return (
     <Route path="/setup/years" Component={YearContextProvider}>
-      {!profileDetails?.local_level_managed && (
+      {!isLocalLevelManaged && (
         <Route
           path={"create"}
           element={
@@ -23,7 +25,7 @@ function Index() {
           }
         />
       )}
-      {!profileDetails?.local_level_managed && (
+      {!isLocalLevelManaged && (
         <Route
           path={`edit/:${ParamsStringEnum.ID}`}
           element={

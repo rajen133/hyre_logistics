@@ -7,7 +7,9 @@ import {
 } from "interfaces";
 
 export const UserPreferenceFormik = {
-  initialValues: (values: PreferenceInterface): PreferenceInterface => ({
+  initialValues: (
+    values: Partial<PreferenceInterface>,
+  ): Partial<PreferenceInterface> => ({
     default_date: values?.default_date || DateTypeEum.ENGLISH,
     default_datepicker: values?.default_datepicker || DateTypeEum.ENGLISH,
     default_language: values?.default_language || LanguageTypeEnum.ENGLISH,

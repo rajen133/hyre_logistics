@@ -4,12 +4,25 @@ import { Route } from "react-router-dom";
 import { ParamsStringEnum, RoleTypeEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
-import { EditTenantPage, TenantDetailsPage, TenantPage } from "./pages";
-import { TenantContextProvider } from "./context";
+import {
+  EditTenantPage,
+  SchoolPage,
+  TenantDetailsPage,
+  TenantPage,
+} from "./pages";
+import ContextProvider from "./context";
 
 function Index() {
   return (
-    <Route path="/tenant" Component={TenantContextProvider}>
+    <Route path="/tenant" Component={ContextProvider}>
+      <Route
+        path={"schools"}
+        element={
+          <AuthWrapper onlyFor={RoleTypeEnum.LOCAL_LEVEL}>
+            <SchoolPage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={""}
         element={

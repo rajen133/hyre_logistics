@@ -7,6 +7,7 @@ import {
   decodeGradeLevelOptionsHandler,
   decodeInformationOptionsHandler,
   decodeQuestionCategoryOptionsHandler,
+  decodeSchoolOptionsHandler,
   decodeStaffOptionsHandler,
   decodeStreamOptionsHandler,
   getEventTargetOptionHandler,
@@ -62,6 +63,7 @@ function FilterComponent({
     haveDateRangeFilter,
     haveStaffFilter,
     fiscalYearSelectValue,
+    haveSchoolFilter,
   },
   submitValidation,
   custom_label,
@@ -75,6 +77,7 @@ function FilterComponent({
       examTypeOptions,
       questionCategoryOptions,
       staffOptions,
+      schoolOptions,
     },
   } = useContext(OptionContext);
   const {
@@ -85,10 +88,12 @@ function FilterComponent({
   const isExamRequired = submitValidation?.isExamRequired;
   const isFiscalMonthRequired = submitValidation?.isFiscalMonthRequired;
   const isStaffRequired = submitValidation?.isStaffRequired;
+  const isSchoolRequired = submitValidation?.isSchoolRequired;
 
   const { getInformationOptionHandler } = useOptionHook();
   const { checkRoleType } = useAuthorizationHook();
   const isStudentRole = checkRoleType(RoleTypeEnum.STUDENT);
+  const isLocalLevelRole = checkRoleType(RoleTypeEnum.LOCAL_LEVEL);
   const [query, setQuery] = useSearchParams();
   const {
     year_id,
@@ -153,6 +158,8 @@ function FilterComponent({
       query.set(QueryStringEnum.STAFF_TYPE_ID, values?.staff_type_id || "");
     haveFiscalMonthFilter &&
       query.set(QueryStringEnum.MONTH, values?.month || "");
+    haveSchoolFilter &&
+      query.set(QueryStringEnum.SCHOOL, values?.[QueryStringEnum.SCHOOL] || "");
     havePositionFilter &&
       query.set(QueryStringEnum.POSITION_ID, values?.position_id || "");
     haveDateFilter && query.set(QueryStringEnum.DATE, values?.date || "");
@@ -226,8 +233,11 @@ function FilterComponent({
       ...(haveDateFilter && submitValidation?.isDateRequired
         ? { date: yup?.string().required("Date is required") }
         : {}),
-      ...(haveStaffFilter && submitValidation?.isStaffRequired
+      ...(haveStaffFilter && isStaffRequired
         ? { staff_id: yup?.string().required("Staff is required") }
+        : {}),
+      ...(haveSchoolFilter && isSchoolRequired
+        ? { school_id: yup?.string().required("School is required") }
         : {}),
       ...(haveDateRangeFilter && submitValidation?.isDateRangeRequired
         ? {
@@ -295,6 +305,7 @@ function FilterComponent({
         from: from || "",
         to: to || "",
         month: month || "",
+        school_id: "",
         [QueryStringEnum.DATE_FILTER_TYPE]: dateFilterType || "",
         ...Object.fromEntries(
           customSelectFields?.map((e) => [
@@ -340,6 +351,18 @@ function FilterComponent({
                     inputSize={"sm"}
                     name={QueryStringEnum.SEARCH}
                     label={"Search"}
+                  />
+                )}
+                {haveSchoolFilter && isLocalLevelRole && (
+                  <MySelectField
+                    inputSize={"sm"}
+                    label={"School"}
+                    isRequired={isSchoolRequired}
+                    option={{
+                      selectOptions: decodeSchoolOptionsHandler(schoolOptions),
+                      defaultLabel: "Select School",
+                    }}
+                    name={QueryStringEnum.SCHOOL}
                   />
                 )}
                 <GradeGroupForm

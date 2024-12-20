@@ -28,6 +28,8 @@ function useAuthorizationHook() {
     profileDetails?.preference?.marks_category?.some(
       (e) => e == MarkCategoryEnum.THEORY,
     ) || false;
+  const isLocalLevelManaged =
+    profileDetails?.preference?.local_level_managed || false;
 
   function checkRoleType(roleType: RoleTypeEnum[] | RoleTypeEnum): boolean {
     if (typeof roleType === "string") {
@@ -137,6 +139,7 @@ function useAuthorizationHook() {
     canHaveCASMarks,
     canHavePRMarks,
     canHaveTHMarks,
+    isLocalLevelManaged,
   };
 }
 

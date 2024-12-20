@@ -51,6 +51,7 @@ export enum RoleTypeEnum {
   OTHER_STAFF = "other_staff",
   STAFF = "staff",
   STUDENT = "student",
+  LOCAL_LEVEL = "local-level",
 }
 export interface StudentEntityInterface {
   first_name?: string;

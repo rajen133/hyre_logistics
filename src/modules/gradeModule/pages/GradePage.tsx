@@ -13,8 +13,7 @@ import { GradeContext } from "../context";
 import { GradeTableColumns } from "../components";
 import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { PageLinks } from "routes";
-import { usePageQueryHook } from "hooks";
-import { AppContext } from "context";
+import { useAuthorizationHook, usePageQueryHook } from "hooks";
 
 function GradePage() {
   const {
@@ -22,9 +21,8 @@ function GradePage() {
     isLoading,
     handlers: { getGradeHandler, setGradePriorityHandler },
   } = useContext(GradeContext);
-  const {
-    state: { profileDetails },
-  } = useContext(AppContext);
+
+  const { isLocalLevelManaged } = useAuthorizationHook();
   const navigate = useNavigate();
   const { stream_id, level_id } = usePageQueryHook();
   const query = {
@@ -71,7 +69,7 @@ function GradePage() {
                     onClick={() => navigate(PageLinks.grade.replicateSubject)}
                   />
                 </AuthWrapper>
-                {!profileDetails?.local_level_managed && (
+                {!isLocalLevelManaged && (
                   <AuthWrapper
                     hideChild
                     business_permission={BusinessPermissionEnum.GRADE_CREATE}

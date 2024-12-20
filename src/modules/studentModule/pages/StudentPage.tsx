@@ -34,8 +34,15 @@ function StudentPage() {
   const [selectedStudents, setSelectedStudents] = useState<StudentInterface[]>(
     [],
   );
-  const { year_id, grade_id, section_id, level_id, stream_id, search } =
-    usePageQueryHook();
+  const {
+    year_id,
+    grade_id,
+    section_id,
+    level_id,
+    stream_id,
+    search,
+    school_id,
+  } = usePageQueryHook();
   const {
     state: { profileDetails },
   } = useContext(AppContext);
@@ -99,6 +106,7 @@ function StudentPage() {
     section_id,
     level_id,
     stream_id,
+    tenant_id: school_id,
   };
   const StudentTable = StudentTableColumns({ pageQuery, attributeStatus });
   const selectedCreatableStudents = useMemo(() => {
@@ -114,7 +122,7 @@ function StudentPage() {
   };
   useEffect(() => {
     getStudentsHandler(pageQuery);
-  }, [year_id, grade_id, section_id, level_id, stream_id]);
+  }, [year_id, grade_id, section_id, level_id, stream_id, school_id]);
 
   let tempData: StudentInterface[] = useMemo(() => {
     return [
@@ -185,6 +193,7 @@ function StudentPage() {
             <FilterComponent
               inputFields={{
                 haveSearchFilter: true,
+                haveSchoolFilter: true,
                 haveGradeGroupFilter: true,
                 haveYearFilter: true,
                 customSelectFields: [
@@ -276,6 +285,7 @@ function StudentPage() {
                       business_permission={
                         BusinessPermissionEnum.STUDENT_CREATE
                       }
+                      hideChild
                     >
                       <MyButton
                         size={"sm"}

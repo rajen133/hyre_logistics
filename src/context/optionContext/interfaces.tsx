@@ -27,6 +27,7 @@ import {
   ProvinceInterface,
   LocalLevelInterface,
   FiscalYearInterface,
+  SchoolInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
@@ -42,6 +43,7 @@ export interface OptionContextInterface {
     staffOptions: StaffInterface[];
     informationOptions: InformationInterface[];
     examTypeOptions: ExamTypesInterface[];
+    schoolOptions: SchoolInterface[];
     examOptions: ExamInterface[];
     questionCategoryOptions: QuestionCategoryInterface[];
     roomOptions: RoomInterface[];
@@ -62,6 +64,9 @@ export interface OptionContextInterface {
   optionObjects: {
     provinceOptionsObject: {
       [id: string]: ProvinceInterface;
+    };
+    schoolOptionsObject: {
+      [id: string]: SchoolInterface;
     };
     fiscalYearOptionsObject: {
       [id: string]: FiscalYearInterface;
@@ -152,6 +157,7 @@ export interface OptionContextInterface {
       id?: string;
     }): any;
     getLocalLevelOptionsHandler(): any;
+    getSchoolOptionsHandler(): any;
     getFiscalYearOptionsHandler(): any;
     getDistrictOptionsHandler(): any;
     getProvinceOptionsHandler(): any;

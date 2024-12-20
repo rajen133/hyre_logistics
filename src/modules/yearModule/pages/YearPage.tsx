@@ -10,6 +10,7 @@ import { IconTypeEnum, BusinessPermissionEnum } from "interfaces";
 import { YearTableColumns } from "../components";
 import { YearContext } from "../context";
 import { AppContext } from "context";
+import { useAuthorizationHook } from "hooks";
 
 function YearPage() {
   const navigate = useNavigate();
@@ -21,6 +22,7 @@ function YearPage() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const { isLocalLevelManaged } = useAuthorizationHook();
   const YearTable = YearTableColumns();
 
   useEffect(() => {
@@ -36,7 +38,7 @@ function YearPage() {
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        {!profileDetails?.local_level_managed && (
+        {!isLocalLevelManaged && (
           <div className={"flex justify-end"}>
             <AuthWrapper
               hideChild

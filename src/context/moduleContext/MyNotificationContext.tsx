@@ -64,7 +64,7 @@ const DataContextProvider = ({ children }) => {
         setIsFetchedAlready(true);
         setMyNotifications(data);
       } catch (err) {
-        setErrorState(true, err?.message);
+        // setErrorState(true, err?.message);
       } finally {
         setMyNotificationLoading(false);
       }

@@ -15,6 +15,27 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-dashboard",
   },
   {
+    icon: getIconHelper(IconTypeEnum?.SCHOOL),
+    name: "Schools",
+    path: PageLinks?.schools?.list,
+    id: "menu-school",
+    only_for: RoleTypeEnum.LOCAL_LEVEL,
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.STUDENT),
+    name: "Students",
+    path: PageLinks?.student?.viewStudent,
+    id: "menu-student",
+    only_for: RoleTypeEnum.LOCAL_LEVEL,
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.STAFF),
+    name: "Staffs",
+    path: PageLinks?.staff?.viewStaff,
+    id: "menu-staff",
+    only_for: RoleTypeEnum.LOCAL_LEVEL,
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.STUDENT),
     name: "Student",
     id: "menu-students",

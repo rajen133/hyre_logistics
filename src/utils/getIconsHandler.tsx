@@ -74,6 +74,7 @@ import {
   RiKey2Line,
   RiListCheck3,
   RiLockPasswordLine,
+  RiSchoolLine,
 } from "react-icons/ri";
 import {
   TbArrowBigDown,
@@ -115,6 +116,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return TbMoneybag;
     case IconTypeEnum.TENANT:
       return GrHomeRounded;
+    case IconTypeEnum.SCHOOL:
+      return RiSchoolLine;
     case IconTypeEnum.PASSWORD:
       return RiLockPasswordLine;
     case IconTypeEnum.NOTE:

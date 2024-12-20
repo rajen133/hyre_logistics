@@ -34,6 +34,7 @@ import {
   RackInterface,
   RoomInterface,
   SalaryTopicInterface,
+  SchoolInterface,
   SectionInterface,
   SelectOptionInterface,
   SMSPackageInterface,
@@ -313,6 +314,16 @@ export const decodeRackOptionsHandler = (
 };
 export const decodeStreamOptionsHandler = (
   options: StreamInterface[],
+): SelectOptionInterface[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?.id,
+    };
+  });
+};
+export const decodeSchoolOptionsHandler = (
+  options: SchoolInterface[],
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {

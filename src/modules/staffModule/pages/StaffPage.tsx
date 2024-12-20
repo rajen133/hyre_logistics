@@ -35,7 +35,7 @@ function StaffPage() {
     },
     options: { userLevels },
   } = useContext(OptionContext);
-  const { staff_type_id, position_id, search } = usePageQueryHook();
+  const { staff_type_id, position_id, search, school_id } = usePageQueryHook();
   let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
   let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
   let SettingIcon = getIconHelper(IconTypeEnum.SETTING);
@@ -88,11 +88,12 @@ function StaffPage() {
   const pageQuery = {
     staff_type: staff_type_id,
     position: position_id,
+    tenant_id: school_id,
   };
 
   useEffect(() => {
     getStaffsHandler(pageQuery);
-  }, [position_id, staff_type_id]);
+  }, [position_id, staff_type_id, school_id]);
   const StaffTable = StaffTableColumns({
     attributeStatus,
   });
@@ -221,6 +222,7 @@ function StaffPage() {
                 haveSearchFilter: true,
                 havePositionFilter: true,
                 haveStaffTypeFilter: true,
+                haveSchoolFilter: true,
               }}
             />
           )}

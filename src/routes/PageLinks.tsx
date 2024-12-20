@@ -236,6 +236,12 @@ const PageLinks = {
     edit: (id: string) => `/notes/edit/${id}`,
     details: (id: string) => `/notes/details/${id}`,
   },
+  schools: {
+    list: "/tenant/schools",
+    create: "/tenant/schools/create",
+    edit: (id: string) => `/tenant/schools/edit/${id}`,
+    details: (id: string) => `/tenant/schools/details/${id}`,
+  },
   salaryTopics: {
     list: "/payroll/salary-topics",
     create: "/payroll/salary-topics/create",

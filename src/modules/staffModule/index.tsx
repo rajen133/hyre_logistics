@@ -1,7 +1,11 @@
 import React from "react";
 import { Route } from "react-router-dom";
 import { AuthWrapper } from "components";
-import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
 import {
   AssignStaffRolePage,
@@ -9,8 +13,8 @@ import {
   ImportStaffDetailsPage,
   StaffDetailsPage,
   StaffPage,
-  TeachingDetailsPage,
   StaffTeachingDetailsPage,
+  TeachingDetailsPage,
 } from "./pages";
 import {
   DocumentTab,
@@ -30,7 +34,10 @@ function Index() {
       <Route
         path={""}
         element={
-          <AuthWrapper business_permission={BusinessPermissionEnum.STAFF_VIEW}>
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_VIEW}
+            alsoFor={[RoleTypeEnum.LOCAL_LEVEL]}
+          >
             <StaffPage />
           </AuthWrapper>
         }

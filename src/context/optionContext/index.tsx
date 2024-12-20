@@ -1,14 +1,12 @@
 import React, { createContext, useContext, useState } from "react";
 
 import {
-  CountryEnum,
   ExamTypesInterface,
   FiscalYearInterface,
   HouseInterface,
   InformationInterface,
   StudentInterface,
   YearInterface,
-  YearTypeEnum,
 } from "interfaces";
 import { Api } from "services";
 import { apiUrl } from "utils";
@@ -18,6 +16,7 @@ import { OptionContextInterface } from "./interfaces";
 
 export const OptionContext = createContext<OptionContextInterface>({
   optionObjects: {
+    schoolOptionsObject: {},
     inventoryProductOptionsObject: {},
     inventoryVendorOptionsObject: {},
     gradeLevelOptionsObject: {},
@@ -48,6 +47,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     fiscalYearOptionsObject: {},
   },
   options: {
+    schoolOptions: [],
     inventoryProductOptions: [],
     inventoryVendorOptions: [],
     feeCategoryOptions: [],
@@ -77,6 +77,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     fiscalYearOptions: [],
   },
   handlers: {
+    getSchoolOptionsHandler() {},
     getFiscalYearOptionsHandler() {},
     getInventoryProductOptionHandler() {},
     getInventoryVendorOptionHandler() {},
@@ -119,10 +120,12 @@ const OptionProvider = ({ children }) => {
     FiscalYearInterface[]
   >([]);
   const [provinceOptions, setProvinceOptions] = useState([]);
+  const [schoolOptions, setSchoolOptions] = useState([]);
   const [localLevelOptions, setLocalLevelOptions] = useState([]);
   const [districtOptionsObject, setDistrictOptionsObject] = useState({});
   const [localLevelOptionsObject, setLocalLevelOptionsObject] = useState({});
   const [provinceOptionsObject, setProvinceOptionsObject] = useState({});
+  const [schoolOptionsObject, setSchoolOptionsObject] = useState({});
   const [fiscalYearOptionsObject, setFiscalYearOptionsObject] = useState({});
   const [smsPackageOptions, setSMSPackageOptions] = useState([]);
   const [staffOptions, setStaffOptions] = useState([]);
@@ -187,7 +190,9 @@ const OptionProvider = ({ children }) => {
     },
     getFiscalYearOptionsHandler: async () => {
       try {
-        const res = await getApi(apiUrl.year.get_fiscalYears);
+        const res = await getApi(apiUrl.year.get_fiscalYears, {
+          country: "nepal",
+        });
         setFiscalYearOptions(res?.data);
         let object = {};
         res.data?.map((e) => {
@@ -196,6 +201,19 @@ const OptionProvider = ({ children }) => {
           }
         });
         setFiscalYearOptionsObject(object);
+      } catch (err) {}
+    },
+    getSchoolOptionsHandler: async () => {
+      try {
+        const res = await getApi(apiUrl.school.get_lists);
+        setSchoolOptions(res?.data);
+        let object = {};
+        res.data?.map((e) => {
+          if (!object[e?.id]) {
+            object[e?.id] = e;
+          }
+        });
+        setSchoolOptionsObject(object);
       } catch (err) {}
     },
     getUserOptionHandler: async () => {
@@ -634,6 +652,7 @@ const OptionProvider = ({ children }) => {
       districtOptionsObject,
       localLevelOptionsObject,
       fiscalYearOptionsObject,
+      schoolOptionsObject,
     },
     options: {
       feeCategoryOptions,
@@ -663,6 +682,7 @@ const OptionProvider = ({ children }) => {
       localLevelOptions,
       provinceOptions,
       fiscalYearOptions,
+      schoolOptions,
     },
     handlers,
   };
