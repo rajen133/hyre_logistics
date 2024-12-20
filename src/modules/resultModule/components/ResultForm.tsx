@@ -31,7 +31,6 @@ function ResultForm() {
   } = useContext(ResultDataContext);
   const {
     handlers: { setLoadingState },
-    state: { profileDetails },
   } = useContext(AppContext);
   const [studentOptionalSubjects, setStudentOptionSubjects] = useState<{
     [student_id: string]: string[];
@@ -155,7 +154,6 @@ function ResultForm() {
         setLoadingState(false);
       } else {
         await setFieldValue("marks", []);
-        await setFieldValue("subject_id", "");
       }
     })();
   }, [values?.exam_id, values?.subject_id, students]);
@@ -403,7 +401,7 @@ const SelectGradeExamComponent = ({
 }) => {
   const { values, setFieldValue } = useFormikContext<ResultFormikInterface>();
   const {
-    optionObjects: { subjectOptionsObject, examOptionsObject },
+    optionObjects: { examOptionsObject },
   } = useContext(OptionContext);
 
   return (

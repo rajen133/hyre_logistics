@@ -1,10 +1,10 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 
-import { Form, Formik } from "formik";
+import { Form, Formik, useFormikContext } from "formik";
 import { useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, StaffSalaryInterface } from "interfaces";
 import {
   BoxModal,
   FormSubmitButtonsComponent,
@@ -34,9 +34,7 @@ function EditSalaryPage() {
     details,
     handlers: { editDetailsHandler, getDetailsHandler, getListsHandler },
   } = useContext(SalaryContext);
-  const {
-    options: { salaryTopicOptions, fiscalYearOptions },
-  } = useContext(OptionContext);
+
   const { staff_id, navigateWithReturnURL } = usePageQueryHook();
 
   useEffect(() => {
@@ -74,49 +72,73 @@ function EditSalaryPage() {
           validationSchema={StaffSalaryFormik.validationSchema}
           onSubmit={submitHandler}
         >
-          <Form className={"flex flex-col gap-5 w-full"}>
-            <div className={"grid grid-cols-2 gap-2 items-start"}>
-              <MySelectField
-                name={"year_id"}
-                isRequired
-                label={"Fiscal Year"}
-                option={{
-                  selectOptions:
-                    decodeFiscalYearOptionsHandler(fiscalYearOptions),
-                }}
-              />
-              <MySelectField
-                name={"month"}
-                label={"Fiscal Month"}
-                option={{
-                  selectOptions: getFiscalMonthOptionHandler(),
-                }}
-              />
-            </div>{" "}
-            <div className={"grid grid-cols-2 gap-2 items-start"}>
-              <MySelectField
-                name={"salary_topic_id"}
-                isRequired
-                label={"Salary Topic"}
-                option={{
-                  selectOptions:
-                    decodeSalaryTopicOptionsHandler(salaryTopicOptions),
-                }}
-              />
-              <MyTextField
-                type={"number"}
-                isRequired
-                placeholder={"eg: 10000"}
-                label={"Amount (Rs.)"}
-                name={"amount"}
-              />
-            </div>
-            <FormSubmitButtonsComponent />
-          </Form>
+          <SalaryForm />
         </Formik>
       </div>
     </BoxModal>
   );
 }
+
+const SalaryForm = () => {
+  const { values, setFieldValue } = useFormikContext<StaffSalaryInterface>();
+
+  const {
+    options: { salaryTopicOptions, fiscalYearOptions },
+    optionObjects: { salaryTopicOptionsObject },
+  } = useContext(OptionContext);
+  const salaryTopicDetails = useMemo(() => {
+    return salaryTopicOptionsObject?.[values?.salary_topic_id];
+  }, [values?.salary_topic_id]);
+  useEffect(() => {
+    (async () => {
+      if (values?.salary_topic_id) {
+        if (salaryTopicDetails?.is_recurring) {
+          await setFieldValue("month", "");
+        }
+      }
+    })();
+  }, [values?.salary_topic_id]);
+
+  return (
+    <Form className={"flex flex-col gap-5 w-full"}>
+      <div className={"grid grid-cols-2 gap-2 items-start"}>
+        <MySelectField
+          name={"year_id"}
+          isRequired
+          label={"Fiscal Year"}
+          option={{
+            selectOptions: decodeFiscalYearOptionsHandler(fiscalYearOptions),
+          }}
+        />
+        <MySelectField
+          name={"month"}
+          label={"Fiscal Month"}
+          disabled={salaryTopicDetails?.is_recurring}
+          option={{
+            selectOptions: getFiscalMonthOptionHandler(),
+          }}
+        />
+      </div>{" "}
+      <div className={"grid grid-cols-2 gap-2 items-start"}>
+        <MySelectField
+          name={"salary_topic_id"}
+          isRequired
+          label={"Salary Topic"}
+          option={{
+            selectOptions: decodeSalaryTopicOptionsHandler(salaryTopicOptions),
+          }}
+        />
+        <MyTextField
+          type={"number"}
+          isRequired
+          placeholder={"eg: 10000"}
+          label={"Amount (Rs.)"}
+          name={"amount"}
+        />
+      </div>
+      <FormSubmitButtonsComponent />
+    </Form>
+  );
+};
 
 export default EditSalaryPage;

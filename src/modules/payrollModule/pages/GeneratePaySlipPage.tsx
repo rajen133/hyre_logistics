@@ -1,90 +1,103 @@
-import React, { useContext } from "react";
+import React, { useContext, useRef, useState } from "react";
 
-import { Form, Formik } from "formik";
+import { IconTypeEnum, PayslipInterface, YearTypeEnum } from "interfaces";
+import { FilterComponent, MyButton } from "components";
 
+import { OptionContext } from "context";
+
+import { PayslipContext } from "../context";
+import { PageTemplate } from "templates";
+import { PayslipTemplate } from "contents";
+import { useReactToPrint } from "react-to-print";
 import { PageLinks } from "routes";
-import { CountryEnum, ParamsStringEnum } from "interfaces";
-import {
-  BoxModal,
-  FormSubmitButtonsComponent,
-  MySelectField,
-} from "components";
-
-import { AppContext, OptionContext } from "context";
-import { usePageQueryHook } from "hooks";
-import {
-  decodeFiscalYearOptionsHandler,
-  getFiscalMonthOptionHandler,
-} from "utils";
-import { PayslipFormik } from "../helpers";
-import { PayslipContext } from "../context/PayslipContext";
-import { useParams } from "react-router-dom";
 
 function GeneratePaySlipPage() {
-  const {
-    state: { fiscalActiveYear },
-  } = useContext(AppContext);
   const {
     handlers: { editDetailsHandler },
   } = useContext(PayslipContext);
   const {
-    options: { fiscalYearOptions },
+    optionObjects: { fiscalYearOptionsObject },
   } = useContext(OptionContext);
-  const { navigateWithReturnURL } = usePageQueryHook();
-  const params = useParams<ParamsStringEnum>();
-  const staffId = params?.id;
-
-  const submitHandler = async (values: any, actions?: any) => {
-    values.month = String(values.month);
-    editDetailsHandler(values, actions, {
-      onSuccess() {
-        navigateWithReturnURL(PageLinks.staff_payslip.list);
+  const [payslips, setPayslips] = useState<PayslipInterface[]>([]);
+  const payslipRef = useRef();
+  const handlePrint = useReactToPrint({
+    content: () => payslipRef.current,
+  });
+  const submitHandler = async (values: any) => {
+    let payload = {
+      year_id: values?.year_id,
+      month: String(values.month),
+      payslip_type: "salary",
+      fiscal_year: fiscalYearOptionsObject[values?.year_id]?.name,
+    };
+    editDetailsHandler(payload, null, {
+      onSuccess(data) {
+        setPayslips(data?.data);
       },
     });
   };
 
   return (
-    <BoxModal
+    <PageTemplate
       title={"Generate Payslip"}
-      closeHandler={() => navigateWithReturnURL(PageLinks.staff_payslip.list)}
+      haveBackPath={{
+        path: PageLinks.staff_payslip.list,
+        name: "Back",
+      }}
     >
-      <div className={"flex flex-col gap-5"}>
-        <Formik
-          enableReinitialize
-          initialValues={PayslipFormik.initialValues({
-            staff_id: staffId,
-            year_id: fiscalActiveYear,
-          })}
-          validationSchema={PayslipFormik.validationSchema}
-          onSubmit={submitHandler}
-        >
-          <Form className={"flex flex-col gap-5 w-full"}>
-            <div className={"grid grid-cols-2 gap-2 items-start"}>
-              <MySelectField
-                name={"year_id"}
-                isRequired
-                label={"Fiscal Year"}
-                option={{
-                  selectOptions: decodeFiscalYearOptionsHandler(
-                    fiscalYearOptions,
-                    CountryEnum.NEPAL,
-                  ),
-                }}
-              />
-              <MySelectField
-                name={"month"}
-                isRequired
-                label={"Fiscal Month"}
-                option={{
-                  selectOptions: getFiscalMonthOptionHandler(),
-                }}
-              />
-            </div>{" "}
-            <FormSubmitButtonsComponent />
-          </Form>
-        </Formik>
+      <div className={"flex flex-col "}>
+        <FilterComponent
+          inputFields={{
+            haveFiscalMonthFilter: true,
+            haveYearFilter: true,
+            yearType: YearTypeEnum.FISCAL,
+          }}
+          submitValidation={{
+            isFiscalMonthRequired: true,
+            isYearRequired: true,
+          }}
+          configuration={{
+            hideSubmitValuesInQuery: true,
+            showInLineFilterButton: true,
+            onSubmitHandler: submitHandler,
+            filterButtonIcon: IconTypeEnum.GENERATE,
+            filterButtonTitle: "Generate",
+            filterBottomChildren: (
+              <div className={"flex justify-end border-t pt-1"}>
+                {payslips?.length > 1 && (
+                  <MyButton
+                    colorType={"dark_blue"}
+                    name={"Print"}
+                    onClick={handlePrint}
+                    size={"sm"}
+                    iconType={IconTypeEnum.PRINT}
+                  />
+                )}
+              </div>
+            ),
+          }}
+        />
+
+        <div className={"flex flex-col gap-2"}>
+          <div
+            style={{
+              width: "290mm",
+            }}
+            ref={payslipRef}
+            className={"flex flex-col gap-5 px-10 pt-10"}
+          >
+            {payslips?.map((e, key) => {
+              return (
+                <>
+                  <PayslipTemplate key={key} details={e} />
+                  {(key + 1) % 3 == 0 && <div className={"page-break"} />}
+                </>
+              );
+            })}
+          </div>
+        </div>
       </div>
-    </BoxModal>
+    </PageTemplate>
   );
 }
 

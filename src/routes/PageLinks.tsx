@@ -258,9 +258,8 @@ const PageLinks = {
     edit: (id: string) => `/payroll/benefits-payroll/loan/edit/${id}`,
   },
   staff_payslip: {
-    list: "/payroll/benefits-payroll/payslips",
-    generate: (id: string) =>
-      `/payroll/benefits-payroll/payslips/generate/${id}`,
+    list: "/payroll/payslips",
+    generate: `/payroll/payslips/generate`,
   },
   staff_salary: {
     list: "/payroll/benefits-payroll",

@@ -178,30 +178,6 @@ function Index() {
             }
           />
         </Route>{" "}
-        {/*TODO: business permission update*/}
-        <Route
-          path={"payslips"}
-          element={
-            <AuthWrapper
-              business_permission={BusinessPermissionEnum.STAFF_INSURANCE_VIEW}
-            >
-              <PayslipPage />
-            </AuthWrapper>
-          }
-        >
-          <Route
-            path={`generate/:${ParamsStringEnum.ID}`}
-            element={
-              <AuthWrapper
-                business_permission={
-                  BusinessPermissionEnum.STAFF_INSURANCE_UPDATE
-                }
-              >
-                <GeneratePaySlipPage />
-              </AuthWrapper>
-            }
-          />
-        </Route>
         <Route
           path={"loan"}
           element={
@@ -296,6 +272,29 @@ function Index() {
           />
         </Route>
       </Route>
+      {/*TODO: business permission update*/}
+      <Route
+        path={"payslips"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_INSURANCE_VIEW}
+          >
+            <PayslipPage />
+          </AuthWrapper>
+        }
+      />
+      {/*TODO: business permission update*/}
+
+      <Route
+        path={`payslips/generate`}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.STAFF_INSURANCE_UPDATE}
+          >
+            <GeneratePaySlipPage />
+          </AuthWrapper>
+        }
+      />
     </Route>
   );
 }

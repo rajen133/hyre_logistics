@@ -53,10 +53,6 @@ function EmployeeBenefitsAndPayroll() {
                   title: "Loan",
                   pathName: PageLinks.staff_loan.list,
                 },
-                {
-                  title: "Payslip",
-                  pathName: PageLinks.staff_payslip.list,
-                },
               ]}
             />
             <div className={"px-2"}>

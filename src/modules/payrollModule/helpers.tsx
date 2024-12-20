@@ -100,22 +100,7 @@ export const StaffSalaryFormik = {
       .required("Amount is required"),
   }),
 };
-export const PayslipFormik = {
-  initialValues: (values?: Partial<PayslipInterface>) => {
-    return {
-      // staff_id: [values?.staff_id],
-      year_id: values?.year_id || "",
-      month: values?.month || FiscalMonthEnum.SHRAWAN,
-      payslip_type: "salary",
-      fiscal_year: "2080/81",
-    };
-  },
-  validationSchema: yup.object().shape({
-    // staff_id: yup.array().of(yup.string()),
-    // year_id: yup.string().required("Year is required"),
-    month: yup.string().required("Month is required"),
-  }),
-};
+
 export const StaffInsuranceFormik = {
   initialValues: (values?: Partial<StaffInsuranceInterface>) => {
     return {

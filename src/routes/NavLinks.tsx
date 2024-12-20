@@ -607,6 +607,12 @@ export const NavLinks: NavLinkInterface[] = [
         id: "salary-topic",
         business_permission_slug: BusinessPermissionEnum.SALARY_TOPIC_VIEW,
       },
+      {
+        path: PageLinks?.staff_payslip?.list,
+        name: "Payslip",
+        id: "payslip",
+        business_permission_slug: BusinessPermissionEnum.SALARY_TOPIC_VIEW, //TODO: business permission
+      },
     ],
   },
   {

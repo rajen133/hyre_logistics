@@ -47,4 +47,5 @@ export {
   SalaryContext,
   InsuranceContext,
   RulePolicyContext,
+  PayslipContext,
 };

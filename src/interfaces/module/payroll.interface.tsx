@@ -4,6 +4,8 @@ import {
   FiscalMonthEnum,
   GenderTypeEnum,
   MaritalStatusEnum,
+  StaffInsuranceInterface,
+  StaffLoanInterface,
 } from "interfaces";
 
 export enum PayTypeEnum {
@@ -29,14 +31,6 @@ export interface BasicSalaryInterface {
   salary_topic_id: string;
   basic_salary: number;
 }
-export interface PayslipInterface {
-  id: string;
-  year_id: string;
-  salary_topic_id: string;
-  basic_salary: number;
-  month: FiscalMonthEnum;
-  staff_id: string;
-}
 
 export interface TaxRuleInterface {
   id?: string;
@@ -60,4 +54,52 @@ export interface RulePolicyInterface {
   policy: string;
   value: number;
   value_type: AmountTypeEnum;
+}
+
+export interface PayslipInterface {
+  id: string;
+  staff_id: string;
+  year_id: string;
+  month: FiscalMonthEnum;
+  detail: {
+    payroll_detail: {
+      absent_days: number;
+      absent_days_salary_deduction: number;
+      deduction: any;
+      details: {
+        [name: string]: {
+          earned: number;
+          salary: number;
+        };
+      };
+      emi: number;
+      grade_amount: number;
+      insurance: StaffInsuranceInterface[];
+      loans: StaffLoanInterface[];
+      paid_till_date: number;
+      tax_details: any;
+      tax_for_this_month: number;
+      tax_paid_till_date: number;
+      total_deduction_for_this_month: number;
+      total_deduction_till_date: number;
+      total_earned_amount: number;
+      total_payable_amount: number;
+      total_taxable_amount: number;
+    };
+    staff_detail: {
+      account_no: string;
+      bank_id: string;
+      citizenship_no: string;
+      first_name: string;
+      position: string; // TODO: left in api res
+      date_of_joining: string; // TODO: left in api res
+      middle_name: string;
+      gender: GenderTypeEnum;
+      marital_status: MaritalStatusEnum;
+      nationality: string;
+      id: "9dbefa40-c8b6-4bce-ad84-28a65291ba6c";
+      last_name: "Buddhathoki";
+    };
+  };
+  type: "salary";
 }

@@ -6,10 +6,12 @@ const IDCardTemplate_Horizontal = lazy(
 );
 const AdmitCardTemplate = lazy(() => import("./AdmitCardTemplate"));
 const StudentInvoiceTemplate = lazy(() => import("./StudentInvoiceTemplate"));
+const PayslipTemplate = lazy(() => import("./PayslipTemplate"));
 
 export {
   IDCardTemplate_Vertical,
   IDCardTemplate_Horizontal,
   AdmitCardTemplate,
   StudentInvoiceTemplate,
+  PayslipTemplate,
 };
