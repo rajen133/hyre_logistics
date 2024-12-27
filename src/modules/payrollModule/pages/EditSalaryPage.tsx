@@ -111,21 +111,21 @@ const SalaryForm = () => {
           }}
         />
         <MySelectField
-          name={"month"}
-          label={"Fiscal Month"}
-          disabled={salaryTopicDetails?.is_recurring}
-          option={{
-            selectOptions: getFiscalMonthOptionHandler(),
-          }}
-        />
-      </div>{" "}
-      <div className={"grid grid-cols-2 gap-2 items-start"}>
-        <MySelectField
           name={"salary_topic_id"}
           isRequired
           label={"Salary Topic"}
           option={{
             selectOptions: decodeSalaryTopicOptionsHandler(salaryTopicOptions),
+          }}
+        />
+      </div>{" "}
+      <div className={"grid grid-cols-2 gap-2 items-start"}>
+        <MySelectField
+          name={"month"}
+          label={"Fiscal Month"}
+          disabled={salaryTopicDetails?.is_recurring}
+          option={{
+            selectOptions: getFiscalMonthOptionHandler(),
           }}
         />
         <MyTextField
