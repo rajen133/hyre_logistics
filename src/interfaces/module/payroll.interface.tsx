@@ -77,7 +77,10 @@ export interface PayslipInterface {
       insurance: StaffInsuranceInterface[];
       loans: StaffLoanInterface[];
       paid_till_date: number;
-      tax_details: any;
+      tax_details: {
+        benefit_amount: number;
+        tax_benefit: string;
+      }[];
       tax_for_this_month: number;
       tax_paid_till_date: number;
       total_deduction_for_this_month: number;
@@ -97,8 +100,8 @@ export interface PayslipInterface {
       gender: GenderTypeEnum;
       marital_status: MaritalStatusEnum;
       nationality: string;
-      id: "9dbefa40-c8b6-4bce-ad84-28a65291ba6c";
-      last_name: "Buddhathoki";
+      id: string;
+      last_name: string;
     };
   };
   type: "salary";

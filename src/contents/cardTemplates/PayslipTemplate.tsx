@@ -42,20 +42,47 @@ function PayslipTemplate({ details }: propsInterface) {
         amount: details?.detail?.payroll_detail?.details?.[e]?.earned || 0,
       };
     }),
+    {
+      label: "Garde Amount",
+      amount: details?.detail?.payroll_detail?.grade_amount,
+    },
   ];
   const Deductions: { label: string; amount: number }[] = [
+    {
+      label: "Absent Salary Deduction",
+      amount: details?.detail?.payroll_detail?.absent_days_salary_deduction,
+    },
     ...Object.keys(details?.detail?.payroll_detail?.deduction)?.map((e) => {
       return {
         label: capitalizeAfterSpace(e),
         amount: details?.detail?.payroll_detail?.deduction?.[e]?.earned || 0,
       };
     }),
+    ...details?.detail?.payroll_detail?.loans?.map((e) => {
+      return {
+        label: "Loan EMI" + ` (${capitalizeAfterSpace(e?.purpose_of_loan)})`,
+        amount: e?.emi_amount,
+      };
+    }),
+    {
+      label: "Tax Deduction",
+      amount: details?.detail?.payroll_detail?.tax_for_this_month,
+    },
   ];
   const TotalEarning = details?.detail?.payroll_detail?.total_earned_amount;
-  const TotalDeduction =
-    details?.detail?.payroll_detail?.total_deduction_for_this_month;
-  const NetSalary = TotalEarning - TotalDeduction;
+  const NetSalary = details?.detail?.payroll_detail?.total_payable_amount;
+  const TotalDeduction = TotalEarning - NetSalary;
 
+  const TotalTaxableIncome =
+    details?.detail?.payroll_detail?.total_taxable_amount;
+  const TotalTaxableIncomeAfterDeduction = (() => {
+    let benefitAmount = 0;
+    details?.detail?.payroll_detail?.tax_details?.forEach((e) => {
+      benefitAmount += e?.benefit_amount;
+    });
+    return TotalTaxableIncome - benefitAmount;
+  })();
+  const TaxForMonth = details?.detail?.payroll_detail?.tax_for_this_month || 0;
   const MaxRows = Math.max(Earnings.length, Deductions.length) || 1;
   return (
     <div className={"flex flex-col  border border-black text-[14px]"}>
@@ -148,13 +175,13 @@ function PayslipTemplate({ details }: propsInterface) {
               }
             >
               <td className={"border-r border-black  text-center"}>
-                Total Earning
+                Total Earnings
               </td>
               <td className={"border-r border-black pl-2"}>
                 Rs. {commaSeparator(TotalEarning)}
               </td>
               <td className={"border-r border-black  text-center"}>
-                Total Deduction
+                Total Deductions
               </td>
               <td className={"pl-2"}>Rs. {commaSeparator(TotalDeduction)}</td>
             </tr>
@@ -167,9 +194,74 @@ function PayslipTemplate({ details }: propsInterface) {
                 colSpan={3}
                 className={" border-r border-black text-right pr-2"}
               >
-                Net Salary
+                Net Salary (Payable)
               </td>
               <td className={"pl-2"}>Rs. {commaSeparator(NetSalary)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {/*tax details*/}
+      <div className={"mt-[30px]"}>
+        <table className={"table w-full border-t border-black"}>
+          <thead className={"border-b border-collapse border-black  h-[30px]"}>
+            <th
+              className={
+                "border-r border-black font-displaySemiBold text-left px-2"
+              }
+            >
+              Tax Computation
+            </th>
+            <th className={"font-displayBold"} colSpan={2}>
+              Amount
+            </th>
+          </thead>
+          <tbody>
+            <tr className={" border-b border-black h-[30px] border-collapse "}>
+              <td className={"border-r border-black  text-left px-2"}>
+                Total Taxable Income
+              </td>
+              <td className={"border-black pl-2"}>
+                Rs. {commaSeparator(TotalTaxableIncome)}
+              </td>
+            </tr>
+            {details?.detail?.payroll_detail?.tax_details?.map((e, key) => {
+              return (
+                <tr
+                  key={key}
+                  className={" border-b border-black h-[30px] border-collapse "}
+                >
+                  <td className={"border-r border-black  text-left px-2"}>
+                    Less: Tax Benefit ({e?.tax_benefit})
+                  </td>
+                  <td className={" border-black pl-2"}>
+                    Rs. {commaSeparator(e?.benefit_amount)}
+                  </td>
+                </tr>
+              );
+            })}
+            <tr
+              className={
+                " h-[30px] border-collapse border-b border-black font-displaySemiBold"
+              }
+            >
+              <td className={" border-r border-black text-right pr-2"}>
+                Taxable Income After Deduction
+              </td>
+              <td className={"pl-2"}>
+                Rs. {commaSeparator(TotalTaxableIncomeAfterDeduction)}
+              </td>
+            </tr>
+            <tr
+              className={
+                " h-[30px] border-collapse border-b border-black font-displaySemiBold"
+              }
+            >
+              <td className={" border-r border-black text-right pr-2"}>
+                Tax for this Month
+              </td>
+              <td className={"pl-2"}>Rs. {commaSeparator(TaxForMonth)}</td>
             </tr>
           </tbody>
         </table>
