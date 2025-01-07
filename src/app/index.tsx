@@ -8,6 +8,7 @@ import {
   NotificationContextProvider,
   StudentLeaveRequestContextProvider,
   StaffLeaveRequestContextProvider,
+  BillingHandlerContextProvider,
 } from "context";
 import { AuthRoutes } from "routes";
 import Layout from "layout";
@@ -20,22 +21,24 @@ const App = () => {
       <ConfirmContextProvider>
         <AppContextProvider>
           <OptionContextProvider>
-            <PusherContextProvider>
-              <DashboardContextProvider>
-                <StudentLeaveRequestContextProvider>
-                  <StaffLeaveRequestContextProvider>
-                    <NotificationContextProvider>
-                      <Layout>
-                        <Suspense fallback={<Loader />}>
-                          <AuthRoutes />
-                          <AppStartup />
-                        </Suspense>
-                      </Layout>
-                    </NotificationContextProvider>
-                  </StaffLeaveRequestContextProvider>
-                </StudentLeaveRequestContextProvider>
-              </DashboardContextProvider>
-            </PusherContextProvider>
+            <BillingHandlerContextProvider>
+              <PusherContextProvider>
+                <DashboardContextProvider>
+                  <StudentLeaveRequestContextProvider>
+                    <StaffLeaveRequestContextProvider>
+                      <NotificationContextProvider>
+                        <Layout>
+                          <Suspense fallback={<Loader />}>
+                            <AuthRoutes />
+                            <AppStartup />
+                          </Suspense>
+                        </Layout>
+                      </NotificationContextProvider>
+                    </StaffLeaveRequestContextProvider>
+                  </StudentLeaveRequestContextProvider>
+                </DashboardContextProvider>
+              </PusherContextProvider>
+            </BillingHandlerContextProvider>
           </OptionContextProvider>
         </AppContextProvider>
       </ConfirmContextProvider>

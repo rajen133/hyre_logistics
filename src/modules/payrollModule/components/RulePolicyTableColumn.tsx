@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 
 import {
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   BusinessPermissionEnum,
   RulePolicyInterface,
   TableColumnInterface,
@@ -59,7 +59,7 @@ function RulePolicyTableColumn(
       title: "Value",
       render(renderData) {
         const isPercentage =
-          renderData?.value_type === AmountTypeEnum.PERCENTAGE;
+          renderData?.value_type === DiscountAmountTypeEnum.PERCENTAGE;
         return (
           <span>
             {renderData?.value}

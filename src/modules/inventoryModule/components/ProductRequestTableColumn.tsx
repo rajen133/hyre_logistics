@@ -21,9 +21,11 @@ import { PageLinks } from "routes";
 import { ProductRequestContext } from "../context";
 import { OptionContext } from "context";
 import { Form, Formik } from "formik";
+import { commaSeparator } from "utils";
 
 function ProductRequestTableColumn(
   query?: any,
+  isSalesReport?: boolean,
 ): TableColumnInterface<ProductRequestInterface>[] {
   const {
     handlers: { deleteHandler, getListsHandler },
@@ -69,12 +71,7 @@ function ProductRequestTableColumn(
         );
       },
     },
-    {
-      title: "Qty.",
-      render(renderData) {
-        return <span>{renderData?.qty}</span>;
-      },
-    },
+
     {
       title: "Billable",
       render(renderData) {
@@ -90,12 +87,24 @@ function ProductRequestTableColumn(
       },
     },
     {
-      title: "Total Amount",
+      title: "Qty.",
       render(renderData) {
-        return <span>{renderData?.total_amount}</span>;
+        return <span>{renderData?.qty}</span>;
       },
     },
     {
+      title: "Per unit price",
+      render(renderData) {
+        return <span>Rs. {commaSeparator(renderData?.price_per_unit)}</span>;
+      },
+    },
+    {
+      title: "Total Amount",
+      render(renderData) {
+        return <span>Rs. {commaSeparator(renderData?.total_amount)}</span>;
+      },
+    },
+    !isSalesReport && {
       title: "Status",
       render(renderData) {
         return (
@@ -110,7 +119,23 @@ function ProductRequestTableColumn(
                   if (renderData?.status == PurchaseOrderStatusEnum.PENDING) {
                     approveProductRequestHandler(renderData?.id, values, {
                       onSuccess(payload?: any): any {
-                        getListsHandler(query);
+                        if (values?.is_billable) {
+                          if (values?.instant_billing) {
+                            navigate(
+                              PageLinks.inventoryProductRequest.billing(
+                                payload?.id,
+                              ),
+                            );
+                          } else {
+                            navigate(
+                              PageLinks.inventoryProductRequest.studentFee(
+                                payload?.id,
+                              ),
+                            );
+                          }
+                        } else {
+                          getListsHandler(query);
+                        }
                       },
                     });
                   }
@@ -165,7 +190,7 @@ function ProductRequestTableColumn(
       },
     },
 
-    {
+    !isSalesReport && {
       title: "Action",
       render(renderData) {
         return (

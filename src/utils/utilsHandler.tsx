@@ -1,5 +1,5 @@
 import {
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   BookStatusEnum,
   IconTypeEnum,
   InvoiceInterface,
@@ -277,12 +277,12 @@ export const getDiscountSummaryHandler = ({
   total,
   sub_total,
   discount,
-  mode = AmountTypeEnum.AMOUNT,
+  mode = DiscountAmountTypeEnum.AMOUNT,
 }: {
   total?: number;
   discount: number;
   sub_total?: number;
-  mode?: AmountTypeEnum;
+  mode?: DiscountAmountTypeEnum;
 }): {
   total: number;
   discount_amount: number;
@@ -294,7 +294,7 @@ export const getDiscountSummaryHandler = ({
   let temp_discount_amount: number = discount || 0;
   let temp_discount_percentage: number = discount || 0;
 
-  if (mode === AmountTypeEnum.AMOUNT) {
+  if (mode === DiscountAmountTypeEnum.AMOUNT) {
     if (sub_total) {
       temp_total_amount = sub_total - discount;
     } else if (total) {
@@ -303,7 +303,7 @@ export const getDiscountSummaryHandler = ({
     temp_discount_percentage =
       ((temp_sub_total_amount - temp_total_amount) / temp_sub_total_amount) *
       100;
-  } else if (mode === AmountTypeEnum.PERCENTAGE) {
+  } else if (mode === DiscountAmountTypeEnum.PERCENTAGE) {
     if (sub_total) {
       temp_discount_amount = sub_total * (discount / 100);
       temp_total_amount = sub_total - temp_discount_amount;

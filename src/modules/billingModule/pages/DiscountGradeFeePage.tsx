@@ -1,7 +1,7 @@
 import React, { useContext, useState } from "react";
 
 import {
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   GradeGroupFieldInterface,
   StudentInterface,
 } from "interfaces";
@@ -37,7 +37,7 @@ function DiscountGradeFeePage() {
           fee_category_id: e?.fee_category_id,
           student_id: temp_payload?.student_id,
           amount: e?.amount,
-          discount_type: AmountTypeEnum.AMOUNT,
+          discount_type: DiscountAmountTypeEnum.AMOUNT,
           discount_mode: e?.discount_mode,
           month: String(e?.month),
         });

@@ -345,6 +345,12 @@ export default {
     put_edit: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
     delete: (itemID: string) => `/billing/api/v1/grade-wise-fees/${itemID}`,
   },
+  student_fee: {
+    get_addFee: (studentId: string) =>
+      `/billing/api/v1/students/${studentId}/fees`,
+    post_addFee: (studentId: string) =>
+      `/billing/api/v1/students/${studentId}/fees`,
+  },
   billSetting: {
     get_lists: "/billing/api/v1/setting",
     post_add: "/billing/api/v1/setting",
@@ -385,6 +391,7 @@ export default {
     get_list: "/billing/api/v1/payments",
     getReports: "/billing/api/v1/payments/reports",
     post_take_payment: "/billing/api/v1/payments",
+    post_instantPayment: "/billing/api/v1/payments/instant",
   },
   student_discount: {
     get_lists: "/billing/api/v1/student-discount",

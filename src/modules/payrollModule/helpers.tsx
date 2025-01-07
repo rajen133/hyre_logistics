@@ -1,5 +1,5 @@
 import {
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   BasicSalaryInterface,
   FiscalMonthEnum,
   PayslipInterface,
@@ -62,7 +62,7 @@ export const RulePolicyFormik = {
       policy_type: values?.policy_type || PolicyTypeEnum.DEDUCTION,
       policy: values?.policy,
       value: values?.value,
-      value_type: values?.value_type || AmountTypeEnum.PERCENTAGE,
+      value_type: values?.value_type || DiscountAmountTypeEnum.PERCENTAGE,
     };
   },
   validationSchema: yup.object().shape({

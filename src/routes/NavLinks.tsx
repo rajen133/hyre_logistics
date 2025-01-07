@@ -365,22 +365,28 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-inventory",
     children: [
       {
-        name: "Product",
-        business_permission_slug: BusinessPermissionEnum.PRODUCT_VIEW,
-        id: "submenu-product",
-        path: PageLinks?.inventoryProduct?.list,
-      },
-      {
         name: "Product Request",
         business_permission_slug: BusinessPermissionEnum.PRODUCT_REQUEST_VIEW,
         id: "submenu-request",
         path: PageLinks?.inventoryProductRequest?.list,
       },
       {
+        name: "Sales Report",
+        business_permission_slug: BusinessPermissionEnum.PRODUCT_REQUEST_VIEW, // TODO: update sales report permission
+        id: "submenu-sales-report",
+        path: PageLinks?.reports?.inventorySalesReport,
+      },
+      {
         name: "Purchase Order",
         business_permission_slug: BusinessPermissionEnum.PURCHASE_ORDER_VIEW,
         id: "submenu-order",
         path: PageLinks?.inventoryPurchaseOrder?.list,
+      },
+      {
+        name: "Product",
+        business_permission_slug: BusinessPermissionEnum.PRODUCT_VIEW,
+        id: "submenu-product",
+        path: PageLinks?.inventoryProduct?.list,
       },
       {
         name: "Vendor",

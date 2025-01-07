@@ -1,5 +1,5 @@
 import {
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   BillSettingInterface,
   BillSettingScopeEnum,
   BillSettingTypeEnum,
@@ -88,7 +88,7 @@ export const StudentDiscountFormik = {
     return {
       months: values?.months || [],
       student_id: values?.student_id,
-      discount_type: values?.discount_type || AmountTypeEnum.AMOUNT,
+      discount_type: values?.discount_type || DiscountAmountTypeEnum.AMOUNT,
       ...GradeGroupFormik.initialValue(values),
       discountable_fees: [],
     };

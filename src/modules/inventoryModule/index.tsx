@@ -14,12 +14,25 @@ import {
   VendorPage,
   ProductRequestPage,
   EditProductRequestPage,
+  ProductRequestBillingPage,
+  SalesReportPage,
 } from "./pages";
 import { ProductRequestDetailsModal, PurchaseOrderLetterModal } from "./modal";
 
 function Index() {
   return (
     <Route path="/inventory" Component={ContextProvider}>
+      {/*TODO: update permission*/}
+      <Route
+        path={"sales-report"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.PRODUCT_VIEW}
+          >
+            <SalesReportPage />
+          </AuthWrapper>
+        }
+      />
       <Route path={""}>
         <Route
           path={""}
@@ -52,6 +65,7 @@ function Index() {
           }
         />
       </Route>
+
       <Route path={"purchase-order"}>
         <Route
           path={""}
@@ -134,6 +148,30 @@ function Index() {
               }
             >
               <EditProductRequestPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`billing/:${ParamsStringEnum.ID}`}
+          element={
+            <AuthWrapper
+              business_permission={
+                BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE
+              }
+            >
+              <ProductRequestBillingPage />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`student-fee/:${ParamsStringEnum.ID}`}
+          element={
+            <AuthWrapper
+              business_permission={
+                BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE
+              }
+            >
+              <ProductRequestBillingPage addStudentFee />
             </AuthWrapper>
           }
         />

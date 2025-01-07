@@ -1,5 +1,5 @@
 import {
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   FiscalMonthEnum,
   GradeFeeInterface,
   GradeGroupFieldInterface,
@@ -15,7 +15,7 @@ export interface StudentDiscountFormInterface
   extends Partial<GradeGroupFieldInterface> {
   months: []; // fiscal months
   student_id: string; // selected student
-  discount_type: AmountTypeEnum;
+  discount_type: DiscountAmountTypeEnum;
   discountable_fees: Partial<StudentBillDiscountInterface>[];
 }
 

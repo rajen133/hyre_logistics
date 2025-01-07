@@ -24,7 +24,14 @@ function ProductRequestPage() {
     getListsHandler({});
   }, []);
   return (
-    <PageTemplate title={"Product Request"}>
+    <PageTemplate
+      title={"Product Request"}
+      breadcrumb={[
+        {
+          name: "Inventory",
+        },
+      ]}
+    >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
           <AuthWrapper
@@ -50,6 +57,7 @@ function ProductRequestPage() {
           column={TableColumns}
           dataSource={lists}
         />
+
         <Outlet />
       </div>
     </PageTemplate>

@@ -1,5 +1,9 @@
 import React, { useContext } from "react";
-import { AmountTypeEnum, IconTypeEnum, PolicyTypeEnum } from "interfaces";
+import {
+  DiscountAmountTypeEnum,
+  IconTypeEnum,
+  PolicyTypeEnum,
+} from "interfaces";
 import { OptionContext } from "context";
 import { MyCheckInput, MySelectField, MyTextField } from "components";
 import { capitalizeAfterSpace, decodeFiscalYearOptionsHandler } from "utils";
@@ -53,19 +57,20 @@ function EditRulePolicyForm() {
         <div className={"flex items-center gap-5 mt-7"}>
           <span className={"input_label"}>Value Type: </span>
           <div className={"flex items-center gap-2"}>
-            {[AmountTypeEnum.PERCENTAGE, AmountTypeEnum.AMOUNT].map(
-              (e, key) => {
-                return (
-                  <MyCheckInput
-                    label={capitalizeAfterSpace(e)}
-                    name={"value_type"}
-                    iconType={IconTypeEnum.RADIO}
-                    key={key}
-                    defaultValue={e}
-                  />
-                );
-              },
-            )}
+            {[
+              DiscountAmountTypeEnum.PERCENTAGE,
+              DiscountAmountTypeEnum.AMOUNT,
+            ].map((e, key) => {
+              return (
+                <MyCheckInput
+                  label={capitalizeAfterSpace(e)}
+                  name={"value_type"}
+                  iconType={IconTypeEnum.RADIO}
+                  key={key}
+                  defaultValue={e}
+                />
+              );
+            })}
           </div>
         </div>
       </div>

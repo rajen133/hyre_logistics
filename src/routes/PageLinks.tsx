@@ -290,6 +290,10 @@ const PageLinks = {
     list: "/inventory/product-request",
     create: "/inventory/product-request/create",
     edit: (id: string) => `/inventory/product-request/edit/${id}`,
+    billing: (requestId: string) =>
+      `/inventory/product-request/billing/${requestId}`,
+    studentFee: (requestId: string) =>
+      `/inventory/product-request/student-fee/${requestId}`,
     details: (id: string) => `/inventory/product-request/details/${id}`,
   },
   inventoryVendor: {
@@ -308,6 +312,7 @@ const PageLinks = {
     attendanceLedger: "/report/attendance-ledger",
     dailyPaymentReport: "/report/payment/daily",
     paymentReport: "/report/payment/custom",
+    inventorySalesReport: "/inventory/sales-report",
   },
 };
 

@@ -1,12 +1,13 @@
 import {
+  DiscountAmountTypeEnum,
   InventoryProductInterface,
-  PurchaseOrderInterface,
-  ProductRequestInterface,
   InventoryVendorInterface,
-  PurchaseOrderStatusEnum,
-  StatusColorEnum,
+  ProductRequestInterface,
+  PurchaseOrderInterface,
 } from "interfaces";
 import * as yup from "yup";
+import { ProductRequestFormInterface } from "./interface";
+import { useMemo } from "react";
 
 export const VendorFormik = {
   initialValues: (values?: Partial<InventoryVendorInterface>) => {
@@ -98,13 +99,113 @@ export const ProductRequestFormik = {
   }),
 };
 
-export const getColorByStatus = (status: PurchaseOrderStatusEnum) => {
-  switch (status) {
-    case PurchaseOrderStatusEnum.APPROVED:
-      return StatusColorEnum.GREEN;
-    case PurchaseOrderStatusEnum.PENDING:
-      return StatusColorEnum.YELLOW;
-    case PurchaseOrderStatusEnum.DECLINED:
-      return StatusColorEnum.RED;
-  }
+export const ProductRequestInstantBillingFormik = {
+  initialValues: (values?: Partial<ProductRequestFormInterface>) => {
+    return {
+      type: "cr",
+      fee_category_id: values?.fee_category_id,
+      request_id: values?.request_id,
+      discount_type: values?.discount_type || DiscountAmountTypeEnum.AMOUNT,
+      year_id: values?.year_id,
+      student_id: values?.student_id,
+      month: values?.month,
+      products: values?.products || [],
+      paid_by: {
+        name: values?.paid_by?.name,
+        contact_number: values?.paid_by?.contact_number,
+      },
+    };
+  },
+  validationSchema: (addStudentFee?: boolean) =>
+    yup.object().shape({
+      year_id: yup.string().required(" "),
+      fee_category_id: yup.string().when((values, schema) => {
+        if (addStudentFee) {
+          return schema.required(" ");
+        }
+        return schema;
+      }),
+      student_id: yup.string().required(" "),
+      month: yup.string().required(" "),
+      paid_by: yup.object().shape({
+        name: yup.string().when((values, schema) => {
+          if (!addStudentFee) {
+            return schema.required(" ");
+          }
+          return schema;
+        }),
+        contact_number: yup.string().when((values, schema) => {
+          if (!addStudentFee) {
+            return schema.required(" ");
+          }
+          return schema;
+        }),
+      }),
+      products: yup.array().of(
+        yup.object().shape({
+          id: yup.string().required(" "),
+          name: yup.string().required(" "),
+          price_per_unit: yup.number().typeError(" ").min(0, " ").required(" "),
+          qty: yup.number().typeError(" ").min(0, " ").required(" "),
+          discount: yup
+            .number()
+            .min(0, " ")
+            .when((values, schema, context) => {
+              if (
+                context?.context?.discount_type ===
+                DiscountAmountTypeEnum.PERCENTAGE
+              ) {
+                return schema.max(100, " ");
+              }
+              return schema;
+            }),
+        }),
+      ),
+    }),
+};
+
+export const CalculateBillRequestAmountHandler = (
+  values: ProductRequestFormInterface,
+) => {
+  // calculating amount of each product
+  let products = values?.products?.map((e) => {
+    let subTotal = e?.qty * e?.price_per_unit;
+    const discountAmount = (() => {
+      let amount: number;
+      let discountValue = e?.discount || 0;
+      if (values?.discount_type == DiscountAmountTypeEnum.PERCENTAGE) {
+        amount = subTotal * (discountValue / 100);
+      } else {
+        amount = discountValue;
+      }
+      return amount;
+    })();
+    const total = subTotal - discountAmount;
+    return {
+      subTotal,
+      discountAmount,
+      total,
+    };
+  });
+  const subTotal = (() => {
+    let amount = 0;
+    products?.forEach((_e) => {
+      amount += _e?.subTotal;
+    });
+    return amount;
+  })();
+  const discount = (() => {
+    let amount = 0;
+    products?.forEach((_e) => {
+      amount += _e?.discountAmount;
+    });
+    return amount;
+  })();
+  const total = subTotal - discount;
+  return {
+    subTotal,
+    discount,
+    total,
+    products: products,
+  };
 };

@@ -15,7 +15,7 @@ export interface StudentBillDiscountInterface
   fee_category_id?: string;
   student_id?: string;
   total: number; // Discount amount
-  discount_type?: AmountTypeEnum;
+  discount_type?: DiscountAmountTypeEnum;
   discount_mode?: BillDiscountModeTypeEnum;
   month?: FiscalMonthEnum;
 
@@ -29,7 +29,7 @@ export interface StudentBillDiscountInterface
   fee_category_id?: string;
   student_id?: string;
   amount: number; // Discount amount
-  discount_type?: AmountTypeEnum;
+  discount_type?: DiscountAmountTypeEnum;
   discount_mode?: BillDiscountModeTypeEnum;
   month?: FiscalMonthEnum;
 
@@ -50,7 +50,7 @@ export interface GradeFeeInterface extends GradeGroupFieldInterface {
   discount?: Partial<StudentBillDiscountInterface>;
 }
 
-export enum AmountTypeEnum {
+export enum DiscountAmountTypeEnum {
   AMOUNT = "fixed-amount",
   PERCENTAGE = "percentage",
 }

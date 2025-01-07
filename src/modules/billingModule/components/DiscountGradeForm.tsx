@@ -19,7 +19,7 @@ import {
 } from "utils";
 import {
   BillDiscountModeTypeEnum,
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   FiscalMonthEnum,
   GradeFeeInterface,
   IconTypeEnum,
@@ -83,7 +83,7 @@ function DiscountGradeForm() {
       return e?.discount > 0 && e?.discount_mode;
     });
   }, [values]);
-  const onChangeDiscountTypeHandler = async (mode: AmountTypeEnum) => {
+  const onChangeDiscountTypeHandler = async (mode: DiscountAmountTypeEnum) => {
     let tempDisFee = [...values?.discountable_fees];
     tempDisFee = tempDisFee?.map((e) => {
       const { discount_percentage } = getDiscountSummaryHandler({
@@ -94,7 +94,7 @@ function DiscountGradeForm() {
         ...e,
         discount: !e?.amount
           ? 0
-          : mode == AmountTypeEnum.AMOUNT
+          : mode == DiscountAmountTypeEnum.AMOUNT
             ? e?.amount
             : discount_percentage || 0,
       };
@@ -128,7 +128,7 @@ function DiscountGradeForm() {
           fee_category_id: payload?.fee_category_id,
           discount_mode: payload?.discount?.discount_mode,
           discount:
-            values?.discount_type === AmountTypeEnum.PERCENTAGE
+            values?.discount_type === DiscountAmountTypeEnum.PERCENTAGE
               ? discount_percentage
               : payload?.discount?.amount,
         }),
@@ -235,29 +235,29 @@ function DiscountGradeForm() {
               <span className={"text-[12px]"}>Discount Type: </span>
               <MyCheckInput
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={AmountTypeEnum.AMOUNT}
+                defaultValue={DiscountAmountTypeEnum.AMOUNT}
                 label={"Amount"}
                 inputSize={"sm"}
                 name={"discount_type"}
                 onChangeCallbackHandler={async (state) => {
                   await onChangeDiscountTypeHandler(
-                    state === AmountTypeEnum.AMOUNT
-                      ? AmountTypeEnum.AMOUNT
-                      : AmountTypeEnum.PERCENTAGE,
+                    state === DiscountAmountTypeEnum.AMOUNT
+                      ? DiscountAmountTypeEnum.AMOUNT
+                      : DiscountAmountTypeEnum.PERCENTAGE,
                   );
                 }}
               />{" "}
               <MyCheckInput
                 iconType={IconTypeEnum.RADIO}
-                defaultValue={AmountTypeEnum.PERCENTAGE}
+                defaultValue={DiscountAmountTypeEnum.PERCENTAGE}
                 label={"Percentage"}
                 inputSize={"sm"}
                 name={"discount_type"}
                 onChangeCallbackHandler={async (state) => {
                   await onChangeDiscountTypeHandler(
-                    state === AmountTypeEnum.PERCENTAGE
-                      ? AmountTypeEnum.PERCENTAGE
-                      : AmountTypeEnum.AMOUNT,
+                    state === DiscountAmountTypeEnum.PERCENTAGE
+                      ? DiscountAmountTypeEnum.PERCENTAGE
+                      : DiscountAmountTypeEnum.AMOUNT,
                   );
                 }}
               />
@@ -434,7 +434,7 @@ const DiscountFormFeeTableColumn = ({
     },
     {
       title:
-        values?.discount_type === AmountTypeEnum.PERCENTAGE
+        values?.discount_type === DiscountAmountTypeEnum.PERCENTAGE
           ? "Dis.(%)"
           : "Dis.(Rs.)",
       render(renderData, key) {
@@ -462,13 +462,13 @@ const DiscountFormFeeTableColumn = ({
         );
       },
     },
-    values?.discount_type === AmountTypeEnum.PERCENTAGE && {
+    values?.discount_type === DiscountAmountTypeEnum.PERCENTAGE && {
       title: "Dis.(Rs.)",
       render(renderData, key) {
         const { discount_amount } = getDiscountSummaryHandler({
           sub_total: renderData?.fee_amount,
           discount: renderData?.discount,
-          mode: AmountTypeEnum.PERCENTAGE,
+          mode: DiscountAmountTypeEnum.PERCENTAGE,
         });
         return <div>{commaSeparator(discount_amount) || 0}</div>;
       },

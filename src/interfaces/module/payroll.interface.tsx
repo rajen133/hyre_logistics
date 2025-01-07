@@ -1,5 +1,5 @@
 import {
-  AmountTypeEnum,
+  DiscountAmountTypeEnum,
   CountryEnum,
   FiscalMonthEnum,
   GenderTypeEnum,
@@ -53,7 +53,7 @@ export interface RulePolicyInterface {
   policy_type: PolicyTypeEnum;
   policy: string;
   value: number;
-  value_type: AmountTypeEnum;
+  value_type: DiscountAmountTypeEnum;
 }
 
 export interface PayslipInterface {
