@@ -6,7 +6,10 @@ const ResultPublishPage = lazy(() => import("./ResultPublishPage"));
 const LedgerPage = lazy(() => import("./LedgerPage"));
 const ImportResultPage = lazy(() => import("./ImportResultPage"));
 
+const RankPage = lazy(() => import("./RankPage"));
+
 export {
+  RankPage,
   EditResultPage,
   ImportResultPage,
   MarksheetPage,

@@ -215,6 +215,13 @@ export const NavLinks: NavLinkInterface[] = [
     id: "submenu-result",
     children: [
       {
+        path: PageLinks?.result?.rank,
+        name: "Student Rank",
+        id: "rank",
+        business_permission_slug:
+          BusinessPermissionEnum.RESULT_GRADE_WISE_MARKS, //TODO: update permission
+      },
+      {
         path: PageLinks?.result?.create,
         name: "Grade wise Marks",
         id: "grade-wise-marks",

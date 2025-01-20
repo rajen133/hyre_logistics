@@ -157,7 +157,7 @@ const TableComponent = ({
                             shouldSort && onSortHandler(e?.sort?.dataIndex);
                           }}
                           scope="col"
-                          className={`px-2 py-2 text-gray-700 `}
+                          className={`px-2 py-2 text-gray-700 ${e?.columnClassNameStyle}`}
                           key={index}
                         >
                           <div
@@ -275,7 +275,7 @@ export const TableRow = ({
       {column
         ?.filter((e) => e)
         .map((e, key) => (
-          <td className={`px-2 py-3`} key={key}>
+          <td className={`px-2 py-3 ${e?.columnClassNameStyle}`} key={key}>
             {isLoading ? (
               <div data-testid={"loading-skeleton"}>
                 <Skeleton />

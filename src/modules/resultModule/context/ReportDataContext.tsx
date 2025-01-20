@@ -6,13 +6,19 @@ import { AppContext } from "context";
 import { ReportCardInterface } from "../interfaces";
 interface ContextInterface {
   report: Partial<ReportCardInterface>;
-  handlers: { generateReportCardHandler(query: any) };
+  handlers: {
+    generateReportCardHandler(
+      query: any,
+    ): Promise<Partial<ReportCardInterface>>;
+  };
 }
 
 export const ReportDataContext = createContext<ContextInterface>({
   report: {},
   handlers: {
-    generateReportCardHandler(query?: any) {},
+    generateReportCardHandler: async (query?: any) => {
+      return {};
+    },
   },
 });
 
@@ -28,9 +34,10 @@ const DataContextProvider = ({ children }) => {
       try {
         const res = await postApi(apiUrl.result.post_reportCard, query);
         setReport(res?.data);
+        return res?.data;
       } catch (err) {
         setErrorState(true, err?.message);
-      } finally {
+        return [];
       }
     },
   };

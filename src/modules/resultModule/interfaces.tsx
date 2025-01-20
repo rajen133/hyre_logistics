@@ -46,7 +46,7 @@ export interface ResultInterface {
 export interface StudentResultInterface {
   id: string;
   gpa: string;
-  percentage: string;
+  percentage: number;
   year: string;
   dob_ad: string;
   dob_bs: string;

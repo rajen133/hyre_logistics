@@ -135,6 +135,7 @@ const PageLinks = {
   result: {
     list: "/result",
     marksheet: "/result/marksheet",
+    rank: "/result/rank",
     ledger: "/result/ledger",
     create: "/result/create",
     publish: "/result/publish",

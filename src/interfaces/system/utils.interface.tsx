@@ -32,6 +32,7 @@ export interface TableColumnInterface<dataType> {
     dataIndex: any;
   };
   tableHeadBackgroundColor?: string;
+  columnClassNameStyle?: string;
   render(renderData: dataType, key?: number): React.JSX.Element;
 }
 

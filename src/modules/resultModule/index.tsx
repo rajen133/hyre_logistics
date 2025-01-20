@@ -6,6 +6,7 @@ import {
   ImportResultPage,
   LedgerPage,
   MarksheetPage,
+  RankPage,
   ResultPublishPage,
 } from "./pages";
 import ContextProvider from "./context";
@@ -15,6 +16,18 @@ import { BusinessPermissionEnum, RoleTypeEnum } from "interfaces";
 function Index() {
   return (
     <Route path="/result" Component={ContextProvider}>
+      <Route
+        path={"rank"}
+        element={
+          <AuthWrapper
+            business_permission={
+              BusinessPermissionEnum.MARKSHEET_GRADE_WISE_MARKS //TODO: update permission
+            }
+          >
+            <RankPage />
+          </AuthWrapper>
+        }
+      />
       <Route
         path={"create"}
         element={
@@ -37,7 +50,7 @@ function Index() {
             <MarksheetPage />
           </AuthWrapper>
         }
-      />{" "}
+      />
       <Route
         path={"ledger"}
         element={
