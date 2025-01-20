@@ -83,7 +83,12 @@ const DataContextProvider = () => {
   const { confirm } = useConfirmHook();
   const {
     state: { profileDetails },
-    handlers: { setSuccessState, setErrorState, setLoadingState },
+    handlers: {
+      setSuccessState,
+      setErrorState,
+      setLoadingState,
+      setPageErrorHandler,
+    },
   } = useContext(AppContext);
 
   const dataHandlers = {
@@ -179,6 +184,7 @@ const DataContextProvider = () => {
             : data?.medications;
         setStudentDetails(data);
       } catch (err) {
+        setPageErrorHandler(true, err?.message);
         setErrorState(true, err?.message);
       } finally {
         setDetailsLoading(false);

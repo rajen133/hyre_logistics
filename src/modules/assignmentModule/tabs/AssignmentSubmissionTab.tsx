@@ -326,11 +326,11 @@ function ReviewComponent({
 }) {
   const statusOptions = getAssignmentOptionsHandler(true);
   const {
-    handlers: { checkAssignmentHandler },
+    handlers: { checkAssignmentHandler, toggleSubmissionAfterDeadlineHandler },
   } = useContext(AssignmentContext);
-  const onSubmitHandler = (values: any) => {
+  const onSubmitHandler = async (values: any) => {
     let payload = { ...values };
-    checkAssignmentHandler(payload, {
+    await checkAssignmentHandler(payload, {
       onSuccess() {},
     });
   };
@@ -355,6 +355,7 @@ function ReviewComponent({
       <Formik
         enableReinitialize
         initialValues={{
+          id: selectedAssignment?.id,
           allow_submission_after_deadline:
             selectedAssignment?.allow_submission_after_deadline || 0,
           // status: selectedAssignment?.status,
@@ -362,50 +363,49 @@ function ReviewComponent({
         validationSchema={validationSchema}
         onSubmit={onSubmitHandler}
       >
-        {({ handleSubmit }) => {
-          return (
-            <Form className={"flex flex-col gap-2"}>
-              {showDeadlineToggleOnly ? (
-                <MyCheckInput
-                  onChangeCallbackHandler={(e) => {
-                    handleSubmit();
-                  }}
-                  label={"Allow submission after deadline"}
-                  name={"allow_submission_after_deadline"}
+        <Form className={"flex flex-col gap-2"}>
+          {showDeadlineToggleOnly ? (
+            <MyCheckInput
+              onChangeCallbackHandler={async (e) => {
+                await toggleSubmissionAfterDeadlineHandler(
+                  selectedAssignment?.id,
+                  e ? 1 : 0,
+                );
+              }}
+              label={"Allow submission after deadline"}
+              name={"allow_submission_after_deadline"}
+            />
+          ) : (
+            <>
+              <div className={"grid  gap-2 grid-cols-3 items-start"}>
+                <MySelectField
+                  inputSize={"sm"}
+                  name={"status"}
+                  label={"Status"}
+                  isRequired
+                  option={{ selectOptions: statusOptions }}
                 />
-              ) : (
-                <>
-                  <div className={"grid  gap-2 grid-cols-3 items-start"}>
-                    <MySelectField
-                      inputSize={"sm"}
-                      name={"status"}
-                      label={"Status"}
-                      isRequired
-                      option={{ selectOptions: statusOptions }}
-                    />
-                    {assignmentDetails?.point && (
-                      <MyTextField
-                        type={"number"}
-                        placeholder={"eg: 50"}
-                        inputSize={"sm"}
-                        name={"point"}
-                        label={"Point"}
-                      />
-                    )}
-                  </div>
-                  <MyTextAreaInput
+                {assignmentDetails?.point && (
+                  <MyTextField
+                    type={"number"}
+                    placeholder={"eg: 50"}
                     inputSize={"sm"}
-                    name={"remarks"}
-                    label={"Remarks"}
+                    name={"point"}
+                    label={"Point"}
                   />
-                  <div>
-                    <MyButton size={"sm"} name={"Submit"} type={"submit"} />
-                  </div>
-                </>
-              )}
-            </Form>
-          );
-        }}
+                )}
+              </div>
+              <MyTextAreaInput
+                inputSize={"sm"}
+                name={"remarks"}
+                label={"Remarks"}
+              />
+              <div>
+                <MyButton size={"sm"} name={"Submit"} type={"submit"} />
+              </div>
+            </>
+          )}
+        </Form>
       </Formik>
     </FormWrapperComponent>
   );

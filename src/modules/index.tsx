@@ -16,7 +16,7 @@ import GradeExamRoutes from "./gradeExamModule";
 import ExamScheduleRoutes from "./examScheduleModule";
 import QuestionCategoryRoutes from "./questionCategoryModule";
 import QuestionRoutes from "./questionModule";
-import StudentAttendanceRoutes from "./studentAttendanceModule";
+import StudentAttendanceRoutes from "./attendanceModule";
 import EventRoutes from "./eventModule";
 import ResultRoutes from "./resultModule";
 import NotificationRoutes from "./notificationModule";

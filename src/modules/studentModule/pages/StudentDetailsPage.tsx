@@ -66,6 +66,10 @@ function StudentDetails() {
       pathName: "academicHistory",
     },
     {
+      title: "Academic History Graph",
+      pathName: "academicHistoryGraph",
+    },
+    {
       title: "Additional",
       pathName: "additional",
     },
@@ -79,7 +83,7 @@ function StudentDetails() {
       title={"Student"}
       haveBackPath={{
         path: PageLinks.student.viewStudent,
-        name: "Students Page",
+        name: "Back",
       }}
       breadcrumb={[
         {

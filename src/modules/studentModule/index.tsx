@@ -11,6 +11,7 @@ import {
 } from "./pages";
 import { StudentContextProvider } from "./context";
 import {
+  AcademicHistoryGraphTab,
   AcademicHistoryTab,
   AdditionalTab,
   DocumentTab,
@@ -121,6 +122,11 @@ function Index() {
       >
         <Route path={""} element={<GeneralTab />} />
         <Route path={"academicHistory"} element={<AcademicHistoryTab />} />
+        <Route
+          path={"academicHistoryGraph"}
+          element={<AcademicHistoryGraphTab />}
+        />
+
         <Route path={"family"} element={<FamilyTab />} />
         <Route path={"document"} element={<DocumentTab />} />
         <Route path={"additional"} element={<AdditionalTab />} />

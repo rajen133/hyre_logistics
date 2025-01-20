@@ -15,6 +15,7 @@ import {
 import moment from "moment";
 import { useAuthorizationHook, useConfirmHook } from "hooks";
 import { PageLinks } from "routes";
+import { number, string } from "yup";
 
 interface ContextInterface {
   isLoading: boolean;
@@ -22,19 +23,30 @@ interface ContextInterface {
   isDetailsLoading: boolean;
   assignmentDetails: AssignmentInterface;
   handlers: {
-    getAssignmentDetailsHandler(itemID: string, query?: any);
-    getAssignmentHandler(query);
+    getAssignmentDetailsHandler(itemID: string, query?: any): Promise<any>;
+    toggleSubmissionAfterDeadlineHandler(
+      itemID: string,
+      status: number,
+      callback?: HandlerCallbackInterface,
+    ): Promise<any>;
+    getAssignmentHandler(query: any): Promise<any>;
     editAssignmentHandler(
-      values,
+      value: any,
       actions?: FormikHelpers<AssignmentInterface>,
-      callback?: HandlerCallbackInterface
-    );
+      callback?: HandlerCallbackInterface,
+    ): Promise<any>;
     deleteAssignmentHandler(
       itemID: string,
-      callback?: HandlerCallbackInterface
-    );
-    checkAssignmentHandler(payload: any, callback?: HandlerCallbackInterface);
-    submitAssignmentHandler(payload: any, callback?: HandlerCallbackInterface);
+      callback?: HandlerCallbackInterface,
+    ): Promise<any>;
+    checkAssignmentHandler(
+      payload: any,
+      callback?: HandlerCallbackInterface,
+    ): Promise<any>;
+    submitAssignmentHandler(
+      payload: any,
+      callback?: HandlerCallbackInterface,
+    ): Promise<any>;
   };
 }
 
@@ -44,12 +56,17 @@ export const AssignmentContext = createContext<ContextInterface>({
   isLoading: false,
   assignments: [],
   handlers: {
-    getAssignmentDetailsHandler(itemID, query) {},
-    getAssignmentHandler(query) {},
-    editAssignmentHandler(values, actions, callback) {},
-    deleteAssignmentHandler(itemID, callback) {},
-    checkAssignmentHandler(payload, callback) {},
-    submitAssignmentHandler(payload, callback) {},
+    getAssignmentDetailsHandler: async (itemID, query) => {},
+    getAssignmentHandler: async (query) => {},
+    async editAssignmentHandler(values, actions, callback) {},
+    async deleteAssignmentHandler(itemID, callback) {},
+    async checkAssignmentHandler(payload, callback) {},
+    async submitAssignmentHandler(payload, callback) {},
+    async toggleSubmissionAfterDeadlineHandler(
+      itemID: string,
+      status: number,
+      callback?: HandlerCallbackInterface,
+    ) {},
   },
 });
 
@@ -78,13 +95,13 @@ const DataContextProvider = () => {
           isStudent
             ? apiUrl?.assignment?.get_student_assignments
             : apiUrl.assignment.get_assignments,
-          query
+          query,
         );
         setAssignments(res?.data);
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Server error"
+          typeof err?.message === "string" ? err?.message : "Server error",
         );
       } finally {
         setLoading(false);
@@ -102,7 +119,9 @@ const DataContextProvider = () => {
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Cannot get details"
+          typeof err?.message === "string"
+            ? err?.message
+            : "Cannot get details",
         );
       } finally {
         setDetailsLoading(false);
@@ -111,7 +130,7 @@ const DataContextProvider = () => {
     editAssignmentHandler: async (
       values,
       actions: FormikHelpers<AssignmentInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -151,7 +170,7 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
       } finally {
         setLoadingState(false);
@@ -159,11 +178,11 @@ const DataContextProvider = () => {
     },
     deleteAssignmentHandler: async (
       itemsID: string,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         const isConfirm = await confirm(
-          "Are you sure you want to delete this assignment?"
+          "Are you sure you want to delete this assignment?",
         );
         if (!isConfirm) {
           return;
@@ -186,7 +205,7 @@ const DataContextProvider = () => {
     },
     checkAssignmentHandler: async (
       payload: any,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -194,7 +213,7 @@ const DataContextProvider = () => {
           apiUrl.assignment.post_check(payload?.id),
           {
             ...payload,
-          }
+          },
         );
         if (payload?.id) {
           let details: AssignmentInterface = { ...assignmentDetails };
@@ -229,9 +248,46 @@ const DataContextProvider = () => {
         setLoadingState(false);
       }
     },
+    toggleSubmissionAfterDeadlineHandler: async (
+      itemID: string,
+      status: number,
+      callback?: HandlerCallbackInterface,
+    ) => {
+      try {
+        setLoadingState(true);
+        let res: any = await postApi(apiUrl.assignment.post_check(itemID), {
+          allow_submission_after_deadline: status,
+        });
+        if (itemID) {
+          let details: AssignmentInterface = { ...assignmentDetails };
+          let tempAssignments = [...details?.student_assignment];
+          let index = tempAssignments?.findIndex((e) => e?.id == itemID);
+          if (index > -1) {
+            tempAssignments[index] = {
+              ...tempAssignments[index],
+              allow_submission_after_deadline: status,
+            };
+            details.student_assignment = tempAssignments;
+            setAssignmentDetails(details);
+          }
+        }
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, res?.message);
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
+      } finally {
+        setLoadingState(false);
+      }
+    },
     submitAssignmentHandler: async (
       payload: any,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
@@ -239,7 +295,7 @@ const DataContextProvider = () => {
           apiUrl.assignment.post_submit_assignment(payload?.id),
           {
             ...payload,
-          }
+          },
         );
         if (payload?.id) {
           let details: AssignmentInterface = { ...assignmentDetails };

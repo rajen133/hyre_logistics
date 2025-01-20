@@ -36,8 +36,15 @@ export interface TableColumnInterface<dataType> {
   render(renderData: dataType, key?: number): React.JSX.Element;
 }
 
+export interface FooterInterface<dataType> {
+  column_index: number; // column index
+  render(renderData: dataType[]): React.JSX.Element;
+}
+// columns 5: 1,4,5
+
 export interface TableInterface {
   column: TableColumnInterface<any>[];
+  footer?: FooterInterface<any>[];
   dataSource: any[];
   draggable?: {
     isDraggable?: boolean;

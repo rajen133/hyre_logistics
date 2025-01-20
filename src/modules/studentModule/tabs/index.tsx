@@ -5,6 +5,7 @@ import FamilyTab from "./FamilyTab";
 import AdditionalTab from "./AdditionalTab";
 import StudentAdmitCardTab from "./StudentAdmitCardTab";
 import StudentIdCardTab from "./StudentIdCardTab";
+import AcademicHistoryGraphTab from "./AcademicHistoryGraphTab";
 
 export {
   AcademicHistoryTab,
@@ -14,4 +15,5 @@ export {
   AdditionalTab,
   StudentAdmitCardTab,
   StudentIdCardTab,
+  AcademicHistoryGraphTab,
 };

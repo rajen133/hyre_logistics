@@ -148,11 +148,10 @@ function LeaveRequestTableColumns({
     isForStaff && {
       title: "",
       render(renderData) {
-        const canDelete = renderData?.staff_id === profileDetails?.id;
         return (
           <MyMoreOptionButton
             options={[
-              canDelete && {
+              {
                 name: "Delete",
                 handler(): any {
                   deleteHandler(renderData?.id, {

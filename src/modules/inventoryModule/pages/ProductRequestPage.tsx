@@ -1,9 +1,18 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 
 import { Outlet, useNavigate } from "react-router-dom";
 
-import { AuthWrapper, MyButton, TableComponent } from "components";
-import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
+import {
+  AuthWrapper,
+  MyButton,
+  TabComponent,
+  TableComponent,
+} from "components";
+import {
+  BusinessPermissionEnum,
+  IconTypeEnum,
+  PurchaseOrderStatusEnum,
+} from "interfaces";
 import { PageLinks } from "routes";
 
 import { ProductRequestTableColumn } from "../components";
@@ -17,8 +26,24 @@ function ProductRequestPage() {
     isLoading,
     handlers: { getListsHandler },
   } = useContext(ProductRequestContext);
+  const [activeTab, setActiveTab] = useState<PurchaseOrderStatusEnum>(
+    PurchaseOrderStatusEnum.PENDING,
+  );
 
   const TableColumns = ProductRequestTableColumn({});
+  const productRequestList = useMemo(() => {
+    const approvedList = lists?.filter(
+      (e) => e?.status == PurchaseOrderStatusEnum.APPROVED,
+    );
+    const pendingList = lists?.filter(
+      (e) => e?.status == PurchaseOrderStatusEnum.PENDING,
+    );
+
+    return {
+      approvedList,
+      pendingList,
+    };
+  }, [lists, activeTab]);
 
   useEffect(() => {
     getListsHandler({});
@@ -47,6 +72,27 @@ function ProductRequestPage() {
             />
           </AuthWrapper>
         </div>
+        <TabComponent
+          control={"state"}
+          tabs={[
+            {
+              title: "Pending",
+              pathName: String(PurchaseOrderStatusEnum.PENDING),
+              count: productRequestList?.pendingList?.length,
+            },
+            {
+              title: "Approved",
+              pathName: String(PurchaseOrderStatusEnum.APPROVED),
+              count: productRequestList?.approvedList?.length,
+            },
+          ]}
+          stateControl={{
+            activeTab: activeTab,
+            setActiveTabHandler(name: any) {
+              setActiveTab(name);
+            },
+          }}
+        />
         <TableComponent
           onRowClickHandler={(key, details: any) => {
             navigate(PageLinks.inventoryProductRequest.details(details?.id));
@@ -55,7 +101,11 @@ function ProductRequestPage() {
             isLoading: isLoading,
           }}
           column={TableColumns}
-          dataSource={lists}
+          dataSource={
+            activeTab == PurchaseOrderStatusEnum.PENDING
+              ? productRequestList?.pendingList
+              : productRequestList?.approvedList
+          }
         />
 
         <Outlet />

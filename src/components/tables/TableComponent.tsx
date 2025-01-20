@@ -18,6 +18,7 @@ const TableComponent = ({
   selectable,
   containerStyle,
   havePagination,
+  footer,
 }: TableInterface) => {
   const [tempData, setTempData] = useState([]);
   const { current_page, setCurrentPageHandler } = usePageQueryHook();
@@ -123,9 +124,7 @@ const TableComponent = ({
             <table
               {...provided?.droppableProps}
               ref={provided?.innerRef}
-              className={`table text-left  w-full  rounded-md  table-auto ${
-                containerStyle || "text-[14px]"
-              }`}
+              className={`table_container ${containerStyle || "text-[14px]"}`}
             >
               <thead>
                 <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
@@ -217,6 +216,23 @@ const TableComponent = ({
                       </Draggable>
                     ))}
               </tbody>
+              {footer?.length > 0 && (
+                <tfoot>
+                  <tr className={"table_row bg-gray-200"}>
+                    {column
+                      ?.filter((e) => e)
+                      ?.map((val, index) => {
+                        const footerContent = footer?.find(
+                          (e) => e?.column_index === index + 1,
+                        );
+                        if (footerContent) {
+                          return <td>{footerContent.render(dataSource)}</td>;
+                        }
+                        return <td></td>;
+                      })}
+                  </tr>
+                </tfoot>
+              )}
             </table>
             {havePagination && (
               <PaginationComponent

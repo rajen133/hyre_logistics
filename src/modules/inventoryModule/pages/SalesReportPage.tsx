@@ -1,11 +1,8 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 
-import { Outlet } from "react-router-dom";
-
-import { MyButton, TableComponent } from "components";
+import { FilterComponent, MyButton, TableComponent } from "components";
 import {
   IconTypeEnum,
-  PaymentInterface,
   ProductRequestInterface,
   PurchaseOrderStatusEnum,
 } from "interfaces";
@@ -14,8 +11,7 @@ import { ProductRequestTableColumn } from "../components";
 import { ProductRequestContext } from "../context";
 import { PageTemplate } from "templates";
 import { Excel } from "antd-table-saveas-excel";
-import moment from "moment/moment";
-import { capitalizeAfterSpace, commaSeparator } from "utils";
+import { commaSeparator } from "utils";
 import { OptionContext } from "context";
 
 function SalesReportPage() {
@@ -33,6 +29,21 @@ function SalesReportPage() {
   useEffect(() => {
     getListsHandler({ status: PurchaseOrderStatusEnum.APPROVED });
   }, []);
+
+  const inventoryDetails = useMemo(() => {
+    let totalAmount = 0,
+      qty = 0;
+
+    lists.forEach((e) => {
+      totalAmount += e?.total_amount;
+      qty += e?.qty;
+    });
+
+    return {
+      totalAmount,
+      qty,
+    };
+  }, [lists]);
 
   const exportHandler = () => {
     const TableColumns = [
@@ -137,24 +148,88 @@ function SalesReportPage() {
       ]}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-end"}>
-          <MyButton
-            name={"Export CSV"}
-            size={"sm"}
-            isOutline
-            iconType={IconTypeEnum.EXCEL}
-            onClick={exportHandler}
+        <FilterComponent
+          inputFields={{
+            haveFromToDateFilter: true,
+            customSelectFields: [
+              {
+                name: "billable",
+                label: "Type",
+                options: [
+                  {
+                    label: "Billable",
+                    value: "0",
+                  },
+                  {
+                    label: "Non-Billable",
+                    value: "1",
+                  },
+                ],
+              },
+            ],
+          }}
+          configuration={{
+            inputNumberColumns: 5,
+            onSubmitHandler(query?: any): any {
+              getListsHandler({
+                status: PurchaseOrderStatusEnum.APPROVED,
+                from_date: query?.from,
+                to_date: query?.to,
+                billable: query?.billable,
+              });
+            },
+            hideSubmitValuesInQuery: true,
+            doSubmitOnChange: true,
+            filterLeftChildren: lists?.length > 0 && (
+              <div className={"flex justify-end"}>
+                <MyButton
+                  name={"Export CSV"}
+                  size={"sm"}
+                  isOutline
+                  iconType={IconTypeEnum.EXCEL}
+                  onClick={exportHandler}
+                />
+              </div>
+            ),
+          }}
+        />
+        <div>
+          <TableComponent
+            loading={{
+              isLoading: isLoading,
+            }}
+            footer={[
+              {
+                column_index: 2,
+                render(renderData) {
+                  return <div className={"font-displaySemiBold"}>Total</div>;
+                },
+              },
+              {
+                column_index: 6,
+                render(renderData) {
+                  return (
+                    <div className={"font-displaySemiBold"}>
+                      {inventoryDetails?.qty}
+                    </div>
+                  );
+                },
+              },
+              {
+                column_index: 8,
+                render(renderData) {
+                  return (
+                    <div className={"font-displaySemiBold"}>
+                      Rs. {commaSeparator(inventoryDetails?.totalAmount)}
+                    </div>
+                  );
+                },
+              },
+            ]}
+            column={TableColumns}
+            dataSource={lists}
           />
         </div>
-        <TableComponent
-          loading={{
-            isLoading: isLoading,
-          }}
-          column={TableColumns}
-          dataSource={lists}
-        />
-
-        <Outlet />
       </div>
     </PageTemplate>
   );

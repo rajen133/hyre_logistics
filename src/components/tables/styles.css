@@ -1,13 +1,8 @@
 .table_container{
-    @apply table  text-left  w-full text-[14px] rounded-md  table-auto;
-}
-.table_head {
-    @apply select-none w-full bg-gray-50 border-b-2 whitespace-nowrap ;
-}
-.table_head >th, .table_head>tr>th{
-    @apply py-2 px-2
+    @apply table  text-left  w-full rounded-md  table-auto;
 }
 
+/*table row*/
 .table_row {
     @apply bg-white border-b text-left cursor-pointer hover:bg-gray-50 w-full;
 }
