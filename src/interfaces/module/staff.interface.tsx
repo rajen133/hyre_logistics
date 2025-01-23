@@ -1,6 +1,6 @@
 import { DocumentInterface } from "./general.interface";
 import { GradeGroupFieldInterface } from "./utils.interface";
-import { FiscalMonthEnum } from "../system";
+import { FiscalMonthEnum, MaritalStatusEnum } from "../system";
 
 export interface StaffQualificationsInterface {
   qualification: string;
@@ -62,7 +62,7 @@ export interface StaffInterface extends StaffProfessionalInterface {
   mother_tongue: string;
   nationality: string;
   citizenship_no: string;
-  marital_status: number;
+  marital_status: MaritalStatusEnum;
   contact_no: string;
   email: string;
   staff_type_id: string;

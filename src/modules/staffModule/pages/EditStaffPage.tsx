@@ -45,7 +45,7 @@ function EditStaffPage() {
     }
     setActiveStep(index);
   };
-  const submitHandler = async (values, actions) => {
+  const submitHandler = async (values: any, actions: any) => {
     editStaffHandler(values, actions, {
       onSuccess(): any {
         navigate(PageLinks.staff.viewStaff);
@@ -53,7 +53,7 @@ function EditStaffPage() {
     });
   };
   const isLastStep = activeFormStep === StaffFormStepper.length - 1;
-  let CurrentForm;
+  let CurrentForm: any;
   switch (activeFormStep) {
     case 0:
       CurrentForm = <GeneralForm />;

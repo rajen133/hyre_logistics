@@ -23,7 +23,7 @@ function RulePolicyTableColumn(
     handlers: { deleteHandler, getListsHandler },
   } = useContext(RulePolicyContext);
   const {
-    optionObjects: { yearOptionsObject },
+    optionObjects: { fiscalYearOptionsObject },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const navigate = useNavigate();
@@ -40,7 +40,9 @@ function RulePolicyTableColumn(
     {
       title: "Year",
       render(renderData) {
-        return <span>{yearOptionsObject[renderData?.year_id]?.name}</span>;
+        return (
+          <span>{fiscalYearOptionsObject[renderData?.year_id]?.name}</span>
+        );
       },
     },
     {

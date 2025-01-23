@@ -160,7 +160,7 @@ function AppStartup() {
         "api_level_permission",
       );
       await Promise.all([
-        haveInventoryProductAccess &&
+        (haveInventoryProductAccess || isStudent) &&
           handlers.getInventoryProductOptionHandler(),
         haveInventoryVendorAccess && handlers.getInventoryVendorOptionHandler(),
         haveRoomAccess && handlers.getRoomOptionsHandler(),

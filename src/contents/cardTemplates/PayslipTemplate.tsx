@@ -78,7 +78,7 @@ function PayslipTemplate({ details }: propsInterface) {
   const TotalTaxableIncomeAfterDeduction = (() => {
     let benefitAmount = 0;
     details?.detail?.payroll_detail?.tax_details?.forEach((e) => {
-      benefitAmount += e?.benefit_amount;
+      benefitAmount += e?.benefit_amount || 0;
     });
     return TotalTaxableIncome - benefitAmount;
   })();
@@ -227,6 +227,7 @@ function PayslipTemplate({ details }: propsInterface) {
               </td>
             </tr>
             {details?.detail?.payroll_detail?.tax_details?.map((e, key) => {
+              if (!e?.tax_benefit) return;
               return (
                 <tr
                   key={key}

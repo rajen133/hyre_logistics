@@ -1,30 +1,25 @@
 import {
-  StaffInterface,
-  StaffQualificationsInterface,
-  StaffTrainingInterface,
   DocumentInterface,
-  StaffProfessionalExperienceInterface,
   FormStepperInterface,
   GenderTypeEnum,
-  StudentInterface,
-  PreferenceInterface,
-  BloodGroupTypeEnum,
+  MaritalStatusEnum,
+  StaffInterface,
+  StaffProfessionalExperienceInterface,
+  StaffQualificationsInterface,
+  StaffTrainingInterface,
 } from "interfaces";
 import * as yup from "yup";
 import {
   AssignLevelFormInterface,
-  StaffTeachingFormInterface,
+  StaffAttributeEnum,
+  StaffAttributeInterface,
   StaffTeachingFormDetailsRowInterface,
+  StaffTeachingFormInterface,
   TeachingDetailsFormInterface,
   TeachingDetailsRowFormInterface,
-  StaffAttributeInterface,
 } from "./interface";
 import { GenderOptionObj, getFullNameHandler, GradeGroupFormik } from "utils";
-import { StaffAttributeEnum } from "./interface";
 import { Excel } from "antd-table-saveas-excel";
-import { UserTableProfile } from "components";
-import { PageLinks } from "routes";
-import React from "react";
 
 export const StepperFormValues = {
   generalDetails: (values?: StaffInterface) => {
@@ -44,7 +39,7 @@ export const StepperFormValues = {
       mother_tongue: values?.mother_tongue,
       nationality: values?.nationality || "",
       citizenship_no: values?.citizenship_no,
-      marital_status: values?.marital_status || 0,
+      marital_status: values?.marital_status || MaritalStatusEnum.SINGLE,
       contact_no: values?.contact_no,
       email: values?.email,
       staff_type_id: values?.staff_type_id,
@@ -206,6 +201,12 @@ export const StaffFormikValue = {
     temporary_address: yup
       .string()
       .required("The residential address field is required."),
+    spouse_name: yup.string().when((values, schema, options) => {
+      if (options?.parent?.marital_status === MaritalStatusEnum.MARRIED) {
+        return schema.required("Marital status is required");
+      }
+      return schema;
+    }),
     contact_no: yup
       .string()
       .min(10, "Invalid contact number")

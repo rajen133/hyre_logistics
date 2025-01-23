@@ -373,6 +373,12 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         name: "Product Request",
+        id: "submenu-request-student",
+        only_for: RoleTypeEnum.STUDENT,
+        path: PageLinks?.inventoryProductRequest?.list,
+      },
+      {
+        name: "Product Request",
         business_permission_slug: BusinessPermissionEnum.PRODUCT_REQUEST_VIEW,
         id: "submenu-request",
         path: PageLinks?.inventoryProductRequest?.list,

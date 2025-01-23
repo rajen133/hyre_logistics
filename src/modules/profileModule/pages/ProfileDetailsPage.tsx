@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useMemo } from "react";
 
 import { MyButton, MyUploadFile } from "components";
 import { PageTemplate } from "templates";
@@ -51,14 +51,21 @@ function ProfileDetailsPage() {
     profileDetails?.entity?.current_grade_details?.registration_no;
   const hasRollNo = profileDetails?.entity?.current_grade_details?.roll_no;
   const hasSymbolNo = profileDetails?.entity?.current_grade_details?.symbol_no;
+  const haveSection = profileDetails?.entity?.current_grade_details?.section_id;
 
-  const StudentDetails = {
-    "Admitted Year": profileDetails?.entity?.admitted_year,
-    Grade: `${gradeOptionsObject?.[
-      profileDetails?.entity?.current_grade_details?.grade_id
-    ]?.name} ${sectionOptionsObject?.[
-      profileDetails?.entity?.current_grade_details?.section_id
-    ]?.name}`,
+  let StudentDetails = {
+    "Admitted Year": profileDetails?.entity?.admitted_year || "-",
+    Grade: `${
+      gradeOptionsObject?.[
+        profileDetails?.entity?.current_grade_details?.grade_id
+      ]?.name || "-"
+    }`,
+    ...(haveSection && {
+      Section:
+        sectionOptionsObject?.[
+          profileDetails?.entity?.current_grade_details?.section_id
+        ]?.name,
+    }),
     ...(hasLevel && { Level: hasLevel }),
     ...(hasStream && { Stream: hasStream }),
     ...(hasHouse && { House: hasHouse }),
@@ -166,7 +173,9 @@ function ProfileDetailsPage() {
                       key={key}
                     >
                       <div>{e}</div>
-                      <div className={"col-span-2"}>{StudentDetails?.[e]}</div>
+                      <div className={"col-span-2"}>
+                        {StudentDetails?.[e] || ""}
+                      </div>
                     </div>
                   );
                 })}

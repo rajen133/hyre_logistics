@@ -21,7 +21,6 @@ import {
   PaymentInterface,
   PaymentMethodEnum,
   TableColumnInterface,
-  YearTypeEnum,
 } from "interfaces";
 import { StudentInvoiceTemplate } from "contents";
 import moment from "moment";
@@ -33,7 +32,7 @@ import { getInvoicePaymentAmountDetails } from "../helpers";
 function InvoicePaymentForm() {
   const {
     options: { fiscalYearOptions },
-    optionObjects: { yearOptionsObject },
+    optionObjects: { fiscalYearOptionsObject },
   } = useContext(OptionContext);
   const { getInvoiceAlongWithPaymentHandler } = useContext(PaymentContext);
   const {
@@ -140,7 +139,7 @@ function InvoicePaymentForm() {
             >
               <span>
                 Fiscal Year:{" "}
-                {yearOptionsObject[selectedInvoiceDetails?.year_id]?.name}
+                {fiscalYearOptionsObject[selectedInvoiceDetails?.year_id]?.name}
               </span>
               <span>
                 Month: {FiscalMonthConstant[selectedInvoiceDetails?.month]}

@@ -5,16 +5,23 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, RoleTypeEnum } from "interfaces";
 import { FormSubmitButtonsComponent } from "components";
 
 import { ProductRequestContext } from "../context";
 import { EditProductRequestForm } from "../components";
 import { ProductRequestFormik } from "../helpers";
+import { useAuthorizationHook } from "hooks";
+import { AppContext } from "context";
 
 function EditProductRequestPage() {
   const params = useParams<ParamsStringEnum>();
   const navigate = useNavigate();
+  const { checkRoleType } = useAuthorizationHook();
+  const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
 
   const isEdit = params.id;
 
@@ -49,7 +56,11 @@ function EditProductRequestPage() {
         <Formik
           enableReinitialize
           initialValues={ProductRequestFormik.initialValues(
-            isEdit ? details : {},
+            isEdit
+              ? details
+              : {
+                  user_id: !isAdmin ? profileDetails?.id : "",
+                },
           )}
           validationSchema={ProductRequestFormik.validationSchema}
           onSubmit={submitHandler}

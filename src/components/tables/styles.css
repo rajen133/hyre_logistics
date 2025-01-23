@@ -9,3 +9,14 @@
 .table_row>td {
     @apply p-2
 }
+
+.table_head{
+    @apply w-full bg-gray-50 border-b-2 whitespace-nowrap py-2
+}
+
+.table_head tr{
+    @apply select-none w-full bg-gray-50 border-b-2 whitespace-nowrap;
+}
+.table_head th{
+    @apply px-2 py-2 text-gray-700 cursor-pointer;
+}

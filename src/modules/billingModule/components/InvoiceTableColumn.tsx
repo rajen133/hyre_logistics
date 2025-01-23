@@ -2,7 +2,6 @@ import React, { useContext } from "react";
 
 import {
   BusinessPermissionEnum,
-  FiscalMonthEnum,
   InvoiceInterface,
   TableColumnInterface,
 } from "interfaces";
@@ -30,7 +29,7 @@ function InvoiceTableColumn(
     optionObjects: {
       gradeOptionsObject,
       streamOptionsObject,
-      yearOptionsObject,
+      fiscalYearOptionsObject,
     },
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
@@ -90,7 +89,9 @@ function InvoiceTableColumn(
     {
       title: "Year",
       render(renderData) {
-        return <span>{yearOptionsObject?.[renderData?.year_id]?.name}</span>;
+        return (
+          <span>{fiscalYearOptionsObject?.[renderData?.year_id]?.name}</span>
+        );
       },
     },
     {

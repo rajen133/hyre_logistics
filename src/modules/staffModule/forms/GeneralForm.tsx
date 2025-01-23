@@ -41,14 +41,10 @@ function GeneralForm() {
   );
 
   const isNepaleseNationality = useMemo(() => {
-    if (
+    return (
       informationOptionsObject[values?.nationality]?.sub_category ===
       ConstantEnum.NEPALESE
-    ) {
-      return true;
-    } else {
-      return false;
-    }
+    );
   }, [values?.nationality]);
   useEffect(() => {
     (async () => {
@@ -201,6 +197,15 @@ function GeneralForm() {
             />
           </div>
         </div>
+        {values?.marital_status === MaritalStatusEnum.MARRIED && (
+          <MyTextField
+            inputSize={"sm"}
+            isRequired
+            name={"spouse_name"}
+            placeholder={"eg: Doe"}
+            label={"Spouse Name"}
+          />
+        )}
       </div>
       <div className={"grid grid-cols-3 gap-3 items-start"}>
         <MySelectField
@@ -234,14 +239,6 @@ function GeneralForm() {
             placeholder={"eg: John Doe "}
             label={"Mother Name"}
           />
-          {values?.marital_status === 0 && (
-            <MyTextField
-              inputSize={"sm"}
-              name={"spouse_name"}
-              placeholder={"eg: John Doe "}
-              label={"Spouse Name"}
-            />
-          )}
         </div>
       </FormWrapperComponent>
       <FormWrapperComponent title={"Contact Information"}>

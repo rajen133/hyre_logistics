@@ -4,6 +4,7 @@ import {
   BusinessPermissionEnum,
   ProductRequestInterface,
   PurchaseOrderStatusEnum,
+  RoleTypeEnum,
   StatusColorEnum,
   TableColumnInterface,
 } from "interfaces";
@@ -34,14 +35,13 @@ function ProductRequestTableColumn(
   const {
     optionObjects: { usersOptionsObject, inventoryProductOptionsObject },
   } = useContext(OptionContext);
-  const { checkHaveAccess } = useAuthorizationHook();
+  const { checkHaveAccess, checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const navigate = useNavigate();
-  const canDelete = checkHaveAccess(
-    BusinessPermissionEnum.PRODUCT_REQUEST_DELETE,
-  );
-  const canEdit = checkHaveAccess(
-    BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE,
-  );
+  const canDelete =
+    checkHaveAccess(BusinessPermissionEnum.PRODUCT_REQUEST_DELETE) || isStudent;
+  const canEdit =
+    checkHaveAccess(BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE) || isStudent;
   const canApprove = checkHaveAccess(
     BusinessPermissionEnum.PRODUCT_REQUEST_APPROVE,
   );
@@ -53,7 +53,7 @@ function ProductRequestTableColumn(
         return <span>{key + 1}.</span>;
       },
     },
-    {
+    !isStudent && {
       title: "User",
       render(renderData) {
         return (
@@ -71,8 +71,7 @@ function ProductRequestTableColumn(
         );
       },
     },
-
-    {
+    !isStudent && {
       title: "Billable",
       render(renderData) {
         return (
@@ -80,7 +79,7 @@ function ProductRequestTableColumn(
         );
       },
     },
-    {
+    !isStudent && {
       title: "Instant Billing",
       render(renderData) {
         return <span>{renderData?.instant_billing ? "Yes" : "No"}</span>;
@@ -196,24 +195,26 @@ function ProductRequestTableColumn(
         return (
           <MyMoreOptionButton
             options={[
-              canEdit && {
-                name: "Edit",
-                handler() {
-                  navigate(
-                    PageLinks.inventoryProductRequest.edit(renderData?.id),
-                  );
+              canEdit &&
+                renderData?.status === PurchaseOrderStatusEnum.PENDING && {
+                  name: "Edit",
+                  handler() {
+                    navigate(
+                      PageLinks.inventoryProductRequest.edit(renderData?.id),
+                    );
+                  },
                 },
-              },
-              canDelete && {
-                name: "Delete",
-                handler() {
-                  deleteHandler(renderData?.id, {
-                    onSuccess(): any {
-                      getListsHandler(query);
-                    },
-                  });
+              canDelete &&
+                renderData?.status === PurchaseOrderStatusEnum.PENDING && {
+                  name: "Delete",
+                  handler() {
+                    deleteHandler(renderData?.id, {
+                      onSuccess(): any {
+                        getListsHandler(query);
+                      },
+                    });
+                  },
                 },
-              },
             ]}
           />
         );

@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { FormWrapperComponent, NameValueComponent } from "components";
 import { OptionContext } from "context";
 import { GenderOptionObj, MaritalOptionObj } from "utils";
-import { ConstantEnum } from "interfaces";
+import { ConstantEnum, MaritalStatusEnum } from "interfaces";
 
 import { StaffContext } from "../context";
 
@@ -74,7 +74,7 @@ function GeneralForm() {
             value={staffDetails?.mother_name || "-"}
             name={"Mother name"}
           />
-          {staffDetails?.marital_status === 0 && (
+          {staffDetails?.marital_status === MaritalStatusEnum.MARRIED && (
             <NameValueComponent
               value={staffDetails?.spouse_name || "-"}
               name={"Spouse name"}

@@ -154,7 +154,7 @@ function LeaveRequestTableColumns({
               {
                 name: "Delete",
                 handler(): any {
-                  deleteHandler(renderData?.id, {
+                  deleteHandler(renderData?.batch, {
                     onSuccess(payload?: any): any {
                       getListsHandler();
                     },

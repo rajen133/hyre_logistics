@@ -4,11 +4,12 @@ import { Api } from "services";
 
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import { useConfirmHook } from "hooks";
+import { useAuthorizationHook, useConfirmHook } from "hooks";
 import {
   HandlerCallbackInterface,
-  ProductRequestInterface,
   ModuleDataContextInterface,
+  ProductRequestInterface,
+  RoleTypeEnum,
 } from "interfaces";
 import { FormikHelpers } from "formik";
 import { AxiosResponse } from "axios";
@@ -42,6 +43,8 @@ const DataContextProvider = ({ children }) => {
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
+  const { checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
@@ -51,9 +54,14 @@ const DataContextProvider = ({ children }) => {
     getListsHandler: async (query?: any) => {
       try {
         setLoading(true);
-        let res = await getApi(apiUrl.inventoryRequest.get_lists, {
-          ...query,
-        });
+        let res = await getApi(
+          isStudent
+            ? apiUrl.inventoryRequest.get_myLists
+            : apiUrl.inventoryRequest.get_lists,
+          {
+            ...query,
+          },
+        );
         const data = res?.data;
         setLists(data);
       } catch (err) {

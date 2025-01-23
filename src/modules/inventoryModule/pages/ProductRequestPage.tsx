@@ -12,6 +12,7 @@ import {
   BusinessPermissionEnum,
   IconTypeEnum,
   PurchaseOrderStatusEnum,
+  RoleTypeEnum,
 } from "interfaces";
 import { PageLinks } from "routes";
 
@@ -61,6 +62,7 @@ function ProductRequestPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild={true}
+            alsoFor={[RoleTypeEnum.STUDENT]}
             business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_CREATE}
           >
             <MyButton

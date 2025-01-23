@@ -444,6 +444,7 @@ export default {
   },
   inventoryRequest: {
     get_lists: "/inventory/api/v1/product-requests",
+    get_myLists: "/inventory/api/v1/product-requests/my-requests",
     post_add: "/inventory/api/v1/product-requests",
     get_details: (item_id: string) =>
       `/inventory/api/v1/product-requests/${item_id}`,

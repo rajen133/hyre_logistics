@@ -2,20 +2,24 @@ import React from "react";
 import { Route } from "react-router-dom";
 
 import { AuthWrapper } from "components";
-import { BusinessPermissionEnum, ParamsStringEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
 import ContextProvider from "./context";
 import {
-  EditPurchaseOrderPage,
   EditProductPage,
+  EditProductRequestPage,
+  EditPurchaseOrderPage,
   EditVendorPage,
   ProductPage,
-  PurchaseOrderPage,
-  VendorPage,
-  ProductRequestPage,
-  EditProductRequestPage,
   ProductRequestBillingPage,
+  ProductRequestPage,
+  PurchaseOrderPage,
   SalesReportPage,
+  VendorPage,
 } from "./pages";
 import { ProductRequestDetailsModal, PurchaseOrderLetterModal } from "./modal";
 
@@ -108,6 +112,7 @@ function Index() {
           path={""}
           element={
             <AuthWrapper
+              alsoFor={[RoleTypeEnum.STUDENT]}
               business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_VIEW}
             >
               <ProductRequestPage />
@@ -118,6 +123,8 @@ function Index() {
             path={`details/:${ParamsStringEnum.ID}`}
             element={
               <AuthWrapper
+                hideChild
+                alsoFor={[RoleTypeEnum.STUDENT]}
                 business_permission={
                   BusinessPermissionEnum.PRODUCT_REQUEST_VIEW
                 }
@@ -131,6 +138,7 @@ function Index() {
           path={"create"}
           element={
             <AuthWrapper
+              alsoFor={[RoleTypeEnum.STUDENT]}
               business_permission={
                 BusinessPermissionEnum.PRODUCT_REQUEST_CREATE
               }
@@ -143,6 +151,7 @@ function Index() {
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
+              alsoFor={[RoleTypeEnum.STUDENT]}
               business_permission={
                 BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE
               }

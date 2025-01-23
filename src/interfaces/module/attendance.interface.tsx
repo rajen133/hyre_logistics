@@ -34,6 +34,7 @@ export interface LeaveRequestInterface {
   from?: string;
   to?: string;
   year_id?: string;
+  batch?: string;
 
   date?: string;
   remarks: string;

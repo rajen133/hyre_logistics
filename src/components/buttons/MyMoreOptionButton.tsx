@@ -8,6 +8,8 @@ export default function MoreOptionsButton({
   options,
   width,
 }: MyMoreOptionsButtonInterface) {
+  const haveOptions = options?.filter((e) => !e)?.length;
+  if (!!haveOptions) return;
   return (
     <Popup
       position="bottom right"

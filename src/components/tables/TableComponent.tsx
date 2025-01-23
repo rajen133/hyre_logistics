@@ -126,11 +126,11 @@ const TableComponent = ({
               ref={provided?.innerRef}
               className={`table_container ${containerStyle || "text-[14px]"}`}
             >
-              <thead>
-                <tr className="select-none w-full bg-gray-50 border-b-2 whitespace-nowrap">
+              <thead className={"table_head"}>
+                <tr className="">
                   {selectable?.isSelectable && !loading?.isLoading && (
                     <th
-                      className={`px-2 py-2 text-gray-700 cursor-pointer`}
+                      className={``}
                       onClick={() => onSelectRowHandler(null, true)}
                     >
                       {isAllSelected ? (

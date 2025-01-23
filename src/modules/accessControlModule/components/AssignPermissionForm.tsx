@@ -148,26 +148,28 @@ function PermissionTable({
         className={"table text-left  w-full text-[14px] rounded-md  table-auto"}
       >
         <thead className={"table_head"}>
-          <th style={{ textAlign: "left" }}>Ability</th>
-          {userLevels?.map((userLevel, key) => {
-            return (
-              <th className={"text-center"} key={key}>
-                <div className={"flex items-center justify-center gap-2"}>
-                  <div
-                    className={"text-[20px] cursor-pointer"}
-                    onClick={() => onCheckAll(userLevel?.id)}
-                  >
-                    {isAllSelected(userLevel?.id) ? (
-                      <CheckIcon className={"text-tBlue "} />
-                    ) : (
-                      <UnCheckIcon className={"text-gray-300"} />
-                    )}
+          <tr>
+            <th style={{ textAlign: "left" }}>Ability</th>
+            {userLevels?.map((userLevel, key) => {
+              return (
+                <th className={"text-center"} key={key}>
+                  <div className={"flex items-center justify-center gap-2"}>
+                    <div
+                      className={"text-[20px] cursor-pointer"}
+                      onClick={() => onCheckAll(userLevel?.id)}
+                    >
+                      {isAllSelected(userLevel?.id) ? (
+                        <CheckIcon className={"text-tBlue "} />
+                      ) : (
+                        <UnCheckIcon className={"text-gray-300"} />
+                      )}
+                    </div>
+                    <span>{userLevel?.level} </span>
                   </div>
-                  <span>{userLevel?.level} </span>
-                </div>
-              </th>
-            );
-          })}
+                </th>
+              );
+            })}
+          </tr>
         </thead>
         <tbody>
           {activeTabSlugs?.map((e, key) => {
