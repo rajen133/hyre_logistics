@@ -2,11 +2,19 @@ import React from "react";
 import { Route } from "react-router-dom";
 
 import { AuthWrapper } from "components";
-import { BusinessPermissionEnum, ParamsStringEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
 import ContextProvider from "./context";
 import {
+  BillSettingPage,
+  DepositPage,
   DiscountGradeFeePage,
+  EditBillSettingPage,
+  EditDepositPage,
   EditFeeCategoryPage,
   EditGradeFeePage,
   FeeCategoryPage,
@@ -15,10 +23,6 @@ import {
   InvoicePage,
   InvoicePaymentPage,
   PaymentListPage,
-  BillSettingPage,
-  EditBillSettingPage,
-  DepositPage,
-  EditDepositPage,
 } from "./pages";
 
 function Index() {
@@ -71,6 +75,7 @@ function Index() {
           path={``}
           element={
             <AuthWrapper
+              alsoFor={[RoleTypeEnum.STUDENT]}
               business_permission={BusinessPermissionEnum.INVOICE_VIEW}
             >
               <InvoicePage />

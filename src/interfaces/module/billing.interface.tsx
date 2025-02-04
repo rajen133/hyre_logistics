@@ -2,6 +2,7 @@ import { GradeGroupFieldInterface } from "./utils.interface";
 import { FiscalMonthEnum } from "../system";
 import { StudentInterface } from "./student.interface";
 import { RoleTypeEnum } from "./profile.interface";
+import { ProductRequestInterface } from "./inventory.interface";
 
 export interface FeeCategoryInterface {
   id?: string;
@@ -66,20 +67,25 @@ export interface InvoiceInterface {
   student_id: string;
   invoice_no: string;
   invoice: {
-    fees: {
-      [category: string]: {
+    due_date: string;
+    fees: Record<
+      string,
+      {
         amount: number;
         fee_category_id: string;
         title: string;
-      };
-    };
-    discount: {
-      [category: string]: {
+        payable_amount: string;
+        product_detail?: ProductRequestInterface;
+      }
+    >;
+    discount: Record<
+      string,
+      {
         amount: number;
         fee_category_id: string;
         title: string;
-      };
-    };
+      }
+    >;
     student: Partial<StudentInterface>;
     taxable_amount: number;
     total_discount: number;

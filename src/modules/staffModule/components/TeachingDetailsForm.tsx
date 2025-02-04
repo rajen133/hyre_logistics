@@ -27,34 +27,38 @@ function TeachingDetailsForm() {
         render={({ insert, remove }) => {
           return (
             <>
-              {values?.year_id && values?.grade_id && values?.data?.length > 0 && (
-                <table
-                  className={
-                    "table rounded-full text-left  w-full text-[14px] rounded-md  table-auto "
-                  }
-                >
-                  <thead className={"table_head"}>
-                    <th>SN</th>
-                    <th>Staff</th>
-                    <th>Subject</th>
-                    <th>Class Teacher</th>
-                    <th></th>
-                  </thead>
-                  <tbody>
-                    {values?.data.map((e, key) => {
-                      return (
-                        <DataRowComponent
-                          insert={insert}
-                          remove={remove}
-                          index={key}
-                          key={key}
-                          rowDetails={e}
-                        />
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
+              {values?.year_id &&
+                values?.grade_id &&
+                values?.data?.length > 0 && (
+                  <table
+                    className={
+                      "table  text-left  w-full text-[14px] rounded-md  table-auto "
+                    }
+                  >
+                    <thead className={"table_head"}>
+                      <tr>
+                        <th>SN</th>
+                        <th>Staff</th>
+                        <th>Subject</th>
+                        <th>Class Teacher</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {values?.data.map((e, key) => {
+                        return (
+                          <DataRowComponent
+                            insert={insert}
+                            remove={remove}
+                            index={key}
+                            key={key}
+                            rowDetails={e}
+                          />
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
             </>
           );
         }}
@@ -88,10 +92,10 @@ const DataRowComponent = ({
   const getRemainingStaffOptionsHandler = (): StaffInterface[] => {
     const currentRowValue = values?.data?.[index]?.staff_id;
     let tempValues = values?.data?.filter(
-      (e) => e?.staff_id !== currentRowValue
+      (e) => e?.staff_id !== currentRowValue,
     );
     const remainingOptions = staffOptions?.filter(
-      (e) => !tempValues?.some((_e) => _e?.staff_id === e?.id)
+      (e) => !tempValues?.some((_e) => _e?.staff_id === e?.id),
     );
     return remainingOptions;
   };
@@ -115,7 +119,7 @@ const DataRowComponent = ({
           option={{
             selectOptions: decodeGradeSubjectOptionsHandler(
               gradeSubjectOptions,
-              subjectOptionsObject
+              subjectOptionsObject,
             ),
             defaultLabel: "Select subject",
           }}

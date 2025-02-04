@@ -1,12 +1,20 @@
 import {
   GradeInterface,
+  GradeRoutineInterface,
+  GradeSubjectInterface,
   LevelInterface,
   StreamInterface,
-  GradeSubjectInterface,
+  WeekDayEnum,
 } from "interfaces";
 import * as yup from "yup";
-import { AssignSubjectPayloadInterface } from "./interfaces";
-import { GradeGroupFormik } from "utils";
+import {
+  AssignSubjectPayloadInterface,
+  RoutineActivityInterface,
+  RoutineActivityTypeEnum,
+  RoutineFormInterface,
+} from "./interfaces";
+import { getWeekDayOptionHandler, GradeGroupFormik } from "utils";
+import moment from "moment";
 
 export const GradeFormikValue = {
   initialValues: (values?: Partial<GradeInterface>) => {
@@ -62,7 +70,7 @@ export const StreamFormikValues = {
 
 export const AssignSubjectFormikValue = {
   subjectsInitialValues: (
-    values?: Partial<GradeSubjectInterface>
+    values?: Partial<GradeSubjectInterface>,
   ): GradeSubjectInterface => {
     return {
       subject_id: values?.subject_id,
@@ -103,8 +111,8 @@ export const AssignSubjectFormikValue = {
       ...GradeGroupFormik.initialValue(values),
       subjects:
         values?.subjects?.length > 0
-          ? values?.subjects?.map((e) =>
-              AssignSubjectFormikValue?.subjectsInitialValues(e)
+          ? values?.subjects?.map(
+              (e) => AssignSubjectFormikValue?.subjectsInitialValues(e),
             )
           : [],
       copy_previous_field: 1,
@@ -128,7 +136,7 @@ export const AssignSubjectFormikValue = {
           th: yup.number().min(0, "invalid"),
           pr: yup.number().min(0, "invalid"),
         }),
-      })
+      }),
     ),
   }),
 };
@@ -156,3 +164,138 @@ export const ReplicateFormikValue = {
     to_grade_id: yup.string().required("Grade is required"),
   }),
 };
+
+export const RoutineFormikValue = {
+  activityRowValue: {
+    type: "",
+    start_time: "",
+    end_time: "",
+    assigned_to: "",
+    subject_id: "",
+    label: "",
+  },
+  initialValues: (
+    values?: Partial<RoutineFormInterface>,
+  ): Partial<RoutineFormInterface> => {
+    return {
+      ...GradeGroupFormik.initialValue(values),
+      year_id: values?.year_id,
+      apply_to_all_day: false,
+      data:
+        values?.data?.length > 0
+          ? values?.data?.map((e) => {
+              return {
+                day: e?.day,
+                activities: e?.activities?.map((e) => {
+                  return {
+                    ...e,
+                  };
+                }),
+              };
+            })
+          : [],
+    };
+  },
+  validationSchema: yup
+    .object()
+    .shape({
+      grade_id: yup.string().required(" "),
+      year_id: yup.string().required(" "),
+      data: yup.array().of(
+        yup.object().shape({
+          day: yup.string().required(" "),
+          activities: yup.array().of(
+            yup.object().shape({
+              type: yup.string().required(" "),
+              subject_id: yup
+                .string()
+                .nullable()
+                .nullable()
+                .when((values, schema, options) => {
+                  if (
+                    options?.parent?.type === RoutineActivityTypeEnum.SUBJECT
+                  ) {
+                    return schema.required(" ");
+                  }
+                  return schema;
+                }),
+              label: yup
+                .string()
+                .nullable()
+                .when((values, schema, options) => {
+                  if (
+                    options?.parent?.type === RoutineActivityTypeEnum.ACTIVITY
+                  ) {
+                    return schema.required(" ");
+                  }
+                  return schema;
+                }),
+              start_time: yup.string().required(" "),
+              end_time: yup.string().required(" "),
+            }),
+          ),
+        }),
+      ),
+    })
+    .concat(GradeGroupFormik.validationSchema),
+};
+
+export function mapRoutinesToRoutineForm(
+  routines: GradeRoutineInterface[],
+  formDetails?: {
+    year_id: string;
+    grade_id: string;
+    section_id: string;
+  },
+): Partial<RoutineFormInterface> {
+  // Initialize the form structure with provided details
+  const routineForm: Partial<RoutineFormInterface> = {
+    year_id: formDetails?.year_id,
+    grade_id: formDetails?.grade_id,
+    section_id: formDetails?.section_id,
+    apply_to_all_day: false,
+    data: [],
+  };
+
+  // Object to group activities or subjects by day
+  const activitiesByDay: Partial<
+    Record<WeekDayEnum, RoutineActivityInterface[]>
+  > = {};
+
+  // Process each routine
+  routines.forEach((routine) => {
+    // Create an activity object based on the routine
+    const activity = {
+      type: routine.label
+        ? RoutineActivityTypeEnum.ACTIVITY
+        : RoutineActivityTypeEnum.SUBJECT,
+      ...routine,
+    };
+
+    // Group activities by day
+    if (activitiesByDay[routine.day]) {
+      activitiesByDay[routine.day].push(activity);
+    } else {
+      activitiesByDay[routine.day] = [activity];
+    }
+  });
+
+  // Map grouped activities to the form structure
+  routineForm.data = Object.keys(activitiesByDay).map((day: string) => {
+    return {
+      day: day as WeekDayEnum,
+      activities: activitiesByDay[day as WeekDayEnum],
+    };
+  });
+
+  // Sort by week day.
+  const sortedWeekDays = getWeekDayOptionHandler({ selectWeekDay: true }).map(
+    (e) => e?.value,
+  );
+
+  routineForm.data = routineForm.data.sort((a, b) => {
+    return sortedWeekDays.indexOf(a.day) - sortedWeekDays.indexOf(b.day);
+  });
+
+  return routineForm;
+}

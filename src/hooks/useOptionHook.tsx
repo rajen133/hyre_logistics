@@ -18,6 +18,7 @@ import {
   SectionInterface,
   StreamInterface,
   StudentInterface,
+  TeachingDetailsInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "./index";
 import ApiUrl from "../utils/apiUrl";
@@ -27,6 +28,7 @@ import { AssignOptionalSubjectInterface } from "../modules/studentModule/interfa
 interface PropsInterface extends Partial<GradeGroupFieldInterface> {
   fetchGradeSubject?: boolean;
   fetchGradeExam?: boolean;
+  fetchGradeTeachingDetails?: boolean;
   fetchGradeStudent?: boolean;
 }
 function UseOptionHook(props?: PropsInterface) {
@@ -40,6 +42,7 @@ function UseOptionHook(props?: PropsInterface) {
   const shouldHaveSectionId = props?.shouldHaveSectionID;
   const fetchGradeSubject = props?.fetchGradeSubject;
   const fetchGradeExam = props?.fetchGradeExam;
+  const fetchGradeTeachingDetails = props?.fetchGradeTeachingDetails;
 
   const { getApi } = Api();
   const {
@@ -47,6 +50,9 @@ function UseOptionHook(props?: PropsInterface) {
   } = useContext(AppContext);
   const [gradeSubjectOptions, setGradeSubjectOptions] = useState<
     GradeSubjectInterface[]
+  >([]);
+  const [gradeTeachingList, setGradeTeachingList] = useState<
+    TeachingDetailsInterface[]
   >([]);
   const [gradeExamOptions, setGradeExamOptions] = useState<
     GradeExamInterface[]
@@ -145,6 +151,32 @@ function UseOptionHook(props?: PropsInterface) {
     grade_id,
     year_id,
     fetchGradeExam,
+    level_id,
+    stream_id,
+    shouldHaveLevelID,
+    shouldHaveStreamID,
+  ]);
+  // fetch grade teaching list
+  useEffect(() => {
+    (async () => {
+      if (
+        fetchGradeTeachingDetails &&
+        grade_id &&
+        year_id &&
+        canSelectGradeRelated()
+      ) {
+        await getGradeTeachingDetailsHandler(grade_id, year_id, {
+          level_id,
+          section_id: sectionId,
+          stream_id,
+        });
+      }
+    })();
+  }, [
+    grade_id,
+    sectionId,
+    year_id,
+    fetchGradeTeachingDetails,
     level_id,
     stream_id,
     shouldHaveLevelID,
@@ -249,6 +281,30 @@ function UseOptionHook(props?: PropsInterface) {
         level_id: query?.level_id,
       });
       setGradeExamOptions(res?.data);
+      return res?.data;
+    } catch (err) {
+      return [];
+    }
+  };
+  const getGradeTeachingDetailsHandler = async (
+    grade_id: string,
+    year_id: string,
+    query?: {
+      stream_id: string;
+      level_id: string;
+      section_id: string;
+    },
+  ): Promise<TeachingDetailsInterface[]> => {
+    try {
+      setGradeTeachingList([]);
+      let res = await getApi(apiUrl.staff.get_teachingDetails(year_id), {
+        grade_id: grade_id,
+        year_id: year_id,
+        stream_id: query?.stream_id,
+        level_id: query?.level_id,
+        section_id: query?.section_id,
+      });
+      setGradeTeachingList(res?.data);
       return res?.data;
     } catch (err) {
       return [];
@@ -362,11 +418,10 @@ function UseOptionHook(props?: PropsInterface) {
   };
 
   return {
-    getDistrictOptionsHandler,
-    getLocalLevelOptionsHandler,
     gradeSubjectOptions,
     gradeExamOptions,
     students,
+    gradeTeachingList,
     canSelectGradeRelated,
     getGradeStudentHandler,
     getInformationOptionHandler,
@@ -378,6 +433,9 @@ function UseOptionHook(props?: PropsInterface) {
     getGradeLevelOptionsHandler,
     getDateEventsRangeHandler,
     getStudentOptionalSubjectsHandler,
+    getDistrictOptionsHandler,
+    getLocalLevelOptionsHandler,
+    getGradeTeachingDetailsHandler,
   };
 }
 

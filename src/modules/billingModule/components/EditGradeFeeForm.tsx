@@ -20,7 +20,7 @@ function EditGradeFeeForm() {
       gradeOptionsObject,
       gradeLevelOptionsObject,
       streamOptionsObject,
-      yearOptionsObject,
+      fiscalYearOptionsObject,
       feeCategoryOptionsObject,
     },
   } = useContext(OptionContext);
@@ -45,7 +45,9 @@ function EditGradeFeeForm() {
             </div>
           )}{" "}
           {values?.year_id && (
-            <div>Fiscal Year: {yearOptionsObject?.[values?.year_id]?.name}</div>
+            <div>
+              Fiscal Year: {fiscalYearOptionsObject?.[values?.year_id]?.name}
+            </div>
           )}
         </div>
       </div>

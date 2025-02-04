@@ -36,6 +36,10 @@ const PageLinks = {
       `/staff/assign/user-level?${QueryStringEnum.STAFF_ID}=${id}`,
     editStaffDetails: (id: string) => `/staff/edit/${id}`,
   },
+  routine: {
+    list: "/setup/grades/routine",
+    edit: "/setup/grades/routine/edit",
+  },
   grade: {
     viewGrade: "/setup/grades",
     createGrade: "/setup/grades/create",
@@ -217,6 +221,7 @@ const PageLinks = {
   },
   studentAttendance: {
     list: "/attendance",
+    details: "/attendance/student",
   },
   leaveRequest: {
     studentList: "/leave-request/student",

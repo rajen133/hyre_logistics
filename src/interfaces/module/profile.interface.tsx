@@ -35,6 +35,7 @@ export interface TenantInterface {
     contact_person_name: string;
     contact_person_contact_no: string;
   };
+  preference: PreferenceInterface;
   domain_name: string;
 }
 export interface UserTeachingDetailsInterface {

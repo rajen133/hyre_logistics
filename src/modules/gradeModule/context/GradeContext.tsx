@@ -5,11 +5,7 @@ import { FormikHelpers } from "formik";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
-import {
-  HandlerCallbackInterface,
-  GradeInterface,
-  GradeSubjectInterface,
-} from "interfaces";
+import { HandlerCallbackInterface, GradeInterface } from "interfaces";
 import { useConfirmHook } from "hooks";
 
 interface ContextInterface {

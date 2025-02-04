@@ -1,31 +1,57 @@
-import React, { useContext } from "react";
+import React from "react";
 import { Route } from "react-router-dom";
-import { ParamsStringEnum, BusinessPermissionEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 
 import {
-  EditGradePage,
-  GradePage,
   AssignSubjectPage,
-  LevelPage,
+  EditGradePage,
   EditLevelPage,
-  StreamPage,
   EditStreamPage,
+  GradePage,
+  LevelPage,
+  RoutinePage,
+  StreamPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { AssignSectionModal, ReplicateSubjectModal } from "./modal";
 import { AuthWrapper } from "components";
-import { AppContext } from "context";
 import { useAuthorizationHook } from "hooks";
+import EditRoutinePage from "./pages/EditRoutinePage";
 
 function Index() {
-  const {
-    state: { profileDetails },
-  } = useContext(AppContext);
   const { isLocalLevelManaged } = useAuthorizationHook();
 
   return (
     <Route path="/setup" Component={ContextProvider}>
       <Route path={"grades"}>
+        <Route path={"routine"}>
+          <Route
+            path={""}
+            element={
+              <AuthWrapper
+                alsoFor={RoleTypeEnum.STUDENT}
+                business_permission={BusinessPermissionEnum.GRADE_VIEW} // TODO: update permission list
+              >
+                <RoutinePage />
+              </AuthWrapper>
+            }
+          />
+          <Route
+            path={"edit"}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.GRADE_VIEW} // TODO: update permission list
+              >
+                <EditRoutinePage />
+              </AuthWrapper>
+            }
+          />
+        </Route>
+
         <Route
           path={""}
           element={
@@ -95,7 +121,7 @@ function Index() {
             </AuthWrapper>
           }
         />
-      </Route>{" "}
+      </Route>
       <Route path={"levels"}>
         <Route
           path={""}

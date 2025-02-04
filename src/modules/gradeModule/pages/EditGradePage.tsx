@@ -50,7 +50,7 @@ function EditGradePage() {
     (async () => {
       if (editID) {
         setLoadingState(true);
-        getGradeDetailsHandler(editID);
+        await getGradeDetailsHandler(editID);
         setLoadingState(false);
       }
     })();

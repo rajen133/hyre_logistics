@@ -406,6 +406,14 @@ export default {
     put_edit: (item_id: string) => `/billing/api/v1/deposits/${item_id}`,
     delete: (item_id: string) => `/billing/api/v1/deposits/${item_id}`,
   },
+  routine: {
+    get_lists: "/record/api/v1/class-routines",
+    post_add: "/record/api/v1/class-routines",
+    get_details: (item_id: string) =>
+      `/record/api/v1/class-routines/${item_id}`,
+    put_edit: (item_id: string) => `/record/api/v1/class-routines/${item_id}`,
+    delete: (item_id: string) => `/record/api/v1/class-routines/${item_id}`,
+  },
   staff_insurance: {
     get_lists: "/payroll/api/v1/insurances",
     post_add: "/payroll/api/v1/insurances",

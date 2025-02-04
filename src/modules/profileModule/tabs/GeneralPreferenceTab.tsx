@@ -7,7 +7,7 @@ import {
   MarkCategoryEnum,
   RoleTypeEnum,
 } from "interfaces";
-import { getWeekendOptionHandler } from "utils";
+import { getWeekDayOptionHandler } from "utils";
 import { useAuthorizationHook } from "hooks";
 
 function GeneralPreferenceTab() {
@@ -86,7 +86,7 @@ function GeneralPreferenceTab() {
                 {" "}
                 <MySelectField
                   option={{
-                    selectOptions: getWeekendOptionHandler(),
+                    selectOptions: getWeekDayOptionHandler(),
                   }}
                   name={"weekend"}
                 />

@@ -43,6 +43,30 @@ function InvoiceTableColumn(
       },
     },
     {
+      title: "Invoice No.",
+      render(renderData) {
+        return <span>#{renderData?.invoice_no}</span>;
+      },
+    },
+    {
+      title: "Year",
+      render(renderData) {
+        return (
+          <span>{fiscalYearOptionsObject?.[renderData?.year_id]?.name}</span>
+        );
+      },
+    },
+    {
+      title: "Month",
+      render(renderData) {
+        return (
+          <span>
+            {capitalizeAfterSpace(DecodeFiscalMonthValue?.[renderData?.month])}
+          </span>
+        );
+      },
+    },
+    {
       title: "Student Name",
       render(renderData) {
         return <span>{renderData?.invoice?.student?.name}</span>;
@@ -86,47 +110,31 @@ function InvoiceTableColumn(
         );
       },
     },
+
     {
-      title: "Year",
-      render(renderData) {
-        return (
-          <span>{fiscalYearOptionsObject?.[renderData?.year_id]?.name}</span>
-        );
-      },
-    },
-    {
-      title: "Month",
-      render(renderData) {
-        return (
-          <span>
-            {capitalizeAfterSpace(DecodeFiscalMonthValue?.[renderData?.month])}
-          </span>
-        );
-      },
-    },
-    {
-      title: "Amount (Rs.)",
+      title: "Invoice Amount",
       render(renderData) {
         const { total_amount } = getInvoiceAmountSummary(renderData);
-        return <span>{commaSeparator(total_amount?.total) || "0"}</span>;
+        return <span>Rs. {commaSeparator(total_amount?.total) || "0"}</span>;
       },
     },
     {
-      title: "Due Amount (Rs.)",
+      title: "Due Amount",
       render(renderData) {
         return (
           <span>
+            Rs.{" "}
             {commaSeparator(renderData?.invoice?.total_payable_amount) || "0"}
           </span>
         );
       },
     },
     {
-      title: "Paid Amount (Rs.)",
+      title: "Paid Amount",
       render(renderData) {
         return (
           <span>
-            {commaSeparator(renderData?.invoice?.total_paid_amount) || "0"}
+            Rs. {commaSeparator(renderData?.invoice?.total_paid_amount) || "0"}
           </span>
         );
       },

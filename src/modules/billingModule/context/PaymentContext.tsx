@@ -11,15 +11,17 @@ import {
   PaymentInterface,
 } from "interfaces";
 import { InvoiceAlongWithPaymentInterface } from "../interfaces";
-import useConfirm from "../../../hooks/useConfirmHook";
+import { useConfirmHook } from "hooks";
+import { string } from "yup";
 
 interface ContextInterface {
   getInvoiceAlongWithPaymentHandler(
-    f_year_id: string,
+    year_id: string,
     student_id: string,
     months: FiscalMonthEnum[],
     gradeDetails: Partial<GradeGroupFieldInterface>,
   ): Promise<InvoiceAlongWithPaymentInterface[]>;
+  getInvoicePaymentHandler(invoiceId: string): Promise<PaymentInterface[]>;
   paymentHandler(values: any, callback: HandlerCallbackInterface): any;
 }
 
@@ -32,16 +34,30 @@ export const PaymentContext = createContext<ContextInterface>({
   ) {
     return [];
   },
+  async getInvoicePaymentHandler(invoiceId: string) {
+    return [];
+  },
   paymentHandler(value, callback) {},
 });
 
 const DataContextProvider = ({ children }) => {
   const { postApi, getApi } = Api();
-  const { confirm } = useConfirm();
+  const { confirm } = useConfirmHook();
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
 
+  const getInvoicePaymentHandler = async (invoice_id: string) => {
+    try {
+      let payments = await getApi(apiUrl.payment.get_list, {
+        invoice_no: invoice_id,
+      });
+      return payments?.data;
+    } catch (err) {
+      setErrorState(true, err?.message);
+      return [];
+    }
+  };
   const getInvoiceAlongWithPaymentHandler = async (
     f_year_id: string,
     student_id: string,
@@ -101,6 +117,7 @@ const DataContextProvider = ({ children }) => {
   const contextValues = {
     getInvoiceAlongWithPaymentHandler,
     paymentHandler,
+    getInvoicePaymentHandler,
   };
 
   return (

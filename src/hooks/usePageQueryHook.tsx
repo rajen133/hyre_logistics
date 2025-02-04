@@ -52,6 +52,7 @@ function usePageQueryHooks() {
     level_id = entity?.current_level || level_id;
     section_id = entity?.current_section || section_id;
     stream_id = entity?.current_stream || stream_id;
+    year_id = entity?.current_grade_details?.year_id || year_id;
   }
   const navigateWithReturnURL = (
     to: string,

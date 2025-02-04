@@ -1,9 +1,8 @@
 .invoice_table_container{
-    @apply w-full table border-2 text-left;
+    @apply w-full table border text-left;
 }
 .invoice_table_container>thead>tr>th{
-    @apply font-displaySemiBold text-center
 }
 .invoice_table_container>thead>tr>th,.invoice_table_container>tbody>tr>td {
-    @apply border-2 border-gray-200 border-collapse px-2 py-1
+    @apply border border-collapse px-2 py-1
 }

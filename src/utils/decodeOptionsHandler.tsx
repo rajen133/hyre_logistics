@@ -44,6 +44,7 @@ import {
   TargetEnum,
   UserInterface,
   UserLevelInterface,
+  WeekDayEnum,
   WeekEnum,
   YearInterface,
   YearTypeEnum,
@@ -578,35 +579,38 @@ export const getAssignmentOptionsHandler = (
     },
   ];
 };
-export const getWeekendOptionHandler = (): SelectOptionInterface[] => {
+export const getWeekDayOptionHandler = (config?: {
+  selectWeekDay?: boolean;
+}): SelectOptionInterface[] => {
+  const selectWeekDay = config?.selectWeekDay;
   return [
     {
       label: "Sunday",
-      value: WeekEnum.SUN,
+      value: selectWeekDay ? WeekDayEnum.SUN : WeekEnum.SUN,
     },
     {
       label: "Monday",
-      value: WeekEnum.MON,
+      value: selectWeekDay ? WeekDayEnum.MON : WeekEnum.MON,
     },
     {
       label: "Tuesday",
-      value: WeekEnum.TUE,
+      value: selectWeekDay ? WeekDayEnum.TUE : WeekEnum.TUE,
     },
     {
       label: "Wednesday",
-      value: WeekEnum.WED,
+      value: selectWeekDay ? WeekDayEnum.WED : WeekEnum.WED,
     },
     {
       label: "Thursday",
-      value: WeekEnum.THUR,
+      value: selectWeekDay ? WeekDayEnum.THUR : WeekEnum.THUR,
     },
     {
       label: "Friday",
-      value: WeekEnum.FRI,
+      value: selectWeekDay ? WeekDayEnum.FRI : WeekEnum.FRI,
     },
     {
       label: "Saturday",
-      value: WeekEnum.SAT,
+      value: selectWeekDay ? WeekDayEnum.SAT : WeekEnum.SAT,
     },
   ];
 };

@@ -56,7 +56,7 @@ function MySelectField(
     }
     return value;
   };
-  const onCreateChange = (value) => {
+  const onCreateChange = (value: any) => {
     let tempValues = [...field?.value, value];
     helpers?.setValue(isMultiple ? tempValues : value);
   };

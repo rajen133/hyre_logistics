@@ -13,15 +13,18 @@ import {
 
 interface ContextInterface {
   isDetailsLoading: boolean;
+  isLoading: boolean;
+  lists: AttendanceInterface[];
   students: StudentInterface[];
   details: AttendanceInterface[];
   handlers: {
-    getDetailsHandler(query);
+    getListHandler(query: any): Promise<any>;
+    getDetailsHandler(query: any): Promise<any>;
     editDetailsHandler(
-      values,
+      values: any,
       actions?: FormikHelpers<AttendanceInterface>,
-      callback?: HandlerCallbackInterface
-    );
+      callback?: HandlerCallbackInterface,
+    ): Promise<any>;
   };
 }
 
@@ -29,9 +32,12 @@ export const AttendanceDataContext = createContext<ContextInterface>({
   isDetailsLoading: false,
   details: [],
   students: [],
+  lists: [],
+  isLoading: false,
   handlers: {
-    getDetailsHandler(query) {},
-    editDetailsHandler(values, actions, callback) {},
+    async getListHandler(query: any) {},
+    async getDetailsHandler(query) {},
+    async editDetailsHandler(values, actions, callback) {},
   },
 });
 
@@ -41,18 +47,36 @@ const AttendanceDataContextProvider = ({ children }) => {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [lists, setLists] = useState([]);
+
   const [details, setDetails] = useState([]);
   const [students, setStudents] = useState([]);
 
   const dataHandlers = {
-    getDetailsHandler: async (query) => {
+    getListHandler: async (query: any) => {
+      try {
+        setLoading(true);
+        setLists([]);
+        let attendanceRes = await getApi(
+          apiUrl.studentAttendance.get_lists,
+          query,
+        );
+        setLists(attendanceRes?.data || []);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    getDetailsHandler: async (query: any) => {
       try {
         setDetailsLoading(true);
         setDetails([]);
         setStudents([]);
         let attendanceRes = await getApi(
           apiUrl.studentAttendance.get_lists,
-          query
+          query,
         );
         let studentRes = await getApi(apiUrl.student.get_students, query);
         setDetails(attendanceRes?.data || []);
@@ -66,16 +90,14 @@ const AttendanceDataContextProvider = ({ children }) => {
     editDetailsHandler: async (
       values,
       actions: FormikHelpers<AttendanceInterface>,
-      callback: HandlerCallbackInterface
+      callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
-        const isEdit = values?.id;
-        let res, message;
         const payload = { ...values };
 
-        res = await postApi(apiUrl.studentAttendance.post_add, payload);
-        message = "Attendance recorded successfully";
+        const res = await postApi(apiUrl.studentAttendance.post_add, payload);
+        const message = "Attendance recorded successfully";
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
@@ -88,7 +110,7 @@ const AttendanceDataContextProvider = ({ children }) => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error"
+          typeof err?.message === "string" ? err?.message : "Validation error",
         );
       } finally {
         setLoadingState(false);
@@ -99,6 +121,8 @@ const AttendanceDataContextProvider = ({ children }) => {
   const contextValues = {
     isDetailsLoading,
     details,
+    isLoading,
+    lists,
     students,
     handlers: dataHandlers,
   };

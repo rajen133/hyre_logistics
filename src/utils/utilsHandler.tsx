@@ -413,3 +413,9 @@ export const decodeLeaveRequestStatus = (status: LeaveRequestStatusEnum) => {
       };
   }
 };
+
+export function formatTimeHandler(time: string) {
+  // Split the time string by ":" and take the first two parts
+  const [hours, minutes] = time.split(":");
+  return `${hours}:${minutes}`;
+}

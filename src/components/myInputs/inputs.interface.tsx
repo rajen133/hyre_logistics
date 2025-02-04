@@ -47,7 +47,7 @@ export interface MySelectFieldInterface extends formikSelectInputType {
   option: {
     defaultLabel?: string;
     selectOptions: SelectOptionInterface[];
-    callbackHandler?(value);
+    callbackHandler?(value: any): any;
   };
   abbreviation?: string;
   isNiceToHave?: boolean;

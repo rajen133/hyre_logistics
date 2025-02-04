@@ -1,4 +1,5 @@
 import { SectionInterface } from "./section.interface";
+import { WeekDayEnum, WeekEnum } from "./preference.interface";
 
 export interface GradeInterface {
   name: string;
@@ -40,4 +41,16 @@ export interface GradeSubjectInterface {
   credit_hour: Partial<marksType>;
   pass_marks: Partial<marksType>;
   full_marks: Partial<marksType>;
+}
+
+export interface GradeRoutineInterface {
+  day: WeekDayEnum;
+  start_time: string;
+  end_time: string;
+  assigned_to?: string;
+  subject_id?: string; // is optional
+  label?: string; // for activities like break, eca and other non-related to subject.
+  grade_id: string;
+  section_id: string;
+  year_id: string;
 }

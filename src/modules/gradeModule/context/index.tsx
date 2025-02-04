@@ -3,6 +3,8 @@ import React from "react";
 import GradeContextProvider, { GradeContext } from "./GradeContext";
 import StreamContextProvider, { StreamContext } from "./StreamContext";
 import LevelDataContextProvider, { LevelContext } from "./LevelContext";
+import RoutineContextProvider, { RoutineContext } from "./RoutineContext";
+
 import { Outlet } from "react-router-dom";
 
 export default function () {
@@ -10,10 +12,18 @@ export default function () {
     <GradeContextProvider>
       <LevelDataContextProvider>
         <StreamContextProvider>
-          <Outlet />
+          <RoutineContextProvider>
+            <Outlet />
+          </RoutineContextProvider>
         </StreamContextProvider>
       </LevelDataContextProvider>
     </GradeContextProvider>
   );
 }
-export { GradeContextProvider, GradeContext, LevelContext, StreamContext };
+export {
+  GradeContextProvider,
+  GradeContext,
+  LevelContext,
+  StreamContext,
+  RoutineContext,
+};

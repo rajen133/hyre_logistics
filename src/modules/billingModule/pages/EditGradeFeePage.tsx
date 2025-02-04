@@ -121,6 +121,8 @@ function EditGradeFeePage() {
             isYearRequired: true,
           }}
           configuration={{
+            inputNumberColumns: 5,
+            doSubmitOnChange: true,
             onSubmitHandler: onFilterHandler,
             hideSubmitValuesInQuery: true,
           }}

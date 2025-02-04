@@ -5,6 +5,7 @@ import {
   NavLinkInterface,
   PermissionEnum,
   RoleTypeEnum,
+  WeekEnum,
 } from "interfaces";
 import { AppContext } from "context";
 
@@ -29,7 +30,22 @@ function useAuthorizationHook() {
       (e) => e == MarkCategoryEnum.THEORY,
     ) || false;
   const isLocalLevelManaged =
-    profileDetails?.preference?.local_level_managed || false;
+    profileDetails?.tenant?.preference?.local_level_managed || false;
+
+  // get calendar related configuration
+  function getCalendarConfiguration() {
+    const weedEnds =
+      profileDetails?.preference?.weekend?.length > 0
+        ? profileDetails?.preference?.weekend
+        : [WeekEnum.SAT];
+    const calendarLanguage = profileDetails?.preference?.default_language;
+    const calendarMode = profileDetails?.preference?.default_datepicker;
+    return {
+      weedEnds,
+      calendarLanguage,
+      calendarMode,
+    };
+  }
 
   function checkRoleType(roleType: RoleTypeEnum[] | RoleTypeEnum): boolean {
     if (typeof roleType === "string") {
@@ -95,6 +111,8 @@ function useAuthorizationHook() {
           checkHaveAccess(
             parentLink?.business_permission_slug,
             parentLink?.only_for,
+            "business_level_permission",
+            parentLink?.also_for,
           )
         ) {
           authorizeNavLinks.push(parentLink);
@@ -102,19 +120,20 @@ function useAuthorizationHook() {
       } else {
         let authorizeSubNavLinks = [];
         parentLink?.children?.forEach((childLink) => {
-          if (childLink?.name == "House" && !showHouse) {
+          if (
+            (childLink?.name == "House" && !showHouse) ||
+            (childLink?.name == "Level" && !showLevel) ||
+            (childLink?.name == "Stream" && !showStream)
+          ) {
             return;
           }
-          if (childLink?.name == "Level" && !showLevel) {
-            return;
-          }
-          if (childLink?.name == "Stream" && !showStream) {
-            return;
-          }
+
           if (
             checkHaveAccess(
               childLink?.business_permission_slug,
               childLink?.only_for,
+              "business_level_permission",
+              childLink?.also_for,
             )
           ) {
             authorizeSubNavLinks.push(childLink);
@@ -133,6 +152,7 @@ function useAuthorizationHook() {
     checkRoleType,
     checkHaveAccess,
     getAuthorizeNavLinks,
+    getCalendarConfiguration,
     showHouse,
     showStream,
     showLevel,

@@ -4,7 +4,11 @@ import { Route } from "react-router-dom";
 import { BusinessPermissionEnum, RoleTypeEnum } from "interfaces";
 import { AuthWrapper } from "components";
 
-import { EditAttendancePage, LeaveRequestPage } from "./pages";
+import {
+  EditAttendancePage,
+  LeaveRequestPage,
+  StudentAttendanceDetailsPage,
+} from "./pages";
 import ContextProvider from "./context";
 import { AddLeaveRequestModal } from "./modal";
 
@@ -18,6 +22,14 @@ function Index() {
             business_permission={BusinessPermissionEnum.ATTENDANCE_UPDATE}
           >
             <EditAttendancePage />
+          </AuthWrapper>
+        }
+      />{" "}
+      <Route
+        path={"attendance/student"}
+        element={
+          <AuthWrapper onlyFor={[RoleTypeEnum.STUDENT]}>
+            <StudentAttendanceDetailsPage />
           </AuthWrapper>
         }
       />

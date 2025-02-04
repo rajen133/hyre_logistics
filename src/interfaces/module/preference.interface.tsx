@@ -20,6 +20,15 @@ export enum WeekEnum {
   FRI,
   SAT,
 }
+export enum WeekDayEnum {
+  SUN = "sunday",
+  MON = "monday",
+  TUE = "tuesday",
+  WED = "wednesday",
+  THUR = "thursday",
+  FRI = "friday",
+  SAT = "saturday",
+}
 export enum StudentIdCardTemplateEnum {
   VERTICAL = "vertical",
   HORIZONTAL = "horizontal",

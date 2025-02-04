@@ -117,6 +117,21 @@ export const NavLinks: NavLinkInterface[] = [
     only_for: RoleTypeEnum.STUDENT,
   },
   {
+    icon: getIconHelper(IconTypeEnum?.ROUTINE),
+    name: "Routine",
+    id: "menu-routine",
+    also_for: [RoleTypeEnum.STUDENT],
+    path: PageLinks?.routine?.list,
+    business_permission_slug: BusinessPermissionEnum.STAFF_IMPORT, // TODO: update permission
+  },
+  {
+    icon: getIconHelper(IconTypeEnum?.ATTENDANCE),
+    name: "Attendance",
+    id: "menu-attendance",
+    only_for: [RoleTypeEnum.STUDENT],
+    path: PageLinks?.studentAttendance?.details,
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.ASSIGNMENT),
     name: "Assignment",
     id: "menu-student-assignments",
@@ -454,6 +469,7 @@ export const NavLinks: NavLinkInterface[] = [
       {
         name: "Invoice",
         id: "submenu-invoice",
+        also_for: [RoleTypeEnum.STUDENT],
         business_permission_slug: BusinessPermissionEnum.INVOICE_VIEW,
         path: PageLinks?.invoice?.list,
       },

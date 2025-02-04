@@ -25,7 +25,12 @@ export default function ModalComponent({
       className="fixed flex items-start  justify-center h-screen w-screen left-0 top-0 z-[9999] bg-gray-700 bg-opacity-70"
     >
       {isFullSize ? (
-        <div className={"h-full overflow-y-scroll hideScroll"}>{children}</div>
+        <div
+          onClick={(e) => e?.stopPropagation()}
+          className={"h-full overflow-y-scroll hideScroll w-full"}
+        >
+          {children}
+        </div>
       ) : (
         <div
           style={{ width: width }}

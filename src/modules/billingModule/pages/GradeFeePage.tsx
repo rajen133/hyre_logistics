@@ -10,7 +10,6 @@ import {
 } from "components";
 import { PageLinks } from "routes";
 import { PageTemplate } from "templates";
-import { usePageQueryHook } from "hooks";
 import { BusinessPermissionEnum, IconTypeEnum, YearTypeEnum } from "interfaces";
 
 import { GradeFeeColumn } from "../components";
@@ -23,18 +22,9 @@ function GradeFeePage() {
     isLoading,
     handlers: { getListsHandler },
   } = useContext(GradeFeeContext);
-  const { year_id, grade_id, stream_id, level_id } = usePageQueryHook();
-  const query = {
-    year_id,
-    grades: grade_id,
-    streams: stream_id,
-    levels: level_id,
-  };
-  const TableColumns = GradeFeeColumn(query);
 
-  useEffect(() => {
-    getListsHandler(query);
-  }, [year_id, grade_id, stream_id, level_id]);
+  const TableColumns = GradeFeeColumn({});
+
   return (
     <PageTemplate
       title={"Grade Fee"}
@@ -52,8 +42,20 @@ function GradeFeePage() {
             yearType: YearTypeEnum.FISCAL,
             hideSectionFilter: true,
           }}
+          submitValidation={{
+            isYearRequired: true,
+          }}
           configuration={{
+            onSubmitHandler(query) {
+              getListsHandler({
+                year_id: query?.year_id,
+                grade_id: query?.grade_id,
+                section_id: query?.section_id,
+              });
+            },
+            inputNumberColumns: 5,
             doSubmitOnChange: true,
+            hideSubmitValuesInQuery: true,
             filterRightChildren: (
               <AuthWrapper
                 hideChild

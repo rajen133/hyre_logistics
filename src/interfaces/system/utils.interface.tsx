@@ -13,6 +13,7 @@ export interface NavLinkInterface {
   id?: string;
   business_permission_slug?: BusinessPermissionEnum | BusinessPermissionEnum[];
   only_for?: RoleTypeEnum | RoleTypeEnum[];
+  also_for?: RoleTypeEnum | RoleTypeEnum[];
   children?: NavLinkInterface[];
 }
 
@@ -103,7 +104,7 @@ export interface ModuleDataContextInterface<t> {
   lists?: t[];
   details?: t;
   handlers?: {
-    getListsHandler?(query?: any): any;
+    getListsHandler?(query?: any): Promise<t[]> | any;
     getDetailsHandler?(itemId?: string): any;
     editDetailsHandler?(
       values: any,

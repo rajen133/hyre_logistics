@@ -48,6 +48,7 @@ import {
   MdFilterList,
   MdOutlineMessage,
   MdRefresh,
+  MdOutlineViewTimeline,
 } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import { FiFileText } from "react-icons/fi";
@@ -116,6 +117,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return TbMoneybag;
     case IconTypeEnum.TENANT:
       return GrHomeRounded;
+    case IconTypeEnum.ROUTINE:
+      return MdOutlineViewTimeline;
     case IconTypeEnum.SCHOOL:
       return RiSchoolLine;
     case IconTypeEnum.PASSWORD:

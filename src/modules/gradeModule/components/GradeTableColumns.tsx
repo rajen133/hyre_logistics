@@ -17,10 +17,7 @@ function GradeTableColumns(query: any): TableColumnInterface<GradeInterface>[] {
   const {
     handlers: { deleteGradeHandler, getGradeHandler },
   } = useContext(GradeContext);
-  const {
-    state: { profileDetails },
-  } = useContext(AppContext);
-  const { checkHaveAccess } = useAuthorizationHook();
+  const { checkHaveAccess, isLocalLevelManaged } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.GRADE_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.GRADE_UPDATE);
   const canAssignSection = checkHaveAccess(
@@ -54,13 +51,12 @@ function GradeTableColumns(query: any): TableColumnInterface<GradeInterface>[] {
         return (
           <MyMoreOptionButton
             options={[
-              canEdit &&
-                !profileDetails?.local_level_managed && {
-                  name: "Edit",
-                  handler() {
-                    navigate(PageLinks.grade.editGrade(renderData?.id));
-                  },
+              {
+                name: "Edit",
+                handler() {
+                  navigate(PageLinks.grade.editGrade(renderData?.id));
                 },
+              },
               canAssignSubject && {
                 name: "Assign Subject",
                 handler() {

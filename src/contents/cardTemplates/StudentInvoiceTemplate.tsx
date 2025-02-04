@@ -34,9 +34,10 @@ function StudentInvoiceTemplate({
   const RollNo = invoice?.invoice?.student?.roll_no;
   const AccountNo = "";
   const Grade = gradeOptionsObject[invoice?.invoice?.student?.grade_id]?.name;
-  const Faculty =
-    streamOptionsObject[invoice?.invoice?.student?.stream_id]?.name;
-  const InvoiceIssueDate = moment(invoice?.created_at).format("YYYY-MM-DD");
+  const InvoiceIssueDate = moment(invoice?.generated_at).format("YYYY-MM-DD");
+  const InvoiceDueDate = invoice?.invoice?.due_date
+    ? moment(invoice?.invoice?.due_date).format("YYYY-MM-DD")
+    : "";
 
   const amountDetails = useMemo(() => {
     return getInvoiceAmountSummary(invoice);
@@ -45,22 +46,19 @@ function StudentInvoiceTemplate({
     return amount ? `Rs. ${commaSeparator(amount)}` : 0;
   };
   const LeftSideDetails = {
-    "Invoice Number": InvoiceNo,
-    "School/College PAN": SchoolPan,
-    "School/College Name": SchoolName,
-    Address: SchoolAddress,
-    "Name of Student": StudentName,
-    "Roll No": RollNo,
-    Grade: `${Grade} ${Faculty ? `[${Faculty}]` : ""}`,
-    "Account No": AccountNo,
+    "Student Name": StudentName,
+    ...(RollNo && { "Roll No.": RollNo || "" }),
+    Grade: `${Grade}`,
   };
   const RightSideDetails = {
-    "Issue Date": InvoiceIssueDate,
+    "Invoice No.": `#${InvoiceNo}`,
+    Date: InvoiceIssueDate,
+    ...(InvoiceDueDate && { "Due Date": InvoiceDueDate || "" }),
   };
   const fees = invoice?.invoice?.fees;
   const InvoiceItemSummary = (
-    <table className={" invoice_table_container text-[12px]"}>
-      <thead className={""}>
+    <table className={" invoice_table_container text-[14px]"}>
+      <thead>
         <tr>
           <th rowSpan={2}>S.No.</th>
           <th rowSpan={2}>Fee Descriptions</th>
@@ -68,8 +66,8 @@ function StudentInvoiceTemplate({
           <th>Taxable Fee</th>
         </tr>
         <tr>
-          <th>Amount (Rs.)</th>
-          <th>Amount (Rs.)</th>
+          <th>Amount</th>
+          <th>Amount</th>
         </tr>
       </thead>
       <tbody>
@@ -81,58 +79,68 @@ function StudentInvoiceTemplate({
             return (
               <tr className={""} key={key}>
                 <td>{key + 1}.</td>
-                <td>{details?.title}</td>
-                <td>{formatAmountHandler(!isTaxable ? details?.amount : 0)}</td>
-                <td>{formatAmountHandler(isTaxable ? details?.amount : 0)}</td>
+                <td>
+                  {details?.title}{" "}
+                  {details?.product_detail?.qty &&
+                    `x ${details?.product_detail?.qty}`}
+                </td>
+                <td>
+                  {formatAmountHandler(!isTaxable ? details?.amount : 0) || ""}
+                </td>
+                <td>
+                  {formatAmountHandler(isTaxable ? details?.amount : 0) || ""}
+                </td>
               </tr>
             );
           })}
         <tr className={""}>
-          <td colSpan={2} className={"font-displaySemiBold"}>
-            Sub-Total (Rs.)
+          <td colSpan={2}>Sub-Total</td>
+          <td>
+            {formatAmountHandler(
+              amountDetails?.sub_total_amount?.non_taxable,
+            ) || ""}
           </td>
-          <td className={"font-displaySemiBold"}>
-            {formatAmountHandler(amountDetails?.sub_total_amount?.non_taxable)}
-          </td>
-          <td className={"font-displaySemiBold"}>
-            {formatAmountHandler(amountDetails?.sub_total_amount?.taxable)}
+          <td>
+            {formatAmountHandler(amountDetails?.sub_total_amount?.taxable) ||
+              ""}
           </td>
         </tr>
         <tr className={""}>
           <td colSpan={2}>Discount Amount</td>
           <td>
-            {formatAmountHandler(amountDetails?.discount_amount?.non_taxable)}
+            {formatAmountHandler(amountDetails?.discount_amount?.non_taxable) ||
+              ""}
           </td>
           <td>
-            {formatAmountHandler(amountDetails?.discount_amount?.taxable)}
+            {formatAmountHandler(amountDetails?.discount_amount?.taxable) || ""}
           </td>
         </tr>
         <tr className={"bg-gray-100"}>
-          <td colSpan={2} className={"font-displaySemiBold"}>
-            Discounted Amount
-          </td>
+          <td colSpan={2}>Discounted Amount</td>
           <td className={"font-displaySemiBold"}>
-            {formatAmountHandler(amountDetails?.discounted_amount?.non_taxable)}
+            {formatAmountHandler(
+              amountDetails?.discounted_amount?.non_taxable,
+            ) || ""}
           </td>
-          <td className={"font-displaySemiBold"}>
-            {formatAmountHandler(amountDetails?.discounted_amount?.taxable)}
+          <td>
+            {formatAmountHandler(amountDetails?.discounted_amount?.taxable) ||
+              ""}
           </td>
         </tr>
 
         <tr className={""}>
-          <td colSpan={2}>Eduction Service Fee 1%</td>
-          <td>-</td>
-          <td>{formatAmountHandler(amountDetails?.tax_amount)}</td>
+          <td colSpan={2}>Eduction Service Fee</td>
+          <td></td>
+          <td>{formatAmountHandler(amountDetails?.tax_amount) || ""}</td>
         </tr>
         <tr className={"bg-gray-100"}>
-          <td colSpan={2} className={"font-displaySemiBold"}>
-            Total Amount
-          </td>
-          <td className={"font-displaySemiBold"}>
-            {formatAmountHandler(amountDetails?.total_amount?.non_taxable)}
+          <td colSpan={2}>Total Amount</td>
+          <td>
+            {formatAmountHandler(amountDetails?.total_amount?.non_taxable) ||
+              ""}
           </td>{" "}
-          <td className={"font-displaySemiBold"}>
-            {formatAmountHandler(amountDetails?.total_amount?.taxable)}
+          <td>
+            {formatAmountHandler(amountDetails?.total_amount?.taxable) || ""}
           </td>
         </tr>
       </tbody>
@@ -142,19 +150,18 @@ function StudentInvoiceTemplate({
     return InvoiceItemSummary;
   }
   return (
-    <div
-      className={
-        "flex flex-col gap-2 text-[14px] border-[2px] border-black p-4 rounded-md"
-      }
-    >
-      <div className={"text-center font-displaySemiBold"}>Invoice</div>
-      <div className={"flex justify-between items-start"}>
+    <div className={"flex flex-col gap-10 text-[14px]"}>
+      <div className={"flex justify-between items-start "}>
         <div>
+          <div className={"font-displaySemiBold"}>Issued To:</div>
           {Object.keys(LeftSideDetails)?.map((e, key) => {
             return (
-              <div className={"flex items-center gap-2"} key={key}>
-                <span className={"font-displaySemiBold"}>{e}:</span>
-                <span>{LeftSideDetails[e] || "-"}</span>
+              <div
+                className={`grid grid-cols-[125px_auto] items-center gap-2`}
+                key={key}
+              >
+                <span className={"flex justify-start"}>{e}: </span>
+                <span>{LeftSideDetails[e] || ""}</span>
               </div>
             );
           })}
@@ -162,30 +169,28 @@ function StudentInvoiceTemplate({
         <div>
           {Object.keys(RightSideDetails)?.map((e, key) => {
             return (
-              <div className={"flex items-center gap-2"} key={key}>
-                <span className={"font-displaySemiBold"}>{e}: </span>
+              <div
+                className={`grid grid-cols-2  items-center gap-5 ${
+                  !key && "font-displaySemiBold"
+                }`}
+                key={key}
+              >
+                <span className={"flex justify-end"}>{e}: </span>
                 <span>{RightSideDetails[e] || ""}</span>
               </div>
             );
           })}
         </div>
       </div>
-      <div className={"text-right font-displaySemiBold"}>
-        Method of payments: Cash/Cheque/Creditor/other
-      </div>
       <div>{InvoiceItemSummary}</div>
       <div>
-        <div
-          className={"flex items-center gap-2 font-displaySemiBold text-[14px]"}
-        >
+        <div className={"flex items-center gap-2 text-[14px]"}>
           <span>Total Payable Amount: </span>
           <span>
             {formatAmountHandler(invoice?.invoice?.total_payable_amount) || 0}
           </span>
         </div>
-        <div
-          className={"flex items-center gap-2 font-displaySemiBold text-[14px]"}
-        >
+        <div className={"flex items-center gap-2  text-[14px]"}>
           <span>In words:</span>
           <span>
             {" "}
@@ -193,14 +198,14 @@ function StudentInvoiceTemplate({
           </span>
         </div>
       </div>
-      <div
-        className={"flex flex-col font-displaySemiBold text-center items-end"}
-      >
-        <div className={"flex flex-col"}>
-          <span>......................................</span>
-          <span>Authorized by</span>
-        </div>
-      </div>
+      {/*<div*/}
+      {/*  className={"flex flex-col font-displaySemiBold text-center items-end"}*/}
+      {/*>*/}
+      {/*  <div className={"flex flex-col"}>*/}
+      {/*    <span>......................................</span>*/}
+      {/*    <span>Authorized by</span>*/}
+      {/*  </div>*/}
+      {/*</div>*/}
     </div>
   );
 }

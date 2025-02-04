@@ -8,8 +8,8 @@ export default function MoreOptionsButton({
   options,
   width,
 }: MyMoreOptionsButtonInterface) {
-  const haveOptions = options?.filter((e) => !e)?.length;
-  if (!!haveOptions) return;
+  const haveOptions = options?.filter((e) => e)?.length;
+  if (haveOptions < 1) return;
   return (
     <Popup
       position="bottom right"
@@ -18,9 +18,7 @@ export default function MoreOptionsButton({
       disabled={options?.length < 1}
       trigger={
         <button className="button" data-testid="more-options-button">
-          <div
-            className={"rounded-full p-1 text-primary hover:bg-gray-100 p-2"}
-          >
+          <div className={"rounded-full  text-primary hover:bg-gray-100 p-2"}>
             <LuMoreVertical fontSize={16} />
           </div>
         </button>
