@@ -184,6 +184,8 @@ function EditStudentPage() {
       ]}
     >
       <Formik
+        validateOnChange={true}
+        validateOnMount={true}
         enableReinitialize
         initialValues={StudentFormikValue.initialValues(
           (editID || isStudent) && initialValues,

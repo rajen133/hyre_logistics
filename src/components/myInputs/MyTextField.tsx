@@ -29,12 +29,12 @@ export default function MyTextField({
       }
     }
     if (maxNumber < value && props?.type === "number") {
-      helpers?.setTouched(true, false);
+      helpers?.setTouched(true, true);
       helpers?.setError(`should be less than or equal to ${maxNumber}`);
     } else {
-      helpers?.setTouched(false, false);
+      helpers?.setTouched(false, true);
     }
-    helpers?.setValue(value, false);
+    helpers?.setValue(value, true);
 
     if (typeof onChangeCallbackHandler === "function") {
       onChangeCallbackHandler(value);
@@ -111,7 +111,7 @@ export default function MyTextField({
           step={"any"}
           onBlur={() => {
             if (maxNumber < field?.value && props?.type === "number") {
-              helpers.setValue("");
+              helpers.setValue("", true);
             }
           }}
           onChange={onChangeHandler}

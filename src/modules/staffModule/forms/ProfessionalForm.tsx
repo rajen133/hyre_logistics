@@ -32,6 +32,7 @@ function ProfessionalForm() {
             name={"year_id"}
             label={"Year"}
             type={"date"}
+            autoFocus
             isRequired
           />
           <AD_BSForm

@@ -3,6 +3,7 @@ import { MyADDateField, MyBSDateField } from "components";
 import { AppContext } from "context";
 import { DateTypeEum, LanguageTypeEnum } from "interfaces";
 import { DateController } from "services";
+import moment from "moment/moment";
 
 interface PropsInterface {
   label?:
@@ -23,7 +24,7 @@ interface PropsInterface {
   minDate?: Date;
   maxDate?: Date;
   disabled?: boolean;
-  changeCB?(value);
+  changeCB?(value: any): any;
 }
 function AdBsForm({
   isRequired,
@@ -73,7 +74,9 @@ function AdBsForm({
         setBsMinDate(bsDate);
       }
       if (maxDate) {
-        let bsMaxDate = SystemDateObject.getBSDate(maxDate);
+        let bsMaxDate = SystemDateObject.getBSDate(
+          moment(maxDate).add(1, "day").toDate(),
+        );
         setBsMaxDate(bsMaxDate);
       }
     } catch (err) {}
@@ -140,6 +143,7 @@ function AdBsForm({
         <MyADDateField
           disabled={disabled}
           inputSize={inputSize}
+          maxDate={maxDate}
           changeCB={() => {
             onChangeDate("AD");
           }}
@@ -152,6 +156,7 @@ function AdBsForm({
         <MyBSDateField
           disabled={disabled}
           skipUpdateForAnotherDate={isADDateChangedInitially}
+          maxDate={bsMaxDate}
           changeCB={() => {
             onChangeDate("BS");
           }}

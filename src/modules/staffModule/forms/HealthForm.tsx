@@ -23,6 +23,7 @@ function HealthForm() {
         <div className={"grid grid-cols-3 gap-3 items-start"}>
           <MyTextField
             isRequired
+            autoFocus
             inputSize={"sm"}
             placeholder={"eg: John Doe"}
             label={"Name"}

@@ -153,7 +153,8 @@ export default {
   staffLeaveRequest: {
     get_lists: "/payroll/api/v1/leaves",
     post_leave_request: "/payroll/api/v1/leaves",
-    put_editLeaveRequest: (id: string) => `/payroll/api/v1/leaves/${id}`,
+    put_approveDeclineRequest: (id: string) =>
+      `/payroll/api/v1/leaves/${id}/approve`,
     delete_leaveRequest: (id: string) => `/payroll/api/v1/leaves/${id}`,
   },
   result: {

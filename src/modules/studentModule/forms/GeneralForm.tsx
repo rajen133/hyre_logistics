@@ -56,25 +56,32 @@ function GeneralForm() {
         let activeYear = yearOptions?.find(
           (e) => e?.year_type === YearTypeEnum.ACADEMIC && e?.status == 1,
         );
-        await setFieldValue("year_id", activeYear?.id, false);
-        await setFieldValue("admitted_year", activeYear?.code, false);
+        await setFieldValue("year_id", activeYear?.id, true);
+        await setFieldValue("admitted_year", activeYear?.code, true);
       }
     })();
   }, [yearOptions]);
   useEffect(() => {
-    if (!values?.nationality) {
+    (async () => {
+      if (values?.nationality) return;
       const nepaleseId = nationalityOptions?.find(
         (e) => e?.sub_category == ConstantEnum.NEPALESE,
       );
       if (nepaleseId) {
-        setFieldValue("nationality", nepaleseId?.id, false);
+        await setFieldValue("nationality", nepaleseId?.id, true);
       }
-    }
+    })();
   }, [values?.nationality, nationalityOptions]);
   useEffect(() => {
-    if (values?.same_as_permanent_address && values?.permanent_address) {
-      setFieldValue("temporary_address", values?.permanent_address, false);
-    }
+    (async () => {
+      if (values?.same_as_permanent_address && values?.permanent_address) {
+        await setFieldValue(
+          "temporary_address",
+          values?.permanent_address,
+          true,
+        );
+      }
+    })();
   }, [values?.same_as_permanent_address, values?.permanent_address]);
 
   const { checkRoleType } = useAuthorizationHook();
@@ -331,6 +338,7 @@ function GeneralForm() {
               adName: "dob_ad",
               bsName: "dob_bs",
             }}
+            maxDate={new Date()}
             label={{
               bsLabel: "Date of Birth (BS)",
               adLabel: "Date of Birth (AD)",

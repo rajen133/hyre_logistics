@@ -102,7 +102,7 @@ function AttendanceFilterForm({ setFilterExecuted }) {
           inputSize={"sm"}
           label={"Date"}
           name={"date"}
-          maxDate={isBs ? moment().add(1, "day").toDate() : new Date()}
+          maxDate={new Date()}
         />
       </div>
     </>

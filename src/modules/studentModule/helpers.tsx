@@ -22,10 +22,6 @@ import {
 } from "./interfaces";
 import { GenderOptionObj, getFullNameHandler, GradeGroupFormik } from "utils";
 import { Excel } from "antd-table-saveas-excel";
-import { UserTableProfile } from "components";
-import { PageLinks } from "routes";
-import React from "react";
-import moment from "moment";
 
 export const StepperFormValues = {
   generalDetails: (values?: Partial<StudentInterface>) => {
@@ -62,7 +58,11 @@ export const StepperFormValues = {
         ? { temporary_address: values?.temporary_address }
         : { temporary_address: "" }),
       ...(values?.blood_group ? { blood_group: values?.blood_group } : {}),
-      ...(values?.email ? { email: values?.email } : {}),
+      ...(values?.email
+        ? { email: values?.email }
+        : {
+            email: "",
+          }),
       ...(values?.image ? { image: values?.image } : {}),
       ...(values?.caste_id ? { caste_id: values?.caste_id } : {}),
       ...(values?.disability_id
@@ -78,6 +78,7 @@ export const StepperFormValues = {
       ...(values?.blood_group ? { blood_group: values?.blood_group } : {}),
 
       // academic details
+      grade_id: "",
       ...GradeGroupFormik.initialValue(values),
       ...(values?.house_id ? { house_id: values?.house_id } : {}),
       ...(values?.symbol_no ? { symbol_no: values?.symbol_no } : {}),
@@ -92,10 +93,9 @@ export const StepperFormValues = {
   },
   familyDetails: (values?: Partial<StudentInterface>) => {
     return {
-      families:
-        values?.families?.map((e) =>
-          StudentFormikValue.familyInitialValue(e),
-        ) || [],
+      families: values?.families?.map((e) =>
+        StudentFormikValue.familyInitialValue(e),
+      ) || [StudentFormikValue.familyInitialValue()],
     };
   },
   additionalDetails: (values?: Partial<StudentInterface>) => {
@@ -237,7 +237,7 @@ export const StudentFormikValue = {
         .string()
         .min(10, "Invalid contact")
         .max(10, "Invalid contact")
-        .required("The contact no field is required."),
+        .required("The contact field is required."),
 
       families: yup.array().of(
         yup.object().shape({
@@ -246,7 +246,7 @@ export const StudentFormikValue = {
             .string()
             .min(10, "Invalid contact")
             .max(10, "Invalid contact")
-            .required("The contact no field is required."),
+            .required("The contact field is required."),
           email: yup.string().email("Invalid email"),
           relationship: yup.string().required("Relation field is required"),
           // occupation: yup.object().shape({

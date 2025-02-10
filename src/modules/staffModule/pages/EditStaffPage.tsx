@@ -90,6 +90,8 @@ function EditStaffPage() {
       ]}
     >
       <Formik
+        validateOnChange={true}
+        validateOnMount={true}
         enableReinitialize
         initialValues={StaffFormikValue.initialValues(editID && staffDetails)}
         validationSchema={StaffFormikValue.validationSchema}

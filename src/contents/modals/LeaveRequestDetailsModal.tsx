@@ -82,7 +82,7 @@ function LeaveRequestDetailsModal({
       closeHandler={() => closeHandler()}
     >
       <div className={"flex flex-col gap-5"}>
-        <div className={" bg-white rounded-md text-[12px]"}>
+        <div className={" bg-white rounded-md text-[14px]"}>
           <div className={"grid grid-cols-3 border-b-[1px] py-1"}>
             <span>Status :</span>
             <div className={"flex items-start"}>
@@ -113,14 +113,16 @@ function LeaveRequestDetailsModal({
             </div>
           )}
           {isDeclined && (
-            <div className={"bg-red-50 text-red-500 p-1 text-[12px]"}>
+            <div className={"bg-red-50 text-red-500 p-1 text-[14px]"}>
               {details?.response}
             </div>
           )}
-          {!isDeclined &&
-            !isApproved &&
-            !isForStaff &&
-            ActionButtons({ id, onSuccessHandler: onSubmitHandler })}
+          {!(isDeclined || isApproved) &&
+            ActionButtons({
+              id,
+              onSuccessHandler: onSubmitHandler,
+              isForStaff,
+            })}
         </div>
         <div
           className={
@@ -159,13 +161,16 @@ function LeaveRequestDetailsModal({
 const ActionButtons = ({
   id,
   onSuccessHandler,
+  isForStaff,
 }: {
   id: string;
   onSuccessHandler?(): any;
+  isForStaff: boolean;
 }) => {
   const {
     handlers: { editDetailsHandler },
   } = useContext(StudentLeaveRequestContext);
+  const { declineApproveRequestHandler } = useContext(StaffLeaveRequestContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const [isDeclineOpen, setDeclineOpen] = useState(false);
   const canDelete = checkHaveAccess(
@@ -174,19 +179,34 @@ const ActionButtons = ({
   const canApprove = checkHaveAccess(
     BusinessPermissionEnum.LEAVE_REQUEST_APPROVE,
   );
-  const onSubmit = (values: any) => {
+  const onSubmit = async (values: any) => {
     let payload = {
       ...values,
       status: isDeclineOpen
         ? LeaveRequestStatusEnum.DECLINED
         : LeaveRequestStatusEnum.APPROVED,
     };
-    editDetailsHandler(payload, null, {
-      onSuccess() {
-        setDeclineOpen(false);
-        typeof onSuccessHandler == "function" && onSuccessHandler();
-      },
-    });
+    if (isForStaff) {
+      payload = {
+        action: isDeclineOpen
+          ? LeaveRequestStatusEnum.DECLINED
+          : LeaveRequestStatusEnum.APPROVED,
+        remarks: values?.response,
+      };
+      await declineApproveRequestHandler(values?.id, payload, {
+        onSuccess() {
+          setDeclineOpen(false);
+          typeof onSuccessHandler == "function" && onSuccessHandler();
+        },
+      });
+    } else {
+      editDetailsHandler(payload, null, {
+        onSuccess() {
+          setDeclineOpen(false);
+          typeof onSuccessHandler == "function" && onSuccessHandler();
+        },
+      });
+    }
   };
 
   return (

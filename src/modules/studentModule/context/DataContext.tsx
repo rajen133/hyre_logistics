@@ -23,8 +23,8 @@ interface ContextInterface {
   handlers: {
     getStudentsHandler(query?: any): Promise<StudentInterface[]>;
     getStudentDetailsHandler(itemID: string): any;
-    createUserHandler(values: any, callback?: HandlerCallbackInterface);
-    importStudentDetailsHandler(values): any;
+    createUserHandler(values: any, callback?: HandlerCallbackInterface): any;
+    importStudentDetailsHandler(values: any): any;
     getStudentAttributeHandler(): any;
     editStudentHandler(
       values: any,
@@ -134,7 +134,7 @@ const DataContextProvider = () => {
         setLoading(false);
       }
     },
-    async importStudentDetailsHandler(values) {
+    async importStudentDetailsHandler(values: any) {
       try {
         setLoadingState(true);
         const res = await postApi(apiUrl.student.post_importStudent, {
@@ -191,14 +191,14 @@ const DataContextProvider = () => {
       }
     },
     editStudentHandler: async (
-      values,
+      values: any,
       actions: FormikHelpers<StudentInterface>,
       callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
         const isEdit = values?.id;
-        let res, message;
+        let res: any, message: string;
         if (isEdit) {
           res = await putApi(
             apiUrl.student.put_editStudent(values?.id),
@@ -222,7 +222,11 @@ const DataContextProvider = () => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string"
+            ? err?.message
+            : err?.message?.email
+              ? "Student email is already taken."
+              : "Validation error",
         );
         if (typeof callback.onError === "function") {
           await callback.onError(err);

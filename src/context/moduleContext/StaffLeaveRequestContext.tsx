@@ -13,7 +13,13 @@ import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
 
 interface ContextProviderInterface
-  extends ModuleDataContextInterface<LeaveRequestInterface> {}
+  extends ModuleDataContextInterface<LeaveRequestInterface> {
+  declineApproveRequestHandler(
+    id: string,
+    payload: any,
+    callback: HandlerCallbackInterface,
+  ): Promise<any>;
+}
 export const StaffLeaveRequestContext = createContext<ContextProviderInterface>(
   {
     isLoading: false,
@@ -23,6 +29,11 @@ export const StaffLeaveRequestContext = createContext<ContextProviderInterface>(
       editDetailsHandler(values, actions, callback) {},
       deleteHandler(itemID: string, callback): any {},
     },
+    async declineApproveRequestHandler(
+      id: string,
+      payload: any,
+      callback: HandlerCallbackInterface,
+    ) {},
   },
 );
 
@@ -30,7 +41,6 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
   const { postApi, getApi, deleteApi, putApi } = Api();
   const { confirm } = useConfirmHook();
   const {
-    state: { profileDetails },
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
@@ -54,21 +64,12 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
       callback: HandlerCallbackInterface,
     ) => {
       try {
-        console.log("Edit");
         setLoadingState(true);
-        let res: any;
-        const isEdit = values?.id;
-        if (isEdit) {
-          res = await putApi(
-            apiUrl.staffLeaveRequest.put_editLeaveRequest(isEdit),
-            values,
-          );
-        } else {
-          res = await postApi(
-            apiUrl.staffLeaveRequest.post_leave_request,
-            values,
-          );
-        }
+
+        const res: any = await postApi(
+          apiUrl.staffLeaveRequest.post_leave_request,
+          values,
+        );
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess({});
         }
@@ -77,6 +78,32 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
         setErrorState(
           true,
           typeof err?.message === "string" ? err?.message : "Validation error",
+        );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    async declineApproveRequestHandler(
+      id: string,
+      payload: any,
+      callback: HandlerCallbackInterface,
+    ) {
+      try {
+        setLoadingState(true);
+        const res: any = await putApi(
+          apiUrl.staffLeaveRequest.put_approveDeclineRequest(id),
+          payload,
+        );
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess({});
+        }
+        setSuccessState(true, res?.message);
+      } catch (err) {
+        setErrorState(
+          true,
+          typeof err?.message === "string"
+            ? err?.message
+            : "Something went wrong.",
         );
       } finally {
         setLoadingState(false);
@@ -117,6 +144,7 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
     isLoading,
     lists,
     handlers: dataHandlers,
+    declineApproveRequestHandler: dataHandlers?.declineApproveRequestHandler,
   };
 
   return (

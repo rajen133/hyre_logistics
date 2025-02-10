@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { FieldArray, useFormikContext } from "formik";
 import {
   FormWrapperComponent,
@@ -34,23 +34,25 @@ function AdditionalForm() {
     isStudent,
     StudentFormAttributeParentNameEnum.FAMILY_INFORMATION,
   );
-  let CheckIcon = getIconHelper(IconTypeEnum.CHECK);
-  let UnCheckIcon = getIconHelper(IconTypeEnum.UN_CHECK);
+  let CheckIcon = getIconHelper(IconTypeEnum.RADIO);
+  let UnCheckIcon = getIconHelper(IconTypeEnum.RADIO_CIRCLE);
   useEffect(() => {
-    if (values?.families?.length - 1 == values?.indexForEmergencyContact) {
-      let details = values?.families?.[values?.indexForEmergencyContact];
-      if (details?.name && details?.contact_no && details?.relationship) {
-        setFieldValue(
-          "emergency_contact_person_contact_no",
-          details?.contact_no,
-        );
-        setFieldValue("emergency_contact_person_name", details?.name);
-        setFieldValue(
-          "emergency_contact_person_relation",
-          details?.relationship,
-        );
+    (async () => {
+      if (values?.families?.length - 1 == values?.indexForEmergencyContact) {
+        let details = values?.families?.[values?.indexForEmergencyContact];
+        if (details?.name && details?.contact_no && details?.relationship) {
+          await setFieldValue(
+            "emergency_contact_person_contact_no",
+            details?.contact_no,
+          );
+          await setFieldValue("emergency_contact_person_name", details?.name);
+          await setFieldValue(
+            "emergency_contact_person_relation",
+            details?.relationship,
+          );
+        }
       }
-    }
+    })();
   }, [values]);
   return (
     <FormWrapperComponent title={"Family Information"}>
@@ -58,12 +60,12 @@ function AdditionalForm() {
         name={"families"}
         render={({ push, remove }) => {
           return (
-            <div className={"flex flex-col gap-3"}>
+            <div className={"flex flex-col gap-5"}>
               {values?.families?.map((e, index) => {
                 return (
                   <div
                     key={index}
-                    className={"flex flex-col gap-3 border-b-[1px] pb-2"}
+                    className={"flex flex-col gap-3 border-b-[1px] pb-5"}
                   >
                     <div className={" grid grid-cols-3 gap-3 items-start"}>
                       {CheckStudentFormAccessObj?.haveFieldAccess(
@@ -117,8 +119,8 @@ function AdditionalForm() {
                         />
                       )}
                       <div
-                        onClick={() => {
-                          setFieldValue(
+                        onClick={async () => {
+                          await setFieldValue(
                             "indexForEmergencyContact",
                             values?.indexForEmergencyContact == index
                               ? undefined
@@ -182,16 +184,18 @@ function AdditionalForm() {
                     {/*  </div>*/}
                     {/*</FormWrapperComponent>*/}
                     {/*{index !== 0 && (*/}
-                    <div className={"flex items-start justify-start"}>
-                      <MyButton
-                        size={"md"}
-                        name={"Delete"}
-                        isOutline
-                        colorType={"danger"}
-                        iconType={IconTypeEnum.DELETE}
-                        onClick={() => remove(index)}
-                      />
-                    </div>
+                    {index !== 0 && (
+                      <div className={"flex items-start justify-start"}>
+                        <MyButton
+                          size={"md"}
+                          name={"Delete"}
+                          isOutline
+                          colorType={"danger"}
+                          iconType={IconTypeEnum.DELETE}
+                          onClick={() => remove(index)}
+                        />
+                      </div>
+                    )}
                     {/*)}*/}
                   </div>
                 );

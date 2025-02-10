@@ -60,26 +60,31 @@ function StepperCard({
   visitedSteps: number[];
   setVisitedTabHandler(steps: number): any;
 }) {
-  const { errors, touched, dirty } = useFormikContext<StudentInterface>();
+  const { errors, touched, dirty, submitCount } =
+    useFormikContext<StudentInterface>();
+  const [status, setStatus] = useState<"error" | "alert" | "none">("none");
+  let haveVisited = visitedSteps?.includes(details?.step) && dirty;
+
   const CheckIcon = getIconHelper(IconTypeEnum.TICK);
   const DotIcon = getIconHelper(IconTypeEnum.DOT);
-  let haveError = false;
-  let haveAlert = false;
-  let haveVisited = visitedSteps?.includes(details?.step) && dirty;
-  Object.keys(details?.formValues).forEach((e) => {
-    if (errors.hasOwnProperty(e)) {
-      haveAlert = true;
-      if (touched.hasOwnProperty(e)) {
+
+  useEffect(() => {
+    let haveError = false;
+    Object.keys(details?.formValues).forEach((e) => {
+      if (errors?.[e]) {
         haveError = true;
       }
-    }
-  });
-  haveAlert = haveAlert && haveVisited && dirty;
+    });
+    setStatus(haveError ? "error" : "none");
+  }, [errors, details, visitedSteps, isActive, touched]);
+
   useEffect(() => {
     if (isActive) {
       setVisitedTabHandler(details?.step);
     }
-  }, [isActive, haveAlert]);
+  }, [isActive]);
+
+  const showError = status === "error" && (haveVisited || submitCount > 0);
 
   return (
     <div
@@ -88,20 +93,22 @@ function StepperCard({
     >
       <div className={"grid grid-cols-12 items-center gap-2"}>
         <div
-          className={` flex items-center justify-center z-10  text-[12px] border-2  h-[25px] w-[25px] rounded-full ${
+          className={` flex items-center justify-center  text-[12px] border-2  h-[25px] w-[25px] rounded-full ${
             isActive
               ? "border-blue-500 bg-blue-500 text-white"
-              : haveError
+              : showError
                 ? "border-red-500 bg-white text-red-500"
-                : haveAlert
+                : status === "alert"
                   ? "border-gray-400  text-gray-300"
                   : haveVisited
                     ? "border-[#26ae60] bg-[#26ae60] text-white"
                     : "border-gray-200 bg-white text-gray-200"
           }`}
         >
-          {(isActive || haveAlert) && <DotIcon className={"text-[18px]"} />}
-          {haveVisited && !isActive && !haveAlert && (
+          {((haveVisited && status !== "none") || isActive || showError) && (
+            <DotIcon className={"text-[18px]"} />
+          )}
+          {haveVisited && !isActive && status === "none" && (
             <CheckIcon className={"text-[18px]"} />
           )}
         </div>
@@ -109,9 +116,9 @@ function StepperCard({
           className={`col-span-11 h-[2px] overflow-hidden  rounded-md ${
             isActive
               ? "bg-blue-500"
-              : haveError
+              : showError
                 ? "bg-red-500"
-                : haveAlert
+                : status === "alert"
                   ? "bg-gray-400"
                   : haveVisited
                     ? "bg-[#26ae60]"
@@ -124,9 +131,9 @@ function StepperCard({
           className={`font-black text-[14px] ${
             isActive
               ? "text-blue-500"
-              : haveError
+              : showError
                 ? "text-red-500"
-                : haveAlert
+                : status === "alert"
                   ? "text-gray-400 "
                   : haveVisited
                     ? "text-[#26ae60]"
