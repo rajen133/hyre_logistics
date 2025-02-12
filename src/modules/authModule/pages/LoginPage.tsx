@@ -74,9 +74,15 @@ function LoginPage() {
                 }
               >
                 <span className={"cursor-pointer"}>Terms of Use</span>
-                <span className={"cursor-pointer"}>Privacy Policy</span>
                 <a
-                  className={"cursor-pointer"}
+                  target={"_blank"}
+                  href={"https://www.gscaps.com/privacy-policy/"}
+                  className={"cursor-pointer hover:underline"}
+                >
+                  Privacy Policy
+                </a>
+                <a
+                  className={"cursor-pointer hover:underline"}
                   href={CONTACT_LINK}
                   target={"_blank"}
                 >

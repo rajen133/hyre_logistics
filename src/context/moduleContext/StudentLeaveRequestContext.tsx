@@ -11,6 +11,8 @@ import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
 import moment from "moment";
+import { string } from "yup";
+import { useConfirmHook } from "hooks";
 interface ContextProviderInterface
   extends ModuleDataContextInterface<LeaveRequestInterface> {
   createLeaveRequestHandler(
@@ -18,24 +20,30 @@ interface ContextProviderInterface
     callback?: HandlerCallbackInterface,
   ): any;
 }
-export const StudentLeaveRequestContext = createContext<ContextProviderInterface>({
-  isLoading: false,
-  lists: [],
-  handlers: {
-    getListsHandler(query?: any) {},
-    editDetailsHandler(values, actions, callback) {},
-  },
-  createLeaveRequestHandler(values, callback): any {},
-});
+export const StudentLeaveRequestContext =
+  createContext<ContextProviderInterface>({
+    isLoading: false,
+    lists: [],
+    handlers: {
+      getListsHandler(query?: any) {},
+      editDetailsHandler(values, actions, callback) {},
+      deleteHandler(
+        itemID: string,
+        callback?: HandlerCallbackInterface,
+      ): any {},
+    },
+    createLeaveRequestHandler(values, callback): any {},
+  });
 
 const LeaveRequestContextProvider = ({ children }) => {
-  const { postApi, getApi } = Api();
+  const { postApi, getApi, deleteApi } = Api();
   const {
     state: { profileDetails },
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
   const [lists, setLists] = useState([]);
+  const { confirm } = useConfirmHook();
 
   const dataHandlers = {
     getListsHandler: async (query) => {
@@ -103,6 +111,35 @@ const LeaveRequestContextProvider = ({ children }) => {
           true,
           typeof err?.message === "string" ? err?.message : "Validation error",
         );
+      } finally {
+        setLoadingState(false);
+      }
+    },
+    deleteHandler: async (
+      item_id: string,
+      callback: HandlerCallbackInterface,
+    ) => {
+      try {
+        const isConfirm = await confirm(
+          "Are you sure you want to delete this?",
+        );
+        if (!isConfirm) {
+          return;
+        }
+        setLoadingState(true);
+        let res = await deleteApi(
+          apiUrl.studentLeaveRequest.delete_leaveRequest(item_id),
+        );
+
+        if (typeof callback?.onSuccess === "function") {
+          await callback.onSuccess(res?.data);
+        }
+        setSuccessState(true, "Deleted successfully");
+      } catch (err) {
+        setErrorState(true, err?.message);
+        if (typeof callback.onError === "function") {
+          await callback.onError(err);
+        }
       } finally {
         setLoadingState(false);
       }

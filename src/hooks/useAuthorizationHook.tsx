@@ -13,33 +13,34 @@ function useAuthorizationHook() {
   const {
     state: { profileDetails },
   } = useContext(AppContext);
-  const preference = profileDetails?.preference?.features;
-  const showHouse = preference?.show_house || false;
-  const showStream = preference?.show_stream || false;
-  const showLevel = preference?.show_level || false;
+  const tenantPreference = profileDetails?.tenant?.preference;
+  const userPreference = profileDetails?.preference;
+  const currentUserId = profileDetails?.id;
+  const entity_id = profileDetails?.entity_id;
+  const showHouse = tenantPreference?.features?.show_house || false;
+  const showStream = tenantPreference?.features?.show_stream || false;
+  const showLevel = tenantPreference?.features?.show_level || false;
   const canHaveCASMarks =
-    profileDetails?.preference?.marks_category?.some(
-      (e) => e == MarkCategoryEnum.CAS,
-    ) || false;
+    tenantPreference?.marks_category?.some((e) => e == MarkCategoryEnum.CAS) ||
+    false;
   const canHavePRMarks =
-    profileDetails?.preference?.marks_category?.some(
+    tenantPreference?.marks_category?.some(
       (e) => e == MarkCategoryEnum.PRACTICAL,
     ) || false;
   const canHaveTHMarks =
-    profileDetails?.preference?.marks_category?.some(
+    tenantPreference?.marks_category?.some(
       (e) => e == MarkCategoryEnum.THEORY,
     ) || false;
-  const isLocalLevelManaged =
-    profileDetails?.tenant?.preference?.local_level_managed || false;
+  const isLocalLevelManaged = tenantPreference?.local_level_managed || false;
 
   // get calendar related configuration
   function getCalendarConfiguration() {
     const weedEnds =
-      profileDetails?.preference?.weekend?.length > 0
-        ? profileDetails?.preference?.weekend
+      tenantPreference?.weekend?.length > 0
+        ? tenantPreference?.weekend
         : [WeekEnum.SAT];
-    const calendarLanguage = profileDetails?.preference?.default_language;
-    const calendarMode = profileDetails?.preference?.default_datepicker;
+    const calendarLanguage = userPreference?.default_language;
+    const calendarMode = userPreference?.default_datepicker;
     return {
       weedEnds,
       calendarLanguage,
@@ -153,6 +154,10 @@ function useAuthorizationHook() {
     checkHaveAccess,
     getAuthorizeNavLinks,
     getCalendarConfiguration,
+    currentUserId,
+    entity_id,
+    tenantPreference,
+    userPreference,
     showHouse,
     showStream,
     showLevel,

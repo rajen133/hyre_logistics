@@ -1,8 +1,13 @@
 import React, { useContext } from "react";
 
 import { MyMoreOptionButton, UserTableProfile } from "components";
-import { AppContext, OptionContext, StaffLeaveRequestContext } from "context";
 import {
+  OptionContext,
+  StaffLeaveRequestContext,
+  StudentLeaveRequestContext,
+} from "context";
+import {
+  BusinessPermissionEnum,
   LeaveRequestInterface,
   RoleTypeEnum,
   TableColumnInterface,
@@ -10,11 +15,11 @@ import {
 import { useAuthorizationHook, useDateHook } from "hooks";
 
 function LeaveRequestTableColumns({
-  openDetailsHandler,
   isForStaff,
+  query,
 }: {
-  openDetailsHandler(id: string): any;
   isForStaff?: boolean;
+  query?: any;
 }): TableColumnInterface<LeaveRequestInterface>[] {
   const {
     optionObjects: {
@@ -23,18 +28,28 @@ function LeaveRequestTableColumns({
       streamOptionsObject,
       gradeOptionsObject,
       informationOptionsObject,
-      staffOptionsObject,
+      usersOptionsObject,
     },
   } = useContext(OptionContext);
   const {
-    handlers: { deleteHandler, getListsHandler },
+    handlers: {
+      deleteHandler: staffLeaveRequestDeleteHandler,
+      getListsHandler: getStaffLeaveRequestHandler,
+    },
   } = useContext(StaffLeaveRequestContext);
   const {
-    state: { profileDetails },
-  } = useContext(AppContext);
-  const { checkRoleType } = useAuthorizationHook();
+    handlers: {
+      deleteHandler: studentLeaveRequestDeleteHandler,
+      getListsHandler: getStudentLeaveRequestHandler,
+    },
+  } = useContext(StudentLeaveRequestContext);
+
+  const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
   const { systemFormatDate } = useDateHook();
   const isRoleStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const canDelete = isForStaff
+    ? checkHaveAccess(BusinessPermissionEnum.STAFF_LEAVE_REQUEST_DELETE)
+    : checkHaveAccess(BusinessPermissionEnum.LEAVE_REQUEST_DELETE);
   return [
     {
       title: "S.N",
@@ -92,13 +107,11 @@ function LeaveRequestTableColumns({
           {
             title: "Name",
             render(renderData: LeaveRequestInterface) {
-              const staffDetails = staffOptionsObject?.[renderData?.staff_id];
+              const staffDetails = usersOptionsObject?.[renderData?.staff_id];
               return (
                 <UserTableProfile
                   details={{
-                    firstName: staffDetails?.first_name,
-                    middleName: staffDetails?.middle_name,
-                    lastName: staffDetails?.last_name,
+                    firstName: staffDetails?.name,
                     profile: staffDetails?.image,
                   }}
                 />
@@ -145,7 +158,7 @@ function LeaveRequestTableColumns({
         );
       },
     },
-    isForStaff && {
+    canDelete && {
       title: "",
       render(renderData) {
         return (
@@ -154,11 +167,17 @@ function LeaveRequestTableColumns({
               {
                 name: "Delete",
                 handler(): any {
-                  deleteHandler(renderData?.batch, {
-                    onSuccess(payload?: any): any {
-                      getListsHandler();
-                    },
-                  });
+                  isForStaff
+                    ? staffLeaveRequestDeleteHandler(renderData?.batch, {
+                        onSuccess(payload?: any): any {
+                          getStaffLeaveRequestHandler(query);
+                        },
+                      })
+                    : studentLeaveRequestDeleteHandler(renderData?.id, {
+                        onSuccess(payload?: any): any {
+                          getStudentLeaveRequestHandler(query);
+                        },
+                      });
                 },
               },
             ]}

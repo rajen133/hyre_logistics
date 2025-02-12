@@ -225,8 +225,8 @@ const OptionProvider = ({ children }) => {
         setUsersOptions(data);
         let object = {};
         data?.map((e) => {
-          if (!object[e?.id]) {
-            object[e?.id] = e;
+          if (!object[e?.entity_id]) {
+            object[e?.entity_id] = e;
           }
         });
         setUsersOptionsObject(object);

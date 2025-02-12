@@ -201,12 +201,15 @@ export const StaffFormikValue = {
     temporary_address: yup
       .string()
       .required("The residential address field is required."),
-    spouse_name: yup.string().when((values, schema, options) => {
-      if (options?.parent?.marital_status === MaritalStatusEnum.MARRIED) {
-        return schema.required("Marital status is required");
-      }
-      return schema;
-    }),
+    spouse_name: yup
+      .string()
+      .nullable()
+      .when((values, schema, options) => {
+        if (options?.parent?.marital_status === MaritalStatusEnum.MARRIED) {
+          return schema.required("Marital status is required");
+        }
+        return schema;
+      }),
     contact_no: yup
       .string()
       .min(10, "Invalid contact number")

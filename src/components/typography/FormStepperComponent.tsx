@@ -29,7 +29,7 @@ function FormStepperComponent({
   };
   return (
     <div
-      className={`grid grid-cols-${stepperData?.length} bg-white rounded-md p-4 gap-2`}
+      className={`grid grid-cols-${stepperData?.length} bg-white rounded-md overflow-hidden`}
     >
       {stepperData?.map((e, key) => {
         let isActive = e?.step === activeStep;
@@ -88,7 +88,9 @@ function StepperCard({
 
   return (
     <div
-      className={"flex flex-col gap-2 h-full cursor-pointer"}
+      className={`flex flex-col gap-2 h-full cursor-pointer p-2 ${
+        isActive ? "bg-blue-100" : "hover:bg-blue-100"
+      } `}
       onClick={() => setActiveStep(details?.step)}
     >
       <div className={"grid grid-cols-12 items-center gap-2"}>

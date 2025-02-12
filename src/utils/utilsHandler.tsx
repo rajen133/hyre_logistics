@@ -119,9 +119,9 @@ export function capitalizeAfterSpace(
     .join(" ");
 }
 export function getFullNameHandler(student: {
-  first_name: string;
-  middle_name: string;
-  last_name: string;
+  first_name?: string;
+  middle_name?: string;
+  last_name?: string;
 }) {
   return `${student?.first_name || ""} ${student?.middle_name || ""} ${
     student?.last_name || ""
@@ -418,4 +418,11 @@ export function formatTimeHandler(time: string) {
   // Split the time string by ":" and take the first two parts
   const [hours, minutes] = time.split(":");
   return `${hours}:${minutes}`;
+}
+
+export function getMinAllowedDOB(year: number) {
+  if (!year) {
+    return moment().format("YYYY-MM-DD");
+  }
+  return moment().subtract(year, "year").format("YYYY-MM-DD");
 }

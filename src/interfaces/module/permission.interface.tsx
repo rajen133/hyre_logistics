@@ -187,6 +187,11 @@ export enum BusinessPermissionEnum {
   "DEPOSIT_DELETE" = "deposit-delete",
   "DEPOSIT_VIEW" = "deposit-view",
 
+  "CLASS_ROUTINE_CREATE" = "class-routine-create",
+  "CLASS_ROUTINE_UPDATE" = "class-routine-update",
+  "CLASS_ROUTINE_VIEW" = "class-routine-view",
+  "CLASS_ROUTINE_DELETE" = "class-routine-delete",
+
   // INVENTORY
   // PRODUCT
   PRODUCT_CREATE = "product-create",

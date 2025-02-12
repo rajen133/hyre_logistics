@@ -67,7 +67,6 @@ function AdBsForm({
   const defaultName = typeof name === "string" && name;
   const defaultLabel = typeof label === "string" && label;
   useEffect(() => {
-    if (!isDefaultDateBS) return;
     try {
       if (minDate) {
         let bsDate = SystemDateObject.getBSDate(minDate);

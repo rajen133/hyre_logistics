@@ -30,13 +30,37 @@ function Index() {
       <Route path={"grades"}>
         <Route path={"routine"}>
           <Route
-            path={""}
+            path={"grades"}
             element={
               <AuthWrapper
-                alsoFor={RoleTypeEnum.STUDENT}
-                business_permission={BusinessPermissionEnum.GRADE_VIEW} // TODO: update permission list
+                alsoFor={[RoleTypeEnum.STUDENT]}
+                business_permission={BusinessPermissionEnum.CLASS_ROUTINE_VIEW}
               >
-                <RoutinePage />
+                <RoutinePage viewMode={"grade"} />
+              </AuthWrapper>
+            }
+          />
+          <Route
+            path={"staff"}
+            element={
+              <AuthWrapper
+                business_permission={BusinessPermissionEnum.CLASS_ROUTINE_VIEW}
+              >
+                <RoutinePage viewMode={"staff"} />
+              </AuthWrapper>
+            }
+          />
+          <Route
+            path={"my"}
+            element={
+              <AuthWrapper
+                onlyFor={[
+                  RoleTypeEnum.OTHER_STAFF,
+                  RoleTypeEnum.STAFF,
+                  RoleTypeEnum.TEACHER,
+                ]}
+              >
+                <RoutinePage viewMode={"own_assigned"} />
               </AuthWrapper>
             }
           />
@@ -44,7 +68,9 @@ function Index() {
             path={"edit"}
             element={
               <AuthWrapper
-                business_permission={BusinessPermissionEnum.GRADE_VIEW} // TODO: update permission list
+                business_permission={
+                  BusinessPermissionEnum.CLASS_ROUTINE_UPDATE
+                }
               >
                 <EditRoutinePage />
               </AuthWrapper>

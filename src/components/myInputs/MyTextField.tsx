@@ -29,11 +29,9 @@ export default function MyTextField({
       }
     }
     if (maxNumber < value && props?.type === "number") {
-      helpers?.setTouched(true, true);
       helpers?.setError(`should be less than or equal to ${maxNumber}`);
-    } else {
-      helpers?.setTouched(false, true);
     }
+    helpers?.setTouched(true, true);
     helpers?.setValue(value, true);
 
     if (typeof onChangeCallbackHandler === "function") {

@@ -24,6 +24,7 @@ import {
   decodeInformationOptionsHandler,
   decodeYearOptionsHandler,
   getBloodGroupOptionsHandler,
+  getMinAllowedDOB,
 } from "utils";
 import { AppContext, OptionContext } from "context";
 import { useFormikContext } from "formik";
@@ -84,7 +85,7 @@ function GeneralForm() {
     })();
   }, [values?.same_as_permanent_address, values?.permanent_address]);
 
-  const { checkRoleType } = useAuthorizationHook();
+  const { checkRoleType, tenantPreference } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const { studentAttribute } = useContext(StudentContext);
 
@@ -338,10 +339,18 @@ function GeneralForm() {
               adName: "dob_ad",
               bsName: "dob_bs",
             }}
-            maxDate={new Date()}
+            maxDate={
+              new Date(
+                getMinAllowedDOB(
+                  tenantPreference?.minimum_student_age_requirement,
+                ),
+              )
+            }
             label={{
-              bsLabel: "Date of Birth (BS)",
-              adLabel: "Date of Birth (AD)",
+              bsLabel: "Date of Birth (in BS)",
+              adLabel: `Date of Birth (Minimum age: ${
+                tenantPreference?.minimum_student_age_requirement || 0
+              }+ years.)`,
             }}
           />
         )}

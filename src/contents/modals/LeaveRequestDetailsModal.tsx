@@ -83,14 +83,14 @@ function LeaveRequestDetailsModal({
     >
       <div className={"flex flex-col gap-5"}>
         <div className={" bg-white rounded-md text-[14px]"}>
-          <div className={"grid grid-cols-3 border-b-[1px] py-1"}>
+          <div className={"grid grid-cols-3 items-center border-b-[1px] py-1"}>
             <span>Status :</span>
             <div className={"flex items-start"}>
               <div
                 style={{
                   backgroundColor: color,
                 }}
-                className={`text-[12px] rounded-sm px-2 text-white`}
+                className={`text-[12px] rounded-sm px-3 py-1 text-white`}
               >
                 {text}
               </div>
@@ -119,7 +119,7 @@ function LeaveRequestDetailsModal({
           )}
           {!(isDeclined || isApproved) &&
             ActionButtons({
-              id,
+              id: isForStaff ? details?.batch : id,
               onSuccessHandler: onSubmitHandler,
               isForStaff,
             })}
@@ -173,12 +173,12 @@ const ActionButtons = ({
   const { declineApproveRequestHandler } = useContext(StaffLeaveRequestContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const [isDeclineOpen, setDeclineOpen] = useState(false);
-  const canDelete = checkHaveAccess(
-    BusinessPermissionEnum.LEAVE_REQUEST_DELETE,
-  );
-  const canApprove = checkHaveAccess(
-    BusinessPermissionEnum.LEAVE_REQUEST_APPROVE,
-  );
+
+  const canApprove =
+    (!isForStaff &&
+      checkHaveAccess(BusinessPermissionEnum.LEAVE_REQUEST_APPROVE)) ||
+    (isForStaff &&
+      checkHaveAccess(BusinessPermissionEnum.STAFF_LEAVE_REQUEST_APPROVE));
   const onSubmit = async (values: any) => {
     let payload = {
       ...values,
@@ -208,7 +208,7 @@ const ActionButtons = ({
       });
     }
   };
-
+  if (!canApprove) return;
   return (
     <Formik
       initialValues={{
@@ -221,50 +221,44 @@ const ActionButtons = ({
       onSubmit={onSubmit}
     >
       <Form className={"flex items-center gap-2 mt-2"}>
-        {canDelete && (
-          <>
-            {isDeclineOpen && (
-              <BoxModal
-                closeSize={"30px"}
-                closeHandler={() => setDeclineOpen(false)}
-                width={500}
-                titleFontSize={"text-[16px]"}
-                title={"Decline Leave Request"}
-              >
-                <div className={"flex flex-col gap-2"}>
-                  <MyTextAreaInput
-                    isRequired
-                    name={"response"}
-                    inputSize={"sm"}
-                    label={"Response"}
-                  />
-                  <MyButton type={"submit"} size={"sm"} name={"Submit"} />
-                </div>
-              </BoxModal>
-            )}
-            <MyButton
-              name={"Decline"}
-              colorType={"danger"}
-              isOutline
-              onClick={() => setDeclineOpen(true)}
-              size={"sm"}
-            />
-          </>
+        {isDeclineOpen && (
+          <BoxModal
+            closeSize={"30px"}
+            closeHandler={() => setDeclineOpen(false)}
+            width={500}
+            titleFontSize={"text-[16px]"}
+            title={"Decline Leave Request"}
+          >
+            <div className={"flex flex-col gap-2"}>
+              <MyTextAreaInput
+                isRequired
+                name={"response"}
+                inputSize={"sm"}
+                label={"Response"}
+              />
+              <MyButton type={"submit"} size={"sm"} name={"Submit"} />
+            </div>
+          </BoxModal>
         )}
+        <MyButton
+          name={"Decline"}
+          colorType={"danger"}
+          isOutline
+          onClick={() => setDeclineOpen(true)}
+          size={"sm"}
+        />
 
-        {canApprove && (
-          <MyButton
-            name={"Approve"}
-            type={"button"}
-            onClick={() =>
-              onSubmit({
-                id,
-              })
-            }
-            colorType={"blue"}
-            size={"sm"}
-          />
-        )}
+        <MyButton
+          name={"Approve"}
+          type={"button"}
+          onClick={() =>
+            onSubmit({
+              id,
+            })
+          }
+          colorType={"blue"}
+          size={"sm"}
+        />
       </Form>
     </Formik>
   );

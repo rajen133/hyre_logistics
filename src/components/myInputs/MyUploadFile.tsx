@@ -30,6 +30,7 @@ export default function MyUploadFile({
       handlers?.setLoadingState(true);
       let file = e?.target?.files[0];
       const fileExtension = file?.name?.split(".")?.pop()?.toLowerCase();
+      helpers?.setTouched(true);
       if (
         supportedFormat?.length > 0 &&
         !supportedFormat?.includes(fileExtension)
@@ -38,7 +39,6 @@ export default function MyUploadFile({
           true,
           `Please select a valid file (${supportedFormat?.join(", ")})`,
         );
-        helpers?.setTouched(true);
         return;
       }
       const bodyFormData = new FormData();

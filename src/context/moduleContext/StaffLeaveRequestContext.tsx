@@ -77,7 +77,9 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string"
+            ? err?.message
+            : "Something went wrong",
         );
       } finally {
         setLoadingState(false);

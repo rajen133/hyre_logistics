@@ -135,7 +135,7 @@ function MySelectField(
     placeholder:
       option?.defaultLabel || (isMultiple ? "Select options" : "Select option"),
     onChange: (newValue: SelectOptionInterface[] | SelectOptionInterface) => {
-      helpers?.setTouched(true);
+      helpers?.setTouched(true, true);
       if (Array.isArray(newValue)) {
         const isAllSelected = newValue?.find((e) => e?.value == "all");
         if (isAllSelected) {

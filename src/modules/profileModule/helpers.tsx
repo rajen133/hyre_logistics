@@ -15,6 +15,8 @@ export const UserPreferenceFormik = {
     default_language: values?.default_language || LanguageTypeEnum.ENGLISH,
     weekend: values?.weekend || [],
     marks_category: values?.marks_category || [],
+    minimum_staff_age_requirement: values?.minimum_staff_age_requirement,
+    minimum_student_age_requirement: values?.minimum_student_age_requirement,
     student_id_card: {
       template: StudentIdCardTemplateEnum.VERTICAL,
       primary_color: values?.student_id_card?.primary_color || "#019031",
@@ -33,8 +35,10 @@ export const UserPreferenceFormik = {
   }),
   validationSchema: yup.object().shape({
     allowed_leave_per_annum: yup.object().shape({
-      annual_leave: yup.number().min(0, "Invalid input"),
-      sick_leave: yup.number().min(0, "Invalid input"),
+      annual_leave: yup.number().min(0, " "),
+      sick_leave: yup.number().min(0, " "),
     }),
+    minimum_staff_age_requirement: yup.number().min(0, " "),
+    minimum_student_age_requirement: yup.number().min(0, " "),
   }),
 };

@@ -6,7 +6,7 @@ import { FormSubmitButtonsComponent } from "components";
 import { GradeRoutineInterface } from "interfaces";
 
 import { RoutineFormikValue } from "../helpers";
-import { RoutineContext } from "../context";
+import { RoutineContext } from "context";
 import { EditRoutineForm } from "../components";
 import { RoutineActivityTypeEnum, RoutineFormInterface } from "../interfaces";
 import { formatTimeHandler } from "utils";

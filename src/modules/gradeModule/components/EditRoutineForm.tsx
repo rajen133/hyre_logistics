@@ -5,8 +5,7 @@ import {
   RoutineActivityTypeEnum,
   RoutineFormInterface,
 } from "../interfaces";
-import { RoutineContext } from "../context";
-import { AppContext, OptionContext } from "context";
+import { AppContext, OptionContext, RoutineContext } from "context";
 import { GradeRoutineInterface, IconTypeEnum, YearTypeEnum } from "interfaces";
 import { mapRoutinesToRoutineForm, RoutineFormikValue } from "../helpers";
 import { useOptionHook } from "hooks";
@@ -34,7 +33,7 @@ function EditRoutineForm() {
   } = useContext(RoutineContext);
   const {
     options: { staffOptions },
-    optionObjects: { subjectOptionsObject },
+    optionObjects: { subjectOptionsObject, staffOptionsObject },
   } = useContext(OptionContext);
 
   const { canSelectGradeRelated, gradeSubjectOptions, gradeTeachingList } =
@@ -270,6 +269,27 @@ function EditRoutineForm() {
                                         renderData: RoutineActivityInterface,
                                         key,
                                       ) {
+                                        // assigned subject
+                                        let staff = [...staffOptions];
+                                        if (
+                                          renderData?.type ===
+                                          RoutineActivityTypeEnum.SUBJECT
+                                        ) {
+                                          staff = gradeTeachingList
+                                            ?.filter(
+                                              (e) =>
+                                                e?.subject_id ==
+                                                renderData?.subject_id,
+                                            )
+                                            ?.map((e) => {
+                                              return {
+                                                id: e?.staff_id,
+                                                ...staffOptionsObject?.[
+                                                  e?.staff_id
+                                                ],
+                                              };
+                                            });
+                                        }
                                         return (
                                           <div>
                                             <MySelectField
@@ -277,7 +297,7 @@ function EditRoutineForm() {
                                               option={{
                                                 selectOptions:
                                                   decodeStaffOptionsHandler(
-                                                    staffOptions,
+                                                    staff,
                                                   ),
                                               }}
                                             />

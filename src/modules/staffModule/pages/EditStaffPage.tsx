@@ -97,7 +97,7 @@ function EditStaffPage() {
         validationSchema={StaffFormikValue.validationSchema}
         onSubmit={submitHandler}
       >
-        {({ submitForm }) => {
+        {({ submitForm, errors }) => {
           return (
             <div className={"flex flex-col gap-2 pb-10 overflow-x-scroll"}>
               <FormStepperComponent

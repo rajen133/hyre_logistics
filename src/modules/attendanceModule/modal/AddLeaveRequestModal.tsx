@@ -45,7 +45,6 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
   const { checkRoleType } = useAuthorizationHook();
   const { navigateToReturnURL } = usePageQueryHook();
   const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
-  const navigate = useNavigate();
   const closeHandler = () => {
     navigateToReturnURL(
       isForStaff
@@ -108,7 +107,7 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
             isForStaff
               ? LeaveRequestFormik.staffInitialValues({
                   year_id: activeYear,
-                  staff_id: isAdmin ? "" : profileDetails?.id,
+                  staff_id: isAdmin ? "" : profileDetails?.entity_id,
                 })
               : LeaveRequestFormik.studentInitialValues()
           }
@@ -118,8 +117,7 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
               : LeaveRequestFormik.studentValidationSchema
           }
         >
-          {({ errors }) => {
-            console.log(errors);
+          {() => {
             return (
               <Form className={"flex flex-col gap-3"}>
                 {isForStaff && isAdmin && (

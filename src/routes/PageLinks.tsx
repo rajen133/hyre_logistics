@@ -37,7 +37,9 @@ const PageLinks = {
     editStaffDetails: (id: string) => `/staff/edit/${id}`,
   },
   routine: {
-    list: "/setup/grades/routine",
+    grade_routine: "/setup/grades/routine/grades",
+    staff_routine: "/setup/grades/routine/staff",
+    my_routine: "/setup/grades/routine/my",
     edit: "/setup/grades/routine/edit",
   },
   grade: {

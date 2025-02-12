@@ -117,12 +117,47 @@ export const NavLinks: NavLinkInterface[] = [
     only_for: RoleTypeEnum.STUDENT,
   },
   {
+    name: "Grade Routine",
+    id: "menu-grade-routine",
+    icon: getIconHelper(IconTypeEnum?.ROUTINE),
+    path: PageLinks?.routine?.grade_routine,
+    only_for: RoleTypeEnum.STUDENT,
+  },
+
+  {
     icon: getIconHelper(IconTypeEnum?.ROUTINE),
     name: "Routine",
     id: "menu-routine",
-    also_for: [RoleTypeEnum.STUDENT],
-    path: PageLinks?.routine?.list,
-    business_permission_slug: BusinessPermissionEnum.STAFF_IMPORT, // TODO: update permission
+    children: [
+      {
+        name: "My",
+        id: "menu-my-routine",
+        only_for: [
+          RoleTypeEnum.STAFF,
+          RoleTypeEnum.OTHER_STAFF,
+          RoleTypeEnum.TEACHER,
+        ],
+        path: PageLinks?.routine?.my_routine,
+      },
+      {
+        name: "Teacher Routine",
+        id: "menu-teacher-routine",
+        path: PageLinks?.routine?.staff_routine,
+        business_permission_slug: BusinessPermissionEnum.CLASS_ROUTINE_VIEW,
+      },
+      {
+        name: "Grade Routine",
+        id: "menu-grade-routine",
+        path: PageLinks?.routine?.grade_routine,
+        business_permission_slug: BusinessPermissionEnum.CLASS_ROUTINE_VIEW,
+      },
+      {
+        name: "Manage Routine",
+        id: "manage-routine",
+        path: PageLinks?.routine?.edit,
+        business_permission_slug: BusinessPermissionEnum.CLASS_ROUTINE_CREATE,
+      },
+    ],
   },
   {
     icon: getIconHelper(IconTypeEnum?.ATTENDANCE),
@@ -172,6 +207,11 @@ export const NavLinks: NavLinkInterface[] = [
       {
         path: PageLinks?.leaveRequest?.staffList,
         name: "Staff",
+        also_for: [
+          RoleTypeEnum.TEACHER,
+          RoleTypeEnum.STAFF,
+          RoleTypeEnum.OTHER_STAFF,
+        ],
         business_permission_slug:
           BusinessPermissionEnum.STAFF_LEAVE_REQUEST_VIEW,
       },

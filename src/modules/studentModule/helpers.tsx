@@ -187,11 +187,7 @@ export const StudentFormikValue = {
         .string()
         .required("Residential address field is required"),
       email: yup.string().email("Invalid email"),
-      contact_no: yup
-        .string()
-        .min(10, "Invalid contact")
-        .max(10, "Invalid contact")
-        .required("The contact no field is required."),
+      contact_no: yup.string().required("The contact no. field is required."),
       blood_group: yup.string(),
 
       image: yup.string(),
@@ -235,8 +231,6 @@ export const StudentFormikValue = {
         .required("Relation field is required"),
       emergency_contact_person_contact_no: yup
         .string()
-        .min(10, "Invalid contact")
-        .max(10, "Invalid contact")
         .required("The contact field is required."),
 
       families: yup.array().of(

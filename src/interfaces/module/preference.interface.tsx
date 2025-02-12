@@ -39,6 +39,8 @@ export interface PreferenceInterface {
   weekend?: WeekEnum[];
   marks_category?: MarkCategoryEnum[];
   default_language: LanguageTypeEnum;
+  minimum_staff_age_requirement?: number;
+  minimum_student_age_requirement?: number;
   student_id_card?: {
     template?: StudentIdCardTemplateEnum;
     primary_color?: string;

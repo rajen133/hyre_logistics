@@ -453,6 +453,7 @@ function FilterComponent({
                 {haveStaffFilter && (
                   <MySelectField
                     inputSize={"sm"}
+                    isRequired={isStaffRequired}
                     label={"Staff"}
                     option={{
                       selectOptions: decodeStaffOptionsHandler(staffOptions),

@@ -15,10 +15,11 @@ import {
   MaritalStatusEnum,
   StaffInterface,
 } from "interfaces";
-import { useOptionHook } from "hooks";
+import { useAuthorizationHook, useOptionHook } from "hooks";
 import {
   decodeBankOptionsHandler,
   decodeInformationOptionsHandler,
+  getMinAllowedDOB,
 } from "utils";
 import { OptionContext } from "context";
 import { useFormikContext } from "formik";
@@ -39,6 +40,7 @@ function GeneralForm() {
   const staffTypeOptions = getInformationOptionHandler(
     InformationEnum["STAFF-TYPE"],
   );
+  const { tenantPreference } = useAuthorizationHook();
 
   const isNepaleseNationality = useMemo(() => {
     return (
@@ -139,9 +141,18 @@ function GeneralForm() {
             adName: "dob_ad",
             bsName: "dob_bs",
           }}
+          maxDate={
+            new Date(
+              getMinAllowedDOB(
+                tenantPreference?.minimum_student_age_requirement,
+              ),
+            )
+          }
           label={{
-            bsLabel: "Date of Birth (BS)",
-            adLabel: "Date of Birth (AD)",
+            bsLabel: "Date of Birth (in BS)",
+            adLabel: `Date of Birth (Minimum age: ${
+              tenantPreference?.minimum_student_age_requirement || 0
+            }+ years.)`,
           }}
           styleType={"show-all"}
         />

@@ -636,3 +636,13 @@ export const getMaritalStatusHandler = (): SelectOptionInterface[] => {
     { label: "Single", value: MaritalStatusEnum.SINGLE },
   ];
 };
+
+export const DaysOfWeek = [
+  WeekDayEnum.SUN,
+  WeekDayEnum.MON,
+  WeekDayEnum.TUE,
+  WeekDayEnum.WED,
+  WeekDayEnum.THUR,
+  WeekDayEnum.FRI,
+  WeekDayEnum.SAT,
+];

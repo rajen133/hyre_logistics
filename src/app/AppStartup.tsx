@@ -39,11 +39,13 @@ function AppStartup() {
         profileDetails?.entity?.current_grade_details?.year_id,
       );
     } else if (yearOptions?.length > 0) {
-      const academicActiveYear = yearOptions?.find(
-        (e) =>
-          e?.status === YearEnumStatus.ACTIVE &&
-          e?.year_type === YearTypeEnum.ACADEMIC,
-      );
+      const academicActiveYear =
+        yearOptions?.find(
+          (e) =>
+            e?.status === YearEnumStatus.ACTIVE &&
+            e?.year_type === YearTypeEnum.ACADEMIC,
+        ) ||
+        (yearOptions?.length > 0 && yearOptions?.[0]); // in case of year not active.
       const fiscalActiveYear = fiscalYearOptions?.find(
         (e) =>
           e?.status === "active" &&

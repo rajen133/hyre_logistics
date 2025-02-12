@@ -9,6 +9,7 @@ import {
   StudentLeaveRequestContextProvider,
   StaffLeaveRequestContextProvider,
   BillingHandlerContextProvider,
+  RoutineContextProvider,
 } from "context";
 import { AuthRoutes } from "routes";
 import Layout from "layout";
@@ -27,12 +28,14 @@ const App = () => {
                   <StudentLeaveRequestContextProvider>
                     <StaffLeaveRequestContextProvider>
                       <NotificationContextProvider>
-                        <Layout>
-                          <Suspense fallback={<Loader />}>
-                            <AuthRoutes />
-                            <AppStartup />
-                          </Suspense>
-                        </Layout>
+                        <RoutineContextProvider>
+                          <Layout>
+                            <Suspense fallback={<Loader />}>
+                              <AuthRoutes />
+                              <AppStartup />
+                            </Suspense>
+                          </Layout>
+                        </RoutineContextProvider>
                       </NotificationContextProvider>
                     </StaffLeaveRequestContextProvider>
                   </StudentLeaveRequestContextProvider>

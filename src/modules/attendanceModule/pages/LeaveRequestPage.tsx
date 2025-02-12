@@ -9,7 +9,6 @@ import {
   BusinessPermissionEnum,
   IconTypeEnum,
   LeaveRequestStatusEnum,
-  RoleTypeEnum,
 } from "interfaces";
 import {
   FilterComponent,
@@ -17,7 +16,7 @@ import {
   TabComponent,
   TableComponent,
 } from "components";
-import { StudentLeaveRequestContext, StaffLeaveRequestContext } from "context";
+import { StaffLeaveRequestContext, StudentLeaveRequestContext } from "context";
 import { LeaveRequestDetailsModal } from "contents";
 
 import { LeaveRequestTableColumns } from "../components";
@@ -33,6 +32,8 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
     lists: staffLeaveRequestLists,
     handlers: { getListsHandler: getStaffLeaveRequestHandler },
   } = useContext(StaffLeaveRequestContext);
+  const { entity_id, checkHaveAccess } = useAuthorizationHook();
+  let haveViewAccess = true;
 
   let lists = studentLeaveRequestLists;
   let isLoading = isStudentLeaveRequestLoading;
@@ -41,14 +42,8 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
     lists = staffLeaveRequestLists;
     isLoading = isStaffLeaveRequestLoading;
     getListsHandler = getStaffLeaveRequestHandler;
-  }
-
-  const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
-
-  let canRequestLeave = checkRoleType(RoleTypeEnum.STUDENT);
-  if (isForStaff) {
-    canRequestLeave = checkHaveAccess(
-      BusinessPermissionEnum.LEAVE_REQUEST_CREATE,
+    haveViewAccess = checkHaveAccess(
+      BusinessPermissionEnum.STAFF_LEAVE_REQUEST_VIEW,
     );
   }
 
@@ -61,6 +56,7 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
   const query = {
     all: false,
     date,
+    ...(!haveViewAccess ? { staff_id: entity_id } : {}), // don't send it if account have staff_leave_view permission
   };
   const leaveRequestDetails = useMemo(() => {
     return {
@@ -82,10 +78,8 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
     getListsHandler(query);
   }, [date]);
   const tableColumns = LeaveRequestTableColumns({
-    openDetailsHandler(id: string) {
-      setActiveRowModal(id);
-    },
     isForStaff,
+    query,
   });
   return (
     <PageTemplate
@@ -98,7 +92,7 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
             showInLineFilterButton: true,
             doSubmitOnChange: true,
             inputNumberColumns: 4,
-            filterRightChildren: canRequestLeave && (
+            filterRightChildren: (
               <div>
                 <MyButton
                   onClick={() =>

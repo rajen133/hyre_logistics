@@ -43,6 +43,7 @@ export default function MyADDateField({
           moment(dateFormat).format("YYYY-MM-DD"),
         );
       }
+      helpers?.setTouched(true, true);
       typeof changeCB === "function" && changeCB(value);
     } catch (err) {
       helpers.setError("invalid");

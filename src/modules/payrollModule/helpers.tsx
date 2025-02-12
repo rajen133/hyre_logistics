@@ -177,21 +177,21 @@ export const StaffLoanFormik = {
       .min(0, "Invalid")
       .required("Payback time is required"),
     issued_on: yup.string().required("Issued on is required"),
-    expired_on: yup
-      .string()
-      .test("custom-validation", "Invalid field value", function (value) {
-        const { message, isError } = validateDateHandler(value, {
-          minDate: this.parent.issued_on,
-        });
-
-        return (
-          !isError ||
-          this.createError({
-            path: "expired_on",
-            message: message,
-          })
-        );
-      })
-      .required("Expired on is required"),
+    // expired_on: yup
+    //   .string()
+    //   .test("custom-validation", "Invalid field value", function (value) {
+    //     const { message, isError } = validateDateHandler(value, {
+    //       minDate: this.parent.issued_on,
+    //     });
+    //
+    //     return (
+    //       !isError ||
+    //       this.createError({
+    //         path: "expired_on",
+    //         message: message,
+    //       })
+    //     );
+    //   })
+    //   .required("Expired on is required"),
   }),
 };

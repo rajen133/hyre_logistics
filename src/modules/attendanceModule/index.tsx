@@ -60,6 +60,11 @@ function Index() {
         path={"leave-request/staff"}
         element={
           <AuthWrapper
+            alsoFor={[
+              RoleTypeEnum.TEACHER,
+              RoleTypeEnum.STAFF,
+              RoleTypeEnum.OTHER_STAFF,
+            ]}
             business_permission={
               BusinessPermissionEnum.STAFF_LEAVE_REQUEST_VIEW
             }
@@ -72,6 +77,11 @@ function Index() {
           path={"request"}
           element={
             <AuthWrapper
+              alsoFor={[
+                RoleTypeEnum.TEACHER,
+                RoleTypeEnum.STAFF,
+                RoleTypeEnum.OTHER_STAFF,
+              ]}
               business_permission={
                 BusinessPermissionEnum.STAFF_LEAVE_REQUEST_CREATE
               }

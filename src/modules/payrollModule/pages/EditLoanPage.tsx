@@ -4,7 +4,7 @@ import { Form, Formik } from "formik";
 import { useParams } from "react-router-dom";
 
 import { PageLinks } from "routes";
-import { ParamsStringEnum } from "interfaces";
+import { ParamsStringEnum, StaffLoanInterface } from "interfaces";
 import {
   BoxModal,
   FormSubmitButtonsComponent,
@@ -19,6 +19,7 @@ import { decodeBankOptionsHandler } from "utils";
 
 import { LoanContext } from "../context";
 import { StaffLoanFormik } from "../helpers";
+import moment from "moment";
 
 function EditLoanPage() {
   const params = useParams<ParamsStringEnum>();
@@ -39,13 +40,26 @@ function EditLoanPage() {
     }
   }, [isEdit]);
 
-  const submitHandler = async (values: any, actions?: any) => {
-    editDetailsHandler(values, actions, {
-      onSuccess(payload) {
-        getListsHandler({ staff_id });
-        navigateWithReturnURL(PageLinks.staff_loan.list);
+  const submitHandler = async (
+    values: Partial<StaffLoanInterface>,
+    actions?: any,
+  ) => {
+    const expiredOn = moment(values?.issued_on)
+      .add(values?.payback_time, "month")
+      .format("YYYY-MM-DD");
+    editDetailsHandler(
+      {
+        ...values,
+        expired_on: expiredOn,
       },
-    });
+      actions,
+      {
+        onSuccess(payload) {
+          getListsHandler({ staff_id });
+          navigateWithReturnURL(PageLinks.staff_loan.list);
+        },
+      },
+    );
   };
 
   return (
@@ -95,23 +109,19 @@ function EditLoanPage() {
                 isRequired
                 placeholder={"Eg: Rs.1,100"}
               />
-              <MyTextField
-                name={"payback_time"}
-                label={"Payback Time (Month)"}
-                type={"number"}
-                isRequired
-                placeholder={"Eg: 2 Month"}
-              />
+
               <div className={"col-span-2 grid items-start gap-2 grid-cols-2"}>
                 <AD_BSForm
                   name={"issued_on"}
                   label={"Issued Date"}
                   isRequired
                 />
-                <AD_BSForm
-                  name={"expired_on"}
-                  label={"Expired Date"}
+                <MyTextField
+                  name={"payback_time"}
+                  label={"Payback Time (in Month)"}
+                  type={"number"}
                   isRequired
+                  placeholder={"Eg: 240"}
                 />
               </div>
               <div className={"col-span-2"}>

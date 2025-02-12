@@ -54,6 +54,7 @@ export default function MyTextAreaField({
         <ReactQuill
           value={field?.value}
           onChange={(value) => {
+            helpers?.setTouched(true, true);
             helpers?.setValue(value);
           }}
         />

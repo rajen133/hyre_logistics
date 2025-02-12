@@ -22,6 +22,7 @@ import {
   LeaveRequestComponent,
   MyAssignmentComponent,
   NoticeBoardComponent,
+  TodayRoutineComponent,
   TotalCardComponent,
 } from "../components";
 import { useAuthorizationHook } from "hooks";
@@ -41,6 +42,11 @@ function DashboardPage() {
     BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
   );
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const isStaff = checkRoleType([
+    RoleTypeEnum.OTHER_STAFF,
+    RoleTypeEnum.TEACHER,
+    RoleTypeEnum.STAFF,
+  ]);
   const isAdmin = checkRoleType(RoleTypeEnum.ADMIN);
   const isSuperAdmin = checkRoleType(RoleTypeEnum.SUPER_ADMIN);
   const isLocalLevel = checkRoleType(RoleTypeEnum.LOCAL_LEVEL);
@@ -174,6 +180,7 @@ function DashboardPage() {
                 />
               </div>
             )}
+            {isStaff && <TodayRoutineComponent />}
             {isStudent && (
               <div>
                 <MyAssignmentComponent />

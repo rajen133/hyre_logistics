@@ -1,28 +1,36 @@
 import React, { useContext, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
 import moment from "moment";
 
 import { PageTemplate } from "templates";
-import { AuthWrapper, FilterComponent, MyButton } from "components";
-import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
-import { PageLinks } from "routes";
+import { FilterComponent } from "components";
 
 import { OptionContext } from "context";
 import { capitalizeAfterSpace, getFullNameHandler } from "utils";
 
 import { RoutineActivityTypeEnum } from "../interfaces";
-import { RoutineContext } from "../context";
+import { RoutineContext } from "context";
 import { mapRoutinesToRoutineForm } from "../helpers";
+import { useAuthorizationHook } from "hooks";
 
-function RoutinePage() {
-  const navigate = useNavigate();
+function RoutinePage({
+  viewMode,
+}: {
+  viewMode: "staff" | "grade" | "own_assigned";
+}) {
   const {
     lists,
     isLoading,
     handlers: { getListsHandler },
   } = useContext(RoutineContext);
+  const { entity_id } = useAuthorizationHook();
   const {
-    optionObjects: { staffOptionsObject, subjectOptionsObject },
+    optionObjects: {
+      staffOptionsObject,
+      subjectOptionsObject,
+      gradeOptionsObject,
+      sectionOptionsObject,
+      usersOptionsObject,
+    },
   } = useContext(OptionContext);
   const formattedData = useMemo(() => {
     return mapRoutinesToRoutineForm(lists);
@@ -38,49 +46,55 @@ function RoutinePage() {
       ) || 0
     );
   }, [lists]);
+
+  const Title = (() => {
+    switch (viewMode) {
+      case "staff":
+        return "Staff Routines";
+      case "grade":
+        return "Grade Routines";
+      case "own_assigned":
+        return "My Routines";
+      default:
+        return "Routine";
+    }
+  })();
+  const isStaffMode = viewMode === "staff";
+  const isGradeMode = viewMode === "grade";
+  const isOwnAssignedMode = viewMode === "own_assigned";
+
   return (
-    <PageTemplate title={"Routine"}>
+    <PageTemplate title={Title}>
       <div className={"flex flex-col gap-5"}>
         <FilterComponent
           inputFields={{
             haveYearFilter: true,
-            haveGradeGroupFilter: true,
+            haveGradeGroupFilter: isGradeMode,
+            haveStaffFilter: isStaffMode,
           }}
           submitValidation={{
             isYearRequired: true,
-            isGradeRequired: true,
+            isGradeRequired: isGradeMode,
+            isStaffRequired: isStaffMode,
           }}
           configuration={{
             showInLineFilterButton: true,
             hideSubmitValuesInQuery: true,
             doSubmitOnChange: true,
             onSubmitHandler(query?: any): any {
-              if (!(query?.year_id && query?.grade_id)) return;
+              if (!query?.year_id) return;
+              if (isStaffMode && !query?.staff_id) return;
+              if (isGradeMode && !query?.grade_id) return;
+
               getListsHandler({
                 year_id: query?.year_id,
                 grade_id: query?.grade_id,
                 section_id: query?.section_id,
+                assigned_to: query?.staff_id,
+                ...(isOwnAssignedMode ? { staff_id: entity_id } : {}),
               });
             },
             inputNumberColumns: 4,
-            filterRightChildren: (
-              <div className={"flex justify-end gap-2"}>
-                <AuthWrapper
-                  hideChild
-                  business_permission={
-                    BusinessPermissionEnum.GRADE_ASSIGN_SUBJECT // TODO: update business permission
-                  }
-                >
-                  <MyButton
-                    isOutline
-                    iconType={IconTypeEnum.CONFIGURATION}
-                    size={"sm"}
-                    name={"Configure Routine"}
-                    onClick={() => navigate(PageLinks.routine.edit)}
-                  />
-                </AuthWrapper>
-              </div>
-            ),
           }}
         />
         {isLoading ? (
@@ -98,16 +112,25 @@ function RoutinePage() {
             >
               <tbody>
                 {formattedData?.data?.map((e, key) => {
+                  const isFirstRow = key == 0;
                   return (
                     <>
                       <tr className={"bg-gray-100"}>
-                        <td
-                          className={
-                            "border border-black font-displaySemiBold p-2"
-                          }
-                        >
-                          Day/Time
-                        </td>
+                        {isFirstRow && (
+                          <td
+                            className={`border border-black p-2 font-displaySemiBold`}
+                          >
+                            Day/Time
+                          </td>
+                        )}
+                        {!isFirstRow && (
+                          <td
+                            rowSpan={isFirstRow ? 1 : 2}
+                            className={`border bg-white border-black p-2`}
+                          >
+                            {capitalizeAfterSpace(e?.day)}
+                          </td>
+                        )}
                         {new Array(maxColumn).fill(" ").map((_, index) => {
                           const activity = e?.activities?.[index];
                           if (!activity)
@@ -134,9 +157,14 @@ function RoutinePage() {
                         })}
                       </tr>
                       <tr>
-                        <td className={"border border-black p-2"}>
-                          {capitalizeAfterSpace(e?.day)}
-                        </td>
+                        {isFirstRow && (
+                          <td
+                            rowSpan={isFirstRow ? 1 : 2}
+                            className={`border bg-white border-black p-2`}
+                          >
+                            {capitalizeAfterSpace(e?.day)}
+                          </td>
+                        )}
                         {new Array(maxColumn).fill(" ").map((_, index) => {
                           const activity = e?.activities[index];
                           return (
@@ -149,14 +177,36 @@ function RoutinePage() {
                                     : subjectOptionsObject[activity?.subject_id]
                                         ?.name}
                                 </span>
-                                {activity?.assigned_to && (
+                                {isStaffMode && activity?.assigned_to && (
                                   <span>
                                     {getFullNameHandler(
                                       staffOptionsObject?.[
                                         activity?.assigned_to
-                                      ],
+                                      ] || {
+                                        first_name:
+                                          usersOptionsObject?.[
+                                            activity?.assigned_to
+                                          ]?.name,
+                                      },
                                     )}
                                   </span>
+                                )}
+                                {(isOwnAssignedMode || isStaffMode) && (
+                                  <div className={"flex items-center gap-1"}>
+                                    <span>
+                                      {
+                                        gradeOptionsObject?.[activity?.grade_id]
+                                          ?.name
+                                      }
+                                    </span>
+                                    <span>
+                                      {
+                                        sectionOptionsObject?.[
+                                          activity?.section_id
+                                        ]?.name
+                                      }
+                                    </span>
+                                  </div>
                                 )}
                               </div>
                             </td>
