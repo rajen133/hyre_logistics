@@ -12,7 +12,7 @@ import {
   RoleTypeEnum,
   TableColumnInterface,
 } from "interfaces";
-import { useAuthorizationHook, useDateHook } from "hooks";
+import { useAuthorizationHook, useDateHook, useOptionHook } from "hooks";
 
 function LeaveRequestTableColumns({
   isForStaff,
@@ -46,6 +46,7 @@ function LeaveRequestTableColumns({
 
   const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
   const { systemFormatDate } = useDateHook();
+  const { getFormattedGradeLabelHandler } = useOptionHook();
   const isRoleStudent = checkRoleType(RoleTypeEnum.STUDENT);
   const canDelete = isForStaff
     ? checkHaveAccess(BusinessPermissionEnum.STAFF_LEAVE_REQUEST_DELETE)
@@ -57,45 +58,39 @@ function LeaveRequestTableColumns({
         return <span>{key + 1}.</span>;
       },
     },
-    !isRoleStudent &&
-      !isForStaff && {
-        title: "Student Name",
-        render(renderData) {
-          const gradeDetails = `${
-            renderData?.requested_by?.grade_id
-              ? gradeOptionsObject?.[renderData?.requested_by?.grade_id]
-                  ?.name || ""
-              : ""
-          }${
-            renderData?.requested_by?.level_id
-              ? `-${
-                  gradeLevelOptionsObject?.[renderData?.requested_by?.level_id]
-                    ?.name || "-"
-                }`
-              : ""
-          }${
-            renderData?.requested_by?.stream_id
-              ? `-${
-                  streamOptionsObject?.[renderData?.requested_by?.stream_id]
-                    ?.name || "-"
-                }`
-              : ""
-          }${
-            renderData?.requested_by?.section_id
-              ? `-${
-                  sectionOptionsObject?.[renderData?.requested_by?.section_id]
-                    ?.name || "-"
-                }`
-              : ""
-          }`;
-          return (
-            <>
-              {renderData?.requested_by?.name || "-"}{" "}
-              {gradeDetails && `(${gradeDetails})`}
-            </>
-          );
-        },
-      },
+    ...(!isRoleStudent && !isForStaff
+      ? [
+          {
+            title: "Student",
+            render(renderData: LeaveRequestInterface) {
+              return (
+                <UserTableProfile
+                  details={{
+                    firstName: renderData?.requested_by?.name,
+                  }}
+                />
+              );
+            },
+          },
+          {
+            title: "Grade",
+            render(renderData: LeaveRequestInterface) {
+              return (
+                <span>
+                  {getFormattedGradeLabelHandler({
+                    showLabel: true,
+                    grade_id: renderData?.requested_by?.grade_id,
+                    section_id: renderData?.requested_by?.section_id,
+                    level_id: renderData?.requested_by?.level_id,
+                    stream_id: renderData?.requested_by?.stream_id,
+                  })}
+                </span>
+              );
+            },
+          },
+        ]
+      : []),
+
     !isForStaff && {
       title: "Date",
       render(renderData) {

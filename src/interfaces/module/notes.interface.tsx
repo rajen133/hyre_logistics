@@ -1,10 +1,10 @@
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 
 export enum NotePublishedEnum {
   PUBLISHED = "published",
   UNPUBLISHED = "un-published",
 }
-export interface NoteInterface extends GradeGroupFieldInterface {
+export interface NoteInterface extends GradeGroupFormFieldInterface {
   id: string;
   genre: string;
   subject_id: string;

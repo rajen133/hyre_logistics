@@ -1,9 +1,9 @@
-import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
+import { GradeGroupFormFieldInterface, StudentInterface } from "interfaces";
 
 export interface AssignStudentDetailsFormInterface
-  extends GradeGroupFieldInterface {
+  extends GradeGroupFormFieldInterface {
   prefix?: string;
-  to?: GradeGroupFieldInterface;
+  to?: GradeGroupFormFieldInterface;
   type?: "assign_roll_number" | "upgrade_grade" | "upgrade_house";
   autoGenerateRollNo?: boolean;
   students?: StudentInterface[];
@@ -14,11 +14,11 @@ export interface AssignOptionalSubjectRowFormInterface
   subjects: string[];
 }
 export interface AssignOptionalSubjectFormInterface
-  extends GradeGroupFieldInterface {
+  extends GradeGroupFormFieldInterface {
   students: Partial<AssignOptionalSubjectRowFormInterface>[];
 }
 export interface AssignOptionalSubjectInterface
-  extends GradeGroupFieldInterface {
+  extends GradeGroupFormFieldInterface {
   student_id: string;
   subjects: string[];
 }

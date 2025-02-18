@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 
 export enum AssignmentStatusEnum {
   PENDING = "pending",
@@ -30,7 +30,7 @@ export interface StudentAssignmentInterface {
   last_name: string;
   allow_submission_after_deadline?: number;
 }
-export interface AssignmentInterface extends GradeGroupFieldInterface {
+export interface AssignmentInterface extends GradeGroupFormFieldInterface {
   title: string;
   description: string;
   file: string[];

@@ -161,9 +161,16 @@ function AppStartup() {
         null,
         "api_level_permission",
       );
+      const haveSuggestionFeedbackAccess = checkHaveAccess(
+        PermissionEnum.VIEW_VENDOR,
+        null,
+        "api_level_permission",
+      ); // TODO: update permission
       await Promise.all([
         (haveInventoryProductAccess || isStudent) &&
           handlers.getInventoryProductOptionHandler(),
+        (haveSuggestionFeedbackAccess || isStudent) &&
+          handlers.getGradeRoutineOptionsHandler(),
         haveInventoryVendorAccess && handlers.getInventoryVendorOptionHandler(),
         haveRoomAccess && handlers.getRoomOptionsHandler(),
         haveFeeCategoryAccess && handlers.getFeeCategoryOptionsHandler(),

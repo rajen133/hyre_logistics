@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "./utils.interface";
+import { GradeGroupFormFieldInterface } from "./utils.interface";
 
 export enum EventVisibilityEnum {
   OPEN = "open",
@@ -18,7 +18,7 @@ export enum TargetEnum {
   STUDENT_TEACHER = "student and teacher",
   PARENTS = "parents",
 }
-export interface EventInterface extends GradeGroupFieldInterface {
+export interface EventInterface extends GradeGroupFormFieldInterface {
   id: string;
   title: string;
   description: string;

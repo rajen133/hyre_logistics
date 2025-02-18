@@ -1,12 +1,12 @@
 import {
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   GradeRoutineInterface,
   GradeSubjectInterface,
   WeekDayEnum,
 } from "interfaces";
 
 export interface AssignSubjectPayloadInterface
-  extends Partial<GradeGroupFieldInterface> {
+  extends Partial<GradeGroupFormFieldInterface> {
   copy_previous_field?: number;
   subjects: GradeSubjectInterface[];
 }

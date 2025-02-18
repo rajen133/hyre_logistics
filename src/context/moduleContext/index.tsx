@@ -12,6 +12,9 @@ import BillingHandlerContextProvider, {
   BillingHandlerContext,
 } from "./BillingHandlerContext";
 import RoutineContextProvider, { RoutineContext } from "./RoutineContext";
+import FeedbackSuggestionContextProvider, {
+  FeedbackSuggestionContext,
+} from "./FeedbackSuggestionContext";
 
 export {
   DashboardContextProvider,
@@ -20,6 +23,8 @@ export {
   StaffLeaveRequestContextProvider,
   BillingHandlerContextProvider,
   RoutineContextProvider,
+  FeedbackSuggestionContextProvider,
+  FeedbackSuggestionContext,
   RoutineContext,
   BillingHandlerContext,
   StaffLeaveRequestContext,

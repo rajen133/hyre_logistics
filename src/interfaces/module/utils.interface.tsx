@@ -4,12 +4,14 @@ export interface DashboardAttendanceInterface {
   present: number;
 }
 
-export interface GradeGroupFieldInterface {
-  year_id: string;
+export interface GradeRelatedInterface {
   grade_id: string;
   section_id?: string;
   stream_id?: string;
   level_id?: string;
+}
+export interface GradeGroupFormFieldInterface extends GradeRelatedInterface {
+  year_id: string;
   // just to validate stream and level
   shouldHaveStreamID?: boolean;
   shouldHaveLevelID?: boolean;

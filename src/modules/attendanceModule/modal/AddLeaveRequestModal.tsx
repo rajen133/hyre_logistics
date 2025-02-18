@@ -122,7 +122,6 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
               <Form className={"flex flex-col gap-3"}>
                 {isForStaff && isAdmin && (
                   <MySelectField
-                    inputSize={"sm"}
                     name={"staff_id"}
                     label={"Staff"}
                     isRequired
@@ -133,13 +132,8 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
                 )}
                 <div>
                   <div className={"grid grid-cols-2 gap-2"}>
-                    <AD_BSForm
-                      isRequired
-                      inputSize={"sm"}
-                      name={"from"}
-                      label={"From"}
-                    />
-                    <AD_BSForm inputSize={"sm"} name={"to"} label={"To"} />
+                    <AD_BSForm isRequired name={"from"} label={"From"} />
+                    <AD_BSForm name={"to"} label={"To"} />
                   </div>
                   {!isForStaff ?? (
                     <i className={"text-gray-500 text-[12px]"}>
@@ -149,7 +143,6 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
                 </div>
                 {isForStaff && (
                   <MySelectField
-                    inputSize={"sm"}
                     name={"leave_type_id"}
                     label={"Leave type"}
                     isRequired
@@ -161,7 +154,6 @@ function AddLeaveRequestModal({ isForStaff }: { isForStaff?: boolean }) {
                 )}
 
                 <MyTextAreaInput
-                  inputSize={"sm"}
                   name={"remarks"}
                   label={"Reason for leave"}
                   isRequired

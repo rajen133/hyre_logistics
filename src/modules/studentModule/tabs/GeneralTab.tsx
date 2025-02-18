@@ -30,29 +30,40 @@ function GeneralTab() {
           name={"Date of birth"}
           value={studentDetails?.dob_ad}
         />
-        <NameValueComponent
-          name={"Nationality"}
-          value={
-            informationOptionsObject[studentDetails?.nationality]?.sub_category
-          }
-        />
-        <NameValueComponent
-          name={isNepali ? "National ID" : "Passport No."}
-          value={studentDetails?.national_id}
-        />
-
-        <NameValueComponent
-          name={"Birth certificate No."}
-          value={studentDetails?.birth_certificate_no}
-        />
+        {informationOptionsObject[studentDetails?.nationality]
+          ?.sub_category && (
+          <NameValueComponent
+            name={"Nationality"}
+            value={
+              informationOptionsObject[studentDetails?.nationality]
+                ?.sub_category
+            }
+          />
+        )}
+        {studentDetails?.national_id && (
+          <NameValueComponent
+            name={isNepali ? "National ID" : "Passport No."}
+            value={studentDetails?.national_id}
+          />
+        )}
+        {studentDetails?.birth_certificate_no && (
+          <NameValueComponent
+            name={"Birth certificate No."}
+            value={studentDetails?.birth_certificate_no}
+          />
+        )}
       </div>
       <FormWrapperComponent title={"Contact Information"}>
         <div className={"grid grid-cols-3 gap-5"}>
-          <NameValueComponent name={"Email"} value={studentDetails?.email} />
-          <NameValueComponent
-            name={"Contact"}
-            value={studentDetails?.contact_no}
-          />
+          {studentDetails?.email && (
+            <NameValueComponent name={"Email"} value={studentDetails?.email} />
+          )}
+          {studentDetails?.contact_no && (
+            <NameValueComponent
+              name={"Contact"}
+              value={studentDetails?.contact_no}
+            />
+          )}
           <NameValueComponent
             name={"Permanent address"}
             value={studentDetails?.permanent_address}

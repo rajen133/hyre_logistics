@@ -1,5 +1,5 @@
 import { DocumentInterface } from "./general.interface";
-import { GradeGroupFieldInterface } from "./utils.interface";
+import { GradeGroupFormFieldInterface } from "./utils.interface";
 import { FiscalMonthEnum, MaritalStatusEnum } from "../system";
 
 export interface StaffQualificationsInterface {
@@ -124,7 +124,7 @@ export enum AccessControlAddEnum {
 }
 
 export interface TeachingDetailsInterface
-  extends Partial<GradeGroupFieldInterface> {
+  extends Partial<GradeGroupFormFieldInterface> {
   staff_id?: string;
   subject_id: string;
   class_teacher?: number;

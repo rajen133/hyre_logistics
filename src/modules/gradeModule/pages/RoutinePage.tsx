@@ -2,15 +2,17 @@ import React, { useContext, useMemo } from "react";
 import moment from "moment";
 
 import { PageTemplate } from "templates";
-import { FilterComponent } from "components";
+import { FilterComponent, MyButton } from "components";
 
-import { OptionContext } from "context";
+import { OptionContext, RoutineContext } from "context";
 import { capitalizeAfterSpace, getFullNameHandler } from "utils";
 
 import { RoutineActivityTypeEnum } from "../interfaces";
-import { RoutineContext } from "context";
 import { mapRoutinesToRoutineForm } from "../helpers";
-import { useAuthorizationHook } from "hooks";
+import { useAuthorizationHook, useOptionHook } from "hooks";
+import { BusinessPermissionEnum, IconTypeEnum } from "interfaces";
+import { useNavigate } from "react-router-dom";
+import { PageLinks } from "routes";
 
 function RoutinePage({
   viewMode,
@@ -23,18 +25,22 @@ function RoutinePage({
     handlers: { getListsHandler },
   } = useContext(RoutineContext);
   const { entity_id } = useAuthorizationHook();
+  const { checkHaveAccess } = useAuthorizationHook();
+  const haveManageRoutineAccess = checkHaveAccess([
+    BusinessPermissionEnum.CLASS_ROUTINE_UPDATE,
+  ]);
   const {
     optionObjects: {
       staffOptionsObject,
       subjectOptionsObject,
-      gradeOptionsObject,
-      sectionOptionsObject,
       usersOptionsObject,
     },
   } = useContext(OptionContext);
+  const navigate = useNavigate();
   const formattedData = useMemo(() => {
     return mapRoutinesToRoutineForm(lists);
   }, [lists]);
+  const { getFormattedGradeLabelHandler } = useOptionHook();
 
   // Determine number of column in table
   const maxColumn = useMemo(() => {
@@ -95,6 +101,17 @@ function RoutinePage({
               });
             },
             inputNumberColumns: 4,
+            filterRightChildren: haveManageRoutineAccess && isGradeMode && (
+              <div>
+                <MyButton
+                  size={"sm"}
+                  colorType={"dark_blue"}
+                  name={"Add"}
+                  onClick={() => navigate(PageLinks.routine.edit)}
+                  iconType={IconTypeEnum.ADD}
+                />
+              </div>
+            ),
           }}
         />
         {isLoading ? (
@@ -115,7 +132,7 @@ function RoutinePage({
                   const isFirstRow = key == 0;
                   return (
                     <>
-                      <tr className={"bg-gray-100"}>
+                      <tr key={`r1-${key}`} className={"bg-gray-100"}>
                         {isFirstRow && (
                           <td
                             className={`border border-black p-2 font-displaySemiBold`}
@@ -134,12 +151,16 @@ function RoutinePage({
                         {new Array(maxColumn).fill(" ").map((_, index) => {
                           const activity = e?.activities?.[index];
                           if (!activity)
-                            return <td className={"border border-black"}></td>;
+                            return (
+                              <td
+                                key={`ch-${index}`}
+                                className={"bg-white"}
+                              ></td>
+                            );
                           return (
                             <td
-                              className={
-                                "border border-black font-displaySemiBold p-2"
-                              }
+                              key={`ch-${index}`}
+                              className={`border border-black font-displaySemiBold p-2 `}
                             >
                               {moment(
                                 `${moment().format(
@@ -156,7 +177,7 @@ function RoutinePage({
                           );
                         })}
                       </tr>
-                      <tr>
+                      <tr key={`r2-${key}`}>
                         {isFirstRow && (
                           <td
                             rowSpan={isFirstRow ? 1 : 2}
@@ -167,8 +188,12 @@ function RoutinePage({
                         )}
                         {new Array(maxColumn).fill(" ").map((_, index) => {
                           const activity = e?.activities[index];
+                          if (!activity) return;
                           return (
-                            <td className={"border border-black p-2"}>
+                            <td
+                              key={index}
+                              className={"border border-black p-2"}
+                            >
                               <div className={"flex flex-col"}>
                                 <span className={"font-displaySemiBold"}>
                                   {activity?.type ==
@@ -177,36 +202,34 @@ function RoutinePage({
                                     : subjectOptionsObject[activity?.subject_id]
                                         ?.name}
                                 </span>
-                                {isStaffMode && activity?.assigned_to && (
+                                {isGradeMode && activity?.assigned_to && (
                                   <span>
                                     {getFullNameHandler(
-                                      staffOptionsObject?.[
+                                      usersOptionsObject?.[
                                         activity?.assigned_to
-                                      ] || {
-                                        first_name:
-                                          usersOptionsObject?.[
+                                      ]?.name
+                                        ? {
+                                            first_name:
+                                              usersOptionsObject?.[
+                                                activity?.assigned_to
+                                              ]?.name,
+                                          }
+                                        : staffOptionsObject?.[
                                             activity?.assigned_to
-                                          ]?.name,
-                                      },
+                                          ],
                                     )}
                                   </span>
                                 )}
                                 {(isOwnAssignedMode || isStaffMode) && (
-                                  <div className={"flex items-center gap-1"}>
-                                    <span>
-                                      {
-                                        gradeOptionsObject?.[activity?.grade_id]
-                                          ?.name
-                                      }
-                                    </span>
-                                    <span>
-                                      {
-                                        sectionOptionsObject?.[
-                                          activity?.section_id
-                                        ]?.name
-                                      }
-                                    </span>
-                                  </div>
+                                  <span>
+                                    {getFormattedGradeLabelHandler({
+                                      showLabel: true,
+                                      grade_id: activity?.grade_id,
+                                      section_id: activity?.section_id,
+                                      level_id: activity?.level_id,
+                                      stream_id: activity?.stream_id,
+                                    })}
+                                  </span>
                                 )}
                               </div>
                             </td>

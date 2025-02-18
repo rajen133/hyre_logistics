@@ -47,6 +47,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     fiscalYearOptionsObject: {},
   },
   options: {
+    gradeRoutineOptions: [],
     schoolOptions: [],
     inventoryProductOptions: [],
     inventoryVendorOptions: [],
@@ -77,6 +78,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     fiscalYearOptions: [],
   },
   handlers: {
+    async getGradeRoutineOptionsHandler() {},
     getSchoolOptionsHandler() {},
     getFiscalYearOptionsHandler() {},
     getInventoryProductOptionHandler() {},
@@ -128,6 +130,8 @@ const OptionProvider = ({ children }) => {
   const [schoolOptionsObject, setSchoolOptionsObject] = useState({});
   const [fiscalYearOptionsObject, setFiscalYearOptionsObject] = useState({});
   const [smsPackageOptions, setSMSPackageOptions] = useState([]);
+  const [gradeRoutineOptions, setGradeRoutineOptions] = useState([]);
+
   const [staffOptions, setStaffOptions] = useState([]);
   const [gradeOptions, setGradeOptions] = useState([]);
   const [subjectOptions, setSubjectOptions] = useState([]);
@@ -201,6 +205,12 @@ const OptionProvider = ({ children }) => {
           }
         });
         setFiscalYearOptionsObject(object);
+      } catch (err) {}
+    },
+    async getGradeRoutineOptionsHandler() {
+      try {
+        const res = await getApi(apiUrl.routine.get_lists);
+        setGradeRoutineOptions(res?.data);
       } catch (err) {}
     },
     getSchoolOptionsHandler: async () => {
@@ -683,6 +693,7 @@ const OptionProvider = ({ children }) => {
       provinceOptions,
       fiscalYearOptions,
       schoolOptions,
+      gradeRoutineOptions,
     },
     handlers,
   };

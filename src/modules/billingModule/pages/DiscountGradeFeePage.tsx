@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 
 import {
   DiscountAmountTypeEnum,
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   StudentInterface,
 } from "interfaces";
 import { Form, Formik, FormikBag } from "formik";
@@ -20,7 +20,7 @@ function DiscountGradeFeePage() {
   const [selectedStudentDetails, setSelectedStudentDetails] =
     useState<Partial<StudentInterface>>();
   const [gradeDetails, setGradeDetails] =
-    useState<Partial<GradeGroupFieldInterface>>();
+    useState<Partial<GradeGroupFormFieldInterface>>();
   const {
     state: { fiscalActiveYear },
   } = useContext(AppContext);

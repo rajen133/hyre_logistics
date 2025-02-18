@@ -43,9 +43,11 @@ export enum BookQueryTypeEnum {
 }
 export enum IconTypeEnum {
   ADD = "ADD",
+  EYE = "EYE",
   INVENTORY = "INVENTORY",
   TENANT = "TENANT",
   PAYROLL = "PAYROLL",
+  SECURE = "SECURE",
   BARCODE = "BARCODE",
   REPORT = "REPORT",
   PDF = "PDF",
@@ -99,6 +101,7 @@ export enum IconTypeEnum {
   JOURNAL = "JOURNAL",
   Images = "Images",
   SETTING = "SETTING",
+  FEEDBACK_SUGGESTIONS = "FEEDBACK_SUGGESTIONS",
   EDIT = "EDIT",
   CLOSE = "CLOSE",
   BUILDING = "BUILDING",

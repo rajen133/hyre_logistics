@@ -36,12 +36,12 @@ export default function ModalComponent({
           style={{ width: width }}
           onClick={(e) => e?.stopPropagation()}
           className={`bg-white ${
-            width || "min-w-[40vw]"
+            width || "min-w-[40vw] max-w-[50vw]"
           }  rounded-md p-5 mt-20`}
         >
           <div className="flex justify-between items-center border-b-2 pb-2">
             <span
-              className={`font-bold ${
+              className={`font-displaySemiBold ${
                 titleFontSize || "text-[18px]"
               } text-primary`}
             >
@@ -56,7 +56,7 @@ export default function ModalComponent({
                   data-testid={"box-modal-close-button"}
                   className={`${
                     !closeSize && "text-[40px]"
-                  } text-gray-300 cursor-pointer`}
+                  } text-gray-400 cursor-pointer`}
                   onClick={() => closeHandler()}
                 />
               ))}

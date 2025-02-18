@@ -5,21 +5,19 @@ import { TableComponent } from "components";
 import { AcademicHistoryInterface, TableColumnInterface } from "interfaces";
 
 import { StudentContext } from "../context";
+import { useAuthorizationHook, useOptionHook } from "hooks";
 
 function AcademicHistoryTab() {
   const {
-    optionObjects: {
-      yearOptionsObject,
-      gradeOptionsObject,
-      sectionOptionsObject,
-      houseOptionsObject,
-    },
+    optionObjects: { yearOptionsObject, houseOptionsObject },
   } = useContext(OptionContext);
+  const { getFormattedGradeLabelHandler } = useOptionHook();
   const {
     state: { profileDetails },
   } = useContext(AppContext);
   const { studentDetails } = useContext(StudentContext);
   function AcademicHistoryColumn(): TableColumnInterface<AcademicHistoryInterface>[] {
+    const { showHouse } = useAuthorizationHook();
     return [
       {
         title: "S.N",
@@ -36,18 +34,20 @@ function AcademicHistoryTab() {
       {
         title: "Grade",
         render(renderData) {
-          return <>{gradeOptionsObject[renderData?.grade_id]?.name || "-"}</>;
-        },
-      },
-      {
-        title: "Section",
-        render(renderData) {
           return (
-            <>{sectionOptionsObject[renderData?.section_id]?.name || "-"}</>
+            <span>
+              {getFormattedGradeLabelHandler({
+                showLabel: true,
+                grade_id: renderData?.grade_id,
+                section_id: renderData?.section_id,
+                level_id: renderData?.level_id,
+                stream_id: renderData?.stream_id,
+              })}
+            </span>
           );
         },
       },
-      profileDetails?.preference?.features?.show_house && {
+      showHouse && {
         title: "House",
         render(renderData) {
           return <>{houseOptionsObject[renderData?.house_id]?.name || "-"}</>;

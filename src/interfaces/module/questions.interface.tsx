@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "./utils.interface";
+import { GradeGroupFormFieldInterface } from "./utils.interface";
 
 export interface QuestionCategoryInterface {
   id: string;
@@ -20,7 +20,7 @@ export interface AnswersInterface {
   answer_image?: string;
 }
 
-export interface QuestionInterface extends GradeGroupFieldInterface {
+export interface QuestionInterface extends GradeGroupFormFieldInterface {
   id: string;
   type: QuestionTextTypeEnum;
   subject_id: string;

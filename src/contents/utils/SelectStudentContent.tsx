@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
+import { GradeGroupFormFieldInterface, StudentInterface } from "interfaces";
 import { Form, Formik, useFormikContext } from "formik";
 import { GradeGroupForm } from "contents";
 import { useOptionHook } from "hooks";
@@ -9,11 +9,11 @@ import { DisplayImageComponent, MyTextField } from "components";
 interface propsInterface {
   onStudentSelectHandler?(
     student_id: string,
-    grade_details?: Partial<GradeGroupFieldInterface>,
+    grade_details?: Partial<GradeGroupFormFieldInterface>,
     selectedStudentDetails?: StudentInterface,
   ): any;
 }
-interface selectStudentFormInterface extends GradeGroupFieldInterface {
+interface selectStudentFormInterface extends GradeGroupFormFieldInterface {
   search_text: string;
   selected_student: string;
 }

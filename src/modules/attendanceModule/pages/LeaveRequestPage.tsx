@@ -84,6 +84,11 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
   return (
     <PageTemplate
       title={isForStaff ? "Staff Leave Requests" : "Student Leave Requests"}
+      breadcrumb={[
+        {
+          name: "Leave Request",
+        },
+      ]}
     >
       <div className={"flex flex-col gap-5"}>
         <FilterComponent
@@ -147,6 +152,10 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
         />
         {activeRowModal && (
           <LeaveRequestDetailsModal
+            onSubmitHandler={() => {
+              getListsHandler(query);
+              setActiveRowModal(null);
+            }}
             id={activeRowModal}
             isForStaff={isForStaff}
             closeHandler={() => setActiveRowModal(null)}

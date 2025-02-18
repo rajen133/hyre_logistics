@@ -128,11 +128,11 @@ function StudentPage() {
     return [
       ...students?.map((e, key) => ({
         ...e,
-        section_id: sectionOptionsObject[e?.section_id]?.name,
-        house_id: houseOptionsObject[e?.house_id]?.name,
-        grade_id: gradeOptionsObject[e?.grade_id]?.name,
-        level_id: gradeLevelOptionsObject[e?.level_id]?.name,
-        stream_id: streamOptionsObject[e?.stream_id]?.name,
+        section: sectionOptionsObject[e?.section_id]?.name,
+        house: houseOptionsObject[e?.house_id]?.name,
+        grade: gradeOptionsObject[e?.grade_id]?.name,
+        level: gradeLevelOptionsObject[e?.level_id]?.name,
+        stream: streamOptionsObject[e?.stream_id]?.name,
         nationality: informationOptionsObject[e?.nationality]?.sub_category,
       })),
     ];

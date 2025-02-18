@@ -38,19 +38,19 @@ input::placeholder {
   @apply ring-transparent outline-none
 }
 
-input[type="time"],input[type="date"],input[type="datetime-local"] {
-  position: relative;
-}
+/*input[type="time"],input[type="date"],input[type="datetime-local"] {*/
+/*  !*position: relative;*!*/
+/*}*/
 
-::-webkit-calendar-picker-indicator {
-  display: block;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: 100%;
-  position: absolute;
-  background: transparent;
-}
+/*::-webkit-calendar-picker-indicator {*/
+/*  display: block;*/
+/*  top: 0;*/
+/*  right: 0;*/
+/*  height: 100%;*/
+/*  width: 100%;*/
+/*  position: absolute;*/
+/*  background: transparent;*/
+/*}*/
 .ql-container {
   min-height: 10rem;
   height: 100%;

@@ -159,6 +159,13 @@ export default {
       `/payroll/api/v1/leaves/${id}/approve`,
     delete_leaveRequest: (id: string) => `/payroll/api/v1/leaves/${id}`,
   },
+  suggestionFeedback: {
+    get_lists: "/record/api/v1/suggestion-feedbacks",
+    post_create: "/record/api/v1/suggestion-feedbacks",
+    get_details: (id: string) => `/record/api/v1/suggestion-feedbacks/${id}`,
+    put_edit: (id: string) => `/record/api/v1/suggestion-feedbacks/${id}`,
+    delete: (id: string) => `/record/api/v1/suggestion-feedbacks/${id}`,
+  },
   result: {
     get_list: "/exam/api/v1/results",
     post_reportCard: "/exam/api/v1/results/report-card",

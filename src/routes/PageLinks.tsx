@@ -127,6 +127,12 @@ const PageLinks = {
     create: "/notification/notices/create",
     edit: (id: string) => `/notification/notices/edit/${id}`,
   },
+  feedbackSuggestion: {
+    list: "/feedback-suggestions",
+    create: "/feedback-suggestions/create",
+    edit: (id: string) => `/feedback-suggestions/edit/${id}`,
+    details: (id: string) => `/feedback-suggestions/details/${id}`,
+  },
   notification: {
     list: "/notification",
     myNotification: "/notification/my-notification",

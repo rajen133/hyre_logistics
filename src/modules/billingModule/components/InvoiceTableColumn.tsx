@@ -6,7 +6,7 @@ import {
   TableColumnInterface,
 } from "interfaces";
 import { OptionContext } from "context";
-import { useAuthorizationHook } from "hooks";
+import { useAuthorizationHook, useOptionHook } from "hooks";
 import { MyMoreOptionButton } from "components";
 
 import { InvoiceContext } from "../context";
@@ -34,7 +34,7 @@ function InvoiceTableColumn(
   } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.INVOICE_DELETE);
-
+  const { getFormattedGradeLabelHandler } = useOptionHook();
   return [
     {
       title: "S.N",
@@ -80,7 +80,14 @@ function InvoiceTableColumn(
         if (gradeDetails?.stream_id) {
           name.concat(` ${streamOptionsObject[gradeDetails?.stream_id]?.name}`);
         }
-        return <span>{name}</span>;
+        return (
+          <span>
+            {getFormattedGradeLabelHandler({
+              grade_id: gradeDetails?.grade_id,
+              showLabel: true,
+            })}
+          </span>
+        );
       },
     },
     {

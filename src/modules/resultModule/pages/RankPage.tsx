@@ -11,7 +11,7 @@ import {
   TableComponent,
   UserTableProfile,
 } from "components";
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 import { GradeGroupFormik } from "utils";
 import { useOptionHook } from "hooks";
 import { ReportCardInterface } from "../interfaces";
@@ -31,7 +31,7 @@ function RankPage() {
     optionObjects: { examOptionsObject },
   } = useContext(OptionContext);
   const [selectedGrade, setSelectedGrade] = useState<
-    Partial<GradeGroupFieldInterface>
+    Partial<GradeGroupFormFieldInterface>
   >({
     year_id: "",
     grade_id: "",

@@ -1,5 +1,5 @@
 import * as yup from "yup";
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 
 export const ChangePasswordFormik = {
   initialValues: {
@@ -16,9 +16,9 @@ export const ChangePasswordFormik = {
 
 export const GradeGroupFormik = {
   initialValue: (
-    values?: Partial<GradeGroupFieldInterface>,
+    values?: Partial<GradeGroupFormFieldInterface>,
     hideMiscField?: boolean,
-  ): Partial<GradeGroupFieldInterface> => {
+  ): Partial<GradeGroupFormFieldInterface> => {
     return {
       ...(values?.year_id ? { year_id: values?.year_id } : {}),
       ...(values?.grade_id ? { grade_id: values?.grade_id } : {}),

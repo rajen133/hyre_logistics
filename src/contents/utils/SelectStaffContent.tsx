@@ -5,7 +5,6 @@ import { getFullNameHandler, searchArrayObjectHandler } from "utils";
 import * as yup from "yup";
 import { DisplayImageComponent, MyTextField } from "components";
 import { OptionContext } from "context";
-import { useSearchParams } from "react-router-dom";
 import { usePageQueryHook } from "hooks";
 interface PropsInterface {
   onSelectCallback?(details?: StaffInterface): any;

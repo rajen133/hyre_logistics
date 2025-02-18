@@ -17,7 +17,7 @@ import { MySelectField } from "components";
 import { AppContext, OptionContext } from "context";
 import {
   CountryEnum,
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   GradeInterface,
   YearTypeEnum,
 } from "interfaces";
@@ -63,7 +63,8 @@ function GradeGroupForm({
   shouldNotValidateField,
   showAttendanceSubject,
 }: PropsInterface) {
-  let { values, setFieldValue } = useFormikContext<GradeGroupFieldInterface>();
+  let { values, setFieldValue } =
+    useFormikContext<GradeGroupFormFieldInterface>();
 
   const {
     options: { yearOptions, gradeOptions, fiscalYearOptions },

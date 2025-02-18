@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "./utils.interface";
+import { GradeGroupFormFieldInterface } from "./utils.interface";
 import { GenderTypeEnum } from "../system";
 
 export interface StudentDocumentInterface {
@@ -26,6 +26,9 @@ export interface AcademicHistoryInterface {
   registration_no: string;
   house_id: string;
   stream: string;
+  stream_id?: string;
+  level_id?: string;
+
   symbol_no: string;
   roll_no: string;
   schooling_source: string;
@@ -34,7 +37,7 @@ export interface AcademicHistoryInterface {
   gpa: number;
   percentage: number;
 }
-export interface StudentInterface extends GradeGroupFieldInterface {
+export interface StudentInterface extends GradeGroupFormFieldInterface {
   id: string;
   // general details
   first_name: string;

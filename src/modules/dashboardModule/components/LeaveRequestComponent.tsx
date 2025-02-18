@@ -60,15 +60,11 @@ function LeaveRequestCard({ details }: { details: LeaveRequestInterface }) {
             <UserTableProfile
               details={{
                 firstName: details?.requested_by?.name,
-                // profile:details?.requested_by?.
-              }}
-              configuration={{
-                size: "sm",
               }}
             />
-            <span className={"text-[12px]"}>{details?.date}</span>
+            <span className={"text-[14px]"}>{details?.date}</span>
           </div>
-          <span className={"text-[14px]  truncate"}>{details?.remarks}</span>
+          <span className={"text-[16px]  truncate"}>{details?.remarks}</span>
         </div>
       </div>
       {isModalOpen && (

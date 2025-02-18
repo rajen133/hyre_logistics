@@ -8,7 +8,7 @@ import { useConfirmHook } from "hooks";
 import {
   FiscalMonthEnum,
   GradeFeeInterface,
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   HandlerCallbackInterface,
   StudentBillDiscountInterface,
 } from "interfaces";
@@ -19,7 +19,7 @@ interface ContextInterface {
     f_year_id: string,
     student_id: string,
     months: FiscalMonthEnum[],
-    gradeDetails: Partial<GradeGroupFieldInterface>,
+    gradeDetails: Partial<GradeGroupFormFieldInterface>,
   ): Promise<GradeFeeAlongWithDiscountInterface[]>;
   studentDiscountHandler(values: any, callback: HandlerCallbackInterface): any;
 }
@@ -29,7 +29,7 @@ export const DiscountFeeContext = createContext<ContextInterface>({
     f_year_id: string,
     student_id: string,
     months: FiscalMonthEnum[],
-    gradeDetails: GradeGroupFieldInterface,
+    gradeDetails: GradeGroupFormFieldInterface,
   ) {
     return [];
   },
@@ -47,7 +47,7 @@ const DataContextProvider = ({ children }) => {
     f_year_id: string,
     student_id: string,
     months: FiscalMonthEnum[],
-    gradeDetails: GradeGroupFieldInterface,
+    gradeDetails: GradeGroupFormFieldInterface,
   ) => {
     try {
       let discountRes = await getApi(apiUrl.student_discount.get_lists, {

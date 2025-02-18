@@ -1,7 +1,7 @@
 import React, { useContext, useState } from "react";
 
 import {
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   PaymentInterface,
   StudentInterface,
 } from "interfaces";
@@ -20,7 +20,7 @@ function InvoicePaymentPage() {
   const [selectedStudentDetails, setSelectedStudentDetails] =
     useState<Partial<StudentInterface>>();
   const [gradeDetails, setGradeDetails] =
-    useState<Partial<GradeGroupFieldInterface>>();
+    useState<Partial<GradeGroupFormFieldInterface>>();
   const {
     state: { fiscalActiveYear },
   } = useContext(AppContext);

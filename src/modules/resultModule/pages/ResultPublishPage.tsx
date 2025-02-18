@@ -6,7 +6,7 @@ import { PageTemplate } from "templates";
 import { OptionContext } from "context";
 import { AD_BSForm, GradeGroupForm } from "contents";
 import { decodeGradeExamOptionsHandler } from "utils";
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 import { FormSubmitButtonsComponent, MySelectField } from "components";
 
 import { ResultDataContext } from "../context";
@@ -52,7 +52,7 @@ function ResultPublishPage() {
   );
 }
 function ResultPublishForm() {
-  const { values } = useFormikContext<GradeGroupFieldInterface>();
+  const { values } = useFormikContext<GradeGroupFormFieldInterface>();
   const {
     optionObjects: { examOptionsObject },
   } = useContext(OptionContext);
@@ -69,7 +69,7 @@ function ResultPublishForm() {
           selectOptions: decodeGradeExamOptionsHandler(
             gradeExamOptions,
             examOptionsObject,
-            true
+            true,
           ),
         }}
         isRequired

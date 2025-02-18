@@ -4,7 +4,7 @@ import { Form, Formik } from "formik";
 
 import {
   AccessControlAddEnum,
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   TeachingDetailsInterface,
 } from "interfaces";
 import { GradeGroupFormik } from "utils";
@@ -25,7 +25,7 @@ function TeachingDetailsPage() {
     handlers: { editTeachingDetailsHandler, getTeachingDetailsHandler },
   } = useContext(StaffContext);
   const [filterQuery, setFilterQuery] = useState<
-    Partial<GradeGroupFieldInterface>
+    Partial<GradeGroupFormFieldInterface>
   >({});
 
   const submitHandler = async (formikValues: any, actions: any) => {

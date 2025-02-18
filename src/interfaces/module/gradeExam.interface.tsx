@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "./utils.interface";
+import { GradeGroupFormFieldInterface } from "./utils.interface";
 import { marksType } from "./grade.interface";
 
 export interface GradeExamDetailsInterface {
@@ -11,7 +11,7 @@ export interface GradeExamDetailsInterface {
   pass_marks: Partial<marksType>;
   full_marks: Partial<marksType>;
 }
-export interface GradeExamInterface extends GradeGroupFieldInterface {
+export interface GradeExamInterface extends GradeGroupFormFieldInterface {
   id: string;
   exam_id: string;
   details: GradeExamDetailsInterface[];

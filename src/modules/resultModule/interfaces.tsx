@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
+import { GradeGroupFormFieldInterface, StudentInterface } from "interfaces";
 
 export interface ResultsRowInterface extends StudentInterface {
   student_id?: string;
@@ -9,7 +9,7 @@ export interface ResultsRowInterface extends StudentInterface {
     cas?: number;
   };
 }
-export interface ResultFormikInterface extends GradeGroupFieldInterface {
+export interface ResultFormikInterface extends GradeGroupFormFieldInterface {
   subject_id: string;
   exam_id: string;
   marks_category: string;
@@ -86,7 +86,8 @@ export interface ReportExamSubjectsInterface {
   haveCAS: boolean;
 }
 
-export interface LedgerFilterFormInterface extends GradeGroupFieldInterface {
+export interface LedgerFilterFormInterface
+  extends GradeGroupFormFieldInterface {
   exam_id: string;
   show_mark_obtained?: boolean;
   show_grade_point?: boolean;

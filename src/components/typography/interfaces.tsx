@@ -23,11 +23,12 @@ export interface UserTableProfileInterface {
     lastName?: string;
     profile?: string;
     role?: string;
-    user_name?: string;
+    userName?: string;
   };
   configuration?: {
     show_role?: boolean;
-    show_user_name?: boolean;
+    showBgColor?: boolean;
+    showUserName?: boolean;
     size?: "sm" | "default";
   };
   onClick?(): any;

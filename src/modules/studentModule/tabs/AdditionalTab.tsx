@@ -14,30 +14,36 @@ function AdditionalTab() {
               name={"Status"}
               value={HealthOptionObj[studentDetails?.status] || "-"}
             />
-            <div className={"input_container"}>
-              <span className={"font-semibold text-black text-[14px]"}>
-                Diseases
-              </span>
-              <ul>
-                {studentDetails?.disease?.map((e, key) => {
-                  return <li key={key}>{e}</li>;
-                })}
-              </ul>
-            </div>
-            <div className={"input_container"}>
-              <span className={"font-semibold text-black text-[14px]"}>
-                Medications
-              </span>
-              <ul>
-                {studentDetails?.medications?.map((e, key) => {
-                  return <li key={key}>{e}</li>;
-                })}
-              </ul>
-            </div>
-            <NameValueComponent
-              name={"Notes"}
-              value={studentDetails?.notes || "-"}
-            />
+            {studentDetails?.disease?.length > 0 && (
+              <div className={"input_container"}>
+                <span className={"font-displaySemiBold text-black text-[14px]"}>
+                  Diseases
+                </span>
+                <ul>
+                  {studentDetails?.disease?.map((e, key) => {
+                    return <li key={key}>{e}</li>;
+                  })}
+                </ul>
+              </div>
+            )}
+            {studentDetails?.medications?.length > 0 && (
+              <div className={"input_container"}>
+                <span className={"font-displaySemiBold text-black text-[14px]"}>
+                  Medications
+                </span>
+                <ul>
+                  {studentDetails?.medications?.map((e, key) => {
+                    return <li key={key}>{e}</li>;
+                  })}
+                </ul>
+              </div>
+            )}
+            {studentDetails?.notes && (
+              <NameValueComponent
+                name={"Notes"}
+                value={studentDetails?.notes || "-"}
+              />
+            )}
           </div>
         </div>
       </FormWrapperComponent>

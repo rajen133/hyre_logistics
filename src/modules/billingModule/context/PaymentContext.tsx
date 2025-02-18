@@ -6,7 +6,7 @@ import { apiUrl } from "utils";
 import { AppContext } from "context";
 import {
   FiscalMonthEnum,
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   HandlerCallbackInterface,
   PaymentInterface,
 } from "interfaces";
@@ -19,7 +19,7 @@ interface ContextInterface {
     year_id: string,
     student_id: string,
     months: FiscalMonthEnum[],
-    gradeDetails: Partial<GradeGroupFieldInterface>,
+    gradeDetails: Partial<GradeGroupFormFieldInterface>,
   ): Promise<InvoiceAlongWithPaymentInterface[]>;
   getInvoicePaymentHandler(invoiceId: string): Promise<PaymentInterface[]>;
   paymentHandler(values: any, callback: HandlerCallbackInterface): any;
@@ -62,7 +62,7 @@ const DataContextProvider = ({ children }) => {
     f_year_id: string,
     student_id: string,
     months: FiscalMonthEnum[],
-    gradeDetails: GradeGroupFieldInterface,
+    gradeDetails: GradeGroupFormFieldInterface,
   ) => {
     try {
       let payments = await getApi(apiUrl.payment.get_list, {

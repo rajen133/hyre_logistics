@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "./utils.interface";
+import { GradeGroupFormFieldInterface } from "./utils.interface";
 import { FiscalMonthEnum } from "../system";
 import { StudentInterface } from "./student.interface";
 import { RoleTypeEnum } from "./profile.interface";
@@ -11,7 +11,7 @@ export interface FeeCategoryInterface {
   is_taxable?: boolean;
 }
 export interface StudentBillDiscountInterface
-  extends Partial<GradeGroupFieldInterface> {
+  extends Partial<GradeGroupFormFieldInterface> {
   id?: string;
   fee_category_id?: string;
   student_id?: string;
@@ -25,7 +25,7 @@ export interface StudentBillDiscountInterface
   discount?: number; // can be in percentage or amount
 }
 export interface StudentBillDiscountInterface
-  extends Partial<GradeGroupFieldInterface> {
+  extends Partial<GradeGroupFormFieldInterface> {
   id?: string;
   fee_category_id?: string;
   student_id?: string;
@@ -39,7 +39,7 @@ export interface StudentBillDiscountInterface
   discount?: number; // can be in percentage or amount
 }
 
-export interface GradeFeeInterface extends GradeGroupFieldInterface {
+export interface GradeFeeInterface extends GradeGroupFormFieldInterface {
   id?: string;
   fee_category_id: string;
   amount: number;
@@ -118,7 +118,8 @@ export enum TransactionTypeEnum {
   CREDIT = "cr",
   DEBIT = "dr",
 }
-export interface PaymentInterface extends Partial<GradeGroupFieldInterface> {
+export interface PaymentInterface
+  extends Partial<GradeGroupFormFieldInterface> {
   id: string;
   type: TransactionTypeEnum;
   month: FiscalMonthEnum;
@@ -154,7 +155,7 @@ export enum BillSettingScopeEnum {
   GRADE = "grade",
   INDIVIDUAL = "individual",
 }
-export interface BillSettingInterface extends GradeGroupFieldInterface {
+export interface BillSettingInterface extends GradeGroupFormFieldInterface {
   id: string;
   type: BillSettingTypeEnum;
   scope: BillSettingScopeEnum;

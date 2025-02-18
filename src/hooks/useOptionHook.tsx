@@ -8,7 +8,7 @@ import {
   EventInterface,
   EventTypeEnum,
   GradeExamInterface,
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   GradeSubjectInterface,
   InformationEnum,
   InformationInterface,
@@ -25,7 +25,7 @@ import ApiUrl from "../utils/apiUrl";
 import moment from "moment";
 import { AssignOptionalSubjectInterface } from "../modules/studentModule/interfaces";
 
-interface PropsInterface extends Partial<GradeGroupFieldInterface> {
+interface PropsInterface extends Partial<GradeGroupFormFieldInterface> {
   fetchGradeSubject?: boolean;
   fetchGradeExam?: boolean;
   fetchGradeTeachingDetails?: boolean;
@@ -66,9 +66,14 @@ function UseOptionHook(props?: PropsInterface) {
       districtOptions,
       localLevelOptions,
     },
-    optionObjects: { gradeLevelOptionsObject, streamOptionsObject },
+    optionObjects: {
+      gradeLevelOptionsObject,
+      streamOptionsObject,
+      gradeOptionsObject,
+      sectionOptionsObject,
+    },
   } = useContext(OptionContext);
-  const { checkHaveAccess } = useAuthorizationHook();
+  const { checkHaveAccess, showLevel, showStream } = useAuthorizationHook();
   const canViewSubject = checkHaveAccess(
     PermissionEnum.VIEW_SUBJECT,
     null,
@@ -388,7 +393,7 @@ function UseOptionHook(props?: PropsInterface) {
   };
 
   const getStudentOptionalSubjectsHandler = async (
-    gradeDetails: GradeGroupFieldInterface,
+    gradeDetails: GradeGroupFormFieldInterface,
   ): Promise<{
     [name: string]: string[];
   }> => {
@@ -417,12 +422,48 @@ function UseOptionHook(props?: PropsInterface) {
     return localLevelOptions?.filter((e) => e?.district_id === districtId);
   };
 
+  const getFormattedGradeLabelHandler = ({
+    grade_id,
+    level_id,
+    section_id,
+    showLabel,
+    stream_id,
+  }: {
+    showLabel?: boolean;
+    grade_id: string;
+    stream_id?: string;
+    section_id?: string;
+    level_id?: string;
+  }): string => {
+    const gradeDetails = gradeOptionsObject?.[grade_id];
+    const sectionDetails = sectionOptionsObject?.[section_id];
+    const streamDetails = streamOptionsObject?.[stream_id];
+    const levelDetails = gradeLevelOptionsObject?.[level_id];
+    let name = `${showLabel ? "Class" : ""} ${
+      gradeDetails?.code || gradeDetails?.name || ""
+    }`;
+    //  add section details
+    if (section_id && sectionDetails) {
+      name += `, ${showLabel ? "Section" : ""} ${sectionDetails?.code}`;
+    }
+    //  add stream  have
+    if (stream_id && showStream && streamDetails) {
+      name += `, ${showLabel ? "Stream" : ""} ${streamDetails?.name}`;
+    }
+    //  add level  have
+    if (level_id && showLevel && levelDetails) {
+      name += `, ${showLabel ? "Level" : ""} ${streamDetails?.name}`;
+    }
+    return name;
+  };
+
   return {
     gradeSubjectOptions,
     gradeExamOptions,
     students,
     gradeTeachingList,
     canSelectGradeRelated,
+    getFormattedGradeLabelHandler,
     getGradeStudentHandler,
     getInformationOptionHandler,
     getSectionOptionsHandler,

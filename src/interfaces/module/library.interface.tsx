@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 export interface RoomInterface {
   id: string;
   name: string;
@@ -40,7 +40,7 @@ interface BookReserveReturnInterface {
   reserved_till?: string;
 }
 export interface BookInterface
-  extends GradeGroupFieldInterface,
+  extends GradeGroupFormFieldInterface,
     Partial<BookReserveReturnInterface> {
   id: string;
   name: string;

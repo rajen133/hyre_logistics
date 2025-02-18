@@ -45,7 +45,7 @@ function PaginationComponent({
       <ReactPaginate
         forcePage={currentPage - 1}
         pageLinkClassName={`flex items-center justify-center h-[35px] w-[35px]`}
-        activeClassName={`cursor-pointer flex items-center justify-center bg-primary text-white rounded-xl h-[35px] w-[35px] `}
+        activeClassName={`cursor-pointer flex items-center justify-center bg-primary text-white rounded-md h-[35px] w-[35px] `}
         pageClassName={`cursor-pointer  text-black`}
         disabledClassName={`cursor-pointer  `}
         breakClassName={"item break-md "}

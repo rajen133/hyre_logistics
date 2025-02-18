@@ -11,7 +11,7 @@ import {
 import { GradeGroupForm } from "contents";
 import { GradeGroupFormik } from "utils";
 import { Form, Formik, useFormikContext } from "formik";
-import { GradeGroupFieldInterface, StudentInterface } from "interfaces";
+import { GradeGroupFormFieldInterface, StudentInterface } from "interfaces";
 
 import { StudentContext } from "../context";
 import {
@@ -28,7 +28,7 @@ function AssignStudentRollNumberPage() {
     handlers: { assignRollNumberHandler, getStudentsHandler },
   } = useContext(StudentContext);
   const [selectedQuery, setSelectedQuery] = useState<
-    Partial<GradeGroupFieldInterface>
+    Partial<GradeGroupFormFieldInterface>
   >({});
 
   const updateTypeOptions = [

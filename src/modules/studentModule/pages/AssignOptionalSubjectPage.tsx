@@ -3,7 +3,7 @@ import React, { useContext, useMemo, useState } from "react";
 import { PageTemplate } from "templates";
 import { Form, Formik } from "formik";
 import { GradeGroupFormik } from "utils";
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 import { FilterComponent, FormSubmitButtonsComponent } from "components";
 
 import { StudentContext } from "../context";
@@ -21,7 +21,7 @@ function AssignOptionalSubjectPage() {
     handlers: { getStudentsHandler, assignOptionalSubjectHandler },
   } = useContext(StudentContext);
   const [selectedQuery, setSelectedQuery] = useState<
-    Partial<GradeGroupFieldInterface>
+    Partial<GradeGroupFormFieldInterface>
   >({});
 
   const onFilterHandler = async (values: any) => {

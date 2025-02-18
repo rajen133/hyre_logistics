@@ -76,8 +76,19 @@ export default function MyTextAreaField({
           placeholder={props?.placeholder || "Type here..."}
         />
       )}
-
-      {isError && <span className="input_textError">* {meta.error}</span>}
+      {isError && meta?.error?.trim() && (
+        <span
+          className={`input_textError ${
+            inputSize === "sm"
+              ? "text-[12px]"
+              : inputSize === "md"
+                ? "text-[14px]"
+                : "text-[16px]"
+          } `}
+        >
+          * {meta.error}
+        </span>
+      )}
     </div>
   );
 }

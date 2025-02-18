@@ -1,7 +1,11 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
 
-import { BusinessPermissionEnum, LeaveRequestStatusEnum } from "interfaces";
-import { useAuthorizationHook, useDateHook } from "hooks";
+import {
+  BusinessPermissionEnum,
+  LeaveRequestInterface,
+  LeaveRequestStatusEnum,
+} from "interfaces";
+import { useAuthorizationHook, useDateHook, useOptionHook } from "hooks";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
 
@@ -9,10 +13,10 @@ import { BoxModal, MyButton, MyTextAreaInput } from "components";
 import {
   AppContext,
   OptionContext,
-  StudentLeaveRequestContext,
   StaffLeaveRequestContext,
+  StudentLeaveRequestContext,
 } from "context";
-import { getFullNameHandler, decodeLeaveRequestStatus } from "utils";
+import { decodeLeaveRequestStatus, getFullNameHandler } from "utils";
 
 function LeaveRequestDetailsModal({
   id,
@@ -34,101 +38,81 @@ function LeaveRequestDetailsModal({
   if (isForStaff) {
     lists = staffLists;
   }
-
   const { systemFormatDate } = useDateHook();
   const {
     optionObjects: {
-      sectionOptionsObject,
-      gradeLevelOptionsObject,
-      streamOptionsObject,
       gradeOptionsObject,
       userLevelOptionsObject,
       staffOptionsObject,
     },
   } = useContext(OptionContext);
-  const details = lists?.find((e) => e?.id == id);
+  const details = useMemo(() => {
+    return lists?.find((e) => e?.id == id);
+  }, [lists]);
   if (!details) return <></>;
   const { text, color } = decodeLeaveRequestStatus(details?.status);
   const isApproved = details?.status === LeaveRequestStatusEnum.APPROVED;
   const isDeclined = details?.status === LeaveRequestStatusEnum.DECLINED;
-
-  const gradeDetails = `${
-    details?.requested_by?.level_id
-      ? `${
-          gradeLevelOptionsObject?.[details?.requested_by?.level_id]?.name ||
-          "-"
-        }`
-      : ""
-  }${
-    details?.requested_by?.stream_id
-      ? `-${
-          streamOptionsObject?.[details?.requested_by?.stream_id]?.name || "-"
-        }`
-      : ""
-  }${
-    details?.requested_by?.section_id
-      ? `-${
-          sectionOptionsObject?.[details?.requested_by?.section_id]?.name || "-"
-        }`
-      : ""
-  }`;
+  const { getFormattedGradeLabelHandler } = useOptionHook();
   const requestedLevel =
     userLevelOptionsObject[details?.requested?.position_id]?.level;
   const staffDetails = staffOptionsObject?.[details?.staff_id];
+  const Details = {
+    Status: (
+      <div className={"flex items-start"}>
+        <div
+          style={{
+            backgroundColor: color,
+          }}
+          className={`text-[12px] rounded-sm px-2 py-1 text-white`}
+        >
+          {text}
+        </div>
+      </div>
+    ),
+    ...(isForStaff &&
+      details?.requested?.name && {
+        "Requested To": (
+          <span className={"col-span-2"}>
+            {details?.requested?.name || "-"}
+          </span>
+        ),
+      }),
+    ...((isDeclined || isApproved) && {
+      [isDeclined ? "Approved By" : "Declined By"]: (
+        <span className={"col-span-2"}>{details?.approved?.name || "-"}</span>
+      ),
+    }),
+  };
   return (
     <BoxModal
       width={500}
       title={"Leave Request Details"}
       closeHandler={() => closeHandler()}
     >
-      <div className={"flex flex-col gap-5"}>
-        <div className={" bg-white rounded-md text-[14px]"}>
-          <div className={"grid grid-cols-3 items-center border-b-[1px] py-1"}>
-            <span>Status :</span>
-            <div className={"flex items-start"}>
-              <div
-                style={{
-                  backgroundColor: color,
-                }}
-                className={`text-[12px] rounded-sm px-3 py-1 text-white`}
-              >
-                {text}
-              </div>
+      <div className={"flex flex-col gap-4"}>
+        {Object.keys(Details)?.map((key) => {
+          return (
+            <div className={"grid grid-cols-[150px_1fr]"} key={key}>
+              <span className={"text-gray-500"}>{key}</span>
+              <div>{Details?.[key]}</div>
             </div>
+          );
+        })}
+        {/*Decline response*/}
+        {isDeclined && (
+          <div className={"bg-red-50 text-red-500 p-1 text-[14px]"}>
+            {details?.response}
           </div>
-          {!isForStaff && (
-            <div className={"grid grid-cols-3 border-b-[1px] py-1"}>
-              <span>Requested To :</span>
-              <span className={"col-span-2"}>
-                {details?.requested?.name || "-"}
-              </span>
-            </div>
-          )}
-          {(isApproved || isDeclined) && (
-            <div className={"grid grid-cols-3 py-1  border-b-[1px]"}>
-              <span>{isApproved ? "Approved By" : "Declined By"}:</span>
-              <span className={"col-span-2"}>
-                {details?.approved?.name || "-"}
-              </span>
-            </div>
-          )}
-          {isDeclined && (
-            <div className={"bg-red-50 text-red-500 p-1 text-[14px]"}>
-              {details?.response}
-            </div>
-          )}
-          {!(isDeclined || isApproved) &&
-            ActionButtons({
-              id: isForStaff ? details?.batch : id,
-              onSuccessHandler: onSubmitHandler,
-              isForStaff,
-            })}
-        </div>
-        <div
-          className={
-            "flex flex-col gap-4 text-[14px] p-3 border-[1px] rounded-md"
-          }
-        >
+        )}
+        {/*action button*/}
+        {ActionButtons({
+          id: isForStaff ? details?.batch : id,
+          onSuccessHandler: onSubmitHandler,
+          isForStaff,
+          details,
+        })}
+        <div className={"flex flex-col gap-4  p-3 border-[1px] rounded-md"}>
           {isForStaff ? <></> : <div>{systemFormatDate(details?.date)}</div>}
           <div className={"flex flex-col"}>
             <span>To, </span>
@@ -148,7 +132,12 @@ function LeaveRequestDetailsModal({
             ) : (
               <span>
                 {gradeOptionsObject[details?.requested_by?.grade_id]?.name}
-                {gradeDetails || ""}
+                {getFormattedGradeLabelHandler({
+                  grade_id: details?.requested_by?.grade_id,
+                  level_id: details?.requested_by?.level_id,
+                  section_id: details?.requested_by?.section_id,
+                  stream_id: details?.requested_by?.stream_id,
+                }) || ""}
               </span>
             )}
           </div>
@@ -162,16 +151,19 @@ const ActionButtons = ({
   id,
   onSuccessHandler,
   isForStaff,
+  details,
 }: {
   id: string;
   onSuccessHandler?(): any;
   isForStaff: boolean;
+  details: LeaveRequestInterface;
 }) => {
   const {
     handlers: { editDetailsHandler },
   } = useContext(StudentLeaveRequestContext);
+
   const { declineApproveRequestHandler } = useContext(StaffLeaveRequestContext);
-  const { checkHaveAccess } = useAuthorizationHook();
+  const { checkHaveAccess, entity_id } = useAuthorizationHook();
   const [isDeclineOpen, setDeclineOpen] = useState(false);
 
   const canApprove =
@@ -209,6 +201,12 @@ const ActionButtons = ({
     }
   };
   if (!canApprove) return;
+  if (isForStaff && details?.staff_id === entity_id) return;
+  if (
+    details?.status === LeaveRequestStatusEnum.DECLINED ||
+    details?.status === LeaveRequestStatusEnum.APPROVED
+  )
+    return;
   return (
     <Formik
       initialValues={{
@@ -233,10 +231,9 @@ const ActionButtons = ({
               <MyTextAreaInput
                 isRequired
                 name={"response"}
-                inputSize={"sm"}
                 label={"Response"}
               />
-              <MyButton type={"submit"} size={"sm"} name={"Submit"} />
+              <MyButton type={"submit"} name={"Submit"} />
             </div>
           </BoxModal>
         )}

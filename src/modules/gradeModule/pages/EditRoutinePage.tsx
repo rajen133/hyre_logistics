@@ -10,6 +10,7 @@ import { RoutineContext } from "context";
 import { EditRoutineForm } from "../components";
 import { RoutineActivityTypeEnum, RoutineFormInterface } from "../interfaces";
 import { formatTimeHandler } from "utils";
+import { PageLinks } from "routes";
 
 function EditRoutinePage() {
   const {
@@ -53,6 +54,10 @@ function EditRoutinePage() {
           name: "Routine",
         },
       ]}
+      haveBackPath={{
+        path: PageLinks.routine.grade_routine,
+        name: "Back",
+      }}
     >
       <Formik
         enableReinitialize

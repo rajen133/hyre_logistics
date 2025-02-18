@@ -51,17 +51,17 @@ export interface LeaveRequestInterface {
     type: string;
   };
   approved?: {
-    name: string;
-    approved_on: string;
-    type: string;
+    name?: string;
+    approved_on?: string;
+    type?: string;
   };
   requested_by?: {
     name: string;
 
     grade_id?: string;
     level_id?: string;
-    section_id: string;
-    stream_id: string;
+    section_id?: string;
+    stream_id?: string;
     requested_at: string;
   };
 }

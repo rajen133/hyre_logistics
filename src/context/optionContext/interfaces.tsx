@@ -28,11 +28,13 @@ import {
   LocalLevelInterface,
   FiscalYearInterface,
   SchoolInterface,
+  GradeRoutineInterface,
 } from "interfaces";
 
 export interface OptionContextInterface {
   options: {
     inventoryProductOptions: InventoryProductInterface[];
+    gradeRoutineOptions: GradeRoutineInterface[];
     inventoryVendorOptions: InventoryVendorInterface[];
     yearOptions: YearInterface[];
     subjectOptions: SubjectInterface[];
@@ -157,6 +159,7 @@ export interface OptionContextInterface {
       id?: string;
     }): any;
     getLocalLevelOptionsHandler(): any;
+    getGradeRoutineOptionsHandler(): Promise<any>;
     getSchoolOptionsHandler(): any;
     getFiscalYearOptionsHandler(): any;
     getDistrictOptionsHandler(): any;

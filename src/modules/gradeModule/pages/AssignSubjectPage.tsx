@@ -6,7 +6,7 @@ import { AppContext } from "context";
 import { useOptionHook } from "hooks";
 import { GradeGroupFormik } from "utils";
 import { PageTemplate } from "templates";
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 import { FilterComponent, FormSubmitButtonsComponent } from "components";
 
 import { GradeContext } from "../context";
@@ -23,7 +23,7 @@ function AssignSubjectPage() {
   } = useContext(GradeContext);
   const { gradeSubjectOptions, getGradeSubjectsByYear } = useOptionHook();
   const [selectedGradeGroup, setSelectedGradeGroup] = useState<
-    Partial<GradeGroupFieldInterface>
+    Partial<GradeGroupFormFieldInterface>
   >({});
   const [rerenderForm, setRerenderForm] = useState(false);
   const submitHandler = async (

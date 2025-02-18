@@ -2,17 +2,17 @@ import {
   DiscountAmountTypeEnum,
   FiscalMonthEnum,
   GradeFeeInterface,
-  GradeGroupFieldInterface,
+  GradeGroupFormFieldInterface,
   InvoiceInterface,
   PaymentInterface,
   StudentBillDiscountInterface,
 } from "interfaces";
 
-export interface GradeFeeFormInterface extends GradeGroupFieldInterface {
+export interface GradeFeeFormInterface extends GradeGroupFormFieldInterface {
   fees: GradeFeeInterface[];
 }
 export interface StudentDiscountFormInterface
-  extends Partial<GradeGroupFieldInterface> {
+  extends Partial<GradeGroupFormFieldInterface> {
   months: []; // fiscal months
   student_id: string; // selected student
   discount_type: DiscountAmountTypeEnum;

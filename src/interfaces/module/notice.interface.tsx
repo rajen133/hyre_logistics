@@ -1,7 +1,7 @@
 import { TargetEnum, EventVisibilityEnum } from "./event.interface";
-import { GradeGroupFieldInterface } from "./utils.interface";
+import { GradeGroupFormFieldInterface } from "./utils.interface";
 
-export interface NoticeInterface extends GradeGroupFieldInterface {
+export interface NoticeInterface extends GradeGroupFormFieldInterface {
   id: any;
   title: string;
   date: string;
@@ -16,7 +16,7 @@ export interface NoticeInterface extends GradeGroupFieldInterface {
   seen_by: string[];
 }
 
-export interface SMSInterface extends GradeGroupFieldInterface {
+export interface SMSInterface extends GradeGroupFormFieldInterface {
   id: string;
   message: string;
   date: string;

@@ -69,6 +69,7 @@ import {
   IoDuplicateOutline,
   IoLibraryOutline,
   IoAddOutline,
+  IoEyeOutline,
 } from "react-icons/io5";
 import {
   RiAiGenerate,
@@ -96,6 +97,7 @@ import {
   FaCheckSquare,
   FaFileExcel,
   FaForumbee,
+  FaLock,
   FaMinusSquare,
   FaPrint,
   FaRecycle,
@@ -103,6 +105,7 @@ import {
   FaRegSquare,
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
+import { SlSpeech } from "react-icons/sl";
 import { GrAnnounce, GrHomeRounded } from "react-icons/gr";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
@@ -115,6 +118,12 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return FaRegChartBar;
     case IconTypeEnum.PAYROLL:
       return TbMoneybag;
+    case IconTypeEnum.EYE:
+      return IoEyeOutline;
+    case IconTypeEnum.SECURE:
+      return FaLock;
+    case IconTypeEnum.FEEDBACK_SUGGESTIONS:
+      return SlSpeech;
     case IconTypeEnum.TENANT:
       return GrHomeRounded;
     case IconTypeEnum.ROUTINE:

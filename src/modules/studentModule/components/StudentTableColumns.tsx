@@ -8,10 +8,10 @@ import {
 } from "interfaces";
 import { MyMoreOptionButton, UserTableProfile } from "components";
 import { PageLinks } from "routes";
-import { useAuthorizationHook, usePageQueryHook } from "hooks";
+import { useAuthorizationHook, useOptionHook, usePageQueryHook } from "hooks";
 
 import { StudentContext } from "../context";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
 import {
   StudentAttributeEnum,
   StudentAttributeStatusInterface,
@@ -32,10 +32,14 @@ function StudentTableColumns({
   const {
     state: { profileDetails },
   } = useContext(AppContext);
+  const {
+    optionObjects: { houseOptionsObject, informationOptionsObject },
+  } = useContext(OptionContext);
   const { checkHaveAccess } = useAuthorizationHook();
   const canDelete = checkHaveAccess(BusinessPermissionEnum.STUDENT_DELETE);
   const canEdit = checkHaveAccess(BusinessPermissionEnum.STUDENT_UPDATE);
   const { calcSNHandler } = usePageQueryHook();
+  const { getFormattedGradeLabelHandler } = useOptionHook();
   return [
     {
       title: "S.N",
@@ -59,10 +63,10 @@ function StudentTableColumns({
               middleName: renderData?.middle_name,
               lastName: renderData?.last_name,
               profile: renderData?.image,
-              user_name: renderData?.username,
+              userName: renderData?.username,
             }}
             configuration={{
-              show_user_name: true,
+              showUserName: true,
             }}
           />
         );
@@ -72,26 +76,20 @@ function StudentTableColumns({
     attributeStatus[StudentAttributeEnum.GRADE] && {
       title: "Grade",
       sort: {
-        dataIndex: "grade_id",
+        dataIndex: "grade",
       },
       render(renderData) {
-        let name = renderData?.grade_id || "";
-        if (
-          renderData?.level_id &&
-          profileDetails?.preference?.features?.show_level
-        ) {
-          name = name.concat(` ${renderData?.level_id}`);
-        }
-        if (
-          renderData?.stream_id &&
-          profileDetails?.preference?.features?.show_level
-        ) {
-          name = name.concat(` ${renderData?.stream_id}`);
-        }
-        if (renderData?.section_id) {
-          name = name.concat(` ${renderData?.section_id}`);
-        }
-        return <>{name}</>;
+        return (
+          <span>
+            {getFormattedGradeLabelHandler({
+              showLabel: true,
+              grade_id: renderData?.grade_id,
+              section_id: renderData?.section_id,
+              level_id: renderData?.level_id,
+              stream_id: renderData?.stream_id,
+            })}
+          </span>
+        );
       },
     },
 
@@ -99,10 +97,10 @@ function StudentTableColumns({
       profileDetails?.preference?.features?.show_house && {
         title: "House",
         sort: {
-          dataIndex: "house_id",
+          dataIndex: "house",
         },
         render(renderData) {
-          return <>{renderData?.house_id || "-"}</>;
+          return <>{houseOptionsObject?.[renderData?.house_id]?.name || "-"}</>;
         },
       },
     attributeStatus[StudentAttributeEnum.ROLL_NO] && {
@@ -117,7 +115,12 @@ function StudentTableColumns({
     attributeStatus[StudentAttributeEnum.NATIONALITY] && {
       title: "Nationality",
       render(renderData) {
-        return <>{renderData?.national_id || "-"}</>;
+        return (
+          <>
+            {informationOptionsObject?.[renderData?.national_id]
+              ?.sub_category || "-"}
+          </>
+        );
       },
     },
     attributeStatus[StudentAttributeEnum.GENDER] && {

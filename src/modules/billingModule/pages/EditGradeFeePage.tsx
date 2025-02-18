@@ -7,7 +7,7 @@ import { PageLinks } from "routes";
 import { AppContext } from "context";
 import { GradeGroupFormik } from "utils";
 import { PageTemplate } from "templates";
-import { GradeGroupFieldInterface, YearTypeEnum } from "interfaces";
+import { GradeGroupFormFieldInterface, YearTypeEnum } from "interfaces";
 import { FilterComponent, FormSubmitButtonsComponent } from "components";
 
 import { GradeFeeContext } from "../context";
@@ -21,7 +21,7 @@ function EditGradeFeePage() {
     handlers: { setLoadingState },
   } = useContext(AppContext);
   const [selectedGradeValue, setSelectedGradeValues] =
-    useState<Partial<GradeGroupFieldInterface>>();
+    useState<Partial<GradeGroupFormFieldInterface>>();
 
   const onFilterHandler = async (query) => {
     setLoadingState(true);

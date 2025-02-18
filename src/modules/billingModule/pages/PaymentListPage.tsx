@@ -3,7 +3,7 @@ import { InvoiceContext } from "../context";
 import { PageTemplate } from "templates";
 import { FilterComponent, MyButton } from "components";
 import { Table } from "antd";
-import { usePageQueryHook } from "hooks";
+import { useOptionHook, usePageQueryHook } from "hooks";
 import moment from "moment";
 import { IconTypeEnum, PaymentInterface, YearTypeEnum } from "interfaces";
 import { capitalizeAfterSpace, commaSeparator } from "utils";
@@ -28,6 +28,7 @@ function PaymentListPage() {
     levels: level_id,
     sections: section_id,
   };
+  const { getFormattedGradeLabelHandler } = useOptionHook();
   const [selectedPayment, setSelectedPayment] =
     useState<PaymentInterface>(null);
   useEffect(() => {
@@ -44,9 +45,10 @@ function PaymentListPage() {
       v: "center",
       wrapText: true,
     };
+    let exportTableColumn = tempCols?.filter((e) => e?.key !== 9);
     excel
       .addSheet("payment_history")
-      .addColumns(tempCols)
+      .addColumns(exportTableColumn)
       .addDataSource(paymentLists)
 
       .saveAs("payment_history.xlsx");
@@ -75,16 +77,19 @@ function PaymentListPage() {
       key: 10,
       title: "Grade",
       dataIndex: "grade_id",
-      ellipse: true,
+      ellipse: false,
       render: (text: any, record: PaymentInterface) => {
         const studentDetails = record?.invoice?.invoice?.student;
         const value = gradeOptionsObject[studentDetails?.grade_id]?.name;
         if (studentDetails?.stream_id) {
-          value.concat(
+          value?.concat(
             ` ${streamOptionsObject[studentDetails?.stream_id]?.name}`,
           );
         }
-        return value;
+        return getFormattedGradeLabelHandler({
+          grade_id: studentDetails?.grade_id,
+          showLabel: true,
+        });
       },
     },
     {

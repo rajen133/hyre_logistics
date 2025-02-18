@@ -4,13 +4,15 @@ import { FormikHelpers } from "formik";
 
 import {
   HandlerCallbackInterface,
-  ModuleDataContextInterface,
   LeaveRequestInterface,
+  LeaveRequestStatusEnum,
+  ModuleDataContextInterface,
 } from "interfaces";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
+import moment from "moment/moment";
 
 interface ContextProviderInterface
   extends ModuleDataContextInterface<LeaveRequestInterface> {
@@ -41,10 +43,13 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
   const { postApi, getApi, deleteApi, putApi } = Api();
   const { confirm } = useConfirmHook();
   const {
+    state: { profileDetails },
+  } = useContext(AppContext);
+  const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
-  const [lists, setLists] = useState([]);
+  const [lists, setLists] = useState<LeaveRequestInterface[]>([]);
 
   const dataHandlers = {
     getListsHandler: async (query) => {

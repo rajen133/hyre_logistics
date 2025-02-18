@@ -1,4 +1,4 @@
-import { GradeGroupFieldInterface } from "interfaces";
+import { GradeGroupFormFieldInterface } from "interfaces";
 
 export enum NotificationCategoryEnum {
   GENERAL = "general",
@@ -6,7 +6,7 @@ export enum NotificationCategoryEnum {
   ASSIGNMENT = "assignment",
   NOTE = "note",
 }
-export interface NotificationInterface extends GradeGroupFieldInterface {
+export interface NotificationInterface extends GradeGroupFormFieldInterface {
   id?: string;
   title: string;
   description: string;

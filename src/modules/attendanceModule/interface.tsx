@@ -1,11 +1,11 @@
-import { GradeGroupFieldInterface, AttendanceInterface } from "interfaces";
+import { GradeGroupFormFieldInterface, AttendanceInterface } from "interfaces";
 interface attendanceInterface extends Partial<AttendanceInterface> {
   fullName?: string;
   roll?: string;
 }
 
 export interface StudentAttendanceFormInterface
-  extends GradeGroupFieldInterface {
+  extends GradeGroupFormFieldInterface {
   subject_id?: string;
   date?: string;
   attendances: attendanceInterface[];

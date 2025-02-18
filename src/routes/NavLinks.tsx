@@ -151,12 +151,6 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.routine?.grade_routine,
         business_permission_slug: BusinessPermissionEnum.CLASS_ROUTINE_VIEW,
       },
-      {
-        name: "Manage Routine",
-        id: "manage-routine",
-        path: PageLinks?.routine?.edit,
-        business_permission_slug: BusinessPermissionEnum.CLASS_ROUTINE_CREATE,
-      },
     ],
   },
   {
@@ -728,6 +722,14 @@ export const NavLinks: NavLinkInterface[] = [
       RoleTypeEnum.TEACHER,
     ],
     id: "forum",
+  },
+  {
+    icon: getIconHelper(IconTypeEnum.FEEDBACK_SUGGESTIONS),
+    name: "Feedbacks & Suggestions",
+    also_for: [RoleTypeEnum.STUDENT],
+    path: PageLinks?.feedbackSuggestion?.list,
+    id: "feedbacks",
+    business_permission_slug: BusinessPermissionEnum.NOTES_VIEW, //TODO: business permission
   },
   {
     icon: getIconHelper(IconTypeEnum.SETTING),
