@@ -1,8 +1,13 @@
-import React from "react";
-
+import React, { Suspense } from "react";
+import { AuthRoute } from "routes";
 import "./index.css";
+import { Layout } from "components";
 const App = () => {
-  return <div className={"text-center text-red-500"}>Hello from hyre</div>;
+  return (
+    <Suspense>
+      <Layout>{AuthRoute()}</Layout>
+    </Suspense>
+  );
 };
 
 export default App;

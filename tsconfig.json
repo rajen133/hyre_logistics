@@ -20,8 +20,8 @@
     "paths": {
       "configs":[ "src/configs"],
       "templates":[ "src/templates"],
-      "layout":[ "src/layout"],
       "components":[ "src/components"],
+      "constant":[ "src/constants"],
       "contents":[ "src/contents"],
       "assets":[ "src/assets"],
       "context":[ "src/context"],

@@ -8,7 +8,7 @@ module.exports = {
   theme: {
     colors: {
       primary: "#0D0D0D",
-      lightGray: "#f1f1f1",
+      lightGray: "#B0B0B0",
     },
     extend: {
       fontFamily: {
