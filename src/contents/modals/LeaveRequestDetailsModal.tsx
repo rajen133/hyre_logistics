@@ -1,148 +1,227 @@
-import React, { useContext, useMemo, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 
 import {
   BusinessPermissionEnum,
-  LeaveRequestInterface,
   LeaveRequestStatusEnum,
+  ParamsStringEnum,
 } from "interfaces";
-import { useAuthorizationHook, useDateHook, useOptionHook } from "hooks";
+import { useAuthorizationHook } from "hooks";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
 
-import { BoxModal, MyButton, MyTextAreaInput } from "components";
 import {
-  AppContext,
+  BoxModal,
+  MyButton,
+  MyTextAreaInput,
+  UserTableProfile,
+} from "components";
+import {
   OptionContext,
   StaffLeaveRequestContext,
   StudentLeaveRequestContext,
 } from "context";
-import { decodeLeaveRequestStatus, getFullNameHandler } from "utils";
+import { capitalizeAfterSpace, decodeLeaveRequestStatus } from "utils";
+import moment from "moment";
+import { useNavigate, useParams } from "react-router-dom";
+import { PageLinks } from "routes";
 
 function LeaveRequestDetailsModal({
-  id,
-  closeHandler,
   isForStaff,
-  onSubmitHandler,
+  isFromDashboard,
+  closeHandler,
+  propsId,
 }: {
-  id: string;
-  closeHandler(): any;
-  onSubmitHandler?(): any;
   isForStaff: boolean;
+  isFromDashboard?: boolean;
+  closeHandler?(): any;
+  propsId?: string;
 }) {
-  const { lists: studentLists } = useContext(StudentLeaveRequestContext);
-  const { lists: staffLists } = useContext(StaffLeaveRequestContext);
+  const params = useParams<ParamsStringEnum>();
   const {
-    state: { profileDetails },
-  } = useContext(AppContext);
-  let lists = studentLists;
-  if (isForStaff) {
-    lists = staffLists;
-  }
-  const { systemFormatDate } = useDateHook();
+    details: staffLeaveDetails,
+    isDetailsLoading,
+    handlers: { getDetailsHandler },
+  } = useContext(StaffLeaveRequestContext);
   const {
-    optionObjects: {
-      gradeOptionsObject,
-      userLevelOptionsObject,
-      staffOptionsObject,
-    },
+    details: studentLeaveDetails,
+    isDetailsLoading: isStudentDetailsLoading,
+    handlers: { getDetailsHandler: getStudentDetailsHandler },
+  } = useContext(StudentLeaveRequestContext);
+  const {
+    optionObjects: { informationOptionsObject, usersEntityIdOptionsObject },
   } = useContext(OptionContext);
-  const details = useMemo(() => {
-    return lists?.find((e) => e?.id == id);
-  }, [lists]);
-  if (!details) return <></>;
+  const navigate = useNavigate();
+  const id = propsId || params?.id;
+
+  const details = (() => {
+    return {
+      id: isForStaff ? staffLeaveDetails?.batch : studentLeaveDetails?.id,
+      status: isForStaff
+        ? staffLeaveDetails?.status
+        : studentLeaveDetails?.status,
+      declineResponse: isForStaff
+        ? staffLeaveDetails?.response
+        : studentLeaveDetails?.response,
+      requestedDate: isForStaff
+        ? staffLeaveDetails?.request_date
+        : studentLeaveDetails?.requested_by?.requested_at,
+      staffId: staffLeaveDetails?.staff_id,
+      remarks: isForStaff
+        ? staffLeaveDetails?.remarks
+        : studentLeaveDetails?.remarks,
+    };
+  })();
+
   const { text, color } = decodeLeaveRequestStatus(details?.status);
-  const isApproved = details?.status === LeaveRequestStatusEnum.APPROVED;
   const isDeclined = details?.status === LeaveRequestStatusEnum.DECLINED;
-  const { getFormattedGradeLabelHandler } = useOptionHook();
-  const requestedLevel =
-    userLevelOptionsObject[details?.requested?.position_id]?.level;
-  const staffDetails = staffOptionsObject?.[details?.staff_id];
+
+  useEffect(() => {
+    if (id) {
+      isForStaff ? getDetailsHandler(id) : getStudentDetailsHandler(id);
+    }
+  }, [id, isForStaff]);
+
   const Details = {
     Status: (
       <div className={"flex items-start"}>
         <div
-          style={{
-            backgroundColor: color,
-          }}
-          className={`text-[12px] rounded-sm px-2 py-1 text-white`}
+          style={{ backgroundColor: color }}
+          className={"p-1 px-2 text-[12px] rounded-full  text-white"}
         >
-          {text}
+          {capitalizeAfterSpace(text)}
         </div>
       </div>
     ),
-    ...(isForStaff &&
-      details?.requested?.name && {
-        "Requested To": (
-          <span className={"col-span-2"}>
-            {details?.requested?.name || "-"}
-          </span>
-        ),
-      }),
-    ...((isDeclined || isApproved) && {
-      [isDeclined ? "Approved By" : "Declined By"]: (
-        <span className={"col-span-2"}>{details?.approved?.name || "-"}</span>
-      ),
-    }),
+    ...(isForStaff
+      ? {
+          Type: capitalizeAfterSpace(
+            informationOptionsObject?.[staffLeaveDetails?.leave_type_id]
+              ?.sub_category,
+          ),
+          "Leave days": staffLeaveDetails?.no_of_leave,
+          "Leave date": `${moment(staffLeaveDetails?.from).format(
+            "YYYY-MM-DD",
+          )} to ${moment(staffLeaveDetails?.to).format("YYYY-MM-DD")}`,
+          "Requested at": `${moment(staffLeaveDetails?.request_date).format(
+            "YYYY-MM-DD",
+          )}`,
+          "Requested by": (
+            <UserTableProfile
+              details={{
+                firstName:
+                  usersEntityIdOptionsObject?.[staffLeaveDetails?.staff_id]
+                    ?.name,
+                role: usersEntityIdOptionsObject?.[staffLeaveDetails?.staff_id]
+                  ?.type,
+              }}
+            />
+          ),
+        }
+      : {
+          "Leave date": `${moment(studentLeaveDetails?.date).format(
+            "YYYY-MM-DD",
+          )}`,
+          "Requested at": `${moment(
+            studentLeaveDetails?.requested_by?.requested_at,
+          ).format("YYYY-MM-DD")}`,
+          "Requested by": (
+            <UserTableProfile
+              details={{
+                firstName: studentLeaveDetails?.requested_by?.name,
+                role: "student",
+              }}
+            />
+          ),
+          ...(studentLeaveDetails?.status === LeaveRequestStatusEnum.APPROVED
+            ? {
+                "Approved at": `${moment(
+                  studentLeaveDetails?.approved?.approved_on,
+                ).format("YYYY-MM-DD")}`,
+                "Approved by": (
+                  <UserTableProfile
+                    details={{
+                      firstName: studentLeaveDetails?.approved?.name,
+                      role: "student",
+                    }}
+                  />
+                ),
+              }
+            : {}),
+          ...(studentLeaveDetails?.status === LeaveRequestStatusEnum.DECLINED
+            ? {
+                "Declined at": `${moment(
+                  studentLeaveDetails?.approved?.declined_on,
+                ).format("YYYY-MM-DD")}`,
+                "Declined by": (
+                  <UserTableProfile
+                    details={{
+                      firstName: studentLeaveDetails?.approved?.name,
+                      role: studentLeaveDetails?.approved?.type,
+                    }}
+                  />
+                ),
+              }
+            : {}),
+        }),
   };
   return (
     <BoxModal
       width={500}
       title={"Leave Request Details"}
-      closeHandler={() => closeHandler()}
+      closeHandler={() =>
+        isFromDashboard
+          ? closeHandler()
+          : navigate(
+              isForStaff
+                ? PageLinks.staffLeaveRequest.list
+                : PageLinks.studentLeaveRequest.list,
+            )
+      }
     >
-      <div className={"flex flex-col gap-4"}>
-        {Object.keys(Details)?.map((key) => {
-          return (
-            <div className={"grid grid-cols-[150px_1fr]"} key={key}>
-              <span className={"text-gray-500"}>{key}</span>
-              <div>{Details?.[key]}</div>
+      {isDetailsLoading || isStudentDetailsLoading ? (
+        <span className={"text-center text-gray-500"}>Loading...</span>
+      ) : (
+        <div className={"flex flex-col gap-4 text-[14px]"}>
+          <div className={"flex flex-col gap-4 "}>
+            {Object.keys(Details)?.map((key) => {
+              return (
+                <div
+                  className={"grid items-center grid-cols-[200px_1fr] "}
+                  key={key}
+                >
+                  <span className={"text-gray-500"}>{key}</span>
+                  <div className={"flex items-start text-black"}>
+                    {Details[key]}
+                  </div>
+                </div>
+              );
+            })}
+            <div className={"flex flex-col gap-2 "}>
+              <span className={"text-gray-500"}>Reason</span>
+              <p className={"border  text-left p-2 rounded-md"}>
+                {details?.remarks}
+              </p>
             </div>
-          );
-        })}
-        {/*Decline response*/}
-        {isDeclined && (
-          <div className={"bg-red-50 text-red-500 p-1 text-[14px]"}>
-            {details?.response}
           </div>
-        )}
-        {/*action button*/}
-        {ActionButtons({
-          id: isForStaff ? details?.batch : id,
-          onSuccessHandler: onSubmitHandler,
-          isForStaff,
-          details,
-        })}
-        <div className={"flex flex-col gap-4  p-3 border-[1px] rounded-md"}>
-          {isForStaff ? <></> : <div>{systemFormatDate(details?.date)}</div>}
-          <div className={"flex flex-col"}>
-            <span>To, </span>
-            <span>
-              {isForStaff
-                ? profileDetails?.tenant?.name || "-"
-                : details?.requested?.name || "-"}
-            </span>
-            {requestedLevel && !isForStaff && <span>[{requestedLevel}]</span>}
-          </div>
-          <p className={"text-justify"}>{details?.remarks}</p>
-          <div className={"flex flex-col"}>
-            <span className={"underline"}>Yours Sincerely</span>
-            <span>{details?.requested_by?.name}</span>
-            {isForStaff ? (
-              <span>{getFullNameHandler(staffDetails)}</span>
-            ) : (
-              <span>
-                {gradeOptionsObject[details?.requested_by?.grade_id]?.name}
-                {getFormattedGradeLabelHandler({
-                  grade_id: details?.requested_by?.grade_id,
-                  level_id: details?.requested_by?.level_id,
-                  section_id: details?.requested_by?.section_id,
-                  stream_id: details?.requested_by?.stream_id,
-                }) || ""}
-              </span>
-            )}
-          </div>
+
+          {/*action button*/}
+          <ActionButtons
+            staff_id={id}
+            id={id}
+            isForStaff={isForStaff}
+            status={details?.status}
+          />
+          {/*Decline response*/}
+          {isDeclined && details?.declineResponse && (
+            <div className={"flex flex-col gap-2 "}>
+              <span className={"text-gray-500"}>Decline response</span>
+              <p className={"border  text-left p-2 rounded-md"}>
+                {details?.declineResponse}
+              </p>
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </BoxModal>
   );
 }
@@ -151,18 +230,30 @@ const ActionButtons = ({
   id,
   onSuccessHandler,
   isForStaff,
-  details,
+  status,
+  staff_id,
 }: {
+  staff_id: string;
   id: string;
   onSuccessHandler?(): any;
   isForStaff: boolean;
-  details: LeaveRequestInterface;
+  status: LeaveRequestStatusEnum;
 }) => {
   const {
-    handlers: { editDetailsHandler },
+    handlers: {
+      editDetailsHandler,
+      getDetailsHandler: getStudentLeaveDetailsHandler,
+      getListsHandler: getStudentLeaveListHandler,
+    },
   } = useContext(StudentLeaveRequestContext);
 
-  const { declineApproveRequestHandler } = useContext(StaffLeaveRequestContext);
+  const {
+    declineApproveRequestHandler,
+    handlers: {
+      getDetailsHandler: getStaffLeaveDetailsHandler,
+      getListsHandler: getStaffLeaveListHandler,
+    },
+  } = useContext(StaffLeaveRequestContext);
   const { checkHaveAccess, entity_id } = useAuthorizationHook();
   const [isDeclineOpen, setDeclineOpen] = useState(false);
 
@@ -188,6 +279,9 @@ const ActionButtons = ({
       await declineApproveRequestHandler(values?.id, payload, {
         onSuccess() {
           setDeclineOpen(false);
+          getStaffLeaveDetailsHandler(values?.id);
+          getStaffLeaveListHandler();
+
           typeof onSuccessHandler == "function" && onSuccessHandler();
         },
       });
@@ -195,18 +289,22 @@ const ActionButtons = ({
       editDetailsHandler(payload, null, {
         onSuccess() {
           setDeclineOpen(false);
+          getStudentLeaveDetailsHandler(values?.id);
+          getStudentLeaveListHandler();
           typeof onSuccessHandler == "function" && onSuccessHandler();
         },
       });
     }
   };
-  if (!canApprove) return;
-  if (isForStaff && details?.staff_id === entity_id) return;
+  // cannot change own request
   if (
-    details?.status === LeaveRequestStatusEnum.DECLINED ||
-    details?.status === LeaveRequestStatusEnum.APPROVED
-  )
-    return;
+    status === LeaveRequestStatusEnum.DECLINED ||
+    status === LeaveRequestStatusEnum.APPROVED ||
+    (isForStaff && staff_id === entity_id) ||
+    !canApprove
+  ) {
+    return <></>;
+  }
   return (
     <Formik
       initialValues={{

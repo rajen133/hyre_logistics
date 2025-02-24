@@ -440,7 +440,7 @@ function UseOptionHook(props?: PropsInterface) {
     const streamDetails = streamOptionsObject?.[stream_id];
     const levelDetails = gradeLevelOptionsObject?.[level_id];
     let name = `${showLabel ? "Class" : ""} ${
-      gradeDetails?.code || gradeDetails?.name || ""
+      gradeDetails?.code || gradeDetails?.name || "Unknown grade"
     }`;
     //  add section details
     if (section_id && sectionDetails) {

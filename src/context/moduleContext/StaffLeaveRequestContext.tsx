@@ -4,18 +4,16 @@ import { FormikHelpers } from "formik";
 
 import {
   HandlerCallbackInterface,
-  LeaveRequestInterface,
-  LeaveRequestStatusEnum,
   ModuleDataContextInterface,
+  StaffLeaveRequestInterface,
 } from "interfaces";
 import { Api } from "services";
 import { apiUrl } from "utils";
 import { AppContext } from "context";
 import { useConfirmHook } from "hooks";
-import moment from "moment/moment";
 
 interface ContextProviderInterface
-  extends ModuleDataContextInterface<LeaveRequestInterface> {
+  extends ModuleDataContextInterface<StaffLeaveRequestInterface> {
   declineApproveRequestHandler(
     id: string,
     payload: any,
@@ -26,8 +24,11 @@ export const StaffLeaveRequestContext = createContext<ContextProviderInterface>(
   {
     isLoading: false,
     lists: [],
+    details: undefined,
+    isDetailsLoading: false,
     handlers: {
       getListsHandler(query?: any) {},
+      getDetailsHandler(itemId?: string): any {},
       editDetailsHandler(values, actions, callback) {},
       deleteHandler(itemID: string, callback): any {},
     },
@@ -43,16 +44,15 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
   const { postApi, getApi, deleteApi, putApi } = Api();
   const { confirm } = useConfirmHook();
   const {
-    state: { profileDetails },
-  } = useContext(AppContext);
-  const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
   const [isLoading, setLoading] = useState(false);
-  const [lists, setLists] = useState<LeaveRequestInterface[]>([]);
+  const [isDetailsLoading, setDetailsLoading] = useState(false);
+  const [lists, setLists] = useState<StaffLeaveRequestInterface[]>([]);
+  const [details, setDetails] = useState();
 
   const dataHandlers = {
-    getListsHandler: async (query) => {
+    getListsHandler: async (query: any) => {
       try {
         setLoading(true);
         let res = await getApi(apiUrl.staffLeaveRequest.get_lists, query);
@@ -63,9 +63,20 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
         setLoading(false);
       }
     },
+    getDetailsHandler: async (id: string) => {
+      try {
+        setDetailsLoading(true);
+        let res = await getApi(apiUrl.staffLeaveRequest.get_details(id));
+        setDetails(res?.data || []);
+      } catch (err) {
+        setErrorState(true, err?.message);
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
     editDetailsHandler: async (
       values: any,
-      actions: FormikHelpers<LeaveRequestInterface>,
+      actions: FormikHelpers<StaffLeaveRequestInterface>,
       callback: HandlerCallbackInterface,
     ) => {
       try {
@@ -150,6 +161,8 @@ const StaffLeaveRequestContextProvider = ({ children }) => {
   const contextValues = {
     isLoading,
     lists,
+    details,
+    isDetailsLoading,
     handlers: dataHandlers,
     declineApproveRequestHandler: dataHandlers?.declineApproveRequestHandler,
   };

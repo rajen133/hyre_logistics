@@ -234,11 +234,15 @@ const PageLinks = {
     list: "/attendance",
     details: "/attendance/student",
   },
-  leaveRequest: {
-    studentList: "/leave-request/student",
-    studentLeaveRequest: "/leave-request/student/request",
-    staffList: "/leave-request/staff",
-    staffLeaveRequest: "/leave-request/staff/request",
+  staffLeaveRequest: {
+    list: "/leave-request/staff",
+    create: "/leave-request/staff/request",
+    details: (batchId: string) => `/leave-request/staff/details/${batchId}`,
+  },
+  studentLeaveRequest: {
+    list: "/leave-request/student",
+    create: "/leave-request/student/request",
+    details: (batchId: string) => `/leave-request/student/details/${batchId}`,
   },
   forum: {
     list: "/forum",

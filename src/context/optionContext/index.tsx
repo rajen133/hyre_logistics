@@ -584,6 +584,12 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(apiUrl.grade.get_grades);
         let data = res?.data;
+        let gradeOptionsObject = {};
+        data?.map((e) => {
+          if (!gradeOptionsObject[e?.id]) {
+            gradeOptionsObject[e?.id] = e;
+          }
+        });
         let teachingDetails = profileDetails?.teaching_details;
         if (teachingDetails) {
           data = data.filter((e) => {
@@ -591,12 +597,7 @@ const OptionProvider = ({ children }) => {
           });
         }
         setGradeOptions(data);
-        let gradeOptionsObject = {};
-        data?.map((e) => {
-          if (!gradeOptionsObject[e?.id]) {
-            gradeOptionsObject[e?.id] = e;
-          }
-        });
+
         setGradeOptionsObject(gradeOptionsObject);
       } catch (err) {}
     },

@@ -1,3 +1,4 @@
-import AddLeaveRequestModal from "./AddLeaveRequestModal";
+import StudentLeaveRequestModal from "./StudentLeaveRequestModal";
+import StaffLeaveRequestModal from "./StaffLeaveRequestModal";
 
-export { AddLeaveRequestModal };
+export { StudentLeaveRequestModal, StaffLeaveRequestModal };

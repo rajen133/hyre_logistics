@@ -1,32 +1,69 @@
 import React, { useContext, useMemo, useState } from "react";
-import { StudentLeaveRequestContext } from "context";
 import {
-  IconTypeEnum,
-  LeaveRequestInterface,
-  LeaveRequestStatusEnum,
-} from "interfaces";
+  OptionContext,
+  StaffLeaveRequestContext,
+  StudentLeaveRequestContext,
+} from "context";
+import { IconTypeEnum, LeaveRequestStatusEnum } from "interfaces";
 import { getIconHelper } from "utils";
 import { LeaveRequestDetailsModal } from "contents";
-import { UserTableProfile } from "components";
+import { TabComponent, UserTableProfile } from "components";
+import moment from "moment";
 
 function LeaveRequestComponent() {
-  const { lists } = useContext(StudentLeaveRequestContext);
+  const { lists: studentList } = useContext(StudentLeaveRequestContext);
+  const { lists: staffList } = useContext(StaffLeaveRequestContext);
+  const {
+    optionObjects: { usersEntityIdOptionsObject },
+  } = useContext(OptionContext);
   const LeaveIcon = getIconHelper(IconTypeEnum.LEAVE);
+  const [activeTab, setActiveTab] = useState<any>("staff");
+  const studentPendingLeaveRequests = useMemo(() => {
+    return studentList?.filter(
+      (e) => e?.status === LeaveRequestStatusEnum.PENDING,
+    );
+  }, [studentList]);
+  const staffPendingLeaveRequests = useMemo(() => {
+    return staffList?.filter(
+      (e) => e?.status === LeaveRequestStatusEnum.PENDING,
+    );
+  }, [staffList]);
 
-  const pendingLeaveRequests = useMemo(() => {
-    return lists?.filter((e) => e?.status === LeaveRequestStatusEnum.PENDING);
-  }, [lists]);
-
+  const isStaffTab = activeTab === "staff";
+  const currentLength = isStaffTab
+    ? staffPendingLeaveRequests?.length
+    : studentPendingLeaveRequests?.length;
   return (
     <div className={"flex flex-col gap-2 bg-white  rounded-md h-full p-3 "}>
       <div
         className={"flex items-center gap-2 font-displaySemiBold text-[16px]"}
       >
         <LeaveIcon />
-        Leave Request
+        Pending Leave Request
       </div>
+      <TabComponent
+        control={"state"}
+        tabs={[
+          {
+            title: "Staff",
+            pathName: "staff",
+            count: staffPendingLeaveRequests?.length,
+          },
+          {
+            title: "Student",
+            pathName: "student",
+            count: studentPendingLeaveRequests?.length,
+          },
+        ]}
+        stateControl={{
+          activeTab: activeTab,
+          setActiveTabHandler(name: any) {
+            setActiveTab(name);
+          },
+        }}
+      />
       <div className={"flex flex-col h-[390px] overflow-y-scroll"}>
-        {pendingLeaveRequests?.length < 1 && (
+        {currentLength < 1 && (
           <div
             className={
               "bg-blue-50 text-center text-blue-500 text-[14px] rounded-md py-2"
@@ -35,15 +72,55 @@ function LeaveRequestComponent() {
             No Leave Requests
           </div>
         )}
-        {pendingLeaveRequests?.map((e, key) => {
-          return <LeaveRequestCard key={key} details={e} />;
-        })}
+        {isStaffTab
+          ? staffPendingLeaveRequests?.map((e, key: any) => {
+              return (
+                <LeaveRequestCard
+                  type={activeTab}
+                  id={isStaffTab ? e?.batch : e?.id}
+                  key={key}
+                  details={{
+                    reason: e?.remarks,
+                    name: usersEntityIdOptionsObject?.[e?.staff_id]?.name,
+                    role: usersEntityIdOptionsObject?.[e?.staff_id]?.type,
+                    requestedDate: e?.request_date,
+                  }}
+                />
+              );
+            })
+          : studentPendingLeaveRequests?.map((e, key: any) => {
+              return (
+                <LeaveRequestCard
+                  type={activeTab}
+                  id={e?.id}
+                  key={key}
+                  details={{
+                    reason: e?.remarks,
+                    name: e?.requested_by?.name,
+                    requestedDate: e?.date,
+                  }}
+                />
+              );
+            })}
       </div>
     </div>
   );
 }
 
-function LeaveRequestCard({ details }: { details: LeaveRequestInterface }) {
+function LeaveRequestCard({
+  details,
+  type,
+  id,
+}: {
+  details: {
+    requestedDate: string;
+    name: string;
+    role?: string;
+    reason: string;
+  };
+  type: "student" | "staff";
+  id: string;
+}) {
   const [isModalOpen, setModalOpen] = useState(false);
 
   const onClickHandler = () => {
@@ -59,24 +136,25 @@ function LeaveRequestCard({ details }: { details: LeaveRequestInterface }) {
           <div className={"flex items-center justify-between"}>
             <UserTableProfile
               details={{
-                firstName: details?.requested_by?.name,
+                firstName: details?.name,
+                role: details?.role || "student",
               }}
             />
-            <span className={"text-[14px]"}>{details?.date}</span>
+            <span className={"text-[14px]"}>
+              {moment(details?.requestedDate).format("YYYY-MM-DD")}
+            </span>
           </div>
-          <span className={"text-[16px]  truncate"}>{details?.remarks}</span>
+          <span className={"text-[16px]  truncate"}>{details?.reason}</span>
         </div>
       </div>
       {isModalOpen && (
         <LeaveRequestDetailsModal
-          onSubmitHandler={() => {
-            setModalOpen(false);
-          }}
           closeHandler={() => {
             setModalOpen(false);
           }}
-          id={details?.id}
-          isForStaff={false}
+          isFromDashboard
+          propsId={id}
+          isForStaff={type === "staff"}
         />
       )}
     </>

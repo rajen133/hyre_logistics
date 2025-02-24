@@ -85,7 +85,7 @@ function ProductRequestTableColumn({
         return (
           <div className={"flex flex-col"}>
             <span>{renderData?.is_billable ? "Billable" : "Non-billable"}</span>
-            {renderData?.is_billable && (
+            {renderData?.is_billable && renderData?.instant_billing && (
               <span className={"text-[12px] text-red-500"}>
                 Instant Billing
               </span>

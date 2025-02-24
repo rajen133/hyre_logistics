@@ -1,5 +1,11 @@
 import AttendanceFilterForm from "./AttendanceFilterForm";
 import AttendanceForm from "./AttendanceForm";
-import LeaveRequestTableColumns from "./LeaveRequestTableColumns";
+import StaffLeaveRequestTableColumns from "./StaffLeaveRequestTableColumns";
+import StudentLeaveRequestTableColumns from "./StudentLeaveRequestTableColumns";
 
-export { AttendanceFilterForm, AttendanceForm, LeaveRequestTableColumns };
+export {
+  AttendanceFilterForm,
+  AttendanceForm,
+  StaffLeaveRequestTableColumns,
+  StudentLeaveRequestTableColumns,
+};

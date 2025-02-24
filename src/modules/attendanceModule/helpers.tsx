@@ -2,9 +2,8 @@ import * as yup from "yup";
 import { StudentAttendanceFormInterface } from "./interface";
 import { GradeGroupFormik, validateDateHandler } from "utils";
 import {
-  LeaveRequestInterface,
-  LeaveRequestStatusEnum,
-  StatusColorEnum,
+  StudentLeaveRequestInterface,
+  StaffLeaveRequestInterface,
 } from "interfaces";
 
 export const StudentAttendanceFormik = {
@@ -46,28 +45,15 @@ export const StudentAttendanceFormik = {
     })
     .concat(GradeGroupFormik.validationSchema),
 };
-export const LeaveRequestFormik = {
-  studentInitialValues: () => {
+export const StudentLeaveRequestFormik = {
+  initialValues: () => {
     return {
       from: "",
       to: "",
       remarks: "",
     };
   },
-  staffInitialValues: (values: Partial<LeaveRequestInterface>) => {
-    return {
-      year_id: values?.year_id,
-      staff_id: values?.staff_id,
-      leave_type_id: values?.leave_type_id,
-      from: values?.from,
-      to: values?.to,
-      remarks: values?.remarks,
-    };
-  },
-  staffValidationSchema: yup.object().shape({
-    year_id: yup.string().required("Year is required"),
-    staff_id: yup.string().required("Staff is required"),
-    leave_type_id: yup.string().required("Type is required"),
+  validationSchema: yup.object().shape({
     from: yup.string().required("From date is required"),
     remarks: yup.string().required("Reason for leave is required"),
     to: yup
@@ -85,23 +71,39 @@ export const LeaveRequestFormik = {
         );
       }),
   }),
+};
+export const StaffLeaveRequestFormik = {
+  initialValues: (values: Partial<StaffLeaveRequestInterface>) => {
+    return {
+      ...(values?.id ? { id: values?.id } : {}),
 
-  studentValidationSchema: yup.object().shape({
-    from: yup.string().required("From date is required"),
-    remarks: yup.string().required("Reason for leave is required"),
-    to: yup
-      .string()
-      .test("custom-validation", "Invalid field value", function (value) {
-        const { message, isError } = validateDateHandler(value, {
-          minDate: this.parent.from,
-        });
-        return (
-          !isError ||
-          this.createError({
-            path: "to",
-            message: message,
-          })
-        );
-      }),
+      file: values?.file,
+      year_id: values?.year_id,
+      staff_id: values?.staff_id,
+      leave_type_id: values?.leave_type_id,
+      from: values?.from,
+      to: values?.to,
+      remarks: values?.remarks,
+      leave_by_date: values?.leave_by_date || {},
+    };
+  },
+  validationSchema: yup.object().shape({
+    year_id: yup.string().required(" "),
+    staff_id: yup.string().required(" "),
+    leave_type_id: yup.string().required(" "),
+    from: yup.string().required(" "),
+    remarks: yup.string().required(" "),
+    to: yup.string().test("custom-validation", " ", function (value) {
+      const { message, isError } = validateDateHandler(value, {
+        minDate: this.parent.from,
+      });
+      return (
+        !isError ||
+        this.createError({
+          path: "to",
+          message: message,
+        })
+      );
+    }),
   }),
 };

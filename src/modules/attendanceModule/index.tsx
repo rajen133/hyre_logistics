@@ -1,7 +1,11 @@
 import React from "react";
 import { Route } from "react-router-dom";
 
-import { BusinessPermissionEnum, RoleTypeEnum } from "interfaces";
+import {
+  BusinessPermissionEnum,
+  ParamsStringEnum,
+  RoleTypeEnum,
+} from "interfaces";
 import { AuthWrapper } from "components";
 
 import {
@@ -10,7 +14,8 @@ import {
   StudentAttendanceDetailsPage,
 } from "./pages";
 import ContextProvider from "./context";
-import { AddLeaveRequestModal } from "./modal";
+import { StudentLeaveRequestModal, StaffLeaveRequestModal } from "./modal";
+import { LeaveRequestDetailsModal } from "contents";
 
 function Index() {
   return (
@@ -51,7 +56,18 @@ function Index() {
               alsoFor={RoleTypeEnum.STUDENT}
               business_permission={BusinessPermissionEnum.LEAVE_REQUEST_CREATE}
             >
-              <AddLeaveRequestModal />
+              <StudentLeaveRequestModal />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`details/:${ParamsStringEnum.ID}`}
+          element={
+            <AuthWrapper
+              alsoFor={RoleTypeEnum.STUDENT}
+              business_permission={BusinessPermissionEnum.LEAVE_REQUEST_CREATE}
+            >
+              <LeaveRequestDetailsModal isForStaff={false} />
             </AuthWrapper>
           }
         />
@@ -86,7 +102,24 @@ function Index() {
                 BusinessPermissionEnum.STAFF_LEAVE_REQUEST_CREATE
               }
             >
-              <AddLeaveRequestModal isForStaff={true} />
+              <StaffLeaveRequestModal />
+            </AuthWrapper>
+          }
+        />
+        <Route
+          path={`details/:${ParamsStringEnum.ID}`}
+          element={
+            <AuthWrapper
+              alsoFor={[
+                RoleTypeEnum.TEACHER,
+                RoleTypeEnum.STAFF,
+                RoleTypeEnum.OTHER_STAFF,
+              ]}
+              business_permission={
+                BusinessPermissionEnum.STAFF_LEAVE_REQUEST_VIEW
+              }
+            >
+              <LeaveRequestDetailsModal isForStaff />
             </AuthWrapper>
           }
         />

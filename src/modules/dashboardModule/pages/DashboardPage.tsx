@@ -5,6 +5,7 @@ import {
   AppContext,
   DashboardContext,
   PusherContext,
+  StaffLeaveRequestContext,
   StudentLeaveRequestContext,
 } from "context";
 import moment from "moment";
@@ -27,6 +28,7 @@ import {
 } from "../components";
 import { useAuthorizationHook } from "hooks";
 import { DateController } from "services";
+import staffLeaveRequestContext from "../../../context/moduleContext/StaffLeaveRequestContext";
 
 function DashboardPage() {
   const {
@@ -73,6 +75,9 @@ function DashboardPage() {
   const {
     handlers: { getListsHandler: getStudentLeaveRequestHandler },
   } = useContext(StudentLeaveRequestContext);
+  const {
+    handlers: { getListsHandler: getStaffLeaveRequestHandler },
+  } = useContext(StaffLeaveRequestContext);
   useEffect(() => {
     (async () => {
       try {
@@ -92,6 +97,7 @@ function DashboardPage() {
           ...(canAccessStudentLeaveRequest
             ? [getStudentLeaveRequestHandler()]
             : []),
+          ...(isAdmin ? [getStaffLeaveRequestHandler()] : []),
           ...(isAdmin || haveAttendanceAccess
             ? [
                 getStudentAttendanceHandler(),

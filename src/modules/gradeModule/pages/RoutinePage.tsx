@@ -70,7 +70,14 @@ function RoutinePage({
   const isOwnAssignedMode = viewMode === "own_assigned";
 
   return (
-    <PageTemplate title={Title}>
+    <PageTemplate
+      title={Title}
+      breadcrumb={[
+        {
+          name: "Routine",
+        },
+      ]}
+    >
       <div className={"flex flex-col gap-5"}>
         <FilterComponent
           inputFields={{

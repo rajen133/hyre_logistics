@@ -147,6 +147,8 @@ export default {
   studentLeaveRequest: {
     get_lists: "/attendance/api/v1/student-leave-request",
     post_leave_request: "/attendance/api/v1/student-leave-request",
+    get_details: (id: string) =>
+      `/attendance/api/v1/student-leave-request/${id}`,
     post_approve_decline: (id: string) =>
       `/attendance/api/v1/student-leave-request/${id}/approve-decline`,
     delete_leaveRequest: (id: string) =>
@@ -154,6 +156,7 @@ export default {
   },
   staffLeaveRequest: {
     get_lists: "/payroll/api/v1/leaves",
+    get_details: (id: string) => `/payroll/api/v1/leaves/${id}`,
     post_leave_request: "/payroll/api/v1/leaves",
     put_approveDeclineRequest: (id: string) =>
       `/payroll/api/v1/leaves/${id}/approve`,

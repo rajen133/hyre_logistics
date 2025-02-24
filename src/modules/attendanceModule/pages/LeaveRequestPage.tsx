@@ -9,6 +9,7 @@ import {
   BusinessPermissionEnum,
   IconTypeEnum,
   LeaveRequestStatusEnum,
+  RoleTypeEnum,
 } from "interfaces";
 import {
   FilterComponent,
@@ -17,9 +18,11 @@ import {
   TableComponent,
 } from "components";
 import { StaffLeaveRequestContext, StudentLeaveRequestContext } from "context";
-import { LeaveRequestDetailsModal } from "contents";
 
-import { LeaveRequestTableColumns } from "../components";
+import {
+  StaffLeaveRequestTableColumns,
+  StudentLeaveRequestTableColumns,
+} from "../components";
 
 function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
   const {
@@ -32,10 +35,11 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
     lists: staffLeaveRequestLists,
     handlers: { getListsHandler: getStaffLeaveRequestHandler },
   } = useContext(StaffLeaveRequestContext);
-  const { entity_id, checkHaveAccess } = useAuthorizationHook();
+  const { entity_id, checkHaveAccess, checkRoleType } = useAuthorizationHook();
+  const isStudent = checkRoleType([RoleTypeEnum.STUDENT]);
   let haveViewAccess = true;
 
-  let lists = studentLeaveRequestLists;
+  let lists: any = studentLeaveRequestLists;
   let isLoading = isStudentLeaveRequestLoading;
   let getListsHandler = getStudentLeaveRequestHandler;
   if (isForStaff) {
@@ -52,7 +56,7 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
   const [activeTab, setActiveTab] = useState<any>(
     LeaveRequestStatusEnum.PENDING,
   );
-  const [activeRowModal, setActiveRowModal] = useState(null);
+
   const query = {
     all: false,
     date,
@@ -76,10 +80,14 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
   }, [lists, activeTab]);
   useEffect(() => {
     getListsHandler(query);
-  }, [date]);
-  const tableColumns = LeaveRequestTableColumns({
-    isForStaff,
+  }, [date, isForStaff]);
+  const StaffTableColumns = StaffLeaveRequestTableColumns({
     query,
+    status: activeTab,
+  });
+  const StudentTableColumns = StudentLeaveRequestTableColumns({
+    query,
+    status: activeTab,
   });
   return (
     <PageTemplate
@@ -99,19 +107,21 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
             inputNumberColumns: 4,
             filterRightChildren: (
               <div>
-                <MyButton
-                  onClick={() =>
-                    navigateWithReturnURL(
-                      isForStaff
-                        ? PageLinks.leaveRequest.staffLeaveRequest
-                        : PageLinks.leaveRequest.studentLeaveRequest,
-                    )
-                  }
-                  size={"sm"}
-                  colorType={"dark_blue"}
-                  name={"Request"}
-                  iconType={IconTypeEnum.ADD}
-                />
+                {(isForStaff || isStudent) && (
+                  <MyButton
+                    onClick={() =>
+                      navigateWithReturnURL(
+                        isForStaff
+                          ? PageLinks.staffLeaveRequest.create
+                          : PageLinks.studentLeaveRequest.create,
+                      )
+                    }
+                    size={"sm"}
+                    colorType={"dark_blue"}
+                    name={"Request"}
+                    iconType={IconTypeEnum.ADD}
+                  />
+                )}
               </div>
             ),
           }}
@@ -144,23 +154,16 @@ function LeaveRequestPage({ isForStaff }: { isForStaff?: boolean }) {
         />
         <TableComponent
           onRowClickHandler={(index, data) => {
-            setActiveRowModal(data?.id);
+            navigateWithReturnURL(
+              isForStaff
+                ? PageLinks.staffLeaveRequest.details(data?.batch)
+                : PageLinks.studentLeaveRequest.details(data?.id),
+            );
           }}
-          column={tableColumns}
+          column={isForStaff ? StaffTableColumns : StudentTableColumns}
           loading={{ isLoading }}
           dataSource={leaveRequestDetails?.lists}
         />
-        {activeRowModal && (
-          <LeaveRequestDetailsModal
-            onSubmitHandler={() => {
-              getListsHandler(query);
-              setActiveRowModal(null);
-            }}
-            id={activeRowModal}
-            isForStaff={isForStaff}
-            closeHandler={() => setActiveRowModal(null)}
-          />
-        )}
         <Outlet />
       </div>
     </PageTemplate>

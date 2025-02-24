@@ -37,9 +37,9 @@ export default function ModalComponent({
           onClick={(e) => e?.stopPropagation()}
           className={`bg-white ${
             width || "min-w-[40vw] max-w-[50vw]"
-          }  rounded-md p-5 mt-20`}
+          }  rounded-md overflow-hidden mt-20`}
         >
-          <div className="flex justify-between items-center border-b-2 pb-2">
+          <div className="flex justify-between items-center border-b-2 p-5 pb-2">
             <span
               className={`font-displaySemiBold ${
                 titleFontSize || "text-[18px]"
@@ -61,7 +61,7 @@ export default function ModalComponent({
                 />
               ))}
           </div>
-          <div className=" pt-5 pb-2 max-h-[60vh] overflow-y-scroll ">
+          <div className=" pt-5 pb-5 px-5 max-h-[80vh] overflow-y-scroll ">
             {children}
           </div>
         </div>

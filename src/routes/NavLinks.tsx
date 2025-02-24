@@ -183,9 +183,8 @@ export const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum?.LEAVE),
     name: "Leave Request",
-    business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
     id: "menu-leave-request",
-    path: PageLinks?.leaveRequest?.studentList,
+    path: PageLinks?.studentLeaveRequest?.list,
     only_for: RoleTypeEnum.STUDENT,
   },
   {
@@ -194,12 +193,12 @@ export const NavLinks: NavLinkInterface[] = [
     id: "menu-leave-request-admin",
     children: [
       {
-        path: PageLinks?.leaveRequest?.studentList,
+        path: PageLinks?.studentLeaveRequest?.list,
         name: "Student",
         business_permission_slug: BusinessPermissionEnum.LEAVE_REQUEST_VIEW,
       },
       {
-        path: PageLinks?.leaveRequest?.staffList,
+        path: PageLinks?.staffLeaveRequest?.list,
         name: "Staff",
         also_for: [
           RoleTypeEnum.TEACHER,
@@ -210,13 +209,6 @@ export const NavLinks: NavLinkInterface[] = [
           BusinessPermissionEnum.STAFF_LEAVE_REQUEST_VIEW,
       },
     ],
-  },
-  {
-    icon: getIconHelper(IconTypeEnum?.LEAVE),
-    name: "Leave Request",
-    only_for: RoleTypeEnum.STUDENT,
-    id: "menu-leave-request",
-    path: PageLinks?.leaveRequest?.studentList,
   },
   {
     icon: getIconHelper(IconTypeEnum?.QUESTION),
