@@ -80,9 +80,9 @@ function StudentInvoiceTemplate({
               <tr className={""} key={key}>
                 <td>{key + 1}.</td>
                 <td>
-                  {details?.title}{" "}
-                  {details?.product_detail?.qty &&
-                    `x ${details?.product_detail?.qty}`}
+                  {details?.title} {/*{details?.product_detail?.qty &&*/}
+                  {/*  `x ${details?.product_detail?.qty}`}*/}
+                  {/*  TODO: fix here*/}
                 </td>
                 <td>
                   {formatAmountHandler(!isTaxable ? details?.amount : 0) || ""}

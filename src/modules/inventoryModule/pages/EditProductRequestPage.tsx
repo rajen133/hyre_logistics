@@ -47,6 +47,11 @@ function EditProductRequestPage() {
   return (
     <PageTemplate
       title={isEdit ? "Edit Product Request" : "Create Product Request"}
+      breadcrumb={[
+        {
+          name: "Inventory",
+        },
+      ]}
       haveBackPath={{
         path: PageLinks.inventoryProductRequest.list,
         name: "Back",

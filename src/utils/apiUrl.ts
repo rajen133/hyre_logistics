@@ -368,6 +368,9 @@ export default {
     put_edit: (item_id: string) => `/billing/api/v1/setting/${item_id}`,
     delete: (item_id: string) => `/billing/api/v1/setting/${item_id}`,
   },
+  income: {
+    get_predict: "/billing/api/v1/income/predict",
+  },
   grade_invoice: {
     get_lists: "/billing/api/v1/invoices",
     post_generate: "/billing/api/v1/invoices",
@@ -466,8 +469,10 @@ export default {
     post_add: "/inventory/api/v1/product-requests",
     get_details: (item_id: string) =>
       `/inventory/api/v1/product-requests/${item_id}`,
-    put_approveProductRequest: (item_id: string) =>
+    put_approve: (item_id: string) =>
       `/inventory/api/v1/product-requests/${item_id}/approve`,
+    put_decline: (item_id: string) =>
+      `/inventory/api/v1/product-requests/${item_id}/decline`,
     put_edit: (item_id: string) =>
       `/inventory/api/v1/product-requests/${item_id}`,
     delete: (item_id: string) =>
@@ -475,6 +480,7 @@ export default {
   },
   inventoryProducts: {
     get_lists: "/inventory/api/v1/products",
+    get_inOutStatement: "/inventory/api/v1/products/report",
     post_add: "/inventory/api/v1/products",
     get_details: (item_id: string) => `/inventory/api/v1/products/${item_id}`,
     put_edit: (item_id: string) => `/inventory/api/v1/products/${item_id}`,
@@ -484,8 +490,12 @@ export default {
   inventoryPurchaseOrder: {
     get_lists: "/inventory/api/v1/purchase-orders",
     post_add: "/inventory/api/v1/purchase-orders",
-    put_approvePurchaseOrder: (item_id: string) =>
+    put_approve: (item_id: string) =>
       `/inventory/api/v1/purchase-orders/${item_id}/approve`,
+    put_decline: (item_id: string) =>
+      `/inventory/api/v1/purchase-orders/${item_id}/decline`,
+    put_receive: (item_id: string) =>
+      `/inventory/api/v1/purchase-orders/${item_id}/receive`,
     get_details: (item_id: string) =>
       `/inventory/api/v1/purchase-orders/${item_id}`,
     put_edit: (item_id: string) =>

@@ -40,6 +40,11 @@ function EditVendorPage() {
   return (
     <PageTemplate
       title={isEdit ? "Edit Vendor" : "Create Vendor"}
+      breadcrumb={[
+        {
+          name: "Inventory",
+        },
+      ]}
       haveBackPath={{
         path: PageLinks.inventoryVendor.list,
         name: "Back",

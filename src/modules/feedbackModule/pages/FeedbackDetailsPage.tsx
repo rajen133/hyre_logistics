@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 
 import { useNavigate, useParams } from "react-router-dom";
 
-import { AppContext, FeedbackSuggestionContext, OptionContext } from "context";
+import { FeedbackSuggestionContext, OptionContext } from "context";
 import { BoxModal, UserTableProfile } from "components";
 import {
   FeedbackSuggestionTypeEnum,
@@ -16,9 +16,7 @@ import { capitalizeAfterSpace, getIconHelper } from "utils";
 function FeedbackDetailsPage() {
   const params = useParams<ParamsStringEnum>();
   const editID = params?.id;
-  const {
-    handlers: { setLoadingState },
-  } = useContext(AppContext);
+
   const {
     details,
     isDetailsLoading,
@@ -26,7 +24,7 @@ function FeedbackDetailsPage() {
   } = useContext(FeedbackSuggestionContext);
   const navigate = useNavigate();
   const {
-    optionObjects: { usersOptionsObject, subjectOptionsObject },
+    optionObjects: { usersEntityIdOptionsObject, subjectOptionsObject },
   } = useContext(OptionContext);
 
   useEffect(() => {
@@ -43,7 +41,7 @@ function FeedbackDetailsPage() {
     Status: (
       <div
         style={{ backgroundColor: StatusColorEnum.YELLOW }}
-        className={"p-1 px-2 text-[14px] rounded-sm  text-white"}
+        className={"p-1 px-2 text-[12px] rounded-full  text-white"}
       >
         {capitalizeAfterSpace(details?.status)}
       </div>
@@ -58,8 +56,8 @@ function FeedbackDetailsPage() {
               }}
               details={{
                 firstName:
-                  usersOptionsObject?.[details?.from_user_id]?.name ??
-                  "Unknown",
+                  usersEntityIdOptionsObject?.[details?.from_user_id]?.name,
+                role: usersEntityIdOptionsObject?.[details?.from_user_id]?.type,
               }}
             />
           ),
@@ -74,7 +72,11 @@ function FeedbackDetailsPage() {
                 }}
                 details={{
                   firstName:
-                    usersOptionsObject?.[details?.suggestion?.staff_id]?.name,
+                    usersEntityIdOptionsObject?.[details?.suggestion?.staff_id]
+                      ?.name,
+                  role: usersEntityIdOptionsObject?.[
+                    details?.suggestion?.staff_id
+                  ]?.type,
                 }}
               />
             </div>

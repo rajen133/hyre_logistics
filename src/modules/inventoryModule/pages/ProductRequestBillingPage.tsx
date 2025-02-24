@@ -6,7 +6,7 @@ import {
   ParamsStringEnum,
 } from "interfaces";
 import { ProductRequestContext } from "../context";
-import { AppContext, BillingHandlerContext, OptionContext } from "context";
+import { AppContext, BillingGeneralContext, OptionContext } from "context";
 import { PageTemplate } from "templates";
 import { PageLinks } from "routes";
 import { Form, Formik, useFormikContext } from "formik";
@@ -29,6 +29,7 @@ import {
   ProductRequestInstantBillingFormik,
 } from "../helpers";
 import { ProductRequestFormInterface } from "../interface";
+import { ProductNameComponent } from "../components";
 
 function ProductRequestBillingPage({
   addStudentFee,
@@ -49,7 +50,7 @@ function ProductRequestBillingPage({
   const params = useParams<ParamsStringEnum>();
   const id = params.id;
   const { instantPaymentHandler, studentFeeReceiveHandler } = useContext(
-    BillingHandlerContext,
+    BillingGeneralContext,
   );
   const navigate = useNavigate();
   useEffect(() => {
@@ -59,6 +60,7 @@ function ProductRequestBillingPage({
   }, [id]);
   const onSubmitHandler = async (values: ProductRequestFormInterface) => {
     const amountDetails = CalculateBillRequestAmountHandler(values);
+    // billing
     let payload: any = {
       type: values?.type,
       year_id: values?.year_id,
@@ -81,6 +83,7 @@ function ProductRequestBillingPage({
       },
     };
 
+    // to add on student invoice
     if (addStudentFee) {
       payload = {
         year_id: values?.year_id,
@@ -103,15 +106,15 @@ function ProductRequestBillingPage({
       request_id: details?.id,
       student_id: details?.user_id,
       year_id: fiscalActiveYear,
-      products: [
-        {
-          id: details?.product_id,
-          qty: details?.qty,
-          name: inventoryProductOptionsObject[details?.product_id]?.name,
+      products: details?.product_request?.map((e) => {
+        return {
+          id: e?.product_id,
+          qty: e?.quantity,
+          name: inventoryProductOptionsObject[e?.product_id]?.name,
           discount: 0,
-          price_per_unit: details?.price_per_unit,
-        },
-      ],
+          price_per_unit: e?.price_per_unit,
+        };
+      }),
     };
   }, [details, id, inventoryProductOptionsObject]);
 
@@ -164,8 +167,7 @@ const BillingForm = ({ addStudentFee }: { addStudentFee: boolean }) => {
   const {
     options: { fiscalYearOptions, usersOptions, feeCategoryOptions },
   } = useContext(OptionContext);
-  const { values, errors } = useFormikContext<ProductRequestFormInterface>();
-  console.log(errors);
+  const { values } = useFormikContext<ProductRequestFormInterface>();
   const AmountDetails = useMemo(() => {
     return CalculateBillRequestAmountHandler(values);
   }, [values?.products, values?.discount_type]);
@@ -252,9 +254,9 @@ const BillingForm = ({ addStudentFee }: { addStudentFee: boolean }) => {
             },
           },
           {
-            title: "Product Name",
+            title: "Product",
             render(renderData: any) {
-              return <div>{renderData?.name}</div>;
+              return <ProductNameComponent id={renderData?.id} />;
             },
           },
           {

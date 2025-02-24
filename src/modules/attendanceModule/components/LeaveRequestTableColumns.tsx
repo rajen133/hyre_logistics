@@ -105,6 +105,7 @@ function LeaveRequestTableColumns({
               const staffDetails = usersOptionsObject?.[renderData?.staff_id];
               return (
                 <UserTableProfile
+                  user_id={staffDetails?.id}
                   details={{
                     firstName: staffDetails?.name,
                     profile: staffDetails?.image,

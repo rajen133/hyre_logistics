@@ -9,8 +9,8 @@ import StaffLeaveRequestContextProvider, {
   StaffLeaveRequestContext,
 } from "./StaffLeaveRequestContext";
 import BillingHandlerContextProvider, {
-  BillingHandlerContext,
-} from "./BillingHandlerContext";
+  BillingGeneralContext,
+} from "./BillingGeneralContext";
 import RoutineContextProvider, { RoutineContext } from "./RoutineContext";
 import FeedbackSuggestionContextProvider, {
   FeedbackSuggestionContext,
@@ -26,7 +26,7 @@ export {
   FeedbackSuggestionContextProvider,
   FeedbackSuggestionContext,
   RoutineContext,
-  BillingHandlerContext,
+  BillingGeneralContext,
   StaffLeaveRequestContext,
   StudentLeaveRequestContext,
   MyNotificationContext,

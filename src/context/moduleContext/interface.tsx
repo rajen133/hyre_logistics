@@ -2,6 +2,7 @@ import {
   AssignmentInterface,
   DashboardAttendanceInterface,
   EventInterface,
+  IncomePredictInterface,
   NoticeInterface,
 } from "interfaces";
 
@@ -57,4 +58,20 @@ export interface DashboardContextInterface {
     noticeSeenHandler(notice_id: string): any;
     addNoticeHandler(notice: NoticeInterface): any;
   };
+}
+
+export interface BillingGeneralContextInterface {
+  isPredictedIncomeLoading: boolean;
+  predictedIncomes: Record<string, IncomePredictInterface>;
+  getPredictedIncomeHandler(yearId: string): Promise<any>;
+
+  instantPaymentHandler: (
+    payload: any,
+    onSuccessHandler?: (payload?: any) => any,
+  ) => Promise<any>;
+  studentFeeReceiveHandler?: (
+    studentId: string,
+    payload: any,
+    onSuccessHandler?: (payload?: any) => any,
+  ) => Promise<any>;
 }

@@ -31,18 +31,43 @@ function ProductRequestPage() {
     PurchaseOrderStatusEnum.PENDING,
   );
 
-  const TableColumns = ProductRequestTableColumn({});
-  const productRequestList = useMemo(() => {
+  const TableColumns = ProductRequestTableColumn({
+    listType: activeTab,
+    query: {},
+  });
+  const requestList = useMemo(() => {
     const approvedList = lists?.filter(
       (e) => e?.status == PurchaseOrderStatusEnum.APPROVED,
     );
     const pendingList = lists?.filter(
       (e) => e?.status == PurchaseOrderStatusEnum.PENDING,
     );
+    const receivedList = lists?.filter(
+      (e) => e?.status == PurchaseOrderStatusEnum.RECEIVED,
+    );
+    const declinedList = lists?.filter(
+      (e) => e?.status == PurchaseOrderStatusEnum.DECLINED,
+    );
+
+    const activeList = (() => {
+      switch (activeTab) {
+        case PurchaseOrderStatusEnum.APPROVED:
+          return approvedList;
+        case PurchaseOrderStatusEnum.DECLINED:
+          return declinedList;
+        case PurchaseOrderStatusEnum.RECEIVED:
+          return receivedList;
+        case PurchaseOrderStatusEnum.PENDING:
+          return pendingList;
+      }
+    })();
 
     return {
       approvedList,
       pendingList,
+      receivedList,
+      declinedList,
+      activeList,
     };
   }, [lists, activeTab]);
 
@@ -62,7 +87,7 @@ function ProductRequestPage() {
         <div className={"flex justify-end"}>
           <AuthWrapper
             hideChild={true}
-            alsoFor={[RoleTypeEnum.STUDENT]}
+            alsoFor={[RoleTypeEnum.STUDENT, RoleTypeEnum.STAFF]}
             business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_CREATE}
           >
             <MyButton
@@ -80,12 +105,17 @@ function ProductRequestPage() {
             {
               title: "Pending",
               pathName: String(PurchaseOrderStatusEnum.PENDING),
-              count: productRequestList?.pendingList?.length,
+              count: requestList?.pendingList?.length,
             },
             {
               title: "Approved",
               pathName: String(PurchaseOrderStatusEnum.APPROVED),
-              count: productRequestList?.approvedList?.length,
+              count: requestList?.approvedList?.length,
+            },
+            {
+              title: "Declined",
+              pathName: String(PurchaseOrderStatusEnum.DECLINED),
+              count: requestList?.declinedList?.length,
             },
           ]}
           stateControl={{
@@ -103,11 +133,7 @@ function ProductRequestPage() {
             isLoading: isLoading,
           }}
           column={TableColumns}
-          dataSource={
-            activeTab == PurchaseOrderStatusEnum.PENDING
-              ? productRequestList?.pendingList
-              : productRequestList?.approvedList
-          }
+          dataSource={requestList?.activeList}
         />
 
         <Outlet />

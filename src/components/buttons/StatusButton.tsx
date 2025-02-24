@@ -14,7 +14,7 @@ interface StatusButtonInterface {
   width?: string;
   topChildren?: JSX.Element;
   isDisabled?: boolean;
-  onChangeHandler(active_value: string): any;
+  onChangeHandler(selectedValue: string): any;
 }
 export default function StatusButton({
   active,
@@ -27,12 +27,16 @@ export default function StatusButton({
   const activeDetails = useMemo(() => {
     return status?.find((e) => e?.value === active);
   }, [status, active]);
+  const makeDisable = (() => {
+    if (isDisabled) return true;
+    return status?.filter((e) => !e?.hide)?.length === 0; //when no options to select
+  })();
   return (
     <Popup
       position="bottom right"
       closeOnDocumentClick
       contentStyle={{ width: width || "150px" }}
-      disabled={isDisabled}
+      disabled={makeDisable}
       trigger={
         <button
           style={{
@@ -48,7 +52,7 @@ export default function StatusButton({
       <div className={"flex flex-col gap-2 p-2 "}>
         {topChildren && topChildren}
         {status?.map((e, key) => {
-          if (e?.hide) return;
+          if (!e || e?.hide) return;
           return (
             <div
               style={{ backgroundColor: e?.color }}

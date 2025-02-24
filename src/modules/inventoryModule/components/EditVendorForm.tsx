@@ -33,6 +33,18 @@ function EditVendorForm() {
         name={"contact_person"}
         label={"Contact Person"}
         placeholder={"eg: Ram Nepali"}
+      />{" "}
+      <MyTextField
+        isRequired
+        name={"pan"}
+        label={"PAN"}
+        placeholder={"Enter PAN"}
+      />
+      <MyTextField
+        isRequired
+        name={"vat"}
+        label={"VAT"}
+        placeholder={"Enter VAT"}
       />
     </div>
   );

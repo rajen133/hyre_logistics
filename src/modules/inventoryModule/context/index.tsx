@@ -9,6 +9,7 @@ import ProductContextProvider, { ProductContext } from "./ProductContext";
 import ProductRequestContextProvider, {
   ProductRequestContext,
 } from "./ProductRequestContext";
+import ReportContextProvider, { ReportContext } from "./ReportContext";
 
 function ContextProvider() {
   return (
@@ -16,7 +17,9 @@ function ContextProvider() {
       <PurchaseOrderContextProvider>
         <ProductContextProvider>
           <ProductRequestContextProvider>
-            <Outlet />
+            <ReportContextProvider>
+              <Outlet />
+            </ReportContextProvider>
           </ProductRequestContextProvider>
         </ProductContextProvider>
       </PurchaseOrderContextProvider>
@@ -30,4 +33,5 @@ export {
   PurchaseOrderContext,
   ProductContext,
   ProductRequestContext,
+  ReportContext,
 };

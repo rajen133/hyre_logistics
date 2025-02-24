@@ -17,8 +17,11 @@ function Index() {
         path={""}
         element={
           <AuthWrapper
-            alsoFor={RoleTypeEnum.STUDENT}
-            business_permission={BusinessPermissionEnum.NOTES_VIEW} // TODO: update permission
+            onlyFor={[
+              RoleTypeEnum.STUDENT,
+              RoleTypeEnum.STAFF,
+              RoleTypeEnum.ADMIN,
+            ]}
           >
             <FeedbackPage />
           </AuthWrapper>
@@ -28,8 +31,11 @@ function Index() {
           path={`details/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
-              alsoFor={RoleTypeEnum.STUDENT}
-              business_permission={BusinessPermissionEnum.NOTES_VIEW} // TODO: update permission
+              onlyFor={[
+                RoleTypeEnum.STUDENT,
+                RoleTypeEnum.STAFF,
+                RoleTypeEnum.ADMIN,
+              ]}
             >
               <FeedbackDetailsPage />
             </AuthWrapper>
@@ -40,8 +46,11 @@ function Index() {
         path={"create"}
         element={
           <AuthWrapper
-            alsoFor={RoleTypeEnum.STUDENT}
-            business_permission={BusinessPermissionEnum.NOTES_CREATE} // TODO: update permission
+            onlyFor={[
+              RoleTypeEnum.STUDENT,
+              RoleTypeEnum.STAFF,
+              RoleTypeEnum.ADMIN,
+            ]}
           >
             <EditFeedbackPage />
           </AuthWrapper>
@@ -51,8 +60,11 @@ function Index() {
         path={`edit/:${ParamsStringEnum.ID}`}
         element={
           <AuthWrapper
-            alsoFor={RoleTypeEnum.STUDENT}
-            business_permission={BusinessPermissionEnum.NOTES_UPDATE} // TODO: update permission
+            onlyFor={[
+              RoleTypeEnum.STUDENT,
+              RoleTypeEnum.STAFF,
+              RoleTypeEnum.ADMIN,
+            ]}
           >
             <EditFeedbackPage />
           </AuthWrapper>

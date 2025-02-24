@@ -45,6 +45,7 @@ export const OptionContext = createContext<OptionContextInterface>({
     localLevelOptionsObject: {},
     districtOptionsObject: {},
     fiscalYearOptionsObject: {},
+    usersEntityIdOptionsObject: {},
   },
   options: {
     gradeRoutineOptions: [],
@@ -172,6 +173,9 @@ const OptionProvider = ({ children }) => {
   const [examOptionsObject, setExamOptionsObject] = useState({});
   const [staffOptionsObject, setStaffOptionsObject] = useState({});
   const [usersDetailsObject, setUsersDetailsObject] = useState({});
+  const [usersEntityIdOptionsObject, setUsersEntityIdOptionsObject] = useState(
+    {},
+  );
   const [salaryTopicOptionsObject, setSalaryTopicOptionsObject] = useState({});
   const [questionCategoryOptionsObject, setQuestionCategoryOptionsObject] =
     useState({});
@@ -230,16 +234,22 @@ const OptionProvider = ({ children }) => {
       try {
         const res = await getApi(apiUrl.auth.get_users, {
           tenant_id: profileDetails?.tenant_id,
+          attr: ["type"],
         });
         const data = res?.data;
         setUsersOptions(data);
-        let object = {};
-        data?.map((e) => {
-          if (!object[e?.entity_id]) {
-            object[e?.entity_id] = e;
+        let entityIdObject = {};
+        let userIdObject = {};
+        data?.map((e: any) => {
+          if (!entityIdObject[e?.entity_id]) {
+            entityIdObject[e?.entity_id] = e;
+          }
+          if (!userIdObject[e?.id]) {
+            userIdObject[e?.id] = e;
           }
         });
-        setUsersOptionsObject(object);
+        setUsersEntityIdOptionsObject(entityIdObject);
+        setUsersOptionsObject(userIdObject);
       } catch (err) {}
     },
     getStudentDetailsHandler: async (props: {
@@ -663,6 +673,7 @@ const OptionProvider = ({ children }) => {
       localLevelOptionsObject,
       fiscalYearOptionsObject,
       schoolOptionsObject,
+      usersEntityIdOptionsObject,
     },
     options: {
       feeCategoryOptions,

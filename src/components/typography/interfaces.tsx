@@ -16,7 +16,6 @@ export interface NameValueTextInterface {
 
 export interface UserTableProfileInterface {
   user_id?: string;
-  userRole?: RoleTypeEnum;
   details?: {
     firstName?: string;
     middleName?: string;
@@ -26,9 +25,7 @@ export interface UserTableProfileInterface {
     userName?: string;
   };
   configuration?: {
-    show_role?: boolean;
     showBgColor?: boolean;
-    showUserName?: boolean;
     size?: "sm" | "default";
   };
   onClick?(): any;

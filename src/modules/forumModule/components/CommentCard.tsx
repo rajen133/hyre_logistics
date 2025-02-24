@@ -69,7 +69,6 @@ function CommentCard({ comment, forumDetails }: PropsInterface) {
               }}
               configuration={{
                 size: "sm",
-                show_role: true,
               }}
             />
             <div className={"text-[12px] text-gray-400"}>
@@ -207,7 +206,6 @@ const ReplyComponent = ({
             }}
             configuration={{
               size: "sm",
-              show_role: true,
             }}
           />
           <div className={"text-[12px] text-gray-400"}>

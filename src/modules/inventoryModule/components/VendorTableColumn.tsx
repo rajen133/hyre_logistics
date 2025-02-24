@@ -6,7 +6,7 @@ import {
   TableColumnInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
-import { MyMoreOptionButton } from "components";
+import { MyMoreOptionButton, UserTableProfile } from "components";
 
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
@@ -35,7 +35,13 @@ function VendorTableColumn(
     {
       title: "Name",
       render(renderData) {
-        return <span>{renderData?.name}</span>;
+        return (
+          <UserTableProfile
+            details={{
+              firstName: renderData?.name,
+            }}
+          />
+        );
       },
     },
     {
@@ -60,6 +66,18 @@ function VendorTableColumn(
       title: "Contact Person",
       render(renderData) {
         return <span>{renderData?.contact_person}</span>;
+      },
+    },
+    {
+      title: "PAN",
+      render(renderData) {
+        return <span>{renderData?.pan}</span>;
+      },
+    },
+    {
+      title: "VAT",
+      render(renderData) {
+        return <span>{renderData?.vat}</span>;
       },
     },
     {

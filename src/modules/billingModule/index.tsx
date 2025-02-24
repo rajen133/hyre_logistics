@@ -23,11 +23,22 @@ import {
   InvoicePage,
   InvoicePaymentPage,
   PaymentListPage,
+  RevenueAnalysisPage,
 } from "./pages";
 
 function Index() {
   return (
     <Route path="/billing" Component={ContextProvider}>
+      <Route
+        path={"revenue-analysis"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.BILL_SETTING_VIEW} //TODO: update permissions
+          >
+            <RevenueAnalysisPage />
+          </AuthWrapper>
+        }
+      />
       <Route path={"setting"}>
         <Route
           path={""}

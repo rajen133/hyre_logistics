@@ -44,7 +44,7 @@ function FeedbackTableColumn(): TableColumnInterface<FeedbackSuggestionInterface
                 backgroundColor: StatusColorEnum.YELLOW,
               }}
               className={
-                "text-white text-center p-1 px-2 rounded-sm text-[14px]"
+                "text-white text-center p-1 px-3  text-[12px] rounded-full"
               }
             >
               {capitalizeAfterSpace(renderData?.status)}

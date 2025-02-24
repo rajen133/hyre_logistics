@@ -55,6 +55,7 @@ function StudentTableColumns({
       render(renderData) {
         return (
           <UserTableProfile
+            user_id={renderData?.id}
             onClick={() =>
               navigate(PageLinks.student.viewStudentDetails(renderData?.id))
             }
@@ -64,9 +65,6 @@ function StudentTableColumns({
               lastName: renderData?.last_name,
               profile: renderData?.image,
               userName: renderData?.username,
-            }}
-            configuration={{
-              showUserName: true,
             }}
           />
         );

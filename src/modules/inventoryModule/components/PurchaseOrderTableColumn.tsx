@@ -8,27 +8,34 @@ import {
   TableColumnInterface,
 } from "interfaces";
 import { useAuthorizationHook } from "hooks";
-import { MyButton, MyMoreOptionButton, StatusButton } from "components";
+import {
+  MyButton,
+  MyMoreOptionButton,
+  StatusButton,
+  UserTableProfile,
+} from "components";
 
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "routes";
 
 import { PurchaseOrderContext } from "../context";
 import { OptionContext } from "context";
-import { commaSeparator } from "utils";
+import moment from "moment";
+import { getInventoryStatusColor } from "../helpers";
 
-function PurchaseOrderTableColumn(
-  query?: any,
-): TableColumnInterface<PurchaseOrderInterface>[] {
+function PurchaseOrderTableColumn({
+  listType,
+  query,
+}: {
+  listType: PurchaseOrderStatusEnum;
+  query: any;
+}): TableColumnInterface<PurchaseOrderInterface>[] {
   const {
     handlers: { deleteHandler, getListsHandler },
-    approvePurchaseOrderHandler,
+    changePurchaseOrderStatusHandler,
   } = useContext(PurchaseOrderContext);
   const {
-    optionObjects: {
-      inventoryVendorOptionsObject,
-      inventoryProductOptionsObject,
-    },
+    optionObjects: { inventoryVendorOptionsObject, usersOptionsObject },
   } = useContext(OptionContext);
 
   const { checkHaveAccess } = useAuthorizationHook();
@@ -48,37 +55,51 @@ function PurchaseOrderTableColumn(
         return <span>{key + 1}.</span>;
       },
     },
+
     {
-      title: "Product Name",
+      title: "Vendor",
       render(renderData) {
         return (
-          <span>
-            {inventoryProductOptionsObject?.[renderData?.product_id]?.name ||
-              "-"}
-          </span>
+          <UserTableProfile
+            details={{
+              firstName:
+                inventoryVendorOptionsObject?.[renderData?.vendor_id]?.name,
+            }}
+          />
         );
       },
     },
     {
-      title: "Purchase From",
+      title: "Products",
+      render(renderData) {
+        return <span>{renderData?.purchase_order?.length}</span>;
+      },
+    },
+    listType !== PurchaseOrderStatusEnum.PENDING && {
+      title:
+        listType === PurchaseOrderStatusEnum.DECLINED
+          ? "Declined at"
+          : "Approved at",
       render(renderData) {
         return (
-          <span>
-            {inventoryVendorOptionsObject?.[renderData?.vendor_id]?.name || "-"}
-          </span>
+          <span>{moment(renderData?.approved_at).format("YYYY-MM-DD")}</span>
         );
       },
     },
-    {
-      title: "Price/unit (Rs.)",
+    listType !== PurchaseOrderStatusEnum.PENDING && {
+      title:
+        listType === PurchaseOrderStatusEnum.DECLINED
+          ? "Declined by"
+          : "Approved By",
       render(renderData) {
-        return <span>{commaSeparator(renderData?.price_per_unit)}</span>;
-      },
-    },
-    {
-      title: "Quantity",
-      render(renderData) {
-        return <span>{renderData?.qty}</span>;
+        return (
+          <UserTableProfile
+            details={{
+              firstName: usersOptionsObject?.[renderData?.approved_by]?.name,
+              role: usersOptionsObject?.[renderData?.approved_by]?.type,
+            }}
+          />
+        );
       },
     },
 
@@ -87,67 +108,85 @@ function PurchaseOrderTableColumn(
       render(renderData) {
         return (
           <StatusButton
-            isDisabled={
-              !(
-                canApprove ||
-                renderData?.status == PurchaseOrderStatusEnum.APPROVED
-              )
-            }
+            isDisabled={!canApprove}
             status={[
               {
-                color: StatusColorEnum.YELLOW,
+                hide: true,
+                color: getInventoryStatusColor(PurchaseOrderStatusEnum.PENDING),
                 label: "Pending",
                 value: PurchaseOrderStatusEnum.PENDING,
               },
               {
-                color: StatusColorEnum.GREEN,
+                hide: [
+                  PurchaseOrderStatusEnum.APPROVED,
+                  PurchaseOrderStatusEnum.RECEIVED,
+                  PurchaseOrderStatusEnum.DECLINED,
+                ]?.some((e) => e == renderData?.status), // hide on this status tab
+                color: getInventoryStatusColor(
+                  PurchaseOrderStatusEnum.APPROVED,
+                ),
                 label: "Approved",
                 value: PurchaseOrderStatusEnum.APPROVED,
               },
+              {
+                hide: [
+                  PurchaseOrderStatusEnum.PENDING,
+                  PurchaseOrderStatusEnum.DECLINED,
+                  PurchaseOrderStatusEnum.RECEIVED,
+                ]?.some((e) => e == renderData?.status), // hide on this status tab
+                color: getInventoryStatusColor(
+                  PurchaseOrderStatusEnum.RECEIVED,
+                ),
+                label: "Received",
+                value: PurchaseOrderStatusEnum.RECEIVED,
+              },
+              {
+                hide: [
+                  PurchaseOrderStatusEnum.DECLINED,
+                  PurchaseOrderStatusEnum.RECEIVED,
+                  PurchaseOrderStatusEnum.APPROVED,
+                ]?.some((e) => e == renderData?.status), // hide on this status tab
+                color: getInventoryStatusColor(
+                  PurchaseOrderStatusEnum.DECLINED,
+                ),
+                label: "Declined",
+                value: PurchaseOrderStatusEnum.DECLINED,
+              },
             ]}
             active={renderData?.status}
-            onChangeHandler={() => {
-              if (renderData?.status == PurchaseOrderStatusEnum.PENDING) {
-                approvePurchaseOrderHandler(renderData?.id, {
-                  onSuccess(payload?: any): any {
-                    getListsHandler(query);
-                  },
-                });
-              }
+            onChangeHandler={(selectedValue: PurchaseOrderStatusEnum) => {
+              changePurchaseOrderStatusHandler(renderData?.id, selectedValue, {
+                onSuccess(payload?: any): any {
+                  getListsHandler(query);
+                },
+              });
             }}
           />
         );
       },
     },
-    {
+    (listType === PurchaseOrderStatusEnum.APPROVED ||
+      listType === PurchaseOrderStatusEnum.RECEIVED) && {
       title: "Letter",
       render(renderData) {
         return (
-          renderData?.status == PurchaseOrderStatusEnum.APPROVED && (
-            <div>
-              <MyButton
-                isOutline
-                name={"View"}
-                size={"sm"}
-                onClick={() =>
-                  navigate(
-                    PageLinks.inventoryPurchaseOrder.viewLetter(renderData?.id),
-                  )
-                }
-              />
-            </div>
-          )
+          <div>
+            <MyButton
+              isOutline
+              name={"View"}
+              size={"sm"}
+              onClick={() =>
+                navigate(
+                  PageLinks.inventoryPurchaseOrder.viewLetter(renderData?.id),
+                )
+              }
+            />
+          </div>
         );
       },
     },
-    {
-      title: "Total Price (Rs.)",
-      render(renderData) {
-        return <span>{commaSeparator(renderData?.price)}</span>;
-      },
-    },
 
-    {
+    listType === PurchaseOrderStatusEnum.PENDING && {
       title: "Action",
       render(renderData) {
         return (

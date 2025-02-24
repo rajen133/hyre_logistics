@@ -5,7 +5,9 @@ import {
 import * as yup from "yup";
 
 export const FeedbackSuggestionFormik = {
-  initialValues: (values?: Partial<FeedbackSuggestionInterface>) => {
+  initialValues: (
+    values?: Partial<FeedbackSuggestionInterface>,
+  ): Partial<FeedbackSuggestionInterface> => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       type: values?.type || FeedbackSuggestionTypeEnum.SUGGESTION,

@@ -46,33 +46,43 @@ function PurchaseOrderLetterModal() {
         </div>
       ) : (
         <div
-          className={"flex flex-col gap-2 h-full overflow-scroll hideScroll"}
+          className={
+            "flex flex-col gap-2 h-full overflow-scroll hideScroll p-5"
+          }
         >
-          <div className={"py-5 flex justify-end "}>
+          <div className={"py-5 flex justify-end gap-5 "}>
+            {!isDetailsLoading && (
+              <MyButton
+                onClick={() => {
+                  handlePrint();
+                }}
+                name={"Print"}
+                iconType={IconTypeEnum.PRINT}
+                colorType={"blue"}
+              />
+            )}
             <MyButton
               onClick={() => {
-                handlePrint();
+                navigate(PageLinks.inventoryPurchaseOrder.list);
               }}
-              size={"sm"}
-              name={"Print"}
-              iconType={IconTypeEnum.PRINT}
-              colorType={"blue"}
+              name={"Close"}
+              colorType={"danger"}
             />
           </div>
-          <div
-            ref={poRef}
-            style={{
-              width: "290.0mm",
-              minHeight: "410.0mm",
-              maxHeight: "410.0mm",
-              padding: "30px",
-              paddingTop: "50px",
-            }}
-            className={
-              "flex justify-center bg-white overflow-y-scroll h-full pb-10"
-            }
-          >
-            <PurchaseOrderTemplate details={details} />
+          <div className={"flex w-full justify-center"}>
+            <div
+              ref={poRef}
+              style={{
+                width: "290.0mm",
+                // minHeight: "410.0mm",
+                // maxHeight: "410.0mm",
+                padding: "30px",
+                paddingTop: "50px",
+              }}
+              className={"flex justify-center bg-white   pb-10"}
+            >
+              <PurchaseOrderTemplate details={details} />
+            </div>
           </div>
         </div>
       )}

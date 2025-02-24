@@ -9,4 +9,5 @@ export interface BoxModalInterface {
   closeSize?: string;
   isFullSize?: boolean;
   CloseContent?: React.ReactElement;
+  position?: "center" | "right";
 }

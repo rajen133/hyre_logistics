@@ -3,12 +3,14 @@ import React, { createContext, useContext, useState } from "react";
 import { Api } from "services";
 
 import { apiUrl } from "utils";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { useAuthorizationHook, useConfirmHook } from "hooks";
 import {
+  BusinessPermissionEnum,
   HandlerCallbackInterface,
   ModuleDataContextInterface,
   ProductRequestInterface,
+  PurchaseOrderStatusEnum,
   RoleTypeEnum,
 } from "interfaces";
 import { FormikHelpers } from "formik";
@@ -16,9 +18,10 @@ import { AxiosResponse } from "axios";
 
 interface ProductContextInterface
   extends ModuleDataContextInterface<ProductRequestInterface> {
-  approveProductRequestHandler(
+  changeStatusHandler(
     productId: string,
     payload: any,
+    status: PurchaseOrderStatusEnum,
     callback?: HandlerCallbackInterface,
   ): any;
 }
@@ -31,10 +34,10 @@ export const ProductRequestContext = createContext<ProductContextInterface>({
   handlers: {
     getListsHandler(query) {},
     getDetailsHandler(itemId) {},
-    editDetailsHandler(values, actions, callback): any {},
-    deleteHandler(itemID, callback): any {},
+    editDetailsHandler(values, actions, callback) {},
+    deleteHandler(itemID, callback) {},
   },
-  approveProductRequestHandler(productId, payload, callback): any {},
+  changeStatusHandler(productId, payload, status, callback) {},
 });
 
 const DataContextProvider = ({ children }) => {
@@ -43,8 +46,15 @@ const DataContextProvider = ({ children }) => {
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
-  const { checkRoleType } = useAuthorizationHook();
+  const {
+    handlers: { getInventoryProductOptionHandler },
+  } = useContext(OptionContext);
+  const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const isStaff = checkRoleType(RoleTypeEnum.STAFF);
+  const haveProductRequestAccess = checkHaveAccess([
+    BusinessPermissionEnum.PRODUCT_REQUEST_VIEW,
+  ]);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
@@ -55,7 +65,7 @@ const DataContextProvider = ({ children }) => {
       try {
         setLoading(true);
         let res = await getApi(
-          isStudent
+          isStudent || (isStaff && !haveProductRequestAccess)
             ? apiUrl.inventoryRequest.get_myLists
             : apiUrl.inventoryRequest.get_lists,
           {
@@ -112,7 +122,9 @@ const DataContextProvider = ({ children }) => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string"
+            ? err?.message
+            : "Something went wrong",
         );
       } finally {
         setLoadingState(false);
@@ -147,25 +159,34 @@ const DataContextProvider = ({ children }) => {
   };
 
   const extraHandlers = {
-    approveProductRequestHandler: async (
+    changeStatusHandler: async (
       productId: string,
       payload: any,
+      status: PurchaseOrderStatusEnum,
       callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
-        const res = await putApi(
-          apiUrl.inventoryRequest.put_approveProductRequest(productId),
-          payload,
-        );
-
+        let url;
+        switch (status) {
+          case PurchaseOrderStatusEnum.APPROVED:
+            url = apiUrl.inventoryRequest.put_approve(productId);
+            break;
+          case PurchaseOrderStatusEnum.DECLINED:
+            url = apiUrl.inventoryRequest.put_decline(productId);
+            break;
+        }
+        const res = await putApi(url, payload);
+        getInventoryProductOptionHandler();
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
         }
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string"
+            ? err?.message
+            : "Something went wrong",
         );
       } finally {
         setLoadingState(false);

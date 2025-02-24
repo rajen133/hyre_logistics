@@ -378,7 +378,7 @@ export const decodeInventoryProductOptionsHandler = (
 ): SelectOptionInterface[] => {
   return options?.map((e) => {
     return {
-      label: e?.name,
+      label: `${e?.name} (${e?.sku})`,
       value: e?.id,
     };
   });

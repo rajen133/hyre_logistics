@@ -3,21 +3,22 @@ import React, { createContext, useContext, useState } from "react";
 import { Api } from "services";
 
 import { apiUrl } from "utils";
-import { AppContext } from "context";
+import { AppContext, OptionContext } from "context";
 import { useConfirmHook } from "hooks";
 import {
   HandlerCallbackInterface,
   PurchaseOrderInterface,
   ModuleDataContextInterface,
+  PurchaseOrderStatusEnum,
 } from "interfaces";
 import { FormikHelpers } from "formik";
 import { AxiosResponse } from "axios";
-import { string } from "yup";
 
 interface PurchaseOrderContextInterface
   extends ModuleDataContextInterface<PurchaseOrderInterface> {
-  approvePurchaseOrderHandler(
+  changePurchaseOrderStatusHandler(
     id: string,
+    type: PurchaseOrderStatusEnum,
     callback?: HandlerCallbackInterface,
   ): any;
 }
@@ -34,7 +35,7 @@ export const PurchaseOrderContext =
       editDetailsHandler(values, actions, callback): any {},
       deleteHandler(itemID: string, callback): any {},
     },
-    approvePurchaseOrderHandler(id, callback) {},
+    changePurchaseOrderStatusHandler(id, status, callback) {},
   });
 
 const DataContextProvider = ({ children }) => {
@@ -43,6 +44,9 @@ const DataContextProvider = ({ children }) => {
   const {
     handlers: { setSuccessState, setErrorState, setLoadingState },
   } = useContext(AppContext);
+  const {
+    handlers: { getInventoryProductOptionHandler },
+  } = useContext(OptionContext);
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState([]);
@@ -110,7 +114,9 @@ const DataContextProvider = ({ children }) => {
         }
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string"
+            ? err?.message
+            : "Something went wrong",
         );
       } finally {
         setLoadingState(false);
@@ -147,15 +153,30 @@ const DataContextProvider = ({ children }) => {
   };
 
   const extraHandlers = {
-    approvePurchaseOrderHandler: async (
-      productId: string,
+    changePurchaseOrderStatusHandler: async (
+      id: string,
+      status: PurchaseOrderStatusEnum,
       callback: HandlerCallbackInterface,
     ) => {
       try {
         setLoadingState(true);
-        const res = await putApi(
-          apiUrl.inventoryPurchaseOrder.put_approvePurchaseOrder(productId),
-        );
+        let url: string;
+        switch (status) {
+          case PurchaseOrderStatusEnum.APPROVED:
+            url = apiUrl.inventoryPurchaseOrder.put_approve(id);
+            break;
+          case PurchaseOrderStatusEnum.DECLINED:
+            url = apiUrl.inventoryPurchaseOrder.put_decline(id);
+            break;
+          case PurchaseOrderStatusEnum.RECEIVED:
+            url = apiUrl.inventoryPurchaseOrder.put_receive(id);
+            break;
+          default:
+            url = apiUrl.inventoryPurchaseOrder.put_decline(id);
+            break;
+        }
+        const res = await putApi(url);
+        getInventoryProductOptionHandler();
 
         if (typeof callback?.onSuccess === "function") {
           await callback.onSuccess(res?.data);
@@ -163,7 +184,9 @@ const DataContextProvider = ({ children }) => {
       } catch (err) {
         setErrorState(
           true,
-          typeof err?.message === "string" ? err?.message : "Validation error",
+          typeof err?.message === "string"
+            ? err?.message
+            : "Something went error",
         );
       } finally {
         setLoadingState(false);

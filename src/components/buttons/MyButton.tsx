@@ -50,7 +50,7 @@ const MyButton: React.FC<MyButtonInterface> = ({
           styles = "border-red-500  text-red-500";
           iconStyle = "text-red-500";
         } else {
-          styles = "bg-red-500  text-white ";
+          styles = "bg-red-500  text-white border-0 ";
           iconStyle = "text-white";
         }
         break;
@@ -103,7 +103,14 @@ const MyButton: React.FC<MyButtonInterface> = ({
       type={type || "button"}
       {...props}
       disabled={disabled}
-      onClick={disabled ? undefined : props?.onClick}
+      onClick={
+        disabled
+          ? undefined
+          : (e) => {
+              e?.stopPropagation();
+              typeof props?.onClick === "function" && props?.onClick(e);
+            }
+      }
     >
       <div className={"flex  items-center justify-center  gap-2"}>
         {iconType && (

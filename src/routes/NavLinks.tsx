@@ -325,6 +325,13 @@ export const NavLinks: NavLinkInterface[] = [
         business_permission_slug: BusinessPermissionEnum.ATTENDANCE_LEDGER_VIEW,
       },
       {
+        path: PageLinks?.income?.predict,
+        name: "Revenue Analysis",
+        id: "revenue-analysis",
+        business_permission_slug:
+          BusinessPermissionEnum.DAILY_PAYMENT_REPORT_VIEW, //TODO: update permission
+      },
+      {
         path: PageLinks?.reports?.dailyPaymentReport,
         name: "Daily Payment",
         id: "payment-report",
@@ -422,15 +429,17 @@ export const NavLinks: NavLinkInterface[] = [
     children: [
       {
         name: "Product Request",
-        id: "submenu-request-student",
-        only_for: RoleTypeEnum.STUDENT,
-        path: PageLinks?.inventoryProductRequest?.list,
-      },
-      {
-        name: "Product Request",
+        also_for: [RoleTypeEnum.STUDENT, RoleTypeEnum.STAFF],
         business_permission_slug: BusinessPermissionEnum.PRODUCT_REQUEST_VIEW,
         id: "submenu-request",
         path: PageLinks?.inventoryProductRequest?.list,
+      },
+
+      {
+        name: "Purchase Order",
+        business_permission_slug: BusinessPermissionEnum.PURCHASE_ORDER_VIEW,
+        id: "submenu-order",
+        path: PageLinks?.inventoryPurchaseOrder?.list,
       },
       {
         name: "Sales Report",
@@ -439,10 +448,10 @@ export const NavLinks: NavLinkInterface[] = [
         path: PageLinks?.reports?.inventorySalesReport,
       },
       {
-        name: "Purchase Order",
-        business_permission_slug: BusinessPermissionEnum.PURCHASE_ORDER_VIEW,
-        id: "submenu-order",
-        path: PageLinks?.inventoryPurchaseOrder?.list,
+        name: "Inventory Report",
+        business_permission_slug: BusinessPermissionEnum.PRODUCT_REQUEST_VIEW, // TODO: update sales report permission
+        id: "submenu-inventory-report",
+        path: PageLinks?.reports?.inventoryReport,
       },
       {
         name: "Product",
@@ -726,10 +735,8 @@ export const NavLinks: NavLinkInterface[] = [
   {
     icon: getIconHelper(IconTypeEnum.FEEDBACK_SUGGESTIONS),
     name: "Feedbacks & Suggestions",
-    also_for: [RoleTypeEnum.STUDENT],
     path: PageLinks?.feedbackSuggestion?.list,
     id: "feedbacks",
-    business_permission_slug: BusinessPermissionEnum.NOTES_VIEW, //TODO: business permission
   },
   {
     icon: getIconHelper(IconTypeEnum.SETTING),

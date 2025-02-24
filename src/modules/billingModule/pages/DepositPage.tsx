@@ -10,7 +10,6 @@ import {
   BusinessPermissionEnum,
   DepositTypeEnum,
   IconTypeEnum,
-  RoleTypeEnum,
 } from "interfaces";
 import { PageLinks } from "routes";
 import { Outlet, useNavigate } from "react-router-dom";
@@ -240,6 +239,9 @@ const DepositLists = ({
 }) => {
   const { lists, isLoading } = useContext(DepositContext);
   const navigate = useNavigate();
+  const {
+    optionObjects: { studentOptionsObject },
+  } = useContext(OptionContext);
   return (
     <div className={"flex flex-col gap-1 h-full overflow-scroll hideScroll"}>
       <div
@@ -284,8 +286,13 @@ const DepositLists = ({
                 onClick={() => onSelectStudent(e?.student_id)}
               >
                 <UserTableProfile
-                  configuration={{}}
-                  userRole={RoleTypeEnum.STUDENT}
+                  details={{
+                    firstName:
+                      studentOptionsObject?.[e?.student_id]?.first_name,
+                    middleName:
+                      studentOptionsObject?.[e?.student_id]?.middle_name,
+                    lastName: studentOptionsObject?.[e?.student_id]?.last_name,
+                  }}
                   user_id={e?.student_id}
                 />
                 <div

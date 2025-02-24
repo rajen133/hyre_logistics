@@ -1,18 +1,20 @@
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 
 import { FilterComponent, MyButton, TableComponent } from "components";
 import {
   IconTypeEnum,
-  ProductRequestInterface,
+  InventorySalesReportInterface,
   PurchaseOrderStatusEnum,
 } from "interfaces";
 
-import { ProductRequestTableColumn } from "../components";
-import { ProductRequestContext } from "../context";
 import { PageTemplate } from "templates";
 import { Excel } from "antd-table-saveas-excel";
 import { commaSeparator } from "utils";
 import { OptionContext } from "context";
+import moment from "moment";
+
+import { SalesReportTableColumn } from "../components";
+import { ProductRequestContext } from "../context";
 
 function SalesReportPage() {
   const {
@@ -24,24 +26,29 @@ function SalesReportPage() {
     optionObjects: { usersOptionsObject, inventoryProductOptionsObject },
   } = useContext(OptionContext);
 
-  const TableColumns = ProductRequestTableColumn({}, true);
+  const TableColumns = SalesReportTableColumn();
 
-  useEffect(() => {
-    getListsHandler({ status: PurchaseOrderStatusEnum.APPROVED });
-  }, []);
-
-  const inventoryDetails = useMemo(() => {
-    let totalAmount = 0,
-      qty = 0;
-
-    lists.forEach((e) => {
-      totalAmount += e?.total_amount;
-      qty += e?.qty;
-    });
-
+  const salesReportData = useMemo(() => {
+    let totalAmount = 0;
+    let quantity = 0;
+    const data: InventorySalesReportInterface[] = lists.reduce(
+      (previousValue: InventorySalesReportInterface[], currentValue) => {
+        const products = currentValue?.product_request?.map((e) => {
+          totalAmount += e?.price;
+          quantity += e?.quantity;
+          return {
+            ...e,
+            ...currentValue,
+          };
+        });
+        return [...previousValue, ...products];
+      },
+      [],
+    );
     return {
       totalAmount,
-      qty,
+      data,
+      quantity,
     };
   }, [lists]);
 
@@ -58,20 +65,24 @@ function SalesReportPage() {
       },
       {
         key: 2,
-        title: "User",
+        title: "Requested by",
         dataIndex: "",
         ellipse: true,
-        render: (_, record: ProductRequestInterface) => {
-          return usersOptionsObject[record.user_id]?.name || "-";
+        render: (_, record: InventorySalesReportInterface) => {
+          return usersOptionsObject?.[record.user_id]?.name || "-";
         },
       },
       {
         key: 3,
-        title: "Product Name",
+        title: "Product",
         dataIndex: "",
         ellipse: true,
-        render: (_, record: ProductRequestInterface) => {
-          return inventoryProductOptionsObject[record.product_id]?.name || "-";
+        render: (_, record: InventorySalesReportInterface) => {
+          const productDetails =
+            inventoryProductOptionsObject?.[record.product_id];
+          return (
+            `${productDetails?.name || ""} - ${productDetails?.sku || ""}` || ""
+          );
         },
       },
       {
@@ -79,44 +90,53 @@ function SalesReportPage() {
         title: "Billable",
         dataIndex: "",
         ellipse: true,
-        render: (_, record: ProductRequestInterface) => {
+        render: (_, record: InventorySalesReportInterface) => {
           return record?.is_billable ? "Billable" : "Non-billable";
         },
       },
       {
         key: 5,
-        title: "Instant Billing",
+        title: "Approved by",
         dataIndex: "",
         ellipse: true,
-        render: (_, record: ProductRequestInterface) => {
-          return record?.instant_billing ? "Yes" : "No";
+        render: (_, record: InventorySalesReportInterface) => {
+          return usersOptionsObject?.[record.approved_by]?.name || "";
         },
       },
       {
         key: 6,
-        title: "Qty.",
+        title: "Approved at",
         dataIndex: "",
         ellipse: true,
-        render: (_, record: ProductRequestInterface) => {
-          return record?.qty;
+        render: (_, record: InventorySalesReportInterface) => {
+          return moment(record?.approved_at).format("YYYY-MM-DD");
         },
       },
       {
         key: 7,
-        title: "Per unit price",
+        title: "Quantity",
         dataIndex: "",
         ellipse: true,
-        render: (_, record: ProductRequestInterface) => {
+        render: (_, record: InventorySalesReportInterface) => {
+          return record?.quantity;
+        },
+      },
+      {
+        key: 8,
+        title: "Price/unit",
+        dataIndex: "",
+        ellipse: true,
+        render: (_, record: InventorySalesReportInterface) => {
           return commaSeparator(record?.price_per_unit);
         },
       },
       {
         key: 8,
-        title: "Total Amount",
+        title: "Amount",
         dataIndex: "",
         ellipse: true,
-        render: (_, record: ProductRequestInterface) => {
-          return commaSeparator(record?.total_amount);
+        render: (_, record: InventorySalesReportInterface) => {
+          return commaSeparator(record?.price);
         },
       },
     ];
@@ -134,13 +154,13 @@ function SalesReportPage() {
     excel
       .addSheet("inventory_sales_report")
       .addColumns(TableColumns)
-      .addDataSource(lists)
+      .addDataSource(salesReportData?.data)
       .saveAs("inventory_sales_report.xlsx");
   };
 
   return (
     <PageTemplate
-      title={"Inventory Sales Report"}
+      title={"Sales Report"}
       breadcrumb={[
         {
           name: "Inventory",
@@ -158,11 +178,11 @@ function SalesReportPage() {
                 options: [
                   {
                     label: "Billable",
-                    value: "0",
+                    value: "true",
                   },
                   {
                     label: "Non-Billable",
-                    value: "1",
+                    value: "false",
                   },
                 ],
               },
@@ -206,28 +226,28 @@ function SalesReportPage() {
                 },
               },
               {
-                column_index: 6,
+                column_index: 7,
                 render(renderData) {
                   return (
                     <div className={"font-displaySemiBold"}>
-                      {inventoryDetails?.qty}
+                      {salesReportData?.quantity}
                     </div>
                   );
                 },
               },
               {
-                column_index: 8,
+                column_index: 9,
                 render(renderData) {
                   return (
                     <div className={"font-displaySemiBold"}>
-                      Rs. {commaSeparator(inventoryDetails?.totalAmount)}
+                      Rs. {commaSeparator(salesReportData?.totalAmount)}
                     </div>
                   );
                 },
               },
             ]}
             column={TableColumns}
-            dataSource={lists}
+            dataSource={salesReportData?.data}
           />
         </div>
       </div>

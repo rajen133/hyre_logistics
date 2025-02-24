@@ -220,6 +220,7 @@ function RankPage() {
               render(renderData: StudentResultRecordInterface) {
                 return (
                   <UserTableProfile
+                    user_id={renderData?.id}
                     details={{
                       firstName: renderData?.full_name,
                     }}

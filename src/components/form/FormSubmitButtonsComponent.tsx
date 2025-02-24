@@ -3,9 +3,8 @@ import { MyButton } from "components";
 import { useNavigate } from "react-router-dom";
 
 import { FormConcludeButtonInterface } from "./interface";
-import { usePageQueryHook } from "hooks";
 
-function FormConcludeButtons({
+function FormSubmitButtonsComponent({
   submitButton,
   cancelButton,
   size,
@@ -14,7 +13,6 @@ function FormConcludeButtons({
   haveCancelButton = true,
 }: FormConcludeButtonInterface) {
   const navigate = useNavigate();
-  const { return_url } = usePageQueryHook();
   return (
     <div className={"flex items-end justify-end border-t-[1px] pt-5"}>
       <div className={"flex gap-3"}>
@@ -54,4 +52,4 @@ function FormConcludeButtons({
   );
 }
 
-export default FormConcludeButtons;
+export default FormSubmitButtonsComponent;

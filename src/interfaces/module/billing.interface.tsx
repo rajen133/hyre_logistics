@@ -192,3 +192,11 @@ export interface DepositInterface {
     user_type: RoleTypeEnum;
   }[];
 }
+
+export interface IncomePredictInterface {
+  year_id: string;
+  month: FiscalMonthEnum;
+  predicted: number;
+  actual: number;
+  discount: number;
+}

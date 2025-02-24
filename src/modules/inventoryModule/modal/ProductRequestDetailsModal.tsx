@@ -1,11 +1,18 @@
 import React, { useContext, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ParamsStringEnum } from "interfaces";
+import {
+  ParamsStringEnum,
+  PurchaseOrderProductInterface,
+  PurchaseOrderStatusEnum,
+} from "interfaces";
 import { ProductRequestContext } from "../context";
-import { BoxModal } from "components";
+import { BoxModal, TableComponent, UserTableProfile } from "components";
 import { PageLinks } from "routes";
 import { OptionContext } from "context";
-import { capitalizeAfterSpace } from "utils";
+import { capitalizeAfterSpace, commaSeparator } from "utils";
+import { getInventoryStatusColor } from "../helpers";
+import moment from "moment/moment";
+import { ProductNameComponent } from "../components";
 
 function ProductRequestDetailsModal() {
   const {
@@ -14,7 +21,7 @@ function ProductRequestDetailsModal() {
     handlers: { getDetailsHandler },
   } = useContext(ProductRequestContext);
   const {
-    optionObjects: { usersOptionsObject, inventoryProductOptionsObject },
+    optionObjects: { usersOptionsObject },
   } = useContext(OptionContext);
   const navigate = useNavigate();
   const params = useParams<ParamsStringEnum>();
@@ -26,20 +33,65 @@ function ProductRequestDetailsModal() {
     }
   }, [id]);
 
-  const productDetails = {
-    User: usersOptionsObject?.[details?.user_id]?.name,
-    Product: inventoryProductOptionsObject?.[details?.product_id]?.name,
-    Status: capitalizeAfterSpace(details?.status),
+  const ProductDetails = {
+    Status: (
+      <div className={"flex items-center "}>
+        <div
+          style={{
+            backgroundColor: getInventoryStatusColor(details?.status),
+          }}
+          className={`text-white px-3 py-1 text-[12px] rounded-full`}
+        >
+          {capitalizeAfterSpace(details?.status)}
+        </div>
+      </div>
+    ),
+    ...(details?.approved_at
+      ? {
+          [details?.status == PurchaseOrderStatusEnum.DECLINED
+            ? "Declined At"
+            : "Approved At"]: moment(details?.approved_at).format("YYYY-MM-DD"),
+        }
+      : {}),
+    ...(details?.created_at
+      ? { "Requested At": moment(details?.created_at).format("YYYY-MM-DD") }
+      : {}),
+    ...(details?.description ? { Remarks: details?.description } : {}),
+    ...(details?.approved_by
+      ? {
+          [details?.status == PurchaseOrderStatusEnum.DECLINED
+            ? "Declined by"
+            : "Approved by"]: (
+            <UserTableProfile
+              details={{
+                firstName: usersOptionsObject?.[details?.approved_by]?.name,
+                role: usersOptionsObject?.[details?.approved_by]?.type,
+              }}
+            />
+          ),
+        }
+      : {}),
+    ...(details?.added_by
+      ? {
+          "Requested By": (
+            <UserTableProfile
+              details={{
+                firstName: usersOptionsObject?.[details?.user_id]?.name,
+                role: usersOptionsObject?.[details?.user_id]?.type,
+              }}
+            />
+          ),
+        }
+      : {}),
   };
-  const pricingDetails = {
-    "Price Per Unit": details?.price_per_unit,
-    Quantity: details?.qty,
-    "Total Amount": details?.total_amount,
-    Price: details?.price,
-  };
+
   const billingDetails = {
-    "Is Billable": details?.is_billable ? "Yes" : "No",
-    "Instant Billing": details?.instant_billing ? "Yes" : "No",
+    Billable: details?.is_billable ? "Yes" : "No",
+    ...(details?.is_billable
+      ? {
+          "Instant Billing": details?.instant_billing ? "Yes" : "No",
+        }
+      : {}),
   };
   return (
     <BoxModal
@@ -53,59 +105,88 @@ function ProductRequestDetailsModal() {
       ) : (
         <div className={"flex flex-col gap-4 text-[14px] text-gray-500"}>
           <div>
-            {Object.keys(productDetails)?.map((e, key) => {
+            {Object.keys(ProductDetails)?.map((e, key) => {
               return (
                 <div
-                  className={"grid grid-cols-[150px_auto]  border-b py-1"}
+                  className={"grid grid-cols-[150px_auto] items-center  py-2"}
                   key={key}
                 >
                   <span>{e}</span>
-                  <span>{productDetails?.[e]}</span>
+                  <span className={"text-black"}>{ProductDetails?.[e]}</span>
                 </div>
               );
             })}
           </div>
 
-          <div className={"flex flex-col gap-1"}>
-            <span className={"text-black font-displaySemiBold"}>
-              Pricing Information:
-            </span>
-            <div>
-              {Object.keys(pricingDetails)?.map((e, key) => {
-                return (
-                  <div
-                    className={"grid grid-cols-[150px_auto]  border-b py-1"}
-                    key={key}
-                  >
-                    <span>{e}</span>
-                    <span>Rs. {pricingDetails?.[e]}</span>
-                  </div>
-                );
-              })}
+          {details?.status === PurchaseOrderStatusEnum.APPROVED && (
+            <div className={"flex flex-col gap-1"}>
+              <span className={"text-black font-displaySemiBold"}>
+                Billing Information:
+              </span>
+              <div>
+                {Object.keys(billingDetails)?.map((e, key) => {
+                  return (
+                    <div
+                      className={
+                        "grid grid-cols-[150px_auto] items-center  py-2"
+                      }
+                      key={key}
+                    >
+                      <span>{e}</span>
+                      <span className={"text-black"}>
+                        {billingDetails?.[e]}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-          <div className={"flex flex-col gap-1"}>
-            <span className={"text-black font-displaySemiBold"}>
-              Billing Information:
-            </span>
-            <div>
-              {Object.keys(billingDetails)?.map((e, key) => {
-                return (
-                  <div
-                    className={"grid grid-cols-[150px_auto]  border-b py-1"}
-                    key={key}
-                  >
-                    <span>{e}</span>
-                    <span>{billingDetails?.[e]}</span>
-                  </div>
-                );
-              })}
+          )}
+          <TableComponent
+            column={[
+              {
+                title: "S.N.",
+                render(renderData: PurchaseOrderProductInterface, index) {
+                  return <span>{index + 1}.</span>;
+                },
+              },
+              {
+                title: "Product",
+                render(renderData: PurchaseOrderProductInterface, index) {
+                  return <ProductNameComponent id={renderData?.product_id} />;
+                },
+              },
+              {
+                title: "Qty.",
+                render(renderData: PurchaseOrderProductInterface, index) {
+                  return <span>{renderData?.quantity}</span>;
+                },
+              },
+              {
+                title: "Price/unit",
+                render(renderData: PurchaseOrderProductInterface, index) {
+                  return (
+                    <span>
+                      Rs. {commaSeparator(renderData?.price_per_unit)}
+                    </span>
+                  );
+                },
+              },
+              {
+                title: "Total",
+                render(renderData: PurchaseOrderProductInterface, index) {
+                  return <span>Rs. {commaSeparator(renderData?.price)}</span>;
+                },
+              },
+            ]}
+            dataSource={details?.product_request}
+          />
+          {details?.is_billable && (
+            <div className={"flex flex-col gap-2"}>
+              <span className={"text-black font-displaySemiBold"}>Invoice</span>
+              <div className={"text-center"}>No invoice available</div>
             </div>
-          </div>
-          <div className={"flex flex-col gap-2"}>
-            <span className={"text-black font-displaySemiBold"}>Invoice</span>
-            <div className={"text-center"}>No invoice available</div>
-          </div>
+          )}
         </div>
       )}
     </BoxModal>

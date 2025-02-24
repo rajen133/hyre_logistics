@@ -91,7 +91,6 @@ function ForumDetailsCard({ details, isLoading }: PropsInterface) {
                 }}
                 configuration={{
                   size: "sm",
-                  show_role: true,
                 }}
               />
             </div>

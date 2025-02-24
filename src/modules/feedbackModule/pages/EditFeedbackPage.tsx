@@ -6,7 +6,7 @@ import { AppContext, FeedbackSuggestionContext } from "context";
 import { Form, Formik } from "formik";
 import { PageTemplate } from "templates";
 import { FormSubmitButtonsComponent } from "components";
-import { ParamsStringEnum } from "interfaces";
+import { FeedbackSuggestionInterface, ParamsStringEnum } from "interfaces";
 
 import { FeedbackSuggestionFormik } from "../helpers";
 import { FeedbackSuggestionForm } from "../components";
@@ -24,7 +24,13 @@ function EditFeedbackPage() {
     handlers: { editDetailsHandler, getDetailsHandler },
   } = useContext(FeedbackSuggestionContext);
 
-  const submitHandler = async (values: any, actions: any) => {
+  const submitHandler = async (
+    values: Partial<FeedbackSuggestionInterface>,
+    actions: any,
+  ) => {
+    if (values?.suggestion?.staff_id) {
+      values.to_user_id = values?.suggestion?.staff_id;
+    }
     editDetailsHandler(values, actions, {
       onSuccess(payload) {
         navigate(PageLinks.feedbackSuggestion.list);

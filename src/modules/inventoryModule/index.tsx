@@ -14,6 +14,7 @@ import {
   EditProductRequestPage,
   EditPurchaseOrderPage,
   EditVendorPage,
+  InventoryReportPage,
   ProductPage,
   ProductRequestBillingPage,
   ProductRequestPage,
@@ -21,17 +22,32 @@ import {
   SalesReportPage,
   VendorPage,
 } from "./pages";
-import { ProductRequestDetailsModal, PurchaseOrderLetterModal } from "./modal";
+import {
+  ProductRequestDetailsModal,
+  PurchaseOrderDetailsModal,
+  PurchaseOrderLetterModal,
+} from "./modal";
 
 function Index() {
   return (
     <Route path="/inventory" Component={ContextProvider}>
       {/*TODO: update permission*/}
       <Route
+        path={"inventory-report"}
+        element={
+          <AuthWrapper
+            business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_VIEW}
+          >
+            <InventoryReportPage />
+          </AuthWrapper>
+        }
+      />
+      {/*TODO: update permission*/}
+      <Route
         path={"sales-report"}
         element={
           <AuthWrapper
-            business_permission={BusinessPermissionEnum.PRODUCT_VIEW}
+            business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_VIEW}
           >
             <SalesReportPage />
           </AuthWrapper>
@@ -84,6 +100,10 @@ function Index() {
           <Route
             path={`letter/:${ParamsStringEnum.ID}`}
             element={<PurchaseOrderLetterModal />}
+          />{" "}
+          <Route
+            path={`details/:${ParamsStringEnum.ID}`}
+            element={<PurchaseOrderDetailsModal />}
           />
         </Route>
         <Route
@@ -112,7 +132,7 @@ function Index() {
           path={""}
           element={
             <AuthWrapper
-              alsoFor={[RoleTypeEnum.STUDENT]}
+              alsoFor={[RoleTypeEnum.STUDENT, RoleTypeEnum.STAFF]}
               business_permission={BusinessPermissionEnum.PRODUCT_REQUEST_VIEW}
             >
               <ProductRequestPage />
@@ -124,7 +144,7 @@ function Index() {
             element={
               <AuthWrapper
                 hideChild
-                alsoFor={[RoleTypeEnum.STUDENT]}
+                alsoFor={[RoleTypeEnum.STUDENT, RoleTypeEnum.STAFF]}
                 business_permission={
                   BusinessPermissionEnum.PRODUCT_REQUEST_VIEW
                 }
@@ -138,7 +158,7 @@ function Index() {
           path={"create"}
           element={
             <AuthWrapper
-              alsoFor={[RoleTypeEnum.STUDENT]}
+              alsoFor={[RoleTypeEnum.STUDENT, RoleTypeEnum.STAFF]}
               business_permission={
                 BusinessPermissionEnum.PRODUCT_REQUEST_CREATE
               }
@@ -151,7 +171,7 @@ function Index() {
           path={`edit/:${ParamsStringEnum.ID}`}
           element={
             <AuthWrapper
-              alsoFor={[RoleTypeEnum.STUDENT]}
+              alsoFor={[RoleTypeEnum.STUDENT, RoleTypeEnum.STAFF]}
               business_permission={
                 BusinessPermissionEnum.PRODUCT_REQUEST_UPDATE
               }

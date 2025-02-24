@@ -24,7 +24,14 @@ function ProductPage() {
     getListsHandler({});
   }, []);
   return (
-    <PageTemplate title={"Product"}>
+    <PageTemplate
+      title={"Product"}
+      breadcrumb={[
+        {
+          name: "Inventory",
+        },
+      ]}
+    >
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-end"}>
           <AuthWrapper

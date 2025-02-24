@@ -50,6 +50,7 @@ function StaffTableColumns({
       render(renderData) {
         return (
           <UserTableProfile
+            user_id={renderData?.id}
             onClick={() =>
               navigate(PageLinks.staff.viewStaffDetails(renderData?.id))
             }

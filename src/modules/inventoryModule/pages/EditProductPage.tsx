@@ -11,6 +11,7 @@ import { FormSubmitButtonsComponent } from "components";
 import { ProductContext } from "../context";
 import { EditProductForm } from "../components";
 import { ProductFormik } from "../helpers";
+import { OptionContext } from "context";
 
 function EditProductPage() {
   const params = useParams<ParamsStringEnum>();
@@ -22,6 +23,9 @@ function EditProductPage() {
     details,
     handlers: { editDetailsHandler, getDetailsHandler },
   } = useContext(ProductContext);
+  const {
+    handlers: { getInventoryProductOptionHandler },
+  } = useContext(OptionContext);
 
   useEffect(() => {
     if (isEdit) {
@@ -32,6 +36,7 @@ function EditProductPage() {
   const submitHandler = async (values: any, actions?: FormikBag<any, any>) => {
     editDetailsHandler(values, actions, {
       onSuccess(payload) {
+        getInventoryProductOptionHandler();
         navigate(PageLinks.inventoryProduct.list);
       },
     });
@@ -40,6 +45,7 @@ function EditProductPage() {
   return (
     <PageTemplate
       title={isEdit ? "Edit Product" : "Create Product"}
+      breadcrumb={[{ name: "Inventory" }]}
       haveBackPath={{
         path: PageLinks.inventoryProduct.list,
         name: "Back",
@@ -49,11 +55,11 @@ function EditProductPage() {
         <Formik
           enableReinitialize
           initialValues={ProductFormik.initialValues(isEdit ? details : {})}
-          validationSchema={ProductFormik.validationSchema}
+          validationSchema={ProductFormik.validationSchema(!!isEdit)}
           onSubmit={submitHandler}
         >
           <Form className={"flex flex-col gap-5 w-full"}>
-            <EditProductForm />
+            <EditProductForm isEdit={!!isEdit} />
             <FormSubmitButtonsComponent />
           </Form>
         </Formik>

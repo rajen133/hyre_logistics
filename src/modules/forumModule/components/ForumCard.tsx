@@ -59,7 +59,6 @@ function ForumCard({ isLoading, onClickHandler, details }: PropsInterface) {
             }}
             configuration={{
               size: "sm",
-              show_role: true,
             }}
           />
           <div className={"text-[12px] text-gray-500"}>

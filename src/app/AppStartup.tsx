@@ -23,6 +23,7 @@ function AppStartup() {
   } = useContext(OptionContext);
   const { checkRoleType, checkHaveAccess } = useAuthorizationHook();
   const isStudent = checkRoleType(RoleTypeEnum.STUDENT);
+  const isStaff = checkRoleType(RoleTypeEnum.STAFF);
   const isLocalLevel = checkRoleType(RoleTypeEnum.LOCAL_LEVEL);
   const canFetchLibrarySetting = checkHaveAccess(
     BusinessPermissionEnum.LIBRARY_SETTING,
@@ -167,7 +168,7 @@ function AppStartup() {
         "api_level_permission",
       ); // TODO: update permission
       await Promise.all([
-        (haveInventoryProductAccess || isStudent) &&
+        (haveInventoryProductAccess || isStudent || isStaff) &&
           handlers.getInventoryProductOptionHandler(),
         (haveSuggestionFeedbackAccess || isStudent) &&
           handlers.getGradeRoutineOptionsHandler(),

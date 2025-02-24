@@ -100,6 +100,9 @@ export interface OptionContextInterface {
     usersOptionsObject: {
       [userID: string]: UserInterface;
     };
+    usersEntityIdOptionsObject: {
+      [entityId: string]: UserInterface;
+    };
     usersDetailsObject: {
       [userID: string]: UserInterface;
     };

@@ -31,8 +31,11 @@ function EditPurchaseOrderPage() {
 
   const submitHandler = async (values: any, actions?: FormikBag<any, any>) => {
     let payload: PurchaseOrderInterface = { ...values };
-    payload.price =
-      parseInt(String(payload.price_per_unit)) * parseInt(String(payload.qty));
+    payload.purchase_order = payload?.purchase_order?.map((e) => {
+      e.price = e?.price_per_unit * e?.quantity || 0;
+      return e;
+    });
+
     editDetailsHandler(payload, actions, {
       onSuccess(payload) {
         navigate(PageLinks.inventoryPurchaseOrder.list);
@@ -43,6 +46,11 @@ function EditPurchaseOrderPage() {
   return (
     <PageTemplate
       title={isEdit ? "Edit Purchase Order" : "Create Purchase Order"}
+      breadcrumb={[
+        {
+          name: "Inventory",
+        },
+      ]}
       haveBackPath={{
         path: PageLinks.inventoryPurchaseOrder.list,
         name: "Back",

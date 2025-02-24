@@ -192,8 +192,8 @@ const TableComponent = ({
                   : tempData?.map((item, key) => (
                       <Draggable
                         isDragDisabled={!draggable?.isDraggable}
-                        key={item.id}
-                        draggableId={item.id}
+                        key={key}
+                        draggableId={String(key)}
                         index={key}
                       >
                         {(provided, snapshot) => (
@@ -218,7 +218,11 @@ const TableComponent = ({
               </tbody>
               {footer?.length > 0 && (
                 <tfoot>
-                  <tr className={"table_row bg-gray-200"}>
+                  <tr
+                    className={
+                      " border-b text-left cursor-pointer w-full bg-gray-200"
+                    }
+                  >
                     {column
                       ?.filter((e) => e)
                       ?.map((val, index) => {
@@ -226,9 +230,13 @@ const TableComponent = ({
                           (e) => e?.column_index === index + 1,
                         );
                         if (footerContent) {
-                          return <td>{footerContent.render(dataSource)}</td>;
+                          return (
+                            <td className={"p-2"} key={index}>
+                              {footerContent.render(dataSource)}
+                            </td>
+                          );
                         }
-                        return <td></td>;
+                        return <td key={index}></td>;
                       })}
                   </tr>
                 </tfoot>

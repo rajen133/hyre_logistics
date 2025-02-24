@@ -283,9 +283,6 @@ function ResultForm() {
                 <td>
                   <UserTableProfile
                     user_id={student?.id}
-                    configuration={{
-                      show_role: true,
-                    }}
                     details={{
                       firstName: student?.first_name,
                       middleName: student?.middle_name,

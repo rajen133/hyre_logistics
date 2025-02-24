@@ -13,6 +13,7 @@ import { PageLinks } from "routes";
 
 import { ProductContext } from "../context";
 import { commaSeparator } from "utils";
+import { ProductNameComponent } from "./index";
 
 function ProductTableColumn(
   query?: any,
@@ -28,7 +29,7 @@ function ProductTableColumn(
 
   return [
     {
-      title: "S.N",
+      title: "S.N.",
       render(renderData, key) {
         return <span>{key + 1}.</span>;
       },
@@ -36,25 +37,29 @@ function ProductTableColumn(
     {
       title: "Name",
       render(renderData) {
-        return <span>{renderData?.name}</span>;
+        return <ProductNameComponent id={renderData?.id} />;
       },
     },
     {
-      title: "SKU",
+      title: "Description",
       render(renderData) {
-        return <span>{renderData?.sku}</span>;
+        return <p>{renderData?.description}</p>;
+      },
+    },
+    {
+      title: "Price/unit",
+      render(renderData) {
+        return (
+          <span>
+            Rs. {commaSeparator(renderData?.price)} / {renderData?.unit}
+          </span>
+        );
       },
     },
     {
       title: "Stocked Qty.",
       render(renderData) {
         return <span>{renderData?.stocked_qty}</span>;
-      },
-    },
-    {
-      title: "Price (Rs.)",
-      render(renderData) {
-        return <span>{commaSeparator(renderData?.price)}</span>;
       },
     },
 

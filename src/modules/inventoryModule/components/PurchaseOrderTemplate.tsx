@@ -15,12 +15,19 @@ function PurchaseOrderTemplate({
     optionObjects: {
       inventoryVendorOptionsObject,
       inventoryProductOptionsObject,
-      usersOptionsObject,
       informationOptionsObject,
     },
   } = useContext(OptionContext);
   const tenantDetails = profileDetails?.tenant;
   const vendorDetails = inventoryVendorOptionsObject?.[details?.vendor_id];
+  const totalAmount = (() => {
+    return details?.purchase_order?.reduce((previousValue, currentValue) => {
+      return (
+        previousValue + currentValue?.quantity * currentValue?.price_per_unit ||
+        0
+      );
+    }, 0);
+  })();
   return (
     <div
       className={
@@ -136,44 +143,48 @@ function PurchaseOrderTemplate({
             }
           >
             <th>Item#</th>
-            <th>Description</th>
             <th>QTY</th>
             <th>Unit Price</th>
             <th>Total</th>
           </thead>
           <tbody>
-            <tr className={"border border-black border-collapse h-[30px]"}>
-              <td className={"border border-black border-collapse px-2"}>
-                {inventoryProductOptionsObject?.[details?.product_id]?.name}
-              </td>
-              <td className={"border border-black border-collapse px-2"}>
-                {details?.description}
-              </td>
-              <td className={"border border-black border-collapse px-2"}>
-                {details?.qty}
-              </td>
-              <td className={"border border-black border-collapse px-2"}>
-                Rs. {details?.price_per_unit}
-              </td>
-              <td
-                className={
-                  "border border-black border-collapse bg-gray-100 px-2"
-                }
-              >
-                Rs. {details?.price}
-              </td>
-            </tr>
+            {details?.purchase_order?.map((e, key) => {
+              return (
+                <tr
+                  key={key}
+                  className={"border border-black border-collapse h-[30px]"}
+                >
+                  <td className={"border border-black border-collapse px-2"}>
+                    {inventoryProductOptionsObject?.[e?.product_id]?.name} (
+                    {inventoryProductOptionsObject?.[e?.product_id]?.sku})
+                  </td>
+                  <td className={"border border-black border-collapse px-2"}>
+                    {e?.quantity}
+                  </td>
+                  <td className={"border border-black border-collapse px-2"}>
+                    Rs. {e?.price_per_unit}
+                  </td>
+                  <td
+                    className={
+                      "border border-black border-collapse bg-gray-100 px-2"
+                    }
+                  >
+                    Rs. {e?.price}
+                  </td>
+                </tr>
+              );
+            })}
 
             <tr className={" h-[20px]"}>
-              <td colSpan={3}></td>
+              <td colSpan={2}></td>
               <td className={"px-2"}>SubTotal</td>
               <td className={"bg-gray-100 px-2"}>
-                <div>Rs. {details?.price}</div>
+                <div>Rs. {totalAmount}</div>
               </td>
             </tr>
             <tr className={" h-[20px]"}>
               <td
-                colSpan={2}
+                colSpan={1}
                 className={
                   "border border-black capitalize font-displaySemiBold bg-gray-300 px-2"
                 }
@@ -188,10 +199,10 @@ function PurchaseOrderTemplate({
             </tr>
             <tr className={" h-[20px]"}>
               <td
-                colSpan={2}
+                colSpan={1}
                 className={"border border-black px-2 py-1 capitalize"}
               >
-                Thank you for your business.
+                {details?.description}
               </td>
               <td colSpan={1}></td>
               <td className={"px-2"}>Shipping</td>
@@ -200,21 +211,21 @@ function PurchaseOrderTemplate({
               </td>
             </tr>
             <tr className={" h-[20px]"}>
-              <td colSpan={3}></td>
+              <td colSpan={2}></td>
               <td className={"px-2"}>Other</td>
               <td className={"border border-collapse border-b-black px-2"}>
                 <div>Rs. 0</div>
               </td>
             </tr>
             <tr className={" h-[20px]"}>
-              <td colSpan={3}></td>
+              <td colSpan={2}></td>
               <td
                 className={" border-t border-black font-displaySemiBold px-2"}
               >
                 Total
               </td>
               <td className={" border-t border-black bg-blue-100 px-2"}>
-                <div>Rs. {details?.price}</div>
+                <div>Rs. {totalAmount}</div>
               </td>
             </tr>
           </tbody>

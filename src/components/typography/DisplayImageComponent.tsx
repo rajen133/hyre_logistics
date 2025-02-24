@@ -16,7 +16,7 @@ function DisplayImageComponent({
   const [haveError, setError] = useState(false);
   const firstChar = name?.charAt(0) || "U";
   const lastNameFirstChar = lastName?.charAt(0) || "";
-
+  const haveName = !!name;
   const selectedBGColor = useMemo(() => {
     const colors = [
       "#E83350",
@@ -33,7 +33,11 @@ function DisplayImageComponent({
     <div
       style={{
         backgroundColor:
-          !haveError && imagePath ? "transparent" : color || selectedBGColor,
+          !haveError && imagePath
+            ? "transparent"
+            : !haveName
+              ? "lightgray"
+              : color || selectedBGColor,
       }}
       className={`flex  items-center justify-center  ${
         customStyle || "w-[30px] h-[30px] text-[12px]"

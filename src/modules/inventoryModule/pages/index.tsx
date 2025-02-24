@@ -9,6 +9,8 @@ const VendorPage = lazy(() => import("./VendorPage"));
 const PurchaseOrderPage = lazy(() => import("./PurchaseOrderPage"));
 const EditProductRequestPage = lazy(() => import("./EditProductRequestPage"));
 const ProductRequestPage = lazy(() => import("./ProductRequestPage"));
+const InventoryReportPage = lazy(() => import("./InventoryReportPage"));
+
 const ProductRequestBillingPage = lazy(
   () => import("./ProductRequestBillingPage"),
 );
@@ -25,4 +27,5 @@ export {
   ProductRequestPage,
   ProductRequestBillingPage,
   SalesReportPage,
+  InventoryReportPage,
 };

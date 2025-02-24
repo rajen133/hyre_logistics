@@ -208,6 +208,9 @@ const PageLinks = {
     create: "/billing/grade-fee/create",
     edit: (id: string) => `/billing/grade-fee/edit/${id}`,
   },
+  income: {
+    predict: "/billing/revenue-analysis",
+  },
   billSetting: {
     list: "/billing/setting",
     create: "/billing/setting/create",
@@ -319,6 +322,7 @@ const PageLinks = {
     list: "/inventory/purchase-order",
     create: "/inventory/purchase-order/create",
     edit: (id: string) => `/inventory/purchase-order/edit/${id}`,
+    details: (id: string) => `/inventory/purchase-order/details/${id}`,
     viewLetter: (id: string) => `/inventory/purchase-order/letter/${id}`,
   },
   reports: {
@@ -327,6 +331,7 @@ const PageLinks = {
     dailyPaymentReport: "/report/payment/daily",
     paymentReport: "/report/payment/custom",
     inventorySalesReport: "/inventory/sales-report",
+    inventoryReport: "/inventory/inventory-report",
   },
 };
 

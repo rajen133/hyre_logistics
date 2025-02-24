@@ -1,13 +1,16 @@
 import {
   DiscountAmountTypeEnum,
   InventoryProductInterface,
+  InventoryReportInterface,
   InventoryVendorInterface,
   ProductRequestInterface,
   PurchaseOrderInterface,
+  PurchaseOrderProductInterface,
+  PurchaseOrderStatusEnum,
+  StatusColorEnum,
 } from "interfaces";
 import * as yup from "yup";
 import { ProductRequestFormInterface } from "./interface";
-import { useMemo } from "react";
 
 export const VendorFormik = {
   initialValues: (values?: Partial<InventoryVendorInterface>) => {
@@ -18,12 +21,14 @@ export const VendorFormik = {
       email: values?.email,
       contact_no: values?.contact_no,
       contact_person: values?.contact_person,
+      pan: values?.pan,
+      vat: values?.vat,
     };
   },
   validationSchema: yup.object().shape({
     name: yup.string().required("Name is required"),
     address: yup.string().required("Address is required"),
-    contact_no: yup.string().required("Contact Number is required"),
+    contact_no: yup.string().required("Contact number is required"),
     contact_person: yup.string().required("Contact name is required"),
     email: yup.string().required("Email is required"),
   }),
@@ -31,71 +36,95 @@ export const VendorFormik = {
 export const ProductFormik = {
   initialValues: (values?: Partial<InventoryProductInterface>) => {
     return {
-      ...(values?.id ? { id: values?.id } : {}),
+      ...(values?.id
+        ? { id: values?.id }
+        : {
+            stocked_qty: values?.stocked_qty,
+          }),
       name: values?.name,
       sku: values?.sku,
       price: values?.price,
-      stocked_qty: values?.stocked_qty,
+      image: {
+        cover: values?.image?.cover,
+      },
+      description: values?.description,
+      unit: values?.unit,
     };
   },
-  validationSchema: yup.object().shape({
-    name: yup.string().required("Name is required"),
-    sku: yup.string().required("SKU is required"),
-    price: yup
-      .number()
-      .typeError("Invalid")
-      .min(0, "Invalid")
-      .required("Contact Number is required"),
-    stocked_qty: yup
-      .number()
-      .typeError("Invalid")
-      .min(0, "Invalid")
-      .required("Stocked quantity is required"),
-  }),
+  validationSchema: (isEdit: boolean) =>
+    yup.object().shape({
+      name: yup.string().required(" "),
+      unit: yup.string().required(" "),
+      sku: yup.string().required(" "),
+      price: yup.number().typeError(" ").min(0, " ").required(" "),
+
+      ...(!isEdit
+        ? { stocked_qty: yup.number().typeError(" ").min(0, " ").required(" ") }
+        : {}),
+    }),
 };
 export const PurchaseOrderFormik = {
+  productValues: (values?: Partial<PurchaseOrderProductInterface>) => {
+    return {
+      product_id: values?.product_id,
+      price: values?.price,
+      price_per_unit: values?.price_per_unit || 0,
+      quantity: values?.quantity || 0,
+    };
+  },
   initialValues: (values?: Partial<PurchaseOrderInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       vendor_id: values?.vendor_id,
-      product_id: values?.product_id,
-      price: values?.price,
-      price_per_unit: values?.price_per_unit,
-      qty: values?.qty,
+      purchase_order:
+        values?.purchase_order?.length > 0
+          ? values?.purchase_order?.map((e) => {
+              return PurchaseOrderFormik.productValues(e);
+            })
+          : [PurchaseOrderFormik.productValues()],
+      description: values?.description,
     };
   },
   validationSchema: yup.object().shape({
-    vendor_id: yup.string().required("Vendor is required"),
-    product_id: yup.string().required("Product is required"),
-    price_per_unit: yup
-      .number()
-      .typeError("Invalid")
-      .min(0, "Invalid")
-      .required("Contact Number is required"),
-    qty: yup
-      .number()
-      .typeError("Invalid")
-      .min(0, "Invalid")
-      .required("quantity is required"),
+    vendor_id: yup.string().required(" "),
+    purchase_order: yup.array().of(
+      yup.object().shape({
+        product_id: yup.string().required(" "),
+        price_per_unit: yup.number().typeError(" ").min(0, " ").required(" "),
+        quantity: yup.number().typeError(" ").min(1, " ").required(" "),
+      }),
+    ),
   }),
 };
 
 export const ProductRequestFormik = {
+  productValues: (values?: Partial<PurchaseOrderProductInterface>) => {
+    return {
+      product_id: values?.product_id,
+      quantity: values?.quantity || 0,
+    };
+  },
   initialValues: (values?: Partial<ProductRequestInterface>) => {
     return {
       ...(values?.id ? { id: values?.id } : {}),
       user_id: values?.user_id,
-      product_id: values?.product_id,
-      qty: values?.qty,
+      products:
+        values?.product_request?.length > 0
+          ? values?.product_request?.map((e) => {
+              return ProductRequestFormik.productValues(e);
+            })
+          : [ProductRequestFormik.productValues()],
+      description: values?.description,
     };
   },
   validationSchema: yup.object().shape({
-    product_id: yup.string().required("Product is required"),
-    qty: yup
-      .number()
-      .typeError("Invalid")
-      .min(0, "Invalid")
-      .required("quantity is required"),
+    user_id: yup.string().required(" "),
+    products: yup.array().of(
+      yup.object().shape({
+        product_id: yup.string().required(" "),
+        quantity: yup.number().typeError(" ").min(1, " ").required(" "),
+      }),
+    ),
   }),
 };
 
@@ -208,4 +237,19 @@ export const CalculateBillRequestAmountHandler = (
     total,
     products: products,
   };
+};
+
+export const getInventoryStatusColor = (status: PurchaseOrderStatusEnum) => {
+  switch (status) {
+    case PurchaseOrderStatusEnum.APPROVED:
+      return StatusColorEnum.GREEN;
+    case PurchaseOrderStatusEnum.DECLINED:
+      return StatusColorEnum.RED;
+    case PurchaseOrderStatusEnum.PENDING:
+      return StatusColorEnum.YELLOW;
+    case PurchaseOrderStatusEnum.RECEIVED:
+      return StatusColorEnum.BLUE;
+    default:
+      return StatusColorEnum.PINK;
+  }
 };
