@@ -7,20 +7,14 @@ module.exports = {
   ],
   theme: {
     colors: {
-      primary: "#090F35",
-      secondary: "#FFDE15",
-      tGreen: "#1fAA59",
-      tRed: "#FF0000",
-      tBlack: "#0D0D0D",
-      tBlue: "#1B98F5",
-      tGray: "#758283",
-      tLightGray: "#CAD5E2",
+      primary: "#0D0D0D",
+      lightGray: "#f1f1f1",
     },
-    fontFamily:{
-      "displayBold":['Montserrat-bold'],
-      "displaySemiBold":['Montserrat-SemiBold']
+    extend: {
+      fontFamily: {
+        sans: ["Inter", "sans-serif"], // Use your preferred sans-serif font
+      },
     },
-    extend: {},
   },
   plugins: [require("flowbite/plugin")],
 };

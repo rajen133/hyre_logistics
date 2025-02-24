@@ -2,11 +2,6 @@ import { defineConfig } from "vite";
 import * as path from "node:path";
 import react from "@vitejs/plugin-react";
 export default defineConfig({
-  test: {
-    globals: true,
-    setupFiles: "src/setupTests.ts",
-    environment: "jsdom",
-  },
   server: {
     port: 3000,
   },
@@ -28,12 +23,5 @@ export default defineConfig({
       layout: path.resolve(__dirname, "src/layout"),
       secrets: path.resolve(__dirname, "./secrets.json"),
     },
-  },
-  setupFiles: "src/setupTests.ts",
-  coverage: {
-    lines: 60,
-    branches: 60,
-    functions: 60,
-    statements: 60,
   },
 });

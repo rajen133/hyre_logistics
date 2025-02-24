@@ -1,4 +1,3 @@
-import apiConfig from "./apiConfig";
-export * from "./systemConfig";
+import ApiConfig from "./ApiConfig";
 
-export { apiConfig };
+export { ApiConfig };

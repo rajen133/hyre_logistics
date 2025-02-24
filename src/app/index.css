@@ -1,3 +1,8 @@
-div{
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@tailwind variants;
 
+.body{
+    @apply font-sans
 }
