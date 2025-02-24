@@ -35,6 +35,7 @@ import {
   InventoryRoutes,
   TenantRoutes,
   FeedbackRoutes,
+  FinanceRoutes,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -75,6 +76,7 @@ export default function AuthRoute() {
         {PayrollRoutes()}
         {TenantRoutes()}
         {FeedbackRoutes()}
+        {FinanceRoutes()}
       </Route>
 
       {/*<Route path="*" element={<Page404 />} />*/}

@@ -322,6 +322,12 @@ const PageLinks = {
     create: "/inventory/vendor/create",
     edit: (id: string) => `/inventory/vendor/edit/${id}`,
   },
+  expenses: {
+    list: "/finance/expenses",
+    create: "/finance/expenses/create",
+    edit: (id: string) => `/finance/expenses/edit/${id}`,
+    details: (id: string) => `/finance/expenses/details/${id}`,
+  },
   inventoryPurchaseOrder: {
     list: "/inventory/purchase-order",
     create: "/inventory/purchase-order/create",

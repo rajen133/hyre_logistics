@@ -30,3 +30,4 @@ export * from "./payroll.interface";
 export * from "./inventory.interface";
 export * from "./school.interface";
 export * from "./feedback.interface";
+export * from "./finance.interface";

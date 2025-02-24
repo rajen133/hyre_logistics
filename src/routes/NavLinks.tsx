@@ -541,6 +541,19 @@ export const NavLinks: NavLinkInterface[] = [
     ],
   },
   {
+    icon: getIconHelper(IconTypeEnum?.FINANCE),
+    name: "Finance",
+    id: "menu-finance",
+    children: [
+      {
+        name: "Expense Setup",
+        id: "submenu-expenses",
+        business_permission_slug: BusinessPermissionEnum.PAYMENT_CREATE, // TODO: update permission
+        path: PageLinks?.expenses?.list,
+      },
+    ],
+  },
+  {
     icon: getIconHelper(IconTypeEnum?.NOTIFICATION),
     name: "Notification",
     id: "menu-notification",

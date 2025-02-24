@@ -30,8 +30,10 @@ import PayrollRoutes from "./payrollModule";
 import InventoryRoutes from "./inventoryModule";
 import TenantRoutes from "./tenantModule";
 import FeedbackRoutes from "./feedbackModule";
+import FinanceRoutes from "./financeModule";
 
 export {
+  FinanceRoutes,
   FeedbackRoutes,
   TenantRoutes,
   InventoryRoutes,

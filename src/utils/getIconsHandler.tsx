@@ -13,6 +13,7 @@ import {
   AiFillCaretDown,
   AiFillCaretUp,
   AiOutlineCloudDownload,
+  AiOutlineDollar,
 } from "react-icons/ai";
 import {
   BsArrowLeftShort,
@@ -106,7 +107,7 @@ import {
 } from "react-icons/fa";
 import { TiBusinessCard } from "react-icons/ti";
 import { SlSpeech } from "react-icons/sl";
-import { GrAnnounce, GrHomeRounded } from "react-icons/gr";
+import { GrAnnounce, GrHomeRounded, GrMoney } from "react-icons/gr";
 
 const getIconHelper = (iconType?: IconTypeEnum) => {
   switch (iconType) {
@@ -120,6 +121,8 @@ const getIconHelper = (iconType?: IconTypeEnum) => {
       return TbMoneybag;
     case IconTypeEnum.EYE:
       return IoEyeOutline;
+    case IconTypeEnum.FINANCE:
+      return AiOutlineDollar;
     case IconTypeEnum.SECURE:
       return FaLock;
     case IconTypeEnum.FEEDBACK_SUGGESTIONS:

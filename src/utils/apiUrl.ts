@@ -489,7 +489,13 @@ export default {
     put_edit: (item_id: string) => `/inventory/api/v1/products/${item_id}`,
     delete: (item_id: string) => `/inventory/api/v1/products/${item_id}`,
   },
-
+  expenses: {
+    get_lists: "/payroll/api/v1/expenses",
+    post_add: "/payroll/api/v1/expenses",
+    get_details: (item_id: string) => `/payroll/api/v1/expenses/${item_id}`,
+    put_edit: (item_id: string) => `/payroll/api/v1/expenses/${item_id}`,
+    delete: (item_id: string) => `/payroll/api/v1/expenses/${item_id}`,
+  },
   inventoryPurchaseOrder: {
     get_lists: "/inventory/api/v1/purchase-orders",
     post_add: "/inventory/api/v1/purchase-orders",
