@@ -3,9 +3,14 @@ export enum AppIconType {
   "PARCEL" = "PARCEL",
   "WALLET" = "WALLET",
   "LOGISTICS" = "LOGISTICS",
+  "ADD" = "ADD",
   "CUSTOMER" = "CUSTOMER",
   "KYC" = "KYC",
   "MORE_MENU" = "MORE_MENU",
   "RIGHT_ARROW" = "RIGHT_ARROW",
   "BACK" = "BACK",
+}
+
+export enum QueryNames {
+  "INACTIVE" = "inactive",
 }

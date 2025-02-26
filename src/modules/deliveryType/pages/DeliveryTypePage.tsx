@@ -1,7 +1,7 @@
 import React from "react";
-import { PageTemplate, TableComponent } from "components";
+import { MyButton, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { IDeliveryType, ITableColumns } from "interfaces";
+import { AppIconType, IDeliveryType, ITableColumns } from "interfaces";
 
 function DeliveryTypePage() {
   const DeliveryTypeData: IDeliveryType[] = [
@@ -38,6 +38,7 @@ function DeliveryTypePage() {
   ];
   return (
     <PageTemplate
+      haveActiveInactiveSwitch
       breadcrumb={[
         {
           path: PageLinks.dashboard.list,
@@ -46,9 +47,14 @@ function DeliveryTypePage() {
       ]}
       backLink={PageLinks.dashboard.list}
       title={"Delivery Type"}
+      titleRightButton={
+        <>
+          <MyButton iconType={AppIconType.ADD} />
+        </>
+      }
     >
       <div>
-        <TableComponent columns={TableColumns} data={DeliveryTypeData} />
+        <MyTable columns={TableColumns} data={DeliveryTypeData} />
       </div>
     </PageTemplate>
   );

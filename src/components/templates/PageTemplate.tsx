@@ -1,8 +1,8 @@
 import React from "react";
 import { getIconsHandler } from "utils";
-import { AppIconType } from "interfaces";
+import { AppIconType, QueryNames } from "interfaces";
 import NavComponent from "./NavComponent";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 interface IProps {
   title?: string;
@@ -60,7 +60,10 @@ function PageTemplate({
               <span className={"font-medium text-[1.3rem]"}>{title}</span>
             </div>
           </div>
-          <div>{titleRightButton}</div>
+          <div className={"flex items-center gap-3 h-full"}>
+            {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
+            {titleRightButton}
+          </div>
         </div>
       )}
       <div className={"px-10 py-3"}>{children}</div>
@@ -68,5 +71,37 @@ function PageTemplate({
     </div>
   );
 }
+
+const ActiveInactiveSwitchComponent = () => {
+  const [query, setQuery] = useSearchParams();
+
+  const isInactive = query.get(QueryNames.INACTIVE) == "1";
+  return (
+    <div
+      className={
+        "flex items-center bg-gray-100 px-2 rounded-md cursor-pointer text-[0.9rem] h-[40px]"
+      }
+    >
+      <div
+        className={`${!isInactive ? "bg-white shadow-sm" : ""} px-2 py-1 rounded-md `}
+        onClick={() => {
+          query.set(QueryNames.INACTIVE, "0");
+          setQuery(query);
+        }}
+      >
+        Active
+      </div>
+      <div
+        className={`${isInactive ? "bg-white shadow-sm" : ""} px-2 py-1 rounded-md `}
+        onClick={() => {
+          query.set(QueryNames.INACTIVE, "1");
+          setQuery(query);
+        }}
+      >
+        Inactive
+      </div>
+    </div>
+  );
+};
 
 export default PageTemplate;

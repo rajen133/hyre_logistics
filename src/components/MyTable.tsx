@@ -5,7 +5,7 @@ interface IProps {
   columns: ITableColumns<any>[];
   data: any[];
 }
-function TableComponent({ columns, data }: IProps) {
+function MyTable({ columns, data }: IProps) {
   return (
     <div>
       <Table columns={columns} dataSource={data} />
@@ -13,4 +13,4 @@ function TableComponent({ columns, data }: IProps) {
   );
 }
 
-export default TableComponent;
+export default MyTable;

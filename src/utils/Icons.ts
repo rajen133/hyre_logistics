@@ -8,6 +8,7 @@ import { BiWallet } from "react-icons/bi";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
+import { IoAddOutline } from "react-icons/io5";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -21,6 +22,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiApps2AiFill;
     case AppIconType.PARCEL:
       return LuBox;
+    case AppIconType.ADD:
+      return IoAddOutline;
     case AppIconType.WALLET:
       return BiWallet;
     case AppIconType.RIGHT_ARROW:

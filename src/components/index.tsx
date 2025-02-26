@@ -1,5 +1,6 @@
 import Layout from "./layout";
-import TableComponent from "./TableComponent";
+import MyTable from "./MyTable";
+import MyButton from "./MyButton";
 export * from "./templates";
 
-export { Layout, TableComponent };
+export { Layout, MyTable, MyButton };
