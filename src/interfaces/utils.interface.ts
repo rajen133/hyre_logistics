@@ -1,4 +1,5 @@
 import { AppIconType } from "interfaces";
+import type { TableColumnProps } from "antd";
 
 export interface INavigationItem {
   name: string; // Navigation title
@@ -9,3 +10,5 @@ export interface INavigationItem {
   showInMenu?: boolean; // show in tab; not inside more
   canAccessBy?: string; // User role required for access
 }
+
+export interface ITableColumns<Type> extends TableColumnProps<Type> {}
