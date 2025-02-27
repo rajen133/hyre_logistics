@@ -14,4 +14,7 @@ export const PageLinks = {
   wallet: {
     list: "/wallet",
   },
+  auth: {
+    login: "/login",
+  },
 };

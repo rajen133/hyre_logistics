@@ -1,0 +1,141 @@
+import React from "react";
+import { Input, DatePicker, Select, Radio, Checkbox } from "antd";
+import { useField } from "formik";
+import { IInput } from "./component.interface";
+
+function MyInput({ isRequired, label, inputType, ...props }: IInput) {
+  const [field, meta, helpers] = useField(props);
+  const isError = meta.touched && typeof meta?.error === "string";
+
+  const hasMultipleValues = Array.isArray(field?.value);
+  const shouldShowLabel = label;
+  const inputSize = props.inputSize ?? "large";
+  const handleChange = (value: any) => {
+    helpers.setTouched(true);
+    helpers.setValue(value);
+  };
+
+  const InputComponent = () => {
+    switch (inputType) {
+      case "date":
+        return (
+          <DatePicker
+            status={isError ? "error" : undefined}
+            size={inputSize}
+            value={field?.value ? field.value : null} // Ensure correct value
+            showTime={props?.showTime}
+            variant="filled"
+            onChange={(date, dateString) => handleChange(dateString)}
+          />
+        );
+      case "password":
+        return (
+          <Input.Password
+            {...field}
+            {...props}
+            status={isError ? "error" : undefined}
+            size={inputSize}
+            onChange={(e) => handleChange(e.target.value)}
+          />
+        );
+      case "search":
+        return (
+          <Input.Search
+            {...field}
+            {...props}
+            status={isError ? "error" : undefined}
+            size={inputSize}
+            variant="filled"
+            onChange={(e) => handleChange(e.target.value)}
+          />
+        );
+      case "text-area":
+        return (
+          <Input.TextArea
+            {...field}
+            status={isError ? "error" : undefined}
+            size={inputSize}
+            variant="filled"
+            onChange={(e) => handleChange(e.target.value)}
+          />
+        );
+      case "select":
+        return (
+          <Select
+            value={field?.value}
+            mode={hasMultipleValues ? "multiple" : undefined}
+            options={props?.options}
+            onChange={(e) => {
+              handleChange(e);
+            }}
+            notFoundContent={<span>No options</span>}
+            placeholder={props?.placeholder}
+            size={inputSize}
+          />
+        );
+      case "radio":
+        return (
+          <Radio.Group
+            value={field?.value}
+            onChange={(e) => {
+              handleChange(e?.target?.value);
+            }}
+            options={props?.radioOptions}
+          />
+        );
+      case "checkbox-group":
+        return (
+          <Checkbox.Group
+            value={field?.value}
+            onChange={(e) => {
+              handleChange(e);
+            }}
+            options={props?.radioOptions}
+          />
+        );
+      case "checkbox":
+        return (
+          <Checkbox
+            checked={field?.value}
+            onChange={() => {
+              handleChange(!field?.value);
+            }}
+          >
+            {label}
+          </Checkbox>
+        );
+      default:
+        return (
+          <Input
+            {...field}
+            {...props}
+            className={
+              "rounded-md border-[#D8D8D9] hover:bg-transparent hover:border-blue-500"
+            }
+            status={isError ? "error" : undefined}
+            size={inputSize}
+            variant="filled"
+            onChange={(e) => handleChange(e.target.value)}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      {shouldShowLabel && (
+        <label className="text-[0.9rem]">
+          {label} {isRequired && <span className="text-red-500">*</span>}
+        </label>
+      )}
+      <div className="flex flex-col gap-1">
+        {InputComponent()}
+        {isError && (
+          <span className="text-red-500 text-[0.8rem]">{meta.error}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default MyInput;

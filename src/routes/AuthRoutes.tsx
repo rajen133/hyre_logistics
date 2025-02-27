@@ -6,6 +6,7 @@ import {
   ParcelRoute,
   KYCRoute,
   DashboardRoute,
+  AuthenticationRoute,
 } from "../modules";
 
 export default function AuthRoute() {
@@ -16,6 +17,7 @@ export default function AuthRoute() {
         {DashboardRoute()}
         {ParcelRoute()}
         {KYCRoute()}
+        {AuthenticationRoute()}
       </Route>
     </Routes>
   );
