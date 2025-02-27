@@ -1,5 +1,5 @@
 import { AppIconType } from "interfaces";
-import { Bs0Circle } from "react-icons/bs";
+import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
 import { LuBox } from "react-icons/lu";
 import { RiApps2AiFill, RiUserFollowLine } from "react-icons/ri";
@@ -18,6 +18,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiUserFollowLine;
     case AppIconType.HOME:
       return RxHome;
+    case AppIconType.DOTS:
+      return BsThreeDotsVertical;
     case AppIconType.MORE_MENU:
       return RiApps2AiFill;
     case AppIconType.PARCEL:

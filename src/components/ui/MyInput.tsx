@@ -1,7 +1,7 @@
 import React from "react";
 import { Input, DatePicker, Select, Radio, Checkbox } from "antd";
 import { useField } from "formik";
-import { IInput } from "./component.interface";
+import { IInput } from "./ui.interface";
 
 function MyInput({ isRequired, label, inputType, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);

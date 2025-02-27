@@ -9,6 +9,7 @@ export enum AppIconType {
   "MORE_MENU" = "MORE_MENU",
   "RIGHT_ARROW" = "RIGHT_ARROW",
   "BACK" = "BACK",
+  "DOTS" = "DOTS",
 }
 
 export enum QueryNames {
