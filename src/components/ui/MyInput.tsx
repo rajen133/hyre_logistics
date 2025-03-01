@@ -24,7 +24,6 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             size={inputSize}
             value={field?.value ? field.value : null} // Ensure correct value
             showTime={props?.showTime}
-            variant="filled"
             onChange={(date, dateString) => handleChange(dateString)}
           />
         );
@@ -45,7 +44,6 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...props}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant="filled"
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -55,7 +53,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...field}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant="filled"
+            placeholder={props?.placeholder}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -65,7 +63,6 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...field}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant="filled"
             length={props?.otpLength}
             onChange={(e) => handleChange(e)}
           />

@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useAppContext } from "context";
-import { Loader } from "components";
+import { MyLoader } from "components";
 import { getAccessToken, getRefreshToken } from "utils";
 function Init({ children }) {
   const {
@@ -21,7 +21,7 @@ function Init({ children }) {
   return (
     <>
       {children}
-      {isLoading && <Loader />}
+      {isLoading && <MyLoader />}
     </>
   );
 }

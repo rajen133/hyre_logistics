@@ -1,11 +1,11 @@
-import DeliveryTypeRoute from "./deliveryType";
+import SetupRoute from "./setupModule";
 import KYCRoute from "./kyc";
 import ParcelRoute from "./parcel";
 import DashboardRoute from "./dashboard";
 import AuthenticationRoute from "./auth";
 
 export {
-  DeliveryTypeRoute,
+  SetupRoute,
   KYCRoute,
   ParcelRoute,
   DashboardRoute,

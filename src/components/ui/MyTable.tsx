@@ -4,11 +4,12 @@ import { Table } from "antd";
 interface IProps {
   columns: ITableColumns<any>[];
   data: any[];
+  isLoading?: boolean;
 }
-function MyTable({ columns, data }: IProps) {
+function MyTable({ columns, data, isLoading }: IProps) {
   return (
     <div>
-      <Table columns={columns} dataSource={data} />
+      <Table loading={isLoading} columns={columns} dataSource={data} />
     </div>
   );
 }

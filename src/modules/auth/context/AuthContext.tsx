@@ -1,14 +1,14 @@
 import React, { createContext } from "react";
 import { Outlet } from "react-router-dom";
-import { CallbackFunction } from "interfaces";
+import { ICallbackFunction } from "interfaces";
 import { Api } from "services";
 import { useAppContext } from "context";
 import { ApiUrl } from "constant";
 import { setAccessToken, setRefreshToken } from "utils";
 
 interface AuthContext {
-  loginHandler(payload: any, cb: CallbackFunction): Promise<void>;
-  validateOTPHandler(payload: any, cb: CallbackFunction): Promise<void>;
+  loginHandler(payload: any, cb: ICallbackFunction): Promise<void>;
+  validateOTPHandler(payload: any, cb: ICallbackFunction): Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContext>({
@@ -21,7 +21,7 @@ function AuthContextProvider() {
   } = useAppContext();
   const { putApi } = Api();
   const Handlers = {
-    async loginHandler(payload: any, cb: CallbackFunction) {
+    async loginHandler(payload: any, cb: ICallbackFunction) {
       try {
         setLoading(true);
         const res = await putApi(ApiUrl.auth.put_requestOTP, payload);
@@ -39,7 +39,7 @@ function AuthContextProvider() {
         setLoading(false);
       }
     },
-    async validateOTPHandler(payload: any, cb: CallbackFunction) {
+    async validateOTPHandler(payload: any, cb: ICallbackFunction) {
       try {
         setLoading(true);
         const res = await putApi(ApiUrl.auth.put_validateOTP, payload);

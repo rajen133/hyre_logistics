@@ -9,6 +9,7 @@ import { GoChevronLeft, GoChevronRight } from "react-icons/go";
 import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
 import { IoAddOutline } from "react-icons/io5";
+import { MdOutlineDeleteSweep } from "react-icons/md";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -34,6 +35,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return GoChevronLeft;
     case AppIconType.LOGISTICS:
       return LiaShoppingCartSolid;
+    case AppIconType.DELETE:
+      return MdOutlineDeleteSweep;
     default:
       return Bs0Circle;
   }

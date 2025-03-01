@@ -1,4 +1,4 @@
-import { AppIconType } from "interfaces";
+import { AppIconType, IDeliveryType } from "interfaces";
 import type { TableColumnProps } from "antd";
 import * as React from "react";
 
@@ -26,7 +26,42 @@ export interface ISelectOption extends SelectOptionType {
   children?: Omit<SelectOptionType, "children">[];
 }
 
-export interface CallbackFunction {
+export interface ICallbackFunction {
   onSuccess?: (res: any) => Promise<any>;
   onError?: (error: any) => Promise<any>;
+}
+
+export interface IPaginateData<T> {
+  docs: T[];
+  totalDocs: number;
+  offset: number;
+  limit: number;
+  totalPages: number;
+  page: number;
+  pagingCounter: number;
+  hasPrevPage: boolean;
+  hasNextPage: boolean;
+  prevPage: undefined;
+  nextPage: undefined;
+}
+
+export interface IContext<TList, TDetails> {
+  lists?: TList;
+  details?: TDetails;
+  isLoading?: boolean;
+  isDetailsLoading?: boolean;
+  getListHandler?(query?: any): Promise<void>;
+  getDetailsHandler?(id: string | Record<string, string>): Promise<void>;
+  editHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
+  deleteHandler?(id: string, cb?: ICallbackFunction): Promise<void>;
+  toggleVisibility?(
+    id: string,
+    visibilityStatus: any,
+    cb?: ICallbackFunction,
+  ): Promise<void>;
+}
+
+export interface IAuditMetadata {
+  createdAt?: Date;
+  isActive?: boolean;
 }

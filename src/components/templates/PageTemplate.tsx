@@ -44,7 +44,7 @@ function PageTemplate({
               </div>
             )}
             <div>
-              <div>
+              <div className={"flex items-center gap-1"}>
                 {breadcrumb?.map((e, key) => {
                   return (
                     <div

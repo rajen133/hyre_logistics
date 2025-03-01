@@ -10,13 +10,15 @@ export enum AppIconType {
   "RIGHT_ARROW" = "RIGHT_ARROW",
   "BACK" = "BACK",
   "DOTS" = "DOTS",
+  "DELETE" = "DELETE",
 }
 
 export enum QueryNames {
   "INACTIVE" = "inactive",
 }
 export enum ParamsNames {
-  "hash" = "hash",
+  "HASH" = "HASH",
+  "ID" = "ID",
 }
 
 export enum LocalStorageName {

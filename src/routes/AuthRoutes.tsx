@@ -2,14 +2,14 @@ import React, { useEffect } from "react";
 import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router-dom";
 
 import {
-  DeliveryTypeRoute,
+  SetupRoute,
   ParcelRoute,
   KYCRoute,
   DashboardRoute,
   AuthenticationRoute,
 } from "../modules";
 import { useAppContext } from "context";
-import { Loader } from "components";
+import { MyLoader } from "components";
 import { PageLinks } from "constant";
 
 export default function AuthRoute() {
@@ -19,7 +19,7 @@ export default function AuthRoute() {
         {AuthenticationRoute()}
       </Route>
       <Route path="/" element={<PrivateRouteComponent />}>
-        {DeliveryTypeRoute()}
+        {SetupRoute()}
         {DashboardRoute()}
         {ParcelRoute()}
         {KYCRoute()}
@@ -32,7 +32,7 @@ function PrivateRouteComponent() {
   const { isAuthenticating, isAuthenticated } = useAppContext();
 
   if (isAuthenticating) {
-    return <Loader />;
+    return <MyLoader />;
   }
 
   return isAuthenticated ? (
@@ -54,7 +54,7 @@ function PublicRouteComponent() {
   }, [isAuthenticated]);
 
   if (isAuthenticating) {
-    return <Loader />;
+    return <MyLoader />;
   }
 
   return !isAuthenticated ? <Outlet /> : <></>;

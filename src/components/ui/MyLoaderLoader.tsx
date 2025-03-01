@@ -1,6 +1,6 @@
 import React from "react";
 
-function Loader() {
+function MyLoaderLoader() {
   return (
     <div
       className={
@@ -15,4 +15,4 @@ function Loader() {
   );
 }
 
-export default Loader;
+export default MyLoaderLoader;
