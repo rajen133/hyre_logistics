@@ -25,3 +25,8 @@ export interface ISelectOption extends SelectOptionType {
   value?: string | number | null;
   children?: Omit<SelectOptionType, "children">[];
 }
+
+export interface CallbackFunction {
+  onSuccess?: (res: any) => Promise<any>;
+  onError?: (error: any) => Promise<any>;
+}

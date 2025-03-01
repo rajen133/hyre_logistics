@@ -8,6 +8,7 @@ export interface IInput extends FormikInputType {
   isRequired?: boolean;
   inputSize?: SizeType;
   showTime?: boolean;
+  otpLength?: number;
   inputType?:
     | "text"
     | "date"
@@ -17,6 +18,7 @@ export interface IInput extends FormikInputType {
     | "select"
     | "radio"
     | "checkbox-group"
+    | "otp"
     | "checkbox";
   options?: ISelectOption[];
   radioOptions?: { label: string; value: any }[];

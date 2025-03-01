@@ -4,6 +4,7 @@ import { getIconsHandler } from "utils";
 import { AppIconType, INavigationItem } from "interfaces";
 import { Popover } from "antd";
 import { NavLink as RouterNavLink } from "react-router-dom";
+import { useAppContext } from "context";
 function NavComponent() {
   const MenuLink = NavLink.filter((e) => e?.showInMenu);
   const MoreLink = NavLink.filter((e) => !e?.showInMenu);
@@ -51,6 +52,9 @@ function NavComponent() {
 
 const MoreMenuNavigation = ({ links }: { links: INavigationItem[] }) => {
   const RightArrow = getIconsHandler(AppIconType.RIGHT_ARROW);
+  const {
+    handler: { logoutHandler },
+  } = useAppContext();
 
   return (
     <div className={"flex flex-col gap-3 min-h-[400px] max-w-[350px]"}>
@@ -86,7 +90,12 @@ const MoreMenuNavigation = ({ links }: { links: INavigationItem[] }) => {
           </div>
         );
       })}
-      <div className={`flex items-center justify-between cursor-pointer`}>
+      <div
+        onClick={async () => {
+          await logoutHandler();
+        }}
+        className={`flex items-center justify-between cursor-pointer`}
+      >
         <div className={"flex flex-col gap-1"}>
           <span className={"text-[14px] font-medium"}>Logout</span>{" "}
           <p className={"text-[12px] text-gray-500 leading-3"}>

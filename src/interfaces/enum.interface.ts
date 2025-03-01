@@ -15,3 +15,18 @@ export enum AppIconType {
 export enum QueryNames {
   "INACTIVE" = "inactive",
 }
+export enum ParamsNames {
+  "hash" = "hash",
+}
+
+export enum LocalStorageName {
+  ACCESS_TOKEN = "access_token",
+  REFRESH_TOKEN = "refresh_token",
+}
+
+export enum UserType {
+  HYRE = "hyre",
+  INTERNATIONAL_CARGO_VENDOR = "vendor:international_cargo",
+  USER = "user",
+  NONE = "none",
+}

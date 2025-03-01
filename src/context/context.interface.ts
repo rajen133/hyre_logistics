@@ -1,0 +1,33 @@
+export interface IAppState {
+  isLoading: boolean;
+  isAuthenticating: boolean;
+  isAuthenticated: boolean;
+  isError: boolean;
+  error: string;
+  isSuccess: boolean;
+  successMessage: string;
+  userDetails: null;
+}
+export interface IAppContext extends IAppState {
+  handler: {
+    setLoading(state: boolean): void;
+    setAuthenticating(state: boolean): void;
+    setAuthenticated(state: boolean): void;
+    setError(message: string): void;
+    setSuccess(message: string): void;
+    getCurrentHandler(): Promise<void>;
+    logoutHandler(): Promise<any>;
+  };
+}
+
+export enum AppReducerActionEnum {
+  SET_LOADING = "SET_LOADING",
+  SET_AUTHENTICATING = "SET_AUTHENTICATING",
+  SET_AUTHENTICATED = "SET_AUTHENTICATED",
+  SET_ERROR = "SET_ERROR",
+  LOGOUT = "LOGOUT",
+  SET_USER_DETAILS = "SET_USER_DETAILS",
+  CLEAR_SUCCESS = "CLEAR_SUCCESS",
+  SET_SUCCESS = "SET_SUCCESS",
+  CLEAR_ERROR = "CLEAR_ERROR",
+}

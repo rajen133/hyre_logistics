@@ -6,7 +6,7 @@ export const PageLinks = {
     list: "/parcel",
   },
   dashboard: {
-    list: "/",
+    list: "/admin",
   },
   kyc: {
     list: "/kyc",
@@ -15,6 +15,7 @@ export const PageLinks = {
     list: "/wallet",
   },
   auth: {
-    login: "/login",
+    login: "/",
+    loginOtpVerification: `/login/otp`,
   },
 };

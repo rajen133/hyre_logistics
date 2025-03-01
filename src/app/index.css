@@ -6,3 +6,18 @@
 .body{
     @apply font-sans
 }
+
+/*loader*/
+.loader {
+    width: 120px;
+    height: 20px;
+    background: linear-gradient(90deg, #000 50%, #ddd 50%);
+    background-size: 200% 100%;
+    animation: l1 1.3s infinite linear;
+}
+
+@keyframes l1 {
+    100% {
+        background-position: -100% 0;
+    }
+}

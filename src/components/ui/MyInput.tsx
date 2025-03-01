@@ -59,6 +59,17 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             onChange={(e) => handleChange(e.target.value)}
           />
         );
+      case "otp":
+        return (
+          <Input.OTP
+            {...field}
+            status={isError ? "error" : undefined}
+            size={inputSize}
+            variant="filled"
+            length={props?.otpLength}
+            onChange={(e) => handleChange(e)}
+          />
+        );
       case "select":
         return (
           <Select

@@ -1,3 +1,3 @@
-import ApiConfig from "./ApiConfig";
+import { BASE_URL } from "./ApiConfig";
 
-export { ApiConfig };
+export { BASE_URL };
