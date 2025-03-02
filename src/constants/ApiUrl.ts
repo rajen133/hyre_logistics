@@ -32,4 +32,13 @@ export default {
       `/api/v1/vendor/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/vendor/delete/${id}`,
   },
+  courierRate: {
+    get_lists: (vendor: string) => `/api/v1/courier-rate/${vendor}`,
+    get_details: (id: string) => `/api/v1/courier-rate/detail/${id}`,
+    post_save: "/api/v1/courier-rate/",
+    put_update: "/api/v1/courier-rate/",
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/courier-rate/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/courier-rate/delete/${id}`,
+  },
 };

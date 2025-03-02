@@ -1,18 +1,20 @@
 import React, { Suspense } from "react";
+import { Layout } from "components";
 import { AuthRoute } from "routes";
 import "./index.css";
-import { Layout } from "components";
 import "antd/dist/reset.css";
-import { AppContextProvider } from "context";
+import { AppContextProvider, OptionContextProvider } from "context";
 import Init from "./init";
 
 const App = () => {
   return (
     <Suspense>
       <AppContextProvider>
-        <Init>
-          <Layout>{AuthRoute()}</Layout>
-        </Init>
+        <OptionContextProvider>
+          <Init>
+            <Layout>{AuthRoute()}</Layout>
+          </Init>
+        </OptionContextProvider>
       </AppContextProvider>
     </Suspense>
   );

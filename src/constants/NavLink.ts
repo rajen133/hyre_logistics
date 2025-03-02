@@ -36,6 +36,12 @@ export const NavLink: INavigationItem[] = [
           "Maintain vendor profiles, including contact details and account status.",
         path: PageLinks.vendor.list,
       },
+      {
+        name: "Manage Courier Rate",
+        description:
+          "Maintain vendor profiles, including contact details and account status.",
+        path: PageLinks.vendor.courierRate,
+      },
     ],
   },
   {

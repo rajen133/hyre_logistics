@@ -9,7 +9,12 @@ interface IProps {
 function MyTable({ columns, data, isLoading }: IProps) {
   return (
     <div>
-      <Table loading={isLoading} columns={columns} dataSource={data} />
+      <Table
+        pagination={false}
+        loading={isLoading}
+        columns={columns}
+        dataSource={data}
+      />
     </div>
   );
 }

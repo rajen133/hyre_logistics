@@ -1,4 +1,5 @@
 import { IAuditMetadata } from "./utils.interface";
+import { CountryType } from "./enum.interface";
 
 export interface IDeliveryType extends IAuditMetadata {
   _id: string;
@@ -50,4 +51,25 @@ export interface IVendor extends IAuditMetadata {
   badge: IBadge;
   kycStatus: "VERIFIED";
   taxClearance: string[];
+}
+
+export enum CourierRateType {
+  "FLAT" = "FLAT",
+  "PER_KG" = "PER_KG",
+}
+export interface ICourierRateCharge {
+  minKG: number;
+  maxKG: number;
+  rateType: CourierRateType;
+  charge: number;
+  _id?: string;
+}
+export interface ICourierRate extends IAuditMetadata {
+  _id: string;
+  vendor: string;
+  deliveryType: string;
+  sourceCountry: CountryType;
+  destinationCountry: CountryType;
+  baseCharge: number;
+  rateSlab: ICourierRateCharge[];
 }

@@ -1,3 +1,4 @@
 import EditVendorForm from "./EditVendorForm";
+import EditCourierRateForm from "./EditCourierRateForm";
 
-export { EditVendorForm };
+export { EditVendorForm, EditCourierRateForm };
