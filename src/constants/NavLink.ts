@@ -34,7 +34,7 @@ export const NavLink: INavigationItem[] = [
         name: "Manage Vendor",
         description:
           "Maintain vendor profiles, including contact details and account status.",
-        path: PageLinks.deliveryType.list,
+        path: PageLinks.vendor.list,
       },
     ],
   },

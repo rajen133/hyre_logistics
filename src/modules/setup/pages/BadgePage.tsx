@@ -86,7 +86,7 @@ function BadgePage() {
           name: "Home",
         },
       ]}
-      backLink={PageLinks.badge.list}
+      backLink={PageLinks.dashboard.list}
       title={"Badge"}
       titleRightButton={
         <>

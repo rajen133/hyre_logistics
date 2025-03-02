@@ -9,7 +9,11 @@ export const PageLinks = {
     create: "/setup/badge/create",
     edit: (id: string) => `/setup/badge/edit/${id}`,
   },
-
+  vendor: {
+    list: "/vendor",
+    create: "/vendor/create",
+    edit: (id: string) => `/vendor/edit/${id}`,
+  },
   parcel: {
     list: "/parcel",
   },

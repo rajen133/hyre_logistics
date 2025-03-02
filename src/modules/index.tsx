@@ -3,6 +3,7 @@ import KYCRoute from "./kyc";
 import ParcelRoute from "./parcel";
 import DashboardRoute from "./dashboard";
 import AuthenticationRoute from "./auth";
+import VendorRoute from "./vendor";
 
 export {
   SetupRoute,
@@ -10,4 +11,5 @@ export {
   ParcelRoute,
   DashboardRoute,
   AuthenticationRoute,
+  VendorRoute,
 };

@@ -64,4 +64,5 @@ export interface IContext<TList, TDetails> {
 export interface IAuditMetadata {
   createdAt?: Date;
   isActive?: boolean;
+  updatedAt?: "2025-02-27T09:22:31.292Z";
 }

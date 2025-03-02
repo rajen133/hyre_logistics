@@ -8,7 +8,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
   const isError = meta.touched && typeof meta?.error === "string";
 
   const hasMultipleValues = Array.isArray(field?.value);
-  const shouldShowLabel = label;
+  const shouldShowLabel = label && inputType !== "checkbox";
   const inputSize = props.inputSize ?? "large";
   const handleChange = (value: any) => {
     helpers.setTouched(true);

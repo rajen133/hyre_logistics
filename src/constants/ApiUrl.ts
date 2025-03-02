@@ -20,7 +20,16 @@ export default {
     post_save: "/api/v1/badge/",
     put_update: "/api/v1/badge/",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/badge//toggle-visibility/${id}/${status}`,
+      `/api/v1/badge/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/badge/delete/${id}`,
+  },
+  vendor: {
+    get_lists: "/api/v1/vendor/",
+    get_details: (id: string) => `/api/v1/vendor/detail/${id}`,
+    post_save: "/api/v1/vendor/",
+    put_update: "/api/v1/vendor/",
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/vendor/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/vendor/delete/${id}`,
   },
 };
