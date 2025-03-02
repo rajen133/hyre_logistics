@@ -1,9 +1,15 @@
 export const PageLinks = {
   deliveryType: {
-    list: "/delivery-type",
-    create: "/delivery-type/create",
-    edit: (id: string) => `/delivery-type/edit/${id}`,
+    list: "/setup/delivery-type",
+    create: "/setup/delivery-type/create",
+    edit: (id: string) => `/setup/delivery-type/edit/${id}`,
   },
+  badge: {
+    list: "/setup/badge",
+    create: "/setup/badge/create",
+    edit: (id: string) => `/setup/badge/edit/${id}`,
+  },
+
   parcel: {
     list: "/parcel",
   },

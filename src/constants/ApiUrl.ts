@@ -14,4 +14,13 @@ export default {
       `/api/v1/delivery-type/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/delivery-type/delete/${id}`,
   },
+  badge: {
+    get_lists: "/api/v1/badge/",
+    get_details: (id: string) => `/api/v1/badge/detail/${id}`,
+    post_save: "/api/v1/badge/",
+    put_update: "/api/v1/badge/",
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/badge//toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/badge/delete/${id}`,
+  },
 };

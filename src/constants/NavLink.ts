@@ -61,6 +61,11 @@ export const NavLink: INavigationItem[] = [
           "Configure and manage different delivery methods available for shipments.",
         path: PageLinks.deliveryType.list,
       },
+      {
+        name: "Badge",
+        description: "Configure and manage different badge",
+        path: PageLinks.badge.list,
+      },
     ],
   },
 ];

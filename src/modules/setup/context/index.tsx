@@ -1,14 +1,17 @@
 import DeliveryTypeContextProvider, {
   DeliveryTypeContext,
 } from "./DeliveryTypeContext";
+import BadgeContextProvider, { BadgeContext } from "./BadgeContext";
 import { Outlet } from "react-router-dom";
 
 export default function () {
   return (
     <DeliveryTypeContextProvider>
-      <Outlet />
+      <BadgeContextProvider>
+        <Outlet />
+      </BadgeContextProvider>
     </DeliveryTypeContextProvider>
   );
 }
 
-export { DeliveryTypeContext };
+export { DeliveryTypeContext, BadgeContext };

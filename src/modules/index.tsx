@@ -1,4 +1,4 @@
-import SetupRoute from "./setupModule";
+import SetupRoute from "./setup";
 import KYCRoute from "./kyc";
 import ParcelRoute from "./parcel";
 import DashboardRoute from "./dashboard";
