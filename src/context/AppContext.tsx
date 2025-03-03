@@ -27,6 +27,8 @@ const AppStateContext = createContext<IAppContext>({
     setSuccess(message) {},
     async getCurrentHandler() {},
     logoutHandler: async () => {},
+    clearError(): any {},
+    clearSuccess(): any {},
   },
 });
 

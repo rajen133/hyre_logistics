@@ -5,7 +5,7 @@ import { ICallbackFunction } from "interfaces";
 
 function UseContextData() {
   const {
-    handler: { setError, setLoading: setAppLoading },
+    handler: { setError, setLoading: setAppLoading, setSuccess },
   } = useAppContext();
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -57,6 +57,7 @@ function UseContextData() {
       try {
         setAppLoading(true);
         const res = await deleteApi(url);
+        setSuccess("Deleted successfully");
         if (typeof cb?.onSuccess === "function") {
           await cb.onSuccess(res?.data);
         }
@@ -73,6 +74,8 @@ function UseContextData() {
       try {
         setAppLoading(true);
         const res = await putApi(url, payload);
+        setSuccess("Update successfully");
+
         if (typeof cb?.onSuccess === "function") {
           await cb.onSuccess(res?.data);
         }
@@ -89,6 +92,7 @@ function UseContextData() {
       try {
         setAppLoading(true);
         const res = await postApi(url, payload);
+        setSuccess("Created successfully");
         if (typeof cb?.onSuccess === "function") {
           await cb.onSuccess(res?.data);
         }

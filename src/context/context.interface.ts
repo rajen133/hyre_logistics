@@ -37,6 +37,8 @@ export interface IAppContext extends IAppState {
     setSuccess(message: string): void;
     getCurrentHandler(): Promise<void>;
     logoutHandler(): Promise<any>;
+    clearError(): any;
+    clearSuccess(): any;
   };
 }
 
