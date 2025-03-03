@@ -1,9 +1,5 @@
-# GS Caps - Complete School Management System ✨
+# Hyre Logistics✨
 
-### Project Description ️🕵
-
-GS Caps (School Management Information System) is a comprehensive software solution designed to streamline and automate various administrative, academic, and operational processes within educational institutions. It serves as an all-in-one platform to manage and monitor the day-to-day activities of schools, colleges, and other educational organizations efficiently.
-[Live Demo](https://beta.gscaps.com)
 
 ### Available Scripts 💻
 
@@ -26,7 +22,8 @@ GS Caps (School Management Information System) is a comprehensive software solut
 8. @testing-library/jest-dom
 9. @testing-library/react
 10. Vite
-11. Typescript
+11. Ant
+12. Typescript
 
 ### Folder Structure 📂 💡
 
