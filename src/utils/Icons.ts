@@ -10,6 +10,7 @@ import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
 import { IoAddOutline } from "react-icons/io5";
 import { MdOutlineDeleteSweep } from "react-icons/md";
+import { TbTransfer } from "react-icons/tb";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -25,6 +26,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiApps2AiFill;
     case AppIconType.PARCEL:
       return LuBox;
+    case AppIconType.TRANSFER:
+      return TbTransfer;
     case AppIconType.ADD:
       return IoAddOutline;
     case AppIconType.WALLET:

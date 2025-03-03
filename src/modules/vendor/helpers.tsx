@@ -64,9 +64,12 @@ export const CourierRateFormik = {
     maxKG: values?.maxKG,
     rateType: values?.rateType || CourierRateType.FLAT,
     charge: values?.charge,
+    commission: values?.commission,
   }),
   courierRateValues: (values?: Partial<ICourierDeliveryRateForm>) => ({
+    ...(values?._id ? { _id: values?._id } : {}),
     baseCharge: values?.baseCharge,
+    baseChargeCommission: values?.baseChargeCommission,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
     rateSlab:
@@ -92,6 +95,24 @@ export const CourierRateFormik = {
           )
         : [],
   }),
+  validationSchema: yup.object().shape({
+    vendor: yup.string().required(" "),
+    sourceCountry: yup.string().required(" "),
+    destinationCountry: yup.string().required(" "),
+    delivery: yup.array().of(yup.object().shape({})),
+    baseCharge: yup.number().min(0, " ").required(" "),
+    baseChargeCommission: yup.number().min(0, " ").required(" "),
+    deliveryType: yup.string().required(" "),
+    rateSlab: yup.array().of(
+      yup.object().shape({
+        minKG: yup.number().min(0, " ").required(" "),
+        maxKG: yup.number().min(0, " ").required(" "),
+        charge: yup.number().min(0, " ").required(" "),
+        commission: yup.number().min(0, " ").required(" "),
+        rateType: yup.string().required(" "),
+      }),
+    ),
+  }),
 };
 
 export const mapCourierRatesToPayload = (
@@ -105,9 +126,11 @@ export const mapCourierRatesToPayload = (
     if (shippingRateMap[destination]) {
       // If destination country already exists, append the new delivery option
       shippingRateMap[destination].delivery.push({
+        _id: rate?._id,
         deliveryType: rate?.deliveryType,
         baseCharge: rate?.baseCharge,
         rateSlab: rate?.rateSlab,
+        baseChargeCommission: rate?.baseChargeCommission,
       });
     } else {
       // If destination country does not exist, create a new entry
@@ -116,8 +139,10 @@ export const mapCourierRatesToPayload = (
         sourceCountry: rate?.sourceCountry,
         delivery: [
           {
+            _id: rate?._id,
             deliveryType: rate?.deliveryType,
             baseCharge: rate?.baseCharge,
+            baseChargeCommission: rate?.baseChargeCommission,
             rateSlab: rate?.rateSlab,
           },
         ],
@@ -127,4 +152,27 @@ export const mapCourierRatesToPayload = (
 
   // Convert the map object into an array of shipping rates
   return Object.values(shippingRateMap);
+};
+
+export const mapPayloadToCourierRates = (
+  payload: ICourierRateForm,
+): Partial<ICourierRate> => {
+  const selectedCountry = payload?.country?.[
+    payload?.selectedCountryIndex
+  ] as ICountryShippingRateForm;
+
+  const selectedDelivery = selectedCountry?.delivery?.[
+    payload?.selectedDeliveryIndex
+  ] as ICourierDeliveryRateForm;
+
+  return {
+    ...(selectedDelivery?._id ? { _id: selectedDelivery?._id } : {}),
+    vendor: payload?.vendor,
+    sourceCountry: selectedCountry?.sourceCountry,
+    destinationCountry: selectedCountry?.destinationCountry,
+    baseChargeCommission: selectedDelivery?.baseChargeCommission,
+    baseCharge: selectedDelivery?.baseCharge,
+    rateSlab: selectedDelivery?.rateSlab,
+    deliveryType: selectedDelivery?.deliveryType,
+  };
 };

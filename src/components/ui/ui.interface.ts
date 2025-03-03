@@ -19,6 +19,7 @@ export interface IInput extends FormikInputType {
     | "radio"
     | "checkbox-group"
     | "otp"
+    | "number"
     | "checkbox";
   options?: ISelectOption[];
   radioOptions?: { label: string; value: any }[];

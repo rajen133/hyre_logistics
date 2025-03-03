@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import { FieldArray, useFormikContext } from "formik";
 import {
   MyButton,
@@ -14,6 +14,7 @@ import {
 } from "../interface";
 import { OptionContext } from "context";
 import {
+  capitalizeFirstLetter,
   getCountryOptions,
   getDeliveryTypeOptions,
   getIconsHandler,
@@ -29,31 +30,41 @@ import {
 } from "interfaces";
 
 function EditCourierRateForm() {
-  const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
-  const [selectedCountryIndex, setSelectedCountryIndex] = useState<string>("");
-  const [selectedDeliveryTypeIndex, setDeliveryTypeIndex] = useState("");
-  const [formIndex, setFormIndex] = useState("");
+  const { values, setFieldValue, errors } =
+    useFormikContext<ICourierRateForm>();
+
+  const selectedCountryIndex = values?.selectedCountryIndex;
+  const selectedDeliveryIndex = values?.selectedDeliveryIndex;
+
+  const setDeliveryIndex = async (index: string) => {
+    await setFieldValue("selectedDeliveryIndex", index);
+  };
+  const setCountryIndex = async (index: string) => {
+    await setFieldValue("selectedCountryIndex", index);
+  };
 
   const {
     options: { vendors },
-    optionObject: { deliveryTypeObject },
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
 
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
-      await getListHandler({ id: values?.vendor });
+      await getListHandler({ vendor: values?.vendor });
     })();
   }, [values?.vendor]);
   useEffect(() => {
-    if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
-      return;
-    }
     (async () => {
+      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
+        await setFieldValue("country", []);
+        await setDeliveryIndex("");
+        await setCountryIndex("");
+        return;
+      }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
       await setFieldValue("country", courierRateCountry);
-      setSelectedCountryIndex("0");
+      await setCountryIndex("0");
     })();
   }, [lists, values?.vendor, isLoading]);
 
@@ -75,7 +86,17 @@ function EditCourierRateForm() {
 
     await setFieldValue("country", newCountry);
   };
-  console.log(values);
+
+  const onDeleteCountry = async (index: number) => {
+    let tempValues = [...values?.country];
+    tempValues.splice(index, 1);
+    await setFieldValue("country", tempValues);
+
+    if (selectedCountryIndex == String(index)) {
+      await setCountryIndex("");
+    }
+  };
+
   const selectableCountry = () => {
     const countries = getCountryOptions();
     return countries?.filter((e) => {
@@ -91,7 +112,8 @@ function EditCourierRateForm() {
       });
     });
   };
-
+  const RemoveIcon = getIconsHandler(AppIconType.DELETE);
+  const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
   return (
     <div className={"flex flex-col gap-5"}>
       <div className={"grid grid-cols-3 gap-5 items-start"}>
@@ -108,16 +130,36 @@ function EditCourierRateForm() {
         <div>
           <MyTab
             activeTab={String(selectedCountryIndex)}
-            setActiveTab={(active) => setSelectedCountryIndex(active)}
+            setActiveTab={async (active) => {
+              await setCountryIndex(active);
+              await setDeliveryIndex("");
+            }}
             tabs={countryList?.map((e, key) => {
               return {
-                label:
-                  e?.destinationCountry || (e?.isNew ? `New ${key + 1}` : ""),
+                label: e?.isNew ? (
+                  <div className={"flex items-center gap-2"}>
+                    <span>
+                      {capitalizeFirstLetter(e?.destinationCountry) ||
+                        `New ${key + 1}`}
+                    </span>
+                    <div
+                      onClick={async (e) => {
+                        e?.stopPropagation();
+                        await onDeleteCountry(key);
+                      }}
+                      className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
+                    >
+                      <RemoveIcon className={"text-gray-500"} />
+                    </div>
+                  </div>
+                ) : (
+                  capitalizeFirstLetter(e?.destinationCountry)
+                ),
                 key: String(key),
               };
             })}
             tabBarExtraContent={
-              <>
+              <div className={"pb-1"}>
                 <MyButton
                   onClick={() => onCreateNewCountry()}
                   size={"middle"}
@@ -125,24 +167,29 @@ function EditCourierRateForm() {
                   variant={"outlined"}
                   iconType={AppIconType.ADD}
                 />
-              </>
+              </div>
             }
           />
 
           {selectedCountryIndex && (
             <div className={"flex flex-col gap-5"}>
               {selectedCountryDetails?.isNew && (
-                <div className={"grid grid-cols-2 gap-10"}>
+                <div
+                  className={
+                    "grid grid-cols-[auto_10px_auto] items-center gap-10"
+                  }
+                >
                   <MyInput
-                    disabled
+                    isRequired
                     name={`country.${selectedCountryIndex}.sourceCountry`}
                     inputType={"select"}
                     placeholder={"Select destination"}
                     label={"Source country"}
                     options={getCountryOptions()}
-                  />{" "}
+                  />
+                  <TransferIcon className={"text-[18px]"} />
                   <MyInput
-                    disabled
+                    isRequired
                     name={`country.${selectedCountryIndex}.destinationCountry`}
                     inputType={"select"}
                     placeholder={"Select country"}
@@ -155,16 +202,16 @@ function EditCourierRateForm() {
                 <div>
                   <DeliveryTypeComponent
                     delivery={selectedCountryDetails?.delivery}
-                    selectDeliveryType={(index) => setDeliveryTypeIndex(index)}
-                    selectedDeliveryType={selectedDeliveryTypeIndex}
+                    selectDeliveryType={(index) => setDeliveryIndex(index)}
+                    selectedDeliveryType={selectedDeliveryIndex}
                     countryIndex={selectedCountryIndex}
                   />
                 </div>
 
-                {selectedDeliveryTypeIndex && (
+                {selectedDeliveryIndex && (
                   <InputFormComponent
                     countryIndex={selectedCountryIndex}
-                    deliveryTypeIndex={selectedDeliveryTypeIndex}
+                    deliveryTypeIndex={selectedDeliveryIndex}
                   />
                 )}
               </div>
@@ -217,7 +264,7 @@ const InputFormComponent = ({
 
   return (
     <div className={"flex flex-col gap-5"}>
-      <div className={"grid grid-cols-2 gap-5 items-start"}>
+      <div className={"grid grid-cols-3 gap-5 items-start"}>
         {selectedDeliveryDetail?.isNew && (
           <MyInput
             inputType={"select"}
@@ -225,17 +272,24 @@ const InputFormComponent = ({
             name={`${formIndexName}.deliveryType`}
             isRequired={true}
             label={"Delivery type"}
+            placeholder={"Select delivery type"}
           />
         )}
-        {/*TODO: update name*/}
         <MyInput
+          inputType={"number"}
           name={`${formIndexName}.baseCharge`}
           label={"Base charge"}
           isRequired
           placeholder={"eg: 200"}
+        />{" "}
+        <MyInput
+          inputType={"number"}
+          name={`${formIndexName}.baseChargeCommission`}
+          label={"Base commission charge"}
+          isRequired
+          placeholder={"eg: 200"}
         />
       </div>
-      {/*TODO: update name*/}
       <FieldArray
         name={`${formIndexName}.rateSlab`}
         render={({ insert, remove }) => {
@@ -251,7 +305,9 @@ const InputFormComponent = ({
               render: (value, record, index) => {
                 return (
                   <MyInput
+                    inputType={"number"}
                     inputSize={"small"}
+                    placeholder={"eg: 1"}
                     name={`${formIndexName}.rateSlab.${index}.minKG`}
                   />
                 );
@@ -262,17 +318,35 @@ const InputFormComponent = ({
               render: (value, record, index) => {
                 return (
                   <MyInput
+                    inputType={"number"}
                     inputSize={"small"}
+                    placeholder={"eg: 2"}
                     name={`${formIndexName}.rateSlab.${index}.maxKG`}
                   />
                 );
               },
             },
             {
-              title: "Charge",
+              title: "Charge (Rs.)",
               render: (value, record, index) => {
                 return (
-                  <MyInput name={`${formIndexName}.rateSlab.${index}.charge`} />
+                  <MyInput
+                    inputType={"number"}
+                    placeholder={"eg: 10"}
+                    name={`${formIndexName}.rateSlab.${index}.charge`}
+                  />
+                );
+              },
+            },
+            {
+              title: "Commission (Rs.)",
+              render: (value, record, index) => {
+                return (
+                  <MyInput
+                    inputType={"number"}
+                    placeholder={"eg: 10"}
+                    name={`${formIndexName}.rateSlab.${index}.commission`}
+                  />
                 );
               },
             },
@@ -311,6 +385,7 @@ const InputFormComponent = ({
                     />
                     {index !== 0 && (
                       <MyButton
+                        color={"danger"}
                         variant={"outlined"}
                         onClick={() => remove(index)}
                         iconType={AppIconType.DELETE}
@@ -365,10 +440,19 @@ const DeliveryTypeComponent = ({
     ];
     await setFieldValue(`country.${countryIndex}.delivery`, deliveryType);
   };
+  const DeleteIcon = getIconsHandler(AppIconType.DELETE);
+  const onDeleteCountry = async (index: number) => {
+    let tempValues = [...values?.country?.[countryIndex]?.delivery];
+    tempValues.splice(index, 1);
+    await setFieldValue(`country.${countryIndex}.delivery`, tempValues);
 
+    if (selectedDeliveryType == String(index)) {
+      await setFieldValue("selectedDeliveryIndex", "");
+    }
+  };
   return (
     <div className={"flex flex-col bg-white border rounded-md overflow-hidden"}>
-      <div className={"text-[1rem] border-b py-2 px-2 bg-black text-white"}>
+      <div className={"text-[0.8rem] border-b py-2 px-2 bg-black text-white"}>
         Delivery Type
       </div>
       <div className={"flex flex-col"}>
@@ -376,22 +460,35 @@ const DeliveryTypeComponent = ({
           const isSelected = String(key) == selectedDeliveryType;
           return (
             <div
-              className={`px-2 py-2 border-b cursor-pointer  ${isSelected ? "text-blue-500" : ""}`}
+              className={`px-2 py-2 flex items-center justify-between border-b cursor-pointer  ${isSelected ? "text-blue-500" : ""}`}
               key={key}
               onClick={() => selectDeliveryType(String(key))}
             >
               {e?.deliveryType
                 ? deliveryTypeObject?.[e?.deliveryType]?.name
                 : `New ${key + 1}`}
+              {e?.isNew && (
+                <div
+                  onClick={async (e) => {
+                    e?.stopPropagation();
+                    await onDeleteCountry(key);
+                  }}
+                  className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
+                >
+                  <DeleteIcon className={"text-gray-500"} />
+                </div>
+              )}
             </div>
           );
         })}
-        <div
-          className={`flex items-center gap-2 px-2 py-2 border-b cursor-pointer `}
-          onClick={() => onAddDelivery()}
-        >
-          <AddIcon /> <span>Add New</span>
-        </div>
+        {delivery?.length !== deliveryTypes?.length && (
+          <div
+            className={`flex items-center gap-2 px-2 py-2 border-b cursor-pointer text-sm `}
+            onClick={() => onAddDelivery()}
+          >
+            <AddIcon /> <span>Add New</span>
+          </div>
+        )}
       </div>
     </div>
   );

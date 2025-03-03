@@ -63,6 +63,7 @@ export interface ICourierRateCharge {
   rateType: CourierRateType;
   charge: number;
   _id?: string;
+  commission?: number;
 }
 export interface ICourierRate extends IAuditMetadata {
   _id: string;
@@ -71,5 +72,6 @@ export interface ICourierRate extends IAuditMetadata {
   sourceCountry: CountryType;
   destinationCountry: CountryType;
   baseCharge: number;
+  baseChargeCommission: number;
   rateSlab: ICourierRateCharge[];
 }

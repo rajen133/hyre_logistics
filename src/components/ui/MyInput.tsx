@@ -1,5 +1,5 @@
 import React from "react";
-import { Input, DatePicker, Select, Radio, Checkbox } from "antd";
+import { Input, DatePicker, Select, Radio, Checkbox, InputNumber } from "antd";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
 
@@ -9,7 +9,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
 
   const hasMultipleValues = Array.isArray(field?.value);
   const shouldShowLabel = label && inputType !== "checkbox";
-  const inputSize = props.inputSize ?? "large";
+  const inputSize = props.inputSize ? props?.inputSize : "large";
   const handleChange = (value: any) => {
     helpers.setTouched(true);
     helpers.setValue(value);
@@ -35,6 +35,17 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             status={isError ? "error" : undefined}
             size={inputSize}
             onChange={(e) => handleChange(e.target.value)}
+          />
+        );
+      case "number":
+        return (
+          <InputNumber
+            {...field}
+            status={isError ? "error" : undefined}
+            placeholder={props?.placeholder}
+            size={"large"}
+            className={"w-full"}
+            onChange={(e) => handleChange(e)}
           />
         );
       case "search":
@@ -70,6 +81,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
       case "select":
         return (
           <Select
+            status={isError ? "error" : undefined}
             value={field?.value}
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}

@@ -38,7 +38,7 @@ export default function ContextProvider({ children }) {
   } = useContextData();
   const Handlers = {
     async getListHandler(query: any) {
-      return getListHandler(ApiUrl.courierRate.get_lists(query?.id));
+      return getListHandler(ApiUrl.courierRate.get_lists(query?.vendor));
     },
     async getDetailsHandler(id: string) {
       return getDetailsHandler(ApiUrl.courierRate.get_details(id));

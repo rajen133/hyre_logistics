@@ -5,7 +5,7 @@ interface MyTabProps {
   tabBarExtraContent?: React.ReactNode;
   activeTab: string;
   setActiveTab(value: string): void;
-  tabs: { label: string; key: string }[];
+  tabs: { label: string | React.ReactNode; key: string }[];
 }
 function MyTab({
   activeTab,

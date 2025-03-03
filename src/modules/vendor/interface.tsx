@@ -1,8 +1,10 @@
 import { CountryType, ICourierRateCharge } from "interfaces";
 
 export interface ICourierDeliveryRateForm {
+  _id?: string;
   deliveryType: string;
   baseCharge: number;
+  baseChargeCommission: number;
   isNew?: boolean;
   rateSlab: ICourierRateCharge[];
 }
@@ -15,5 +17,7 @@ export interface ICountryShippingRateForm {
 }
 export interface ICourierRateForm {
   vendor: string;
+  selectedCountryIndex: string;
+  selectedDeliveryIndex: string;
   country: ICountryShippingRateForm[];
 }
