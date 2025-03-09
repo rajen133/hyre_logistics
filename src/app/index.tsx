@@ -3,7 +3,12 @@ import { Layout } from "components";
 import { AuthRoute } from "routes";
 import "./index.css";
 import "antd/dist/reset.css";
-import { AppContextProvider, OptionContextProvider } from "context";
+import {
+  AppContextProvider,
+  ConsigneeContext,
+  ConsigneeContextProvider,
+  OptionContextProvider,
+} from "context";
 import Init from "./init";
 
 const App = () => {
@@ -11,9 +16,11 @@ const App = () => {
     <Suspense>
       <AppContextProvider>
         <OptionContextProvider>
-          <Init>
-            <Layout>{AuthRoute()}</Layout>
-          </Init>
+          <ConsigneeContextProvider>
+            <Init>
+              <Layout>{AuthRoute()}</Layout>
+            </Init>
+          </ConsigneeContextProvider>
         </OptionContextProvider>
       </AppContextProvider>
     </Suspense>

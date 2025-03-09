@@ -8,6 +8,7 @@ import {
   DashboardRoute,
   AuthenticationRoute,
   VendorRoute,
+  OrderRoute,
 } from "../modules";
 import { useAppContext } from "context";
 import { MyLoader } from "components";
@@ -24,6 +25,7 @@ export default function AuthRoute() {
         {DashboardRoute()}
         {ParcelRoute()}
         {KYCRoute()}
+        {OrderRoute()}
         {VendorRoute()}
       </Route>
     </Routes>

@@ -12,6 +12,7 @@ interface IProps {
   titleRightButton?: React.ReactElement;
   children: React.ReactElement;
   showNav?: boolean;
+  isMobileView?: boolean;
 }
 function PageTemplate({
   titleRightButton,
@@ -21,15 +22,18 @@ function PageTemplate({
   children,
   backLink,
   breadcrumb,
+  isMobileView,
 }: IProps) {
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
-    <div className={"flex flex-col gap-2"}>
+    <div
+      className={`flex flex-col  h-full ${isMobileView && "items-center"} bg-[#F2F5F8]`}
+    >
       {title && (
         <div
           className={
-            "flex items-center justify-between px-10 py-4 border-b h-full"
+            "flex items-center justify-between px-10 py-2  border-b w-full"
           }
         >
           <div className={"flex items-center gap-5 h-full"}>
@@ -37,7 +41,7 @@ function PageTemplate({
               <div
                 onClick={() => navigate(backLink)}
                 className={
-                  "h-full py-3 px-3 bg-gray-50 hover:bg-gray-200 rounded-md cursor-pointer "
+                  "h-full py-3 px-3 hover:bg-white rounded-md cursor-pointer "
                 }
               >
                 <BackIcon className={"text-[25px] text-primary"} />
@@ -66,7 +70,11 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div className={"px-10 py-3"}>{children}</div>
+      <div
+        className={` h-full overflow-y-scroll ${isMobileView ? "max-w-[500px] min-w-[500px] border px-5 " : "px-10 "} py-3`}
+      >
+        {children}
+      </div>
       {showNav && <NavComponent />}
     </div>
   );

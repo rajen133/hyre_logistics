@@ -1,4 +1,4 @@
-import { IBadge, IDeliveryType, IVendor } from "interfaces";
+import { IBadge, ICommodity, IDeliveryType, IUser, IVendor } from "interfaces";
 
 export interface IAppState {
   isLoading: boolean;
@@ -8,22 +8,25 @@ export interface IAppState {
   error: string;
   isSuccess: boolean;
   successMessage: string;
-  userDetails: null;
+  userDetails: IUser;
 }
 
 export interface IOptionContext {
   options: {
     vendors: IVendor[];
     badges: IBadge[];
+    commodity: ICommodity[];
     deliveryTypes: IDeliveryType[];
   };
   optionObject: {
     vendorObject: Record<string, IVendor>;
     badgeObject: Record<string, IBadge>;
     deliveryTypeObject: Record<string, IDeliveryType>;
+    commodityObject: Record<string, ICommodity>;
   };
   handlers: {
     getVendorOptions(): Promise<void>;
+    getCommodityOptions(): Promise<void>;
     getBadgeOptions(): Promise<void>;
     getDeliveryTypeOptions(): Promise<void>;
   };

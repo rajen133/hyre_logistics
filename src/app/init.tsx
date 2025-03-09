@@ -1,17 +1,27 @@
 import React, { useContext, useEffect } from "react";
-import { OptionContext, useAppContext } from "context";
+import { ConsigneeContext, OptionContext, useAppContext } from "context";
 import { MyLoader } from "components";
 import { message } from "antd";
 import { getAccessToken, getRefreshToken } from "utils";
+import { useAuthorization } from "hooks";
+import { UserType } from "interfaces";
+
 function Init({ children }) {
   const {
     isLoading,
     isAuthenticated,
     handler: { getCurrentHandler, setAuthenticating },
   } = useAppContext();
+  const { currentRole } = useAuthorization();
   const {
-    handlers: { getDeliveryTypeOptions, getBadgeOptions, getVendorOptions },
+    handlers: {
+      getDeliveryTypeOptions,
+      getBadgeOptions,
+      getVendorOptions,
+      getCommodityOptions,
+    },
   } = useContext(OptionContext);
+  const { getListHandler: getConsigneeHandler } = useContext(ConsigneeContext);
   useEffect(() => {
     (async () => {
       if (getAccessToken() && getRefreshToken()) {
@@ -25,10 +35,14 @@ function Init({ children }) {
   useEffect(() => {
     (async () => {
       if (!isAuthenticated) return;
+      const isAdmin = currentRole === UserType.HYRE;
+      const isUser = currentRole === UserType.USER;
       await Promise.all([
-        getBadgeOptions(),
-        getVendorOptions(),
-        getDeliveryTypeOptions(),
+        ...(isAdmin
+          ? [getBadgeOptions(), getVendorOptions(), getDeliveryTypeOptions()]
+          : isUser
+            ? [getConsigneeHandler(), getCommodityOptions()]
+            : []),
       ]);
     })();
   }, [isAuthenticated]);

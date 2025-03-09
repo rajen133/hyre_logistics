@@ -1,4 +1,4 @@
-import { AppIconType, INavigationItem } from "interfaces";
+import { AppIconType, INavigationItem, UserType } from "interfaces";
 import { PageLinks } from "./PageLinks";
 
 export const NavLink: INavigationItem[] = [
@@ -9,16 +9,32 @@ export const NavLink: INavigationItem[] = [
     showInMenu: true,
   },
   {
+    name: "Order",
+    path: PageLinks.shipmentRequest.create,
+    icon: AppIconType.ADD,
+    showInMenu: true,
+    canAccessBy: UserType.USER,
+  },
+  {
     name: "Parcel",
     path: PageLinks.parcel.list,
     icon: AppIconType.PARCEL,
     showInMenu: true,
+    canAccessBy: UserType.USER,
+  },
+  {
+    name: "Parcel",
+    path: PageLinks.parcel.list,
+    icon: AppIconType.PARCEL,
+    showInMenu: true,
+    canAccessBy: UserType.HYRE,
   },
   {
     name: "KYC",
     path: PageLinks.kyc.list,
     icon: AppIconType.KYC,
     showInMenu: true,
+    canAccessBy: UserType.HYRE,
   },
   {
     name: "Customer & Vendor Management",
@@ -29,24 +45,26 @@ export const NavLink: INavigationItem[] = [
         description:
           "Maintain customer profiles, including contact details and account status.",
         path: PageLinks.deliveryType.list,
+        canAccessBy: UserType.HYRE,
       },
       {
         name: "Manage Vendor",
         description:
           "Maintain vendor profiles, including contact details and account status.",
         path: PageLinks.vendor.list,
+        canAccessBy: UserType.HYRE,
       },
       {
         name: "Manage Courier Rate",
         description:
           "Maintain vendor profiles, including contact details and account status.",
         path: PageLinks.vendor.courierRate,
+        canAccessBy: UserType.HYRE,
       },
     ],
   },
   {
     name: "Wallet Management",
-
     icon: AppIconType.WALLET,
     children: [
       {
@@ -54,6 +72,7 @@ export const NavLink: INavigationItem[] = [
         description:
           "Maintain customer profiles, including contact details and account status.",
         path: PageLinks.deliveryType.list,
+        canAccessBy: UserType.HYRE,
       },
     ],
   },
@@ -66,11 +85,13 @@ export const NavLink: INavigationItem[] = [
         description:
           "Configure and manage different delivery methods available for shipments.",
         path: PageLinks.deliveryType.list,
+        canAccessBy: UserType.HYRE,
       },
       {
         name: "Badge",
         description: "Configure and manage different badge",
         path: PageLinks.badge.list,
+        canAccessBy: UserType.HYRE,
       },
     ],
   },

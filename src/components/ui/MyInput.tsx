@@ -2,6 +2,7 @@ import React from "react";
 import { Input, DatePicker, Select, Radio, Checkbox, InputNumber } from "antd";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
+import moment from "moment";
 
 function MyInput({ isRequired, label, inputType, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
@@ -22,9 +23,11 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <DatePicker
             status={isError ? "error" : undefined}
             size={inputSize}
-            value={field?.value ? field.value : null} // Ensure correct value
+            value={field?.value ? moment(field.value) : ""} // Ensure correct value
             showTime={props?.showTime}
-            onChange={(date, dateString) => handleChange(dateString)}
+            onChange={(date, dateString) => {
+              handleChange(dateString?.toString());
+            }}
           />
         );
       case "password":
@@ -81,6 +84,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
       case "select":
         return (
           <Select
+            showSearch
             status={isError ? "error" : undefined}
             value={field?.value}
             mode={hasMultipleValues ? "multiple" : undefined}
@@ -98,6 +102,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Radio.Group
             value={field?.value}
             onChange={(e) => {
+              e?.stopPropagation();
               handleChange(e?.target?.value);
             }}
             options={props?.radioOptions}
@@ -144,7 +149,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
   return (
     <div className="flex flex-col gap-2">
       {shouldShowLabel && (
-        <label className="text-[0.9rem]">
+        <label className="text-sm">
           {label} {isRequired && <span className="text-red-500">*</span>}
         </label>
       )}

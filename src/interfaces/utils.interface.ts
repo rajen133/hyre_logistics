@@ -1,4 +1,4 @@
-import { AppIconType, IDeliveryType } from "interfaces";
+import { AppIconType, IDeliveryType, UserType } from "interfaces";
 import type { TableColumnProps } from "antd";
 import * as React from "react";
 
@@ -9,7 +9,7 @@ export interface INavigationItem {
   icon?: AppIconType;
   children?: INavigationItem[];
   showInMenu?: boolean; // show in tab; not inside more
-  canAccessBy?: string; // User role required for access
+  canAccessBy?: UserType[] | UserType; // User role required for access
 }
 
 export interface ITableColumns<Type> extends TableColumnProps<Type> {}

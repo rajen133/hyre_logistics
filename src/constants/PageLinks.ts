@@ -18,6 +18,9 @@ export const PageLinks = {
   parcel: {
     list: "/parcel",
   },
+  shipmentRequest: {
+    create: "/order/shipment-request",
+  },
   dashboard: {
     list: "/admin",
   },

@@ -1,14 +1,28 @@
 import React from "react";
 import { NavLink } from "constant";
 import { getIconsHandler } from "utils";
-import { AppIconType, INavigationItem } from "interfaces";
+import { AppIconType, INavigationItem, UserType } from "interfaces";
 import { Popover } from "antd";
 import { NavLink as RouterNavLink } from "react-router-dom";
 import { useAppContext } from "context";
 function NavComponent() {
   const MenuLink = NavLink.filter((e) => e?.showInMenu);
-  const MoreLink = NavLink.filter((e) => !e?.showInMenu);
+  const MoreLink = NavLink.filter((e) => !e?.showInMenu); // TODO: perform authorization
   const MoreIcon = getIconsHandler(AppIconType.MORE_MENU);
+
+  const userRole = UserType.USER; // TODO: replace with current user details
+
+  const AccessMenuLink = MenuLink?.filter((e) => {
+    if (!e?.canAccessBy) {
+      return true;
+    }
+    if (typeof e?.canAccessBy === "string") {
+      return e?.canAccessBy === userRole;
+    } else {
+      return e?.canAccessBy?.some((_e) => _e === userRole);
+    }
+  });
+
   return (
     <div className={"fixed left-0 bottom-10 flex justify-center  w-screen "}>
       <div
@@ -16,7 +30,7 @@ function NavComponent() {
           "flex items-center justify-between gap-5 p-5 rounded-md shadow-sm border min-w-[500px] bg-white px-10"
         }
       >
-        {MenuLink.map((e, key) => {
+        {AccessMenuLink.map((e, key) => {
           const Icon = getIconsHandler(e?.icon);
           return (
             <RouterNavLink key={key} to={e?.path}>

@@ -8,16 +8,19 @@ export const OptionContext = createContext<IOptionContext>({
     deliveryTypeObject: {},
     badgeObject: {},
     vendorObject: {},
+    commodityObject: {},
   },
   options: {
     badges: [],
     vendors: [],
     deliveryTypes: [],
+    commodity: [],
   },
   handlers: {
     async getDeliveryTypeOptions() {},
     async getBadgeOptions() {},
     async getVendorOptions() {},
+    async getCommodityOptions() {},
   },
 });
 
@@ -25,6 +28,8 @@ export default function OptionContextProvider({ children }) {
   const [badges, setBadge] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [deliveryTypes, setDeliveryTypes] = useState([]);
+  const [commodity, setCommodity] = useState([]);
+  const [commodityObject, setCommodityObject] = useState({});
   const [badgeObject, setBadgeObject] = useState({});
   const [vendorObject, setVendorObject] = useState({});
   const [deliveryTypeObject, setDeliveryTypeObject] = useState({});
@@ -77,13 +82,33 @@ export default function OptionContextProvider({ children }) {
       } finally {
       }
     },
+    async getCommodityOptions() {
+      try {
+        const res = await getApi(ApiUrl.commodity.get_lists);
+        const lists = res?.data;
+        setCommodity(lists);
+
+        let object = {};
+        lists?.forEach((e) => {
+          object[e?._id] = e;
+        });
+        setCommodityObject(object);
+      } catch (err) {
+      } finally {
+      }
+    },
   };
 
   return (
     <OptionContext.Provider
       value={{
-        optionObject: { badgeObject, vendorObject, deliveryTypeObject },
-        options: { badges, vendors, deliveryTypes },
+        optionObject: {
+          badgeObject,
+          vendorObject,
+          deliveryTypeObject,
+          commodityObject,
+        },
+        options: { badges, vendors, deliveryTypes, commodity },
         handlers,
       }}
     >

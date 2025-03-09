@@ -12,7 +12,6 @@ function LoginPage() {
   const onSubmitHandler = async (values: any) => {
     await loginHandler(values, {
       onSuccess: async (res: any) => {
-        console.log(res);
         navigate({
           pathname: PageLinks.auth.loginOtpVerification,
           search: `?email=${res?.email}&token=${encodeURIComponent(res?.hash)}`,

@@ -75,3 +75,15 @@ export interface ICourierRate extends IAuditMetadata {
   baseChargeCommission: number;
   rateSlab: ICourierRateCharge[];
 }
+
+export interface ICommodity {
+  _id: string;
+  parent: string;
+  name: string;
+  description?: string;
+  tags: string[];
+  isFragile: boolean;
+  isSeed: boolean;
+  child: ICommodity[];
+  position: number;
+}

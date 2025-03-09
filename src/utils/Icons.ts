@@ -11,6 +11,8 @@ import { HiOutlineUsers } from "react-icons/hi";
 import { IoAddOutline } from "react-icons/io5";
 import { MdOutlineDeleteSweep } from "react-icons/md";
 import { TbTransfer } from "react-icons/tb";
+import { VscSettings } from "react-icons/vsc";
+import { FaCheck } from "react-icons/fa";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -20,6 +22,10 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiUserFollowLine;
     case AppIconType.HOME:
       return RxHome;
+    case AppIconType.CONFIGURE:
+      return VscSettings;
+    case AppIconType.CHECK:
+      return FaCheck;
     case AppIconType.DOTS:
       return BsThreeDotsVertical;
     case AppIconType.MORE_MENU:

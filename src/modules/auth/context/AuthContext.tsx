@@ -25,7 +25,6 @@ function AuthContextProvider() {
       try {
         setLoading(true);
         const res = await putApi(ApiUrl.auth.put_requestOTP, payload);
-        console.log(res);
         if (typeof cb.onSuccess === "function") {
           await cb.onSuccess(res?.data);
         }
