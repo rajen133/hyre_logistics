@@ -6,23 +6,32 @@ import {
   IUserPackageOrderPayload,
 } from "interfaces";
 import { getIconsHandler } from "utils";
-import { calculatePackageWeight, getBiddingDetails } from "../helpers";
+import {
+  calculatePackageWeight,
+  getBiddingDetails,
+  StepEnum,
+} from "../helpers";
 import { OrderContext } from "../context";
 import { MyButton } from "components";
+import { Alert } from "antd";
 
 interface IProps {
   showCourierDetails?: boolean;
   calculateBill?: boolean;
+  showApproxWeight?: boolean;
+  nextStepHandler?: (index?: StepEnum) => any;
 }
 function CourierPackageAndBillingDetails({
   showCourierDetails,
   calculateBill,
+  showApproxWeight,
+  nextStepHandler,
 }: IProps) {
   const { biddingLists, getBillDetailsHandler } = useContext(OrderContext);
   const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>(
     {},
   );
-  const { values, errors } = useFormikContext<IUserPackageOrderPayload>();
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
   const haveTripValue = values?.sourceCountry && values?.destinationCountry;
   const haveSelectedDeliveryType = values?.vendor && values?.deliveryType;
   const ConfigIcon = getIconsHandler(AppIconType.CONFIGURE);
@@ -60,15 +69,29 @@ function CourierPackageAndBillingDetails({
               <span>{values?.destinationCountry}</span>
             </div>
           </div>
-          <div className={"cursor-pointer"}>
+          <div
+            className={"cursor-pointer"}
+            onClick={() => nextStepHandler(StepEnum.BIDDING)}
+          >
             <ConfigIcon className={"text-xl"} />
           </div>
+        </div>
+      )}
+      {showApproxWeight && (
+        <div
+          className={`flex  p-3 border-t items-center justify-between bg-white text-primary text-sm`}
+        >
+          <div>Approx. package weight</div>
+          <div className={"w-[50px]"}>{values?.weight} kg.</div>
         </div>
       )}
       {haveSelectedDeliveryType && showCourierDetails && (
         <>
           <div
-            className={`flex  p-3 border-t items-center justify-between bg-white text-primary`}
+            onClick={() => {
+              nextStepHandler(StepEnum.COURIER_SELECTION);
+            }}
+            className={`flex cursor-pointer hover:bg-gray-50 p-3 border-t items-center justify-between bg-white text-primary`}
           >
             <div className={"flex items-center gap-2"}>
               {/*TODO: image*/}
@@ -93,7 +116,7 @@ function CourierPackageAndBillingDetails({
             className={`flex  p-3 border-t items-center justify-between bg-white text-primary text-sm`}
           >
             <div>Total package weight</div>
-            <div className={"w-[100px]"}>{packageWeight} kg.</div>
+            <div className={"w-[50px]"}>{packageWeight} kg.</div>
           </div>
         </>
       )}
@@ -101,20 +124,28 @@ function CourierPackageAndBillingDetails({
         <div
           className={`flex flex-col gap-2  p-3 border-t  bg-white text-gray-500 text-sm`}
         >
-          <div className={"grid grid-cols-[1fr_100px]"}>
+          <div className={"grid grid-cols-[1fr_50px]"}>
             <span className={""}>Base charge</span>
             <span>Rs. {freightCharge?.baseCharge}</span>
           </div>
-          <div className={"grid grid-cols-[1fr_100px] pb-2"}>
+          <div className={"grid grid-cols-[1fr_50px] pb-2"}>
             <span>Freight charge</span>
             <span>Rs. {freightCharge?.freightCharge}</span>
           </div>
           <div
-            className={"grid grid-cols-[1fr_100px] border-t py-2 text-primary"}
+            className={"grid grid-cols-[1fr_50px] border-t py-2 text-primary"}
           >
             <span>Total freight charge</span>
             <span>Rs. {freightCharge?.totalFreightCharge}</span>
           </div>
+          <Alert
+            message="Payment info"
+            description={
+              "Price depends on weight and delivery type. Weight must be verified by the vendor. Payment will be processed only after the request is accepted by the vendor."
+            }
+            type="info"
+            showIcon
+          />
           <MyButton htmlType={"submit"} name={"Confirm"} />
         </div>
       )}

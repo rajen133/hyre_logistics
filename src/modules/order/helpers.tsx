@@ -5,6 +5,12 @@ import {
   IUserPackageOrderPayload,
 } from "interfaces";
 import * as yup from "yup";
+export enum StepEnum {
+  "BIDDING" = 0,
+  "COURIER_SELECTION" = 1,
+  "PACKAGE_DETAILS" = 2,
+  "CHECKOUT" = 3,
+}
 
 export const OrderFormik = {
   orderItemsValues: (values?: Partial<IOrderItems>) => ({
@@ -39,7 +45,15 @@ export const OrderFormik = {
   biddingValidationSchema: yup.object().shape({
     sourceCountry: yup.string().required(" "),
     destinationCountry: yup.string().required(" "),
-    weight: yup.string().required(" "),
+    weight: yup.number().required(" "),
+  }),
+  customerItemValidationSchema: yup.object().shape({
+    commodity: yup?.array().of(yup.string()).min(1, " "),
+    description: yup?.string().required(" "),
+    length: yup?.number().min(0, " ").required(" "),
+    height: yup?.number().min(0, " ").required(" "),
+    breadth: yup?.number().min(0, " ").required(" "),
+    weight: yup?.number().min(0, " ").required(" "),
   }),
   validationSchema: yup.object().shape({
     isSelfDrop: yup.boolean(),
@@ -58,16 +72,7 @@ export const OrderFormik = {
     consignee: yup.object().shape({
       profile: yup?.string().required(" "),
     }),
-    itemsCustomer: yup.array().of(
-      yup.object().shape({
-        commodity: yup?.array().of(yup.string()).min(1, " "),
-        description: yup?.string().required(" "),
-        length: yup?.number().min(0, " ").required(" "),
-        height: yup?.number().min(0, " ").required(" "),
-        breadth: yup?.number().min(0, " ").required(" "),
-        weight: yup?.number().min(0, " ").required(" "),
-      }),
-    ),
+    itemsCustomer: yup.array(),
     shipper: yup.object().shape({
       phone: yup?.string().required(" "),
       name: yup?.string().required(" "),

@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
-import { OrderFormik } from "../helpers";
+import { OrderFormik, StepEnum } from "../helpers";
 import { Steps } from "antd";
 import {
   BiddingTab,
@@ -13,23 +13,18 @@ import {
 import { OrderContext } from "../context";
 
 function ShipmentRequestPage() {
-  const [currentStep, setStep] = useState<0 | 1 | 2 | 3>(0);
+  const [currentStep, setStep] = useState<StepEnum>(StepEnum.BIDDING);
   const { requestOrderHandler } = useContext(OrderContext);
-
-  // 0-> bidding
-  // 1-> select courier company
-  // 2-> package details
-  // 3-> Checkout
 
   const CurrentTabName = (() => {
     switch (currentStep) {
-      case 0:
+      case StepEnum.BIDDING:
         return "Bidding";
-      case 1:
+      case StepEnum.COURIER_SELECTION:
         return "Select Courier Company";
-      case 2:
+      case StepEnum.PACKAGE_DETAILS:
         return "Package Details";
-      case 3:
+      case StepEnum.CHECKOUT:
         return "Checkout";
       default:
         return "Bidding";
@@ -37,16 +32,20 @@ function ShipmentRequestPage() {
   })();
   const CurrentTab = (() => {
     switch (currentStep) {
-      case 0:
-        return <BiddingTab nextStepHandler={() => setStep(1)} />;
-      case 1:
-        return <CourierSelectionTab nextStepHandler={() => setStep(2)} />;
-      case 2:
-        return <PackageDetailsTab nextStepHandler={() => setStep(3)} />;
-      case 3:
-        return <CheckoutTab nextStepHandler={() => setStep(0)} />;
+      case StepEnum.BIDDING:
+        return <BiddingTab nextStepHandler={(index) => setStep(index)} />;
+      case StepEnum.COURIER_SELECTION:
+        return (
+          <CourierSelectionTab nextStepHandler={(index) => setStep(index)} />
+        );
+      case StepEnum.PACKAGE_DETAILS:
+        return (
+          <PackageDetailsTab nextStepHandler={(index) => setStep(index)} />
+        );
+      case StepEnum.CHECKOUT:
+        return <CheckoutTab nextStepHandler={(index) => setStep(index)} />;
       default:
-        return <BiddingTab nextStepHandler={() => setStep(1)} />;
+        return <BiddingTab nextStepHandler={(index) => setStep(index)} />;
     }
   })();
 

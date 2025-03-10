@@ -2,6 +2,9 @@ import React, { useContext } from "react";
 import { MyButton, MyInput, MyModal } from "components";
 import { getCommodityOptions } from "utils";
 import { OptionContext } from "context";
+import { OrderFormik } from "../helpers";
+import { IUserPackageOrderPayload } from "interfaces";
+import { useFormikContext } from "formik";
 
 function EditPackageModal({
   onClose,
@@ -13,9 +16,39 @@ function EditPackageModal({
   const {
     options: { commodity },
   } = useContext(OptionContext);
-  const onEditHandler = () => {
-    //   todo: validate package value.
-    onClose();
+  const { values, setFieldError, setFieldTouched } =
+    useFormikContext<IUserPackageOrderPayload>();
+  const onEditHandler = async () => {
+    try {
+      await OrderFormik.customerItemValidationSchema.validate(
+        values?.itemsCustomer?.[selectedIndex],
+        {
+          abortEarly: false,
+        },
+      );
+      onClose();
+    } catch (err) {
+      err.inner.forEach((e: any) => {
+        const fieldPathMap = {
+          description: `itemsCustomer.${selectedIndex}.description`,
+          commodity: `itemsCustomer.${selectedIndex}.commodity`,
+          length: `itemsCustomer.${selectedIndex}.length`,
+          breadth: `itemsCustomer.${selectedIndex}.breadth`,
+          height: `itemsCustomer.${selectedIndex}.height`,
+          weight: `itemsCustomer.${selectedIndex}.weight`,
+        };
+
+        // Check if the error path is in the map, otherwise handle `rateSlab`
+        const fieldPath = fieldPathMap[e?.path];
+
+        if (fieldPath) {
+          setFieldError(fieldPath, e?.message);
+          setFieldTouched(fieldPath, true);
+        } else {
+          console.warn("Error on courier rate form", e?.path, e?.message);
+        }
+      });
+    }
   };
   return (
     <MyModal title={"Add Package"} onCancel={(e) => onClose()}>
@@ -61,10 +94,10 @@ function EditPackageModal({
           name={`itemsCustomer.${selectedIndex}.weight`}
           isRequired
           inputType={"number"}
-          placeholder={"Select weight"}
-          label={"Weight"}
+          placeholder={"Eg: 1"}
+          label={"Weight (kg.)"}
         />
-        <MyButton name={"Submit"} onClick={() => onEditHandler()} />
+        <MyButton name={"Save"} onClick={() => onEditHandler()} />
       </div>
     </MyModal>
   );

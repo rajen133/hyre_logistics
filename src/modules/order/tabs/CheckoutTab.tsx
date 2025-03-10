@@ -5,9 +5,10 @@ import { IUserPackageOrderPayload } from "interfaces";
 import { CourierPackageAndBillingDetails } from "../components";
 import { getConsigneeOptions } from "utils";
 import { ConsigneeContext } from "context";
+import { StepEnum } from "../helpers";
 
 interface IProps {
-  nextStepHandler: () => any;
+  nextStepHandler?: (index: StepEnum) => any;
 }
 function CheckoutTab({ nextStepHandler }: IProps) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
@@ -73,7 +74,11 @@ function CheckoutTab({ nextStepHandler }: IProps) {
           />
         </div>
       </div>
-      <CourierPackageAndBillingDetails calculateBill showCourierDetails />
+      <CourierPackageAndBillingDetails
+        nextStepHandler={nextStepHandler}
+        calculateBill
+        showCourierDetails
+      />
     </div>
   );
 }

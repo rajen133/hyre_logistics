@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { MyButton } from "components";
 import { FieldArray, useFormikContext } from "formik";
 import { AppIconType, IUserPackageOrderPayload } from "interfaces";
@@ -6,21 +6,24 @@ import {
   CourierPackageAndBillingDetails,
   EditPackageModal,
 } from "../components";
-import { OrderFormik } from "../helpers";
+import { OrderFormik, StepEnum } from "../helpers";
 
 interface IProps {
-  nextStepHandler: () => any;
+  nextStepHandler?: (index: StepEnum) => any;
 }
 function PackageDetailsTab({ nextStepHandler }: IProps) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const [addPackageModal, setAddPackageModal] = useState<number>();
 
   const onSubmit = async () => {
-    nextStepHandler();
+    nextStepHandler(StepEnum.CHECKOUT);
   };
   return (
     <div className={"flex flex-col gap-5"}>
-      <CourierPackageAndBillingDetails showCourierDetails />
+      <CourierPackageAndBillingDetails
+        nextStepHandler={nextStepHandler}
+        showCourierDetails
+      />
       <FieldArray
         name={"itemsCustomer"}
         render={({ insert, remove }) => (
@@ -93,7 +96,11 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
           </div>
         )}
       />
-      <MyButton name={"Proceed to request"} onClick={onSubmit} />
+      <MyButton
+        name={"Proceed to request"}
+        disabled={values?.itemsCustomer?.length < 1}
+        onClick={onSubmit}
+      />
     </div>
   );
 }

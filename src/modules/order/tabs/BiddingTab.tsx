@@ -1,14 +1,43 @@
 import React from "react";
-import { MyInput, MyButton } from "components";
+import { MyButton, MyInput } from "components";
 
 import { getCountryOptions, getWeightRangeOptions } from "utils";
+import { OrderFormik, StepEnum } from "../helpers";
+import { useFormikContext } from "formik";
+import { IUserPackageOrderPayload } from "interfaces";
 
 interface IProps {
-  nextStepHandler: () => any;
+  nextStepHandler?: (index: StepEnum) => any;
 }
 function BiddingTab({ nextStepHandler }: IProps) {
+  const { values, setFieldError, setFieldTouched } =
+    useFormikContext<IUserPackageOrderPayload>();
+
   const onSubmit = async () => {
-    nextStepHandler();
+    try {
+      await OrderFormik.biddingValidationSchema.validate(values, {
+        abortEarly: false,
+      });
+      nextStepHandler(StepEnum.COURIER_SELECTION);
+    } catch (err) {
+      err.inner.forEach((e: any) => {
+        const fieldPathMap = {
+          destinationCountry: `destinationCountry`,
+          sourceCountry: `sourceCountry`,
+          weight: `weight`,
+        };
+
+        // Check if the error path is in the map, otherwise handle `rateSlab`
+        const fieldPath = fieldPathMap[e?.path];
+
+        if (fieldPath) {
+          setFieldError(fieldPath, e?.message);
+          setFieldTouched(fieldPath, true);
+        } else {
+          console.warn("Error on courier rate form", e?.path, e?.message);
+        }
+      });
+    }
   };
   return (
     <div className={"flex flex-col gap-5 bg-white rounded-md p-5"}>
