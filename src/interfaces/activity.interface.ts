@@ -1,0 +1,68 @@
+import { IFreightCharge, IOrderItems, IShipper } from "./orders.interface";
+import { IConsignee, IUser } from "./user.interface";
+import { IDeliveryType, IVendor } from "./cargo.interface";
+import { CountryType, PackageStatusEnum } from "./enum.interface";
+
+export interface IActivityTimeline {
+  status: PackageStatusEnum;
+  actionBy: IUser;
+  isVendor: boolean;
+  actionAt: Date;
+  remarks: string;
+  location: string;
+  disclaimer: string;
+  images: string[];
+  _id: string;
+}
+
+export interface IOrder {
+  pickupTimeSlot?: string; // TODO: verify it.
+  shipper: IShipper;
+  consignee: IConsignee;
+  pickupAgent: {
+    email: string;
+    phone: string;
+  };
+  payment: Partial<IFreightCharge>;
+  _id: string;
+  customer: IUser;
+  vendor: IVendor;
+  deliveryType: IDeliveryType;
+  sourceCountry: CountryType;
+  destinationCountry: CountryType;
+  wayBillNumber: string;
+  prefixCode: string;
+  serialNumber: number;
+  isFreightFinal: boolean;
+  isSelfDrop: boolean;
+  itemsCustomer: IOrderItems[];
+  itemsVendor: IOrderItems[];
+  totalChargeableWeight: number;
+  specialInstructionByCustomer: string;
+  bookedDate: Date;
+  status: PackageStatusEnum;
+  timeline: IActivityTimeline[];
+  isFIT: false;
+  isDelivered: false;
+  isReturned: false;
+  isCancelled: false;
+  isDeleted: false;
+  isActive: true;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IActivity {
+  courier: {
+    order: IOrder;
+  };
+  _id: string;
+  customer: IUser;
+  service: "HYRE_CARGO";
+  activityID: string;
+  vendor: IVendor;
+  totalAmount: number;
+  isDeleted: boolean;
+  isActive: boolean;
+  updatedAt: Date;
+}

@@ -3,7 +3,7 @@ import MyTab from "./MyTab";
 import MyInput from "./MyInput";
 import MyMoreOption from "./MyMoreOption";
 import MyTable from "./MyTable";
-import MyLoader from "./MyLoaderLoader";
+import MyLoader from "./MyLoader";
 import MyModal from "./MyModal";
 
 export { MyModal, MyMoreOption, MyTable, MyButton, MyInput, MyTab, MyLoader };

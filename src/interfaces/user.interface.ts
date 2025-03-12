@@ -1,4 +1,4 @@
-import { CountryType, UserType } from "./enum.interface";
+import { CountryType, KycStatusEnum, UserType } from "./enum.interface";
 
 export interface IUser {
   displayPicture: string;
@@ -6,7 +6,7 @@ export interface IUser {
   isActive: boolean;
   isEmailVerified: boolean;
   isSeed: boolean;
-  kycStatus: "NOT_SUBMITTED";
+  kycStatus: KycStatusEnum;
   name: { first: string; last: string };
   phone: string;
   referralCode: string;

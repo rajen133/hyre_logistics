@@ -1,10 +1,10 @@
 import React from "react";
 
-function MyLoaderLoader() {
+function MyLoader() {
   return (
     <div
       className={
-        "fixed top-0 flex items-center justify-center h-screen w-screen bg-black/40"
+        "fixed top-0 flex items-center justify-center h-screen w-screen bg-black/40 z-[99999]"
       }
     >
       <div className={"flex items-center flex-col gap-1"}>
@@ -15,4 +15,4 @@ function MyLoaderLoader() {
   );
 }
 
-export default MyLoaderLoader;
+export default MyLoader;

@@ -1,3 +1,5 @@
+import { ParamsNames } from "interfaces";
+
 export const PageLinks = {
   deliveryType: {
     list: "/setup/delivery-type",
@@ -17,6 +19,10 @@ export const PageLinks = {
   },
   parcel: {
     list: "/parcel",
+  },
+  activity: {
+    list: "/order/activity",
+    details: (id: string) => `/order/activity/${id}`,
   },
   shipmentRequest: {
     create: "/order/shipment-request",

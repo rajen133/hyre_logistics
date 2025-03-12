@@ -2,7 +2,11 @@ import { AppIconType } from "interfaces";
 import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
 import { LuBox } from "react-icons/lu";
-import { RiApps2AiFill, RiUserFollowLine } from "react-icons/ri";
+import {
+  RiApps2AiFill,
+  RiFlightTakeoffFill,
+  RiUserFollowLine,
+} from "react-icons/ri";
 import { RxHome } from "react-icons/rx";
 import { BiWallet } from "react-icons/bi";
 import { GoChevronLeft, GoChevronRight } from "react-icons/go";
@@ -33,7 +37,7 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.PARCEL:
       return LuBox;
     case AppIconType.TRANSFER:
-      return TbTransfer;
+      return RiFlightTakeoffFill;
     case AppIconType.ADD:
       return IoAddOutline;
     case AppIconType.WALLET:

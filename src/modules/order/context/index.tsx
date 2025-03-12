@@ -1,12 +1,15 @@
 import CourierRateContextProvider, { OrderContext } from "./OrderContext";
+import ActivityContextProvider, { ActivityContext } from "./ActivityContext";
 import { Outlet } from "react-router-dom";
 
 export default function () {
   return (
     <CourierRateContextProvider>
-      <Outlet />
+      <ActivityContextProvider>
+        <Outlet />
+      </ActivityContextProvider>
     </CourierRateContextProvider>
   );
 }
 
-export { OrderContext };
+export { OrderContext, ActivityContext };

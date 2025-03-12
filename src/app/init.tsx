@@ -41,8 +41,9 @@ function Init({ children }) {
         ...(isAdmin
           ? [getBadgeOptions(), getVendorOptions(), getDeliveryTypeOptions()]
           : isUser
-            ? [getConsigneeHandler(), getCommodityOptions()]
+            ? [getConsigneeHandler()]
             : []),
+        getCommodityOptions(),
       ]);
     })();
   }, [isAuthenticated]);

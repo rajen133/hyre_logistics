@@ -20,7 +20,11 @@ function MyTab({
       tabBarExtraContent={tabBarExtraContent}
       activeKey={activeTab}
       onChange={setActiveTab}
-      items={tabs}
+      items={tabs?.map((e) => {
+        return {
+          ...e,
+        };
+      })}
     />
   );
 }

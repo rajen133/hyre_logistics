@@ -17,17 +17,9 @@ export const NavLink: INavigationItem[] = [
   },
   {
     name: "Parcel",
-    path: PageLinks.parcel.list,
+    path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,
     showInMenu: true,
-    canAccessBy: UserType.USER,
-  },
-  {
-    name: "Parcel",
-    path: PageLinks.parcel.list,
-    icon: AppIconType.PARCEL,
-    showInMenu: true,
-    canAccessBy: UserType.HYRE,
   },
   {
     name: "KYC",

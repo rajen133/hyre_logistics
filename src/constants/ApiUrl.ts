@@ -1,3 +1,5 @@
+import { PackageStatusEnum } from "interfaces";
+
 export default {
   auth: {
     put_requestOTP: "/api/v1/user/request-otp",
@@ -64,5 +66,20 @@ export default {
       `/api/v1/package/bid-list/${srcCountry}/${destCountry}/${weight}`,
     post_requestOrder: `/api/v1/package/`,
     get_calculateCourierRate: `/api/v1/courier-rate/calculate-courier-rate`,
+  },
+  activity: {
+    get_list: `/api/v1/activity/`,
+    get_details: (id: string) => `/api/v1/activity/detail/${id}`,
+  },
+  package: {
+    get_list: `/api/v1/package/`,
+    get_details: (id: string) => `/api/v1/package/detail/${id}`,
+    put_edit: (id: string) => `/api/v1/package/edit/${id}`,
+    put_accept: (id: string) => `/api/v1/package/accept/${id}`,
+    put_reject: (id: string) => `/api/v1/package/reject/${id}`,
+    put_assignPickup: (id: string) => `/api/v1/package/assign-pickup/${id}`,
+    put_changeStatus: (id: string) => `/api/v1/package/timeline/${id}`,
+    get_nextCTA: (status: PackageStatusEnum) =>
+      `/api/v1/package/next-cta/${status}`,
   },
 };

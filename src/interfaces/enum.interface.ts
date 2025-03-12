@@ -36,6 +36,56 @@ export enum UserType {
   NONE = "none",
 }
 
+export enum KycStatusEnum {
+  NOT_SUBMITTED = "NOT_SUBMITTED",
+  VERIFIED = "VERIFIED",
+  REJECTED = "REJECTED",
+  FAILED = "FAILED",
+  PENDING = "PENDING",
+}
+
+export enum PackageStatusEnum {
+  // Initial Inquiry & Order
+  SHIPMENT_QUERY = "SHIPMENT_QUERY", // 1. Customer inquires about shipment
+  SHIPMENT_ORDERED = "SHIPMENT_ORDERED", // 2. Order placed
+
+  // Acceptance by Hyre & Vendor
+  SHIPMENT_ACCEPTED_HYRE = "SHIPMENT_ACCEPTED_HYRE", // 5. Hyre accepts the shipment
+  SHIPMENT_ACCEPTED_VENDOR = "SHIPMENT_ACCEPTED_VENDOR", // 6. Vendor accepts the shipment
+
+  // Pickup & Official Booking
+  SHIPMENT_PICKUP_ASSIGN = "SHIPMENT_PICKUP_ASSIGN", // 3. Package picked up from sender
+  SHIPMENT_DROPPED = "SHIPMENT_DROPPED", // 3. Package picked up from sender
+  SHIPMENT_BOOKED = "SHIPMENT_BOOKED", // 4. Officially booked after pickup
+
+  // Warehousing & Forwarding
+  IN_WAREHOUSE_FACILITY = "IN_WAREHOUSE_FACILITY", // 7. Package stored in warehouse
+  SHIPMENT_DISPATCHED_TO_FORWARDER = "SHIPMENT_DISPATCHED_TO_FORWARDER", // 8. Sent to logistics partner
+
+  // Customs Clearance
+  SHIPMENT_UNDER_CUSTOM_CLEARANCE = "SHIPMENT_UNDER_CUSTOM_CLEARANCE", // 9. Customs clearance initiated
+  SHIPMENT_IN_CUSTOMS_WAREHOUSE = "SHIPMENT_IN_CUSTOMS_WAREHOUSE", // 10. Held in customs warehouse
+  SHIPMENT_DEPARTED = "SHIPMENT_DEPARTED", // 11. Departed origin country
+
+  // Departure & Transit
+  SHIPMENT_IN_TRANSIT = "SHIPMENT_IN_TRANSIT", // 12. Generic transit (multiple entries in timeline)
+  SHIPMENT_DEPARTED_TRANSIT = "SHIPMENT_DEPARTED_TRANSIT", // 13. Departed a transit hub
+
+  // Arrival & Destination Processing
+  SHIPMENT_ARRIVED_DESTINATION = "SHIPMENT_ARRIVED_DESTINATION", // 14. Arrived at destination country
+  SHIPMENT_UNDER_DESTINATION_CUSTOMS_CLEARANCE = "SHIPMENT_UNDER_DESTINATION_CUSTOMS_CLEARANCE", // 15. Destination customs processing
+  SHIPMENT_IN_DESTINATION_WAREHOUSE = "SHIPMENT_IN_DESTINATION_WAREHOUSE", // 16. Package stored at local warehouse
+
+  // Final Delivery Stages
+  OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY", // 17. Out for final delivery
+  SHIPMENT_DELIVERED = "SHIPMENT_DELIVERED", // 18. Successfully delivered
+
+  // Rejections & Cancellations
+  REJECTED_HYRE = "REJECTED_HYRE", // 19. Shipment rejected by Hyre
+  REJECTED_VENDOR = "REJECTED_VENDOR", // 20. Shipment rejected by Vendor
+  CANCELLED = "CANCELLED", // 21. Shipment cancelled
+}
+
 export enum CountryType {
   AFGHANISTAN = "AFGHANISTAN",
   ALBANIA = "ALBANIA",

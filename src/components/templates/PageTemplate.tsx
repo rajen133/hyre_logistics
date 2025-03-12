@@ -33,7 +33,7 @@ function PageTemplate({
       {title && (
         <div
           className={
-            "flex items-center justify-between px-10 py-2  border-b w-full"
+            "flex items-center justify-between px-10 py-2 border-b w-full"
           }
         >
           <div className={"flex items-center gap-5 h-full"}>
@@ -71,7 +71,7 @@ function PageTemplate({
         </div>
       )}
       <div
-        className={` h-full overflow-y-scroll ${isMobileView ? "max-w-[500px] min-w-[500px] border px-5 " : "px-10 "} py-3`}
+        className={` h-full overflow-y-scroll ${isMobileView ? "max-w-[500px] min-w-[500px] border px-5 " : "px-10 "}`}
       >
         {children}
       </div>

@@ -3,16 +3,16 @@ import {
   IBidding,
   ICallbackFunction,
   IContext,
-  ICourierRate,
   IFreightCharge,
+  IOrder,
   IPaginateData,
+  PackageStatusEnum,
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { Api } from "services";
 
-interface IOrderContext
-  extends IContext<IPaginateData<ICourierRate>, ICourierRate> {
+interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   isBiddingLoading: boolean;
   biddingLists: Partial<IBidding>[];
   getBiddingHandler(
@@ -22,6 +22,12 @@ interface IOrderContext
   ): Promise<any>;
   getBillDetailsHandler(query?: any): Promise<Partial<IFreightCharge>>;
   requestOrderHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
+  processOrderAction?(
+    id: string,
+    status: PackageStatusEnum,
+    payload: any,
+    cb?: ICallbackFunction,
+  ): Promise<void>;
 }
 
 export const OrderContext = createContext<IOrderContext>({
@@ -41,6 +47,7 @@ export const OrderContext = createContext<IOrderContext>({
   async getBillDetailsHandler() {
     return {};
   },
+  async processOrderAction(id, status, payload, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -65,7 +72,7 @@ export default function ContextProvider({ children }) {
   } = useContextData();
   const Handlers = {
     async getListHandler(query: any) {
-      return getListHandler(ApiUrl.courierRate.get_lists(query?.vendor));
+      return getListHandler(ApiUrl.package.get_list);
     },
     async getBillDetailsHandler(query?: any) {
       try {
@@ -88,18 +95,42 @@ export default function ContextProvider({ children }) {
       );
     },
     async getDetailsHandler(id: string) {
-      return getDetailsHandler(ApiUrl.courierRate.get_details(id));
+      return getDetailsHandler(ApiUrl.package.get_details(id));
     },
 
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(ApiUrl.courierRate.put_update, payload, cb);
+        return editHandler(ApiUrl.package.put_edit(payload?._id), payload, cb);
       } else {
         return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
       }
     },
     async requestOrderHandler(payload: any, cb: ICallbackFunction) {
       return saveHandler(ApiUrl.userOrder.post_requestOrder, payload, cb);
+    },
+    async processOrderAction(
+      id: string,
+      status: PackageStatusEnum,
+      payload: any,
+      cb?: ICallbackFunction,
+    ) {
+      let url = (() => {
+        switch (status) {
+          case PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE:
+            return ApiUrl.package.put_accept(id);
+          case PackageStatusEnum.SHIPMENT_ACCEPTED_VENDOR:
+            return ApiUrl.package.put_accept(id);
+          case PackageStatusEnum.REJECTED_VENDOR:
+            return ApiUrl.package.put_reject(id);
+          case PackageStatusEnum.REJECTED_HYRE:
+            return ApiUrl.package.put_reject(id);
+          case PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN:
+            return ApiUrl.package.put_assignPickup(id);
+          default:
+            return ApiUrl.package.put_changeStatus(id);
+        }
+      })();
+      return editHandler(url, payload, cb);
     },
 
     async toggleVisibility(

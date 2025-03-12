@@ -8,12 +8,26 @@ export interface IOrderItems {
   breadth: number;
   height: number;
   weight: number;
+
+  isHandleWithCare?: false; // TODO: implement this
+
+  serialNumber?: number;
+  volumetricWeight?: number;
+  chargeableWeight?: number;
+  quantityInBox?: number;
+  photoByCustomer: string[]; // TODO: add this
+  photoByVendor: string[]; // TODO: add this
+  remarks: string; // TODO: add this
+  _id: string;
+  comments: string[]; // TODO: add this
 }
 
 export interface IShipper {
   phone: string;
   name: string;
   address: string;
+  email: string;
+  landmark: string;
 }
 export interface IUserPackageOrderPayload {
   vendor: string;
@@ -49,7 +63,7 @@ export interface IBidding {
 }
 
 export interface IFreightCharge {
-  rate: {
+  rate?: {
     _id: string;
     vendor: string;
     deliveryType: string;
@@ -60,7 +74,7 @@ export interface IFreightCharge {
     isDeleted: boolean;
     isActive: boolean;
   };
-  slab: ICourierRateCharge;
+  slab?: ICourierRateCharge;
   fitCharge: number;
   totalPackages: number;
   baseCharge: number;
@@ -73,4 +87,9 @@ export interface IFreightCharge {
   };
   hyrePayment: number;
   vendorPayment: number;
+  hasPaid: boolean;
+  proofOfReceipt: any[];
+  orderAmount: number;
+  remarks: string;
+  advanceSettlement: number;
 }

@@ -1,16 +1,18 @@
 import React from "react";
 import { NavLink } from "constant";
 import { getIconsHandler } from "utils";
-import { AppIconType, INavigationItem, UserType } from "interfaces";
+import { AppIconType, INavigationItem } from "interfaces";
 import { Popover } from "antd";
 import { NavLink as RouterNavLink } from "react-router-dom";
 import { useAppContext } from "context";
+import { useAuthorization } from "hooks";
 function NavComponent() {
+  const { currentRole } = useAuthorization();
   const MenuLink = NavLink.filter((e) => e?.showInMenu);
   const MoreLink = NavLink.filter((e) => !e?.showInMenu); // TODO: perform authorization
   const MoreIcon = getIconsHandler(AppIconType.MORE_MENU);
 
-  const userRole = UserType.USER; // TODO: replace with current user details
+  const userRole = currentRole;
 
   const AccessMenuLink = MenuLink?.filter((e) => {
     if (!e?.canAccessBy) {
