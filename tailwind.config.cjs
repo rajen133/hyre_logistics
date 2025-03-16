@@ -9,6 +9,8 @@ module.exports = {
     colors: {
       primary: "#0D0D0D",
       lightGray: "#B0B0B0",
+      bgSecondary:"#F2F5F8",
+      bgPrimary:"#FEFFFE",
     },
     extend: {
       fontFamily: {

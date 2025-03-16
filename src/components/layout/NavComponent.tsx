@@ -6,6 +6,7 @@ import { Popover } from "antd";
 import { NavLink as RouterNavLink } from "react-router-dom";
 import { useAppContext } from "context";
 import { useAuthorization } from "hooks";
+import Logo from "assets/logo.jpg";
 function NavComponent() {
   const { currentRole } = useAuthorization();
   const MenuLink = NavLink.filter((e) => e?.showInMenu);
@@ -25,43 +26,56 @@ function NavComponent() {
     }
   });
 
-  return (
-    <div className={"fixed left-0 bottom-10 flex justify-center  w-screen "}>
+  const MoreContent = (
+    <Popover
+      arrow={false}
+      placement={"rightTop"}
+      content={<MoreMenuNavigation links={MoreLink} />}
+    >
       <div
-        className={
-          "flex items-center justify-between gap-5 p-5 rounded-md shadow-sm border min-w-[500px] bg-white px-10"
-        }
+        className={`flex items-center sm:flex-row flex-col gap-3 hover:bg-gray-100 cursor-pointer p-3 rounded-md`}
       >
-        {AccessMenuLink.map((e, key) => {
-          const Icon = getIconsHandler(e?.icon);
-          return (
-            <RouterNavLink key={key} to={e?.path}>
-              {({ isActive }) => {
-                return (
-                  <div
-                    className={`flex flex-col gap-[4px] items-center cursor-pointer ${isActive ? "text-black" : "text-lightGray hover:text-black"}`}
-                  >
-                    <Icon className={"w-[28px] h-[28px]"} />
-                    <span className={"text-[14px]"}>{e?.name}</span>
-                  </div>
-                );
-              }}
-            </RouterNavLink>
-          );
-        })}
-        <Popover
-          arrow={false}
-          placement={"rightBottom"}
-          content={<MoreMenuNavigation links={MoreLink} />}
-        >
-          <div
-            className={`flex flex-col gap-[4px] items-center cursor-pointer text-lightGray`}
-          >
-            <MoreIcon className={"w-[28px] h-[28px]"} />
-            <span className={"text-[14px]"}>More</span>
-          </div>
-        </Popover>
+        <MoreIcon className={"text-[24px]"} />
+        <span className={"text-[16px]"}>More</span>
       </div>
+    </Popover>
+  );
+  return (
+    <div
+      className={
+        "flex sm:flex-col flex-row justify-between border-r border-t sm:border-t-0 px-0 sm:px-3 py-0 sm:py-10 "
+      }
+    >
+      <div className={"flex flex-col gap-5 w-full"}>
+        <div className={"font-bold text-xl  sm:block hidden px-3"}>
+          <img
+            src={Logo}
+            className={"h-[50px] object-contain rounded-md"}
+            alt={"logo"}
+          />
+        </div>
+        <div
+          className={
+            "flex sm:flex-col flex-row sm:justify-start justify-around w-full "
+          }
+        >
+          {AccessMenuLink.map((e, key) => {
+            const Icon = getIconsHandler(e?.icon);
+            return (
+              <RouterNavLink key={key} to={e?.path}>
+                <div
+                  className={`flex items-center sm:flex-row flex-col gap-3 hover:bg-gray-100 cursor-pointer p-3 rounded-md`}
+                >
+                  <Icon className={"text-[24px]"} />
+                  <span className={"text-[16px]"}>{e?.name}</span>
+                </div>
+              </RouterNavLink>
+            );
+          })}
+          <div className={"sm:hidden block"}>{MoreContent}</div>
+        </div>
+      </div>
+      <div className={"sm:block hidden"}>{MoreContent}</div>
     </div>
   );
 }

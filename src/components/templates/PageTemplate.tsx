@@ -1,7 +1,6 @@
 import React from "react";
 import { getIconsHandler } from "utils";
 import { AppIconType, QueryNames } from "interfaces";
-import NavComponent from "./NavComponent";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 interface IProps {
@@ -28,23 +27,17 @@ function PageTemplate({
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
     <div
-      className={`flex flex-col  h-full ${isMobileView && "items-center"} bg-[#F2F5F8]`}
+      className={`flex flex-col h-full pt-10 px-10 gap-5 ${isMobileView && "items-center"}`}
     >
       {title && (
-        <div
-          className={
-            "flex items-center justify-between px-10 py-2 border-b w-full"
-          }
-        >
-          <div className={"flex items-center gap-5 h-full"}>
+        <div className={"flex items-center justify-between"}>
+          <div className={"flex items-center gap-2 h-full"}>
             {backLink && (
               <div
                 onClick={() => navigate(backLink)}
-                className={
-                  "h-full py-3 px-3 hover:bg-white rounded-md cursor-pointer "
-                }
+                className={"h-full cursor-pointer "}
               >
-                <BackIcon className={"text-[25px] text-primary"} />
+                <BackIcon className={"text-[25px] text-black"} />
               </div>
             )}
             <div>
@@ -61,7 +54,7 @@ function PageTemplate({
                   );
                 })}
               </div>
-              <span className={"font-medium text-[1.3rem]"}>{title}</span>
+              <span className={"font-bold text-[20px]"}>{title}</span>
             </div>
           </div>
           <div className={"flex items-center gap-3 h-full"}>
@@ -70,12 +63,7 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div
-        className={` h-full overflow-y-scroll ${isMobileView ? "max-w-[500px] min-w-[500px] border px-5 " : "px-10 "}`}
-      >
-        {children}
-      </div>
-      {showNav && <NavComponent />}
+      <div className={` h-full overflow-y-scroll`}>{children}</div>
     </div>
   );
 }

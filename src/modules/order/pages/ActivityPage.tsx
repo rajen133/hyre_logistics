@@ -60,12 +60,9 @@ function ActivityPage() {
   const selectedId = params?.ID;
 
   return (
-    <PageTemplate
-      backLink={PageLinks.dashboard.list}
-      title={isAdmin ? "Orders" : "Activity"}
-    >
-      <div className={"flex flex-col gap-5 h-full"}>
-        <div className={"flex items-center justify-center bg-white"}>
+    <PageTemplate title={isAdmin ? "Orders" : "Activity"}>
+      <div className={"flex flex-col h-full overflow-y-scroll"}>
+        <div className={"flex items-center justify-center"}>
           <MyTab
             activeTab={activeTab}
             setActiveTab={(value: any) => setActiveTab(value)}
@@ -89,8 +86,16 @@ function ActivityPage() {
             ]}
           />
         </div>
-        <div className={"grid grid-cols-[300px_auto] h-full mb-5"}>
-          <div className={"flex flex-col bg-white h-full "}>
+        <div
+          className={
+            "grid grid-cols-[300px_auto] h-[80vh] overflow-y-scroll gap-5"
+          }
+        >
+          <div
+            className={
+              "flex flex-col bg-white h-full border-r border-l rounded-md overflow-y-scroll"
+            }
+          >
             {orderLists?.map((order, key) => {
               const id =
                 pageType == "activity"
@@ -107,7 +112,7 @@ function ActivityPage() {
               );
             })}
           </div>
-          <div className={"p-5 h-full"}>
+          <div className={"h-full overflow-y-scroll"}>
             <Outlet />
           </div>
         </div>

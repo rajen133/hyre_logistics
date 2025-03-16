@@ -33,12 +33,9 @@ export default function AuthRoute() {
 }
 
 function PrivateRouteComponent() {
-  const { isAuthenticating, isAuthenticated } = useAppContext();
+  const { isAuthenticated, isAuthenticating } = useAppContext();
 
-  if (isAuthenticating) {
-    return <MyLoader />;
-  }
-
+  if (isAuthenticating) return <></>;
   return isAuthenticated ? (
     <Outlet />
   ) : (
@@ -56,10 +53,7 @@ function PublicRouteComponent() {
       });
     }
   }, [isAuthenticated]);
-
-  if (isAuthenticating) {
-    return <MyLoader />;
-  }
+  if (isAuthenticating) return <></>;
 
   return !isAuthenticated ? <Outlet /> : <></>;
 }

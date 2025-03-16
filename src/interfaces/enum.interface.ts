@@ -14,6 +14,7 @@ export enum AppIconType {
   "DOTS" = "DOTS",
   "EDIT" = "EDIT",
   "DELETE" = "DELETE",
+  "ADD_BOX" = "ADD_BOX",
   "TRANSFER" = "TRANSFER",
   CHECK_CIRCLE = "CHECK_CIRCLE",
 }

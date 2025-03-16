@@ -11,14 +11,14 @@ export const NavLink: INavigationItem[] = [
   {
     name: "Order",
     path: PageLinks.shipmentRequest.create,
-    icon: AppIconType.ADD,
+    icon: AppIconType.ADD_BOX,
     showInMenu: true,
     canAccessBy: UserType.USER,
   },
   {
     name: "FIT",
     path: PageLinks.order.createFit,
-    icon: AppIconType.ADD,
+    icon: AppIconType.ADD_BOX,
     showInMenu: true,
     canAccessBy: UserType.INTERNATIONAL_CARGO_VENDOR,
   },

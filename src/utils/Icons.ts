@@ -21,11 +21,13 @@ import {
   IoCheckmarkDoneCircle,
   IoCheckmarkDoneOutline,
 } from "react-icons/io5";
-import { MdOutlineDeleteSweep } from "react-icons/md";
+import { MdOutlineAddBox, MdOutlineDeleteSweep } from "react-icons/md";
 import { VscSettings } from "react-icons/vsc";
 import { FaCheck } from "react-icons/fa6";
 import { FiEdit } from "react-icons/fi";
 import { FaCheckDouble } from "react-icons/fa";
+import { AiOutlineMenu } from "react-icons/ai";
+import { IoIosArrowBack } from "react-icons/io";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -43,10 +45,12 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return GoCheckCircleFill;
     case AppIconType.EDIT:
       return FiEdit;
+    case AppIconType.ADD_BOX:
+      return MdOutlineAddBox;
     case AppIconType.DOTS:
       return BsThreeDotsVertical;
     case AppIconType.MORE_MENU:
-      return RiApps2AiFill;
+      return AiOutlineMenu;
     case AppIconType.PARCEL:
       return LuBox;
     case AppIconType.TRANSFER:
@@ -58,7 +62,7 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.RIGHT_ARROW:
       return GoChevronRight;
     case AppIconType.BACK:
-      return GoChevronLeft;
+      return IoIosArrowBack;
     case AppIconType.LOGISTICS:
       return LiaShoppingCartSolid;
     case AppIconType.DELETE:

@@ -10,6 +10,7 @@ function Init({ children }) {
   const {
     isLoading,
     isAuthenticated,
+    isAuthenticating,
     handler: { getCurrentHandler, setAuthenticating },
   } = useAppContext();
   const { currentRole } = useAuthorization();
@@ -51,7 +52,7 @@ function Init({ children }) {
   return (
     <>
       {children}
-      {isLoading && <MyLoader />}
+      {(isLoading || isAuthenticating) && <MyLoader />}
       <MessagePopUp />
     </>
   );

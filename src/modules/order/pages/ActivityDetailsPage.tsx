@@ -57,11 +57,15 @@ function ActivityDetailsPage() {
     })();
   }, [ID]);
   return (
-    <div className={"border rounded-md overflow-hidden h-full flex flex-col "}>
+    <div className={"border rounded-md h-full flex flex-col overflow-y-scroll"}>
       <div className={"bg-white p-5 border-b font-medium text-gray-800"}>
         Shipping Order Info
       </div>
-      <div className={"grid grid-cols-2 gap-5 p-5"}>
+      <div
+        className={
+          "grid grid-cols-2 gap-5 p-5 bg-bgSecondary h-full overflow-y-scroll"
+        }
+      >
         <div className={"flex flex-col gap-2"}>
           <EntityDetailsComponent details={details} />
           <TimelineComponent
