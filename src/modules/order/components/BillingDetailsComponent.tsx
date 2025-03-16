@@ -1,15 +1,26 @@
-import React from "react";
+import React, { useContext, useState } from "react";
 import { Alert } from "antd";
-import { MyButton } from "components";
-import { IOrder, UserType } from "interfaces";
+import { MyButton, MyInput, MyModal } from "components";
+import { AppIconType, IOrder, UserType } from "interfaces";
 import { useAuthorization } from "hooks";
+import { Form, Formik } from "formik";
+import { getIconsHandler } from "utils";
+import { OrderContext } from "../context";
+import { getEditableFields } from "../helpers";
 
 function BillingDetailsComponent({ details }: { details: IOrder }) {
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
-
+  const { canAcceptCashPayment } = getEditableFields(details?.status);
+  const CheckIcon = getIconsHandler(AppIconType.CHECK_CIRCLE);
   const canPay = isUser;
   const showPaymentInfo = isUser;
+
+  const canReceiveCashPayment =
+    canAcceptCashPayment &&
+    currentRole === UserType.INTERNATIONAL_CARGO_VENDOR &&
+    !details?.payment?.hasPaid &&
+    details?.isSelfDrop;
 
   const VendorBillingDetails = {
     "Total Base Charge": details?.payment?.commission?.totalBaseCharge,
@@ -72,10 +83,80 @@ function BillingDetailsComponent({ details }: { details: IOrder }) {
           />
         )}
         {canPay && <MyButton disabled htmlType={"submit"} name={"Pay now"} />}
-        {!isUser && <MyButton variant={"outlined"} name={"Mark as Paid"} />}
+        {canReceiveCashPayment && <ReceiveCashPayment details={details} />}
       </div>
+
+      {details?.payment?.hasPaid && (
+        <div className={"flex items-center gap-1 text-sm text-gray-500"}>
+          <CheckIcon className={"text-green-500 text-[18px]"} />
+          <span>Payment received.</span>
+        </div>
+      )}
     </>
   );
 }
+
+const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
+  const [isOpen, setOpen] = useState(false);
+  const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const { receiveCashPayment, getDetailsHandler } = useContext(OrderContext);
+  const onSubmit = async (values: any) => {
+    await receiveCashPayment(values, {
+      onSuccess: async () => {
+        await getDetailsHandler(details?._id);
+      },
+    });
+  };
+  return (
+    <div>
+      {/*  remarks, proof of receipt*/}
+      <MyButton
+        block
+        variant={"outlined"}
+        onClick={() => setOpen(true)}
+        name={"Receive cash payment"}
+      />
+      {isOpen && (
+        <MyModal onCancel={() => setOpen(false)} title={"Confirm payment"}>
+          <Formik
+            enableReinitialize
+            onSubmit={onSubmit}
+            initialValues={{
+              _id: details?._id,
+              amount: details?.payment?.totalFreightCharge,
+              remarks: "",
+              proofOfReceipt: [],
+            }}
+          >
+            <Form className={"flex flex-col gap-2"}>
+              <div className={"flex flex-col items-center gap-2"}>
+                <div
+                  className={"bg-green-500 text-white p-5 rounded-full text-lg"}
+                >
+                  <CheckIcon />
+                </div>
+                <div className={"flex flex-col  text-center"}>
+                  <span className={"text-sm text-gray-500"}>
+                    Total payment received
+                  </span>
+                  <span className={"text-lg font-bold"}>
+                    Rs. {details?.payment?.totalFreightCharge}
+                  </span>
+                </div>
+              </div>
+              <MyInput
+                inputType={"text-area"}
+                name={"remarks"}
+                label={"Remarks"}
+                placeholder={"Enter remarks"}
+              />
+              <MyButton name={"Confirm"} htmlType={"submit"} />
+            </Form>
+          </Formik>
+        </MyModal>
+      )}
+    </div>
+  );
+};
 
 export default BillingDetailsComponent;

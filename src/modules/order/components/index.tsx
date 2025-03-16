@@ -4,7 +4,9 @@ import EditBulkPackageModal from "./EditBulkPackageModal";
 import TimelineComponent from "./TimelineComponent";
 import EntityDetailsComponent from "./EntityDetailsComponent";
 import BillingDetailsComponent from "./BillingDetailsComponent";
+import PackageEditComponent from "./PackageEditComponent";
 
+export * from "./Forms";
 export {
   CourierPackageAndBillingDetails,
   EditPackageModal,
@@ -12,4 +14,5 @@ export {
   EditBulkPackageModal,
   EntityDetailsComponent,
   BillingDetailsComponent,
+  PackageEditComponent,
 };

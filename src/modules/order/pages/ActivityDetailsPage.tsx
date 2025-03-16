@@ -15,6 +15,7 @@ import {
   EntityDetailsComponent,
   TimelineComponent,
 } from "../components";
+import { getEditableFields } from "../helpers";
 
 function ActivityDetailsPage() {
   const { ID } = useParams<ParamsNames>();
@@ -141,8 +142,16 @@ const PackageDetails = ({ details }: { details: IOrder }) => {
     active === "vendor" ? details?.itemsVendor : details?.itemsCustomer;
   // TODO: able to edit package on status package receive
   const [editVendorPackage, setVendorPackage] = useState(false);
+  const { isPackageEditable, showVendorPackages } = getEditableFields(
+    details?.status,
+  );
 
-  const canEdit = !isUser;
+  const canEdit = !isUser && isPackageEditable;
+  useEffect(() => {
+    if (showVendorPackages) {
+      setActive("vendor");
+    }
+  }, [showVendorPackages]);
 
   return (
     <div className={"bg-white px-2"}>
@@ -150,7 +159,7 @@ const PackageDetails = ({ details }: { details: IOrder }) => {
         activeTab={active}
         setActiveTab={(val: any) => setActive(val)}
         tabs={[
-          {
+          showVendorPackages && {
             key: "vendor",
             label: "Verified Packages",
           },

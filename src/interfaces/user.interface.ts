@@ -23,14 +23,11 @@ export interface IConsignee {
   secondaryPhone: string;
   email: string;
   photo: string;
-  latitude: number;
-  longitude: number;
-  country: CountryType;
   address: {
     street: string;
     city: string;
     county: string;
-    country: CountryType;
     postalCode: string;
   };
+  geo?: {};
 }

@@ -2,12 +2,16 @@ import { AppIconType, IOrder } from "interfaces";
 import React, { useState } from "react";
 import { MyTab } from "components";
 import { getIconsHandler } from "utils";
+import { PackageEditComponent } from "./index";
+import { getEditableFields } from "../helpers";
 
 const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
-  const [active, setActive] = useState<"consignee" | "user" | "shipper">(
-    "user",
-  );
+  const [active, setActive] = useState<
+    "consignee" | "user" | "shipper" | "pickupAgent"
+  >("user");
+
+  const { showPickupAgentInfo } = getEditableFields(details?.status);
 
   const Details = () => {
     let DisplayDetails = {};
@@ -34,13 +38,38 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
           Email: details?.consignee?.email || "N/A",
           Phone: details?.consignee?.phone || "N/A",
           "Secondary phone": details?.consignee?.secondaryPhone || "N/A",
-          Country: details?.consignee?.country || "N/A",
+          Street: details?.consignee?.address?.street || "N/A",
+          City: details?.consignee?.address?.city || "N/A",
+          County: details?.consignee?.address?.county || "N/A",
+          "Postal Code": details?.consignee?.address?.postalCode || "N/A",
+        };
+        break;
+      case "pickupAgent":
+        DisplayDetails = {
+          Name: details?.pickupAgent?.name || "N/A",
+          Phone: details?.pickupAgent?.phone || "N/A",
+          Email: details?.pickupAgent?.email || "N/A",
+          Remarks: details?.pickupAgent?.remarks || "N/A",
         };
         break;
     }
 
     return (
       <div className={"flex flex-col gap-2"}>
+        {active !== "user" && (
+          <div className={"flex justify-end"}>
+            <PackageEditComponent
+              editType={
+                active == "shipper"
+                  ? "shipper"
+                  : active == "consignee"
+                    ? "consignee"
+                    : "pickupAgent"
+              }
+              details={details}
+            />
+          </div>
+        )}
         {Object.keys(DisplayDetails).map((key) => {
           const Value = DisplayDetails[key];
           return (
@@ -57,38 +86,59 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
     );
   };
   return (
-    <div className={"bg-white p-2"}>
-      <div>
-        {details?.isSelfDrop ? (
-          <span className={"text-sm text-red-500"}>Self drop by customer</span>
-        ) : (
-          <div className={"flex flex-col gap-1"}>
-            <span className={"text-sm text-gray-500"}> Pickup time:</span>
-            <span>{details?.pickupTimeSlot || "N/A"}</span>
-            {/*  TODO: verify it*/}
-          </div>
-        )}
+    <>
+      <div className={"flex flex-col gap-5 bg-white p-2"}>
+        <div className={"flex items-center justify-between"}>
+          {details?.isSelfDrop ? (
+            <div className={"flex items-center gap-2"}>
+              <div
+                className={"bg-blue-500 text-white p-1 rounded-md text-[12px]"}
+              >
+                <CheckIcon />
+              </div>
+              <span className={"text-sm "}>Self drop-off at courier</span>
+            </div>
+          ) : (
+            <div className={"flex flex-col gap-1"}>
+              <span className={"text-sm text-gray-500"}> Pickup time:</span>
+              <span>{details?.pickupTimeSlot || "N/A"}</span>
+            </div>
+          )}
+          <PackageEditComponent editType={"pickupDetails"} details={details} />
+        </div>
+
+        <div className={"flex flex-col gap-1"}>
+          <span className={"text-sm text-gray-500"}>Special Instruction</span>
+          <span>{details?.specialInstructionByCustomer || "N/A"}</span>
+          {/*  TODO: verify it*/}
+        </div>
       </div>
-      <MyTab
-        activeTab={active}
-        setActiveTab={(val: any) => setActive(val)}
-        tabs={[
-          {
-            key: "user",
-            label: "User info",
-          },
-          {
-            key: "consignee",
-            label: "Consignee info",
-          },
-          {
-            key: "shipper",
-            label: "Shipper info",
-          },
-        ]}
-      />
-      {Details()}
-    </div>
+      <div className={"bg-white p-2"}>
+        <MyTab
+          activeTab={active}
+          setActiveTab={(val: any) => setActive(val)}
+          tabs={[
+            {
+              key: "user",
+              label: "User info",
+            },
+            {
+              key: "consignee",
+              label: "Consignee info",
+            },
+            {
+              key: "shipper",
+              label: "Shipper info",
+            },
+            showPickupAgentInfo && {
+              key: "pickupAgent",
+              label: "Pickup agent info",
+            },
+          ]}
+        />
+        {Details()}
+      </div>
+    </>
   );
 };
 export default EntityDetailsComponent;

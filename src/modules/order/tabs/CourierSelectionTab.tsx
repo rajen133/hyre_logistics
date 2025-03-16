@@ -1,11 +1,11 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyInput } from "components";
+import { MyButton } from "components";
 import { useFormikContext } from "formik";
 import { AppIconType, IUserPackageOrderPayload } from "interfaces";
 import { CourierPackageAndBillingDetails } from "../components";
 import { OrderContext } from "../context";
 import { getIconsHandler } from "utils";
-import { getBiddingDetails, StepEnum } from "../helpers";
+import { StepEnum } from "../helpers";
 import { Alert } from "antd";
 
 interface IProps {
@@ -31,12 +31,7 @@ function CourierSelectionTab({ nextStepHandler }: IProps) {
     nextStepHandler(StepEnum.PACKAGE_DETAILS);
   };
   const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
-  const CheckIcon = getIconsHandler(AppIconType.CHECK);
-  const { packageDetails } = getBiddingDetails(
-    values?.vendor,
-    values?.deliveryType,
-    biddingLists,
-  );
+
   return (
     <div className={"flex flex-col gap-5"}>
       <CourierPackageAndBillingDetails
@@ -62,7 +57,11 @@ function CourierSelectionTab({ nextStepHandler }: IProps) {
             <div className={"rounded-md overflow-hidden"}>
               {biddingLists?.map((e, key) => {
                 const isLast = key === biddingLists?.length - 1;
-                const isSelected = e?.vendor?._id === values?.vendor;
+                const deliveryType = e?.deliveryOptions?.deliveryType?._id;
+                const isSelected =
+                  deliveryType === values?.deliveryType &&
+                  values?.vendor === e?.vendor?._id;
+                const packageDetails = e?.deliveryOptions;
                 return (
                   <div
                     key={key}
@@ -72,10 +71,7 @@ function CourierSelectionTab({ nextStepHandler }: IProps) {
                       className={`flex  p-4  items-center justify-between ${isSelected ? "bg-black text-white" : "bg-white text-primary"}`}
                       onClick={async () => {
                         await setFieldValue("vendor", e?.vendor?._id);
-                        await setFieldValue(
-                          "deliveryType",
-                          e?.deliveryOptions?.[0]?.deliveryType?._id || "",
-                        );
+                        await setFieldValue("deliveryType", deliveryType || "");
                       }}
                     >
                       <div className={"flex items-center gap-2"}>
@@ -87,72 +83,26 @@ function CourierSelectionTab({ nextStepHandler }: IProps) {
                         >
                           <ParcelIcon />
                         </div>
-                        <span className={"text-[1rem] font-medium"}>
-                          {e?.vendor?.name}
-                        </span>
+                        <div className={"flex flex-col gap-1"}>
+                          <span className={"text-green-500 text-sm"}>
+                            {e?.deliveryOptions?.deliveryType?.name}
+                          </span>
+                          <span className={"text-[1rem] font-medium"}>
+                            {e?.vendor?.name}
+                          </span>
+                        </div>
                       </div>
                       <div className={"flex flex-col"}>
-                        <span className={"text-sm"}>Rs. {e?.minCharge}</span>
+                        <span className={"text-sm"}>
+                          Rs. {e?.deliveryOptions?.totalCharge}
+                        </span>
                         <span className={"text-sm text-gray-400"}>
-                          Min. charge
+                          Total charge
                         </span>
                       </div>
                     </div>
                     {isSelected && (
                       <div className={"flex flex-col gap-2 p-2"}>
-                        <div className={"flex flex-col gap-1"}>
-                          {e?.deliveryOptions?.map((deliveryType, dKey) => {
-                            return (
-                              <div className={`bg-white `} key={dKey}>
-                                <div
-                                  className={
-                                    "flex items-center justify-between p-4 border-b"
-                                  }
-                                >
-                                  <div className={"flex items-center"}>
-                                    <MyInput
-                                      name={"deliveryType"}
-                                      inputType={"radio"}
-                                      radioOptions={[
-                                        {
-                                          value:
-                                            deliveryType?.deliveryType?._id,
-                                          label:
-                                            deliveryType?.deliveryType?.name,
-                                        },
-                                      ]}
-                                    />
-                                  </div>
-                                  <span className={" text-sm"}>
-                                    Rs. {deliveryType?.totalCharge}
-                                  </span>
-                                </div>
-                                <div
-                                  className={
-                                    "flex flex-col gap-1 p-2 text-sm text-gray-500"
-                                  }
-                                >
-                                  {deliveryType?.deliveryType?.benefits?.map(
-                                    (benefit, bKey) => {
-                                      return (
-                                        <div
-                                          key={bKey}
-                                          className={"flex items-center gap-1"}
-                                        >
-                                          <CheckIcon
-                                            className={"text-[0.6rem]"}
-                                          />
-                                          ️ <span>{benefit}</span>
-                                        </div>
-                                      );
-                                    },
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
                         <div
                           className={
                             "flex flex-col gap-1 text-sm bg-white  p-2"

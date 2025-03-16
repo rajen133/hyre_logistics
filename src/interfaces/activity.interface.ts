@@ -20,6 +20,8 @@ export interface IOrder {
   shipper: IShipper;
   consignee: IConsignee;
   pickupAgent: {
+    name: string;
+    remarks: string;
     email: string;
     phone: string;
   };
@@ -42,12 +44,12 @@ export interface IOrder {
   bookedDate: Date;
   status: PackageStatusEnum;
   timeline: IActivityTimeline[];
-  isFIT: false;
-  isDelivered: false;
-  isReturned: false;
-  isCancelled: false;
-  isDeleted: false;
-  isActive: true;
+  isFIT: boolean;
+  isDelivered: boolean;
+  isReturned: boolean;
+  isCancelled: boolean;
+  isDeleted: boolean;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }

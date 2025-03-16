@@ -6,11 +6,7 @@ import {
   IUserPackageOrderPayload,
 } from "interfaces";
 import { getIconsHandler } from "utils";
-import {
-  calculatePackageWeight,
-  getBiddingDetails,
-  StepEnum,
-} from "../helpers";
+import { calculatePackageWeight, StepEnum } from "../helpers";
 import { OrderContext } from "../context";
 import { MyButton } from "components";
 import { Alert } from "antd";
@@ -36,10 +32,11 @@ function CourierPackageAndBillingDetails({
   const haveSelectedDeliveryType = values?.vendor && values?.deliveryType;
   const ConfigIcon = getIconsHandler(AppIconType.CONFIGURE);
   const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
-  const { packageDetails, vendorDetails } = getBiddingDetails(
-    values?.vendor,
-    values?.deliveryType,
-    biddingLists,
+
+  const details = biddingLists?.find(
+    (e) =>
+      e?.vendor?._id == values?.vendor &&
+      e?.deliveryOptions?.deliveryType?._id === values?.deliveryType,
   );
   const packageWeight = calculatePackageWeight(values);
 
@@ -104,10 +101,10 @@ function CourierPackageAndBillingDetails({
               </div>
               <div className={"flex flex-col gap-1 "}>
                 <span className={"text-green-500 text-[0.8rem]"}>
-                  {packageDetails?.deliveryType?.name}
+                  {details?.deliveryOptions?.deliveryType?.name}
                 </span>
                 <span className={" text-[1rem] font-medium"}>
-                  {vendorDetails?.vendor?.name}
+                  {details?.vendor?.name}
                 </span>
               </div>
             </div>

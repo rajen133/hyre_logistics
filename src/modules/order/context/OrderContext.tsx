@@ -22,6 +22,7 @@ interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   ): Promise<any>;
   getBillDetailsHandler(query?: any): Promise<Partial<IFreightCharge>>;
   requestOrderHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
+  receiveCashPayment?(payload: any, cb?: ICallbackFunction): Promise<void>;
   processOrderAction?(
     id: string,
     status: PackageStatusEnum,
@@ -44,6 +45,7 @@ export const OrderContext = createContext<IOrderContext>({
   async getListHandler(query) {},
   async toggleVisibility(id, visibilityStatus, cb) {},
   async deleteHandler(id, cb) {},
+  async receiveCashPayment(payload, cb) {},
   async getBillDetailsHandler() {
     return {};
   },
@@ -105,6 +107,14 @@ export default function ContextProvider({ children }) {
         return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
       }
     },
+
+    async receiveCashPayment(payload: any, cb: ICallbackFunction) {
+      return editHandler(
+        ApiUrl.package.put_receiveCashPayment(payload?._id),
+        payload,
+        cb,
+      );
+    },
     async requestOrderHandler(payload: any, cb: ICallbackFunction) {
       return saveHandler(ApiUrl.userOrder.post_requestOrder, payload, cb);
     },
@@ -126,6 +136,8 @@ export default function ContextProvider({ children }) {
             return ApiUrl.package.put_reject(id);
           case PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN:
             return ApiUrl.package.put_assignPickup(id);
+          case PackageStatusEnum.SHIPMENT_DELIVERED:
+            return ApiUrl.package.put_markDelivered(id);
           default:
             return ApiUrl.package.put_changeStatus(id);
         }

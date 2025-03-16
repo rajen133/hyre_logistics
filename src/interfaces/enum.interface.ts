@@ -12,8 +12,10 @@ export enum AppIconType {
   "BACK" = "BACK",
   "CHECK" = "CHECK",
   "DOTS" = "DOTS",
+  "EDIT" = "EDIT",
   "DELETE" = "DELETE",
   "TRANSFER" = "TRANSFER",
+  CHECK_CIRCLE = "CHECK_CIRCLE",
 }
 
 export enum QueryNames {

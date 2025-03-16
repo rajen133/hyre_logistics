@@ -1,13 +1,14 @@
 import { IOrder, PackageStatusEnum } from "interfaces";
 import { useApiManager } from "hooks";
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { OrderContext } from "../context";
 import { MyButton, MyInput, MyModal } from "components";
-import { PackageStatusLabels } from "../helpers";
 import { Alert, Timeline } from "antd";
 import { capitalizeFirstLetter } from "utils";
 import moment from "moment/moment";
 import { Form, Formik } from "formik";
+import { PickupAgentForm } from "./Forms";
+import { getEditableFields, OrderFormik } from "../helpers";
 
 const TimelineComponent = ({
   details,
@@ -19,23 +20,25 @@ const TimelineComponent = ({
   const timeLine = details?.timeline;
   const { packageNextCTA, getNextPackageCTAHandler, isCTALoading } =
     useApiManager();
-  const currentStatus = details?.status;
   const { processOrderAction } = useContext(OrderContext);
 
   const [selectedAction, setSelectedAction] = useState<PackageStatusEnum>();
+  const { takeLocationAsInputInTimeline } = getEditableFields(details?.status);
 
   useEffect(() => {
     (async () => {
-      if (!currentStatus) return;
-      await getNextPackageCTAHandler(currentStatus);
+      if (!details?._id) return;
+      await getNextPackageCTAHandler(details?._id);
     })();
-  }, [currentStatus]);
-  console.log(packageNextCTA);
+  }, [details?._id]);
   const onActionClick = async (status: PackageStatusEnum) => {
     setSelectedAction(status);
   };
 
-  // TODO: only assign rider if not self drop
+  const ctaDetails = useMemo(() => {
+    if (!selectedAction) return;
+    return packageNextCTA?.find((e) => e?.status === selectedAction);
+  }, [selectedAction]);
   const onConfirm = async (values: any) => {
     await processOrderAction(
       details?._id,
@@ -54,14 +57,19 @@ const TimelineComponent = ({
   return (
     <div className={"flex flex-col  bg-white w-full"}>
       <div className={"p-2 w-full flex flex-col gap-2"}>
-        {packageNextCTA?.map((e: any, key) => {
+        {packageNextCTA?.map((e, key) => {
+          const isCancelType =
+            e?.label.toLowerCase().includes("cancel") ||
+            e?.label.toLowerCase().includes("reject");
           return (
             <MyButton
-              onClick={() => onActionClick(e)}
+              onClick={() => onActionClick(e?.status)}
               key={key}
               size={"middle"}
-              variant={key == 0 ? "solid" : "outlined"}
-              name={PackageStatusLabels[e]?.label}
+              variant={
+                isCancelType ? "outlined" : key == 0 ? "solid" : "outlined"
+              }
+              name={e?.label}
             />
           );
         })}
@@ -87,64 +95,57 @@ const TimelineComponent = ({
                 </div>
               ),
             };
-            // return {
-            //   status: "finish",
-            //   title: capitalizeFirstLetter(e?.status),
-            //   description: (
-            //     <div className={"text-sm flex flex-col"}>
-            //       <span>
-            //         {moment(e?.actionAt).format("YYYY-MM-DD hh:mm A")}
-            //       </span>
-            //       <span>{e?.remarks}</span>
-            //     </div>
-            //   ),
-            // };
           })}
         />
       </div>
       {selectedAction && (
         <MyModal
-          title={PackageStatusLabels?.[selectedAction]?.label}
+          title={ctaDetails?.label}
           onCancel={() => setSelectedAction(null)}
         >
           <Formik
+            enableReinitialize
             initialValues={{
-              remarks: "",
               status: selectedAction,
-              email: "",
-              phone: "",
+              location: "",
+              remarks: "",
+              ...(selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN
+                ? OrderFormik.assignRiderValue(details)
+                : {}),
             }}
+            validationSchema={
+              selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN
+                ? OrderFormik.assignRiderValidationSchema
+                : undefined
+            }
             onSubmit={onConfirm}
           >
             <Form className={"flex flex-col gap-2"}>
               <Alert
                 showIcon
                 type={"info"}
-                description={PackageStatusLabels?.[selectedAction]?.description}
-                message={
-                  PackageStatusLabels?.[selectedAction]?.confirmationMessage
-                }
+                description={ctaDetails?.description}
               />
-              {selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN && (
+              {selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN ? (
+                <PickupAgentForm />
+              ) : (
                 <>
+                  {takeLocationAsInputInTimeline && (
+                    <MyInput
+                      placeholder={"Enter location"}
+                      name={"location"}
+                      label={"Location"}
+                    />
+                  )}
                   <MyInput
-                    name={"email"}
-                    label={"Email"}
-                    placeholder={"Enter email"}
-                  />
-                  <MyInput
-                    name={"phone"}
-                    label={"Phone"}
-                    placeholder={"Enter phone"}
+                    placeholder={"Enter remarks"}
+                    name={"remarks"}
+                    label={"Remarks"}
+                    inputType={"text-area"}
                   />
                 </>
               )}
-              <MyInput
-                placeholder={"Enter remarks"}
-                name={"remarks"}
-                label={"Remarks"}
-                inputType={"text-area"}
-              />
+
               <MyButton block name={"Confirm"} htmlType={"submit"} />
             </Form>
           </Formik>

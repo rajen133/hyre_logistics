@@ -75,11 +75,13 @@ export default {
     get_list: `/api/v1/package/`,
     get_details: (id: string) => `/api/v1/package/detail/${id}`,
     put_edit: (id: string) => `/api/v1/package/edit/${id}`,
+    put_receiveCashPayment: (id: string) =>
+      `/api/v1/package/payment-cash/${id}`,
     put_accept: (id: string) => `/api/v1/package/accept/${id}`,
     put_reject: (id: string) => `/api/v1/package/reject/${id}`,
     put_assignPickup: (id: string) => `/api/v1/package/assign-pickup/${id}`,
+    put_markDelivered: (id: string) => `/api/v1/package/delivered/${id}`,
     put_changeStatus: (id: string) => `/api/v1/package/timeline/${id}`,
-    get_nextCTA: (status: PackageStatusEnum) =>
-      `/api/v1/package/next-cta/${status}`,
+    get_nextCTA: (id: string) => `/api/v1/package/next-cta/${id}`,
   },
 };

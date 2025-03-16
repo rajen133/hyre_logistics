@@ -1,7 +1,7 @@
 import { AppIconType } from "interfaces";
 import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
-import { LuBox } from "react-icons/lu";
+import { LuBox, LuCircleCheckBig } from "react-icons/lu";
 import {
   RiApps2AiFill,
   RiFlightTakeoffFill,
@@ -9,14 +9,23 @@ import {
 } from "react-icons/ri";
 import { RxHome } from "react-icons/rx";
 import { BiWallet } from "react-icons/bi";
-import { GoChevronLeft, GoChevronRight } from "react-icons/go";
+import {
+  GoCheckCircleFill,
+  GoChevronLeft,
+  GoChevronRight,
+} from "react-icons/go";
 import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
-import { IoAddOutline } from "react-icons/io5";
+import {
+  IoAddOutline,
+  IoCheckmarkDoneCircle,
+  IoCheckmarkDoneOutline,
+} from "react-icons/io5";
 import { MdOutlineDeleteSweep } from "react-icons/md";
-import { TbTransfer } from "react-icons/tb";
 import { VscSettings } from "react-icons/vsc";
-import { FaCheck } from "react-icons/fa";
+import { FaCheck } from "react-icons/fa6";
+import { FiEdit } from "react-icons/fi";
+import { FaCheckDouble } from "react-icons/fa";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -30,6 +39,10 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return VscSettings;
     case AppIconType.CHECK:
       return FaCheck;
+    case AppIconType.CHECK_CIRCLE:
+      return GoCheckCircleFill;
+    case AppIconType.EDIT:
+      return FiEdit;
     case AppIconType.DOTS:
       return BsThreeDotsVertical;
     case AppIconType.MORE_MENU:

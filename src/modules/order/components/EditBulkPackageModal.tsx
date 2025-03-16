@@ -30,16 +30,10 @@ function EditBulkPackageModal({
   return (
     <MyModal title={"Verify Package"} onCancel={(e) => onClose()}>
       <Formik
+        enableReinitialize
         initialValues={{
           _id: details?._id,
-          consignee: {
-            profile: details?.consignee?._id,
-          },
-          shipper: {
-            phone: details?.shipper?.phone,
-            name: details?.shipper?.name,
-            address: details?.shipper?.address,
-          },
+          consignee: { name: "testing", phone: "9866123983" },
           itemsVendor: details?.itemsVendor?.map((e) => {
             return OrderFormik.orderItemsValues(e);
           }),
