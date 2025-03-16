@@ -33,7 +33,6 @@ function EditBulkPackageModal({
         enableReinitialize
         initialValues={{
           _id: details?._id,
-          consignee: { name: "testing", phone: "9866123983" },
           itemsVendor: details?.itemsVendor?.map((e) => {
             return OrderFormik.orderItemsValues(e);
           }),

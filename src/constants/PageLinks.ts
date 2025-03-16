@@ -27,6 +27,9 @@ export const PageLinks = {
   shipmentRequest: {
     create: "/order/shipment-request",
   },
+  order: {
+    createFit: "/order/create-fit",
+  },
   dashboard: {
     list: "/admin",
   },

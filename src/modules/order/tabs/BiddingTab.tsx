@@ -56,7 +56,7 @@ function BiddingTab({ nextStepHandler }: IProps) {
         placeholder={"Select country"}
         isRequired
         options={getCountryOptions()}
-      />{" "}
+      />
       <MyInput
         name={"weight"}
         inputType={"select"}

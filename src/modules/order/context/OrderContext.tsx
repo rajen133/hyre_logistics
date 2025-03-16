@@ -23,6 +23,7 @@ interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   getBillDetailsHandler(query?: any): Promise<Partial<IFreightCharge>>;
   requestOrderHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
   receiveCashPayment?(payload: any, cb?: ICallbackFunction): Promise<void>;
+  createFITOrderHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
   processOrderAction?(
     id: string,
     status: PackageStatusEnum,
@@ -106,6 +107,9 @@ export default function ContextProvider({ children }) {
       } else {
         return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
       }
+    },
+    async createFITOrderHandler(payload: any, cb: ICallbackFunction) {
+      return saveHandler(ApiUrl.package.post_fit, payload, cb);
     },
 
     async receiveCashPayment(payload: any, cb: ICallbackFunction) {

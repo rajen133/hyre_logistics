@@ -73,8 +73,10 @@ export default {
   },
   package: {
     get_list: `/api/v1/package/`,
+    get_deliveryType: `/api/v1/delivery-type`,
     get_details: (id: string) => `/api/v1/package/detail/${id}`,
     put_edit: (id: string) => `/api/v1/package/edit/${id}`,
+    post_fit: `/api/v1/package/fit`,
     put_receiveCashPayment: (id: string) =>
       `/api/v1/package/payment-cash/${id}`,
     put_accept: (id: string) => `/api/v1/package/accept/${id}`,

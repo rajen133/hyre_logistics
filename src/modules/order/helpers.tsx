@@ -82,6 +82,35 @@ export const OrderFormik = {
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
     };
   },
+  fitValues: (values?: Partial<IUserPackageOrderPayload>): any => {
+    return {
+      payment: {
+        hasPaid: false,
+        proofOfReceipt: [],
+        remarks: "",
+      },
+      deliveryType: values?.deliveryType,
+      sourceCountry: values?.sourceCountry,
+      destinationCountry: values?.destinationCountry,
+      isSelfDrop: values?.isSelfDrop || false,
+      pickupTimeSlot: values?.pickupTimeSlot,
+      consignee: {
+        name: values?.consignee?.name,
+        email: values?.consignee?.email,
+        phone: values?.consignee?.phone,
+      },
+      itemsVendor:
+        values?.itemsCustomer?.map((e) => OrderFormik.orderItemsValues()) || [],
+      shipper: {
+        phone: values?.shipper?.phone,
+        name: values?.shipper?.name,
+        email: values?.shipper?.email,
+        landmark: values?.shipper?.landmark,
+        address: values?.shipper?.address,
+      },
+      specialInstructionByCustomer: values?.specialInstructionByCustomer,
+    };
+  },
   pickupDetailsValidationSchema: yup.object().shape({
     isSelfDrop: yup.boolean(),
     pickupTimeSlot: yup

@@ -36,7 +36,7 @@ export interface IShipper {
   landmark: string;
 }
 export interface IUserPackageOrderPayload {
-  vendor: string;
+  vendor?: string;
   weight?: number;
   deliveryType: string;
   sourceCountry: CountryType;
@@ -45,6 +45,7 @@ export interface IUserPackageOrderPayload {
   pickupTimeSlot: Date;
   consignee: IConsignee;
   itemsCustomer: IOrderItems[];
+  itemsVendor?: IOrderItems[];
   shipper: IShipper;
   specialInstructionByCustomer: string;
 }

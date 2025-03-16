@@ -16,6 +16,13 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.USER,
   },
   {
+    name: "FIT",
+    path: PageLinks.order.createFit,
+    icon: AppIconType.ADD,
+    showInMenu: true,
+    canAccessBy: UserType.INTERNATIONAL_CARGO_VENDOR,
+  },
+  {
     name: "Parcel",
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,

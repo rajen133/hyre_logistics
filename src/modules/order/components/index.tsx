@@ -5,6 +5,7 @@ import TimelineComponent from "./TimelineComponent";
 import EntityDetailsComponent from "./EntityDetailsComponent";
 import BillingDetailsComponent from "./BillingDetailsComponent";
 import PackageEditComponent from "./PackageEditComponent";
+import FITOrderForm from "./FITOrderForm";
 
 export * from "./Forms";
 export {
@@ -15,4 +16,5 @@ export {
   EntityDetailsComponent,
   BillingDetailsComponent,
   PackageEditComponent,
+  FITOrderForm,
 };

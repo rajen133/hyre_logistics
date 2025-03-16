@@ -1,7 +1,10 @@
-import React from "react";
-import { MyInput } from "components";
-import { useFormikContext } from "formik";
-import { IUserPackageOrderPayload } from "interfaces";
+import React, { useContext, useState } from "react";
+import { MyButton, MyInput, MyModal } from "components";
+import { FieldArray, useFormikContext } from "formik";
+import { AppIconType, IUserPackageOrderPayload } from "interfaces";
+import { getCommodityOptions, getIconsHandler } from "utils";
+import { OrderFormik } from "../helpers";
+import { OptionContext } from "context";
 
 export function PickupDetailsForm() {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
@@ -155,4 +158,198 @@ export function PickupAgentForm() {
 
 export function PackageForm() {
   return <div></div>;
+}
+export function PackageBulkForm() {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const {
+    options: { commodity },
+  } = useContext(OptionContext);
+  return (
+    <FieldArray
+      name={"itemsVendor"}
+      render={({ push, remove }) => {
+        return (
+          <div className={"flex flex-col gap-2"}>
+            {values?.itemsVendor?.map((e, key) => {
+              return (
+                <div className={"flex flex-col gap-2 border-b pb-2"} key={key}>
+                  <MyInput
+                    name={`itemsVendor.${key}.description`}
+                    isRequired
+                    placeholder={"Enter title"}
+                    label={"Title"}
+                  />{" "}
+                  <MyInput
+                    name={`itemsVendor.${key}.commodity`}
+                    isRequired
+                    inputType={"select"}
+                    options={getCommodityOptions(commodity)}
+                    placeholder={"Select commodity"}
+                    label={"Commodities type"}
+                  />
+                  <div className={"grid grid-cols-3 items-start gap-5 "}>
+                    <MyInput
+                      inputType={"number"}
+                      name={`itemsVendor.${key}.length`}
+                      isRequired
+                      placeholder={"eg: 10cm"}
+                      label={"Length (cm)"}
+                    />{" "}
+                    <MyInput
+                      inputType={"number"}
+                      name={`itemsVendor.${key}.breadth`}
+                      isRequired
+                      placeholder={"eg: 10cm"}
+                      label={"Breadth (cm)"}
+                    />{" "}
+                    <MyInput
+                      inputType={"number"}
+                      name={`itemsVendor.${key}.height`}
+                      isRequired
+                      placeholder={"eg: 10cm"}
+                      label={"Height (cm)"}
+                    />
+                  </div>
+                  <MyInput
+                    name={`itemsVendor.${key}.weight`}
+                    isRequired
+                    inputType={"number"}
+                    placeholder={"Eg: 1"}
+                    label={"Weight (kg.)"}
+                  />
+                  <div className={"flex w-full justify-end"}>
+                    <MyButton
+                      variant={"outlined"}
+                      color={"red"}
+                      size={"middle"}
+                      name={"Remove"}
+                      iconType={AppIconType.DELETE}
+                      onClick={() => remove(key)}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+            <div>
+              <MyButton
+                color={"blue"}
+                size={"middle"}
+                name={"Add"}
+                iconType={AppIconType.ADD}
+                onClick={() => push(OrderFormik.orderItemsValues())}
+              />{" "}
+            </div>
+          </div>
+        );
+      }}
+    />
+  );
+}
+
+export function ManageConsigneeDetails() {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const isFilled = values?.consignee?.name;
+  const [isOpen, setOpen] = useState(false);
+  const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const consigneeDetails = values?.consignee;
+  return (
+    <>
+      {isFilled ? (
+        <div
+          className={
+            "flex flex-col bg-white p-2 rounded-md text-xs text-gray-500"
+          }
+        >
+          <div className={"flex items-center justify-between "}>
+            <span className={"text-black text-sm"}>
+              {values?.consignee?.name}
+            </span>
+            <EditIcon
+              className={"cursor-pointer text-sm"}
+              onClick={() => setOpen(true)}
+            />
+          </div>
+          <span>{consigneeDetails?.email}</span>
+          <span>
+            {consigneeDetails?.phone} {consigneeDetails?.secondaryPhone}
+          </span>
+          <span>
+            {consigneeDetails?.address?.street},{" "}
+            {consigneeDetails?.address?.city},{" "}
+            {consigneeDetails?.address?.county},{" "}
+            {consigneeDetails?.address?.postalCode}
+          </span>
+        </div>
+      ) : (
+        <MyButton
+          onClick={() => setOpen(true)}
+          iconType={AppIconType.ADD}
+          variant={"text"}
+          color={"blue"}
+          name={"Add consignee details"}
+        />
+      )}
+      {isOpen && (
+        <MyModal title={"Consignee Details"} onCancel={() => setOpen(false)}>
+          <div className={"flex flex-col gap-2"}>
+            <ConsigneeForm />
+            <MyButton
+              name={"Submit"}
+              color={"blue"}
+              onClick={() => setOpen(false)}
+            />
+          </div>
+        </MyModal>
+      )}
+    </>
+  );
+}
+export function ManageShipperDetails() {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const isFilled = values?.shipper?.name;
+  const [isOpen, setOpen] = useState(false);
+  const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const details = values?.shipper;
+  return (
+    <>
+      {isFilled ? (
+        <div
+          className={
+            "flex flex-col bg-white p-2 rounded-md text-xs text-gray-500"
+          }
+        >
+          <div className={"flex items-center justify-between "}>
+            <span className={"text-black text-sm"}>{details?.name}</span>
+            <EditIcon
+              className={"cursor-pointer text-sm"}
+              onClick={() => setOpen(true)}
+            />
+          </div>
+          <span>{details?.email}</span>
+          <span>{details?.phone}</span>
+          <span>{details?.address}</span>
+        </div>
+      ) : (
+        <MyButton
+          onClick={() => setOpen(true)}
+          iconType={AppIconType.ADD}
+          variant={"text"}
+          color={"blue"}
+          name={"Add consignee details"}
+        />
+      )}
+      {isOpen && (
+        <MyModal title={"Shipper Details"} onCancel={() => setOpen(false)}>
+          <div className={"flex flex-col gap-2"}>
+            <ShipperForm />
+            <MyButton
+              name={"Submit"}
+              color={"blue"}
+              onClick={() => setOpen(false)}
+            />
+          </div>
+        </MyModal>
+      )}
+    </>
+  );
 }
