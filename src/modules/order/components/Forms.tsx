@@ -172,7 +172,10 @@ export function PackageBulkForm() {
           <div className={"flex flex-col gap-2"}>
             {values?.itemsVendor?.map((e, key) => {
               return (
-                <div className={"flex flex-col gap-2 border-b pb-2"} key={key}>
+                <div
+                  className={"flex flex-col gap-2 border p-2 rounded-md"}
+                  key={key}
+                >
                   <MyInput
                     name={`itemsVendor.${key}.description`}
                     isRequired
@@ -233,6 +236,7 @@ export function PackageBulkForm() {
             <div>
               <MyButton
                 color={"blue"}
+                variant={"outlined"}
                 size={"middle"}
                 name={"Add"}
                 iconType={AppIconType.ADD}
@@ -257,15 +261,15 @@ export function ManageConsigneeDetails() {
       {isFilled ? (
         <div
           className={
-            "flex flex-col bg-white p-2 rounded-md text-xs text-gray-500"
+            "flex flex-col bg-bgSecondary p-2 rounded-md text-sm text-gray-500"
           }
         >
           <div className={"flex items-center justify-between "}>
-            <span className={"text-black text-sm"}>
+            <span className={"text-black text-[16px]"}>
               {values?.consignee?.name}
             </span>
             <EditIcon
-              className={"cursor-pointer text-sm"}
+              className={"cursor-pointer "}
               onClick={() => setOpen(true)}
             />
           </div>
@@ -315,11 +319,11 @@ export function ManageShipperDetails() {
       {isFilled ? (
         <div
           className={
-            "flex flex-col bg-white p-2 rounded-md text-xs text-gray-500"
+            "flex flex-col bg-bgSecondary p-2 rounded-md text-sm text-gray-500"
           }
         >
           <div className={"flex items-center justify-between "}>
-            <span className={"text-black text-sm"}>{details?.name}</span>
+            <span className={"text-black text-[16px]"}>{details?.name}</span>
             <EditIcon
               className={"cursor-pointer text-sm"}
               onClick={() => setOpen(true)}

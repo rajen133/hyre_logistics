@@ -23,6 +23,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <DatePicker
             status={isError ? "error" : undefined}
             size={inputSize}
+            className={"bg-transparent"}
             value={field?.value ? moment(field.value) : ""} // Ensure correct value
             showTime={props?.showTime}
             onChange={(date, dateString) => {
@@ -37,6 +38,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...props}
             status={isError ? "error" : undefined}
             size={inputSize}
+            className={"bg-transparent"}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -47,7 +49,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
             size={"large"}
-            className={"w-full"}
+            className={"bg-transparent w-full"}
             onChange={(e) => handleChange(e)}
           />
         );
@@ -56,6 +58,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Input.Search
             {...field}
             {...props}
+            className={"bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
             onChange={(e) => handleChange(e.target.value)}
@@ -65,6 +68,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <Input.TextArea
             {...field}
+            className={"bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
             placeholder={props?.placeholder}
@@ -77,6 +81,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...field}
             status={isError ? "error" : undefined}
             size={inputSize}
+            className={"bg-transparent"}
             length={props?.otpLength}
             onChange={(e) => handleChange(e)}
           />
@@ -89,6 +94,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             value={field?.value}
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
+            className={"bg-transparent"}
             onChange={(e) => {
               handleChange(e);
             }}
@@ -105,6 +111,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
               e?.stopPropagation();
               handleChange(e?.target?.value);
             }}
+            className={"bg-transparent"}
             options={props?.radioOptions}
           />
         );
@@ -115,6 +122,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             onChange={(e) => {
               handleChange(e);
             }}
+            className={"bg-transparent"}
             options={props?.radioOptions}
           />
         );
@@ -135,7 +143,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...field}
             {...props}
             className={
-              "rounded-md border-[#D8D8D9] hover:bg-transparent hover:border-blue-500"
+              "rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500"
             }
             status={isError ? "error" : undefined}
             size={inputSize}

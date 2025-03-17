@@ -7,7 +7,7 @@ import { calculatePackageWeight, OrderFormik } from "../helpers";
 import { OrderContext } from "../context";
 import { FITOrderForm } from "../components";
 import { IUserPackageOrderPayload } from "interfaces";
-import { getCountryOptions, getDeliveryTypeOptions } from "utils";
+import { getDeliveryTypeOptions } from "utils";
 import { useApiManager } from "hooks";
 
 function CreateFITPage() {
@@ -36,7 +36,7 @@ function CreateFITPage() {
         initialValues={OrderFormik.fitValues({})}
         onSubmit={onSubmit}
       >
-        <Form className={"flex flex-col gap-5"}>
+        <Form className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
           <FITOrderForm />
           {showConfirmModal && (
             <ConfirmModal closeHandler={() => setConfirmModal(false)} />
@@ -63,26 +63,8 @@ const ConfirmModal = ({ closeHandler }: { closeHandler: any }) => {
     })();
   }, [values?.sourceCountry, values?.destinationCountry, totalWeight]);
   return (
-    <MyModal onCancel={closeHandler} title={"Select delivery type"}>
-      <div className={"flex flex-col gap-5"}>
-        <div className={"grid grid-cols-2 items-start gap-5"}>
-          <MyInput
-            name={"sourceCountry"}
-            inputType={"select"}
-            label={"Source country"}
-            isRequired
-            placeholder={"Select country"}
-            options={getCountryOptions()}
-          />{" "}
-          <MyInput
-            name={"destinationCountry"}
-            inputType={"select"}
-            label={"Destination country"}
-            placeholder={"Select country"}
-            isRequired
-            options={getCountryOptions()}
-          />
-        </div>
+    <MyModal onCancel={closeHandler} title={"Confirm Order Details"}>
+      <div className={"flex flex-col gap-5 mt-5"}>
         {deliveryTypes?.docs?.length > 0 && (
           <>
             <MyInput
@@ -93,7 +75,7 @@ const ConfirmModal = ({ closeHandler }: { closeHandler: any }) => {
               placeholder={"Select delivery type"}
               options={getDeliveryTypeOptions(deliveryTypes?.docs)}
             />
-            <MyButton name={"Submit"} onClick={() => handleSubmit()} />
+            <MyButton name={"Confirm"} onClick={() => handleSubmit()} />
           </>
         )}
       </div>

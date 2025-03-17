@@ -1,28 +1,45 @@
 import React from "react";
-import { useFormikContext } from "formik";
-import { IUserPackageOrderPayload } from "interfaces";
 import {
   ManageConsigneeDetails,
   ManageShipperDetails,
   PackageBulkForm,
   PickupDetailsForm,
-  ShipperForm,
 } from "./Forms";
-import { MyButton } from "components";
+import { MyButton, MyInput } from "components";
+import { getCountryOptions } from "utils";
 function FitOrderForm() {
-  const { values } = useFormikContext<IUserPackageOrderPayload>();
   return (
-    <div className={"grid grid-cols-2 gap-10 "}>
-      <div className={"flex flex-col gap-5"}>
-        <div className={"flex flex-col gap-2"}>
-          <span className={"text-sm"}>Packages</span>
-          <div className={""}>
+    <div className={"grid grid-cols-2 gap-10 h-full overflow-y-scroll"}>
+      <div className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
+        <div className={"flex flex-col gap-2 h-full overflow-y-scroll"}>
+          <span className={"text-lg"}>Packages</span>
+          <div className={" h-full overflow-y-scroll pb-10"}>
             <PackageBulkForm />
           </div>
         </div>
       </div>
       <div className={"flex flex-col gap-5"}>
-        <div className={"bg-white rounded-md"}>
+        <div
+          className={"grid grid-cols-2 items-start gap-5 border p-3 rounded-md"}
+        >
+          <MyInput
+            name={"sourceCountry"}
+            inputType={"select"}
+            label={"Source country"}
+            isRequired
+            placeholder={"Select country"}
+            options={getCountryOptions()}
+          />{" "}
+          <MyInput
+            name={"destinationCountry"}
+            inputType={"select"}
+            label={"Destination country"}
+            placeholder={"Select country"}
+            isRequired
+            options={getCountryOptions()}
+          />
+        </div>
+        <div className={"border rounded-md"}>
           <PickupDetailsForm />
         </div>
         <div className={"flex flex-col gap-2"}>
