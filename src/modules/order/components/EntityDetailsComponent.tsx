@@ -1,15 +1,19 @@
-import { AppIconType, IOrder } from "interfaces";
+import { AppIconType, IOrder, UserType } from "interfaces";
 import React, { useState } from "react";
 import { MyTab } from "components";
 import { getIconsHandler } from "utils";
 import { PackageEditComponent } from "./index";
 import { getEditableFields } from "../helpers";
+import moment from "moment";
+import { useAuthorization } from "hooks";
 
 const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const { currentRole } = useAuthorization();
+  const isUser = currentRole === UserType.USER;
   const [active, setActive] = useState<
     "consignee" | "user" | "shipper" | "pickupAgent"
-  >("user");
+  >(isUser ? "consignee" : "user");
 
   const { showPickupAgentInfo } = getEditableFields(details?.status);
 
@@ -19,7 +23,6 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
       case "user":
         DisplayDetails = {
           Name: `${details?.customer?.name?.first || ""} ${details?.customer?.name?.last || ""}`,
-          "User name": details?.customer?.username || "N/A",
           Phone: details?.customer?.phone || "N/A",
         };
         break;
@@ -87,7 +90,7 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
   };
   return (
     <>
-      <div className={"flex flex-col gap-5 bg-white p-2"}>
+      <div className={"flex flex-col gap-5 bg-white p-2 rounded-md"}>
         <div className={"flex items-center justify-between"}>
           {details?.isSelfDrop ? (
             <div className={"flex items-center gap-2"}>
@@ -101,7 +104,10 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
           ) : (
             <div className={"flex flex-col gap-1"}>
               <span className={"text-sm text-gray-500"}> Pickup time:</span>
-              <span>{details?.pickupTimeSlot || "N/A"}</span>
+              <span>
+                {moment(details?.pickupTimeSlot).format("YYYY-MM-DD hh:mm A") ||
+                  "N/A"}
+              </span>
             </div>
           )}
           <PackageEditComponent editType={"pickupDetails"} details={details} />
@@ -113,12 +119,12 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
           {/*  TODO: verify it*/}
         </div>
       </div>
-      <div className={"bg-white p-2"}>
+      <div className={"bg-white p-2 rounded-md"}>
         <MyTab
           activeTab={active}
           setActiveTab={(val: any) => setActive(val)}
           tabs={[
-            {
+            !isUser && {
               key: "user",
               label: "User info",
             },

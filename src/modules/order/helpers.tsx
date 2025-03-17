@@ -1,4 +1,5 @@
 import {
+  CountryType,
   IOrder,
   IOrderItems,
   IUserPackageOrderPayload,
@@ -9,9 +10,8 @@ import * as yup from "yup";
 
 export enum StepEnum {
   "BIDDING" = 0,
-  "COURIER_SELECTION" = 1,
-  "PACKAGE_DETAILS" = 2,
-  "CHECKOUT" = 3,
+  "PACKAGE_DETAILS" = 1,
+  "CHECKOUT" = 2,
 }
 
 export const OrderFormik = {
@@ -21,13 +21,15 @@ export const OrderFormik = {
     remarks: values?.pickupAgent?.remarks,
     phone: values?.pickupAgent?.phone,
   }),
-  orderItemsValues: (values?: Partial<IOrderItems>) => ({
+  itemsValues: (values?: Partial<IOrderItems>) => ({
     commodity: values?.commodity?.map((e) => e?._id) || [],
     description: values?.description,
     length: values?.length,
     breadth: values?.breadth,
     height: values?.height,
     weight: values?.weight,
+    quantityInBox: values?.quantityInBox,
+    isHandleWithCare: values?.isHandleWithCare || false,
   }),
   consigneeValues: (values?: Partial<IOrder>) => ({
     consignee: {
@@ -60,18 +62,20 @@ export const OrderFormik = {
   initialValues: (values?: Partial<IUserPackageOrderPayload>) => {
     return {
       vendor: values?.vendor,
+      weight: 1,
       deliveryType: values?.deliveryType,
-      sourceCountry: values?.sourceCountry,
-      destinationCountry: values?.destinationCountry,
+      sourceCountry: values?.sourceCountry || CountryType.NEPAL,
+      destinationCountry: values?.destinationCountry || CountryType.AUSTRALIA,
       isSelfDrop: values?.isSelfDrop || false,
       pickupTimeSlot: values?.pickupTimeSlot,
+      tempPackageItem: OrderFormik.itemsValues(),
       consignee: {
         name: values?.consignee?.name,
         email: values?.consignee?.email,
         phone: values?.consignee?.phone,
       },
       itemsCustomer:
-        values?.itemsCustomer?.map((e) => OrderFormik.orderItemsValues()) || [],
+        values?.itemsCustomer?.map((e) => OrderFormik.itemsValues()) || [],
       shipper: {
         phone: values?.shipper?.phone,
         name: values?.shipper?.name,
@@ -79,6 +83,7 @@ export const OrderFormik = {
         landmark: values?.shipper?.landmark,
         address: values?.shipper?.address,
       },
+      validateTempPackageItem: false,
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
     };
   },
@@ -100,7 +105,7 @@ export const OrderFormik = {
         phone: values?.consignee?.phone,
       },
       itemsVendor:
-        values?.itemsCustomer?.map((e) => OrderFormik.orderItemsValues()) || [],
+        values?.itemsCustomer?.map((e) => OrderFormik.itemsValues()) || [],
       shipper: {
         phone: values?.shipper?.phone,
         name: values?.shipper?.name,
@@ -127,9 +132,10 @@ export const OrderFormik = {
     destinationCountry: yup.string().required(" "),
     weight: yup.number().required(" "),
   }),
-  customerItemValidationSchema: yup.object().shape({
-    commodity: yup?.array().of(yup.string()).min(1, " "),
+  itemValidationSchema: yup.object().shape({
+    commodity: yup?.array().of(yup.string()),
     description: yup?.string().required(" "),
+    quantityInBox: yup?.number().min(0, " ").required(" "),
     length: yup?.number().min(0, " ").required(" "),
     height: yup?.number().min(0, " ").required(" "),
     breadth: yup?.number().min(0, " ").required(" "),
@@ -158,7 +164,23 @@ export const OrderFormik = {
       name: yup?.string().required(" "),
       address: yup?.string().required(" "),
     }),
-    specialInstructionByCustomer: yup?.string(),
+    specialInstructionByCustomer: yup?.string().required(" "),
+    tempPackageItem: yup.object().when((values, schema, options) => {
+      const isValidateTempPackageItem =
+        options?.parent?.validateTempPackageItem;
+      if (isValidateTempPackageItem) {
+        return schema.shape({
+          commodity: yup?.array().of(yup.string()),
+          description: yup?.string().required(" "),
+          quantityInBox: yup?.number().min(0, " ").required(" "),
+          length: yup?.number().min(0, " ").required(" "),
+          height: yup?.number().min(0, " ").required(" "),
+          breadth: yup?.number().min(0, " ").required(" "),
+          weight: yup?.number().min(0, " ").required(" "),
+        });
+      }
+      return schema.shape({});
+    }),
   }),
 
   shipperValidationSchema: yup.object().shape({

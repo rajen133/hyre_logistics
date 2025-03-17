@@ -3,9 +3,13 @@ import { MyTab, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
 import { AppIconType, IOrder, ParamsNames, UserType } from "interfaces";
-import { getIconsHandler } from "utils";
+import {
+  capitalizeFirstLetter,
+  getIconsHandler,
+  getPackageStatusColor,
+} from "utils";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useScreenSize } from "hooks";
 
 enum ActivityType {
   PENDING = "PENDING",
@@ -58,9 +62,13 @@ function ActivityPage() {
   const navigate = useNavigate();
   const params = useParams<ParamsNames>();
   const selectedId = params?.ID;
-
+  const { isSmScreen } = useScreenSize();
+  const isLoading = isActivityLoading || isPackageLoading;
   return (
-    <PageTemplate title={isAdmin ? "Orders" : "Activity"}>
+    <PageTemplate
+      backLink={PageLinks.dashboard.list}
+      title={isAdmin ? "Orders" : "Activity"}
+    >
       <div className={"flex flex-col h-full overflow-y-scroll"}>
         <div className={"flex items-center justify-center"}>
           <MyTab
@@ -88,29 +96,41 @@ function ActivityPage() {
         </div>
         <div
           className={
-            "grid grid-cols-[300px_auto] h-[80vh] overflow-y-scroll gap-5"
+            "grid sm:grid-cols-[300px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
           }
         >
           <div
             className={
-              "flex flex-col bg-white h-full border-r border-l rounded-md overflow-y-scroll"
+              "flex flex-col bg-white h-full sm:border  rounded-md overflow-y-scroll"
             }
           >
-            {orderLists?.map((order, key) => {
-              const id =
-                pageType == "activity"
-                  ? activityList?.docs?.[key]?._id
-                  : order?._id;
-              const isActive = id === selectedId;
-              return (
-                <ActivityCard
-                  isActive={isActive}
-                  details={order}
-                  onClick={() => navigate(PageLinks.activity.details(id))}
-                  key={key}
-                />
-              );
-            })}
+            {isActivityLoading ? (
+              <span className={"text-center"}>Loading...</span>
+            ) : orderLists?.length < 0 ? (
+              <span className={"text-center"}>No data</span>
+            ) : (
+              orderLists?.map((order, key) => {
+                const id =
+                  pageType == "activity"
+                    ? activityList?.docs?.[key]?._id
+                    : order?._id;
+                const isActive = id === selectedId;
+                return (
+                  <ActivityCard
+                    isActive={isActive}
+                    details={order}
+                    onClick={() =>
+                      navigate(
+                        isSmScreen
+                          ? PageLinks.activity.details_new(id)
+                          : PageLinks.activity.details(id),
+                      )
+                    }
+                    key={key}
+                  />
+                );
+              })
+            )}
           </div>
           <div className={"h-full overflow-y-scroll"}>
             <Outlet />
@@ -134,18 +154,28 @@ const ActivityCard = ({
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col gap-2 text-sm cursor-pointer p-2 border-b ${isActive ? "bg-blue-500 text-white" : "bg-white hover:bg-white"}`}
+      className={`flex flex-col gap-2 text-sm cursor-pointer p-2 border-b ${isActive ? "bg-blue-500 text-white" : ""}`}
     >
       <div className={"flex items-center justify-between "}>
         <div className={"flex items-center gap-2"}>
-          <span className={""}>#{details?.wayBillNumber}</span>
+          <span className={"text-sm"}>#{details?.wayBillNumber}</span>
+        </div>
+        <div
+          style={{
+            backgroundColor: getPackageStatusColor(details?.status),
+          }}
+          className={`text-white p-1 px-2  text-xs rounded-md`}
+        >
+          {capitalizeFirstLetter(details?.status)}
         </div>
       </div>
       {/*src-dest country*/}
       <div className={"flex items-center justify-between "}>
         <div className={"flex flex-col"}>
-          <span className={""}>{details.sourceCountry}</span>
-          <span className={"text-[0.8rem]"}>
+          <span className={" font-medium"}>{details.sourceCountry}</span>
+          <span
+            className={`text-xs ${isActive ? "text-white" : "text-gray-500"}`}
+          >
             {details?.shipper?.name || "Unknown"}
           </span>
         </div>
@@ -153,8 +183,10 @@ const ActivityCard = ({
           <TransferIcon className={"text-[1.5rem]"} />
         </div>
         <div className={"flex flex-col"}>
-          <span className={""}>{details?.destinationCountry}</span>
-          <span className={"text-[0.7rem]"}>
+          <span className={"font-medium"}>{details?.destinationCountry}</span>
+          <span
+            className={`text-xs ${isActive ? "text-white" : "text-gray-500"}`}
+          >
             {details?.consignee?.name || "Unknown"}
           </span>
         </div>

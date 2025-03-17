@@ -7,8 +7,8 @@ import {
   getIconsHandler,
   getPackageStatusColor,
 } from "utils";
-import { useParams } from "react-router-dom";
-import { useAuthorization } from "hooks";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAuthorization, useScreenSize } from "hooks";
 import {
   BillingDetailsComponent,
   EditBulkPackageModal,
@@ -16,13 +16,14 @@ import {
   TimelineComponent,
 } from "../components";
 import { getEditableFields } from "../helpers";
+import { PageLinks } from "constant";
 
 function ActivityDetailsPage() {
   const { ID } = useParams<ParamsNames>();
   const { currentRole } = useAuthorization();
+  const navigate = useNavigate();
 
-  const isAdmin = currentRole === UserType.HYRE;
-
+  const BackIcon = getIconsHandler(AppIconType.BACK);
   const {
     getDetailsHandler: getActivityDetailsHandler,
     isDetailsLoading: isActivityDetailsLoading,
@@ -41,7 +42,7 @@ function ActivityDetailsPage() {
       return orderDetails;
     }
   })();
-
+  const { isSmScreen } = useScreenSize();
   const getDetailsHandler = (id: string) => {
     if (currentRole === UserType.USER) {
       return getActivityDetailsHandler(id);
@@ -56,28 +57,46 @@ function ActivityDetailsPage() {
       await getDetailsHandler(ID);
     })();
   }, [ID]);
+  const isDetailsLoading = isOrderDetailsLoading || isActivityDetailsLoading;
   return (
     <div className={"border rounded-md h-full flex flex-col overflow-y-scroll"}>
       <div className={"bg-white p-5 border-b font-medium text-gray-800"}>
-        Shipping Order Info
+        <div className={"flex items-center gap-2"}>
+          {isSmScreen && (
+            <BackIcon
+              onClick={() => navigate(PageLinks.activity.list)}
+              className={"text-[24px]"}
+            />
+          )}
+          <span>Shipping Order Info</span>
+        </div>
       </div>
+
       <div
         className={
-          "grid grid-cols-2 gap-5 p-5 bg-bgSecondary h-full overflow-y-scroll"
+          "grid sm:grid-cols-2 grid-cols-1 sm:gap-5 gap-2 sm:p-5 p-3 bg-bgSecondary h-full overflow-y-scroll"
         }
       >
-        <div className={"flex flex-col gap-2"}>
-          <EntityDetailsComponent details={details} />
-          <TimelineComponent
-            details={details}
-            getDetailsHandler={() => getDetailsHandler(ID)}
-          />
-        </div>
-        <div className={"flex flex-col gap-2"}>
-          <PackageDetails details={details} />
-          <VendorAndTripDetails details={details} />
-          <BillingDetailsComponent details={details} />
-        </div>
+        {isDetailsLoading ? (
+          <span className={"text-left pt-2"}>Loading...</span>
+        ) : !details ? (
+          <span className={"text-left pt-2"}>Something went wrong.</span>
+        ) : (
+          <>
+            <div className={"flex flex-col gap-2"}>
+              <EntityDetailsComponent details={details} />
+              <TimelineComponent
+                details={details}
+                getDetailsHandler={() => getDetailsHandler(ID)}
+              />
+            </div>
+            <div className={"flex flex-col gap-2"}>
+              <PackageDetails details={details} />
+              <VendorAndTripDetails details={details} />
+              <BillingDetailsComponent details={details} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -87,7 +106,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
 
   return (
-    <div className={"bg-white text-sm"}>
+    <div className={"bg-white text-sm rounded-md"}>
       <div className={"flex items-center justify-between border-b p-2"}>
         <div className={"flex items-center gap-2"}>
           <span className={""}>#{details?.wayBillNumber}</span>
@@ -158,7 +177,7 @@ const PackageDetails = ({ details }: { details: IOrder }) => {
   }, [showVendorPackages]);
 
   return (
-    <div className={"bg-white px-2"}>
+    <div className={"bg-white px-2 rounded-md"}>
       <MyTab
         activeTab={active}
         setActiveTab={(val: any) => setActive(val)}

@@ -4,12 +4,7 @@ import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
 import { OrderFormik, StepEnum } from "../helpers";
 import { Steps } from "antd";
-import {
-  BiddingTab,
-  CheckoutTab,
-  CourierSelectionTab,
-  PackageDetailsTab,
-} from "../tabs";
+import { BiddingTab, CheckoutTab, PackageDetailsTab } from "../tabs";
 import { OrderContext } from "../context";
 
 function ShipmentRequestPage() {
@@ -19,8 +14,6 @@ function ShipmentRequestPage() {
   const CurrentTabName = (() => {
     switch (currentStep) {
       case StepEnum.BIDDING:
-        return "Bidding";
-      case StepEnum.COURIER_SELECTION:
         return "Select Courier Company";
       case StepEnum.PACKAGE_DETAILS:
         return "Package Details";
@@ -34,10 +27,6 @@ function ShipmentRequestPage() {
     switch (currentStep) {
       case StepEnum.BIDDING:
         return <BiddingTab nextStepHandler={(index) => setStep(index)} />;
-      case StepEnum.COURIER_SELECTION:
-        return (
-          <CourierSelectionTab nextStepHandler={(index) => setStep(index)} />
-        );
       case StepEnum.PACKAGE_DETAILS:
         return (
           <PackageDetailsTab nextStepHandler={(index) => setStep(index)} />
@@ -58,7 +47,6 @@ function ShipmentRequestPage() {
   };
   return (
     <PageTemplate
-      isMobileView
       backLink={PageLinks.dashboard.list}
       title={"Courier Shipment Request"}
     >
@@ -72,10 +60,8 @@ function ShipmentRequestPage() {
           <div className={"flex flex-col gap-2"}>
             <Steps
               current={currentStep}
+              responsive={false}
               items={[
-                {
-                  title: "",
-                },
                 {
                   title: "",
                 },
@@ -88,7 +74,7 @@ function ShipmentRequestPage() {
               ]}
             />
             <div className={"flex flex-col gap-1"}>
-              <span className={"text-sm"}>Step {currentStep + 1} of 4</span>
+              <span className={"text-sm"}>Step {currentStep + 1} of 3</span>
               <span className={"font-medium text-xl"}>{CurrentTabName}</span>
             </div>
           </div>

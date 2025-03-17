@@ -14,13 +14,11 @@ import { Alert } from "antd";
 interface IProps {
   showCourierDetails?: boolean;
   calculateBill?: boolean;
-  showApproxWeight?: boolean;
   nextStepHandler?: (index?: StepEnum) => any;
 }
 function CourierPackageAndBillingDetails({
   showCourierDetails,
   calculateBill,
-  showApproxWeight,
   nextStepHandler,
 }: IProps) {
   const { biddingLists, getBillDetailsHandler } = useContext(OrderContext);
@@ -31,7 +29,8 @@ function CourierPackageAndBillingDetails({
   const haveTripValue = values?.sourceCountry && values?.destinationCountry;
   const haveSelectedDeliveryType = values?.vendor && values?.deliveryType;
   const ConfigIcon = getIconsHandler(AppIconType.CONFIGURE);
-  const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
+  const WeightIcon = getIconsHandler(AppIconType.WEIGHT);
+  const EditIcon = getIconsHandler(AppIconType.EDIT);
 
   const details = biddingLists?.find(
     (e) =>
@@ -55,7 +54,7 @@ function CourierPackageAndBillingDetails({
   }, [calculateBill]);
 
   return (
-    <div className={"flex flex-col bg-white rounded-md overflow-hidden"}>
+    <div className={"flex flex-col border rounded-md overflow-hidden"}>
       {haveTripValue && (
         <div className={"flex items-center justify-between gap-5 p-3"}>
           <div className={"flex flex-col gap-1"}>
@@ -74,52 +73,65 @@ function CourierPackageAndBillingDetails({
           </div>
         </div>
       )}
-      {showApproxWeight && (
-        <div
-          className={`flex  p-3 border-t items-center justify-between bg-white text-primary text-sm`}
-        >
-          <div>Approx. package weight</div>
-          <div className={"w-[50px]"}>{values?.weight} kg.</div>
-        </div>
-      )}
       {haveSelectedDeliveryType && showCourierDetails && (
         <>
           <div
-            onClick={() => {
-              nextStepHandler(StepEnum.COURIER_SELECTION);
-            }}
-            className={`flex cursor-pointer hover:bg-gray-50 p-3 border-t items-center justify-between bg-white text-primary`}
+            className={"flex items-center justify-between py-3 px-5 border-t"}
           >
             <div className={"flex items-center gap-2"}>
               {/*TODO: image*/}
               <div
                 className={
-                  "h-[40px] w-[40px] bg-gray-100 flex items-center justify-center text-xl rounded-md text-black"
+                  "h-[30px] w-[30px] bg-gray-100 flex items-center justify-center overflow-hidden rounded-md text-black"
                 }
               >
-                <ParcelIcon />
+                <img
+                  alt={`vendor-icon`}
+                  className={`w-full h-full`}
+                  src={`https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/7b/4c/8c/7b4c8cab-694f-deee-cd8d-0d26c3239626/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/460x0w.webp`}
+                />
               </div>
-              <div className={"flex flex-col gap-1 "}>
-                <span className={"text-green-500 text-[0.8rem]"}>
-                  {details?.deliveryOptions?.deliveryType?.name}
-                </span>
-                <span className={" text-[1rem] font-medium"}>
-                  {details?.vendor?.name}
-                </span>
+              <div className={"flex flex-col"}>
+                <span className={"font-medium"}>{details?.vendor?.name}</span>
               </div>
             </div>
-          </div>{" "}
-          <div
-            className={`flex  p-3 border-t items-center justify-between bg-white text-primary text-sm`}
-          >
-            <div>Total package weight</div>
-            <div className={"w-[50px]"}>{packageWeight} kg.</div>
+            <div>
+              <span className={"text-sm uppercase"}>
+                {details?.deliveryOptions?.deliveryType?.name}
+              </span>
+              <div className={"flex items-center gap-2 text-sm"}>
+                <WeightIcon />
+                <span>{details?.deliveryOptions?.rateSlab?.maxKG} kg.</span>
+              </div>
+            </div>
+          </div>
+          <div className={"flex flex-col gap-2 text-sm p-2 border-t"}>
+            <div
+              className={"flex justify-end text-blue-500 cursor-pointer"}
+              onClick={() => nextStepHandler(StepEnum.PACKAGE_DETAILS)}
+            >
+              <EditIcon />
+            </div>
+            <div className={`flex justify-between`}>
+              <div>Total approx. weight</div>
+              <div className={"flex items-center gap-2"}>
+                <WeightIcon />
+                <div>{packageWeight} kg.</div>
+              </div>
+            </div>
+            <div className={`flex justify-between `}>
+              <div>Total packages</div>
+              <div className={"flex items-center gap-2"}>
+                <WeightIcon />
+                <div>{packageWeight} kg.</div>
+              </div>
+            </div>
           </div>
         </>
       )}
       {calculateBill && (
         <div
-          className={`flex flex-col gap-2  p-3 border-t  bg-white text-gray-500 text-sm`}
+          className={`flex flex-col gap-2  p-3 border-t  text-gray-500 text-sm`}
         >
           <div className={"grid grid-cols-[1fr_50px]"}>
             <span className={""}>Base charge</span>

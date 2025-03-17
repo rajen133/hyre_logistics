@@ -22,7 +22,8 @@ export const PageLinks = {
   },
   activity: {
     list: "/order/activity",
-    details: (id: string) => `/order/activity/${id}`,
+    details: (id: string) => `/order/activity/${id}`, // for lg screen
+    details_new: (id: string) => `/order/activity/details/${id}`, // for sm screen
   },
   shipmentRequest: {
     create: "/order/shipment-request",

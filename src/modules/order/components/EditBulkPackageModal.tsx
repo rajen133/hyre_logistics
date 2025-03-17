@@ -34,7 +34,7 @@ function EditBulkPackageModal({
         initialValues={{
           _id: details?._id,
           itemsVendor: details?.itemsVendor?.map((e) => {
-            return OrderFormik.orderItemsValues(e);
+            return OrderFormik.itemsValues(e);
           }),
         }}
         onSubmit={onEditHandler}
@@ -118,7 +118,7 @@ function EditBulkPackageModal({
                           size={"middle"}
                           name={"Add"}
                           iconType={AppIconType.ADD}
-                          onClick={() => push(OrderFormik.orderItemsValues())}
+                          onClick={() => push(OrderFormik.itemsValues())}
                         />{" "}
                       </div>
                     </div>

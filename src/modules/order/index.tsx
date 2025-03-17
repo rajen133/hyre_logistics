@@ -17,6 +17,10 @@ function Index() {
       <Route path={"activity"} element={<ActivityPage />}>
         <Route path={`:${ParamsNames.ID}`} element={<ActivityDetailsPage />} />
       </Route>
+      <Route
+        path={`activity/details/:${ParamsNames.ID}`}
+        element={<ActivityDetailsPage />}
+      />
     </Route>
   );
 }

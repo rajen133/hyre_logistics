@@ -1,8 +1,5 @@
-import { lazy } from "react";
+import BiddingTab from "./BiddingTab";
+import CheckoutTab from "./CheckoutTab";
+import PackageDetailsTab from "./PackageDetailsTab";
 
-const BiddingTab = lazy(() => import("./BiddingTab"));
-const CheckoutTab = lazy(() => import("./CheckoutTab"));
-const CourierSelectionTab = lazy(() => import("./CourierSelectionTab"));
-const PackageDetailsTab = lazy(() => import("./PackageDetailsTab"));
-
-export { BiddingTab, CheckoutTab, CourierSelectionTab, PackageDetailsTab };
+export { BiddingTab, CheckoutTab, PackageDetailsTab };

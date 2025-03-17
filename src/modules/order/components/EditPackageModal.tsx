@@ -20,7 +20,7 @@ function EditPackageModal({
     useFormikContext<IUserPackageOrderPayload>();
   const onEditHandler = async () => {
     try {
-      await OrderFormik.customerItemValidationSchema.validate(
+      await OrderFormik.itemValidationSchema.validate(
         values?.itemsCustomer?.[selectedIndex],
         {
           abortEarly: false,

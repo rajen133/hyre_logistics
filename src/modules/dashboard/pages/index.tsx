@@ -1,5 +1,3 @@
-import { lazy } from "react";
+import DashboardPage from "./DashboardPage";
 
-const OrderPage = lazy(() => import("./DashboardPage"));
-
-export { OrderPage };
+export { DashboardPage };

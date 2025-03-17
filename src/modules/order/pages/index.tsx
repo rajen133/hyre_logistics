@@ -1,9 +1,7 @@
-import { lazy } from "react";
-
-const ShipmentRequestPage = lazy(() => import("./ShipmentRequestPage"));
-const ActivityPage = lazy(() => import("./ActivityPage"));
-const ActivityDetailsPage = lazy(() => import("./ActivityDetailsPage"));
-const CreateFITPage = lazy(() => import("./CreateFITPage"));
+import ShipmentRequestPage from "./ShipmentRequestPage";
+import ActivityPage from "./ActivityPage";
+import ActivityDetailsPage from "./ActivityDetailsPage";
+import CreateFITPage from "./CreateFITPage";
 
 export {
   ShipmentRequestPage,

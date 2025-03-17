@@ -16,13 +16,12 @@ export interface IOrderItems {
   weight: number;
 
   isHandleWithCare?: false; // TODO: implement this
+  quantityInBox?: number;
 
   serialNumber?: number;
   volumetricWeight?: number;
   chargeableWeight?: number;
-  quantityInBox?: number;
-  photoByCustomer: string[]; // TODO: add this
-  photoByVendor: string[]; // TODO: add this
+  photo: string[]; // TODO: add this
   remarks: string; // TODO: add this
   _id: string;
   comments: string[]; // TODO: add this
@@ -48,11 +47,13 @@ export interface IUserPackageOrderPayload {
   itemsVendor?: IOrderItems[];
   shipper: IShipper;
   specialInstructionByCustomer: string;
+
+  tempPackageItem: IOrderItems; // store the value on adding package
 }
 
 export interface IBiddingDeliveryOptions {
   deliveryType: IDeliveryType;
-  rateSlab: ICourierRateCharge[];
+  rateSlab: ICourierRateCharge;
   baseCharge: number;
   freightCharge: number;
   totalCharge: number;

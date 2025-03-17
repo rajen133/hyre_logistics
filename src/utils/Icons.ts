@@ -20,6 +20,7 @@ import {
   IoAddOutline,
   IoCheckmarkDoneCircle,
   IoCheckmarkDoneOutline,
+  IoSearch,
 } from "react-icons/io5";
 import { MdOutlineAddBox, MdOutlineDeleteSweep } from "react-icons/md";
 import { VscSettings } from "react-icons/vsc";
@@ -28,6 +29,7 @@ import { FiEdit } from "react-icons/fi";
 import { FaCheckDouble } from "react-icons/fa";
 import { AiOutlineMenu } from "react-icons/ai";
 import { IoIosArrowBack } from "react-icons/io";
+import { GiWeight } from "react-icons/gi";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -41,6 +43,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return VscSettings;
     case AppIconType.CHECK:
       return FaCheck;
+    case AppIconType.WEIGHT:
+      return GiWeight;
     case AppIconType.CHECK_CIRCLE:
       return GoCheckCircleFill;
     case AppIconType.EDIT:
@@ -57,6 +61,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiFlightTakeoffFill;
     case AppIconType.ADD:
       return IoAddOutline;
+    case AppIconType.SEARCH:
+      return IoSearch;
     case AppIconType.WALLET:
       return BiWallet;
     case AppIconType.RIGHT_ARROW:

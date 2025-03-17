@@ -27,7 +27,7 @@ function PageTemplate({
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
     <div
-      className={`flex flex-col h-full pt-10 px-10 gap-5 ${isMobileView && "items-center"}`}
+      className={`flex flex-col h-full sm:pt-10 pt-5 sm:px-10 px-5 gap-5 ${isMobileView && "items-center"}`}
     >
       {title && (
         <div className={"flex items-center justify-between"}>

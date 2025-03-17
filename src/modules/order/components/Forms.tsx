@@ -1,7 +1,7 @@
 import React, { useContext, useState } from "react";
 import { MyButton, MyInput, MyModal } from "components";
 import { FieldArray, useFormikContext } from "formik";
-import { AppIconType, IUserPackageOrderPayload } from "interfaces";
+import { AppIconType, IOrderItems, IUserPackageOrderPayload } from "interfaces";
 import { getCommodityOptions, getIconsHandler } from "utils";
 import { OrderFormik } from "../helpers";
 import { OptionContext } from "context";
@@ -32,6 +32,7 @@ export function PickupDetailsForm() {
           inputType={"text-area"}
           placeholder={"Enter instruction"}
           label={"Instruction"}
+          isRequired
         />
       </div>
     </div>
@@ -40,7 +41,7 @@ export function PickupDetailsForm() {
 
 export function ConsigneeForm() {
   return (
-    <div className={"bg-white rounded-md flex flex-col gap-4  p-4"}>
+    <div className={"flex flex-col gap-4"}>
       <MyInput
         name={`consignee.name`}
         isRequired
@@ -73,21 +74,25 @@ export function ConsigneeForm() {
             name={`consignee.address.street`}
             placeholder={"Enter street"}
             label={"Street"}
+            isRequired
           />{" "}
           <MyInput
             name={`consignee.address.city`}
             placeholder={"Enter city"}
             label={"City"}
+            isRequired
           />{" "}
           <MyInput
             name={`consignee.address.county`}
             placeholder={"Enter county"}
             label={"County"}
+            isRequired
           />{" "}
           <MyInput
             name={`consignee.address.postalCode`}
             placeholder={"Enter postal code"}
             label={"Postal code"}
+            isRequired
           />
         </div>
       </div>
@@ -97,7 +102,7 @@ export function ConsigneeForm() {
 
 export function ShipperForm() {
   return (
-    <div className={"bg-white rounded-md flex flex-col gap-4  p-4"}>
+    <div className={" flex flex-col gap-4"}>
       <MyInput
         name={`shipper.name`}
         isRequired
@@ -156,9 +161,75 @@ export function PickupAgentForm() {
   );
 }
 
-export function PackageForm() {
-  return <div></div>;
+export function PackageForm({ prefix }: { prefix?: string }) {
+  const {
+    options: { commodity },
+  } = useContext(OptionContext);
+  return (
+    <div className={"flex flex-col gap-5 "}>
+      <MyInput
+        name={`${prefix}.description`}
+        isRequired
+        placeholder={"Enter title"}
+        label={"Title"}
+      />{" "}
+      <MyInput
+        name={`${prefix}.commodity`}
+        isRequired
+        inputType={"select"}
+        options={getCommodityOptions(commodity)}
+        placeholder={"Select commodity"}
+        label={"Commodities type"}
+      />
+      <div className={"grid grid-cols-2 items-start gap-5 "}>
+        <MyInput
+          name={`${prefix}.weight`}
+          isRequired
+          inputType={"number"}
+          placeholder={"Eg: 1"}
+          label={"Approx. weight (kg.)"}
+        />{" "}
+        <MyInput
+          name={`${prefix}.quantityInBox`}
+          isRequired
+          inputType={"number"}
+          placeholder={"Eg: 1"}
+          label={"No. of items"}
+        />
+      </div>
+      <div className={"grid grid-cols-3 items-start gap-5 "}>
+        <MyInput
+          inputType={"number"}
+          name={`${prefix}.length`}
+          isRequired
+          placeholder={"eg: 10cm"}
+          label={"Length (cm)"}
+        />{" "}
+        <MyInput
+          inputType={"number"}
+          name={`${prefix}.breadth`}
+          isRequired
+          placeholder={"eg: 10cm"}
+          label={"Breadth (cm)"}
+        />{" "}
+        <MyInput
+          inputType={"number"}
+          name={`${prefix}.height`}
+          isRequired
+          placeholder={"eg: 10cm"}
+          label={"Height (cm)"}
+        />
+      </div>
+      <MyInput
+        name={`${prefix}.isHandleWithCare`}
+        isRequired
+        inputType={"checkbox"}
+        label={"Handle with care"}
+      />
+    </div>
+  );
 }
+
 export function PackageBulkForm() {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const {
@@ -240,7 +311,7 @@ export function PackageBulkForm() {
                 size={"middle"}
                 name={"Add"}
                 iconType={AppIconType.ADD}
-                onClick={() => push(OrderFormik.orderItemsValues())}
+                onClick={() => push(OrderFormik.itemsValues())}
               />{" "}
             </div>
           </div>
@@ -295,7 +366,7 @@ export function ManageConsigneeDetails() {
       )}
       {isOpen && (
         <MyModal title={"Consignee Details"} onCancel={() => setOpen(false)}>
-          <div className={"flex flex-col gap-2"}>
+          <div className={"flex flex-col gap-4"}>
             <ConsigneeForm />
             <MyButton
               name={"Submit"}
@@ -339,12 +410,12 @@ export function ManageShipperDetails() {
           iconType={AppIconType.ADD}
           variant={"text"}
           color={"blue"}
-          name={"Add consignee details"}
+          name={"Add shipper details"}
         />
       )}
       {isOpen && (
         <MyModal title={"Shipper Details"} onCancel={() => setOpen(false)}>
-          <div className={"flex flex-col gap-2"}>
+          <div className={"flex flex-col gap-4"}>
             <ShipperForm />
             <MyButton
               name={"Submit"}
@@ -357,3 +428,55 @@ export function ManageShipperDetails() {
     </>
   );
 }
+
+export const PackageItemDetails = ({
+  details,
+  onEditHandler,
+  onDeleteHandler,
+}: {
+  details: IOrderItems;
+  onEditHandler?: any;
+  onDeleteHandler?: any;
+}) => {
+  return (
+    <div
+      className={`flex flex-col gap-1 bg-bgSecondary rounded-md min-w-[250px] p-4 `}
+    >
+      <div className={"flex items-center justify-between"}>
+        <span className={"text-[1rem]"}>{details?.description}</span>
+        <div className={"flex items-center gap-2 text-sm"}>
+          {typeof onEditHandler === "function" && (
+            <span
+              className={"text-blue-500 cursor-pointer"}
+              onClick={() => {
+                onEditHandler();
+              }}
+            >
+              Edit
+            </span>
+          )}
+          {typeof onDeleteHandler === "function" && (
+            <span
+              className={"text-red-500 cursor-pointer"}
+              onClick={() => onDeleteHandler()}
+            >
+              Remove
+            </span>
+          )}
+        </div>
+      </div>
+      <div
+        className={
+          "flex items-center justify-between text-gray-500 text-sm gap-5"
+        }
+      >
+        <span>
+          approx. volume{" "}
+          {details?.length * details?.breadth * details?.height || 0} cm
+          <sup>3</sup>
+        </span>
+        <span>approx. weight {details?.weight}kg.</span>
+      </div>
+    </div>
+  );
+};

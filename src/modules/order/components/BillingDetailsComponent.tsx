@@ -33,7 +33,7 @@ function BillingDetailsComponent({ details }: { details: IOrder }) {
   return (
     <>
       {!isUser && (
-        <div className={"flex flex-col gap-2 bg-white p-2"}>
+        <div className={"flex flex-col gap-2 bg-white p-2 rounded-md"}>
           <div className={"flex flex-col gap-1 text-sm"}>
             {Object.keys(VendorBillingDetails)?.map((Key) => {
               const Value = VendorBillingDetails[Key];
@@ -48,7 +48,7 @@ function BillingDetailsComponent({ details }: { details: IOrder }) {
         </div>
       )}
       <div
-        className={`flex flex-col gap-2  p-3 bg-white text-gray-500 text-sm`}
+        className={`flex flex-col gap-2  p-3 bg-white text-gray-500 text-sm  rounded-md`}
       >
         <div className={"grid grid-cols-[auto_100px]"}>
           <span className={""}>Total Packages</span>

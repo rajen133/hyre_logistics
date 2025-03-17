@@ -55,7 +55,7 @@ const TimelineComponent = ({
     );
   };
   return (
-    <div className={"flex flex-col  bg-white w-full"}>
+    <div className={"flex flex-col  bg-white w-full rounded-md"}>
       <div className={"p-2 w-full flex flex-col gap-2"}>
         {packageNextCTA?.map((e, key) => {
           const isCancelType =
@@ -74,7 +74,7 @@ const TimelineComponent = ({
           );
         })}
       </div>
-      <div className={" pt-2 px-2 max-h-[400px] overflow-y-scroll"}>
+      <div className={" pt-2 px-2"}>
         <Timeline
           reverse
           mode={"left"}

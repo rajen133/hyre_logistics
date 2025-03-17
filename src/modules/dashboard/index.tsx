@@ -1,11 +1,11 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { OrderPage } from "./pages";
+import { DashboardPage } from "./pages";
 
 function Index() {
   return (
     <Route path="/">
-      <Route path={"admin"} element={<OrderPage />} />
+      <Route path={"admin"} element={<DashboardPage />} />
     </Route>
   );
 }

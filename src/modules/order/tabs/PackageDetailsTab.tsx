@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MyButton } from "components";
 import { FieldArray, useFormikContext } from "formik";
 import { AppIconType, IUserPackageOrderPayload } from "interfaces";
 import {
   CourierPackageAndBillingDetails,
   EditPackageModal,
+  PackageForm,
+  PackageItemDetails,
 } from "../components";
 import { OrderFormik, StepEnum } from "../helpers";
 
@@ -12,11 +14,47 @@ interface IProps {
   nextStepHandler?: (index: StepEnum) => any;
 }
 function PackageDetailsTab({ nextStepHandler }: IProps) {
-  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const { values, setFieldValue, errors } =
+    useFormikContext<IUserPackageOrderPayload>();
   const [addPackageModal, setAddPackageModal] = useState<number>();
+  const [editIndex, setEditIndex] = useState<number>();
+  console.log(errors);
+
+  useEffect(() => {
+    return () => {
+      setFieldValue("validateTempPackageItem", false);
+    };
+  }, []);
 
   const onSubmit = async () => {
     nextStepHandler(StepEnum.CHECKOUT);
+  };
+  const onAddPackage = async () => {
+    try {
+      const newItem = values?.tempPackageItem;
+      await setFieldValue("validateTempPackageItem", true);
+      await OrderFormik.itemValidationSchema.validate(newItem, {
+        abortEarly: false,
+      });
+
+      const updatedItems = [...values?.itemsCustomer];
+
+      if (typeof editIndex === "number") {
+        updatedItems[editIndex] = newItem;
+      } else {
+        updatedItems.unshift(newItem);
+      }
+      await setFieldValue("itemsCustomer", updatedItems);
+      await setFieldValue("tempPackageItem", OrderFormik.itemsValues());
+      await setFieldValue("validateTempPackageItem", false);
+    } catch (err) {
+    } finally {
+    }
+  };
+  const onEditPackage = async (index: number) => {
+    setEditIndex(index);
+    const selectedItems = values?.itemsCustomer?.find((e, key) => key == index);
+    await setFieldValue("tempPackageItem", selectedItems);
   };
   return (
     <div className={"flex flex-col gap-5"}>
@@ -26,66 +64,35 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
       />
       <FieldArray
         name={"itemsCustomer"}
-        render={({ insert, remove }) => (
+        render={({ remove }) => (
           <div className={"flex flex-col gap-2"}>
             <span className={" text-gray-500"}>Packages</span>
-            <div className={"bg-white rounded-md overflow-hidden"}>
+            <div className={"flex overflow-y-scroll gap-2"}>
               {values?.itemsCustomer?.map((e, key) => {
-                const isLast = values?.itemsCustomer?.length - 1 == key;
                 return (
-                  <div
+                  <PackageItemDetails
+                    onEditHandler={() => onEditPackage(key)}
+                    details={e}
+                    onDeleteHandler={() => {
+                      remove(key);
+                      setEditIndex(undefined);
+                    }}
                     key={key}
-                    className={`flex flex-col gap-1 bg-white p-4 ${!isLast && "border-b"}`}
-                  >
-                    <div className={"flex items-center justify-between"}>
-                      <span className={"text-[1rem]"}>{e?.description}</span>
-                      <div className={"flex items-center gap-2 text-sm"}>
-                        <span
-                          className={"text-blue-500 cursor-pointer"}
-                          onClick={() => {
-                            setAddPackageModal(key);
-                          }}
-                        >
-                          Edit
-                        </span>
-                        <span
-                          className={"text-red-500 cursor-pointer"}
-                          onClick={() => remove(key)}
-                        >
-                          Remove
-                        </span>
-                      </div>
-                    </div>
-                    <div
-                      className={
-                        "flex items-center justify-between text-gray-400 text-sm"
-                      }
-                    >
-                      <span>
-                        {e?.length}" x {e?.breadth}" x {e?.height}"
-                      </span>
-                      <span>up to {e?.weight}kg.</span>
-                    </div>
-                  </div>
+                  />
                 );
               })}
             </div>
-            <div>
-              <MyButton
-                size={"middle"}
-                iconType={AppIconType.ADD}
-                variant={"outlined"}
-                onClick={async () => {
-                  const index =
-                    values?.itemsCustomer?.length == 0
-                      ? 0
-                      : values?.itemsCustomer?.length - 1;
-
-                  await insert(index, OrderFormik.orderItemsValues());
-                  setAddPackageModal(index);
-                }}
-                name={"Add package"}
-              />
+            <div className={"flex flex-col gap-5 border p-3 rounded-md"}>
+              <PackageForm prefix={"tempPackageItem"} />
+              <div>
+                <MyButton
+                  block
+                  color={"blue"}
+                  onClick={() => onAddPackage()}
+                  iconType={AppIconType.ADD}
+                  name={"Add package"}
+                />
+              </div>
             </div>
             {typeof addPackageModal === "number" && (
               <EditPackageModal
