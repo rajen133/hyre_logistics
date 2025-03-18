@@ -1,5 +1,6 @@
 import {
   CountryType,
+  GenderEnum,
   IBadge,
   ICommodity,
   IConsignee,
@@ -8,6 +9,8 @@ import {
   IPaginateData,
   ISelectOption,
   IVendor,
+  KycDocumentTypeEnum,
+  KycStatusEnum,
 } from "interfaces";
 
 export const getVendorOptions = (options: IVendor[]): ISelectOption[] => {
@@ -81,5 +84,66 @@ export const getWeightRangeOptions = (): ISelectOption[] => {
     { label: "Up to 60 kg", value: 60 },
     { label: "Up to 70 kg", value: 70 },
     { label: "Up to 100 kg", value: 100 },
+  ];
+};
+
+export const getGenderOptions = (): ISelectOption[] => {
+  return [
+    {
+      label: "Male",
+      value: GenderEnum.MALE,
+    },
+    {
+      label: "Female",
+      value: GenderEnum.FEMALE,
+    },
+    {
+      label: "Other",
+      value: GenderEnum.OTHER,
+    },
+  ];
+};
+export const getKycDocumentTypeOptions = (): ISelectOption[] => {
+  return [
+    {
+      label: "Citizenship",
+      value: KycDocumentTypeEnum.CITIZENSHIP,
+    },
+    {
+      label: "PAN",
+      value: KycDocumentTypeEnum.PAN,
+    },
+    {
+      label: "License",
+      value: KycDocumentTypeEnum.LICENSE,
+    },
+    {
+      label: "National Id",
+      value: KycDocumentTypeEnum.NATIONAL_ID,
+    },
+    {
+      label: "Voter Id",
+      value: KycDocumentTypeEnum.VOTER_ID,
+    },
+    {
+      label: "Passport",
+      value: KycDocumentTypeEnum.PASSPORT,
+    },
+  ];
+};
+export const getKycStatusOptions = (): ISelectOption[] => {
+  return [
+    {
+      label: "Verified",
+      value: KycStatusEnum.VERIFIED,
+    },
+    {
+      label: "Failed",
+      value: KycStatusEnum.FAILED,
+    },
+    {
+      label: "Rejected",
+      value: KycStatusEnum.REJECTED,
+    },
   ];
 };

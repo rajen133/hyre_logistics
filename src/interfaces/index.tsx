@@ -4,3 +4,4 @@ export * from "./cargo.interface";
 export * from "./orders.interface";
 export * from "./user.interface";
 export * from "./activity.interface";
+export * from "./kyc.interface";

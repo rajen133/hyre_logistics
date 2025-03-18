@@ -36,6 +36,10 @@ export const PageLinks = {
   },
   kyc: {
     list: "/kyc",
+    my: "/kyc/my",
+    edit: "/kyc/edit",
+    details: (id: string) => `/kyc/${id}`, // for lg screen
+    details_new: (id: string) => `/kyc/details/${id}`, // for sm screen
   },
   wallet: {
     list: "/wallet",

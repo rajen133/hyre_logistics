@@ -32,6 +32,7 @@ export interface ICallbackFunction {
 }
 
 export interface IPaginateData<T> {
+  kycs: any; // TODO: remove it.
   docs: T[];
   totalDocs: number;
   offset: number;

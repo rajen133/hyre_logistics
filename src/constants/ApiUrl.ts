@@ -61,6 +61,14 @@ export default {
       `/api/v1/courier-rate/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/courier-rate/delete/${id}`,
   },
+  kyc: {
+    get_lists: `/api/v1/kyc`,
+    get_my: `/api/v1/kyc/my`,
+    get_details: (id: string) => `/api/v1/kyc/detail/${id}`,
+    post_save: "/api/v1/kyc/",
+    put_update: "/api/v1/kyc/",
+    put_updateStatus: (cId: string) => `/api/v1/kyc/action/${cId}`,
+  },
   userOrder: {
     get_bidList: (srcCountry: string, destCountry: string, weight: number) =>
       `/api/v1/package/bid-list/${srcCountry}/${destCountry}/${weight}`,
