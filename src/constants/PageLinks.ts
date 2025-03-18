@@ -17,6 +17,11 @@ export const PageLinks = {
     courierRate: "/vendor/courier-rate",
     edit: (id: string) => `/vendor/edit/${id}`,
   },
+  coupon: {
+    list: "/setup/coupon",
+    create: "/setup/coupon/create",
+    edit: (id: string) => `/setup/coupon/edit/${id}`,
+  },
   parcel: {
     list: "/parcel",
   },

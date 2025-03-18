@@ -26,36 +26,19 @@ function PageTemplate({
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
-    <div
-      className={`flex flex-col h-full sm:pt-10 pt-5 sm:px-10 px-5 gap-5 ${isMobileView && "items-center"}`}
-    >
+    <div className={`flex flex-col h-full sm:pt-10 pt-5 sm:px-10 px-5 gap-5 `}>
       {title && (
-        <div className={"flex items-center justify-between"}>
-          <div className={"flex items-center gap-2 h-full"}>
+        <div className={"flex items-center justify-between "}>
+          <div className={"flex items-center gap-2 "}>
             {backLink && (
               <div
                 onClick={() => navigate(backLink)}
-                className={"h-full cursor-pointer "}
+                className={" cursor-pointer "}
               >
                 <BackIcon className={"text-[25px] text-black"} />
               </div>
             )}
-            <div>
-              <div className={"flex items-center gap-1"}>
-                {breadcrumb?.map((e, key) => {
-                  return (
-                    <div
-                      onClick={() => e?.path && navigate(e?.path)}
-                      className={`flex items-center text-[1rem] cursor-pointer text-gray-500 ${e?.path && "hover:text-blue-500"}`}
-                      key={key}
-                    >
-                      <span>{e?.name} / </span>
-                    </div>
-                  );
-                })}
-              </div>
-              <span className={"font-bold text-[20px]"}>{title}</span>
-            </div>
+            <span className={"font-bold text-[20px]"}>{title}</span>
           </div>
           <div className={"flex items-center gap-3 h-full"}>
             {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
@@ -75,7 +58,7 @@ const ActiveInactiveSwitchComponent = () => {
   return (
     <div
       className={
-        "flex items-center bg-gray-100 px-2 rounded-md cursor-pointer text-[0.9rem] h-[40px]"
+        "flex items-center bg-gray-100 px-2 rounded-md cursor-pointer text-[0.9rem] h-[35px]"
       }
     >
       <div

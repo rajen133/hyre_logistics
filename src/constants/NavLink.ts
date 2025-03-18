@@ -87,6 +87,13 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.LOGISTICS,
     children: [
       {
+        name: "Coupon",
+        description:
+          "Configure and manage different delivery methods available for shipments.",
+        path: PageLinks.coupon.list,
+        canAccessBy: UserType.HYRE,
+      },
+      {
         name: "Delivery Type",
         description:
           "Configure and manage different delivery methods available for shipments.",

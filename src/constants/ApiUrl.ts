@@ -52,6 +52,15 @@ export default {
       `/api/v1/commodity/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/commodity/delete/${id}`,
   },
+  coupon: {
+    get_lists: "/api/v1/coupon",
+    get_details: (id: string) => `/api/v1/coupon/detail/${id}`,
+    post_save: "/api/v1/coupon",
+    put_update: "/api/v1/coupon",
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/coupon/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/coupon/delete/${id}`,
+  },
   courierRate: {
     get_lists: (vendor: string) => `/api/v1/courier-rate/${vendor}`,
     get_details: (id: string) => `/api/v1/courier-rate/detail/${id}`,

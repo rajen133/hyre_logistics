@@ -1,4 +1,4 @@
-import { IBadge, IDeliveryType } from "interfaces";
+import { IBadge, ICoupon, IDeliveryType, ServiceEnum } from "interfaces";
 import * as yup from "yup";
 export const DeliveryTypeFormik = {
   initialValue: (values?: Partial<IDeliveryType>) => {
@@ -32,5 +32,33 @@ export const BadgeFormik = {
     description: yup.string().required(" "),
     icon: yup.string(),
     benchmark: yup.array().of(yup.string()),
+  }),
+};
+export const CouponFormik = {
+  initialValue: (values?: Partial<ICoupon>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      code: values?.code,
+      vendor: values?.vendor || [],
+      forAllVendorUnderService: values?.forAllVendorUnderService || false,
+      service: values?.service || ServiceEnum.HYRE,
+      validFrom: values?.validFrom,
+      validUntil: values?.validUntil,
+      totalQuantity: values?.totalQuantity,
+      discountPrice: values?.discountPrice,
+      perCustomerUsage: values?.perCustomerUsage,
+      condition: {
+        minimumSpendCondition: values?.condition?.minimumSpendCondition, // only applicable if customer spend minimum X
+        onlyOnFirstOrder: values?.condition?.onlyOnFirstOrder || false, // only applicable if the customer applied for the first order
+      },
+    };
+  },
+  validationSchema: yup.object().shape({
+    code: yup.string().required(" "),
+    validFrom: yup.string().required(" "),
+    validUntil: yup.string().required(" "),
+    totalQuantity: yup.number().min(0, " ").required(" "),
+    discountPrice: yup.number().min(0, " ").required(" "),
+    perCustomerUsage: yup.number().min(0, " ").required(" "),
   }),
 };

@@ -2,8 +2,10 @@ import React from "react";
 import { Route } from "react-router-dom";
 import {
   BadgePage,
+  CouponPage,
   DeliveryTypePage,
   EditBadgePage,
+  EditCouponPage,
   EditDeliveryTypePage,
 } from "./pages";
 import ContextProvider from "./context";
@@ -24,6 +26,11 @@ function Index() {
         <Route path={""} element={<BadgePage />} />
         <Route path={"create"} element={<EditBadgePage />} />
         <Route path={`edit/:${ParamsNames.ID}`} element={<EditBadgePage />} />
+      </Route>{" "}
+      <Route path="coupon">
+        <Route path={""} element={<CouponPage />} />
+        <Route path={"create"} element={<EditCouponPage />} />
+        <Route path={`edit/:${ParamsNames.ID}`} element={<EditCouponPage />} />
       </Route>
     </Route>
   );
