@@ -6,17 +6,23 @@ import { getCommodityOptions, getIconsHandler } from "utils";
 import { OrderFormik } from "../helpers";
 import { OptionContext } from "context";
 
-export function PickupDetailsForm() {
+export function PickupDetailsForm({
+  hideSelfDropField,
+}: {
+  hideSelfDropField?: boolean;
+}) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   return (
     <div className={"flex flex-col"}>
-      <div className={" p-4 flex items-center justify-between border-b"}>
-        <MyInput
-          label={"Self drop-off at courier"}
-          inputType={"checkbox"}
-          name={`isSelfDrop`}
-        />
-      </div>
+      {!hideSelfDropField && (
+        <div className={" p-4 flex items-center justify-between border-b"}>
+          <MyInput
+            label={"Self drop-off at courier"}
+            inputType={"checkbox"}
+            name={`isSelfDrop`}
+          />
+        </div>
+      )}
       <div className={"flex flex-col w-full p-4 gap-4"}>
         {!values?.isSelfDrop && (
           <MyInput
@@ -175,7 +181,6 @@ export function PackageForm({ prefix }: { prefix?: string }) {
       />{" "}
       <MyInput
         name={`${prefix}.commodity`}
-        isRequired
         inputType={"select"}
         options={getCommodityOptions(commodity)}
         placeholder={"Select commodity"}

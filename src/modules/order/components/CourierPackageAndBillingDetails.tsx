@@ -37,7 +37,7 @@ function CourierPackageAndBillingDetails({
       e?.vendor?._id == values?.vendor &&
       e?.deliveryOptions?.deliveryType?._id === values?.deliveryType,
   );
-  const packageWeight = calculatePackageWeight(values);
+  const packageWeight = calculatePackageWeight(values?.itemsCustomer);
 
   useEffect(() => {
     if (!calculateBill) return;
@@ -122,8 +122,7 @@ function CourierPackageAndBillingDetails({
             <div className={`flex justify-between `}>
               <div>Total packages</div>
               <div className={"flex items-center gap-2"}>
-                <WeightIcon />
-                <div>{packageWeight} kg.</div>
+                <div>{values?.itemsCustomer?.length}</div>
               </div>
             </div>
           </div>

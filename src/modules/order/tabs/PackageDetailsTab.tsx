@@ -4,7 +4,6 @@ import { FieldArray, useFormikContext } from "formik";
 import { AppIconType, IUserPackageOrderPayload } from "interfaces";
 import {
   CourierPackageAndBillingDetails,
-  EditPackageModal,
   PackageForm,
   PackageItemDetails,
 } from "../components";
@@ -14,11 +13,9 @@ interface IProps {
   nextStepHandler?: (index: StepEnum) => any;
 }
 function PackageDetailsTab({ nextStepHandler }: IProps) {
-  const { values, setFieldValue, errors } =
+  const { values, setFieldValue } =
     useFormikContext<IUserPackageOrderPayload>();
-  const [addPackageModal, setAddPackageModal] = useState<number>();
   const [editIndex, setEditIndex] = useState<number>();
-  console.log(errors);
 
   useEffect(() => {
     return () => {
@@ -94,12 +91,6 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
                 />
               </div>
             </div>
-            {typeof addPackageModal === "number" && (
-              <EditPackageModal
-                selectedIndex={addPackageModal}
-                onClose={() => setAddPackageModal(undefined)}
-              />
-            )}
           </div>
         )}
       />

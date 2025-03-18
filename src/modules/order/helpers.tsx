@@ -97,7 +97,7 @@ export const OrderFormik = {
       deliveryType: values?.deliveryType,
       sourceCountry: values?.sourceCountry,
       destinationCountry: values?.destinationCountry,
-      isSelfDrop: values?.isSelfDrop || false,
+      isSelfDrop: true,
       pickupTimeSlot: values?.pickupTimeSlot,
       consignee: {
         name: values?.consignee?.name,
@@ -114,6 +114,8 @@ export const OrderFormik = {
         address: values?.shipper?.address,
       },
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
+      tempPackageItem: OrderFormik.itemsValues(),
+      validateTempPackageItem: false,
     };
   },
   pickupDetailsValidationSchema: yup.object().shape({
@@ -204,8 +206,8 @@ export const OrderFormik = {
   }),
 };
 
-export const calculatePackageWeight = (formValue: IUserPackageOrderPayload) => {
-  return formValue?.itemsCustomer?.reduce((previousValue, currentValue) => {
+export const calculatePackageWeight = (orderItems: IOrderItems[]) => {
+  return orderItems?.reduce((previousValue, currentValue) => {
     return previousValue + currentValue?.weight;
   }, 0);
 };

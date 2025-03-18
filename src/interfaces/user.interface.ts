@@ -1,4 +1,5 @@
 import { CountryType, KycStatusEnum, UserType } from "./enum.interface";
+import { IVendor } from "./cargo.interface";
 
 export interface IUser {
   displayPicture: string;
@@ -14,6 +15,7 @@ export interface IUser {
   userType: UserType;
   username: string;
   _id: string;
+  vendor?: IVendor;
 }
 
 export interface IConsignee {

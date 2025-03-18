@@ -6,9 +6,13 @@ import { calculatePackageWeight, OrderFormik } from "../helpers";
 
 import { OrderContext } from "../context";
 import { FITOrderForm } from "../components";
-import { IUserPackageOrderPayload } from "interfaces";
-import { getDeliveryTypeOptions } from "utils";
-import { useApiManager } from "hooks";
+import {
+  AppIconType,
+  IFreightCharge,
+  IUserPackageOrderPayload,
+} from "interfaces";
+import { getDeliveryTypeOptions, getIconsHandler } from "utils";
+import { useApiManager, useAuthorization } from "hooks";
 
 function CreateFITPage() {
   const { createFITOrderHandler } = useContext(OrderContext);
@@ -34,6 +38,7 @@ function CreateFITPage() {
       <Formik
         enableReinitialize
         initialValues={OrderFormik.fitValues({})}
+        // validationSchema={OrderFormik.validationSchema}
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
@@ -50,8 +55,17 @@ function CreateFITPage() {
 const ConfirmModal = ({ closeHandler }: { closeHandler: any }) => {
   const { values, handleSubmit } = useFormikContext<IUserPackageOrderPayload>();
   const { getDeliveryTypeHandler, deliveryTypes } = useApiManager();
+  const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>(
+    {},
+  );
+
+  const { currentVendorId } = useAuthorization();
+  const { getBillDetailsHandler } = useContext(OrderContext);
+  const WeightIcon = getIconsHandler(AppIconType.WEIGHT);
+  const packageWeight = calculatePackageWeight(values?.itemsVendor);
+
   const totalWeight = useMemo(() => {
-    return calculatePackageWeight(values) || 0;
+    return calculatePackageWeight(values?.itemsVendor) || 0;
   }, [values?.itemsVendor]);
   useEffect(() => {
     (async () => {
@@ -62,21 +76,70 @@ const ConfirmModal = ({ closeHandler }: { closeHandler: any }) => {
       );
     })();
   }, [values?.sourceCountry, values?.destinationCountry, totalWeight]);
+  useEffect(() => {
+    if (!values?.deliveryType) return;
+    (async () => {
+      const data = await getBillDetailsHandler({
+        vendor: currentVendorId,
+        deliveryType: values?.deliveryType,
+        sourceCountry: values?.sourceCountry,
+        destinationCountry: values?.destinationCountry,
+        weight: packageWeight,
+      });
+      setFreightCharge(data);
+    })();
+  }, [values?.deliveryType]);
   return (
     <MyModal onCancel={closeHandler} title={"Confirm Order Details"}>
       <div className={"flex flex-col gap-5 mt-5"}>
-        {deliveryTypes?.docs?.length > 0 && (
-          <>
-            <MyInput
-              name={"deliveryType"}
-              label={"Delivery type"}
-              inputType={"select"}
-              isRequired
-              placeholder={"Select delivery type"}
-              options={getDeliveryTypeOptions(deliveryTypes?.docs)}
-            />
-            <MyButton name={"Confirm"} onClick={() => handleSubmit()} />
-          </>
+        <MyInput
+          name={"deliveryType"}
+          label={"Delivery type"}
+          inputType={"select"}
+          isRequired
+          placeholder={"Select delivery type"}
+          options={getDeliveryTypeOptions(deliveryTypes?.docs)}
+        />
+
+        {values?.deliveryType && (
+          <div className={"flex flex-col gap-2  border rounded-md"}>
+            <div className={"flex flex-col gap-2 p-2 text-sm"}>
+              <div className={`flex justify-between`}>
+                <div>Total approx. weight</div>
+                <div className={"flex items-center gap-2"}>
+                  <WeightIcon />
+                  <div>{packageWeight} kg.</div>
+                </div>
+              </div>
+              <div className={`flex justify-between `}>
+                <div>Total packages</div>
+                <div className={"flex items-center gap-2"}>
+                  <div>{values?.itemsVendor?.length}</div>
+                </div>
+              </div>
+            </div>
+            <div
+              className={`flex flex-col gap-2 border-t pt-2 p-2  text-gray-500 text-sm`}
+            >
+              <div className={"grid grid-cols-[1fr_50px]"}>
+                <span className={""}>Base charge</span>
+                <span>Rs. {freightCharge?.baseCharge}</span>
+              </div>
+              <div className={"grid grid-cols-[1fr_50px] pb-2"}>
+                <span>Freight charge</span>
+                <span>Rs. {freightCharge?.freightCharge}</span>
+              </div>
+              <div
+                className={
+                  "grid grid-cols-[1fr_50px] border-t py-2 text-primary"
+                }
+              >
+                <span>Total freight charge</span>
+                <span>Rs. {freightCharge?.totalFreightCharge}</span>
+              </div>
+              <MyButton onClick={() => handleSubmit()} name={"Confirm"} />
+            </div>
+          </div>
         )}
       </div>
     </MyModal>
