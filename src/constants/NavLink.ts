@@ -9,7 +9,7 @@ export const NavLink: INavigationItem[] = [
     showInMenu: true,
   },
   {
-    name: "New Request",
+    name: "New",
     path: PageLinks.shipmentRequest.create,
     icon: AppIconType.ADD_BOX,
     showInMenu: true,
@@ -20,10 +20,15 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,
     showInMenu: true,
-    canAccessBy: UserType.USER,
+    canAccessBy: [
+      UserType.USER,
+      UserType.INTERNATIONAL_CARGO_VENDOR,
+      UserType.HYRE,
+    ],
   },
+
   {
-    name: "Wallet",
+    name: "Transactions",
     icon: AppIconType.WALLET,
     path: PageLinks.deliveryType.list,
     showInMenu: true,

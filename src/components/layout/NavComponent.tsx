@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavLink } from "constant";
 import { getIconsHandler } from "utils";
 import { AppIconType, INavigationItem } from "interfaces";
@@ -7,6 +7,7 @@ import { NavLink as RouterNavLink } from "react-router-dom";
 import { useAppContext } from "context";
 import { useAuthorization } from "hooks";
 import Logo from "assets/logo.jpg";
+import { EditUserProfile } from "contents";
 
 function NavComponent() {
   const { canAccess } = useAuthorization();
@@ -87,53 +88,62 @@ const MoreMenuNavigation = ({ links }: { links: INavigationItem[] }) => {
   } = useAppContext();
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { userDetails } = useAppContext();
+  const [isEditProfile, setEditProfile] = useState(false);
 
   return (
-    <div className={"flex flex-col max-w-[200px]"}>
-      <div className="max-w-sm rounded-lg overflow-hidden bg-bgSecondary gap-2 p-2 flex flex-col items-center">
-        {/* Profile Image */}
-        <img
-          className="w-16 h-16 rounded-full object-cover"
-          src="https://randomuser.me/api/portraits/men/1.jpg" // TODO: Replace with the user's profile image URL
-          alt="User profile"
-        />
+    <>
+      <div className={"flex flex-col max-w-[200px]"}>
+        <div className="max-w-sm rounded-lg overflow-hidden bg-bgSecondary gap-2 p-2 flex flex-col items-center">
+          {/* Profile Image */}
+          <img
+            className="w-16 h-16 rounded-full object-cover"
+            src="https://randomuser.me/api/portraits/men/1.jpg" // TODO: Replace with the user's profile image URL
+            alt="User profile"
+          />
 
-        {/* User Name */}
-        <span className="text-lg font-semibold text-gray-800 text-center leading-6 ">{`${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`}</span>
+          {/* User Name */}
+          <span className="text-lg font-semibold text-gray-800 text-center leading-6 ">{`${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`}</span>
 
-        {/* Edit Profile Icon */}
-        <div className="absolute top-4 text-lg right-4 text-gray-500 hover:text-gray-800 cursor-pointer">
-          <EditIcon />
-        </div>
-
-        {/* Referral Code */}
-        <div className="flex items-center gap-2 text-gray-600">
-          <span className="font-medium">Referral Code:</span>
-          <span className="text-blue-500 uppercase">
-            {userDetails?.referralCode}
-          </span>
-        </div>
-      </div>
-      {links.map((e, key) => {
-        return (
-          <RouterNavLink
-            className={`flex items-center justify-between cursor-pointer px-4 py-2 rounded-md  hover:bg-bgSecondary text-black hover:text-black`}
-            key={key}
-            to={e?.path}
+          {/* Edit Profile Icon */}
+          <div
+            onClick={() => setEditProfile(true)}
+            className="absolute top-4 text-lg right-4 text-gray-500 hover:text-gray-800 cursor-pointer"
           >
-            {e?.name}
-          </RouterNavLink>
-        );
-      })}
-      <div
-        onClick={async () => {
-          await logoutHandler();
-        }}
-        className={`flex items-center justify-between cursor-pointer  px-4 py-2 rounded-md hover:bg-bgSecondary border-t mt-2`}
-      >
-        <span className={"text-[14px] font-medium"}>Logout</span>{" "}
+            <EditIcon />
+          </div>
+
+          {/* Referral Code */}
+          <div className="flex items-center gap-2 text-gray-600">
+            <span className="font-medium">Referral Code:</span>
+            <span className="text-blue-500 uppercase">
+              {userDetails?.referralCode}
+            </span>
+          </div>
+        </div>
+        {links.map((e, key) => {
+          return (
+            <RouterNavLink
+              className={`flex items-center justify-between cursor-pointer px-4 py-2 rounded-md  hover:bg-bgSecondary text-black hover:text-black`}
+              key={key}
+              to={e?.path}
+            >
+              {e?.name}
+            </RouterNavLink>
+          );
+        })}
+        <div
+          onClick={async () => {
+            await logoutHandler();
+          }}
+          className={`flex items-center justify-between cursor-pointer  px-4 py-2 rounded-md hover:bg-bgSecondary border-t mt-2`}
+        >
+          <span className={"text-[14px] font-medium"}>Logout</span>{" "}
+        </div>
       </div>
-    </div>
+      {isEditProfile && (
+        <EditUserProfile onClose={() => setEditProfile(false)} />
+      )}
+    </>
   );
 };
 

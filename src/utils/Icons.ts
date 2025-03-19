@@ -1,7 +1,7 @@
 import { AppIconType } from "interfaces";
 import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
-import { LuBox, LuCircleCheckBig } from "react-icons/lu";
+import { LuBox, LuCircleCheckBig, LuDownload } from "react-icons/lu";
 import {
   RiApps2AiFill,
   RiFlightTakeoffFill,
@@ -20,6 +20,7 @@ import {
   IoAddOutline,
   IoCheckmarkDoneCircle,
   IoCheckmarkDoneOutline,
+  IoReceiptOutline,
   IoSearch,
 } from "react-icons/io5";
 import { MdOutlineAddBox, MdOutlineDeleteSweep } from "react-icons/md";
@@ -43,6 +44,10 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return VscSettings;
     case AppIconType.CHECK:
       return FaCheck;
+    case AppIconType.RECEIPT:
+      return IoReceiptOutline;
+    case AppIconType.DOWNLOAD:
+      return LuDownload;
     case AppIconType.WEIGHT:
       return GiWeight;
     case AppIconType.CHECK_CIRCLE:
