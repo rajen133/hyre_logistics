@@ -9,28 +9,89 @@ import {
   EditDeliveryTypePage,
 } from "./pages";
 import ContextProvider from "./context";
-import { ParamsNames } from "interfaces";
+import { ParamsNames, UserType } from "interfaces";
+import { AccessComponent } from "components";
 
 function Index() {
   return (
     <Route path={"setup/"} element={<ContextProvider />}>
       <Route path="delivery-type">
-        <Route path={""} element={<DeliveryTypePage />} />
-        <Route path={"create"} element={<EditDeliveryTypePage />} />
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <DeliveryTypePage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={"create"}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditDeliveryTypePage />
+            </AccessComponent>
+          }
+        />
         <Route
           path={`edit/:${ParamsNames.ID}`}
-          element={<EditDeliveryTypePage />}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditDeliveryTypePage />
+            </AccessComponent>
+          }
         />
       </Route>
       <Route path="badge">
-        <Route path={""} element={<BadgePage />} />
-        <Route path={"create"} element={<EditBadgePage />} />
-        <Route path={`edit/:${ParamsNames.ID}`} element={<EditBadgePage />} />
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <BadgePage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={"create"}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditBadgePage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={`edit/:${ParamsNames.ID}`}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditBadgePage />
+            </AccessComponent>
+          }
+        />
       </Route>{" "}
       <Route path="coupon">
-        <Route path={""} element={<CouponPage />} />
-        <Route path={"create"} element={<EditCouponPage />} />
-        <Route path={`edit/:${ParamsNames.ID}`} element={<EditCouponPage />} />
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <CouponPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={"create"}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditCouponPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={`edit/:${ParamsNames.ID}`}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditCouponPage />
+            </AccessComponent>
+          }
+        />
       </Route>
     </Route>
   );

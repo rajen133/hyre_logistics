@@ -1,16 +1,45 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { EditVendorPage, VendorPage, EditCourierRatePage } from "./pages";
+import { EditCourierRatePage, EditVendorPage, VendorPage } from "./pages";
 import ContextProvider from "./context";
-import { ParamsNames } from "interfaces";
+import { ParamsNames, UserType } from "interfaces";
+import { AccessComponent } from "components";
 
 function Index() {
   return (
     <Route path={"vendor/"} element={<ContextProvider />}>
-      <Route path={""} element={<VendorPage />} />
-      <Route path={"create"} element={<EditVendorPage />} />
-      <Route path={`edit/:${ParamsNames.ID}`} element={<EditVendorPage />} />
-      <Route path={`courier-rate`} element={<EditCourierRatePage />} />
+      <Route
+        path={""}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <VendorPage />
+          </AccessComponent>
+        }
+      />
+      <Route
+        path={"create"}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <EditVendorPage />
+          </AccessComponent>
+        }
+      />
+      <Route
+        path={`edit/:${ParamsNames.ID}`}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <EditVendorPage />
+          </AccessComponent>
+        }
+      />
+      <Route
+        path={`courier-rate`}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <EditCourierRatePage />
+          </AccessComponent>
+        }
+      />
     </Route>
   );
 }

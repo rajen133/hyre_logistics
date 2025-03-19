@@ -79,9 +79,13 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <Input.OTP
             {...field}
+            type={"text"}
             status={isError ? "error" : undefined}
             size={inputSize}
-            className={"bg-transparent"}
+            variant={"filled"}
+            className={
+              "rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500"
+            }
             length={props?.otpLength}
             onChange={(e) => handleChange(e)}
           />

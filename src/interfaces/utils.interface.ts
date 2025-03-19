@@ -4,10 +4,8 @@ import * as React from "react";
 
 export interface INavigationItem {
   name: string; // Navigation title
-  description?: string; // Description of the navigation item
   path?: string; // Page link
   icon?: AppIconType;
-  children?: INavigationItem[];
   showInMenu?: boolean; // show in tab; not inside more
   canAccessBy?: UserType[] | UserType; // User role required for access
 }

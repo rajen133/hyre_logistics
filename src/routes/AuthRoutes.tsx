@@ -3,7 +3,6 @@ import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router-dom";
 
 import {
   SetupRoute,
-  ParcelRoute,
   KYCRoute,
   DashboardRoute,
   AuthenticationRoute,
@@ -11,8 +10,8 @@ import {
   OrderRoute,
 } from "../modules";
 import { useAppContext } from "context";
-import { MyLoader } from "components";
 import { PageLinks } from "constant";
+import { NotFoundComponent } from "components";
 
 export default function AuthRoute() {
   return (
@@ -23,11 +22,11 @@ export default function AuthRoute() {
       <Route path="/" element={<PrivateRouteComponent />}>
         {SetupRoute()}
         {DashboardRoute()}
-        {ParcelRoute()}
         {KYCRoute()}
         {OrderRoute()}
         {VendorRoute()}
       </Route>
+      <Route path={"*"} element={<NotFoundComponent />} />
     </Routes>
   );
 }

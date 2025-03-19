@@ -9,9 +9,23 @@ export const NavLink: INavigationItem[] = [
     showInMenu: true,
   },
   {
-    name: "Order",
+    name: "New Request",
     path: PageLinks.shipmentRequest.create,
     icon: AppIconType.ADD_BOX,
+    showInMenu: true,
+    canAccessBy: UserType.USER,
+  },
+  {
+    name: "Activity",
+    path: PageLinks.activity.list,
+    icon: AppIconType.PARCEL,
+    showInMenu: true,
+    canAccessBy: UserType.USER,
+  },
+  {
+    name: "Wallet",
+    icon: AppIconType.WALLET,
+    path: PageLinks.deliveryType.list,
     showInMenu: true,
     canAccessBy: UserType.USER,
   },
@@ -23,19 +37,6 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.INTERNATIONAL_CARGO_VENDOR,
   },
   {
-    name: "Parcel",
-    path: PageLinks.activity.list,
-    icon: AppIconType.PARCEL,
-    showInMenu: true,
-  },
-  {
-    name: "KYC",
-    path: PageLinks.kyc.my,
-    icon: AppIconType.KYC,
-    showInMenu: true,
-    canAccessBy: UserType.HYRE,
-  },
-  {
     name: "KYC Requests",
     path: PageLinks.kyc.list,
     icon: AppIconType.KYC,
@@ -43,69 +44,38 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.HYRE,
   },
   {
-    name: "Customer & Vendor Management",
-    icon: AppIconType.CUSTOMER,
-    children: [
-      {
-        name: "Manage Customer",
-        description:
-          "Maintain customer profiles, including contact details and account status.",
-        path: PageLinks.deliveryType.list,
-        canAccessBy: UserType.HYRE,
-      },
-      {
-        name: "Manage Vendor",
-        description:
-          "Maintain vendor profiles, including contact details and account status.",
-        path: PageLinks.vendor.list,
-        canAccessBy: UserType.HYRE,
-      },
-      {
-        name: "Manage Courier Rate",
-        description:
-          "Maintain vendor profiles, including contact details and account status.",
-        path: PageLinks.vendor.courierRate,
-        canAccessBy: UserType.HYRE,
-      },
-    ],
+    name: "Manage Customer",
+    path: PageLinks.deliveryType.list,
+    canAccessBy: UserType.HYRE,
   },
   {
-    name: "Wallet Management",
-    icon: AppIconType.WALLET,
-    children: [
-      {
-        name: "Manage Wallet",
-        description:
-          "Maintain customer profiles, including contact details and account status.",
-        path: PageLinks.deliveryType.list,
-        canAccessBy: UserType.HYRE,
-      },
-    ],
+    name: "Manage Vendor",
+    path: PageLinks.vendor.list,
+    canAccessBy: UserType.HYRE,
   },
   {
-    name: "Logistics & Delivery Management",
-    icon: AppIconType.LOGISTICS,
-    children: [
-      {
-        name: "Coupon",
-        description:
-          "Configure and manage different delivery methods available for shipments.",
-        path: PageLinks.coupon.list,
-        canAccessBy: UserType.HYRE,
-      },
-      {
-        name: "Delivery Type",
-        description:
-          "Configure and manage different delivery methods available for shipments.",
-        path: PageLinks.deliveryType.list,
-        canAccessBy: UserType.HYRE,
-      },
-      {
-        name: "Badge",
-        description: "Configure and manage different badge",
-        path: PageLinks.badge.list,
-        canAccessBy: UserType.HYRE,
-      },
-    ],
+    name: "Manage Courier Rate",
+    path: PageLinks.vendor.courierRate,
+    canAccessBy: UserType.HYRE,
+  },
+  {
+    name: "Manage Wallet",
+    path: PageLinks.deliveryType.list,
+    canAccessBy: UserType.HYRE,
+  },
+  {
+    name: "Coupon",
+    path: PageLinks.coupon.list,
+    canAccessBy: UserType.HYRE,
+  },
+  {
+    name: "Delivery Type",
+    path: PageLinks.deliveryType.list,
+    canAccessBy: UserType.HYRE,
+  },
+  {
+    name: "Badge",
+    path: PageLinks.badge.list,
+    canAccessBy: UserType.HYRE,
   },
 ];

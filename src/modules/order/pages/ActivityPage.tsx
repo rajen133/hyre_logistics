@@ -101,13 +101,13 @@ function ActivityPage() {
         >
           <div
             className={
-              "flex flex-col bg-white h-full sm:border  rounded-md overflow-y-scroll"
+              "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
             }
           >
             {isActivityLoading ? (
-              <span className={"text-center"}>Loading...</span>
+              <span className={"text-center mt-10"}>Loading...</span>
             ) : orderLists?.length < 0 ? (
-              <span className={"text-center"}>No data</span>
+              <span className={"text-center mt-10"}>No data</span>
             ) : (
               orderLists?.map((order, key) => {
                 const id =
@@ -154,7 +154,7 @@ const ActivityCard = ({
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col gap-2 text-sm cursor-pointer p-2 border-b ${isActive ? "bg-blue-500 text-white" : ""}`}
+      className={`flex flex-col gap-2 text-sm cursor-pointer p-2 border-b ${isActive ? "bg-blue-500 text-white" : "bg-transparent"}`}
     >
       <div className={"flex items-center justify-between "}>
         <div className={"flex items-center gap-2"}>

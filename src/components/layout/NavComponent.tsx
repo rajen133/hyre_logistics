@@ -7,30 +7,31 @@ import { NavLink as RouterNavLink } from "react-router-dom";
 import { useAppContext } from "context";
 import { useAuthorization } from "hooks";
 import Logo from "assets/logo.jpg";
+
 function NavComponent() {
-  const { currentRole } = useAuthorization();
+  const { canAccess } = useAuthorization();
   const MenuLink = NavLink.filter((e) => e?.showInMenu);
   const MoreLink = NavLink.filter((e) => !e?.showInMenu); // TODO: perform authorization
   const MoreIcon = getIconsHandler(AppIconType.MORE_MENU);
-
-  const userRole = currentRole;
 
   const AccessMenuLink = MenuLink?.filter((e) => {
     if (!e?.canAccessBy) {
       return true;
     }
-    if (typeof e?.canAccessBy === "string") {
-      return e?.canAccessBy === userRole;
-    } else {
-      return e?.canAccessBy?.some((_e) => _e === userRole);
+    return canAccess(e?.canAccessBy);
+  });
+  const AccessMoreLink = MoreLink?.filter((e) => {
+    if (!e?.canAccessBy) {
+      return true;
     }
+    return canAccess(e?.canAccessBy);
   });
 
   const MoreContent = (
     <Popover
       arrow={false}
-      placement={"rightTop"}
-      content={<MoreMenuNavigation links={MoreLink} />}
+      placement={"top"}
+      content={<MoreMenuNavigation links={AccessMoreLink} />}
     >
       <div
         className={`flex items-center sm:flex-row flex-col gap-3 hover:bg-gray-100 cursor-pointer p-3 rounded-md`}
@@ -81,58 +82,56 @@ function NavComponent() {
 }
 
 const MoreMenuNavigation = ({ links }: { links: INavigationItem[] }) => {
-  const RightArrow = getIconsHandler(AppIconType.RIGHT_ARROW);
   const {
     handler: { logoutHandler },
   } = useAppContext();
+  const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const { userDetails } = useAppContext();
 
   return (
-    <div className={"flex flex-col gap-3 min-h-[400px] max-w-[350px]"}>
+    <div className={"flex flex-col max-w-[200px]"}>
+      <div className="max-w-sm rounded-lg overflow-hidden bg-bgSecondary gap-2 p-2 flex flex-col items-center">
+        {/* Profile Image */}
+        <img
+          className="w-16 h-16 rounded-full object-cover"
+          src="https://randomuser.me/api/portraits/men/1.jpg" // TODO: Replace with the user's profile image URL
+          alt="User profile"
+        />
+
+        {/* User Name */}
+        <span className="text-lg font-semibold text-gray-800 text-center leading-6 ">{`${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`}</span>
+
+        {/* Edit Profile Icon */}
+        <div className="absolute top-4 text-lg right-4 text-gray-500 hover:text-gray-800 cursor-pointer">
+          <EditIcon />
+        </div>
+
+        {/* Referral Code */}
+        <div className="flex items-center gap-2 text-gray-600">
+          <span className="font-medium">Referral Code:</span>
+          <span className="text-blue-500 uppercase">
+            {userDetails?.referralCode}
+          </span>
+        </div>
+      </div>
       {links.map((e, key) => {
-        const Icon = getIconsHandler(e?.icon);
         return (
-          <div key={key} className={"flex flex-col  rounded-md bg-[#F3F3F3]"}>
-            <div className={"flex items-center gap-2 p-3 pb-0"}>
-              <Icon className={"w-[24px] h-[24px]"} />{" "}
-              <span className={"text-[18px] font-medium"}>{e?.name}</span>
-            </div>
-            <div className={"flex flex-col "}>
-              {e?.children?.map((child, key) => {
-                const isLastKey = key === e?.children?.length - 1;
-                return (
-                  <RouterNavLink
-                    className={`px-2 py-2 ${!isLastKey && "border-b"}  border-gray-300 hover:bg-gray-200`}
-                    key={key}
-                    to={child?.path}
-                  >
-                    <div className={`flex flex-col gap-1`}>
-                      <span className={"text-[14px] font-medium"}>
-                        {child?.name}
-                      </span>{" "}
-                      <p className={"text-[12px] text-gray-500 leading-3"}>
-                        {child?.description}
-                      </p>
-                    </div>
-                  </RouterNavLink>
-                );
-              })}
-            </div>
-          </div>
+          <RouterNavLink
+            className={`flex items-center justify-between cursor-pointer px-4 py-2 rounded-md  hover:bg-bgSecondary text-black hover:text-black`}
+            key={key}
+            to={e?.path}
+          >
+            {e?.name}
+          </RouterNavLink>
         );
       })}
       <div
         onClick={async () => {
           await logoutHandler();
         }}
-        className={`flex items-center justify-between cursor-pointer`}
+        className={`flex items-center justify-between cursor-pointer  px-4 py-2 rounded-md hover:bg-bgSecondary border-t mt-2`}
       >
-        <div className={"flex flex-col gap-1"}>
-          <span className={"text-[14px] font-medium"}>Logout</span>{" "}
-          <p className={"text-[12px] text-gray-500 leading-3"}>
-            Logout from Hyre app
-          </p>
-        </div>
-        <RightArrow className={"text-[30px] text-gray-500"} />
+        <span className={"text-[14px] font-medium"}>Logout</span>{" "}
       </div>
     </div>
   );
