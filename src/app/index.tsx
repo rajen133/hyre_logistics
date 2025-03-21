@@ -7,6 +7,7 @@ import {
   AppContextProvider,
   ConsigneeContextProvider,
   OptionContextProvider,
+  WalletContextProvider,
 } from "context";
 import Init from "./init";
 
@@ -15,11 +16,13 @@ const App = () => {
     <Suspense fallback={<MyLoader />}>
       <AppContextProvider>
         <OptionContextProvider>
-          <ConsigneeContextProvider>
-            <Init>
-              <Layout>{AuthRoute()}</Layout>
-            </Init>
-          </ConsigneeContextProvider>
+          <WalletContextProvider>
+            <ConsigneeContextProvider>
+              <Init>
+                <Layout>{AuthRoute()}</Layout>
+              </Init>
+            </ConsigneeContextProvider>
+          </WalletContextProvider>
         </OptionContextProvider>
       </AppContextProvider>
     </Suspense>

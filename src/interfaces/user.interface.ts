@@ -8,6 +8,7 @@ export interface IUser {
   isEmailVerified: boolean;
   isSeed: boolean;
   kycStatus: KycStatusEnum;
+  hasProfileSetup: boolean;
   name: { first: string; last: string };
   phone: string;
   referralCode: string;
@@ -25,6 +26,7 @@ export interface IConsignee {
   secondaryPhone: string;
   email: string;
   photo: string;
+  country: string;
   address: {
     street: string;
     city: string;

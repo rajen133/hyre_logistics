@@ -4,6 +4,7 @@ import DashboardRoute from "./dashboard";
 import AuthenticationRoute from "./auth";
 import OrderRoute from "./order";
 import VendorRoute from "./vendor";
+import WalletRoute from "./wallet";
 
 export {
   OrderRoute,
@@ -12,4 +13,5 @@ export {
   DashboardRoute,
   AuthenticationRoute,
   VendorRoute,
+  WalletRoute,
 };

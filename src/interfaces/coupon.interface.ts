@@ -4,6 +4,11 @@ export enum ServiceEnum {
   HYRE = "HYRE",
   HYRE_CARGO = "HYRE_CARGO",
 }
+
+export enum CouponDiscountTypeEnum {
+  FLAT = "FLAT",
+  PERCENTAGE = "PERCENTAGE",
+}
 export interface ICoupon extends IAuditMetadata {
   _id: string;
   code: string;
@@ -16,6 +21,7 @@ export interface ICoupon extends IAuditMetadata {
   availableQuantity: number;
   discountPrice: number;
   perCustomerUsage: number;
+  discountType: CouponDiscountTypeEnum;
   condition: {
     minimumSpendCondition: number; // only applicable if customer spend minimum X
     onlyOnFirstOrder: boolean; // only applicable if the customer applied for the first order

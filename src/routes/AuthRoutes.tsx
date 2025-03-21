@@ -8,6 +8,7 @@ import {
   AuthenticationRoute,
   VendorRoute,
   OrderRoute,
+  WalletRoute,
 } from "../modules";
 import { useAppContext } from "context";
 import { PageLinks } from "constant";
@@ -25,6 +26,7 @@ export default function AuthRoute() {
         {KYCRoute()}
         {OrderRoute()}
         {VendorRoute()}
+        {WalletRoute()}
       </Route>
       <Route path={"*"} element={<NotFoundComponent />} />
     </Routes>

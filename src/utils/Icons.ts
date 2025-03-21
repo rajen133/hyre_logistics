@@ -29,7 +29,11 @@ import { FaCheck } from "react-icons/fa6";
 import { FiEdit } from "react-icons/fi";
 import { FaCheckDouble } from "react-icons/fa";
 import { AiOutlineMenu } from "react-icons/ai";
-import { IoIosArrowBack } from "react-icons/io";
+import {
+  IoIosArrowBack,
+  IoIosRadioButtonOff,
+  IoIosRadioButtonOn,
+} from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
@@ -48,6 +52,10 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return IoReceiptOutline;
     case AppIconType.DOWNLOAD:
       return LuDownload;
+    case AppIconType.RADIO_OFF:
+      return IoIosRadioButtonOff;
+    case AppIconType.RADIO_ON:
+      return IoIosRadioButtonOn;
     case AppIconType.WEIGHT:
       return GiWeight;
     case AppIconType.CHECK_CIRCLE:

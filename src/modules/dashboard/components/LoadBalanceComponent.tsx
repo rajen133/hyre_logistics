@@ -1,10 +1,22 @@
-import React, { useState } from "react";
-import { MyButton, MyModal } from "components";
-import { AppIconType } from "interfaces";
-import Logo from "assets/logo.jpg";
-
+import React, { useContext, useState } from "react";
+import { MyButton, MyFormSubmitButton, MyInput, MyModal } from "components";
+import { AppIconType, LoadWalletServiceProvider } from "interfaces";
+import { Form, Formik } from "formik";
+import { WalletContext } from "context";
+import * as yup from "yup";
 function LoadBalanceComponent() {
   const [isOpen, setOpen] = useState(false);
+  const { loadPaymentHandler } = useContext(WalletContext);
+  const onSubmitHandler = async (values: any) => {
+    await loadPaymentHandler(values, {
+      onSuccess: async () => {
+        setOpen(false);
+      },
+      onError: async () => {
+        setOpen(false);
+      },
+    });
+  };
   return (
     <>
       <MyButton
@@ -14,30 +26,39 @@ function LoadBalanceComponent() {
       />
       {isOpen && (
         <MyModal title={"Load Balance"} onCancel={() => setOpen(false)}>
-          <div>
-            <div className=" text-gray-600">
-              <span className={"text-black font-medium"}>Instruction</span>
-              <ol className="list-decimal list-inside space-y-1">
-                <li>Download the QR code and load the desired amount.</li>
-                <li>After payment, upload your receipt.</li>
-                <li>It might take some time to verify your balance.</li>
-              </ol>
-            </div>
-            <div className={"flex flex-col gap-5"}>
-              <MyButton
-                iconType={AppIconType.DOWNLOAD}
-                name={"Download QR"}
-                variant={"outlined"}
+          <Formik
+            initialValues={{
+              amount: 0,
+              serviceProvider: LoadWalletServiceProvider.ESEWA,
+            }}
+            validationSchema={yup.object().shape({
+              amount: yup.number().min(0, " ").required(" "),
+              serviceProvider: yup.string().required(" "),
+            })}
+            onSubmit={onSubmitHandler}
+          >
+            <Form className={"flex flex-col gap-2"}>
+              <MyInput
+                name={"amount"}
+                placeholder={"Eg: 100"}
+                inputType={"number"}
+                isRequired
+                label={"Loaded amount"}
               />
-              <div className={"flex justify-center"}>
-                <img
-                  src={Logo}
-                  alt={"logo"}
-                  className={"h-[250px] rounded-md"}
-                />
-              </div>
-            </div>
-          </div>
+              <MyInput
+                label={"Payment Options"}
+                name={"serviceProvider"}
+                inputType={"radio"}
+                radioOptions={[
+                  {
+                    label: "Esewa",
+                    value: LoadWalletServiceProvider.ESEWA,
+                  },
+                ]}
+              />
+              <MyFormSubmitButton />
+            </Form>
+          </Formik>
         </MyModal>
       )}
     </>

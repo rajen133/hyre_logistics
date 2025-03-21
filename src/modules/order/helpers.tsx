@@ -35,6 +35,7 @@ export const OrderFormik = {
     consignee: {
       name: values?.consignee?.name,
       email: values?.consignee?.email,
+      country: values?.consignee?.country,
       phone: values?.consignee?.phone,
       secondaryPhone: values?.consignee?.secondaryPhone,
       address: {
@@ -64,8 +65,8 @@ export const OrderFormik = {
       vendor: values?.vendor,
       weight: 1,
       deliveryType: values?.deliveryType,
-      sourceCountry: values?.sourceCountry || CountryType.NEPAL,
-      destinationCountry: values?.destinationCountry || CountryType.AUSTRALIA,
+      sourceCountry: values?.sourceCountry,
+      destinationCountry: values?.destinationCountry,
       isSelfDrop: values?.isSelfDrop || false,
       pickupTimeSlot: values?.pickupTimeSlot,
       tempPackageItem: OrderFormik.itemsValues(),
@@ -226,4 +227,11 @@ export const getEditableFields = (status: PackageStatusEnum) => {
     showVendorPackages: statusOrder >= 10,
     takeLocationAsInputInTimeline: statusOrder >= 12,
   };
+};
+
+export const CanPay = (order: IOrder) => {
+  const statusOrder = VALID_STATUS_TRANSITIONS?.[order?.status]?.order;
+  const isFreightFinal = order?.isFreightFinal;
+  const hasPaid = order?.payment.hasPaid;
+  return statusOrder === 12 && !hasPaid && isFreightFinal;
 };

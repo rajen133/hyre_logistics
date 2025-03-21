@@ -21,6 +21,8 @@ export enum AppIconType {
   "WEIGHT" = "WEIGHT",
   "TRANSFER" = "TRANSFER",
   CHECK_CIRCLE = "CHECK_CIRCLE",
+  RADIO_ON = "RADIO_ON",
+  RADIO_OFF = "RADIO_OFF",
 }
 
 export enum QueryNames {

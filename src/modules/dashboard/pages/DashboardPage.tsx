@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { MyButton, PageTemplate } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization } from "hooks";
@@ -9,12 +9,13 @@ import { AppIconType, KycStatusEnum } from "interfaces";
 import { Alert } from "antd";
 import { PageLinks } from "constant";
 import { LoadBalanceComponent, UploadReceiptComponent } from "../components";
+import { WalletContext } from "context";
 
 function DashboardPage() {
   const navigate = useNavigate();
   const { userDetails, kycStatus } = useAuthorization();
   const isVerified = kycStatus === KycStatusEnum.VERIFIED;
-
+  const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   return (
     <PageTemplate>
       <div className={"flex flex-col max-w-[500px]"}>
@@ -31,9 +32,16 @@ function DashboardPage() {
         >
           <span className="text-lg">Available Balance</span>
           <div className={"flex flex-col"}>
-            <span className="text-3xl font-bold">NPR. 200</span>
+            <span className="text-3xl font-bold">
+              NPR. {myWallet?.availableBalance}
+            </span>
             <span className="text-xs">
-              Last updated: {moment().format("YYYY-MM-DD hh:mm A")}
+              Last updated:{" "}
+              {myWallet?.lastBalanceAddedAt
+                ? moment(myWallet?.lastBalanceAddedAt).format(
+                    "YYYY-MM-DD hh:mm A",
+                  )
+                : "N/A"}
             </span>
           </div>
         </div>

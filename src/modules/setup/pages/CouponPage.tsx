@@ -13,10 +13,9 @@ function CouponPage() {
   const { isActiveList } = useQueryParams();
   const navigate = useNavigate();
 
-  // TODO: fix active inactive
   const fetchHandler = async () => {
     await getListHandler({
-      active: isActiveList,
+      toggleStatus: isActiveList ? "on" : "off",
     });
   };
   useEffect(() => {

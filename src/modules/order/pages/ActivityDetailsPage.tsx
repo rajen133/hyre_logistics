@@ -93,7 +93,7 @@ function ActivityDetailsPage() {
             <div className={"flex flex-col gap-2"}>
               <PackageDetails details={details} />
               <VendorAndTripDetails details={details} />
-              <BillingDetailsComponent details={details} />
+              <BillingDetailsComponent id={ID} details={details} />
             </div>
           </>
         )}

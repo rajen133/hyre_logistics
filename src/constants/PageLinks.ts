@@ -47,7 +47,8 @@ export const PageLinks = {
     details_new: (id: string) => `/kyc/details/${id}`, // for sm screen
   },
   wallet: {
-    list: "/wallet",
+    transaction: "/wallet/transactions",
+    transactionDetails: (id: string) => `/wallet/transactions/details/${id}`,
   },
   auth: {
     login: "/",

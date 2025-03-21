@@ -1,7 +1,8 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { MyButton, MyInput } from "components";
 
 import {
+  capitalizeFirstLetter,
   getCountryOptions,
   getIconsHandler,
   getWeightRangeOptions,
@@ -10,6 +11,7 @@ import { StepEnum } from "../helpers";
 import { useFormikContext } from "formik";
 import { AppIconType, IBidding, IUserPackageOrderPayload } from "interfaces";
 import { OrderContext } from "../context";
+import { useApiManager } from "hooks";
 
 interface IProps {
   nextStepHandler?: (index: StepEnum) => any;
@@ -19,6 +21,8 @@ function BiddingTab({ nextStepHandler }: IProps) {
     useFormikContext<IUserPackageOrderPayload>();
   const { getBiddingHandler, isBiddingLoading, biddingLists } =
     useContext(OrderContext);
+  const { getCourierCountryHandler, isCourierCountryLoading, courierCountry } =
+    useApiManager();
   const [isSearched, setSearched] = useState(false);
   const onSearch = async () => {
     await getBiddingHandler(
@@ -28,11 +32,35 @@ function BiddingTab({ nextStepHandler }: IProps) {
     );
     setSearched(true);
   };
+
+  useEffect(() => {
+    (async () => {
+      await getCourierCountryHandler();
+    })();
+  }, []);
+
   const onDeliveryTypeSelect = async (vendor: string, deliveryType: string) => {
     await setFieldValue("vendor", vendor);
     await setFieldValue("deliveryType", deliveryType);
     nextStepHandler(StepEnum.PACKAGE_DETAILS);
   };
+
+  const SourceCountry = useMemo(() => {
+    return Object.keys(courierCountry || {});
+  }, [isCourierCountryLoading, courierCountry]);
+
+  const DestinationCountry = useMemo(() => {
+    return courierCountry?.[values?.sourceCountry] || [];
+  }, [isCourierCountryLoading, courierCountry, values?.sourceCountry]);
+
+  useEffect(() => {
+    (async () => {
+      if (!values?.sourceCountry) return;
+
+      await setFieldValue("destinationCountry", DestinationCountry?.[0] || "");
+    })();
+  }, [SourceCountry, DestinationCountry, values?.sourceCountry]);
+
   return (
     <div className={"flex flex-col gap-5"}>
       <div className={"flex flex-col gap-2 border rounded-md p-5"}>
@@ -47,14 +75,21 @@ function BiddingTab({ nextStepHandler }: IProps) {
             inputType={"select"}
             isRequired
             placeholder={"From: Origin"}
-            options={getCountryOptions()}
+            options={SourceCountry.map((e) => ({
+              value: e,
+              label: capitalizeFirstLetter(e),
+            }))}
           />{" "}
           <MyInput
             name={"destinationCountry"}
             inputType={"select"}
             placeholder={"To: Destination"}
             isRequired
-            options={getCountryOptions()}
+            disabled={!values?.sourceCountry}
+            options={DestinationCountry.map((e) => ({
+              value: e,
+              label: capitalizeFirstLetter(e),
+            }))}
           />
           <MyInput
             name={"weight"}

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   CourierPackageAndBillingDetails,
   ManageConsigneeDetails,
@@ -6,11 +6,22 @@ import {
   PickupDetailsForm,
 } from "../components";
 import { StepEnum } from "../helpers";
+import { useFormikContext } from "formik";
+import { IUserPackageOrderPayload } from "interfaces";
 
 interface IProps {
   nextStepHandler?: (index: StepEnum) => any;
 }
 function CheckoutTab({ nextStepHandler }: IProps) {
+  const { values, setFieldValue } =
+    useFormikContext<IUserPackageOrderPayload>();
+
+  useEffect(() => {
+    (async () => {
+      if (!values?.destinationCountry) return;
+      await setFieldValue("consignee.country", values?.destinationCountry);
+    })();
+  }, [values?.destinationCountry]);
   return (
     <div className={"grid sm:grid-cols-2 grid-cols-1 gap-5"}>
       <div className={"flex flex-col gap-5 w-full"}>

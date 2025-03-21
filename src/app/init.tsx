@@ -1,5 +1,10 @@
 import React, { useContext, useEffect } from "react";
-import { ConsigneeContext, OptionContext, useAppContext } from "context";
+import {
+  ConsigneeContext,
+  OptionContext,
+  useAppContext,
+  WalletContext,
+} from "context";
 import { MyLoader } from "components";
 import { message } from "antd";
 import { getAccessToken, getRefreshToken } from "utils";
@@ -23,6 +28,7 @@ function Init({ children }) {
     },
   } = useContext(OptionContext);
   const { getListHandler: getConsigneeHandler } = useContext(ConsigneeContext);
+  const { getMyWalletHandler } = useContext(WalletContext);
   useEffect(() => {
     (async () => {
       if (getAccessToken() && getRefreshToken()) {
@@ -45,6 +51,7 @@ function Init({ children }) {
             ? [getConsigneeHandler()]
             : []),
         getCommodityOptions(),
+        getMyWalletHandler(),
       ]);
     })();
   }, [isAuthenticated]);

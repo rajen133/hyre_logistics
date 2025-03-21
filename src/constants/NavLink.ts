@@ -30,9 +30,8 @@ export const NavLink: INavigationItem[] = [
   {
     name: "Transactions",
     icon: AppIconType.WALLET,
-    path: PageLinks.deliveryType.list,
+    path: PageLinks.wallet.transaction,
     showInMenu: true,
-    canAccessBy: UserType.USER,
   },
   {
     name: "FIT",

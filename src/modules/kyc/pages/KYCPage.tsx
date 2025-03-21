@@ -60,10 +60,10 @@ function KYCPage() {
           >
             {isLoading ? (
               <span className={"text-center"}>Loading...</span>
-            ) : lists?.kycs?.length < 0 ? (
+            ) : lists?.docs?.length < 0 ? (
               <span className={"text-center"}>No data</span>
             ) : (
-              lists?.kycs?.map((kyc, key) => {
+              lists?.docs?.map((kyc, key) => {
                 const isActive = kyc?._id == selectedId;
                 return (
                   <UserDetails

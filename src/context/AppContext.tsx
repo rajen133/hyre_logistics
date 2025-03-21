@@ -102,7 +102,7 @@ function AppContextProvider({ children }) {
         Handlers?.setLoading(true);
         await deleteApi(ApiUrl.auth.delete_logout, undefined, {
           tokenType: "refresh",
-        }); // TODO: token issue.
+        });
         Handlers?.logout();
       } catch (err) {
         Handlers?.setError(err?.message);
@@ -149,7 +149,10 @@ const reducer = (
     case AppReducerActionEnum.SET_USER_DETAILS:
       return { ...state, userDetails: action.payload };
     case AppReducerActionEnum.LOGOUT:
-      return InitialState;
+      return {
+        ...InitialState,
+        isAuthenticating: false,
+      };
     default:
       return state;
   }

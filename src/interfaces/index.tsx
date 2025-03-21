@@ -6,3 +6,4 @@ export * from "./user.interface";
 export * from "./activity.interface";
 export * from "./kyc.interface";
 export * from "./coupon.interface";
+export * from "./wallet.interface";

@@ -88,21 +88,29 @@ function UseContextData() {
         setAppLoading(false);
       }
     },
-    async saveHandler(url: string, payload: any, cb?: ICallbackFunction) {
+    async saveHandler(
+      url: string,
+      payload: any,
+      cb?: ICallbackFunction,
+      config?: {
+        hideMessage?: boolean;
+        hideLoading?: boolean;
+      },
+    ) {
       try {
-        setAppLoading(true);
+        !config?.hideLoading && setAppLoading(true);
         const res = await postApi(url, payload);
-        setSuccess("Created successfully");
+        !config?.hideMessage && setSuccess("Created successfully");
         if (typeof cb?.onSuccess === "function") {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(err?.message);
+        !config?.hideMessage && setError(err?.message);
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
       } finally {
-        setAppLoading(false);
+        !config?.hideLoading && setAppLoading(false);
       }
     },
   };

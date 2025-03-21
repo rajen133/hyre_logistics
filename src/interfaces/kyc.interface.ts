@@ -16,6 +16,9 @@ export enum KycDocumentTypeEnum {
 }
 export interface IKyc {
   _id: string;
+  legalName: string;
+  displayPicture: string;
+  attemptedKYC: number;
   customer: string;
   gender: GenderEnum;
   dateOfBirth: Date;

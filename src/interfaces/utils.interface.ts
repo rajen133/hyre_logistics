@@ -30,7 +30,6 @@ export interface ICallbackFunction {
 }
 
 export interface IPaginateData<T> {
-  kycs: any; // TODO: remove it.
   docs: T[];
   totalDocs: number;
   offset: number;
@@ -63,5 +62,5 @@ export interface IContext<TList, TDetails> {
 export interface IAuditMetadata {
   createdAt?: Date;
   isActive?: boolean;
-  updatedAt?: "2025-02-27T09:22:31.292Z";
+  updatedAt?: Date;
 }

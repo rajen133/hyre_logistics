@@ -1,5 +1,10 @@
 import React from "react";
-import { IDeliveryType, IPaginateData, PackageStatusEnum } from "interfaces";
+import {
+  CountryType,
+  IDeliveryType,
+  IPaginateData,
+  PackageStatusEnum,
+} from "interfaces";
 import { useContextData } from "./index";
 import { ApiUrl } from "constant";
 
@@ -16,6 +21,11 @@ function UseApiManager() {
     isLoading: isCTALoading,
   } = useContextData();
   const {
+    lists: courierCountry,
+    getListHandler: getCourierCountry,
+    isLoading: isCourierCountryLoading,
+  } = useContextData();
+  const {
     lists: deliveryTypes,
     getListHandler: getDeliveryType,
     isLoading: isDeliveryTypeLoading,
@@ -29,11 +39,17 @@ function UseApiManager() {
       destinationCountry: destCountry,
     });
   };
+  const getCourierCountryHandler = () => {
+    return getCourierCountry(ApiUrl.package.get_courierCountry, {});
+  };
   return {
     isCTALoading,
     packageNextCTA: packageNextCTA as INextCTA[],
     isDeliveryTypeLoading,
     deliveryTypes: deliveryTypes as IPaginateData<IDeliveryType>,
+    isCourierCountryLoading,
+    courierCountry: courierCountry as Record<CountryType, CountryType[]>,
+    getCourierCountryHandler,
     getNextPackageCTAHandler,
     getDeliveryTypeHandler,
   };

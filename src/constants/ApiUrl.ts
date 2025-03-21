@@ -88,9 +88,18 @@ export default {
     get_list: `/api/v1/activity/`,
     get_details: (id: string) => `/api/v1/activity/detail/${id}`,
   },
+  wallet: {
+    get_my: `/api/v1/wallet`,
+    get_transaction: `/api/v1/transaction`,
+    get_transactionDetails: (id: string) => `/api/v1/transaction/detail/${id}`,
+    post_esewaInitial: "/api/v1/wallet/esewa/initiate-payment",
+    put_payThroughWallet: (id: string) =>
+      `/api/v1/activity/pay-through-wallet/${id}`,
+  },
   package: {
     get_list: `/api/v1/package/`,
     get_deliveryType: `/api/v1/delivery-type`,
+    get_courierCountry: `/api/v1/courier-rate/countries`,
     get_details: (id: string) => `/api/v1/package/detail/${id}`,
     put_edit: (id: string) => `/api/v1/package/edit/${id}`,
     post_fit: `/api/v1/package/fit`,
