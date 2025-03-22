@@ -5,7 +5,7 @@ import { DashboardPage } from "./pages";
 function Index() {
   return (
     <Route path="/">
-      <Route path={"admin"} element={<DashboardPage />} />
+      <Route path={"dashboard"} element={<DashboardPage />} />
     </Route>
   );
 }

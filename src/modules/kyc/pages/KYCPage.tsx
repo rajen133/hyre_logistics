@@ -5,18 +5,25 @@ import { KycContext } from "../context";
 import { IKyc, KycStatusEnum, ParamsNames } from "interfaces";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
 import { useScreenSize } from "hooks";
+import { capitalizeFirstLetter } from "utils";
+import { KYC_MESSAGE } from "../helpers";
 
 function KYCPage() {
-  const [activeTab, setActiveTab] = useState<KycStatusEnum>(
-    KycStatusEnum.PENDING,
-  );
+  const [activeTab, setActiveTab] = useState<KycStatusEnum>(KycStatusEnum.ALL);
   const { getListHandler, lists, isLoading } = useContext(KycContext);
 
   useEffect(() => {
     (async () => {
-      await getListHandler();
+      let query: any = {
+        status: activeTab,
+      };
+      if (activeTab === KycStatusEnum.ALL) {
+        query = {};
+      }
+
+      await getListHandler(query);
     })();
-  }, []);
+  }, [activeTab]);
   const navigate = useNavigate();
   const params = useParams<ParamsNames>();
   const selectedId = params?.ID;
@@ -29,6 +36,10 @@ function KYCPage() {
             activeTab={activeTab}
             setActiveTab={(value: any) => setActiveTab(value)}
             tabs={[
+              {
+                key: KycStatusEnum.ALL,
+                label: "All",
+              },
               {
                 key: KycStatusEnum.PENDING,
                 label: "Pending",
@@ -59,9 +70,9 @@ function KYCPage() {
             }
           >
             {isLoading ? (
-              <span className={"text-center"}>Loading...</span>
-            ) : lists?.docs?.length < 0 ? (
-              <span className={"text-center"}>No data</span>
+              <span className={"text-center mt-5"}>Loading...</span>
+            ) : lists?.docs?.length < 1 ? (
+              <span className={"text-center mt-5"}>No data</span>
             ) : (
               lists?.docs?.map((kyc, key) => {
                 const isActive = kyc?._id == selectedId;
@@ -100,13 +111,31 @@ const UserDetails = ({
   onClick: () => any;
   isActive?: boolean;
 }) => {
+  const StatusDetails = KYC_MESSAGE?.[details?.status];
+
   return (
     <div
+      className={`flex flex-col gap-1 cursor-pointer border-b p-2  ${isActive ? "bg-blue-500 text-white" : ""}`}
       onClick={onClick}
-      className={`flex flex-col gap-2 text-sm cursor-pointer p-2 border-b ${isActive ? "bg-blue-500 text-white" : ""}`}
     >
-      <div>{details?.customer}</div>
-      {/*  TODO: add details*/}
+      <div className={"flex items-center justify-between"}>
+        <span className="text-sm ">{details?.legalName}</span>
+        <div className={"flex items-start"}>
+          <div
+            className={"px-2 py-1 text-xs rounded-md"}
+            style={{
+              backgroundColor: StatusDetails?.color,
+              color: "white",
+            }}
+          >
+            {capitalizeFirstLetter(details?.status)}
+          </div>
+        </div>
+      </div>
+
+      <span className="text-xs  ">
+        Submissions count: {details?.attemptedKYC || 1}
+      </span>
     </div>
   );
 };

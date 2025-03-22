@@ -17,11 +17,11 @@ function MyKycPage() {
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   useEffect(() => {
     (async () => {
-      // if (isSubmitted) {
-      await getMyKycHandler();
-      // } else {
-      // navigate(PageLinks.kyc.edit);
-      // }
+      if (isSubmitted) {
+        await getMyKycHandler();
+      } else {
+        navigate(PageLinks.kyc.edit);
+      }
     })();
   }, [isSubmitted]);
 

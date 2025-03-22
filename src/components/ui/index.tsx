@@ -5,5 +5,15 @@ import MyMoreOption from "./MyMoreOption";
 import MyTable from "./MyTable";
 import MyLoader from "./MyLoader";
 import MyModal from "./MyModal";
+import MyFile from "./MyFile";
 
-export { MyModal, MyMoreOption, MyTable, MyButton, MyInput, MyTab, MyLoader };
+export {
+  MyModal,
+  MyMoreOption,
+  MyTable,
+  MyButton,
+  MyInput,
+  MyTab,
+  MyLoader,
+  MyFile,
+};

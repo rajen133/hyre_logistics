@@ -9,18 +9,22 @@ import * as yup from "yup";
 export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>) => {
     return {
+      legalName: values?.legalName || "",
+      displayPicture: values?.displayPicture || "",
       gender: values?.gender || GenderEnum.MALE,
       dateOfBirth: values?.dateOfBirth,
       documentType: values?.documentType || KycDocumentTypeEnum.CITIZENSHIP,
       documentNumber: values?.documentNumber,
-      frontImage: values?.frontImage || "tempImage", // TODO: remove it.
-      backImage: values?.backImage || "tempImage", // TODO: remove it.
+      frontImage: values?.frontImage,
+      backImage: values?.backImage,
       issuedPlace: values?.issuedPlace,
       issuedDate: values?.issuedDate,
       expiryDate: values?.expiryDate,
     };
   },
   validationSchema: yup.object().shape({
+    legalName: yup.string().required(" "),
+    displayPicture: yup.string().required(" "),
     gender: yup.string().required(" "),
     dateOfBirth: yup.string().required(" "),
     documentType: yup.string().required(" "),

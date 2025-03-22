@@ -7,6 +7,8 @@ import {
   EditBadgePage,
   EditCouponPage,
   EditDeliveryTypePage,
+  ReferralPage,
+  ApplyReferralsPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
@@ -89,6 +91,24 @@ function Index() {
           element={
             <AccessComponent accessBy={[UserType.HYRE]}>
               <EditCouponPage />
+            </AccessComponent>
+          }
+        />
+      </Route>
+      <Route path="referral">
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.USER]}>
+              <ReferralPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={"apply"}
+          element={
+            <AccessComponent accessBy={[UserType.USER]}>
+              <ApplyReferralsPage />
             </AccessComponent>
           }
         />

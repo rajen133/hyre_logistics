@@ -1,11 +1,41 @@
-import React from "react";
-import { MyFormSubmitButton, MyInput, MyModal } from "components";
+import React, { useContext } from "react";
+import { MyButton, MyInput, MyModal } from "components";
 import { Form, Formik } from "formik";
+import { useAppContext, UtilityContext } from "context";
+import * as yup from "yup";
 
 function EditUserProfile({ onClose }: { onClose: any }) {
+  const { editMyProfileHandler } = useContext(UtilityContext);
+  const {
+    userDetails,
+    handler: { getCurrentHandler },
+  } = useAppContext();
+  const onSubmit = async (values: any) => {
+    await editMyProfileHandler(values, {
+      onSuccess: async () => {
+        onClose();
+        await getCurrentHandler();
+      },
+    });
+  };
   return (
     <MyModal title={"Setup your profile"} onCancel={onClose}>
-      <Formik initialValues={{}} onSubmit={() => {}}>
+      <Formik
+        enableReinitialize
+        initialValues={{
+          name: {
+            first: userDetails?.name?.first || "",
+            last: userDetails?.name?.last || "",
+          },
+        }}
+        validationSchema={yup.object().shape({
+          name: yup.object().shape({
+            first: yup.string().required(" "),
+            last: yup.string().required(" "),
+          }),
+        })}
+        onSubmit={onSubmit}
+      >
         <Form className={"flex flex-col gap-4 mt-4"}>
           <div className={"grid grid-cols-2 gap-4"}>
             <MyInput
@@ -21,14 +51,7 @@ function EditUserProfile({ onClose }: { onClose: any }) {
               label={"Last name"}
             />
           </div>
-
-          <MyInput
-            name={"Contact"}
-            placeholder={"Enter your contact number"}
-            isRequired
-            label={"Contact"}
-          />
-          <MyFormSubmitButton />
+          <MyButton name={"Submit"} htmlType={"submit"} />
         </Form>
       </Formik>
     </MyModal>

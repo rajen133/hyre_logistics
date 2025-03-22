@@ -1,4 +1,3 @@
-import React from "react";
 import {
   CountryType,
   IDeliveryType,
@@ -7,6 +6,7 @@ import {
 } from "interfaces";
 import { useContextData } from "./index";
 import { ApiUrl } from "constant";
+import { Api } from "services";
 
 interface INextCTA {
   description: string;
@@ -15,6 +15,7 @@ interface INextCTA {
   status: PackageStatusEnum;
 }
 function UseApiManager() {
+  const { postFormApi, getBlobResApi } = Api();
   const {
     lists: packageNextCTA,
     getListHandler: getPackageCTAHandler,
@@ -42,6 +43,26 @@ function UseApiManager() {
   const getCourierCountryHandler = () => {
     return getCourierCountry(ApiUrl.package.get_courierCountry, {});
   };
+  const uploadFileHandler = async (payload: any) => {
+    try {
+      const res: any = await postFormApi(ApiUrl.file.post_upload, payload);
+      console.log(res);
+      return res?.name;
+    } catch (err) {
+      throw new Error("Error on uploading file");
+    }
+  };
+  const getFilesHandler = async (path: string[]) => {
+    try {
+      let tempPath = path?.filter((e) => e);
+      const res: any = await Promise.all(
+        tempPath?.map((e) => getBlobResApi(ApiUrl.file.get_file(e))),
+      );
+      return res;
+    } catch (err) {
+      return [];
+    }
+  };
   return {
     isCTALoading,
     packageNextCTA: packageNextCTA as INextCTA[],
@@ -52,6 +73,8 @@ function UseApiManager() {
     getCourierCountryHandler,
     getNextPackageCTAHandler,
     getDeliveryTypeHandler,
+    uploadFileHandler,
+    getFilesHandler,
   };
 }
 

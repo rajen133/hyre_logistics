@@ -53,6 +53,16 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.HYRE,
   },
   {
+    name: "My KYC",
+    path: PageLinks.kyc.list,
+    canAccessBy: UserType.USER,
+  },
+  {
+    name: "Referral",
+    path: PageLinks.referral.list,
+    canAccessBy: UserType.USER,
+  },
+  {
     name: "Manage Vendor",
     path: PageLinks.vendor.list,
     canAccessBy: UserType.HYRE,

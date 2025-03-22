@@ -37,7 +37,11 @@ export const PageLinks = {
     createFit: "/order/create-fit",
   },
   dashboard: {
-    list: "/admin",
+    list: "/dashboard",
+  },
+  referral: {
+    list: "/setup/referral",
+    apply: "/setup/referral/apply",
   },
   kyc: {
     list: "/kyc",

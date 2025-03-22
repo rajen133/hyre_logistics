@@ -7,13 +7,13 @@ function NotFoundComponent() {
   const navigate = useNavigate();
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-      <div>
-        <img
-          src={Logo}
-          alt={"logo"}
-          className={"fixed top-10 left-10 w-[80px] rounded-md"}
-        />
-      </div>
+      {/*<div>*/}
+      {/*  <img*/}
+      {/*    src={Logo}*/}
+      {/*    alt={"logo"}*/}
+      {/*    className={"fixed top-10 left-10 w-[80px] rounded-md"}*/}
+      {/*  />*/}
+      {/*</div>*/}
       <div className="text-center">
         <h1 className="text-9xl font-extrabold text-gray-800">404</h1>
         <p className="text-2xl font-semibold text-gray-600 mt-4">

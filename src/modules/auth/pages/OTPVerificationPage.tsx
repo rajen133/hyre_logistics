@@ -15,7 +15,10 @@ function OTPVerificationPage() {
 
   const onSubmitHandler = async (values: any) => {
     await validateOTPHandler(values, {
-      onSuccess: async (res: any) => {},
+      onSuccess: async (res: any) => {
+        const isSignup = res?.signup;
+        isSignup && navigate(PageLinks.referral.apply);
+      },
     });
   };
   return (

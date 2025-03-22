@@ -2,6 +2,7 @@ import React from "react";
 import { IKyc } from "interfaces";
 import { capitalizeFirstLetter } from "utils";
 import moment from "moment/moment";
+import { ViewFile } from "components";
 
 function KycDetails({ details }: { details: IKyc }) {
   const NameValue = ({ name, value }) => {
@@ -14,6 +15,10 @@ function KycDetails({ details }: { details: IKyc }) {
   };
   return (
     <div className={"flex flex-col gap-5"}>
+      <div className={"grid grid-cols-2 gap-5"}>
+        <NameValue name={"Name"} value={details?.legalName} />
+        <ViewFile name={[details?.displayPicture]} />
+      </div>{" "}
       <div className={"grid grid-cols-2 gap-5"}>
         <NameValue
           name={"Gender"}
@@ -31,8 +36,24 @@ function KycDetails({ details }: { details: IKyc }) {
             name={"Document Type"}
             value={capitalizeFirstLetter(details?.documentType)}
           />
-
           {/*TODO: update image*/}
+          <div className={"grid grid-cols-2 gap-5"}>
+            <NameValue
+              name={"Front"}
+              value={
+                <ViewFile
+                  style={{ height: 120 }}
+                  name={[details?.frontImage]}
+                />
+              }
+            />
+            <NameValue
+              name={"Back"}
+              value={
+                <ViewFile style={{ height: 120 }} name={[details?.backImage]} />
+              }
+            />
+          </div>{" "}
           <div className={"grid grid-cols-2 gap-5"}>
             <NameValue
               name={"Document number"}

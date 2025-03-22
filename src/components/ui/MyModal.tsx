@@ -5,7 +5,13 @@ import { Modal } from "antd";
 interface IProps extends ModalProps {}
 function MyModal({ title, children, onCancel }: IProps) {
   return (
-    <Modal open footer={<></>} title={title} onCancel={(e) => onCancel(e)}>
+    <Modal
+      closable={typeof onCancel === "function"}
+      open
+      footer={<></>}
+      title={title}
+      onCancel={(e) => onCancel(e)}
+    >
       {children}
     </Modal>
   );

@@ -3,6 +3,7 @@ import DeliveryTypeContextProvider, {
 } from "./DeliveryTypeContext";
 import BadgeContextProvider, { BadgeContext } from "./BadgeContext";
 import CouponContextProvider, { CouponContext } from "./CouponContext";
+import ReferralContextProvider, { ReferralContext } from "./ReferralContext";
 import { Outlet } from "react-router-dom";
 
 export default function () {
@@ -10,11 +11,13 @@ export default function () {
     <DeliveryTypeContextProvider>
       <CouponContextProvider>
         <BadgeContextProvider>
-          <Outlet />
+          <ReferralContextProvider>
+            <Outlet />
+          </ReferralContextProvider>
         </BadgeContextProvider>
       </CouponContextProvider>
     </DeliveryTypeContextProvider>
   );
 }
 
-export { DeliveryTypeContext, BadgeContext, CouponContext };
+export { DeliveryTypeContext, BadgeContext, CouponContext, ReferralContext };

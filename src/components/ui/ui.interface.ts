@@ -24,3 +24,8 @@ export interface IInput extends FormikInputType {
   options?: ISelectOption[];
   radioOptions?: { label: string; value: any }[];
 }
+
+export interface IFile extends FormikInputType {
+  label?: string;
+  isRequired?: boolean;
+}

@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyInput, PageTemplate } from "components";
+import { MyFormSubmitButton, MyInput } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "../context";
 import { AppIconType, KycStatusEnum, ParamsNames } from "interfaces";
@@ -10,7 +10,6 @@ import { useScreenSize } from "hooks";
 import {
   capitalizeFirstLetter,
   getIconsHandler,
-  getKycDocumentTypeOptions,
   getKycStatusOptions,
 } from "utils";
 import { KYC_MESSAGE } from "../helpers";
@@ -108,7 +107,7 @@ function KYCDetailsPage() {
                       inputType={"text-area"}
                       placeholder={"Enter remarks"}
                     />
-                    <MyButton htmlType={"submit"} name={"Submit"} />
+                    <MyFormSubmitButton />
                   </Form>
                 </Formik>
               )}

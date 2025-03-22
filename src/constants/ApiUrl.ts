@@ -6,6 +6,7 @@ export default {
     put_validateOTP: "/api/v1/user/validate-otp",
     get_currentProfile: "/api/v1/user/current",
     delete_logout: "/api/v1/user/logout",
+    put_editProfile: "/api/v1/user/edit-profile",
   },
   deliveryType: {
     get_lists: "/api/v1/delivery-type/",
@@ -15,6 +16,15 @@ export default {
     put_toggleVisibility: (id: string, status: boolean) =>
       `/api/v1/delivery-type/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/delivery-type/delete/${id}`,
+  },
+  file: {
+    post_upload: "/api/v1/file/",
+    get_file: (name: string) => `/api/v1/file/detail/${name}`,
+    delete_file: (name: string) => `/api/v1/file/delete/${name}`,
+  },
+  referral: {
+    get_history: "/api/v1/referral/",
+    post_apply: (code: string) => `/api/v1/referral/apply/${code}`,
   },
   badge: {
     get_lists: "/api/v1/badge/",

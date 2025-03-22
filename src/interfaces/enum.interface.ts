@@ -46,6 +46,7 @@ export enum UserType {
 }
 
 export enum KycStatusEnum {
+  ALL = "ALL", // just for list page
   NOT_SUBMITTED = "NOT_SUBMITTED",
   VERIFIED = "VERIFIED",
   REJECTED = "REJECTED",
