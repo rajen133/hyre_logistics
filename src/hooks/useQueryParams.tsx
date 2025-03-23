@@ -1,14 +1,56 @@
 import { ParamsNames, QueryNames } from "interfaces";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useScreenSize } from "./index";
+import { PageLinks } from "constant";
 
 function useQueryParams() {
   const [query] = useSearchParams();
   const params = useParams<ParamsNames>();
+  const navigate = useNavigate();
   const editId = params.ID;
+  const { isSmScreen } = useScreenSize();
   const isActiveList = query.get(QueryNames.INACTIVE) != "1";
+  const goToActivityDetails = (id: string) => {
+    navigate(
+      isSmScreen
+        ? PageLinks.activity.details_new(id)
+        : PageLinks.activity.details(id),
+    );
+  };
+  const goToKYCDetails = (id: string) => {
+    navigate(
+      isSmScreen ? PageLinks.kyc.details_new(id) : PageLinks.kyc.details(id),
+    );
+  };
+  const goToSupportDetails = ({
+    activity,
+    order,
+    thread,
+  }: {
+    activity?: string;
+    order?: string;
+    thread?: string;
+  }) => {
+    navigate(
+      isSmScreen
+        ? PageLinks.support.details({
+            activity: activity,
+            order: order,
+            thread: thread,
+          })
+        : PageLinks.support?.details({
+            activity: activity,
+            order: order,
+            thread: thread,
+          }),
+    );
+  };
   return {
     isActiveList,
     editId,
+    goToActivityDetails,
+    goToKYCDetails,
+    goToSupportDetails,
   };
 }
 

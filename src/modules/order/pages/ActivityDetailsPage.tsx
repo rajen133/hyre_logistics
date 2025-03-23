@@ -8,7 +8,7 @@ import {
   getPackageStatusColor,
 } from "utils";
 import { useNavigate, useParams } from "react-router-dom";
-import { useAuthorization, useScreenSize } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   BillingDetailsComponent,
   EditBulkPackageModal,
@@ -24,6 +24,8 @@ function ActivityDetailsPage() {
   const navigate = useNavigate();
 
   const BackIcon = getIconsHandler(AppIconType.BACK);
+  const SupportIcon = getIconsHandler(AppIconType.SUPPORT);
+
   const {
     getDetailsHandler: getActivityDetailsHandler,
     isDetailsLoading: isActivityDetailsLoading,
@@ -34,6 +36,7 @@ function ActivityDetailsPage() {
     isDetailsLoading: isOrderDetailsLoading,
     details: orderDetails,
   } = useContext(OrderContext);
+  const idOf = currentRole === UserType.USER ? "activity" : "order";
 
   const details = (() => {
     if (currentRole === UserType.USER) {
@@ -50,6 +53,7 @@ function ActivityDetailsPage() {
       return getOrderDetailsHandler(id);
     }
   };
+  const { goToSupportDetails } = useQueryParams();
 
   useEffect(() => {
     (async () => {
@@ -59,8 +63,14 @@ function ActivityDetailsPage() {
   }, [ID]);
   const isDetailsLoading = isOrderDetailsLoading || isActivityDetailsLoading;
   return (
-    <div className={"border rounded-md h-full flex flex-col overflow-y-scroll"}>
-      <div className={"bg-white p-5 border-b font-medium text-gray-800"}>
+    <div
+      className={"border rounded-md flex  h-full  flex-col overflow-y-scroll"}
+    >
+      <div
+        className={
+          "bg-white  flex  justify-between items-center  p-5 border-b font-medium text-gray-800"
+        }
+      >
         <div className={"flex items-center gap-2"}>
           {isSmScreen && (
             <BackIcon
@@ -69,6 +79,20 @@ function ActivityDetailsPage() {
             />
           )}
           <span>Shipping Order Info</span>
+        </div>
+        <div
+          onClick={() => {
+            goToSupportDetails({
+              activity: idOf === "activity" ? ID : "",
+              order: idOf === "order" ? ID : "",
+            });
+          }}
+          className={
+            "flex items-center gap-1 bg-gray-100 p-2 rounded-md cursor-pointer hover:bg-gray-200"
+          }
+        >
+          <SupportIcon />
+          <span className={"text-xs"}>Support</span>
         </div>
       </div>
 

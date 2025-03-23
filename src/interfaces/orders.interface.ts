@@ -5,7 +5,9 @@ import {
   IDeliveryType,
   IVendor,
 } from "./cargo.interface";
-import { IConsignee } from "./user.interface";
+import { IConsignee, IUser } from "./user.interface";
+import { IAuditMetadata, IPaginateData } from "./utils.interface";
+import { IActivity } from "./activity.interface";
 
 export interface IOrderItems {
   commodity: ICommodity[];
@@ -178,3 +180,67 @@ export const VALID_STATUS_TRANSITIONS: Record<
   [PackageStatusEnum.REJECTED_HYRE]: { order: -2 }, // End state
   [PackageStatusEnum.REJECTED_VENDOR]: { order: -1 }, // End state
 };
+
+//
+export enum SupportChatStatusEnum {
+  "OPEN" = "OPEN",
+  "COMPLETED" = "COMPLETED",
+  "ARCHIVED" = "ARCHIVED",
+  "BLOCKED" = "BLOCKED",
+}
+
+export enum PriorityEnum {
+  "LOW" = "LOW",
+  "MEDIUM" = "MEDIUM",
+  "HIGH" = "HIGH",
+}
+
+export interface ISupportChatAction {
+  customer: string;
+  remarks?: string;
+  actionAt?: Date;
+}
+export interface ISupportThread extends IAuditMetadata {
+  _id: string;
+  activity: IActivity;
+  participants: {
+    customer: string;
+    vendor?: string;
+    hyreAdmins: boolean;
+  };
+  status: SupportChatStatusEnum;
+  blockedBy?: ISupportChatAction;
+  completionInfo?: ISupportChatAction;
+  archivedBy?: ISupportChatAction;
+  lastMessageAt?: Date;
+  lastMessage: string;
+  unreadCount?: {
+    customer: number;
+    vendor?: number;
+    hyreAdmin?: number;
+  };
+  priority?: PriorityEnum; // Can be set by admin/vendor
+}
+
+export interface ISupportMessage extends IAuditMetadata {
+  _id: string;
+  supportThread: string;
+  sender: IUser;
+  message: string;
+  attachments?: {
+    url: string;
+    fileName?: string;
+  }[];
+  systemGenerated?: boolean; // For automated messages like “Vendor marked thread completed”
+
+  readBy: {
+    customer?: Date;
+    vendor?: Date;
+    hyreAdmin?: Date;
+  };
+}
+
+export interface ISupportChat {
+  thread: ISupportThread;
+  messages: IPaginateData<ISupportMessage>;
+}

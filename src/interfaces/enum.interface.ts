@@ -5,6 +5,7 @@ export enum AppIconType {
   "LOGISTICS" = "LOGISTICS",
   "ADD" = "ADD",
   "DOWNLOAD" = "DOWNLOAD",
+  "CLOSE_FILL" = "CLOSE_FILL",
   "CUSTOMER" = "CUSTOMER",
   "KYC" = "KYC",
   "MORE_MENU" = "MORE_MENU",
@@ -23,10 +24,18 @@ export enum AppIconType {
   CHECK_CIRCLE = "CHECK_CIRCLE",
   RADIO_ON = "RADIO_ON",
   RADIO_OFF = "RADIO_OFF",
+  SUPPORT = "SUPPORT",
+  REFRESH = "REFRESH",
 }
 
 export enum QueryNames {
   "INACTIVE" = "inactive",
+  "STATUS" = "status",
+  "ID" = "id",
+  "MESSAGE" = "message",
+  ACTIVITY_ID = "activity_id",
+  ORDER_ID = "order_id",
+  THREAD_ID = "thread_id",
 }
 export enum ParamsNames {
   "HASH" = "HASH",

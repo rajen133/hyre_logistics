@@ -1,10 +1,18 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyTable, PageTemplate } from "components";
+import { MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { ITableColumns, ITransaction } from "interfaces";
+import {
+  AppIconType,
+  GeneralStatusEnum,
+  ITableColumns,
+  ITransaction,
+  TransactionTypeEnum,
+} from "interfaces";
 import { TransactionContext } from "../context";
 import moment from "moment";
 import { Outlet, useNavigate } from "react-router-dom";
+import { useScreenSize } from "hooks";
+import { capitalizeFirstLetter, getIconsHandler } from "utils";
 
 function TransactionPage() {
   const { isLoading, lists, getListHandler } = useContext(TransactionContext);
@@ -17,69 +25,104 @@ function TransactionPage() {
       await fetchHandler();
     })();
   }, []);
+  const CheckIcon = getIconsHandler(AppIconType.CHECK);
 
+  const { isSmScreen } = useScreenSize();
   const TableColumns: ITableColumns<ITransaction>[] = [
     {
       title: "Transaction ID",
+      hidden: isSmScreen,
+
       render: (value, record) => {
         return record?.transactionID;
       },
     },
     {
+      title: "Description",
+      hidden: isSmScreen,
+      render: (value, record) => {
+        return (
+          <div>
+            <div>{record?.description}</div>
+          </div>
+        );
+      },
+    },
+    {
+      title: "Details",
+      hidden: !isSmScreen,
+      render: (value, record) => {
+        const isExpenses = record?.transactionType === TransactionTypeEnum.DR;
+        return (
+          <div className={"flex items-start justify-between"}>
+            <div className={"flex flex-col"}>
+              <div className={"font-medium text-lg"}>{record?.description}</div>
+              <span className={"text-xs text-gray-500"}>
+                {moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A")}
+              </span>
+              <span className={"text-sm mt-2"}>
+                Balance:{" "}
+                <span className={"font-medium"}>
+                  Rs.{record?.atm?.mainBalance}
+                </span>
+              </span>
+            </div>
+            <span
+              className={`font-medium ${isExpenses ? "text-red-500" : "text-green-500"}`}
+            >
+              Rs. {record?.amount}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
       title: "Date",
+      hidden: isSmScreen,
       render: (value, record) => {
         return moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A");
       },
     },
     {
-      title: "Type",
+      title: "Status",
+      hidden: isSmScreen,
+
       render: (value, record) => {
-        return record?.transactionType;
+        return record?.transactionStatus === GeneralStatusEnum.DONE ? (
+          <div className={"flex items-center"}>
+            <div
+              className={"bg-green-100 text-green-500 p-1 rounded-full text-xs"}
+            >
+              <CheckIcon />
+            </div>
+          </div>
+        ) : (
+          <span>{capitalizeFirstLetter(record?.transactionStatus)}</span>
+        );
       },
     },
-    // {
-    //   title: "Category",
-    //   render: (value, record) => {
-    //     return record?.transactionCategory;
-    //   },
-    // },
     {
-      title: "Amount",
+      title: "DR.",
+      hidden: isSmScreen,
       render: (value, record) => {
-        return `Rs. ${record?.amount}`;
+        const isDr = record?.transactionType === TransactionTypeEnum.DR;
+        return isDr ? <span>Rs. {record?.amount}</span> : "-";
       },
     },
     {
-      title: "Main Balance",
+      title: "CR.",
+      hidden: isSmScreen,
+      render: (value, record) => {
+        const isCR = record?.transactionType === TransactionTypeEnum.CR;
+        return isCR ? <span>Rs. {record?.amount}</span> : "-";
+      },
+    },
+
+    {
+      title: "Balance",
+      hidden: isSmScreen,
       render: (value, record) => {
         return `Rs.${record?.atm?.mainBalance}`;
-      },
-    },
-    {
-      title: "Status",
-      render: (value, record) => {
-        return record?.transactionStatus;
-      },
-    },
-    // {
-    //   title: "Settlement",
-    //   render: (value, record) => {
-    //     return record?.settlementStatus;
-    //   },
-    // },
-    {
-      title: "",
-      render: (value, record) => {
-        return (
-          <MyButton
-            size={"middle"}
-            variant={"outlined"}
-            name={"View"}
-            onClick={() =>
-              navigate(PageLinks.wallet.transactionDetails(record?._id))
-            }
-          />
-        );
       },
     },
   ];
@@ -87,6 +130,10 @@ function TransactionPage() {
     <PageTemplate backLink={PageLinks.dashboard.list} title={"Transactions"}>
       <>
         <MyTable
+          hideHeader={isSmScreen}
+          onRowClickHandler={(data, index) => {
+            navigate(PageLinks.wallet.transactionDetails(data?._id));
+          }}
           isLoading={isLoading}
           columns={TableColumns}
           data={lists?.docs}

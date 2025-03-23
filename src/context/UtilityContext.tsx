@@ -20,7 +20,7 @@ export default function ContextProvider({ children }) {
       return saveHandler(ApiUrl.referral.post_apply(code), {}, cb);
     },
     editMyProfileHandler: async (payload: any, cb: ICallbackFunction) => {
-      return editHandler(ApiUrl.auth.put_editProfile, {}, cb);
+      return editHandler(ApiUrl.auth.put_editProfile, payload, cb);
     },
   };
   return (

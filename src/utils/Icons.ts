@@ -18,6 +18,7 @@ import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
   IoAddOutline,
+  IoChatbubbleEllipsesOutline,
   IoCheckmarkDoneCircle,
   IoCheckmarkDoneOutline,
   IoReceiptOutline,
@@ -33,6 +34,8 @@ import {
   IoIosArrowBack,
   IoIosRadioButtonOff,
   IoIosRadioButtonOn,
+  IoMdCloseCircle,
+  IoMdRefresh,
 } from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
 
@@ -50,6 +53,12 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return FaCheck;
     case AppIconType.RECEIPT:
       return IoReceiptOutline;
+    case AppIconType.CLOSE_FILL:
+      return IoMdCloseCircle;
+    case AppIconType.SUPPORT:
+      return IoChatbubbleEllipsesOutline;
+    case AppIconType.REFRESH:
+      return IoMdRefresh;
     case AppIconType.DOWNLOAD:
       return LuDownload;
     case AppIconType.RADIO_OFF:

@@ -1,4 +1,4 @@
-import { ParamsNames } from "interfaces";
+import { ParamsNames, QueryNames } from "interfaces";
 
 export const PageLinks = {
   deliveryType: {
@@ -30,6 +30,17 @@ export const PageLinks = {
     details: (id: string) => `/order/activity/${id}`, // for lg screen
     details_new: (id: string) => `/order/activity/details/${id}`, // for sm screen
   },
+  support: {
+    list: "/order/support",
+    details: (ids: { thread?: string; order?: string; activity?: string }) =>
+      `/order/support?${QueryNames.ORDER_ID}=${ids?.order || ""}&${QueryNames.ACTIVITY_ID}=${ids?.activity || ""}&${QueryNames.THREAD_ID}=${ids?.thread || ""}`, // for lg screen
+    details_new: (ids: {
+      thread?: string;
+      order?: string;
+      activity?: string;
+    }) =>
+      `/order/support/details?${QueryNames.ORDER_ID}=${ids?.order || ""}&${QueryNames.ACTIVITY_ID}=${ids?.activity || ""}&${QueryNames.THREAD_ID}=${ids?.thread || ""}`, // for sm screen
+  },
   shipmentRequest: {
     create: "/order/shipment-request",
   },
@@ -52,6 +63,8 @@ export const PageLinks = {
   },
   wallet: {
     transaction: "/wallet/transactions",
+    paymentStatus: (params: { status: 0 | 1; id?: string; message?: string }) =>
+      `/wallet/payment/status?${QueryNames.STATUS}=${params?.status}&${QueryNames.ID}=${params?.id}&${QueryNames.MESSAGE}=${params?.message}`,
     transactionDetails: (id: string) => `/wallet/transactions/details/${id}`,
   },
   auth: {

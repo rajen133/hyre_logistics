@@ -120,6 +120,8 @@ function UseContextData() {
     isDetailsLoading,
     lists,
     details,
+    setDetails,
+    setLists,
     ...Handlers,
   };
 }

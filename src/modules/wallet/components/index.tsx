@@ -1,1 +1,2 @@
-export {};
+import TransactionDetails from "./TransactionDetails";
+export { TransactionDetails };

@@ -4,7 +4,7 @@ import { PageLinks } from "constant";
 import { KycContext } from "../context";
 import { IKyc, KycStatusEnum, ParamsNames } from "interfaces";
 import { Outlet, useNavigate, useParams } from "react-router-dom";
-import { useScreenSize } from "hooks";
+import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter } from "utils";
 import { KYC_MESSAGE } from "../helpers";
 
@@ -28,6 +28,7 @@ function KYCPage() {
   const params = useParams<ParamsNames>();
   const selectedId = params?.ID;
   const { isSmScreen } = useScreenSize();
+  const { goToKYCDetails } = useQueryParams();
   return (
     <PageTemplate backLink={PageLinks.dashboard.list} title={"KYC"}>
       <div className={"flex flex-col h-full overflow-y-scroll"}>
@@ -80,13 +81,7 @@ function KYCPage() {
                   <UserDetails
                     isActive={isActive}
                     details={kyc}
-                    onClick={() =>
-                      navigate(
-                        isSmScreen
-                          ? PageLinks.kyc.details_new(kyc?._id)
-                          : PageLinks.kyc.details(kyc?._id),
-                      )
-                    }
+                    onClick={() => goToKYCDetails(kyc?._id)}
                     key={key}
                   />
                 );

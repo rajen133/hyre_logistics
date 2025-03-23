@@ -5,6 +5,8 @@ import {
   ActivityPage,
   CreateFITPage,
   ShipmentRequestPage,
+  SupportChatPage,
+  SupportPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
@@ -35,7 +37,11 @@ function Index() {
       <Route
         path={`activity/details/:${ParamsNames.ID}`}
         element={<ActivityDetailsPage />}
-      />
+      />{" "}
+      <Route path={"support"} element={<SupportPage />}>
+        <Route path={``} element={<SupportChatPage />} />
+      </Route>
+      <Route path={`support/details`} element={<SupportChatPage />} />
     </Route>
   );
 }

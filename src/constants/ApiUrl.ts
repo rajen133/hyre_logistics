@@ -106,6 +106,12 @@ export default {
     put_payThroughWallet: (id: string) =>
       `/api/v1/activity/pay-through-wallet/${id}`,
   },
+  support: {
+    get_threadList: `/api/v1/support/threads`,
+    get_chat: `/api/v1/support/chat`,
+    post_sendMessage: "api/v1/support/chat",
+    delete_message: (id: string) => `/api/v1/support/chat/delete/${id}`,
+  },
   package: {
     get_list: `/api/v1/package/`,
     get_deliveryType: `/api/v1/delivery-type`,

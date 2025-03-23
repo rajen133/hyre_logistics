@@ -8,8 +8,8 @@ import {
   getIconsHandler,
   getPackageStatusColor,
 } from "utils";
-import { Outlet, useNavigate, useParams } from "react-router-dom";
-import { useAuthorization, useScreenSize } from "hooks";
+import { Outlet, useParams } from "react-router-dom";
+import { useAuthorization, useQueryParams } from "hooks";
 
 enum ActivityType {
   PENDING = "PENDING",
@@ -33,6 +33,7 @@ function ActivityPage() {
     isLoading: isPackageLoading,
     lists: packageList,
   } = useContext(OrderContext);
+  const { goToActivityDetails } = useQueryParams();
 
   const isAdmin = currentRole === UserType.HYRE;
   const isUser = currentRole === UserType.USER;
@@ -59,10 +60,8 @@ function ActivityPage() {
       await getListHandler();
     })();
   }, []);
-  const navigate = useNavigate();
   const params = useParams<ParamsNames>();
   const selectedId = params?.ID;
-  const { isSmScreen } = useScreenSize();
   const isLoading = isActivityLoading || isPackageLoading;
   return (
     <PageTemplate
@@ -104,9 +103,9 @@ function ActivityPage() {
               "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
             }
           >
-            {isActivityLoading ? (
+            {isLoading ? (
               <span className={"text-center mt-10"}>Loading...</span>
-            ) : orderLists?.length < 0 ? (
+            ) : orderLists?.length < 1 ? (
               <span className={"text-center mt-10"}>No data</span>
             ) : (
               orderLists?.map((order, key) => {
@@ -119,13 +118,7 @@ function ActivityPage() {
                   <ActivityCard
                     isActive={isActive}
                     details={order}
-                    onClick={() =>
-                      navigate(
-                        isSmScreen
-                          ? PageLinks.activity.details_new(id)
-                          : PageLinks.activity.details(id),
-                      )
-                    }
+                    onClick={() => goToActivityDetails(id)}
                     key={key}
                   />
                 );
