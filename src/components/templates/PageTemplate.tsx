@@ -46,7 +46,9 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div className={` h-full overflow-y-scroll`}>{children}</div>
+      <div className={` h-full overflow-y-scroll sm:pb-10 pb-0`}>
+        {children}
+      </div>
     </div>
   );
 }

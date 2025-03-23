@@ -98,6 +98,16 @@ export default {
     get_list: `/api/v1/activity/`,
     get_details: (id: string) => `/api/v1/activity/detail/${id}`,
   },
+  withdraw: {
+    get_list: `/api/v1/withdraw`,
+    get_account: `/api/v1/withdraw-account`,
+    post_account: `/api/v1/withdraw-account`,
+    post_requestWithdraw: `/api/v1/withdraw`,
+    get_details: (request_id: string) =>
+      `/api/v1/withdraw/detail/${request_id}`,
+    put_reject: (id: string) => `/api/v1/withdraw/reject/${id}`,
+    put_approve: (id: string) => `/api/v1/withdraw/approve/${id}`,
+  },
   wallet: {
     get_my: `/api/v1/wallet`,
     get_transaction: `/api/v1/transaction`,

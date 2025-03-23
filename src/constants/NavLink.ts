@@ -79,6 +79,10 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.HYRE,
   },
   {
+    name: "Withdraw Requests",
+    path: PageLinks.wallet.withdrawRequest,
+  },
+  {
     name: "Manage Courier Rate",
     path: PageLinks.vendor.courierRate,
     canAccessBy: UserType.HYRE,

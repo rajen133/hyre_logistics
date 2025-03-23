@@ -4,6 +4,7 @@ import {
   PaymentStatusPage,
   TransactionDetailsPage,
   TransactionPage,
+  WithdrawRequestPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames } from "interfaces";
@@ -18,6 +19,7 @@ function Index() {
         />
       </Route>
       <Route path={`payment/status`} element={<PaymentStatusPage />} />
+      <Route path={`withdraw-requests`} element={<WithdrawRequestPage />} />
     </Route>
   );
 }

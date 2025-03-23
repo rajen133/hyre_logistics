@@ -1,5 +1,7 @@
 import { IAuditMetadata } from "./utils.interface";
 import { ServiceEnum } from "./coupon.interface";
+import { UserType } from "./enum.interface";
+import { IUser } from "./user.interface";
 
 export enum WalletTypeEnum {
   CUSTOMER = "customer",
@@ -51,6 +53,12 @@ export enum TransactionSettlementEnum {
   SETTLED = "SETTLED",
   UNSETTLED = "UNSETTLED",
 }
+export enum WithdrawMethodEnum {
+  BANK = "BANK",
+  ESEWA = "ESEWA",
+  KHALTI = "KHALTI",
+  QR = "QR",
+}
 export interface ITransaction extends IAuditMetadata {
   _id: string;
   uuid: string;
@@ -74,4 +82,27 @@ export interface ITransaction extends IAuditMetadata {
   service: ServiceEnum;
   transactionStatus: GeneralStatusEnum;
   settlementStatus: TransactionSettlementEnum;
+}
+
+export interface IWithdrawAccount {
+  method: WithdrawMethodEnum;
+  bankAccountName: string;
+  bankAccountNumber: string;
+  bankName: string;
+  qrImage: string;
+  mobileNumber: string;
+}
+export interface IWithdraw extends IAuditMetadata {
+  withdrawnTo: IWithdrawAccount;
+  _id: string;
+  ownerType: UserType;
+  owner: IUser;
+  requestedAmount: number;
+  withdrawAmount: number;
+  customerReason: string;
+  adminRemarks: string;
+  status: GeneralStatusEnum;
+  requestedBy: string;
+  atmBalance: number;
+  hasSnooze: boolean;
 }

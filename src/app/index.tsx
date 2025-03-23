@@ -9,6 +9,7 @@ import {
   OptionContextProvider,
   UtilityContextProvider,
   WalletContextProvider,
+  WithdrawContextProvider,
 } from "context";
 import Init from "./init";
 
@@ -20,9 +21,11 @@ const App = () => {
           <WalletContextProvider>
             <ConsigneeContextProvider>
               <UtilityContextProvider>
-                <Init>
-                  <Layout>{AuthRoute()}</Layout>
-                </Init>
+                <WithdrawContextProvider>
+                  <Init>
+                    <Layout>{AuthRoute()}</Layout>
+                  </Init>
+                </WithdrawContextProvider>
               </UtilityContextProvider>
             </ConsigneeContextProvider>
           </WalletContextProvider>

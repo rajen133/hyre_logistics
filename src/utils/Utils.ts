@@ -1,4 +1,4 @@
-import { PackageStatusEnum } from "interfaces";
+import { GeneralStatusEnum, PackageStatusEnum } from "interfaces";
 
 export function capitalizeFirstLetter(str: string) {
   if (!str) return ""; // Handle empty or undefined input
@@ -7,6 +7,12 @@ export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
+export const StatusColor = {
+  [GeneralStatusEnum.CANCELLED]: "#F44336",
+  [GeneralStatusEnum.DONE]: "#4CAF50",
+  [GeneralStatusEnum.PENDING]: "#FFC107",
+  [GeneralStatusEnum.AMBIGUOUS]: "#673AB7",
+};
 export function getPackageStatusColor(status: PackageStatusEnum): string {
   const statusColors: Record<PackageStatusEnum, string> = {
     // Initial Inquiry & Order

@@ -47,6 +47,12 @@ export const KYC_MESSAGE: Record<
       "Your KYC has not been submitted yet. Please complete the required details to proceed.",
     color: "#A0A0A0",
   },
+  ALL: {
+    title: "Not Submitted",
+    description:
+      "Your KYC has not been submitted yet. Please complete the required details to proceed.",
+    color: "#A0A0A0",
+  },
   VERIFIED: {
     title: "Verified",
     description:

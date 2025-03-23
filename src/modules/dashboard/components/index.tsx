@@ -1,3 +1,3 @@
 import LoadBalanceComponent from "./LoadBalanceComponent";
-import UploadReceiptComponent from "./UploadReceiptComponent";
-export { LoadBalanceComponent, UploadReceiptComponent };
+import WithdrawRequestComponent from "./WithdrawRequestComponent";
+export { LoadBalanceComponent, WithdrawRequestComponent };

@@ -8,7 +8,7 @@ import RequestImage from "assets/request.svg";
 import { AppIconType, KycStatusEnum } from "interfaces";
 import { Alert } from "antd";
 import { PageLinks } from "constant";
-import { LoadBalanceComponent, UploadReceiptComponent } from "../components";
+import { LoadBalanceComponent, WithdrawRequestComponent } from "../components";
 import { WalletContext } from "context";
 
 function DashboardPage() {
@@ -48,7 +48,7 @@ function DashboardPage() {
 
         <div className={"grid grid-cols-2 gap-2 mt-2"}>
           <LoadBalanceComponent />
-          <UploadReceiptComponent />
+          <WithdrawRequestComponent />
         </div>
         {!isVerified && (
           <Alert
