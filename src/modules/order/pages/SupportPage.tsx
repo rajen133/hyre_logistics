@@ -8,7 +8,7 @@ import {
   SupportChatStatusEnum,
   UserType,
 } from "interfaces";
-import { capitalizeFirstLetter, getIconsHandler } from "utils";
+import { getIconsHandler } from "utils";
 import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthorization, useScreenSize } from "hooks";
 import { SupportContext } from "../context";
@@ -73,7 +73,7 @@ function SupportPage() {
               lists?.docs?.map((thread, key) => {
                 const isActive =
                   thread?._id === threadId ||
-                  thread?.activity?.activityID == activityId;
+                  thread?.activity?._id == activityId;
                 return (
                   <ThreadCard
                     isActive={isActive}

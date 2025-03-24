@@ -91,6 +91,7 @@ export interface IWithdrawAccount {
   bankName: string;
   qrImage: string;
   mobileNumber: string;
+  hasPendingRequest: boolean;
 }
 export interface IWithdraw extends IAuditMetadata {
   withdrawnTo: IWithdrawAccount;

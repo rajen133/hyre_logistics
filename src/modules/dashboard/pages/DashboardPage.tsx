@@ -5,7 +5,7 @@ import { useAuthorization } from "hooks";
 import moment from "moment";
 import WalletBG from "assets/walletbg.jpg";
 import RequestImage from "assets/request.svg";
-import { AppIconType, KycStatusEnum } from "interfaces";
+import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { Alert } from "antd";
 import { PageLinks } from "constant";
 import { LoadBalanceComponent, WithdrawRequestComponent } from "../components";
@@ -13,8 +13,9 @@ import { WalletContext } from "context";
 
 function DashboardPage() {
   const navigate = useNavigate();
-  const { userDetails, kycStatus } = useAuthorization();
+  const { userDetails, kycStatus, currentRole } = useAuthorization();
   const isVerified = kycStatus === KycStatusEnum.VERIFIED;
+  const isUser = currentRole === UserType.USER;
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   return (
     <PageTemplate>
@@ -50,7 +51,7 @@ function DashboardPage() {
           <LoadBalanceComponent />
           <WithdrawRequestComponent />
         </div>
-        {!isVerified && (
+        {!isVerified && isUser && (
           <Alert
             className={"mt-4"}
             showIcon

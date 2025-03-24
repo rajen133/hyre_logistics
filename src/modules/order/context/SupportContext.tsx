@@ -8,6 +8,7 @@ import {
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
+import { useAppContext } from "context";
 
 export const SupportContext = createContext<
   IContext<IPaginateData<ISupportThread>, ISupportChat>
@@ -19,7 +20,6 @@ export const SupportContext = createContext<
   async editHandler(payload, cb) {},
   async getDetailsHandler(id) {},
   async getListHandler(query) {},
-  async toggleVisibility(id, visibilityStatus, cb) {},
   async deleteHandler(id, cb) {},
 });
 
@@ -35,6 +35,7 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
+  const { userDetails } = useAppContext();
 
   const Handlers = {
     async getListHandler(query: any) {
@@ -52,6 +53,7 @@ export default function ContextProvider({ children }) {
         {
           onSuccess: async (res: any) => {
             const tempDetails: ISupportChat = { ...details };
+            res.sender = userDetails;
             tempDetails.messages.docs.push(res);
             setDetails(tempDetails);
             typeof cb?.onSuccess === "function" && (await cb.onSuccess(res));

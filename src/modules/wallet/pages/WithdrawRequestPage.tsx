@@ -99,7 +99,7 @@ function WithdrawRequestPage() {
                 {record?.customerReason || "N/A"}
               </div>
             </div>
-            <div className={"grid grid-cols-3 gap-5 border-t mt-2 pt-2"}>
+            <div className={"grid grid-cols-2 gap-5 border-t mt-2 pt-2"}>
               <div className={"flex flex-col"}>
                 <div className={"text-xs text-gray-500"}>Requested Amt.</div>
                 <div className={"text-black"}>
@@ -109,24 +109,18 @@ function WithdrawRequestPage() {
               <div className={"flex flex-col"}>
                 <div className={"text-xs text-gray-500"}>Withdraw Amt.</div>
                 <div className={"text-black"}>Rs. {record?.withdrawAmount}</div>
-              </div>{" "}
-              <div className={"flex flex-col"}>
-                <div className={"text-xs text-gray-500"}>Balance</div>
-                <div className={"text-black"}>Rs. {record?.atmBalance}</div>
               </div>
             </div>
             <div className={"border-t mt-2 pt-2"}>
               <AccountDetails withdraw={record} />
             </div>
-
             <div className={"flex flex-col border-t mt-2 pt-2"}>
               <div className={"text-xs text-gray-500"}>Admin Remarks</div>
               <div className={"text-black"}>
                 {record?.adminRemarks || "N/A"}
               </div>
             </div>
-
-            {record?.status === GeneralStatusEnum.PENDING && (
+            {record?.status === GeneralStatusEnum.PENDING && isAdmin && (
               <div className={"w-full mt-2"}>
                 <WithdrawRequestComponent record={record} />
               </div>
@@ -173,7 +167,6 @@ function WithdrawRequestPage() {
       title: "A/C Details",
       hidden: isSmScreen,
       render: (value, record) => {
-        const details = record?.withdrawnTo;
         return <AccountDetails withdraw={record} />;
       },
     },
@@ -208,13 +201,6 @@ function WithdrawRequestPage() {
             className={`${isAdmin ? "text-red-500" : "text-green-500"}`}
           >{`Rs. ${record?.withdrawAmount}`}</span>
         );
-      },
-    },
-    {
-      title: "Balance",
-      hidden: isSmScreen,
-      render: (value, record) => {
-        return `Rs. ${record?.atmBalance}`;
       },
     },
     {

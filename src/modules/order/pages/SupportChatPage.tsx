@@ -58,18 +58,20 @@ function SupportChatPage() {
           <span>{details?.thread?.activity?.activityID || "Support Chat"}</span>
         </div>
         <div className={"flex items-center gap-2"}>
-          <div
-            onClick={() =>
-              goToActivityDetails(
-                isUser
-                  ? details?.thread?.activity?._id
-                  : details?.thread?.activity?.courier?.order?._id,
-              )
-            }
-            className={"hover:bg-gray-100 rounded-full cursor-pointer p-2"}
-          >
-            <OrderIcon />
-          </div>
+          {details && (
+            <div
+              onClick={() =>
+                goToActivityDetails(
+                  isUser
+                    ? details?.thread?.activity?._id
+                    : details?.thread?.activity?.courier?.order?._id,
+                )
+              }
+              className={"hover:bg-gray-100 rounded-full cursor-pointer p-2"}
+            >
+              <OrderIcon />
+            </div>
+          )}
           <div
             onClick={() => fetchAPIHandler()}
             className={"hover:bg-gray-100 rounded-full cursor-pointer p-2"}
