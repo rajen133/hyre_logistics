@@ -98,6 +98,12 @@ export default {
     get_list: `/api/v1/activity/`,
     get_details: (id: string) => `/api/v1/activity/detail/${id}`,
   },
+  notifications: {
+    get_list: `/api/v1/notification/`,
+    get_details: (id: string) => `/api/v1/notification/detail/${id}`,
+    put_toggle: (id: string, status: "on" | "off") =>
+      `/api/v1/notification/mark-read-unread/${id}/${status}`,
+  },
   withdraw: {
     get_list: `/api/v1/withdraw`,
     get_account: `/api/v1/withdraw-account`,

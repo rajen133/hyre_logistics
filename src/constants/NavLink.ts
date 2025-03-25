@@ -16,6 +16,12 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.USER,
   },
   {
+    name: "Notifications",
+    path: PageLinks.notification.list,
+    icon: AppIconType.NOTIFICATION,
+    showInMenu: true,
+  },
+  {
     name: "Activity",
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,

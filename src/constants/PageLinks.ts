@@ -61,6 +61,9 @@ export const PageLinks = {
     details: (id: string) => `/kyc/${id}`, // for lg screen
     details_new: (id: string) => `/kyc/details/${id}`, // for sm screen
   },
+  notification: {
+    list: "/notifications",
+  },
   wallet: {
     transaction: "/wallet/transactions",
     paymentStatus: (params: { status: 0 | 1; id?: string; message?: string }) =>

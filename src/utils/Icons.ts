@@ -1,26 +1,22 @@
 import { AppIconType } from "interfaces";
 import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
-import { LuBox, LuCircleCheckBig, LuDownload } from "react-icons/lu";
+import { LuBox, LuDownload } from "react-icons/lu";
 import {
-  RiApps2AiFill,
+  RiCoupon2Line,
   RiFlightTakeoffFill,
   RiUserFollowLine,
+  RiUserSharedLine,
 } from "react-icons/ri";
 import { RxHome } from "react-icons/rx";
 import { BiWallet } from "react-icons/bi";
-import {
-  GoCheckCircleFill,
-  GoChevronLeft,
-  GoChevronRight,
-} from "react-icons/go";
+import { GoCheckCircleFill, GoChevronRight } from "react-icons/go";
 import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
   IoAddOutline,
   IoChatbubbleEllipsesOutline,
-  IoCheckmarkDoneCircle,
-  IoCheckmarkDoneOutline,
+  IoNotificationsOutline,
   IoReceiptOutline,
   IoSearch,
 } from "react-icons/io5";
@@ -28,7 +24,6 @@ import { MdOutlineAddBox, MdOutlineDeleteSweep } from "react-icons/md";
 import { VscSettings } from "react-icons/vsc";
 import { FaCheck } from "react-icons/fa6";
 import { FiEdit } from "react-icons/fi";
-import { FaCheckDouble } from "react-icons/fa";
 import { AiOutlineMenu } from "react-icons/ai";
 import {
   IoIosArrowBack,
@@ -49,8 +44,14 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RxHome;
     case AppIconType.CONFIGURE:
       return VscSettings;
+    case AppIconType.NOTIFICATION:
+      return IoNotificationsOutline;
     case AppIconType.CHECK:
       return FaCheck;
+    case AppIconType.REFERRAL:
+      return RiUserSharedLine;
+    case AppIconType.COUPON:
+      return RiCoupon2Line;
     case AppIconType.RECEIPT:
       return IoReceiptOutline;
     case AppIconType.CLOSE_FILL:

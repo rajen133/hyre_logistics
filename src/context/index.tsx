@@ -4,15 +4,32 @@ import ConsigneeContextProvider, { ConsigneeContext } from "./ConsigneeContext";
 import WalletContextProvider, { WalletContext } from "./WalletContext";
 import UtilityContextProvider, { UtilityContext } from "./UtilityContext";
 import WithdrawContextProvider, { WithdrawContext } from "./WithdrawContext";
+import NotificationContextProvider, {
+  NotificationContext,
+} from "./NotificationContext";
+import React from "react";
+
+export default function AppContext({ children }) {
+  return (
+    <AppContextProvider>
+      <OptionContextProvider>
+        <NotificationContextProvider>
+          <WalletContextProvider>
+            <ConsigneeContextProvider>
+              <UtilityContextProvider>
+                <WithdrawContextProvider>{children}</WithdrawContextProvider>
+              </UtilityContextProvider>
+            </ConsigneeContextProvider>
+          </WalletContextProvider>
+        </NotificationContextProvider>
+      </OptionContextProvider>
+    </AppContextProvider>
+  );
+}
 
 export {
-  AppContextProvider,
   useAppContext,
-  OptionContextProvider,
-  ConsigneeContextProvider,
-  WalletContextProvider,
-  UtilityContextProvider,
-  WithdrawContextProvider,
+  NotificationContext,
   WithdrawContext,
   UtilityContext,
   WalletContext,

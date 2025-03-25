@@ -1,4 +1,8 @@
-import { GeneralStatusEnum, PackageStatusEnum } from "interfaces";
+import {
+  GeneralStatusEnum,
+  PackageStatusEnum,
+  SupportChatStatusEnum,
+} from "interfaces";
 
 export function capitalizeFirstLetter(str: string) {
   if (!str) return ""; // Handle empty or undefined input
@@ -58,3 +62,25 @@ export function getPackageStatusColor(status: PackageStatusEnum): string {
 
   return statusColors[status] || "#000000"; // Default to black if status is unknown
 }
+
+const invalidTransitions: Record<
+  SupportChatStatusEnum,
+  SupportChatStatusEnum[]
+> = {
+  [SupportChatStatusEnum.OPEN]: [
+    SupportChatStatusEnum.COMPLETED,
+    SupportChatStatusEnum.ARCHIVED,
+    SupportChatStatusEnum.BLOCKED,
+  ],
+  [SupportChatStatusEnum.BLOCKED]: [
+    SupportChatStatusEnum.COMPLETED,
+    SupportChatStatusEnum.ARCHIVED,
+    SupportChatStatusEnum.OPEN,
+  ],
+  [SupportChatStatusEnum.COMPLETED]: [SupportChatStatusEnum.BLOCKED],
+  [SupportChatStatusEnum.ARCHIVED]: [
+    SupportChatStatusEnum.OPEN,
+    SupportChatStatusEnum.BLOCKED,
+    SupportChatStatusEnum.COMPLETED,
+  ],
+};
