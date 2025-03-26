@@ -188,14 +188,10 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
       >
         <Form
           className={
-            "px-4 rounded-2xl w-full grid items-center gap-2 sm:grid-cols-[auto_80px] grid-cols-1 border-b bg-white"
+            "px-4 rounded-md w-full grid items-center gap-2 sm:grid-cols-[auto_80px] grid-cols-1 border-b bg-white"
           }
         >
-          <MyInput
-            autoFocus
-            name={"message"}
-            placeholder={"Enter your message"}
-          />
+          <MyInput name={"message"} placeholder={"Enter your message"} />
           <div className={"hidden sm:block"}>
             <MyButton name={"Send"} variant={"text"} color={"blue"} />
           </div>

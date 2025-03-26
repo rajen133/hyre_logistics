@@ -6,6 +6,7 @@ import MyTable from "./MyTable";
 import MyLoader from "./MyLoader";
 import MyModal from "./MyModal";
 import MyFile from "./MyFile";
+import MySegmented from "./MySegmented";
 
 export {
   MyModal,
@@ -16,4 +17,5 @@ export {
   MyTab,
   MyLoader,
   MyFile,
+  MySegmented,
 };

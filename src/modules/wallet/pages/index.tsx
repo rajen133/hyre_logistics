@@ -1,9 +1,7 @@
-import { lazy } from "react";
-
-const TransactionPage = lazy(() => import("./TransactionPage"));
-const TransactionDetailsPage = lazy(() => import("./TransactionDetailsPage"));
-const PaymentStatusPage = lazy(() => import("./PaymentStatusPage"));
-const WithdrawRequestPage = lazy(() => import("./WithdrawRequestPage"));
+import TransactionPage from "./TransactionPage";
+import TransactionDetailsPage from "./TransactionDetailsPage";
+import PaymentStatusPage from "./PaymentStatusPage";
+import WithdrawRequestPage from "./WithdrawRequestPage";
 
 export {
   TransactionPage,

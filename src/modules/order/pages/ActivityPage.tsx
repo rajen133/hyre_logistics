@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { MyTab, PageTemplate } from "components";
+import { LoadingAnimation, MySegmented, MyTab, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
 import { AppIconType, IOrder, ParamsNames, UserType } from "interfaces";
@@ -68,9 +68,9 @@ function ActivityPage() {
       backLink={PageLinks.dashboard.list}
       title={isAdmin ? "Orders" : "Activity"}
     >
-      <div className={"flex flex-col h-full overflow-y-scroll"}>
+      <div className={"flex flex-col gap-2 h-full overflow-y-scroll"}>
         <div className={"flex items-center justify-center"}>
-          <MyTab
+          <MySegmented
             activeTab={activeTab}
             setActiveTab={(value: any) => setActiveTab(value)}
             tabs={[
@@ -104,7 +104,9 @@ function ActivityPage() {
             }
           >
             {isLoading ? (
-              <span className={"text-center mt-10"}>Loading...</span>
+              <div className={"flex items-center justify-center h-full"}>
+                <LoadingAnimation />
+              </div>
             ) : orderLists?.length < 1 ? (
               <span className={"text-center mt-10"}>No data</span>
             ) : (

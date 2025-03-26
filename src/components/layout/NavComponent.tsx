@@ -1,9 +1,8 @@
 import React, { useState } from "react";
-import { NavLink } from "constant";
+import { NavLink, PageLinks } from "constant";
 import { getIconsHandler } from "utils";
 import { AppIconType, INavigationItem } from "interfaces";
-import { Popover } from "antd";
-import { NavLink as RouterNavLink } from "react-router-dom";
+import { NavLink as RouterNavLink, useNavigate } from "react-router-dom";
 import { useAppContext } from "context";
 import { useAuthorization } from "hooks";
 import Logo from "assets/logo.jpg";
@@ -11,44 +10,25 @@ import { EditUserProfile } from "contents";
 
 function NavComponent() {
   const { canAccess } = useAuthorization();
+  const { userDetails } = useAppContext();
   const MenuLink = NavLink.filter((e) => e?.showInMenu);
-  const MoreLink = NavLink.filter((e) => !e?.showInMenu); // TODO: perform authorization
-  const MoreIcon = getIconsHandler(AppIconType.MORE_MENU);
-
+  const navigate = useNavigate();
   const AccessMenuLink = MenuLink?.filter((e) => {
     if (!e?.canAccessBy) {
       return true;
     }
     return canAccess(e?.canAccessBy);
   });
-  const AccessMoreLink = MoreLink?.filter((e) => {
-    if (!e?.canAccessBy) {
-      return true;
-    }
-    return canAccess(e?.canAccessBy);
-  });
 
-  const MoreContent = (
-    <Popover
-      arrow={false}
-      placement={"top"}
-      content={<MoreMenuNavigation links={AccessMoreLink} />}
-    >
-      <div
-        className={`flex items-center sm:flex-row flex-col gap-3 hover:bg-gray-100 cursor-pointer p-3 rounded-md`}
-      >
-        <MoreIcon className={"text-[24px]"} />
-        <span className={"text-[16px]"}>More</span>
-      </div>
-    </Popover>
-  );
+  const UserIcon = getIconsHandler(AppIconType.USER);
+
   return (
     <div
       className={
         "flex sm:flex-col flex-row justify-between border-r border-t sm:border-t-0 px-0 sm:px-3 py-0 sm:py-10 "
       }
     >
-      <div className={"flex flex-col gap-5 w-full"}>
+      <div className={"flex flex-col justify-center gap-5 w-full"}>
         <div className={"font-bold text-xl  sm:block hidden px-3"}>
           <img
             src={Logo}
@@ -58,26 +38,36 @@ function NavComponent() {
         </div>
         <div
           className={
-            "flex sm:flex-col flex-row sm:justify-start justify-around w-full "
+            "flex sm:flex-col items-center flex-row sm:justify-start justify-around w-full "
           }
         >
           {AccessMenuLink.map((e, key) => {
             const Icon = getIconsHandler(e?.icon);
+            const shouldFocus = e?.path === PageLinks.shipmentRequest.create;
             return (
               <RouterNavLink key={key} to={e?.path}>
                 <div
-                  className={`flex items-center sm:flex-row flex-col gap-3 hover:bg-gray-100 cursor-pointer p-3 rounded-md`}
+                  className={`flex items-center sm:flex-row flex-col gap-3 ${shouldFocus ? "bg-black text-white" : "bg-transparent text-black hover:bg-gray-100"} cursor-pointer p-3 rounded-md`}
                 >
                   <Icon className={"text-[24px]"} />
-                  <span className={"text-[16px]"}>{e?.name}</span>
+                  <span className={"text-[16px] sm:block hidden"}>
+                    {e?.name}
+                  </span>
                 </div>
               </RouterNavLink>
             );
           })}
-          <div className={"sm:hidden block"}>{MoreContent}</div>
+          <div
+            onClick={() => navigate(PageLinks.dashboard.more)}
+            className={
+              "p-2 hover:bg-gray-100 border border-black rounded-full text-xs font-bold"
+            }
+          >
+            {userDetails?.name?.first?.at(0) || "U"}
+            {userDetails?.name?.last?.at(0) || "S"}
+          </div>
         </div>
       </div>
-      <div className={"sm:block hidden"}>{MoreContent}</div>
     </div>
   );
 }

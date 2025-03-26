@@ -19,7 +19,7 @@ function EditUserProfile({ onClose }: { onClose: any }) {
     });
   };
   return (
-    <MyModal title={"Setup your profile"} onCancel={onClose}>
+    <MyModal title={"Edit profile"} onCancel={onClose}>
       <Formik
         enableReinitialize
         initialValues={{

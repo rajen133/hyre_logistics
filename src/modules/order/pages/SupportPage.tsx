@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { MyTab, PageTemplate } from "components";
+import { LoadingAnimation, MySegmented, MyTab, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import {
   AppIconType,
@@ -12,6 +12,7 @@ import { getIconsHandler } from "utils";
 import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthorization, useScreenSize } from "hooks";
 import { SupportContext } from "../context";
+import moment from "moment";
 
 function SupportPage() {
   const [activeTab, setActiveTab] = useState<SupportChatStatusEnum>(
@@ -34,9 +35,9 @@ function SupportPage() {
   const showDetails = !isSmScreen && (activityId || threadId || orderId);
   return (
     <PageTemplate backLink={PageLinks.dashboard.list} title={"Support"}>
-      <div className={"flex flex-col h-full overflow-y-scroll"}>
+      <div className={"flex flex-col gap-4 h-full overflow-y-scroll"}>
         <div className={"flex items-center justify-center"}>
-          <MyTab
+          <MySegmented
             activeTab={activeTab}
             setActiveTab={(value: any) => setActiveTab(value)}
             tabs={[
@@ -66,7 +67,9 @@ function SupportPage() {
             }
           >
             {isLoading ? (
-              <span className={"text-center mt-10"}>Loading...</span>
+              <div className={"flex items-center justify-center h-full"}>
+                <LoadingAnimation />
+              </div>
             ) : lists?.docs?.length < 1 ? (
               <span className={"text-center mt-10"}>No data</span>
             ) : (
@@ -122,19 +125,26 @@ const ThreadCard = ({
       onClick={onClick}
       className={`p-2 flex flex-col gap-1 border-b cursor-pointer ${isActive ? "bg-blue-500 text-white" : ""}`}
     >
-      <div className={"flex items-center gap-2"}>
-        <div className={"bg-orange-100 text-orange-500 p-2 rounded-full"}>
+      <div className={"flex items-start gap-2"}>
+        <div className={"bg-black text-white p-2 rounded-full"}>
           <VendorIcon />
         </div>
-        <div className={"flex flex-col gap-1"}>
-          <div className={"flex items-center gap-2"}>
-            <span className={"text-xs"}>#{details?.activity?.activityID}</span>
+        <div className={"flex flex-col w-full "}>
+          <div className={"flex items-center justify-between"}>
+            <span className={"text-lg font-medium"}>
+              {!isUser
+                ? `${activity.customer.name.first || ""} ${activity.customer.name.last || ""}`
+                : activity?.vendor?.name}
+            </span>
+            <span className={"text-xs"}>
+              {moment(details?.lastMessageAt)?.fromNow()}
+            </span>
           </div>
-
-          <span className={"text-sm font-medium"}>
-            {!isUser
-              ? `${activity.customer.name.first || ""} ${activity.customer.name.last || ""}`
-              : activity?.vendor?.name}
+          <span className={"text-xs text-orange-500"}>
+            {details?.activity?.activityID}
+          </span>
+          <span className={"text-sm text-gray-500"}>
+            {details?.lastMessage}
           </span>
         </div>
       </div>

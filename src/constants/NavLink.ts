@@ -9,19 +9,6 @@ export const NavLink: INavigationItem[] = [
     showInMenu: true,
   },
   {
-    name: "New",
-    path: PageLinks.shipmentRequest.create,
-    icon: AppIconType.ADD_BOX,
-    showInMenu: true,
-    canAccessBy: UserType.USER,
-  },
-  {
-    name: "Notifications",
-    path: PageLinks.notification.list,
-    icon: AppIconType.NOTIFICATION,
-    showInMenu: true,
-  },
-  {
     name: "Activity",
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,
@@ -31,6 +18,25 @@ export const NavLink: INavigationItem[] = [
       UserType.INTERNATIONAL_CARGO_VENDOR,
       UserType.HYRE,
     ],
+  },
+  {
+    name: "New",
+    path: PageLinks.shipmentRequest.create,
+    icon: AppIconType.ADD_BOX,
+    showInMenu: true,
+    canAccessBy: UserType.USER,
+  },
+  // {
+  //   name: "Notifications",
+  //   path: PageLinks.notification.list,
+  //   icon: AppIconType.NOTIFICATION,
+  //   showInMenu: false,
+  // },
+  {
+    name: "My KYC",
+    path: PageLinks.kyc.my,
+    icon: AppIconType.KYC,
+    canAccessBy: UserType.USER,
   },
   {
     name: "Support",
@@ -69,16 +75,7 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.deliveryType.list,
     canAccessBy: UserType.HYRE,
   },
-  {
-    name: "My KYC",
-    path: PageLinks.kyc.my,
-    canAccessBy: UserType.USER,
-  },
-  {
-    name: "Referral",
-    path: PageLinks.referral.list,
-    canAccessBy: UserType.USER,
-  },
+
   {
     name: "Manage Vendor",
     path: PageLinks.vendor.list,
@@ -87,6 +84,7 @@ export const NavLink: INavigationItem[] = [
   {
     name: "Withdraw Requests",
     path: PageLinks.wallet.withdrawRequest,
+    icon: AppIconType.WITHDRAW,
   },
   {
     name: "Manage Courier Rate",
@@ -112,5 +110,11 @@ export const NavLink: INavigationItem[] = [
     name: "Badge",
     path: PageLinks.badge.list,
     canAccessBy: UserType.HYRE,
+  },
+  {
+    name: "Referral",
+    path: PageLinks.referral.list,
+    canAccessBy: UserType.USER,
+    icon: AppIconType.REFERRAL,
   },
 ];

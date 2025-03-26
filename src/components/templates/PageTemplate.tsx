@@ -26,14 +26,16 @@ function PageTemplate({
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
-    <div className={`flex flex-col h-full sm:pt-10 pt-5 sm:px-10 px-5 gap-5 `}>
+    <div
+      className={`flex flex-col h-full sm:pt-10 pt-5 sm:px-10 px-5 gap-5 hide-scrollbar`}
+    >
       {title && (
-        <div className={"flex items-center justify-between "}>
-          <div className={"flex items-center gap-2 "}>
+        <div className={"flex items-center justify-between select-none"}>
+          <div className={"flex items-center gap-4 "}>
             {backLink && (
               <div
                 onClick={() => navigate(backLink)}
-                className={" cursor-pointer "}
+                className={" cursor-pointer hover:bg-gray-100 p-1 rounded-full"}
               >
                 <BackIcon className={"text-[25px] text-black"} />
               </div>
@@ -46,7 +48,7 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div className={` h-full overflow-y-scroll sm:pb-10 pb-0`}>
+      <div className={` h-full overflow-y-scroll sm:pb-10 pb-0 hide-scrollbar`}>
         {children}
       </div>
     </div>

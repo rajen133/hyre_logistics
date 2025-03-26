@@ -84,3 +84,7 @@ const invalidTransitions: Record<
     SupportChatStatusEnum.COMPLETED,
   ],
 };
+
+export const commaSeparator = (number: number) => {
+  return number?.toLocaleString("en-IN");
+};

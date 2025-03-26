@@ -1,5 +1,12 @@
 import React, { useEffect } from "react";
-import { Navigate, Outlet, Route, Routes, useNavigate } from "react-router-dom";
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
 import {
   SetupRoute,
@@ -13,23 +20,27 @@ import {
 import { useAppContext } from "context";
 import { PageLinks } from "constant";
 import { NotFoundComponent } from "components";
+import { AnimatePresence } from "framer-motion";
 
 export default function AuthRoute() {
+  const location = useLocation();
   return (
-    <Routes>
-      <Route path="/" element={<PublicRouteComponent />}>
-        {AuthenticationRoute()}
-      </Route>
-      <Route path="/" element={<PrivateRouteComponent />}>
-        {SetupRoute()}
-        {DashboardRoute()}
-        {KYCRoute()}
-        {OrderRoute()}
-        {VendorRoute()}
-        {WalletRoute()}
-      </Route>
-      <Route path={"*"} element={<NotFoundComponent />} />
-    </Routes>
+    <AnimatePresence mode={"wait"}>
+      <Routes key={location?.pathname}>
+        <Route path="/" element={<PublicRouteComponent />}>
+          {AuthenticationRoute()}
+        </Route>
+        <Route path="/" element={<PrivateRouteComponent />}>
+          {SetupRoute()}
+          {DashboardRoute()}
+          {KYCRoute()}
+          {OrderRoute()}
+          {VendorRoute()}
+          {WalletRoute()}
+        </Route>
+        <Route path={"*"} element={<NotFoundComponent />} />
+      </Routes>
+    </AnimatePresence>
   );
 }
 

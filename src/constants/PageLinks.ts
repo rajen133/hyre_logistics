@@ -49,6 +49,7 @@ export const PageLinks = {
   },
   dashboard: {
     list: "/dashboard",
+    more: "/more",
   },
   referral: {
     list: "/setup/referral",

@@ -1,15 +1,15 @@
 import React, { useContext } from "react";
-import { MyButton, PageTemplate } from "components";
+import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization } from "hooks";
-import moment from "moment";
-import WalletBG from "assets/walletbg.jpg";
 import RequestImage from "assets/request.svg";
 import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { Alert } from "antd";
 import { PageLinks } from "constant";
 import { LoadBalanceComponent, WithdrawRequestComponent } from "../components";
 import { WalletContext } from "context";
+import { getIconsHandler } from "utils";
+import HyreLoading from "assets/hyreLoading.webm";
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -17,35 +17,49 @@ function DashboardPage() {
   const isVerified = kycStatus === KycStatusEnum.VERIFIED;
   const isUser = currentRole === UserType.USER;
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
+  const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
+  const CheckIcon = getIconsHandler(AppIconType.CHECK);
+
   return (
     <PageTemplate>
       <div className={"flex flex-col max-w-[500px]"}>
-        <div className={" text-lg"}>
-          Hi <span className={"font-bold"}>{userDetails?.name?.first},</span>
-        </div>
-        {/*wallet*/}
-        {/* Balance Section */}
-        <div
-          style={{
-            backgroundImage: `url(${WalletBG})`,
-          }}
-          className="flex bg-no-repeat bg-center bg-cover flex-col gap-10 p-5  shadow-md mt-5 rounded-lg text-black"
-        >
-          <span className="text-lg">Available Balance</span>
-          <div className={"flex flex-col"}>
-            <span className="text-3xl font-bold">
-              NPR. {myWallet?.availableBalance}
-            </span>
-            <span className="text-xs">
-              Last updated:{" "}
-              {myWallet?.lastBalanceAddedAt
-                ? moment(myWallet?.lastBalanceAddedAt).format(
-                    "YYYY-MM-DD hh:mm A",
-                  )
-                : "N/A"}
-            </span>
+        <div className={"flex items-center justify-between"}>
+          <div className={"flex items-center gap-4"}>
+            <div className={"relative"}>
+              <img
+                className="w-12 h-12 rounded-md object-cover"
+                src="https://randomuser.me/api/portraits/men/1.jpg" // TODO: Replace with the user's profile image URL
+                alt="User profile"
+              />
+              <div
+                className={
+                  "absolute bottom-[-5px] right-[-5px] bg-green-500 text-white rounded-full p-1 border-2 border-white"
+                }
+              >
+                <CheckIcon className={"text-[12px]"} />
+              </div>
+            </div>
+            <div className={" text-lg"}>
+              Hi,{" "}
+              <span className={"font-bold"}>{userDetails?.name?.first}</span>
+            </div>
+          </div>
+          <div
+            onClick={() => navigate(PageLinks.notification.list)}
+            className={"relative hover:bg-gray-100 p-2 rounded-full"}
+          >
+            <NotificationIcon className={"text-[30px]"} />
+            <div
+              className={
+                "absolute right-2 top-2 bg-red-600 h-3 w-3 rounded-full border border-white"
+              }
+            ></div>
           </div>
         </div>
+
+        {/*wallet*/}
+        <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
+        {/* Balance Section */}
 
         <div className={"grid grid-cols-2 gap-2 mt-2"}>
           <LoadBalanceComponent />

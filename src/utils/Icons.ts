@@ -15,6 +15,7 @@ import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
   IoAddOutline,
+  IoArrowBack,
   IoChatbubbleEllipsesOutline,
   IoNotificationsOutline,
   IoReceiptOutline,
@@ -27,12 +28,15 @@ import { FiEdit } from "react-icons/fi";
 import { AiOutlineMenu } from "react-icons/ai";
 import {
   IoIosArrowBack,
+  IoIosLogOut,
   IoIosRadioButtonOff,
   IoIosRadioButtonOn,
   IoMdCloseCircle,
   IoMdRefresh,
 } from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
+import { FaRegUserCircle } from "react-icons/fa";
+import { PiHandWithdraw } from "react-icons/pi";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -48,6 +52,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return IoNotificationsOutline;
     case AppIconType.CHECK:
       return FaCheck;
+    case AppIconType.USER:
+      return FaRegUserCircle;
     case AppIconType.REFERRAL:
       return RiUserSharedLine;
     case AppIconType.COUPON:
@@ -91,7 +97,11 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.RIGHT_ARROW:
       return GoChevronRight;
     case AppIconType.BACK:
-      return IoIosArrowBack;
+      return IoArrowBack;
+    case AppIconType.LOGOUT:
+      return IoIosLogOut;
+    case AppIconType.WITHDRAW:
+      return PiHandWithdraw;
     case AppIconType.LOGISTICS:
       return LiaShoppingCartSolid;
     case AppIconType.DELETE:

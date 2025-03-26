@@ -38,7 +38,7 @@ function WithdrawRequestComponent() {
       <MyButton
         variant={"outlined"}
         onClick={() => setOpen(true)}
-        iconType={AppIconType.RECEIPT}
+        iconType={AppIconType.WITHDRAW}
         name={"Withdraw Request"}
       />
       {isOpen && (

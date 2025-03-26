@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { PageTemplate } from "components";
+import { LoadingAnimation, PageTemplate } from "components";
 import moment from "moment";
 import {
   AppIconType,
@@ -10,6 +10,7 @@ import { NotificationContext } from "context";
 import { getIconsHandler } from "utils";
 
 import Logo from "assets/logo.jpg";
+import { PageLinks } from "constant";
 
 function NotificationPage() {
   const { isLoading, lists, getListHandler } = useContext(NotificationContext);
@@ -19,12 +20,20 @@ function NotificationPage() {
     })();
   }, []);
   return (
-    <PageTemplate title={"Notification"}>
-      <div>
-        {lists?.docs?.map((e) => {
-          return <NotificationCard key={e?._id} details={e} />;
-        })}
-      </div>
+    <PageTemplate backLink={PageLinks.dashboard.list} title={"Notification"}>
+      <>
+        {isLoading ? (
+          <div className={"flex items-center justify-center h-full"}>
+            <LoadingAnimation />
+          </div>
+        ) : lists?.docs?.length < 1 ? (
+          <span>No notifications</span>
+        ) : (
+          lists?.docs?.map((e) => {
+            return <NotificationCard key={e?._id} details={e} />;
+          })
+        )}
+      </>
     </PageTemplate>
   );
 }

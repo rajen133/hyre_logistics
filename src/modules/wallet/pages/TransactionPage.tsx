@@ -56,7 +56,9 @@ function TransactionPage() {
         return (
           <div className={"flex items-start justify-between"}>
             <div className={"flex flex-col"}>
-              <div className={"font-medium text-lg"}>{record?.description}</div>
+              <div className={"font-medium sm:text-lg text-sm"}>
+                {record?.description}
+              </div>
               <span className={"text-xs text-gray-500"}>
                 {moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A")}
               </span>
@@ -68,7 +70,7 @@ function TransactionPage() {
               </span>
             </div>
             <span
-              className={`font-medium ${isExpenses ? "text-red-500" : "text-green-500"}`}
+              className={`whitespace-nowrap font-medium ${isExpenses ? "text-red-500" : "text-green-500"}`}
             >
               Rs. {record?.amount}
             </span>

@@ -10,7 +10,7 @@ import {
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent } from "components";
+import { AccessComponent, PageTransition } from "components";
 
 function Index() {
   return (
@@ -18,9 +18,11 @@ function Index() {
       <Route
         path={"shipment-request"}
         element={
-          <AccessComponent accessBy={[UserType.USER]}>
-            <ShipmentRequestPage />
-          </AccessComponent>
+          <PageTransition>
+            <AccessComponent accessBy={[UserType.USER]}>
+              <ShipmentRequestPage />
+            </AccessComponent>
+          </PageTransition>
         }
       />
       <Route
@@ -31,17 +33,42 @@ function Index() {
           </AccessComponent>
         }
       />
-      <Route path={"activity"} element={<ActivityPage />}>
+      <Route
+        path={"activity"}
+        element={
+          <PageTransition>
+            <ActivityPage />
+          </PageTransition>
+        }
+      >
         <Route path={`:${ParamsNames.ID}`} element={<ActivityDetailsPage />} />
       </Route>
       <Route
         path={`activity/details/:${ParamsNames.ID}`}
-        element={<ActivityDetailsPage />}
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ActivityDetailsPage />
+          </PageTransition>
+        }
       />{" "}
-      <Route path={"support"} element={<SupportPage />}>
+      <Route
+        path={"support"}
+        element={
+          <PageTransition>
+            <SupportPage />
+          </PageTransition>
+        }
+      >
         <Route path={``} element={<SupportChatPage />} />
       </Route>
-      <Route path={`support/details`} element={<SupportChatPage />} />
+      <Route
+        path={`support/details`}
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <SupportChatPage />
+          </PageTransition>
+        }
+      />
     </Route>
   );
 }
