@@ -4,6 +4,7 @@ import { PageLinks } from "constant";
 import { IReferral, ITableColumns } from "interfaces";
 import { ReferralContext } from "../context";
 import { useQueryParams } from "hooks";
+import moment from "moment";
 
 function ReferralPage() {
   const { isLoading, lists, getListHandler } = useContext(ReferralContext);
@@ -29,7 +30,22 @@ function ReferralPage() {
     },
     {
       title: "Name",
-      dataIndex: "name",
+      render: (value, record) => {
+        return `${record?.referredUser?.name?.first || ""} ${record?.referredUser?.name?.last || ""}`;
+      },
+    },
+    {
+      title: "Point Earned",
+      render: (value, record) => {
+        return record?.referrerPoint;
+      },
+    },
+    {
+      title: "Date ",
+      ellipsis: true,
+      render: (value, record) => {
+        return moment(record?.updatedAt).format("YYYY-MM-DD");
+      },
     },
   ];
   return (

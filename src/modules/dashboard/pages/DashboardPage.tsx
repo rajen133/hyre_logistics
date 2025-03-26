@@ -9,7 +9,6 @@ import { PageLinks } from "constant";
 import { LoadBalanceComponent, WithdrawRequestComponent } from "../components";
 import { WalletContext } from "context";
 import { getIconsHandler } from "utils";
-import HyreLoading from "assets/hyreLoading.webm";
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -22,7 +21,7 @@ function DashboardPage() {
 
   return (
     <PageTemplate>
-      <div className={"flex flex-col max-w-[500px]"}>
+      <div className={"flex flex-col"}>
         <div className={"flex items-center justify-between"}>
           <div className={"flex items-center gap-4"}>
             <div className={"relative"}>
@@ -46,7 +45,7 @@ function DashboardPage() {
           </div>
           <div
             onClick={() => navigate(PageLinks.notification.list)}
-            className={"relative hover:bg-gray-100 p-2 rounded-full"}
+            className={"relative bg-gray-100 p-2 rounded-full"}
           >
             <NotificationIcon className={"text-[30px]"} />
             <div
@@ -56,60 +55,61 @@ function DashboardPage() {
             ></div>
           </div>
         </div>
+        <div className={"max-w-[500px]"}>
+          {/*wallet*/}
+          <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
+          {/* Balance Section */}
 
-        {/*wallet*/}
-        <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
-        {/* Balance Section */}
-
-        <div className={"grid grid-cols-2 gap-2 mt-2"}>
-          <LoadBalanceComponent />
-          <WithdrawRequestComponent />
-        </div>
-        {!isVerified && isUser && (
-          <Alert
-            className={"mt-4"}
-            showIcon
-            type={"warning"}
-            message={"Verify Your Account"}
-            description={
-              <div className={"flex flex-col gap-2"}>
-                <span>
-                  To use our service, you must verify your account by completing
-                  the KYC process. Please upload the required documents to get
-                  started.
-                </span>
+          <div className={"grid grid-cols-2 gap-2 mt-2"}>
+            <LoadBalanceComponent />
+            <WithdrawRequestComponent />
+          </div>
+          {!isVerified && isUser && (
+            <Alert
+              className={"mt-4"}
+              showIcon
+              type={"warning"}
+              message={"Verify Your Account"}
+              description={
+                <div className={"flex flex-col gap-2"}>
+                  <span>
+                    To use our service, you must verify your account by
+                    completing the KYC process. Please upload the required
+                    documents to get started.
+                  </span>
+                  <MyButton
+                    onClick={() => navigate(PageLinks.kyc.my)}
+                    size={"middle"}
+                    color={"orange"}
+                    name={"Verify Now"}
+                  />
+                </div>
+              }
+            />
+          )}
+          <div
+            className={
+              "mt-4 border p-5 rounded-md grid grid-cols-[auto_100px] items-center"
+            }
+          >
+            <div className={"flex flex-col gap-4"}>
+              <span className={"text-xl font-bold"}>Send a package</span>
+              <span className={"text-sm"}>
+                We will help you find a vendor who will deliver your package
+              </span>
+              <div>
                 <MyButton
-                  onClick={() => navigate(PageLinks.kyc.my)}
+                  iconType={AppIconType.ADD}
+                  onClick={() => navigate(PageLinks.shipmentRequest.create)}
                   size={"middle"}
-                  color={"orange"}
-                  name={"Verify Now"}
+                  color={"blue"}
+                  name={"Send Now"}
                 />
               </div>
-            }
-          />
-        )}
-        <div
-          className={
-            "mt-4 border p-5 rounded-md grid grid-cols-[auto_100px] items-center"
-          }
-        >
-          <div className={"flex flex-col gap-4"}>
-            <span className={"text-xl font-bold"}>Send a package</span>
-            <span className={"text-sm"}>
-              We will help you find a vendor who will deliver your package
-            </span>
-            <div>
-              <MyButton
-                iconType={AppIconType.ADD}
-                onClick={() => navigate(PageLinks.shipmentRequest.create)}
-                size={"middle"}
-                color={"blue"}
-                name={"Send Now"}
-              />
             </div>
-          </div>
 
-          <img src={RequestImage} alt={"request"} className={"w-[100px]"} />
+            <img src={RequestImage} alt={"request"} className={"w-[100px]"} />
+          </div>
         </div>
       </div>
     </PageTemplate>

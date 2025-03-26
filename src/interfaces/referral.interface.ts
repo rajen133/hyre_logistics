@@ -1,9 +1,11 @@
 import { IAuditMetadata } from "./utils.interface";
+import { IUser } from "./user.interface";
 
 export interface IReferral extends IAuditMetadata {
   _id: string;
-  referredBy: string; // user who refer in the launch
-  referredUser: string; // who receives referral
-  referredPoint: number; // point for referredUser
-  referrerPoint: number; // point for referredBy
+  createdAt: Date;
+  referredPoint: number;
+  referredUser: IUser;
+  referrerPoint: number;
+  updatedAt: Date;
 }

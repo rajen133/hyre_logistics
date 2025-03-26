@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useScreenSize } from "hooks";
 
 const PageTransition = ({
   children,
@@ -7,6 +8,7 @@ const PageTransition = ({
   children: any;
   transactionType?: "slideUpFade" | "slideRightFade";
 }) => {
+  const { isSmScreen } = useScreenSize();
   const variants = (() => {
     switch (transactionType) {
       case "slideRightFade":
@@ -64,6 +66,7 @@ const PageTransition = ({
     }
   })();
 
+  if (!isSmScreen) return children;
   return (
     <motion.div
       initial="initial"

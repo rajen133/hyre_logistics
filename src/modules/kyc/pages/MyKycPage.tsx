@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { PageTemplate } from "components";
+import { LoadingAnimation, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "../context";
 import { useAuthorization } from "hooks";
@@ -29,43 +29,49 @@ function MyKycPage() {
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   return (
     <PageTemplate backLink={PageLinks.dashboard.list} title={"My KYC"}>
-      <div className={"flex flex-col gap-5"}>
-        <Alert
-          showIcon
-          type={
-            myKyc?.status === "VERIFIED"
-              ? "success"
-              : myKyc?.status === "FAILED"
-                ? "error"
-                : "info"
-          }
-          description={
-            <div className={"flex flex-col gap-1"}>
-              <span>{message?.description}</span>
-              {myKyc?.status !== KycStatusEnum.VERIFIED &&
-                myKyc?.adminRemarks && (
-                  <span className={"text-red-500"}>
-                    Admin remarks: {myKyc?.adminRemarks}
-                  </span>
+      {isMyKycLoading ? (
+        <div className={"flex items-center justify-center h-full"}>
+          <LoadingAnimation />
+        </div>
+      ) : (
+        <div className={"flex flex-col gap-5"}>
+          <Alert
+            showIcon
+            type={
+              myKyc?.status === "VERIFIED"
+                ? "success"
+                : myKyc?.status === "FAILED"
+                  ? "error"
+                  : "info"
+            }
+            description={
+              <div className={"flex flex-col gap-1"}>
+                <span>{message?.description}</span>
+                {myKyc?.status !== KycStatusEnum.VERIFIED &&
+                  myKyc?.adminRemarks && (
+                    <span className={"text-red-500"}>
+                      Admin remarks: {myKyc?.adminRemarks}
+                    </span>
+                  )}
+              </div>
+            }
+            message={
+              <div className={"flex items-center justify-between"}>
+                <span>{message?.title}</span>
+                {myKyc?.status != KycStatusEnum.VERIFIED && (
+                  <div
+                    className={"cursor-pointer"}
+                    onClick={() => navigate(PageLinks.kyc.edit)}
+                  >
+                    <EditIcon />
+                  </div>
                 )}
-            </div>
-          }
-          message={
-            <div className={"flex items-center justify-between"}>
-              <span>{message?.title}</span>
-              {myKyc?.status != KycStatusEnum.VERIFIED && (
-                <div
-                  className={"cursor-pointer"}
-                  onClick={() => navigate(PageLinks.kyc.edit)}
-                >
-                  <EditIcon />
-                </div>
-              )}
-            </div>
-          }
-        />
-        <KYCDetails details={myKyc} />
-      </div>
+              </div>
+            }
+          />
+          <KYCDetails details={myKyc} />
+        </div>
+      )}
     </PageTemplate>
   );
 }

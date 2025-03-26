@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { LoadingAnimation, MySegmented, MyTab, PageTemplate } from "components";
+import { LoadingAnimation, MySegmented, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
 import { AppIconType, IOrder, ParamsNames, UserType } from "interfaces";
