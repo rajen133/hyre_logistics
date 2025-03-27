@@ -30,3 +30,10 @@
 .hide-scrollbar::-webkit-scrollbar {
     display: none; /* Hide scrollbar for Chrome, Safari and Edge */
 }
+
+
+/*for ant otp*/
+.ant-otp, input{
+    border-radius: 5px !important;
+    border-color: #D8D8D9;
+}

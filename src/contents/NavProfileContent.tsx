@@ -46,9 +46,9 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
           <span className={"text-xl font-medium"}>
             {userDetails?.name?.first || ""} {userDetails?.name?.last || ""}
           </span>
-          <span className={"text-sm text-gray-500"}>
-            Referral code: {userDetails?.referralCode}
-          </span>
+          {/*<span className={"text-sm text-gray-500"}>*/}
+          {/*  Referral code: {userDetails?.referralCode}*/}
+          {/*</span>*/}
           <div
             onClick={() => setEditProfile(true)}
             className={

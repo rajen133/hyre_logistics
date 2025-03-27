@@ -2,13 +2,27 @@ import React from "react";
 import { Route } from "react-router-dom";
 import { LoginPage, OTPVerificationPage } from "./pages";
 import { AuthContextProvider } from "./context";
-import { ParamsNames } from "interfaces";
+import { PageTransition } from "components";
 
 function Index() {
   return (
     <Route path="/" element={<AuthContextProvider />}>
-      <Route path={""} element={<LoginPage />} />
-      <Route path={`login/otp/`} element={<OTPVerificationPage />} />
+      <Route
+        path={""}
+        element={
+          <PageTransition>
+            <LoginPage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path={`login/otp/`}
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <OTPVerificationPage />
+          </PageTransition>
+        }
+      />
     </Route>
   );
 }

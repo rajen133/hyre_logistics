@@ -1,5 +1,6 @@
 import { useAppContext } from "context";
 import { UserType } from "interfaces";
+import * as process from "process";
 
 function UseAuthorization() {
   const { userDetails } = useAppContext();
@@ -7,6 +8,8 @@ function UseAuthorization() {
   const currentUserId = userDetails?._id;
   const currentVendorId = userDetails?.vendor?._id;
   const kycStatus = userDetails?.kycStatus;
+
+  const isDevelopmentMode = import.meta.env.DEV;
 
   const canAccess = (role: UserType[] | UserType) => {
     if (role?.length < 1) return true;
@@ -24,6 +27,7 @@ function UseAuthorization() {
     currentUserId,
     userDetails,
     kycStatus,
+    isDevelopmentMode,
     canAccess,
   };
 }

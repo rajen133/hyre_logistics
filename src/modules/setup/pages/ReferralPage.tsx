@@ -1,15 +1,22 @@
-import React, { useContext, useEffect } from "react";
-import { MyTable, PageTemplate } from "components";
+import React, { useContext, useEffect, useState } from "react";
+import { MyTable, PageTemplate, UserProfileCard } from "components";
 import { PageLinks } from "constant";
 import { IReferral, ITableColumns } from "interfaces";
 import { ReferralContext } from "../context";
 import { useQueryParams } from "hooks";
-import moment from "moment";
+import ReferralImage from "assets/referral.png";
+import { useAppContext } from "context";
 
 function ReferralPage() {
   const { isLoading, lists, getListHandler } = useContext(ReferralContext);
   const { isActiveList } = useQueryParams();
+  const { userDetails } = useAppContext();
+  const [code] = useState(userDetails?.referralCode);
 
+  const handleCopy = async () => {
+    await navigator.clipboard.writeText(code);
+    alert("Code copied to clipboard!");
+  };
   const fetchHandler = async () => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
@@ -23,39 +30,54 @@ function ReferralPage() {
 
   const TableColumns: ITableColumns<IReferral>[] = [
     {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
-    {
       title: "Name",
       render: (value, record) => {
-        return `${record?.referredUser?.name?.first || ""} ${record?.referredUser?.name?.last || ""}`;
+        return <UserProfileCard name={record?.referredUser?.name} />;
       },
     },
     {
       title: "Point Earned",
       render: (value, record) => {
-        return record?.referrerPoint;
-      },
-    },
-    {
-      title: "Date ",
-      ellipsis: true,
-      render: (value, record) => {
-        return moment(record?.updatedAt).format("YYYY-MM-DD");
+        return (
+          <span className={"text-green-500 font-bold"}>
+            {record?.referrerPoint}
+          </span>
+        );
       },
     },
   ];
   return (
-    <PageTemplate backLink={PageLinks.dashboard.list} title={"Referral"}>
-      <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
+    <PageTemplate backLink={PageLinks.dashboard.list} title={"Refer Friend"}>
+      <div className={"flex flex-col gap-5"}>
+        <div className="flex flex-col gap-2 items-center p-6 bg-gray-100 rounded-md">
+          <img src={ReferralImage} alt={"referral"} className={"h-[150px]"} />
+          <div className={"flex flex-col items-center"}>
+            <span className="text-lg font-semibold text-gray-700">
+              Invite friends
+            </span>
+            <p className="text-sm text-gray-500">
+              Copy your referral code, share it with your friends.
+            </p>
+            <div className="flex items-center border border-dashed border-gray-400 rounded-lg p-2 ">
+              <span className="text-lg font-mono mr-2">{code}</span>
+              <button
+                onClick={handleCopy}
+                className="bg-orange-500 text-white px-4 py-1 rounded-md hover:bg-orange-600 transition"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 className={""}>Referred Friends</h3>
+          <MyTable
+            hideHeader
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
+          />
+        </div>
       </div>
     </PageTemplate>
   );

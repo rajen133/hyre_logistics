@@ -113,7 +113,7 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.USER,
   },
   {
-    name: "Referral",
+    name: "Refer Friend",
     path: PageLinks.referral.list,
     canAccessBy: UserType.USER,
     icon: AppIconType.REFERRAL,

@@ -10,6 +10,7 @@ function useQueryParams() {
   const editId = params.ID;
   const { isSmScreen } = useScreenSize();
   const isActiveList = query.get(QueryNames.INACTIVE) != "1";
+
   const goToActivityDetails = (id: string) => {
     navigate(
       isSmScreen

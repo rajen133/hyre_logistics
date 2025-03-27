@@ -78,11 +78,13 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
       case "otp":
         return (
           <Input.OTP
-            {...field}
-            type={"text"}
+            autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={"filled"}
+            style={{
+              borderRadius: "100px",
+            }}
             className={
               "rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500"
             }
