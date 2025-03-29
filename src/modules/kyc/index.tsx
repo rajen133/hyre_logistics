@@ -17,7 +17,7 @@ function Index() {
         }
       >
         <Route
-          path={`:${ParamsNames.ID}`}
+          path={``}
           element={
             <AccessComponent accessBy={[UserType.HYRE]}>
               <KYCDetailsPage />

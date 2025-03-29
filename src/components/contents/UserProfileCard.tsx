@@ -50,7 +50,7 @@ export default function UserProfileCard({
         </div>
       )}
       <div className={"flex flex-col"}>
-        <span className={` font-medium text-gray-800 ${textClassName}`}>
+        <span className={` font-medium ${textClassName}`}>
           {name?.first || ""} {name?.last || ""}
         </span>
         {rating && <Rate className={"text-[12px]"} allowHalf value={rating} />}

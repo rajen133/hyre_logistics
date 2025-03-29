@@ -1,13 +1,24 @@
 import React, { useContext, useEffect, useState } from "react";
-import { MyButton, MyTab } from "components";
+import {
+  EmptyMessageComponent,
+  LoadingAnimation,
+  MyButton,
+  MyTab,
+} from "components";
 import { ActivityContext, OrderContext } from "../context";
-import { AppIconType, IOrder, ParamsNames, UserType } from "interfaces";
+import {
+  AppIconType,
+  IOrder,
+  ParamsNames,
+  QueryNames,
+  UserType,
+} from "interfaces";
 import {
   capitalizeFirstLetter,
   getIconsHandler,
   getPackageStatusColor,
 } from "utils";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   BillingDetailsComponent,
@@ -19,7 +30,9 @@ import { getEditableFields } from "../helpers";
 import { PageLinks } from "constant";
 
 function ActivityDetailsPage() {
-  const { ID } = useParams<ParamsNames>();
+  const params = useParams<ParamsNames>();
+  const [query] = useSearchParams();
+  const ID = params?.ID || query?.get(QueryNames.ID);
   const { currentRole } = useAuthorization();
   const navigate = useNavigate();
 
@@ -95,33 +108,32 @@ function ActivityDetailsPage() {
           <span className={"text-xs"}>Support</span>
         </div>
       </div>
-
-      <div
-        className={
-          "grid sm:grid-cols-2 grid-cols-1 sm:gap-5 gap-2 sm:p-5 p-3 bg-bgSecondary h-full overflow-y-scroll"
-        }
-      >
-        {isDetailsLoading ? (
-          <span className={"text-left pt-2"}>Loading...</span>
-        ) : !details ? (
-          <span className={"text-left pt-2"}>Something went wrong.</span>
-        ) : (
-          <>
-            <div className={"flex flex-col gap-2"}>
-              <EntityDetailsComponent details={details} />
-              <TimelineComponent
-                details={details}
-                getDetailsHandler={() => getDetailsHandler(ID)}
-              />
-            </div>
-            <div className={"flex flex-col gap-2"}>
-              <PackageDetails details={details} />
-              <VendorAndTripDetails details={details} />
-              <BillingDetailsComponent id={ID} details={details} />
-            </div>
-          </>
-        )}
-      </div>
+      {isDetailsLoading ? (
+        <div className={"flex  w-full items-center justify-center h-full"}>
+          <LoadingAnimation />
+        </div>
+      ) : !details ? (
+        <EmptyMessageComponent message={"Something went wrong"} />
+      ) : (
+        <div
+          className={
+            "grid sm:grid-cols-2 grid-cols-1 sm:gap-5 gap-2 sm:p-5 p-3 bg-bgSecondary h-full overflow-y-scroll"
+          }
+        >
+          <div className={"flex flex-col gap-2"}>
+            <EntityDetailsComponent details={details} />
+            <TimelineComponent
+              details={details}
+              getDetailsHandler={() => getDetailsHandler(ID)}
+            />
+          </div>
+          <div className={"flex flex-col gap-2"}>
+            <PackageDetails details={details} />
+            <VendorAndTripDetails details={details} />
+            <BillingDetailsComponent id={ID} details={details} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

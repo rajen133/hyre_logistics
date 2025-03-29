@@ -27,7 +27,7 @@ export const PageLinks = {
   },
   activity: {
     list: "/order/activity",
-    details: (id: string) => `/order/activity/${id}`, // for lg screen
+    details: (id: string) => `/order/activity?${QueryNames.ID}=${id}`, // for lg screen
     details_new: (id: string) => `/order/activity/details/${id}`, // for sm screen
   },
   support: {
@@ -59,7 +59,7 @@ export const PageLinks = {
     list: "/kyc",
     my: "/kyc/my",
     edit: "/kyc/edit",
-    details: (id: string) => `/kyc/${id}`, // for lg screen
+    details: (id: string) => `/kyc?${QueryNames.ID}=${id}`, // for lg screen
     details_new: (id: string) => `/kyc/details/${id}`, // for sm screen
   },
   notification: {

@@ -13,13 +13,19 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
-import { AppIconType, IOrder, ParamsNames, UserType } from "interfaces";
+import {
+  AppIconType,
+  IOrder,
+  ParamsNames,
+  QueryNames,
+  UserType,
+} from "interfaces";
 import {
   capitalizeFirstLetter,
   getIconsHandler,
   getPackageStatusColor,
 } from "utils";
-import { Outlet, useParams } from "react-router-dom";
+import { Outlet, useParams, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams } from "hooks";
 
 enum ActivityType {
@@ -34,6 +40,8 @@ function ActivityPage() {
     ActivityType.PENDING,
   );
   const { currentRole } = useAuthorization();
+  const [query] = useSearchParams();
+  const selectedId = query.get(QueryNames.ID); // can be activity id or package id
   const {
     getListHandler: getActivityHandler,
     lists: activityList,
@@ -77,8 +85,6 @@ function ActivityPage() {
     })();
   }, [activeTab]);
 
-  const params = useParams<ParamsNames>();
-  const selectedId = params?.ID;
   const isLoading = isActivityLoading || isPackageLoading;
   return (
     <PageTemplate
@@ -145,9 +151,11 @@ function ActivityPage() {
                 );
               })}
             </div>
-            <div className={"h-full overflow-y-scroll sm:block hidden"}>
-              <Outlet />
-            </div>
+            {selectedId && (
+              <div className={"h-full overflow-y-scroll sm:block hidden"}>
+                <Outlet />
+              </div>
+            )}
           </div>
         )}
       </div>

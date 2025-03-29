@@ -16,7 +16,7 @@ export interface IActivityTimeline {
 }
 
 export interface IOrder {
-  pickupTimeSlot?: string; // TODO: verify it.
+  pickupTimeSlot?: string;
   shipper: IShipper;
   consignee: IConsignee;
   pickupAgent: {

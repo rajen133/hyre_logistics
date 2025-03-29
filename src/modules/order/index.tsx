@@ -41,7 +41,7 @@ function Index() {
           </PageTransition>
         }
       >
-        <Route path={`:${ParamsNames.ID}`} element={<ActivityDetailsPage />} />
+        <Route path={``} element={<ActivityDetailsPage />} />
       </Route>
       <Route
         path={`activity/details/:${ParamsNames.ID}`}

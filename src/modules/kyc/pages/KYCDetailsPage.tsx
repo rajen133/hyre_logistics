@@ -2,8 +2,13 @@ import React, { useContext, useEffect } from "react";
 import { MyFormSubmitButton, MyInput } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "../context";
-import { AppIconType, KycStatusEnum, ParamsNames } from "interfaces";
-import { useNavigate, useParams } from "react-router-dom";
+import {
+  AppIconType,
+  KycStatusEnum,
+  ParamsNames,
+  QueryNames,
+} from "interfaces";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { KYCDetails } from "../components";
 
 import { useScreenSize } from "hooks";
@@ -23,7 +28,8 @@ function KYCDetailsPage() {
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
   const params = useParams<ParamsNames>();
-  const Id = params.ID;
+  const [query] = useSearchParams();
+  const Id = params.ID || query.get(QueryNames.ID);
   useEffect(() => {
     (async () => {
       if (!Id) return;
