@@ -1,1 +1,10 @@
-export const BASE_URL: string = import.meta.env.VITE_API_URL as string || "https://backend.hyre.com.np";
+const ApiConfig = {
+  development: {
+    default: "https://hyre.evolv.world",
+  },
+  production: {
+    default: "",
+  },
+};
+
+export const BASE_URL = ApiConfig.development.default;
