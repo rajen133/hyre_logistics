@@ -39,7 +39,7 @@ export default function ContextProvider({ children }) {
 
   const Handlers = {
     async getListHandler(query: any) {
-      return getListHandler(ApiUrl.support.get_threadList);
+      return getListHandler(ApiUrl.support.get_threadList, query);
     },
 
     async getDetailsHandler(payload: any) {
@@ -69,9 +69,9 @@ export default function ContextProvider({ children }) {
       return deleteHandler(ApiUrl.support.delete_message(id), {
         onSuccess: async (res: any) => {
           const tempDetails: ISupportChat = { ...details };
-          tempDetails.messages.docs = tempDetails.messages.docs.filter(
-            (e) => e?._id !== id,
-          );
+          tempDetails.messages.docs = tempDetails.messages.docs
+            .filter((e) => e?._id !== id)
+            .reverse();
           setDetails(tempDetails);
           typeof cb?.onSuccess === "function" && (await cb.onSuccess(res));
         },

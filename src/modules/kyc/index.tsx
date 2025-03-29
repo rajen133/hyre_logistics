@@ -3,7 +3,7 @@ import { Route } from "react-router-dom";
 import { EditKycPage, KYCDetailsPage, KYCPage, MyKycPage } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent } from "components";
+import { AccessComponent, PageTransition } from "components";
 
 function Index() {
   return (
@@ -36,9 +36,11 @@ function Index() {
       <Route
         path={"my"}
         element={
-          <AccessComponent accessBy={[UserType.USER]}>
-            <MyKycPage />
-          </AccessComponent>
+          <PageTransition>
+            <AccessComponent accessBy={[UserType.USER]}>
+              <MyKycPage />
+            </AccessComponent>
+          </PageTransition>
         }
       />
       <Route

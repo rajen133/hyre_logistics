@@ -37,6 +37,7 @@ export interface IVendor extends IAuditMetadata {
     document: string;
     description: string;
   };
+  isFeatured?: boolean;
   _id: string;
   service: "HYRE_CARGO";
   vendorType: "vendor:international_cargo";

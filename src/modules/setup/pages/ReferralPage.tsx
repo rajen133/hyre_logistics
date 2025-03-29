@@ -12,6 +12,7 @@ function ReferralPage() {
   const { isActiveList } = useQueryParams();
   const { userDetails } = useAppContext();
   const [code] = useState(userDetails?.referralCode);
+  const { getResponsiveBackLink } = useQueryParams();
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(code);
@@ -47,7 +48,7 @@ function ReferralPage() {
     },
   ];
   return (
-    <PageTemplate backLink={PageLinks.dashboard.list} title={"Refer Friend"}>
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Refer Friend"}>
       <div className={"flex flex-col gap-5"}>
         <div className="flex flex-col gap-2 items-center p-6 bg-gray-100 rounded-md">
           <img src={ReferralImage} alt={"referral"} className={"h-[150px]"} />

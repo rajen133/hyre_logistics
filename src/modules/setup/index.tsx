@@ -12,7 +12,7 @@ import {
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent } from "components";
+import { AccessComponent, PageTransition } from "components";
 
 function Index() {
   return (
@@ -99,9 +99,11 @@ function Index() {
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.USER]}>
-              <ReferralPage />
-            </AccessComponent>
+            <PageTransition>
+              <AccessComponent accessBy={[UserType.USER]}>
+                <ReferralPage />
+              </AccessComponent>
+            </PageTransition>
           }
         />
         <Route

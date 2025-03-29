@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { LoadingAnimation, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "../context";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useQueryParams } from "hooks";
 import { AppIconType, KycStatusEnum } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
@@ -24,11 +24,12 @@ function MyKycPage() {
       }
     })();
   }, [isSubmitted]);
+  const { getResponsiveBackLink } = useQueryParams();
 
   const message = KYC_MESSAGE?.[myKyc?.status];
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   return (
-    <PageTemplate backLink={PageLinks.dashboard.list} title={"My KYC"}>
+    <PageTemplate backLink={getResponsiveBackLink()} title={"My KYC"}>
       {isMyKycLoading ? (
         <div className={"flex items-center justify-center h-full"}>
           <LoadingAnimation />
@@ -42,7 +43,7 @@ function MyKycPage() {
                 ? "success"
                 : myKyc?.status === "FAILED"
                   ? "error"
-                  : "info"
+                  : "warning"
             }
             description={
               <div className={"flex flex-col gap-1"}>

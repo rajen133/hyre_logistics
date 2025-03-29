@@ -8,18 +8,33 @@ import {
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames } from "interfaces";
+import { PageTransition } from "components";
 
 function Index() {
   return (
     <Route path={"wallet/"} element={<ContextProvider />}>
-      <Route path={"transactions"} element={<TransactionPage />}>
+      <Route
+        path={"transactions"}
+        element={
+          <PageTransition>
+            <TransactionPage />
+          </PageTransition>
+        }
+      >
         <Route
           path={`details/:${ParamsNames.ID}`}
           element={<TransactionDetailsPage />}
         />
       </Route>
       <Route path={`payment/status`} element={<PaymentStatusPage />} />
-      <Route path={`withdraw-requests`} element={<WithdrawRequestPage />} />
+      <Route
+        path={`withdraw-requests`}
+        element={
+          <PageTransition>
+            <WithdrawRequestPage />
+          </PageTransition>
+        }
+      />
     </Route>
   );
 }

@@ -3,6 +3,7 @@ import {
   MyButton,
   MyInput,
   MyModal,
+  MySegmented,
   MyTab,
   MyTable,
   PageTemplate,
@@ -17,7 +18,7 @@ import {
 } from "interfaces";
 import moment from "moment";
 import { Outlet } from "react-router-dom";
-import { useAuthorization, useScreenSize } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { WithdrawContext } from "context";
 import { capitalizeFirstLetter, StatusColor } from "utils";
 import { Form, Formik } from "formik";
@@ -28,8 +29,9 @@ function WithdrawRequestPage() {
   const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(
     GeneralStatusEnum.PENDING,
   );
+  const { getResponsiveBackLink } = useQueryParams();
   const fetchHandler = async () => {
-    await getListHandler({});
+    await getListHandler({ status: activeTab });
   };
   const { currentRole } = useAuthorization();
   const isAdmin = currentRole === UserType.HYRE;
@@ -37,7 +39,7 @@ function WithdrawRequestPage() {
     (async () => {
       await fetchHandler();
     })();
-  }, []);
+  }, [activeTab]);
 
   const { isSmScreen } = useScreenSize();
   const AccountDetails = ({ withdraw }: { withdraw: IWithdraw }) => {
@@ -217,12 +219,12 @@ function WithdrawRequestPage() {
   ];
   return (
     <PageTemplate
-      backLink={PageLinks.dashboard.list}
+      backLink={getResponsiveBackLink()}
       title={"Withdraw Requests"}
     >
-      <div>
+      <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-center"}>
-          <MyTab
+          <MySegmented
             activeTab={activeTab}
             setActiveTab={(val: any) => setActiveTab(val)}
             tabs={[

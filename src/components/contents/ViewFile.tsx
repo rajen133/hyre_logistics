@@ -1,37 +1,69 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Image } from "antd";
 import { useApiManager } from "hooks";
-function ViewFile({
-  name,
-  className,
-  style,
-}: {
+
+interface ViewFileProps {
   name: string[];
   className?: string;
-  style?: any;
-}) {
-  const [files, setFiles] = useState([]);
-  const { getFilesHandler } = useApiManager();
-  const tempName = useMemo(() => {
-    return name;
-  }, [name]);
-  useEffect(() => {
-    (async () => {
-      const fileRes = await getFilesHandler(tempName);
-      setFiles(fileRes);
-    })();
-  }, [tempName]);
-  return files?.map((e, key) => {
-    return (
-      <Image
-        style={style}
-        className={className}
-        key={key}
-        src={URL.createObjectURL(e)}
-        alt={"images"}
-      />
-    );
-  });
+  canPreview?: boolean;
+  onError?: (status?: boolean) => void;
 }
 
-export default ViewFile;
+const DEFAULT_CLASSES = "rounded-md max-h-[120px] max-w-[120px]";
+
+const ViewFile: React.FC<ViewFileProps> = ({
+  name,
+  canPreview,
+  onError,
+  className = DEFAULT_CLASSES,
+}) => {
+  const [files, setFiles] = useState<Blob[]>([]);
+  const [prevFile, setPrevFile] = useState<string>();
+  const { getFilesHandler } = useApiManager();
+
+  const fetchFiles = useCallback(async (fileNames: string[]) => {
+    try {
+      typeof onError === "function" && onError(false);
+      const fileRes = await getFilesHandler(fileNames);
+      setFiles(fileRes);
+    } catch (error) {
+      typeof onError === "function" && onError(true);
+      setFiles([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (name?.length) {
+      if (name?.[0] == prevFile) return;
+      fetchFiles(name);
+      setPrevFile(name?.[0]);
+    } else {
+      setFiles([]);
+    }
+  }, [name, prevFile]);
+
+  // Clean up object URLs to avoid memory leaks
+  useEffect(() => {
+    return () => {
+      files.forEach((file) => URL.revokeObjectURL(URL.createObjectURL(file)));
+    };
+  }, [files]);
+
+  if (!files.length) return null;
+
+  return (
+    <>
+      {files.map((file, index) => (
+        <Image
+          className={className}
+          key={`file-${index}`}
+          src={URL.createObjectURL(file)}
+          alt={`file-preview-${index}`}
+          preview={canPreview}
+        />
+      ))}
+    </>
+  );
+};
+
+export default React.memo(ViewFile);

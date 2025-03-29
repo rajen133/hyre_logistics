@@ -26,9 +26,9 @@ export function PickupDetailsForm({
       <div className={"flex flex-col w-full p-4 gap-4"}>
         {!values?.isSelfDrop && (
           <MyInput
+            minDate={new Date().toDateString()}
             name={`pickupTimeSlot`}
             inputType={"date"}
-            showTime
             isRequired
             label={"Pickup time slot"}
           />
@@ -63,12 +63,12 @@ export function ConsigneeForm() {
         <MyInput
           name={`consignee.phone`}
           isRequired
-          placeholder={"eg: 9844502265"} // TODO: update phone number
+          placeholder={"Enter phone"}
           label={"Phone"}
         />
         <MyInput
           name={`consignee.secondaryPhone`}
-          placeholder={"eg: 9844502265"} // TODO: update phone number
+          placeholder={"Enter secondary phone"}
           label={"Secondary phone"}
         />
       </div>
@@ -92,7 +92,6 @@ export function ConsigneeForm() {
             name={`consignee.address.county`}
             placeholder={"Enter county"}
             label={"County"}
-            isRequired
           />{" "}
           <MyInput
             name={`consignee.address.postalCode`}
@@ -123,18 +122,18 @@ export function ShipperForm() {
       <MyInput
         name={`shipper.phone`}
         isRequired
-        placeholder={"eg: 9844502265"} // TODO: update phone number
+        placeholder={"Enter phone"}
         label={"Contact"}
       />
       <MyInput
         name={`shipper.address`}
         isRequired
-        placeholder={"eg: Jadibutti, Kathmandu"}
+        placeholder={"Enter address"}
         label={"Address"}
       />
       <MyInput
         name={`shipper.landmark`}
-        placeholder={"eg: Near Fut sal ground"}
+        placeholder={"Enter landmark"}
         label={"Landmark"}
       />
     </div>
@@ -185,6 +184,7 @@ export function PackageForm({ prefix }: { prefix?: string }) {
         options={getCommodityOptions(commodity)}
         placeholder={"Select commodity"}
         label={"Commodities type"}
+        isRequired
       />
       <div className={"grid grid-cols-2 items-start gap-5 "}>
         <MyInput
@@ -332,6 +332,18 @@ export function ManageConsigneeDetails() {
   const [isOpen, setOpen] = useState(false);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const consigneeDetails = values?.consignee;
+
+  const onSubmit = async () => {
+    try {
+      await OrderFormik.consigneeValidationSchema.validate(
+        { consignee: consigneeDetails },
+        {
+          abortEarly: false,
+        },
+      );
+      setOpen(false);
+    } catch (err) {}
+  };
   return (
     <>
       {isFilled ? (
@@ -373,11 +385,7 @@ export function ManageConsigneeDetails() {
         <MyModal title={"Consignee Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
             <ConsigneeForm />
-            <MyButton
-              name={"Submit"}
-              color={"blue"}
-              onClick={() => setOpen(false)}
-            />
+            <MyButton name={"Submit"} color={"blue"} onClick={onSubmit} />
           </div>
         </MyModal>
       )}
@@ -390,6 +398,17 @@ export function ManageShipperDetails() {
   const [isOpen, setOpen] = useState(false);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const details = values?.shipper;
+  const onSubmit = async () => {
+    try {
+      await OrderFormik.shipperValidationSchema.validate(
+        { shipper: details },
+        {
+          abortEarly: false,
+        },
+      );
+      setOpen(false);
+    } catch (err) {}
+  };
   return (
     <>
       {isFilled ? (
@@ -422,11 +441,7 @@ export function ManageShipperDetails() {
         <MyModal title={"Shipper Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
             <ShipperForm />
-            <MyButton
-              name={"Submit"}
-              color={"blue"}
-              onClick={() => setOpen(false)}
-            />
+            <MyButton name={"Submit"} color={"blue"} onClick={onSubmit} />
           </div>
         </MyModal>
       )}

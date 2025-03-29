@@ -10,21 +10,54 @@ function Wallet({
   wallet,
   isLoading,
   isMyWallet,
+  type,
 }: {
   wallet?: IWallet;
   isLoading?: boolean;
   isMyWallet?: boolean;
+  type?: "main" | "summery";
 }) {
   const WalletIcon = getIconsHandler(AppIconType.WALLET);
   const [showBalance, setShowBalance] = useState(false);
   const navigate = useNavigate();
   const RightIcon = getIconsHandler(AppIconType.RIGHT_ARROW);
+  if (type == "summery") {
+    return (
+      <div
+        onClick={() => setShowBalance((e) => !e)}
+        className={
+          "flex items-center cursor-pointer select-none justify-between  p-2 rounded-md bg-gray-100"
+        }
+      >
+        <div className={"flex items-center gap-2"}>
+          <WalletIcon className={"text-xl"} />
+          <div className={"flex flex-col"}>
+            <span className={"text-black font-bold"}>NPR</span>
+            <span className={"text-gray-500 text-xs"}>
+              Your total available balance
+            </span>
+          </div>
+        </div>
+
+        <div className={"flex items-center gap-2"}>
+          <span className="text-lg font-bold">
+            <span className={"text-sm"}>Rs.</span>{" "}
+            <span>
+              {showBalance
+                ? commaSeparator(wallet?.availableBalance || 0)
+                : "XXXX"}
+            </span>
+          </span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       style={{
         backgroundImage: `url(${WalletBG})`,
       }}
-      className="relative flex bg-no-repeat bg-center bg-cover flex-col gap-5 p-5  shadow-md mt-5 rounded-lg text-black"
+      className="relative flex bg-no-repeat select-none bg-center bg-cover flex-col gap-5 p-5  shadow-md mt-5 rounded-lg text-black"
     >
       <div className={"flex items-center gap-2"}>
         <WalletIcon className={"text-2xl"} />
@@ -32,14 +65,14 @@ function Wallet({
       </div>
       <div className={"flex items-end justify-between"}>
         <div
-          className={"flex flex-col"}
+          className={"flex flex-col cursor-pointer"}
           onClick={() => setShowBalance((e) => !e)}
         >
           <span className="text-3xl font-bold">
             <span className={"text-xl"}>NPR</span>{" "}
             <span>
               {showBalance
-                ? commaSeparator(wallet?.availableBalance || 0)
+                ? commaSeparator(wallet?.availableBalance || 0.0)
                 : "XXXX"}
             </span>
           </span>

@@ -134,8 +134,8 @@ const ConfirmModal = ({ closeHandler }: { closeHandler: any }) => {
                   "grid grid-cols-[1fr_50px] border-t py-2 text-primary"
                 }
               >
-                <span>Total freight charge</span>
-                <span>Rs. {freightCharge?.totalFreightCharge}</span>
+                <span>Total order amount</span>
+                <span>Rs. {freightCharge?.orderAmount}</span>
               </div>
               <MyButton onClick={() => handleSubmit()} name={"Confirm"} />
             </div>

@@ -1,13 +1,16 @@
-import React from "react";
-import { useFormikContext } from "formik";
-import { IVendor } from "interfaces";
+import React, { useContext } from "react";
 import { MyInput } from "components";
+import { MyFile } from "components";
+import { getBadgeOptions } from "utils";
+import { OptionContext } from "context";
 
 function EditVendorForm() {
-  const { values } = useFormikContext<IVendor>();
+  const {
+    options: { badges },
+  } = useContext(OptionContext);
   return (
     <div className={"flex flex-col gap-10"}>
-      <div className={"grid grid-cols-2 gap-5 items-start"}>
+      <div className={"grid grid-cols-2 gap-5"}>
         <MyInput
           name={"name"}
           label={"Name"}
@@ -20,8 +23,22 @@ function EditVendorForm() {
           placeholder={"Eg: Hyre cargo pvt. ltd."}
           isRequired
         />
+        <MyFile label={"Display Image"} name={"displayPicture"} />
+        <MyFile label={"Logo"} name={"logo"} />
+        <MyInput
+          name={"isFeatured"}
+          label={"Featured"}
+          inputType={"checkbox"}
+          isRequired
+        />{" "}
+        <MyInput
+          placeholder={"Select badge"}
+          name={"badge"}
+          label={"Badge"}
+          inputType={"select"}
+          options={getBadgeOptions(badges)}
+        />
       </div>
-      {/*  TODO: logo, displayPicture*/}
 
       <div className={"flex flex-col gap-5"}>
         <span className={"font-bold text-[1.4rem]"}>Contact Information</span>
@@ -77,12 +94,13 @@ function EditVendorForm() {
             label={"OCR remarks"}
             placeholder={"Eg: 89782134"}
           />{" "}
+          <MyFile label={"PAN Image"} name={"pan.image"} />
+          <MyFile label={"OCR Image"} name={"ocr.image"} />
           <MyInput
             inputType={"checkbox"}
             name={"pan.isVatRegistered"}
             label={"VAT registered"}
           />
-          {/*  TODO: pan.image, ocr.image*/}
         </div>
       </div>
       <div className={"flex flex-col gap-5"}>
@@ -98,7 +116,7 @@ function EditVendorForm() {
             label={"Ward remarks"}
             placeholder={"Eg: 89782134"}
           />
-          {/*  TODO: ward.image*/}
+          <MyFile label={"Ward Image"} name={"ward.image"} />
         </div>
       </div>
       {/*  TODO: contract*/}

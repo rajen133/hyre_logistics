@@ -1,5 +1,16 @@
-import React, { useContext, useEffect, useState } from "react";
-import { LoadingAnimation, MySegmented, PageTemplate } from "components";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import {
+  EmptyMessageComponent,
+  LoadingAnimation,
+  MySegmented,
+  PageTemplate,
+} from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
 import { AppIconType, IOrder, ParamsNames, UserType } from "interfaces";
@@ -13,7 +24,7 @@ import { useAuthorization, useQueryParams } from "hooks";
 
 enum ActivityType {
   PENDING = "PENDING",
-  ON_PROCESS = "ON_PROCESS",
+  ON_GOING = "ONGOING",
   COMPLETED = "COMPLETED",
   CANCELLED = "CANCELLED",
 }
@@ -35,18 +46,10 @@ function ActivityPage() {
   } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
 
-  const isAdmin = currentRole === UserType.HYRE;
-  const isUser = currentRole === UserType.USER;
-  const [pageType, setPageType] = useState<"activity" | "package">(
-    isUser ? "activity" : "package",
-  );
-  const getListHandler = () => {
-    if (currentRole === UserType.USER) {
-      return getActivityHandler({});
-    } else {
-      return getPackageHandler({});
-    }
-  };
+  // Memoized values
+  const isAdmin = useMemo(() => currentRole === UserType.HYRE, [currentRole]);
+  const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
+  const pageType = useMemo(() => (isUser ? "activity" : "package"), [isUser]);
 
   const orderLists = (() => {
     if (currentRole === UserType.USER) {
@@ -55,11 +58,25 @@ function ActivityPage() {
       return packageList?.docs?.map((e) => e);
     }
   })();
+  // Fetch data handler
+  const getListHandler = useCallback(async () => {
+    try {
+      if (isUser) {
+        await getActivityHandler({ category: activeTab });
+      } else {
+        await getPackageHandler({ category: activeTab });
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  }, [activeTab, isUser, getActivityHandler, getPackageHandler]);
+
   useEffect(() => {
     (async () => {
       await getListHandler();
     })();
-  }, []);
+  }, [activeTab]);
+
   const params = useParams<ParamsNames>();
   const selectedId = params?.ID;
   const isLoading = isActivityLoading || isPackageLoading;
@@ -79,8 +96,8 @@ function ActivityPage() {
                 label: "Pending",
               },
               {
-                key: ActivityType.ON_PROCESS,
-                label: "On process",
+                key: ActivityType.ON_GOING,
+                label: "On going",
               },
               {
                 key: ActivityType.COMPLETED,
@@ -93,24 +110,26 @@ function ActivityPage() {
             ]}
           />
         </div>
-        <div
-          className={
-            "grid sm:grid-cols-[300px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
-          }
-        >
+        {isLoading && orderLists?.length < 1 ? (
+          <div className={"flex items-center justify-center h-full"}>
+            <LoadingAnimation />
+          </div>
+        ) : orderLists?.length < 1 ? (
+          <EmptyMessageComponent
+            navigateTo={PageLinks.shipmentRequest.create}
+          />
+        ) : (
           <div
             className={
-              "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
+              "grid sm:grid-cols-[300px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
             }
           >
-            {isLoading ? (
-              <div className={"flex items-center justify-center h-full"}>
-                <LoadingAnimation />
-              </div>
-            ) : orderLists?.length < 1 ? (
-              <span className={"text-center mt-10"}>No data</span>
-            ) : (
-              orderLists?.map((order, key) => {
+            <div
+              className={
+                "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
+              }
+            >
+              {orderLists?.map((order, key) => {
                 const id =
                   pageType == "activity"
                     ? activityList?.docs?.[key]?._id
@@ -124,13 +143,13 @@ function ActivityPage() {
                     key={key}
                   />
                 );
-              })
-            )}
+              })}
+            </div>
+            <div className={"h-full overflow-y-scroll sm:block hidden"}>
+              <Outlet />
+            </div>
           </div>
-          <div className={"h-full overflow-y-scroll"}>
-            <Outlet />
-          </div>
-        </div>
+        )}
       </div>
     </PageTemplate>
   );

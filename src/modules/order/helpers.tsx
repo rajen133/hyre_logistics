@@ -173,7 +173,7 @@ export const OrderFormik = {
         options?.parent?.validateTempPackageItem;
       if (isValidateTempPackageItem) {
         return schema.shape({
-          commodity: yup?.array().of(yup.string()),
+          commodity: yup?.array().of(yup.string()).min(1, " "),
           description: yup?.string().required(" "),
           quantityInBox: yup?.number().min(0, " ").required(" "),
           length: yup?.number().min(0, " ").required(" "),
@@ -197,7 +197,11 @@ export const OrderFormik = {
     consignee: yup.object().shape({
       name: yup?.string().required(" "),
       phone: yup?.string().required(" "),
-      address: yup.object().shape({}),
+      address: yup.object().shape({
+        street: yup.string().required(" "),
+        city: yup.string().required(" "),
+        postalCode: yup.string().required(" "),
+      }),
     }),
   }),
   assignRiderValidationSchema: yup.object().shape({

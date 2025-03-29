@@ -1,5 +1,11 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import {
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  PageTemplate,
+  UserProfileCard,
+} from "components";
 import { PageLinks } from "constant";
 import { AppIconType, ITableColumns, IVendor } from "interfaces";
 import { VendorContext } from "../context";
@@ -32,7 +38,24 @@ function VendorPage() {
     },
     {
       title: "Name",
-      dataIndex: "name",
+      render: (value, record, index) => {
+        return (
+          <UserProfileCard
+            profile={record?.logo}
+            name={{ first: record?.name }}
+          />
+        );
+      },
+    },
+    {
+      title: "Email",
+      dataIndex: "primaryEmail",
+    },
+    {
+      title: "Featured",
+      render: (value, record, index) => {
+        return record?.isFeatured ? "Featured" : "Non-featured";
+      },
     },
     {
       title: "More",
@@ -90,6 +113,9 @@ function VendorPage() {
       titleRightButton={
         <>
           <MyButton
+            variant={"outlined"}
+            name={"Add"}
+            size={"middle"}
             onClick={() => navigate(PageLinks.vendor.create)}
             iconType={AppIconType.ADD}
           />

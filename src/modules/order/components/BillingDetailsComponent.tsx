@@ -77,7 +77,7 @@ function BillingDetailsComponent({
           className={"grid grid-cols-[auto_100px] border-t py-2 text-primary"}
         >
           <span>Total freight charge</span>
-          <span>Rs. {details?.payment?.totalFreightCharge}</span>
+          <span>Rs. {details?.payment?.orderAmount}</span>
         </div>
         {showPaymentInfo && (
           <Alert
@@ -130,7 +130,7 @@ const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
             onSubmit={onSubmit}
             initialValues={{
               _id: details?._id,
-              amount: details?.payment?.totalFreightCharge,
+              amount: details?.payment?.orderAmount,
               remarks: "",
               proofOfReceipt: [],
             }}
@@ -147,7 +147,7 @@ const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
                     Total payment received
                   </span>
                   <span className={"text-lg font-bold"}>
-                    Rs. {details?.payment?.totalFreightCharge}
+                    Rs. {details?.payment?.orderAmount}
                   </span>
                 </div>
               </div>
@@ -191,7 +191,7 @@ const WalletPayment = ({
     );
   };
 
-  const totalPayableAmount = details?.payment?.totalFreightCharge;
+  const totalPayableAmount = details?.payment?.orderAmount;
   const availableBalanceInWallet = myWallet?.availableBalance;
 
   const canPayThroughWallet = totalPayableAmount <= availableBalanceInWallet;
@@ -204,7 +204,7 @@ const WalletPayment = ({
         block
         variant={"outlined"}
         onClick={() => setOpen(true)}
-        name={`Pay Rs. ${details?.payment?.totalFreightCharge}`}
+        name={`Pay Rs. ${details?.payment?.orderAmount}`}
       />
       {isOpen && (
         <MyModal onCancel={() => setOpen(false)} title={""}>

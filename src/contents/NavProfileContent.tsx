@@ -42,13 +42,11 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
             <CheckIcon className={"text-lg"} />
           </div>
         </div>
-        <div className={"flex flex-col items-center gap-1"}>
+        <div className={"flex flex-col items-center"}>
           <span className={"text-xl font-medium"}>
             {userDetails?.name?.first || ""} {userDetails?.name?.last || ""}
           </span>
-          {/*<span className={"text-sm text-gray-500"}>*/}
-          {/*  Referral code: {userDetails?.referralCode}*/}
-          {/*</span>*/}
+          <span className={"text-sm text-gray-500"}>{userDetails?.email}</span>
           <div
             onClick={() => setEditProfile(true)}
             className={

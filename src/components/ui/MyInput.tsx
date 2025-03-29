@@ -3,6 +3,7 @@ import { Input, DatePicker, Select, Radio, Checkbox, InputNumber } from "antd";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
+import dayjs from "dayjs";
 
 function MyInput({ isRequired, label, inputType, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
@@ -21,10 +22,18 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
       case "date":
         return (
           <DatePicker
+            disabledDate={(current) => {
+              let minDate = props?.minDate;
+              let maxDate = props?.maxDate;
+              if (minDate && current?.toDate() < moment(minDate).toDate()) {
+                return true;
+              }
+              return maxDate && current?.toDate() > moment(maxDate).toDate();
+            }}
             status={isError ? "error" : undefined}
             size={inputSize}
             className={"bg-transparent"}
-            value={field?.value ? moment(field.value) : ""} // Ensure correct value
+            value={field?.value ? dayjs(field.value) : null} // Ensure correct value
             showTime={props?.showTime}
             onChange={(date, dateString) => {
               handleChange(dateString?.toString());
@@ -46,6 +55,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <InputNumber
             {...field}
+            autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
             size={"large"}
@@ -96,6 +106,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <Select
             showSearch
+            autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             value={field?.value}
             mode={hasMultipleValues ? "multiple" : undefined}

@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import { useApiManager } from "hooks";
+import ViewFile from "./ViewFile";
+import { Rate } from "antd";
 
 const getRandomColor = () => {
   const colors = [
@@ -14,35 +17,44 @@ const getRandomColor = () => {
 export default function UserProfileCard({
   name,
   profile,
+  rating,
+  textClassName,
 }: {
-  name: { first: string; last: string };
+  name: { first?: string; last?: string };
   profile?: string;
+  rating?: number;
+  textClassName?: string;
 }) {
   const [bgColor, setBgColor] = useState("");
+  const [errorOnLoadingImage, setErrorLoadingImage] = useState(false);
 
   useEffect(() => {
     setBgColor(getRandomColor());
   }, []);
 
   return (
-    <div className=" flex items-center space-x-4">
-      {profile ? (
-        <img
-          src={profile}
-          alt="Profile"
-          className="w-10 h-10 rounded-full object-cover"
+    <div className=" flex items-center space-x-3">
+      {profile && !errorOnLoadingImage ? (
+        <ViewFile
+          onError={(status) => setErrorLoadingImage(status)}
+          canPreview={false}
+          name={[profile]}
+          className={"max-h-8 max-w-8 rounded-full"}
         />
       ) : (
         <div
-          className={`w-10 h-10 flex items-center justify-center rounded-full text-white text-xl font-bold ${bgColor}`}
+          className={`w-8 h-8 flex items-center justify-center rounded-full text-white text-sm font-bold ${bgColor}`}
         >
           {name?.first?.charAt(0)}
           {name?.last?.charAt(0)}
         </div>
       )}
-      <span className=" font-medium text-gray-800">
-        {name?.first || ""} {name?.last || ""}
-      </span>
+      <div className={"flex flex-col"}>
+        <span className={` font-medium text-gray-800 ${textClassName}`}>
+          {name?.first || ""} {name?.last || ""}
+        </span>
+        {rating && <Rate className={"text-[12px]"} allowHalf value={rating} />}
+      </div>
     </div>
   );
 }

@@ -6,9 +6,10 @@ import { KYCFormik } from "../helpers";
 import { KycContext } from "../context";
 import { getGenderOptions, getKycDocumentTypeOptions } from "utils";
 import { useAuthorization } from "hooks";
-import { KycStatusEnum } from "interfaces";
+import { GenderEnum, KycStatusEnum } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { useAppContext } from "context";
+import moment from "moment";
 
 function EditKYC() {
   const { getMyKycHandler, myKyc, isMyKycLoading, editHandler } =
@@ -34,7 +35,10 @@ function EditKYC() {
     });
   };
   return (
-    <PageTemplate backLink={PageLinks.kyc.my} title={"Submit KYC"}>
+    <PageTemplate
+      backLink={!isSubmitted ? PageLinks?.dashboard?.list : PageLinks.kyc.my}
+      title={"Submit KYC"}
+    >
       <Formik
         enableReinitialize
         initialValues={KYCFormik.initialValue(myKyc)}
@@ -42,73 +46,102 @@ function EditKYC() {
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-5"}>
-          <div className={"grid grid-cols-2 gap-5"}>
-            <MyInput
-              name={"legalName"}
-              label={"Name"}
-              placeholder={"Enter your full name"}
+          <div
+            className={
+              "grid sm:grid-cols-2 grid-cols-1  items-center sm:justify-start justify-center gap-5"
+            }
+          >
+            <div className={"flex flex-col gap-5 sm:order-first order-last"}>
+              <MyInput
+                name={"legalName"}
+                label={"Name"}
+                placeholder={"Enter your full name"}
+                isRequired
+              />
+              <MyInput
+                name={"gender"}
+                radioOptions={[
+                  {
+                    label: "Male",
+                    value: GenderEnum.MALE,
+                  },
+                  {
+                    label: "Female",
+                    value: GenderEnum.FEMALE,
+                  },
+                  {
+                    label: "Prefer not to say",
+                    value: GenderEnum.OTHER,
+                  },
+                ]}
+                inputType={"radio"}
+                label={"Gender"}
+                placeholder={"Select gender"}
+                isRequired
+              />
+            </div>
+
+            <MyFile
               isRequired
+              label={"Profile Image"}
+              name={"displayPicture"}
             />
-            <MyFile name={"displayPicture"} />
           </div>
-          <div className={"grid grid-cols-2 gap-5"}>
-            <MyInput
-              name={"gender"}
-              options={getGenderOptions()}
-              inputType={"select"}
-              label={"Gender"}
-              placeholder={"Select gender"}
-              isRequired
-            />
-            <MyInput
-              name={"dateOfBirth"}
-              inputType={"date"}
-              label={"Date of birth"}
-              isRequired
-            />{" "}
-          </div>
+
           <div className={"flex flex-col gap-4"}>
             <span className={"font-bold"}>Document Details</span>
-            <div className={"flex flex-col gap-5"}>
+            <div className={"grid sm:grid-cols-2 grid-cols-1 gap-5"}>
               <MyInput
                 name={"documentType"}
                 options={getKycDocumentTypeOptions()}
                 inputType={"select"}
-                label={"Document Type"}
+                label={"Type"}
                 isRequired
-              />{" "}
-              <div className={"grid grid-cols-2 gap-5"}>
+              />
+              <div>
+                <MyInput
+                  name={"dateOfBirth"}
+                  inputType={"date"}
+                  label={"Date of birth"}
+                  maxDate={moment().subtract(16, "year").toISOString()}
+                  isRequired
+                />
+                <div className={"text-gray-400 text-xs mt-1"}>
+                  The minimum age requirement is 16 years.
+                </div>
+              </div>
+              <div className={"grid grid-cols-2 col-span-2 gap-5"}>
                 <MyFile name={"frontImage"} label={"Front Image"} isRequired />
                 <MyFile name={"backImage"} label={"Back Image"} isRequired />
               </div>
-              <div className={"grid grid-cols-2 gap-5"}>
-                <MyInput
-                  name={"documentNumber"}
-                  inputType={"text"}
-                  label={"Document number"}
-                  placeholder={"Enter document number"}
-                  isRequired
-                />
-                <MyInput
-                  name={"issuedPlace"}
-                  inputType={"text"}
-                  label={"Issued place"}
-                  placeholder={"Enter issued place"}
-                  isRequired
-                />{" "}
-                <MyInput
-                  name={"issuedDate"}
-                  inputType={"date"}
-                  label={"Issued date"}
-                  isRequired
-                />{" "}
-                <MyInput
-                  name={"expiryDate"}
-                  inputType={"date"}
-                  label={"Expiry date"}
-                  isRequired
-                />
-              </div>
+              <MyInput
+                name={"documentNumber"}
+                inputType={"text"}
+                label={"Document number"}
+                placeholder={"Enter document number"}
+                isRequired
+              />
+              <MyInput
+                name={"issuedPlace"}
+                inputType={"text"}
+                label={"Issued place"}
+                placeholder={"Enter issued place"}
+                isRequired
+              />{" "}
+              <MyInput
+                maxDate={moment().toISOString()}
+                name={"issuedDate"}
+                inputType={"date"}
+                label={"Issued date"}
+                isRequired
+              />{" "}
+              <MyInput
+                minDate={moment().subtract(1, "day").toISOString()}
+                name={"expiryDate"}
+                inputType={"date"}
+                label={"Expiry date"}
+                isRequired
+              />
             </div>
           </div>
           <MyFormSubmitButton />

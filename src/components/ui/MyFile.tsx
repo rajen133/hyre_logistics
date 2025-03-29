@@ -8,7 +8,7 @@ import { getIconsHandler } from "utils";
 import { AppIconType } from "interfaces";
 import { ViewFile } from "components";
 
-export default function MyUploadFile({ ...props }: IFile) {
+export default function MyFile({ ...props }: IFile) {
   const [field, meta, helpers] = useField(props);
   const { uploadFileHandler } = useApiManager();
   const value = field?.value;
@@ -52,15 +52,9 @@ export default function MyUploadFile({ ...props }: IFile) {
       )}
       <label>
         {value ? (
-          <div className={"flex justify-start"}>
+          <div className={"flex justify-center"}>
             <div className={"border relative border-dotted rounded-md"}>
-              <ViewFile
-                style={{
-                  height: 120,
-                  width: 120,
-                }}
-                name={[image]}
-              />
+              <ViewFile name={[image]} />
               <div
                 onClick={onDeleteHandler}
                 className={

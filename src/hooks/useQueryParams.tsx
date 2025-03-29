@@ -11,6 +11,13 @@ function useQueryParams() {
   const { isSmScreen } = useScreenSize();
   const isActiveList = query.get(QueryNames.INACTIVE) != "1";
 
+  const getResponsiveBackLink = () => {
+    if (isSmScreen) {
+      return PageLinks.dashboard.more;
+    }
+    return PageLinks.dashboard.list;
+  };
+
   const goToActivityDetails = (id: string) => {
     navigate(
       isSmScreen
@@ -34,7 +41,7 @@ function useQueryParams() {
   }) => {
     navigate(
       isSmScreen
-        ? PageLinks.support.details({
+        ? PageLinks.support.details_new({
             activity: activity,
             order: order,
             thread: thread,
@@ -49,6 +56,7 @@ function useQueryParams() {
   return {
     isActiveList,
     editId,
+    getResponsiveBackLink,
     goToActivityDetails,
     goToKYCDetails,
     goToSupportDetails,

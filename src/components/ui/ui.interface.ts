@@ -9,6 +9,8 @@ export interface IInput extends FormikInputType {
   inputSize?: SizeType;
   showTime?: boolean;
   otpLength?: number;
+  minDate?: string;
+  maxDate?: string;
   inputType?:
     | "text"
     | "date"

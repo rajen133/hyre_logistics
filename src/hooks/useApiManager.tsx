@@ -46,7 +46,6 @@ function UseApiManager() {
   const uploadFileHandler = async (payload: any) => {
     try {
       const res: any = await postFormApi(ApiUrl.file.post_upload, payload);
-      console.log(res);
       return res?.name;
     } catch (err) {
       throw new Error("Error on uploading file");
@@ -60,7 +59,7 @@ function UseApiManager() {
       );
       return res;
     } catch (err) {
-      return [];
+      throw err;
     }
   };
   return {

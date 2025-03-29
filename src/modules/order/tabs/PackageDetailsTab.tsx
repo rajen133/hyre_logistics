@@ -8,6 +8,7 @@ import {
   PackageItemDetails,
 } from "../components";
 import { OrderFormik, StepEnum } from "../helpers";
+import { useScreenSize } from "hooks";
 
 interface IProps {
   nextStepHandler?: (index: StepEnum) => any;
@@ -53,6 +54,7 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
     const selectedItems = values?.itemsCustomer?.find((e, key) => key == index);
     await setFieldValue("tempPackageItem", selectedItems);
   };
+  const { isSmScreen } = useScreenSize();
   return (
     <div className={"flex flex-col gap-5"}>
       <CourierPackageAndBillingDetails
@@ -81,9 +83,10 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
             </div>
             <div className={"flex flex-col gap-5 border p-3 rounded-md"}>
               <PackageForm prefix={"tempPackageItem"} />
-              <div>
+              <div className={"flex sm:justify-end justify-stretch w-full"}>
                 <MyButton
-                  block
+                  block={isSmScreen}
+                  size={"middle"}
                   color={"blue"}
                   onClick={() => onAddPackage()}
                   iconType={AppIconType.ADD}
@@ -94,11 +97,22 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
           </div>
         )}
       />
-      <MyButton
-        name={"Proceed to request"}
-        disabled={values?.itemsCustomer?.length < 1}
-        onClick={onSubmit}
-      />
+      <div
+        className={
+          "flex sm:flex-row  sm:gap-5 gap-2 flex-col-reverse sm:justify-end"
+        }
+      >
+        <MyButton
+          name={"Back"}
+          variant={isSmScreen ? "text" : "outlined"}
+          onClick={() => nextStepHandler(StepEnum.BIDDING)}
+        />
+        <MyButton
+          name={"Proceed to request"}
+          disabled={values?.itemsCustomer?.length < 1}
+          onClick={onSubmit}
+        />
+      </div>
     </div>
   );
 }

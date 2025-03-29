@@ -37,3 +37,9 @@
     border-radius: 5px !important;
     border-color: #D8D8D9;
 }
+
+input[type="search"]:focus {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important; /* Removes any shadow */
+}

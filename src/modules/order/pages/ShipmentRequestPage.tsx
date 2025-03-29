@@ -6,10 +6,12 @@ import { OrderFormik, StepEnum } from "../helpers";
 import { Steps } from "antd";
 import { BiddingTab, CheckoutTab, PackageDetailsTab } from "../tabs";
 import { OrderContext } from "../context";
+import { useQueryParams } from "hooks";
 
 function ShipmentRequestPage() {
   const [currentStep, setStep] = useState<StepEnum>(StepEnum.BIDDING);
   const { requestOrderHandler } = useContext(OrderContext);
+  const { goToActivityDetails } = useQueryParams();
 
   const CurrentTabName = (() => {
     switch (currentStep) {
@@ -40,8 +42,9 @@ function ShipmentRequestPage() {
 
   const onSubmit = async (values: any) => {
     await requestOrderHandler(values, {
-      onSuccess: async () => {
+      onSuccess: async (res) => {
         // navigate(PageLinks.vendor.list);
+        goToActivityDetails(res?._id);
       },
     });
   };

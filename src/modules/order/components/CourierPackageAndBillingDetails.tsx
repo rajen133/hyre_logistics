@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useFormikContext } from "formik";
 import {
   AppIconType,
@@ -8,11 +8,12 @@ import {
 import { getIconsHandler } from "utils";
 import { calculatePackageWeight, StepEnum } from "../helpers";
 import { OrderContext } from "../context";
-import { MyButton } from "components";
+import { MyButton, UserProfileCard } from "components";
 import { Alert } from "antd";
 
 interface IProps {
   showCourierDetails?: boolean;
+  showPackageDetails?: boolean;
   calculateBill?: boolean;
   nextStepHandler?: (index?: StepEnum) => any;
 }
@@ -20,6 +21,7 @@ function CourierPackageAndBillingDetails({
   showCourierDetails,
   calculateBill,
   nextStepHandler,
+  showPackageDetails,
 }: IProps) {
   const { biddingLists, getBillDetailsHandler } = useContext(OrderContext);
   const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>(
@@ -32,11 +34,13 @@ function CourierPackageAndBillingDetails({
   const WeightIcon = getIconsHandler(AppIconType.WEIGHT);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
 
-  const details = biddingLists?.find(
-    (e) =>
-      e?.vendor?._id == values?.vendor &&
-      e?.deliveryOptions?.deliveryType?._id === values?.deliveryType,
-  );
+  const details = useMemo(() => {
+    return biddingLists?.find(
+      (e) =>
+        e?.vendor?._id == values?.vendor &&
+        e?.deliveryOptions?.deliveryType?._id === values?.deliveryType,
+    );
+  }, [values?.vendor, biddingLists]);
   const packageWeight = calculatePackageWeight(values?.itemsCustomer);
 
   useEffect(() => {
@@ -79,54 +83,43 @@ function CourierPackageAndBillingDetails({
             className={"flex items-center justify-between py-3 px-5 border-t"}
           >
             <div className={"flex items-center gap-2"}>
-              {/*TODO: image*/}
-              <div
-                className={
-                  "h-[30px] w-[30px] bg-gray-100 flex items-center justify-center overflow-hidden rounded-md text-black"
-                }
-              >
-                <img
-                  alt={`vendor-icon`}
-                  className={`w-full h-full`}
-                  src={`https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/7b/4c/8c/7b4c8cab-694f-deee-cd8d-0d26c3239626/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/460x0w.webp`}
-                />
-              </div>
-              <div className={"flex flex-col"}>
-                <span className={"font-medium"}>{details?.vendor?.name}</span>
-              </div>
+              <UserProfileCard
+                textClassName={"text-lg"}
+                rating={5} // TODO: update it
+                profile={details?.vendor?.logo}
+                name={{ first: details?.vendor?.name }}
+              />
             </div>
-            <div>
-              <span className={"text-sm uppercase"}>
+            <div className={"flex items-center gap-2"}>
+              <span className={"text-sm uppercase text-black font-medium"}>
                 {details?.deliveryOptions?.deliveryType?.name}
               </span>
-              <div className={"flex items-center gap-2 text-sm"}>
-                <WeightIcon />
-                <span>{details?.deliveryOptions?.rateSlab?.maxKG} kg.</span>
-              </div>
-            </div>
-          </div>
-          <div className={"flex flex-col gap-2 text-sm p-2 border-t"}>
-            <div
-              className={"flex justify-end text-blue-500 cursor-pointer"}
-              onClick={() => nextStepHandler(StepEnum.PACKAGE_DETAILS)}
-            >
-              <EditIcon />
-            </div>
-            <div className={`flex justify-between`}>
-              <div>Total approx. weight</div>
-              <div className={"flex items-center gap-2"}>
-                <WeightIcon />
-                <div>{packageWeight} kg.</div>
-              </div>
-            </div>
-            <div className={`flex justify-between `}>
-              <div>Total packages</div>
-              <div className={"flex items-center gap-2"}>
-                <div>{values?.itemsCustomer?.length}</div>
-              </div>
             </div>
           </div>
         </>
+      )}
+      {showPackageDetails && (
+        <div className={"flex flex-col gap-2 text-sm p-2 border-t"}>
+          <div
+            className={"flex justify-end text-blue-500 cursor-pointer"}
+            onClick={() => nextStepHandler(StepEnum.PACKAGE_DETAILS)}
+          >
+            <EditIcon />
+          </div>
+          <div className={`flex justify-between`}>
+            <div>Total approx. weight</div>
+            <div className={"flex items-center gap-2"}>
+              <WeightIcon />
+              <div>{packageWeight} kg.</div>
+            </div>
+          </div>
+          <div className={`flex justify-between `}>
+            <div>Total packages</div>
+            <div className={"flex items-center gap-2"}>
+              <div>{values?.itemsCustomer?.length}</div>
+            </div>
+          </div>
+        </div>
       )}
       {calculateBill && (
         <div
@@ -144,7 +137,7 @@ function CourierPackageAndBillingDetails({
             className={"grid grid-cols-[1fr_50px] border-t py-2 text-primary"}
           >
             <span>Total freight charge</span>
-            <span>Rs. {freightCharge?.totalFreightCharge}</span>
+            <span>Rs. {freightCharge?.orderAmount}</span>
           </div>
           <Alert
             message="Payment info"
@@ -155,6 +148,11 @@ function CourierPackageAndBillingDetails({
             showIcon
           />
           <MyButton htmlType={"submit"} name={"Confirm"} />
+          <MyButton
+            name={"Back"}
+            variant={"text"}
+            onClick={() => nextStepHandler(StepEnum.PACKAGE_DETAILS)}
+          />
         </div>
       )}
     </div>

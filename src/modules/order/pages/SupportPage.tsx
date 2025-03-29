@@ -1,5 +1,11 @@
 import React, { useContext, useEffect, useState } from "react";
-import { LoadingAnimation, MySegmented, MyTab, PageTemplate } from "components";
+import {
+  EmptyMessageComponent,
+  LoadingAnimation,
+  MySegmented,
+  MyTab,
+  PageTemplate,
+} from "components";
 import { PageLinks } from "constant";
 import {
   AppIconType,
@@ -22,9 +28,9 @@ function SupportPage() {
 
   useEffect(() => {
     (async () => {
-      await getListHandler();
+      await getListHandler({ status: activeTab });
     })();
-  }, []);
+  }, [activeTab]);
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const { isSmScreen } = useScreenSize();
@@ -56,24 +62,24 @@ function SupportPage() {
             ]}
           />
         </div>
-        <div
-          className={
-            "grid sm:grid-cols-[300px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
-          }
-        >
+        {isLoading ? (
+          <div className={"flex items-center justify-center h-full"}>
+            <LoadingAnimation />
+          </div>
+        ) : lists?.docs?.length < 1 ? (
+          <EmptyMessageComponent message={"No support chat"} />
+        ) : (
           <div
             className={
-              "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
+              "grid sm:grid-cols-[300px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
             }
           >
-            {isLoading ? (
-              <div className={"flex items-center justify-center h-full"}>
-                <LoadingAnimation />
-              </div>
-            ) : lists?.docs?.length < 1 ? (
-              <span className={"text-center mt-10"}>No data</span>
-            ) : (
-              lists?.docs?.map((thread, key) => {
+            <div
+              className={
+                "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
+              }
+            >
+              {lists?.docs?.map((thread, key) => {
                 const isActive =
                   thread?._id === threadId ||
                   thread?.activity?._id == activityId;
@@ -95,13 +101,13 @@ function SupportPage() {
                     key={key}
                   />
                 );
-              })
-            )}
+              })}
+            </div>
+            <div className={"h-full overflow-y-scroll"}>
+              {showDetails && <Outlet />}
+            </div>
           </div>
-          <div className={"h-full overflow-y-scroll"}>
-            {showDetails && <Outlet />}
-          </div>
-        </div>
+        )}
       </div>
     </PageTemplate>
   );
@@ -140,10 +146,12 @@ const ThreadCard = ({
               {moment(details?.lastMessageAt)?.fromNow()}
             </span>
           </div>
-          <span className={"text-xs text-orange-500"}>
+          <span className={`text-xs ${isActive ? "" : " text-orange-500"}`}>
             {details?.activity?.activityID}
           </span>
-          <span className={"text-sm text-gray-500"}>
+          <span
+            className={`text-sm ${isActive ? "text-gray-100" : " text-gray-500"}`}
+          >
             {details?.lastMessage}
           </span>
         </div>

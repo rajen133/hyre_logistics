@@ -17,11 +17,8 @@ function PageTemplate({
   titleRightButton,
   title,
   haveActiveInactiveSwitch,
-  showNav,
   children,
   backLink,
-  breadcrumb,
-  isMobileView,
 }: IProps) {
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
@@ -48,7 +45,9 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div className={` h-full overflow-y-scroll sm:pb-10 pb-0 hide-scrollbar`}>
+      <div
+        className={` h-full overflow-y-scroll sm:pb-10 pb-10 hide-scrollbar`}
+      >
         {children}
       </div>
     </div>

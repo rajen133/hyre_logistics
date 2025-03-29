@@ -4,8 +4,10 @@ import PageTransition from "./PageTransition";
 import Wallet from "./Wallet";
 import LoadingAnimation from "./LoadingAnimation";
 import UserProfileCard from "./UserProfileCard";
+import EmptyMessageComponent from "./EmptyMessageComponent";
 
 export {
+  EmptyMessageComponent,
   Wallet,
   MyFormSubmitButton,
   ViewFile,

@@ -45,6 +45,7 @@ function CheckoutTab({ nextStepHandler }: IProps) {
         <CourierPackageAndBillingDetails
           nextStepHandler={nextStepHandler}
           calculateBill
+          showPackageDetails
           showCourierDetails
         />
       </div>

@@ -95,7 +95,7 @@ export default {
     get_calculateCourierRate: `/api/v1/courier-rate/calculate-courier-rate`,
   },
   activity: {
-    get_list: `/api/v1/activity/`,
+    get_list: `/api/v1/activity`,
     get_details: (id: string) => `/api/v1/activity/detail/${id}`,
   },
   notifications: {

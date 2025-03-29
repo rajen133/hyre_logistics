@@ -1,5 +1,11 @@
 import React, { useContext, useEffect, useState } from "react";
-import { MyButton, MyInput, MyModal } from "components";
+import {
+  MyButton,
+  MyFormSubmitButton,
+  MyInput,
+  MyModal,
+  Wallet,
+} from "components";
 import { AppIconType, IWithdrawAccount, WithdrawMethodEnum } from "interfaces";
 import { Form, Formik } from "formik";
 import { WalletContext, WithdrawContext } from "context";
@@ -73,30 +79,26 @@ function WithdrawRequestComponent() {
             >
               {({ values }) => {
                 return (
-                  <Form className={"flex flex-col gap-2"}>
-                    <div className={"bg-bgSecondary p-2 rounded-md"}>
-                      <span>
-                        Available balance: Rs. {myWallet?.availableBalance}
-                      </span>
+                  <Form className={"flex flex-col gap-4 mt-2"}>
+                    <Wallet type={"summery"} wallet={myWallet} />
+                    <div className={"flex flex-col gap-3"}>
+                      <MyInput
+                        name={"requestedAmount"}
+                        placeholder={"Eg: 100"}
+                        inputType={"number"}
+                        label={"Amount"}
+                      />
+                      <MyInput
+                        placeholder={"Enter remarks"}
+                        name={"customerReason"}
+                        inputType={"text-area"}
+                        label={"Remarks"}
+                      />
                     </div>
-                    <MyInput
-                      name={"requestedAmount"}
-                      placeholder={"Eg: 100"}
-                      inputType={"number"}
-                      isRequired
-                      label={"Request amount"}
-                    />
-                    <MyInput
-                      placeholder={"Enter remarks"}
-                      name={"customerReason"}
-                      inputType={"text-area"}
-                      label={"Remarks"}
-                    />
+
                     <div className={"flex flex-col gap-2 mt-2"}>
-                      <span className={"font-bold"}>
-                        Withdraw account details
-                      </span>
-                      <div className={"flex flex-col gap-2"}>
+                      <span className={"font-bold"}>Account details</span>
+                      <div className={"flex flex-col gap-4"}>
                         <MyInput
                           isRequired
                           options={[
@@ -126,38 +128,37 @@ function WithdrawRequestComponent() {
                             name={"withdrawnTo.mobileNumber"}
                             isRequired
                             placeholder={"Enter phone number"}
-                            label={"Phone number"}
+                            label={"Phone Number"}
                           />
                         )}
                         {values?.withdrawnTo?.method ===
                           WithdrawMethodEnum.BANK && (
                           <>
                             <MyInput
-                              label={"Bank name"}
+                              label={"Bank Name"}
                               isRequired
                               placeholder={"Enter bank name"}
                               name={"withdrawnTo.bankName"}
                             />
-                            <div className={"grid grid-cols-2 gap-3"}>
+                            <div className={"grid grid-cols-2 gap-4"}>
                               <MyInput
                                 isRequired
                                 placeholder={"Enter account name"}
                                 name={"withdrawnTo.bankAccountName"}
-                                label={"A/C name"}
+                                label={"A/C Name"}
                               />
                               <MyInput
                                 isRequired
                                 placeholder={"Enter account number"}
                                 name={"withdrawnTo.bankAccountNumber"}
-                                label={"A/C number"}
+                                label={"A/C Number"}
                               />
                             </div>
                           </>
                         )}
                       </div>
                     </div>
-
-                    <MyButton name={"Request"} htmlType={"submit"} />
+                    <MyFormSubmitButton label={"Confirm"} />
                   </Form>
                 );
               }}

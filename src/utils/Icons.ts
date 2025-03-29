@@ -1,7 +1,7 @@
 import { AppIconType } from "interfaces";
 import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
-import { LuBox, LuDownload } from "react-icons/lu";
+import { LuBox, LuDot, LuDownload } from "react-icons/lu";
 import {
   RiCoupon2Line,
   RiFlightTakeoffFill,
@@ -10,7 +10,7 @@ import {
 } from "react-icons/ri";
 import { RxHome } from "react-icons/rx";
 import { BiWallet } from "react-icons/bi";
-import { GoCheckCircleFill, GoChevronRight } from "react-icons/go";
+import { GoCheckCircleFill, GoChevronRight, GoDotFill } from "react-icons/go";
 import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
@@ -44,6 +44,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return HiOutlineUsers;
     case AppIconType.KYC:
       return RiUserFollowLine;
+    case AppIconType.DOT:
+      return GoDotFill;
     case AppIconType.HOME:
       return RxHome;
     case AppIconType.CONFIGURE:

@@ -1,5 +1,9 @@
 import React, { useContext, useEffect } from "react";
-import { LoadingAnimation, PageTemplate } from "components";
+import {
+  EmptyMessageComponent,
+  LoadingAnimation,
+  PageTemplate,
+} from "components";
 import moment from "moment";
 import {
   AppIconType,
@@ -27,7 +31,7 @@ function NotificationPage() {
             <LoadingAnimation />
           </div>
         ) : lists?.docs?.length < 1 ? (
-          <span>No notifications</span>
+          <EmptyMessageComponent message={"No notifications"} />
         ) : (
           lists?.docs?.map((e) => {
             return <NotificationCard key={e?._id} details={e} />;

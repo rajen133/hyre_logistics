@@ -11,7 +11,7 @@ import {
 import { TransactionContext } from "../context";
 import moment from "moment";
 import { Outlet, useNavigate } from "react-router-dom";
-import { useScreenSize } from "hooks";
+import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";
 
 function TransactionPage() {
@@ -26,6 +26,7 @@ function TransactionPage() {
     })();
   }, []);
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const { getResponsiveBackLink } = useQueryParams();
 
   const { isSmScreen } = useScreenSize();
   const TableColumns: ITableColumns<ITransaction>[] = [
@@ -129,7 +130,7 @@ function TransactionPage() {
     },
   ];
   return (
-    <PageTemplate backLink={PageLinks.dashboard.list} title={"Transactions"}>
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Transactions"}>
       <>
         <MyTable
           hideHeader={isSmScreen}

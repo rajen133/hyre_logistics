@@ -17,6 +17,7 @@ export const VendorFormik = {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
       name: values?.name || "",
+      isFeatured: values?.isFeatured || false,
       service: "HYRE_CARGO",
       vendorType: "vendor:international_cargo",
       displayPicture: values?.displayPicture,
@@ -29,13 +30,13 @@ export const VendorFormik = {
       badge: values?.badge,
       pan: {
         number: values?.pan?.number,
-        image: values?.pan?.image || "uploads/display_picture_1707306000.png", //TODO: remove
+        image: values?.pan?.image || "",
         isVatRegistered: values?.pan?.isVatRegistered || false,
         remarks: values?.pan?.remarks,
       },
       ocr: {
         number: values?.ocr?.number,
-        image: values?.ocr?.image || "uploads/display_picture_1707306000.png", //TODO: remove
+        image: values?.ocr?.image || "",
         remarks: values?.ocr?.remarks,
       },
       ward: {

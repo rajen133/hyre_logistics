@@ -87,7 +87,6 @@ export interface IFreightCharge {
   totalPackages: number;
   baseCharge: number;
   freightCharge: number;
-  totalFreightCharge: number;
   commission: {
     totalBaseCharge: number;
     commissionOnWeight: number;
