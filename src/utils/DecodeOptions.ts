@@ -29,6 +29,36 @@ export const getBadgeOptions = (options: IBadge[]): ISelectOption[] => {
     };
   });
 };
+export const getCurrencyOptions = (): ISelectOption[] => {
+  return [
+    { label: "United States Dollar", value: "USD" },
+    { label: "Euro", value: "EUR" },
+    { label: "Japanese Yen", value: "JPY" },
+    { label: "British Pound", value: "GBP" },
+    { label: "Chinese Yuan", value: "CNY" },
+    { label: "Nepalese Rupee", value: "NPR" },
+    { label: "Indian Rupee", value: "INR" },
+  ];
+};
+export const getUnitOptions = (): ISelectOption[] => {
+  return [
+    { label: "Packet", value: "PKT" },
+    { label: "Piece", value: "PC" },
+    { label: "Pieces", value: "PCS" },
+    { label: "Numbers", value: "NOS" },
+    { label: "Bottle", value: "BOTTLE" },
+    { label: "Pair", value: "PAIR" },
+    { label: "Strip", value: "STRIP" },
+    { label: "Sets", value: "SETS" },
+    { label: "Dozen", value: "DOZEN" },
+    { label: "Gross", value: "GROSS" },
+    { label: "Box", value: "BOX" },
+    { label: "Kilogram", value: "KG" },
+    { label: "Gram", value: "GRAM" },
+    { label: "Container", value: "CONTAINER" },
+    { label: "Carats", value: "CARATS" },
+  ];
+};
 export const getDeliveryTypeOptions = (
   options: IDeliveryType[],
 ): ISelectOption[] => {

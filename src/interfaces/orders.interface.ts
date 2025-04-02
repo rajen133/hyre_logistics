@@ -9,24 +9,54 @@ import { IConsignee, IUser } from "./user.interface";
 import { IAuditMetadata, IPaginateData } from "./utils.interface";
 import { IActivity } from "./activity.interface";
 
-export interface IOrderItems {
-  commodity: ICommodity[];
+export interface IPackageCharge {
+  title: string;
   description: string;
+  amount: number;
+}
+
+export interface IPackageInvoiceItem {
+  packageNumber: number;
+  serialNumber: number;
+  particular: string;
+  HS_CODE: string;
+  unitType: string;
+  quantity: number;
+  unitWeight: number; // in KG
+  totalWeight: number;
+  unitRate: number;
+  amount: number;
+}
+
+export interface IPackageInvoice {
+  invoiceNumber: string; // same as wayBillNumber
+  invoiceDate: Date; // invoice date w.r.t invoice
+  referenceNumber: number; // invoice number w.r.t invoice
+  shipmentValue: number;
+  invoiceType: string;
+  currency: string;
+  INCOTerms: string;
+  note: string;
+  items: IPackageInvoiceItem[];
+  totalWeight: number;
+  invoiceAmount: number;
+}
+
+export interface IOrderItems {
+  _id: string;
+  serialNumber: number; // 2/4 -> 1 , it indicates the item's serial
+  commodity: ICommodity[];
+  description?: string;
   length: number;
   breadth: number;
   height: number;
   weight: number;
-
-  isHandleWithCare?: false; // TODO: implement this
-  quantityInBox?: number;
-
-  serialNumber?: number;
-  volumetricWeight?: number;
-  chargeableWeight?: number;
-  photo: string[]; // TODO: add this
-  remarks: string; // TODO: add this
-  _id: string;
-  comments: string[]; // TODO: add this
+  volumetricWeight: number; // from l,b,h
+  chargeableWeight: number; // whichever is higher between weight & v.Weight
+  quantityInBox: number;
+  photo: string[];
+  isHandleWithCare: boolean;
+  remarks?: string;
 }
 
 export interface IShipper {
@@ -51,6 +81,25 @@ export interface IUserPackageOrderPayload {
   specialInstructionByCustomer: string;
 
   tempPackageItem: IOrderItems; // store the value on adding package
+
+  invoice?: IPackageInvoice;
+
+  copyPackageToInvoice?: boolean; // copy value of invoice to package;
+  // added fields for invoice and waybill
+  trackingID?: string;
+  forwardingNumber?: string;
+  serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR
+  carrier?: string;
+
+  isFIT: boolean; // is walk in customer?
+  isDelivered: boolean;
+  isReturned: boolean;
+  isCancelled: boolean;
+  cancelledBy: IUser;
+  // report
+  activity: IActivity;
+  isDox: boolean;
+  charges: IPackageCharge[];
 }
 
 export interface IBiddingDeliveryOptions {

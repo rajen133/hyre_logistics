@@ -18,6 +18,7 @@ import {
   IoArrowBack,
   IoChatbubbleEllipsesOutline,
   IoNotificationsOutline,
+  IoPrint,
   IoReceiptOutline,
   IoSearch,
 } from "react-icons/io5";
@@ -46,6 +47,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiUserFollowLine;
     case AppIconType.DOT:
       return GoDotFill;
+    case AppIconType.PRINT:
+      return IoPrint;
     case AppIconType.HOME:
       return RxHome;
     case AppIconType.CONFIGURE:

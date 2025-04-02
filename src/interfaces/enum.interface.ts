@@ -23,6 +23,7 @@ export enum AppIconType {
   "DOT" = "DOT",
   "EDIT" = "EDIT",
   "DELETE" = "DELETE",
+  "PRINT" = "PRINT",
   "ADD_BOX" = "ADD_BOX",
   "SEARCH" = "SEARCH",
   "RECEIPT" = "RECEIPT",

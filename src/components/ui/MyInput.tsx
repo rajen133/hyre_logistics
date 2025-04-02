@@ -58,8 +58,8 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
-            size={"large"}
-            className={"bg-transparent w-full"}
+            size={inputSize}
+            className={` bg-transparent w-full`}
             onChange={(e) => handleChange(e)}
           />
         );
@@ -159,9 +159,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Input
             {...field}
             {...props}
-            className={
-              "rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500"
-            }
+            className={`${inputSize == "small" ? " h-[27px] text-sm" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant="filled"

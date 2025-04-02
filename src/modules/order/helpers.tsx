@@ -2,6 +2,7 @@ import {
   CountryType,
   IOrder,
   IOrderItems,
+  IPackageInvoiceItem,
   IUserPackageOrderPayload,
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
@@ -21,15 +22,28 @@ export const OrderFormik = {
     remarks: values?.pickupAgent?.remarks,
     phone: values?.pickupAgent?.phone,
   }),
-  itemsValues: (values?: Partial<IOrderItems>) => ({
+  packageValues: (values?: Partial<IOrderItems>) => ({
     commodity: values?.commodity?.map((e) => e?._id) || [],
     description: values?.description,
+    serialNumber: values?.serialNumber,
     length: values?.length,
     breadth: values?.breadth,
     height: values?.height,
     weight: values?.weight,
     quantityInBox: values?.quantityInBox,
     isHandleWithCare: values?.isHandleWithCare || false,
+  }),
+  invoicePackageValues: (values?: Partial<IPackageInvoiceItem>) => ({
+    packageNumber: values?.packageNumber,
+    serialNumber: values?.serialNumber,
+    particular: values?.particular,
+    HS_CODE: values?.HS_CODE,
+    unitType: values?.unitType,
+    quantity: values?.quantity,
+    unitWeight: values?.unitWeight, // in KG
+    totalWeight: values?.totalWeight,
+    unitRate: values?.unitRate,
+    amount: values?.amount,
   }),
   consigneeValues: (values?: Partial<IOrder>) => ({
     consignee: {
@@ -60,6 +74,24 @@ export const OrderFormik = {
     pickupTimeSlot: values?.pickupTimeSlot,
     specialInstructionByCustomer: values?.specialInstructionByCustomer,
   }),
+  invoiceValues: (values?: Partial<IOrder>) => ({
+    invoice: {
+      invoiceNumber: values?.invoice?.invoiceNumber, // same as wayBillNumber
+      invoiceDate: values?.invoice?.invoiceDate, // invoice date w.r.t invoice
+      referenceNumber: values?.invoice?.referenceNumber, // invoice number w.r.t invoice
+      shipmentValue: values?.invoice?.shipmentValue,
+      invoiceType: values?.invoice?.invoiceType,
+      currency: values?.invoice?.currency,
+      INCOTerms: values?.invoice?.INCOTerms,
+      note: values?.invoice?.note,
+      items:
+        values?.invoice?.items?.map((e) =>
+          OrderFormik.invoicePackageValues(e),
+        ) || [],
+      totalWeight: values?.invoice?.totalWeight,
+      invoiceAmount: values?.invoice?.invoiceAmount,
+    },
+  }),
   initialValues: (values?: Partial<IUserPackageOrderPayload>) => {
     return {
       vendor: values?.vendor,
@@ -69,14 +101,14 @@ export const OrderFormik = {
       destinationCountry: values?.destinationCountry,
       isSelfDrop: values?.isSelfDrop || false,
       pickupTimeSlot: values?.pickupTimeSlot,
-      tempPackageItem: OrderFormik.itemsValues(),
+      tempPackageItem: OrderFormik.packageValues(),
       consignee: {
         name: values?.consignee?.name,
         email: values?.consignee?.email,
         phone: values?.consignee?.phone,
       },
       itemsCustomer:
-        values?.itemsCustomer?.map((e) => OrderFormik.itemsValues()) || [],
+        values?.itemsCustomer?.map((e) => OrderFormik.packageValues()) || [],
       shipper: {
         phone: values?.shipper?.phone,
         name: values?.shipper?.name,
@@ -100,13 +132,16 @@ export const OrderFormik = {
       destinationCountry: values?.destinationCountry,
       isSelfDrop: true,
       pickupTimeSlot: values?.pickupTimeSlot,
+      copyPackageToInvoice: true,
       consignee: {
         name: values?.consignee?.name,
         email: values?.consignee?.email,
         phone: values?.consignee?.phone,
       },
-      itemsVendor:
-        values?.itemsCustomer?.map((e) => OrderFormik.itemsValues()) || [],
+      itemsVendor: values?.itemsVendor?.map((e) =>
+        OrderFormik.packageValues(e),
+      ) || [OrderFormik.packageValues({ serialNumber: 1 })],
+
       shipper: {
         phone: values?.shipper?.phone,
         name: values?.shipper?.name,
@@ -115,8 +150,7 @@ export const OrderFormik = {
         address: values?.shipper?.address,
       },
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
-      tempPackageItem: OrderFormik.itemsValues(),
-      validateTempPackageItem: false,
+      ...OrderFormik.invoiceValues(),
     };
   },
   pickupDetailsValidationSchema: yup.object().shape({
@@ -185,7 +219,6 @@ export const OrderFormik = {
       return schema.shape({});
     }),
   }),
-
   shipperValidationSchema: yup.object().shape({
     shipper: yup.object().shape({
       name: yup?.string().required(" "),

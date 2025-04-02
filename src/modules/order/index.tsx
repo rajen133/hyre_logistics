@@ -11,7 +11,7 @@ import {
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
 import { AccessComponent, PageTransition } from "components";
-
+import "./style.css";
 function Index() {
   return (
     <Route path={"order/"} element={<ContextProvider />}>

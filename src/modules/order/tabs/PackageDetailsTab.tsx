@@ -43,7 +43,7 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
         updatedItems.unshift(newItem);
       }
       await setFieldValue("itemsCustomer", updatedItems);
-      await setFieldValue("tempPackageItem", OrderFormik.itemsValues());
+      await setFieldValue("tempPackageItem", OrderFormik.packageValues());
       await setFieldValue("validateTempPackageItem", false);
     } catch (err) {
     } finally {

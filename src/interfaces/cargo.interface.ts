@@ -1,5 +1,6 @@
 import { IAuditMetadata } from "./utils.interface";
 import { CountryType } from "./enum.interface";
+import { IAddress } from "./user.interface";
 
 export interface IDeliveryType extends IAuditMetadata {
   _id: string;
@@ -17,6 +18,7 @@ export interface IBadge extends IAuditMetadata {
 }
 
 export interface IVendor extends IAuditMetadata {
+  vendorID?: string; //
   pan: {
     number: string;
     image: string;
@@ -37,6 +39,7 @@ export interface IVendor extends IAuditMetadata {
     document: string;
     description: string;
   };
+  address?: IAddress;
   isFeatured?: boolean;
   _id: string;
   service: "HYRE_CARGO";
@@ -74,6 +77,7 @@ export interface ICourierRate extends IAuditMetadata {
   destinationCountry: CountryType;
   baseCharge: number;
   baseChargeCommission: number;
+  isDox?: boolean;
   rateSlab: ICourierRateCharge[];
 }
 
@@ -87,4 +91,5 @@ export interface ICommodity {
   isSeed: boolean;
   child: ICommodity[];
   position: number;
+  isDox?: boolean;
 }

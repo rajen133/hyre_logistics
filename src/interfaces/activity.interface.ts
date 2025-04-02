@@ -1,4 +1,9 @@
-import { IFreightCharge, IOrderItems, IShipper } from "./orders.interface";
+import {
+  IFreightCharge,
+  IOrderItems,
+  IPackageInvoice,
+  IShipper,
+} from "./orders.interface";
 import { IConsignee, IUser } from "./user.interface";
 import { IDeliveryType, IVendor } from "./cargo.interface";
 import { CountryType, PackageStatusEnum } from "./enum.interface";
@@ -44,7 +49,9 @@ export interface IOrder {
   bookedDate: Date;
   status: PackageStatusEnum;
   timeline: IActivityTimeline[];
+  invoice: IPackageInvoice;
   isFIT: boolean;
+  isDox: boolean;
   isDelivered: boolean;
   isReturned: boolean;
   isCancelled: boolean;
@@ -52,6 +59,12 @@ export interface IOrder {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+
+  // added fields for invoice and waybill
+  trackingID?: string;
+  forwardingNumber?: string;
+  serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR
+  carrier?: string;
 }
 
 export interface IActivity {

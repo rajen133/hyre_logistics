@@ -1,8 +1,19 @@
 import React, { useContext, useState } from "react";
-import { MyButton, MyInput, MyModal } from "components";
+import { MyButton, MyInput, MyModal, MyTable } from "components";
 import { FieldArray, useFormikContext } from "formik";
-import { AppIconType, IOrderItems, IUserPackageOrderPayload } from "interfaces";
-import { getCommodityOptions, getIconsHandler } from "utils";
+import {
+  AppIconType,
+  IOrderItems,
+  IPackageInvoiceItem,
+  ITableColumns,
+  IUserPackageOrderPayload,
+} from "interfaces";
+import {
+  getCommodityOptions,
+  getCurrencyOptions,
+  getIconsHandler,
+  getUnitOptions,
+} from "utils";
 import { OrderFormik } from "../helpers";
 import { OptionContext } from "context";
 
@@ -235,7 +246,7 @@ export function PackageForm({ prefix }: { prefix?: string }) {
   );
 }
 
-export function PackageBulkForm() {
+export function VendorPackageBulkForm() {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const {
     options: { commodity },
@@ -243,86 +254,388 @@ export function PackageBulkForm() {
   return (
     <FieldArray
       name={"itemsVendor"}
-      render={({ push, remove }) => {
-        return (
-          <div className={"flex flex-col gap-2"}>
-            {values?.itemsVendor?.map((e, key) => {
+      render={({ push, remove, insert }) => {
+        const TableColumns: ITableColumns<IOrderItems>[] = [
+          {
+            title: "S.N.",
+            render: (values, record, index) => {
+              return <>{record?.serialNumber || index + 1}.</>;
+            },
+          },
+          {
+            title: "Description",
+            render: (values, record, index) => {
               return (
-                <div
-                  className={"flex flex-col gap-2 border p-2 rounded-md"}
-                  key={key}
-                >
+                <div className={"min-w-[200px]"}>
                   <MyInput
-                    name={`itemsVendor.${key}.description`}
-                    isRequired
+                    inputSize={"small"}
+                    name={`itemsVendor.${index}.description`}
                     placeholder={"Enter title"}
-                    label={"Title"}
-                  />{" "}
+                  />
+                </div>
+              );
+            },
+          },
+          {
+            title: "Commodity",
+            render: (values, record, index) => {
+              return (
+                <div className={"min-w-[200px]"}>
                   <MyInput
-                    name={`itemsVendor.${key}.commodity`}
-                    isRequired
+                    name={`itemsVendor.${index}.commodity`}
+                    inputSize={"small"}
                     inputType={"select"}
                     options={getCommodityOptions(commodity)}
                     placeholder={"Select commodity"}
-                    label={"Commodities type"}
                   />
-                  <div className={"grid grid-cols-3 items-start gap-5 "}>
-                    <MyInput
-                      inputType={"number"}
-                      name={`itemsVendor.${key}.length`}
-                      isRequired
-                      placeholder={"eg: 10cm"}
-                      label={"Length (cm)"}
-                    />{" "}
-                    <MyInput
-                      inputType={"number"}
-                      name={`itemsVendor.${key}.breadth`}
-                      isRequired
-                      placeholder={"eg: 10cm"}
-                      label={"Breadth (cm)"}
-                    />{" "}
-                    <MyInput
-                      inputType={"number"}
-                      name={`itemsVendor.${key}.height`}
-                      isRequired
-                      placeholder={"eg: 10cm"}
-                      label={"Height (cm)"}
-                    />
-                  </div>
-                  <MyInput
-                    name={`itemsVendor.${key}.weight`}
-                    isRequired
-                    inputType={"number"}
-                    placeholder={"Eg: 1"}
-                    label={"Weight (kg.)"}
-                  />
-                  <div className={"flex w-full justify-end"}>
-                    <MyButton
-                      variant={"outlined"}
-                      color={"red"}
-                      size={"middle"}
-                      name={"Remove"}
-                      iconType={AppIconType.DELETE}
-                      onClick={() => remove(key)}
-                    />
-                  </div>
                 </div>
               );
-            })}
-            <div>
-              <MyButton
-                color={"blue"}
-                variant={"outlined"}
-                size={"middle"}
-                name={"Add"}
-                iconType={AppIconType.ADD}
-                onClick={() => push(OrderFormik.itemsValues())}
-              />{" "}
+            },
+          },
+          {
+            title: "L (cm.)",
+            render: (values, record, index) => {
+              return (
+                <MyInput
+                  inputSize={"small"}
+                  inputType={"number"}
+                  name={`itemsVendor.${index}.length`}
+                  placeholder={"eg: 10cm"}
+                />
+              );
+            },
+          },
+          {
+            title: "B (cm.)",
+            render: (values, record, index) => {
+              return (
+                <MyInput
+                  inputSize={"small"}
+                  inputType={"number"}
+                  name={`itemsVendor.${index}.breadth`}
+                  placeholder={"eg: 10cm"}
+                />
+              );
+            },
+          },
+          {
+            title: "H (cm.)",
+            render: (values, record, index) => {
+              return (
+                <MyInput
+                  inputSize={"small"}
+                  inputType={"number"}
+                  name={`itemsVendor.${index}.height`}
+                  placeholder={"eg: 10cm"}
+                />
+              );
+            },
+          },
+          {
+            title: "Weight (kg.)",
+            render: (values, record, index) => {
+              return (
+                <MyInput
+                  inputSize={"small"}
+                  name={`itemsVendor.${index}.weight`}
+                  inputType={"number"}
+                  placeholder={"Eg: 1"}
+                />
+              );
+            },
+          },
+          {
+            title: "",
+            render: (values, record, index) => {
+              return (
+                <div className={"flex items-center gap-2"}>
+                  <MyButton
+                    size={"small"}
+                    variant={"outlined"}
+                    color={"red"}
+                    iconType={AppIconType.DELETE}
+                    onClick={() => remove(index)}
+                  />
+                  <MyButton
+                    size={"small"}
+                    variant={"outlined"}
+                    color={"blue"}
+                    iconType={AppIconType.ADD}
+                    onClick={() =>
+                      insert(
+                        index + 1,
+                        OrderFormik.packageValues({
+                          serialNumber: index + 1,
+                        }),
+                      )
+                    }
+                  />
+                </div>
+              );
+            },
+          },
+        ];
+        return (
+          <div className={"flex flex-col gap-2"}>
+            <div
+              className={
+                "bg-black text-white  flex items-center justify-between p-2 px-4 rounded-t-lg"
+              }
+            >
+              <span>Package Items</span>
+            </div>
+            <div className={"p-4"}>
+              <MyTable columns={TableColumns} data={values?.itemsVendor} />
+              {values?.itemsVendor?.length < 1 && (
+                <div>
+                  <MyButton
+                    color={"blue"}
+                    variant={"outlined"}
+                    size={"middle"}
+                    name={"Add"}
+                    iconType={AppIconType.ADD}
+                    onClick={() =>
+                      push(
+                        OrderFormik.packageValues({
+                          serialNumber: 1,
+                        }),
+                      )
+                    }
+                  />
+                </div>
+              )}
             </div>
           </div>
         );
       }}
     />
+  );
+}
+
+export function InvoiceForm() {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  return (
+    <div className={"flex flex-col gap-2"}>
+      <div
+        className={
+          "flex items-center justify-between gap-2 bg-black text-white p-2 px-4 rounded-t-lg"
+        }
+      >
+        <span className={""}>Shipment Invoice Details</span>
+        <div className={"flex items-center gap-2"}>
+          <MyInput inputType={"checkbox"} name={"copyPackageToInvoice"} />
+          <span className={"text-sm"}>Copy Package Items to Invoice Items</span>
+        </div>
+      </div>
+      <div className={"flex flex-col gap-2 p-4"}>
+        <div className={"grid grid-cols-4 gap-x-5 gap-y-2"}>
+          <MyInput
+            name={`invoice.invoiceNumber`}
+            placeholder={"Enter invoice number"}
+            label={"Invoice Number"}
+          />
+          <MyInput
+            inputType={"date"}
+            name={`invoice.invoiceDate`}
+            label={"Invoice Date"}
+          />
+          <MyInput
+            placeholder={"Enter reference number"}
+            name={`invoice.referenceNumber`}
+            label={"Reference Number"}
+          />
+          <MyInput
+            placeholder={"Enter invoice type"}
+            name={`invoice.invoiceType`}
+            label={"Invoice Type"}
+          />
+          <MyInput
+            placeholder={"Select currency"}
+            options={getCurrencyOptions()}
+            inputType={"select"}
+            name={`invoice.currency`}
+            label={"Currency"}
+          />
+          <MyInput
+            placeholder={"Enter INCO terms"}
+            name={`invoice.INCOTerms`}
+            label={"INCO Terms"}
+          />
+          <MyInput
+            placeholder={"Enter invoice note"}
+            name={`invoice.note`}
+            label={"Note"}
+          />
+        </div>
+        <FieldArray
+          name={"invoice.items"}
+          render={({ push, remove, insert }) => {
+            const TableColumns: ITableColumns<IPackageInvoiceItem>[] = [
+              {
+                title: "Package",
+                render: (v, record, index) => {
+                  return (
+                    <MyInput
+                      options={values?.itemsVendor?.map((e) => ({
+                        label: e?.serialNumber,
+                        value: e?.serialNumber,
+                      }))}
+                      inputSize={"small"}
+                      inputType={"select"}
+                      name={`invoice.items.${index}.packageNumber`}
+                      isRequired
+                    />
+                  );
+                },
+              },
+              {
+                title: "SR. No.",
+                render: (values, record, index) => {
+                  return (
+                    <MyInput
+                      inputSize={"small"}
+                      name={`invoice.items.${index}.serialNumber`}
+                      isRequired
+                    />
+                  );
+                },
+              },
+              {
+                title: "Description",
+                ellipsis: true,
+                render: (values, record, index) => {
+                  return (
+                    <div className={""}>
+                      <MyInput
+                        inputSize={"small"}
+                        name={`invoice.items.${index}.particular`}
+                      />
+                    </div>
+                  );
+                },
+              },
+              {
+                title: "HS Code",
+                render: (values, record, index) => {
+                  return (
+                    <MyInput
+                      inputSize={"small"}
+                      name={`invoice.items.${index}.HS_CODE`}
+                    />
+                  );
+                },
+              },
+              {
+                title: "Unit",
+                render: (values, record, index) => {
+                  return (
+                    <MyInput
+                      inputType={"select"}
+                      options={getUnitOptions()}
+                      inputSize={"small"}
+                      name={`invoice.items.${index}.unitType`}
+                    />
+                  );
+                },
+              },
+              {
+                title: "QTY.",
+                render: (values, record, index) => {
+                  return (
+                    <MyInput
+                      inputType={"number"}
+                      inputSize={"small"}
+                      name={`invoice.items.${index}.quantity`}
+                    />
+                  );
+                },
+              },
+              {
+                title: "Unit Weight (Kg.)",
+                ellipsis: true,
+                render: (values, record, index) => {
+                  return (
+                    <MyInput
+                      inputType={"number"}
+                      inputSize={"small"}
+                      name={`invoice.items.${index}.unitWeight`}
+                    />
+                  );
+                },
+              },
+              {
+                title: "Total Weight (Kg.)",
+                ellipsis: true,
+                render: (values, record, index) => {
+                  return record?.unitWeight * record?.quantity || "";
+                },
+              },
+              {
+                title: "Unit Rate",
+                render: (values, record, index) => {
+                  return (
+                    <MyInput
+                      inputSize={"small"}
+                      inputType={"number"}
+                      name={`invoice.items.${index}.unitRate`}
+                    />
+                  );
+                },
+              },
+              {
+                title: "Total Rate",
+                ellipsis: true,
+                render: (values, record, index) => {
+                  return record?.unitRate * record?.quantity || "";
+                },
+              },
+              {
+                title: "",
+                render: (values, record, index) => {
+                  return (
+                    <div className={"flex  gap-2"}>
+                      <MyButton
+                        size={"small"}
+                        variant={"outlined"}
+                        color={"red"}
+                        iconType={AppIconType.DELETE}
+                        onClick={() => remove(index)}
+                      />
+                      <MyButton
+                        size={"small"}
+                        variant={"outlined"}
+                        color={"blue"}
+                        iconType={AppIconType.ADD}
+                        onClick={() =>
+                          insert(index, OrderFormik.invoicePackageValues())
+                        }
+                      />
+                    </div>
+                  );
+                },
+              },
+            ];
+            return (
+              <div className={"flex flex-col gap-2"}>
+                <MyTable columns={TableColumns} data={values?.invoice?.items} />
+                {values?.invoice?.items?.length < 1 && (
+                  <div>
+                    <MyButton
+                      color={"blue"}
+                      variant={"outlined"}
+                      size={"middle"}
+                      name={"Add"}
+                      iconType={AppIconType.ADD}
+                      onClick={() => push(OrderFormik.invoicePackageValues())}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -392,6 +705,7 @@ export function ManageConsigneeDetails() {
     </>
   );
 }
+
 export function ManageShipperDetails() {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const isFilled = values?.shipper?.name;

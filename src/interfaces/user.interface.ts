@@ -19,6 +19,12 @@ export interface IUser {
   vendor?: IVendor;
 }
 
+export interface IAddress {
+  street: string;
+  city: string;
+  county: string;
+  postalCode: string;
+}
 export interface IConsignee {
   _id: string;
   name: string;
@@ -27,11 +33,6 @@ export interface IConsignee {
   email: string;
   photo: string;
   country: string;
-  address: {
-    street: string;
-    city: string;
-    county: string;
-    postalCode: string;
-  };
+  address: IAddress;
   geo?: {};
 }

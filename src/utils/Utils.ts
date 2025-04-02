@@ -1,5 +1,6 @@
 import {
   GeneralStatusEnum,
+  IAddress,
   PackageStatusEnum,
   SupportChatStatusEnum,
 } from "interfaces";
@@ -87,4 +88,10 @@ const invalidTransitions: Record<
 
 export const commaSeparator = (number: number) => {
   return number?.toLocaleString("en-IN");
+};
+
+export const getAddressHandler = (address: IAddress) => {
+  return [address?.street, address?.city, address?.postalCode, address?.county]
+    ?.filter((e) => e)
+    ?.join(", ");
 };

@@ -22,9 +22,12 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   BillingDetailsComponent,
+  BoxLabelReport,
   EditBulkPackageModal,
   EntityDetailsComponent,
+  InvoiceReport,
   TimelineComponent,
+  WayBillReport,
 } from "../components";
 import { getEditableFields } from "../helpers";
 import { PageLinks } from "constant";
@@ -34,6 +37,7 @@ function ActivityDetailsPage() {
   const [query] = useSearchParams();
   const ID = params?.ID || query?.get(QueryNames.ID);
   const { currentRole } = useAuthorization();
+  const isUser = currentRole === UserType.USER;
   const navigate = useNavigate();
 
   const BackIcon = getIconsHandler(AppIconType.BACK);
@@ -93,19 +97,24 @@ function ActivityDetailsPage() {
           )}
           <span>Shipping Order Info</span>
         </div>
-        <div
-          onClick={() => {
-            goToSupportDetails({
-              activity: idOf === "activity" ? ID : "",
-              order: idOf === "order" ? ID : "",
-            });
-          }}
-          className={
-            "flex items-center gap-1 bg-gray-100 p-2 rounded-md cursor-pointer hover:bg-gray-200"
-          }
-        >
-          <SupportIcon />
-          <span className={"text-xs"}>Support</span>
+        <div className={"flex items-center gap-2"}>
+          {!isUser && <InvoiceReport order={details} />}
+          {!isUser && <WayBillReport order={details} />}
+          {!isUser && <BoxLabelReport order={details} />}
+          <div
+            onClick={() => {
+              goToSupportDetails({
+                activity: idOf === "activity" ? ID : "",
+                order: idOf === "order" ? ID : "",
+              });
+            }}
+            className={
+              "flex items-center gap-1 bg-gray-100 p-2 rounded-md cursor-pointer hover:bg-gray-200"
+            }
+          >
+            <SupportIcon />
+            <span className={"text-xs"}>Support</span>
+          </div>
         </div>
       </div>
       {isDetailsLoading ? (
@@ -129,6 +138,20 @@ function ActivityDetailsPage() {
           </div>
           <div className={"flex flex-col gap-2"}>
             <PackageDetails details={details} />
+            <div className="flex flex-col w-full  bg-gradient-to-r from-blue-500 to-purple-600 text-white  rounded-md p-2">
+              <span className="text-lg">Manage Packages & Invoice</span>
+              <p className="text-sm opacity-90">
+                Edit packages and create invoices efficiently.
+              </p>
+              <MyButton
+                iconType={AppIconType.EDIT}
+                name={"Edit"}
+                variant={"outlined"}
+                block
+                size={"middle"}
+                color={"blue"}
+              />
+            </div>
             <VendorAndTripDetails details={details} />
             <BillingDetailsComponent id={ID} details={details} />
           </div>
