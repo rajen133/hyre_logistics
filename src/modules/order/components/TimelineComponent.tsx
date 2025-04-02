@@ -110,7 +110,7 @@ const TimelineComponent = ({
               location: "",
               remarks: "",
               ...(selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN
-                ? OrderFormik.assignRiderValue(details)
+                ? OrderFormik.assignRiderValue(details?.pickupAgent)
                 : {}),
             }}
             validationSchema={

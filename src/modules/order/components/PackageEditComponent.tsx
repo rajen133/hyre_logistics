@@ -40,7 +40,7 @@ function PackageEditComponent({ details, editType }: IProps) {
           Element: <ConsigneeForm />,
           title: "Edit consignee details",
           isEditable: isConsigneeEditable,
-          initialValue: OrderFormik.consigneeValues(details),
+          initialValue: OrderFormik.consigneeValues(details?.consignee),
           validationSchema: OrderFormik.consigneeValidationSchema,
         };
       case "shipper":
@@ -48,7 +48,7 @@ function PackageEditComponent({ details, editType }: IProps) {
           Element: <ShipperForm />,
           title: "Edit shipper details",
           isEditable: isShipperEditable,
-          initialValue: OrderFormik.shipperValues(details),
+          initialValue: OrderFormik.shipperValues(details?.shipper),
           validationSchema: OrderFormik.shipperValidationSchema,
         };
       case "pickupDetails":
@@ -56,7 +56,11 @@ function PackageEditComponent({ details, editType }: IProps) {
           Element: <PickupDetailsForm />,
           title: "Edit pickup details",
           isEditable: isPickupDetailsEditable,
-          initialValue: OrderFormik.pickupDetailsValues(details),
+          initialValue: OrderFormik.pickupDetailsValues({
+            isSelfDrop: details?.isSelfDrop,
+            pickupTimeSlot: details?.pickupTimeSlot,
+            specialInstructionByCustomer: details?.specialInstructionByCustomer,
+          }),
           validationSchema: OrderFormik.pickupDetailsValidationSchema,
         };
       case "pickupAgent":
@@ -64,7 +68,7 @@ function PackageEditComponent({ details, editType }: IProps) {
           Element: <PickupAgentForm />,
           title: "Edit Rider Details",
           isEditable: isAssignedRiderEditable,
-          initialValue: OrderFormik.assignRiderValue(details),
+          initialValue: OrderFormik.assignRiderValue(details?.pickupAgent),
           validationSchema: OrderFormik.assignRiderValidationSchema,
         };
       case "vendorPackages":

@@ -1,7 +1,7 @@
 import ShipmentRequestPage from "./ShipmentRequestPage";
 import ActivityPage from "./ActivityPage";
 import ActivityDetailsPage from "./ActivityDetailsPage";
-import CreateFITPage from "./CreateFITPage";
+import EditFITPage from "./EditFITPage";
 import SupportPage from "./SupportPage";
 import SupportChatPage from "./SupportChatPage";
 
@@ -9,7 +9,7 @@ export {
   ShipmentRequestPage,
   ActivityPage,
   ActivityDetailsPage,
-  CreateFITPage,
+  EditFITPage,
   SupportChatPage,
   SupportPage,
 };

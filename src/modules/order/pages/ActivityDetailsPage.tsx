@@ -138,20 +138,23 @@ function ActivityDetailsPage() {
           </div>
           <div className={"flex flex-col gap-2"}>
             <PackageDetails details={details} />
-            <div className="flex flex-col w-full  bg-gradient-to-r from-blue-500 to-purple-600 text-white  rounded-md p-2">
-              <span className="text-lg">Manage Packages & Invoice</span>
-              <p className="text-sm opacity-90">
-                Edit packages and create invoices efficiently.
-              </p>
-              <MyButton
-                iconType={AppIconType.EDIT}
-                name={"Edit"}
-                variant={"outlined"}
-                block
-                size={"middle"}
-                color={"blue"}
-              />
-            </div>
+            {!isUser && (
+              <div className="flex flex-col w-full  bg-gradient-to-r from-blue-500 to-purple-600 text-white  rounded-md p-2">
+                <span className="text-lg">Manage Packages & Invoice</span>
+                <p className="text-sm opacity-90">
+                  Edit packages and create invoices efficiently.
+                </p>
+                <MyButton
+                  onClick={() => navigate(PageLinks.order.editFIT(ID))}
+                  iconType={AppIconType.EDIT}
+                  name={"Edit"}
+                  variant={"outlined"}
+                  block
+                  size={"middle"}
+                  color={"blue"}
+                />
+              </div>
+            )}
             <VendorAndTripDetails details={details} />
             <BillingDetailsComponent id={ID} details={details} />
           </div>

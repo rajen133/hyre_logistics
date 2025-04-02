@@ -7,7 +7,7 @@ import {
 } from "./cargo.interface";
 import { IConsignee, IUser } from "./user.interface";
 import { IAuditMetadata, IPaginateData } from "./utils.interface";
-import { IActivity } from "./activity.interface";
+import { IActivity, IOrder } from "./activity.interface";
 
 export interface IPackageCharge {
   title: string;
@@ -66,40 +66,21 @@ export interface IShipper {
   email: string;
   landmark: string;
 }
-export interface IUserPackageOrderPayload {
+export interface IUserPackageOrderPayload
+  extends Omit<
+    IOrder,
+    | "vendor"
+    | "pickupAgent"
+    | "customer"
+    | "deliveryType"
+    | "wayBillNumber"
+    | "prefixCode"
+  > {
   vendor?: string;
   weight?: number;
   deliveryType: string;
-  sourceCountry: CountryType;
-  destinationCountry: CountryType;
-  isSelfDrop: boolean;
-  pickupTimeSlot: Date;
-  consignee: IConsignee;
-  itemsCustomer: IOrderItems[];
-  itemsVendor?: IOrderItems[];
-  shipper: IShipper;
-  specialInstructionByCustomer: string;
-
   tempPackageItem: IOrderItems; // store the value on adding package
-
-  invoice?: IPackageInvoice;
-
   copyPackageToInvoice?: boolean; // copy value of invoice to package;
-  // added fields for invoice and waybill
-  trackingID?: string;
-  forwardingNumber?: string;
-  serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR
-  carrier?: string;
-
-  isFIT: boolean; // is walk in customer?
-  isDelivered: boolean;
-  isReturned: boolean;
-  isCancelled: boolean;
-  cancelledBy: IUser;
-  // report
-  activity: IActivity;
-  isDox: boolean;
-  charges: IPackageCharge[];
 }
 
 export interface IBiddingDeliveryOptions {

@@ -1,6 +1,7 @@
 import {
   IFreightCharge,
   IOrderItems,
+  IPackageCharge,
   IPackageInvoice,
   IShipper,
 } from "./orders.interface";
@@ -19,19 +20,19 @@ export interface IActivityTimeline {
   images: string[];
   _id: string;
 }
-
+export interface IPickupAgent {
+  name: string;
+  remarks: string;
+  email: string;
+  phone: string;
+}
 export interface IOrder {
+  _id: string;
   pickupTimeSlot?: string;
   shipper: IShipper;
   consignee: IConsignee;
-  pickupAgent: {
-    name: string;
-    remarks: string;
-    email: string;
-    phone: string;
-  };
+  pickupAgent: IPickupAgent;
   payment: Partial<IFreightCharge>;
-  _id: string;
   customer: IUser;
   vendor: IVendor;
   deliveryType: IDeliveryType;
@@ -46,12 +47,10 @@ export interface IOrder {
   itemsVendor: IOrderItems[];
   totalChargeableWeight: number;
   specialInstructionByCustomer: string;
-  bookedDate: Date;
   status: PackageStatusEnum;
   timeline: IActivityTimeline[];
   invoice: IPackageInvoice;
   isFIT: boolean;
-  isDox: boolean;
   isDelivered: boolean;
   isReturned: boolean;
   isCancelled: boolean;
@@ -60,7 +59,12 @@ export interface IOrder {
   createdAt: string;
   updatedAt: string;
 
+  // report
+  charges: IPackageCharge[];
+
   // added fields for invoice and waybill
+  bookedDate: Date;
+  isDox: boolean;
   trackingID?: string;
   forwardingNumber?: string;
   serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR

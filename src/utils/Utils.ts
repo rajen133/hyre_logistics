@@ -95,3 +95,6 @@ export const getAddressHandler = (address: IAddress) => {
     ?.filter((e) => e)
     ?.join(", ");
 };
+export const calcVolumetricWeight = (l?: number, b?: number, h?: number) => {
+  return (l * b * h || 0) / 5000;
+};

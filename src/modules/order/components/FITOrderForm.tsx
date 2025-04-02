@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo } from "react";
 import {
+  FITBillingForm,
   InvoiceForm,
   ManageConsigneeDetails,
   ManageShipperDetails,
   PickupDetailsForm,
+  SourceDestinationCountryForm,
   VendorPackageBulkForm,
 } from "./Forms";
 import { MyFormSubmitButton, MyInput } from "components";
@@ -13,86 +15,67 @@ import { useFormikContext } from "formik";
 import { IOrder } from "interfaces";
 
 function FitOrderForm() {
-  const { values, setFieldValue } = useFormikContext<IOrder>();
-  const { getCourierCountryHandler, isCourierCountryLoading, courierCountry } =
-    useApiManager();
+  const { getCourierCountryHandler } = useApiManager();
   useEffect(() => {
     getCourierCountryHandler();
   }, []);
-  const SourceCountry = useMemo(() => {
-    return Object.keys(courierCountry || {});
-  }, [isCourierCountryLoading, courierCountry]);
-
-  const DestinationCountry = useMemo(() => {
-    return courierCountry?.[values?.sourceCountry] || [];
-  }, [isCourierCountryLoading, courierCountry, values?.sourceCountry]);
-
-  useEffect(() => {
-    (async () => {
-      if (!values?.sourceCountry) return;
-      if (values?.destinationCountry) return;
-      await setFieldValue("destinationCountry", DestinationCountry?.[0] || "");
-    })();
-  }, [SourceCountry, DestinationCountry, values?.sourceCountry]);
-  useEffect(() => {
-    (async () => {
-      if (values?.sourceCountry) return;
-      await setFieldValue("sourceCountry", SourceCountry?.[0] || "");
-    })();
-  }, [SourceCountry]);
 
   return (
     <div className={"flex flex-col gap-5"}>
-      <div className={"grid grid-cols-2 gap-10"}>
-        <div className={"flex flex-col gap-2"}>
-          <div
-            className={
-              "grid grid-cols-2 items-start gap-5 border p-3 rounded-md"
-            }
-          >
-            <MyInput
-              name={"sourceCountry"}
-              inputType={"select"}
-              label={"Source country"}
-              isRequired
-              placeholder={"Select country"}
-              options={SourceCountry?.map((e) => ({
-                value: e,
-                label: e,
-              }))}
-            />{" "}
-            <MyInput
-              name={"destinationCountry"}
-              inputType={"select"}
-              label={"Destination country"}
-              placeholder={"Select country"}
-              isRequired
-              options={DestinationCountry?.map((e) => ({
-                value: e,
-                label: e,
-              }))}
-            />
-          </div>
-          <div className={"border rounded-md"}>
-            <PickupDetailsForm hideSelfDropField />
-          </div>
+      <div className={"grid grid-cols-3 gap-x-4 gap-y-2"}>
+        <MyInput inputType={"date"} label={"Booked Date"} name={"bookedDate"} />
+        <MyInput
+          inputType={"text"}
+          placeholder={"Enter tracking id"}
+          label={"Tracking ID"}
+          name={"trackingID"}
+        />
+        <MyInput
+          inputType={"text"}
+          label={"Forwarding No."}
+          placeholder={"Enter forwarding no."}
+          name={"forwardingNumber"}
+        />
+        <MyInput
+          inputType={"text"}
+          label={"Service Provider"}
+          placeholder={"Enter service provider"}
+          name={"serviceProvider"}
+        />
+        <MyInput
+          placeholder={"Enter carrier"}
+          label={"Carrier"}
+          name={"carrier"}
+        />
+        <div className={"mt-10"}>
+          <MyInput inputType={"checkbox"} label={"Is DOX?"} name={"isDox"} />
         </div>
+      </div>
+      <VendorPackageBulkForm />
+      <InvoiceForm />
 
+      <div
+        className={
+          "bg-black text-white  flex items-center justify-between p-2 px-4 rounded-t-lg"
+        }
+      >
+        <span>Order Consignment & Billing Details</span>
+      </div>
+      <div className={"grid grid-cols-2 gap-5 p-5 py-3"}>
         <div className={"flex flex-col gap-2"}>
           <div className={"flex flex-col gap-2"}>
             <span className={"text-sm"}>Consignee Details</span>
             <ManageConsigneeDetails />
-          </div>{" "}
+          </div>
           <div className={"flex flex-col gap-2"}>
             <span className={"text-sm"}>Shipper Details</span>
             <ManageShipperDetails />
           </div>
         </div>
-      </div>
-      <div className={"flex flex-col gap-5"}>
-        <VendorPackageBulkForm />
-        <InvoiceForm />
-        <MyFormSubmitButton />
+        <div className={"flex flex-col gap-2"}>
+          <SourceDestinationCountryForm />
+          <FITBillingForm />
+        </div>
       </div>
     </div>
   );

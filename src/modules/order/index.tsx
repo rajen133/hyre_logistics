@@ -3,7 +3,7 @@ import { Route } from "react-router-dom";
 import {
   ActivityDetailsPage,
   ActivityPage,
-  CreateFITPage,
+  EditFITPage,
   ShipmentRequestPage,
   SupportChatPage,
   SupportPage,
@@ -29,7 +29,15 @@ function Index() {
         path={"create-fit"}
         element={
           <AccessComponent accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR]}>
-            <CreateFITPage />
+            <EditFITPage />
+          </AccessComponent>
+        }
+      />{" "}
+      <Route
+        path={`edit-fit/:${ParamsNames.ID}`}
+        element={
+          <AccessComponent accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR]}>
+            <EditFITPage />
           </AccessComponent>
         }
       />

@@ -1,8 +1,12 @@
 import {
-  CountryType,
+  IConsignee,
   IOrder,
   IOrderItems,
+  IPackageCharge,
+  IPackageInvoice,
   IPackageInvoiceItem,
+  IPickupAgent,
+  IShipper,
   IUserPackageOrderPayload,
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
@@ -16,11 +20,11 @@ export enum StepEnum {
 }
 
 export const OrderFormik = {
-  assignRiderValue: (values?: Partial<IOrder>) => ({
-    name: values?.pickupAgent?.name,
-    email: values?.pickupAgent?.email,
-    remarks: values?.pickupAgent?.remarks,
-    phone: values?.pickupAgent?.phone,
+  assignRiderValue: (values?: Partial<IPickupAgent>) => ({
+    name: values?.name,
+    email: values?.email,
+    remarks: values?.remarks,
+    phone: values?.phone,
   }),
   packageValues: (values?: Partial<IOrderItems>) => ({
     commodity: values?.commodity?.map((e) => e?._id) || [],
@@ -32,6 +36,11 @@ export const OrderFormik = {
     weight: values?.weight,
     quantityInBox: values?.quantityInBox,
     isHandleWithCare: values?.isHandleWithCare || false,
+  }),
+  charges: (values?: Partial<IPackageCharge>) => ({
+    title: values?.title,
+    description: values?.description,
+    amount: values?.amount,
   }),
   invoicePackageValues: (values?: Partial<IPackageInvoiceItem>) => ({
     packageNumber: values?.packageNumber,
@@ -45,51 +54,49 @@ export const OrderFormik = {
     unitRate: values?.unitRate,
     amount: values?.amount,
   }),
-  consigneeValues: (values?: Partial<IOrder>) => ({
+  consigneeValues: (values?: Partial<IConsignee>) => ({
     consignee: {
-      name: values?.consignee?.name,
-      email: values?.consignee?.email,
-      country: values?.consignee?.country,
-      phone: values?.consignee?.phone,
-      secondaryPhone: values?.consignee?.secondaryPhone,
+      name: values?.name,
+      email: values?.email,
+      country: values?.country,
+      phone: values?.phone,
+      secondaryPhone: values?.secondaryPhone,
       address: {
-        street: values?.consignee?.address?.street,
-        city: values?.consignee?.address?.city,
-        county: values?.consignee?.address?.county,
-        postalCode: values?.consignee?.address?.postalCode,
+        street: values?.address?.street,
+        city: values?.address?.city,
+        county: values?.address?.county,
+        postalCode: values?.address?.postalCode,
       },
     },
   }),
-  shipperValues: (values?: Partial<IOrder>) => ({
+  shipperValues: (values?: Partial<IShipper>) => ({
     shipper: {
-      phone: values?.shipper?.phone,
-      name: values?.shipper?.name,
-      address: values?.shipper?.address,
-      email: values?.shipper?.email,
-      landmark: values?.shipper?.landmark,
+      phone: values?.phone,
+      name: values?.name,
+      address: values?.address,
+      email: values?.email,
+      landmark: values?.landmark,
     },
   }),
-  pickupDetailsValues: (values?: Partial<IOrder>) => ({
+  pickupDetailsValues: (values?: Partial<IUserPackageOrderPayload>) => ({
     isSelfDrop: values?.isSelfDrop || false,
     pickupTimeSlot: values?.pickupTimeSlot,
     specialInstructionByCustomer: values?.specialInstructionByCustomer,
   }),
-  invoiceValues: (values?: Partial<IOrder>) => ({
+  invoiceValues: (values?: Partial<IPackageInvoice>) => ({
     invoice: {
-      invoiceNumber: values?.invoice?.invoiceNumber, // same as wayBillNumber
-      invoiceDate: values?.invoice?.invoiceDate, // invoice date w.r.t invoice
-      referenceNumber: values?.invoice?.referenceNumber, // invoice number w.r.t invoice
-      shipmentValue: values?.invoice?.shipmentValue,
-      invoiceType: values?.invoice?.invoiceType,
-      currency: values?.invoice?.currency,
-      INCOTerms: values?.invoice?.INCOTerms,
-      note: values?.invoice?.note,
+      invoiceNumber: values?.invoiceNumber, // same as wayBillNumber
+      invoiceDate: values?.invoiceDate, // invoice date w.r.t invoice
+      referenceNumber: values?.referenceNumber, // invoice number w.r.t invoice
+      shipmentValue: values?.shipmentValue,
+      invoiceType: values?.invoiceType,
+      currency: values?.currency,
+      INCOTerms: values?.INCOTerms,
+      note: values?.note,
       items:
-        values?.invoice?.items?.map((e) =>
-          OrderFormik.invoicePackageValues(e),
-        ) || [],
-      totalWeight: values?.invoice?.totalWeight,
-      invoiceAmount: values?.invoice?.invoiceAmount,
+        values?.items?.map((e) => OrderFormik.invoicePackageValues(e)) || [],
+      totalWeight: values?.totalWeight,
+      invoiceAmount: values?.invoiceAmount,
     },
   }),
   initialValues: (values?: Partial<IUserPackageOrderPayload>) => {
@@ -102,55 +109,39 @@ export const OrderFormik = {
       isSelfDrop: values?.isSelfDrop || false,
       pickupTimeSlot: values?.pickupTimeSlot,
       tempPackageItem: OrderFormik.packageValues(),
-      consignee: {
-        name: values?.consignee?.name,
-        email: values?.consignee?.email,
-        phone: values?.consignee?.phone,
-      },
-      itemsCustomer:
-        values?.itemsCustomer?.map((e) => OrderFormik.packageValues()) || [],
-      shipper: {
-        phone: values?.shipper?.phone,
-        name: values?.shipper?.name,
-        email: values?.shipper?.email,
-        landmark: values?.shipper?.landmark,
-        address: values?.shipper?.address,
-      },
       validateTempPackageItem: false,
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
+      itemsCustomer:
+        values?.itemsCustomer?.map((e) => OrderFormik.packageValues()) || [],
+      ...OrderFormik.consigneeValues(values?.consignee),
+      ...OrderFormik.shipperValues(values?.shipper),
     };
   },
-  fitValues: (values?: Partial<IUserPackageOrderPayload>): any => {
+  fitValues: (values?: Partial<IOrder>): any => {
     return {
-      payment: {
-        hasPaid: false,
-        proofOfReceipt: [],
-        remarks: "",
-      },
-      deliveryType: values?.deliveryType,
+      ...(values?._id ? { _id: values?._id } : {}),
+      bookedDate: values?.bookedDate,
+      isDox: values?.isDox || false,
+      trackingID: values?.trackingID,
+      forwardingNumber: values?.forwardingNumber,
+      serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
+      carrier: values?.carrier,
+
+      deliveryType: values?.deliveryType?._id,
       sourceCountry: values?.sourceCountry,
       destinationCountry: values?.destinationCountry,
       isSelfDrop: true,
       pickupTimeSlot: values?.pickupTimeSlot,
-      copyPackageToInvoice: true,
-      consignee: {
-        name: values?.consignee?.name,
-        email: values?.consignee?.email,
-        phone: values?.consignee?.phone,
-      },
+      specialInstructionByCustomer: values?.specialInstructionByCustomer,
+
+      copyPackageToInvoice: false,
       itemsVendor: values?.itemsVendor?.map((e) =>
         OrderFormik.packageValues(e),
       ) || [OrderFormik.packageValues({ serialNumber: 1 })],
-
-      shipper: {
-        phone: values?.shipper?.phone,
-        name: values?.shipper?.name,
-        email: values?.shipper?.email,
-        landmark: values?.shipper?.landmark,
-        address: values?.shipper?.address,
-      },
-      specialInstructionByCustomer: values?.specialInstructionByCustomer,
-      ...OrderFormik.invoiceValues(),
+      charges: values?.charges?.map((e) => OrderFormik.charges(e)) || [],
+      ...OrderFormik.consigneeValues(values?.consignee),
+      ...OrderFormik.invoiceValues(values?.invoice),
+      ...OrderFormik.shipperValues(values?.shipper),
     };
   },
   pickupDetailsValidationSchema: yup.object().shape({

@@ -1,21 +1,27 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { MyButton, MyInput, MyModal, MyTable } from "components";
 import { FieldArray, useFormikContext } from "formik";
 import {
   AppIconType,
+  IFreightCharge,
+  IOrder,
   IOrderItems,
   IPackageInvoiceItem,
   ITableColumns,
   IUserPackageOrderPayload,
 } from "interfaces";
 import {
+  calcVolumetricWeight,
   getCommodityOptions,
   getCurrencyOptions,
+  getDeliveryTypeOptions,
   getIconsHandler,
   getUnitOptions,
 } from "utils";
-import { OrderFormik } from "../helpers";
+import { calculatePackageWeight, OrderFormik } from "../helpers";
 import { OptionContext } from "context";
+import { useApiManager, useAuthorization } from "hooks";
+import { OrderContext } from "../context";
 
 export function PickupDetailsForm({
   hideSelfDropField,
@@ -251,6 +257,26 @@ export function VendorPackageBulkForm() {
   const {
     options: { commodity },
   } = useContext(OptionContext);
+  const stats = useMemo(() => {
+    let totalVolWeight = 0,
+      totalWeight = 0,
+      totalChargeableWeight = 0;
+
+    values?.itemsVendor?.forEach((e) => {
+      totalWeight += e?.weight;
+      totalVolWeight += calcVolumetricWeight(e?.length, e?.breadth, e?.height);
+      totalChargeableWeight += Math.max(
+        calcVolumetricWeight(e?.length, e?.breadth, e?.height),
+        e?.weight,
+      );
+    });
+
+    return {
+      totalVolWeight: totalVolWeight,
+      totalWeight: totalWeight,
+      totalChargeableWeight: totalChargeableWeight,
+    };
+  }, [values?.itemsVendor]);
   return (
     <FieldArray
       name={"itemsVendor"}
@@ -332,7 +358,7 @@ export function VendorPackageBulkForm() {
             },
           },
           {
-            title: "Weight (kg.)",
+            title: "WT.",
             render: (values, record, index) => {
               return (
                 <MyInput
@@ -345,8 +371,33 @@ export function VendorPackageBulkForm() {
             },
           },
           {
-            title: "",
+            title: "Vol. WT.",
             render: (values, record, index) => {
+              return `${calcVolumetricWeight(
+                record?.length,
+                record?.breadth,
+                record?.height,
+              )} KG.`;
+            },
+          },
+          {
+            title: "Chargeable WT.",
+            render: (values, record, index) => {
+              return `${
+                Math.max(
+                  calcVolumetricWeight(
+                    record?.length,
+                    record?.breadth,
+                    record?.height,
+                  ),
+                  record.weight,
+                ) || 0
+              } KG.`;
+            },
+          },
+          {
+            title: "",
+            render: (a, record, index) => {
               return (
                 <div className={"flex items-center gap-2"}>
                   <MyButton
@@ -365,7 +416,7 @@ export function VendorPackageBulkForm() {
                       insert(
                         index + 1,
                         OrderFormik.packageValues({
-                          serialNumber: index + 1,
+                          serialNumber: values?.invoice?.items?.length + 1,
                         }),
                       )
                     }
@@ -383,6 +434,26 @@ export function VendorPackageBulkForm() {
               }
             >
               <span>Package Items</span>
+            </div>
+            <div className={"flex items-center gap-5 justify-end"}>
+              <div className={"flex items-center gap-2 text-sm "}>
+                <span>Total weight:</span>
+                <span className={"bg-red-500 text-white p-1 px-2 rounded-sm"}>
+                  {stats?.totalWeight || 0} kg.
+                </span>
+              </div>
+              <div className={"flex items-center gap-2 text-sm "}>
+                <span>Volumetric weight:</span>
+                <span className={"bg-red-500 text-white p-1 px-2 rounded-sm"}>
+                  {stats?.totalVolWeight || 0} kg.
+                </span>
+              </div>
+              <div className={"flex items-center gap-2 text-sm "}>
+                <span>Total chargeable weight:</span>
+                <span className={"bg-red-500 text-white p-1 px-2 rounded-sm"}>
+                  {stats?.totalWeight || 0} kg.
+                </span>
+              </div>
             </div>
             <div className={"p-4"}>
               <MyTable columns={TableColumns} data={values?.itemsVendor} />
@@ -413,7 +484,65 @@ export function VendorPackageBulkForm() {
 }
 
 export function InvoiceForm() {
-  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const { values, setFieldValue } =
+    useFormikContext<IUserPackageOrderPayload>();
+  const {
+    optionObject: { commodityObject },
+  } = useContext(OptionContext);
+
+  const copyPackageItems = async () => {
+    if (!values?.copyPackageToInvoice) return;
+    let count = 1;
+    const newInvoiceItems: IPackageInvoiceItem[] =
+      values?.itemsVendor?.flatMap((item) => {
+        if (!item?.commodity?.length) {
+          return {
+            ...OrderFormik.invoicePackageValues({
+              packageNumber: item?.serialNumber,
+              particular: item?.description,
+              serialNumber: count++,
+              quantity: 1,
+            }),
+          };
+        }
+
+        return item.commodity.map((commodity) => ({
+          ...OrderFormik.invoicePackageValues({
+            packageNumber: item?.serialNumber,
+            particular:
+              commodityObject?.[typeof commodity == "string" ? commodity : ""]
+                ?.name,
+            serialNumber: count++,
+            quantity: 1,
+          }),
+        }));
+      }) || [];
+
+    await setFieldValue("invoice.items", newInvoiceItems);
+  };
+
+  useEffect(() => {
+    copyPackageItems();
+  }, [values?.itemsVendor, values?.copyPackageToInvoice]);
+
+  const stats = (() => {
+    let totalAmount = 0,
+      totalWeight = 0,
+      totalQuantity = 0;
+
+    values?.invoice?.items?.forEach((e) => {
+      totalWeight += (e?.unitWeight || 0) * (e?.quantity || 0);
+      totalAmount += (e?.unitRate || 0) * (e?.quantity || 0);
+      totalQuantity += e?.quantity || 0;
+    });
+
+    return {
+      totalAmount,
+      totalWeight,
+      totalQuantity,
+    };
+  })();
+
   return (
     <div className={"flex flex-col gap-2"}>
       <div
@@ -443,6 +572,7 @@ export function InvoiceForm() {
             placeholder={"Enter reference number"}
             name={`invoice.referenceNumber`}
             label={"Reference Number"}
+            inputType={"number"}
           />
           <MyInput
             placeholder={"Enter invoice type"}
@@ -461,11 +591,35 @@ export function InvoiceForm() {
             name={`invoice.INCOTerms`}
             label={"INCO Terms"}
           />
-          <MyInput
-            placeholder={"Enter invoice note"}
-            name={`invoice.note`}
-            label={"Note"}
-          />
+          <div className={"col-span-2"}>
+            <MyInput
+              placeholder={"Enter invoice note"}
+              name={`invoice.note`}
+              label={"Note"}
+            />
+          </div>
+        </div>
+        <div
+          className={"flex items-center gap-5 justify-end border-t pt-2 mt-2"}
+        >
+          <div className={"flex items-center gap-2 text-sm "}>
+            <span>Total Quantity:</span>
+            <span className={"bg-red-500 text-white p-1 px-2 rounded-sm"}>
+              {stats?.totalQuantity || 0}
+            </span>
+          </div>
+          <div className={"flex items-center gap-2 text-sm "}>
+            <span>Total Amount:</span>
+            <span className={"bg-red-500 text-white p-1 px-2 rounded-sm"}>
+              {values?.invoice?.currency || ""} {stats?.totalAmount || 0}
+            </span>
+          </div>
+          <div className={"flex items-center gap-2 text-sm "}>
+            <span>Total Weight:</span>
+            <span className={"bg-red-500 text-white p-1 px-2 rounded-sm"}>
+              {stats?.totalWeight || 0} kg.
+            </span>
+          </div>
         </div>
         <FieldArray
           name={"invoice.items"}
@@ -585,8 +739,8 @@ export function InvoiceForm() {
               {
                 title: "Total Rate",
                 ellipsis: true,
-                render: (values, record, index) => {
-                  return record?.unitRate * record?.quantity || "";
+                render: (a, record, index) => {
+                  return `${values?.invoice?.currency || ""} ${record?.unitRate * record?.quantity || 0}`;
                 },
               },
               {
@@ -607,7 +761,7 @@ export function InvoiceForm() {
                         color={"blue"}
                         iconType={AppIconType.ADD}
                         onClick={() =>
-                          insert(index, OrderFormik.invoicePackageValues())
+                          insert(index + 1, OrderFormik.invoicePackageValues())
                         }
                       />
                     </div>
@@ -617,6 +771,7 @@ export function InvoiceForm() {
             ];
             return (
               <div className={"flex flex-col gap-2"}>
+                <div></div>
                 <MyTable columns={TableColumns} data={values?.invoice?.items} />
                 {values?.invoice?.items?.length < 1 && (
                   <div>
@@ -812,5 +967,196 @@ export const PackageItemDetails = ({
         <span>approx. weight {details?.weight}kg.</span>
       </div>
     </div>
+  );
+};
+
+export const SourceDestinationCountryForm = () => {
+  const { values, setFieldValue } = useFormikContext<IOrder>();
+  const { isCourierCountryLoading, courierCountry, getCourierCountryHandler } =
+    useApiManager();
+  const SourceCountry = useMemo(() => {
+    return Object.keys(courierCountry || {});
+  }, [isCourierCountryLoading, courierCountry]);
+
+  const DestinationCountry = useMemo(() => {
+    return courierCountry?.[values?.sourceCountry] || [];
+  }, [isCourierCountryLoading, courierCountry, values?.sourceCountry]);
+
+  useEffect(() => {
+    (async () => {
+      if (!values?.sourceCountry) return;
+      if (values?.destinationCountry) return;
+      await setFieldValue("destinationCountry", DestinationCountry?.[0] || "");
+    })();
+  }, [SourceCountry, DestinationCountry, values?.sourceCountry]);
+  useEffect(() => {
+    (async () => {
+      if (values?.sourceCountry) return;
+      await setFieldValue("sourceCountry", SourceCountry?.[0] || "");
+    })();
+  }, [SourceCountry]);
+  useEffect(() => {
+    (async () => {
+      await getCourierCountryHandler();
+    })();
+  }, []);
+  return (
+    <>
+      <MyInput
+        name={"sourceCountry"}
+        inputType={"select"}
+        label={"Source country"}
+        isRequired
+        placeholder={"Select country"}
+        options={SourceCountry?.map((e) => ({
+          value: e,
+          label: e,
+        }))}
+      />{" "}
+      <MyInput
+        name={"destinationCountry"}
+        inputType={"select"}
+        label={"Destination country"}
+        placeholder={"Select country"}
+        isRequired
+        options={DestinationCountry?.map((e) => ({
+          value: e,
+          label: e,
+        }))}
+      />
+    </>
+  );
+};
+
+export const FITBillingForm = () => {
+  const { values, handleSubmit } = useFormikContext<IUserPackageOrderPayload>();
+  const { getDeliveryTypeHandler, deliveryTypes } = useApiManager();
+  const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>(
+    {},
+  );
+  const { currentVendorId } = useAuthorization();
+  const { getBillDetailsHandler } = useContext(OrderContext);
+
+  const totalWeight = useMemo(() => {
+    return calculatePackageWeight(values?.itemsVendor) || 0;
+  }, [values?.itemsVendor]);
+  useEffect(() => {
+    (async () => {
+      if (!(values?.sourceCountry && values?.destinationCountry)) return;
+      await getDeliveryTypeHandler(
+        values?.sourceCountry,
+        values?.destinationCountry,
+      );
+    })();
+  }, [values?.sourceCountry, values?.destinationCountry, totalWeight]);
+  useEffect(() => {
+    if (!values?.deliveryType) return;
+    (async () => {
+      const data = await getBillDetailsHandler({
+        vendor: currentVendorId,
+        deliveryType: values?.deliveryType,
+        sourceCountry: values?.sourceCountry,
+        destinationCountry: values?.destinationCountry,
+        weight: totalWeight,
+      });
+      setFreightCharge(data);
+    })();
+  }, [values?.deliveryType, totalWeight]);
+  const totalOrderAmount = (() => {
+    return values?.charges?.reduce(
+      (previousValue, currentValue) => {
+        return previousValue + currentValue?.amount;
+      },
+      (freightCharge?.freightCharge || 0) + (freightCharge?.baseCharge || 0),
+    );
+  })();
+
+  return (
+    <>
+      <MyInput
+        name={"deliveryType"}
+        label={"Delivery type"}
+        inputType={"select"}
+        isRequired
+        placeholder={"Select delivery type"}
+        options={getDeliveryTypeOptions(deliveryTypes?.docs)}
+      />
+
+      {values?.deliveryType && (
+        <div
+          className={`flex flex-col gap-2 border-t p-2 text-gray-500 text-sm`}
+        >
+          <div className={"grid grid-cols-[1fr_50px]"}>
+            <span className={""}>Base charge</span>
+            <span>Rs. {freightCharge?.baseCharge || 0}</span>
+          </div>
+          <div className={"grid grid-cols-[1fr_50px]"}>
+            <span>Freight charge</span>
+            <span>Rs. {freightCharge?.freightCharge || 0}</span>
+          </div>
+          {/*extra charges*/}
+          <FieldArray name={"charges"}>
+            {({ push, remove }) => {
+              const DeleteIcon = getIconsHandler(AppIconType.DELETE);
+              return (
+                <div>
+                  <div className={"flex flex-col "}>
+                    {values?.charges?.map((e, key) => {
+                      return (
+                        <div
+                          key={key}
+                          className={
+                            "grid grid-cols-[1fr_100px] gap-10 items-center"
+                          }
+                        >
+                          <MyInput
+                            inputSize={"small"}
+                            name={`charges.${key}.label`}
+                            placeholder={"Label "}
+                          />
+                          <div className={"flex items-center gap-2"}>
+                            <MyInput
+                              inputSize={"small"}
+                              inputType={"number"}
+                              name={`charges.${key}.amount`}
+                              placeholder={"Rs. 0.00 "}
+                            />
+                            <DeleteIcon
+                              className={
+                                "text-red-500 text-[30px] cursor-pointer"
+                              }
+                              onClick={() => remove(key)}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div>
+                    <MyButton
+                      variant={"text"}
+                      size={"small"}
+                      onClick={() => push(OrderFormik.charges())}
+                      iconType={AppIconType.ADD}
+                      name={"Add charges"}
+                      color={"blue"}
+                    />
+                  </div>
+                </div>
+              );
+            }}
+          </FieldArray>
+          <div
+            className={
+              "grid grid-cols-[1fr_50px] border-t  pt-2 pb-2 text-primary"
+            }
+          >
+            <span>Total order amount</span>
+            <span>Rs. {totalOrderAmount || 0}</span>
+          </div>
+          <MyButton onClick={() => handleSubmit()} name={"Confirm"} />
+        </div>
+      )}
+    </>
   );
 };

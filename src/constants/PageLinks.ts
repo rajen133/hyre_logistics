@@ -46,6 +46,7 @@ export const PageLinks = {
   },
   order: {
     createFit: "/order/create-fit",
+    editFIT: (id: string) => `/order/edit-fit/${id}`,
   },
   dashboard: {
     list: "/dashboard",
