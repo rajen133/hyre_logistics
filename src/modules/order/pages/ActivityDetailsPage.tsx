@@ -4,6 +4,7 @@ import {
   LoadingAnimation,
   MyButton,
   MyTab,
+  ViewFile,
 } from "components";
 import { ActivityContext, OrderContext } from "../context";
 import {
@@ -21,6 +22,7 @@ import {
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
+  ApplyCouponForm,
   BillingDetailsComponent,
   BoxLabelReport,
   EditBulkPackageModal,
@@ -156,6 +158,7 @@ function ActivityDetailsPage() {
               </div>
             )}
             <VendorAndTripDetails details={details} />
+            <ApplyCouponForm activityId={ID} details={details} />
             <BillingDetailsComponent id={ID} details={details} />
           </div>
         </div>
@@ -197,17 +200,12 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
 
       {/*vendor details*/}
       <div className={"flex items-center gap-2 p-2 border-t"}>
-        {/*TODO: image*/}
         <div
           className={
             "h-[30px] w-[30px] bg-gray-100 flex items-center justify-center overflow-hidden rounded-md text-black"
           }
         >
-          <img
-            alt={`vendor-icon`}
-            className={`w-full h-full`}
-            src={`https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/7b/4c/8c/7b4c8cab-694f-deee-cd8d-0d26c3239626/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/460x0w.webp`}
-          />
+          <ViewFile name={[details?.vendor?.logo]} />
         </div>
         <div className={"flex flex-col"}>
           <span className={"text-green-500 text-[0.8rem]"}>

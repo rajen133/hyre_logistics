@@ -24,6 +24,7 @@ function Init({ children }) {
       getDeliveryTypeOptions,
       getBadgeOptions,
       getVendorOptions,
+      getCouponOptions,
       getCommodityOptions,
     },
   } = useContext(OptionContext);
@@ -51,6 +52,7 @@ function Init({ children }) {
             ? [getConsigneeHandler()]
             : []),
         getCommodityOptions(),
+        getCouponOptions(),
         getMyWalletHandler(),
       ]);
     })();

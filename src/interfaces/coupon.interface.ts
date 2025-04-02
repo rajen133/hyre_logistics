@@ -11,6 +11,7 @@ export enum CouponDiscountTypeEnum {
 }
 export interface ICoupon extends IAuditMetadata {
   _id: string;
+  title: string;
   code: string;
   vendor: string[];
   forAllVendorUnderService: boolean;
@@ -19,7 +20,7 @@ export interface ICoupon extends IAuditMetadata {
   validUntil: Date;
   totalQuantity: number;
   availableQuantity: number;
-  discountPrice: number;
+  discount: number;
   perCustomerUsage: number;
   discountType: CouponDiscountTypeEnum;
   condition: {

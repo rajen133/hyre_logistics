@@ -73,9 +73,7 @@ function CouponPage() {
       title: "Discount Amount",
       render: (value, record, index) => {
         return (
-          <span className={"whitespace-nowrap"}>
-            Rs. {record?.discountPrice}
-          </span>
+          <span className={"whitespace-nowrap"}>Rs. {record?.discount}</span>
         );
       },
     },

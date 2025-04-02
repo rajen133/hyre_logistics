@@ -35,7 +35,6 @@ function BillingDetailsComponent({
     "Total Commission": details?.payment?.commission?.totalCommission,
     "Vendor Payment": details?.payment?.vendorPayment,
     "Hyre Payment": details?.payment?.hyrePayment,
-    "Advance Settlement": details?.payment?.advanceSettlement,
   };
   return (
     <>

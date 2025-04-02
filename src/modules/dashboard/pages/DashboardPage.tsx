@@ -1,12 +1,16 @@
 import React, { useContext } from "react";
-import { MyButton, PageTemplate, Wallet } from "components";
+import { MyButton, PageTemplate, ViewFile, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization } from "hooks";
 import RequestImage from "assets/request.svg";
 import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { Alert } from "antd";
 import { PageLinks } from "constant";
-import { LoadBalanceComponent, WithdrawRequestComponent } from "../components";
+import {
+  CouponComponent,
+  LoadBalanceComponent,
+  WithdrawRequestComponent,
+} from "../components";
 import { WalletContext } from "context";
 import { getIconsHandler } from "utils";
 
@@ -24,20 +28,24 @@ function DashboardPage() {
       <div className={"flex flex-col"}>
         <div className={"flex items-center justify-between"}>
           <div className={"flex items-center gap-4"}>
-            <div className={"relative"}>
-              <img
-                className="w-12 h-12 rounded-md object-cover"
-                src="https://randomuser.me/api/portraits/men/1.jpg" // TODO: Replace with the user's profile image URL
-                alt="User profile"
-              />
-              <div
-                className={
-                  "absolute bottom-[-5px] right-[-5px] bg-green-500 text-white rounded-full p-1 border-2 border-white"
-                }
-              >
-                <CheckIcon className={"text-[12px]"} />
+            {userDetails?.displayPicture && (
+              <div className={"relative"}>
+                <ViewFile
+                  name={[userDetails?.displayPicture]}
+                  canPreview={false}
+                  className={"w-12 h-12 rounded-md object-cover"}
+                />
+                {isVerified && (
+                  <div
+                    className={
+                      "absolute bottom-[-5px] right-[-5px] bg-green-500 text-white rounded-full p-1 border-2 border-white"
+                    }
+                  >
+                    <CheckIcon className={"text-[12px]"} />
+                  </div>
+                )}
               </div>
-            </div>
+            )}
             <div className={" text-lg"}>
               Hi,{" "}
               <span className={"font-bold"}>{userDetails?.name?.first}</span>
@@ -64,6 +72,8 @@ function DashboardPage() {
             <LoadBalanceComponent />
             <WithdrawRequestComponent />
           </div>
+          <CouponComponent />
+
           {!isVerified && isUser && (
             <Alert
               className={"mt-4"}

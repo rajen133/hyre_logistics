@@ -159,7 +159,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Input
             {...field}
             {...props}
-            className={`${inputSize == "small" ? " h-[27px] text-sm" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
+            className={`${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant="filled"

@@ -1,3 +1,4 @@
 import LoadBalanceComponent from "./LoadBalanceComponent";
 import WithdrawRequestComponent from "./WithdrawRequestComponent";
-export { LoadBalanceComponent, WithdrawRequestComponent };
+import CouponComponent from "./CouponComponent";
+export { LoadBalanceComponent, WithdrawRequestComponent, CouponComponent };

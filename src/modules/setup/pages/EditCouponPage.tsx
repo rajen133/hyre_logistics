@@ -4,11 +4,11 @@ import { PageLinks } from "constant";
 import { CouponContext } from "../context";
 import { useQueryParams } from "hooks";
 import { Form, Formik } from "formik";
-import { BadgeFormik, CouponFormik } from "../helpers";
+import { CouponFormik } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
-import { ServiceEnum } from "interfaces";
+import { CouponDiscountTypeEnum, ServiceEnum } from "interfaces";
 
 function EditCouponPage() {
   const { editId } = useQueryParams();
@@ -47,6 +47,12 @@ function EditCouponPage() {
           return (
             <Form className={"flex flex-col gap-5"}>
               <div className={"grid grid-cols-2 gap-5"}>
+                <MyInput
+                  label={"Title"}
+                  name={"title"}
+                  isRequired
+                  placeholder={"Enter title"}
+                />
                 <MyInput
                   label={"Promo Code"}
                   name={"code"}
@@ -91,18 +97,22 @@ function EditCouponPage() {
                   label={"Valid From"}
                   name={"validFrom"}
                   isRequired
+                  showTime
+                  minDate={new Date().toDateString()}
                   inputType={"date"}
                   placeholder={"Select start date"}
                 />{" "}
                 <MyInput
                   label={"Valid Until"}
+                  showTime
                   name={"validUntil"}
+                  minDate={new Date().toDateString()}
                   isRequired
                   inputType={"date"}
                   placeholder={"Select end date"}
                 />{" "}
               </div>
-              <div className={"grid grid-cols-3 gap-5"}>
+              <div className={"grid grid-cols-4 gap-5"}>
                 <MyInput
                   label={"Total Quantity"}
                   name={"totalQuantity"}
@@ -111,11 +121,27 @@ function EditCouponPage() {
                   placeholder={"Enter total available quantity"}
                 />
                 <MyInput
-                  label={"Discount Price"}
-                  name={"discountPrice"}
+                  label={"Discount Type"}
+                  name={"discountType"}
+                  radioOptions={[
+                    {
+                      label: "Flat",
+                      value: CouponDiscountTypeEnum.FLAT,
+                    },
+                    {
+                      label: "Percentage",
+                      value: CouponDiscountTypeEnum.PERCENTAGE,
+                    },
+                  ]}
+                  inputType={"radio"}
+                />
+
+                <MyInput
+                  label={"Discount"}
+                  name={"discount"}
                   isRequired
                   inputType={"number"}
-                  placeholder={"Enter discount price"}
+                  placeholder={"Enter discount amount"}
                 />
                 <MyInput
                   label={"Per Customer Usage Limit"}
@@ -142,7 +168,6 @@ function EditCouponPage() {
                   />
                 )}
               </div>
-
               <MyFormSubmitButton />
             </Form>
           );

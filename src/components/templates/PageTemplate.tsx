@@ -45,9 +45,7 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div
-        className={` h-full overflow-y-scroll sm:pb-10 pb-10 hide-scrollbar`}
-      >
+      <div className={` h-full overflow-y-scroll sm:pb-0 pb-10 hide-scrollbar`}>
         {children}
       </div>
     </div>

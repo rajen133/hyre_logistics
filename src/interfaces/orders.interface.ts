@@ -129,7 +129,7 @@ export interface IFreightCharge {
   proofOfReceipt: any[];
   orderAmount: number;
   remarks: string;
-  advanceSettlement: number;
+  // advanceSettlement: number;
 }
 
 export const VALID_STATUS_TRANSITIONS: Record<

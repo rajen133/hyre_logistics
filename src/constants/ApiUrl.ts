@@ -97,6 +97,8 @@ export default {
   activity: {
     get_list: `/api/v1/activity`,
     get_details: (id: string) => `/api/v1/activity/detail/${id}`,
+    put_applyCoupon: (activityID: string, couponID: string) =>
+      `/api/v1/activity/apply-coupon/${activityID}/${couponID}`,
   },
   notifications: {
     get_list: `/api/v1/notification/`,

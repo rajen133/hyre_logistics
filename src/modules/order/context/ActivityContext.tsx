@@ -7,10 +7,18 @@ import {
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
+import { string } from "yup";
 
-export const ActivityContext = createContext<
-  IContext<IPaginateData<IActivity>, IActivity>
->({
+interface IActivityContext
+  extends IContext<IPaginateData<IActivity>, IActivity> {
+  applyCouponHandler(
+    activityId: string,
+    couponCode: string,
+    cb: ICallbackFunction,
+  ): Promise<void>;
+}
+
+export const ActivityContext = createContext<IActivityContext>({
   isLoading: false,
   lists: undefined,
   details: undefined,
@@ -20,6 +28,7 @@ export const ActivityContext = createContext<
   async getListHandler(query) {},
   async toggleVisibility(id, visibilityStatus, cb) {},
   async deleteHandler(id, cb) {},
+  async applyCouponHandler(activityId, couponCode, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -43,7 +52,17 @@ export default function ContextProvider({ children }) {
     async getDetailsHandler(id: string) {
       return getDetailsHandler(ApiUrl.activity.get_details(id));
     },
-
+    async applyCouponHandler(
+      activityId: string,
+      couponCode: string,
+      cb: ICallbackFunction,
+    ) {
+      return editHandler(
+        ApiUrl.activity.put_applyCoupon(activityId, couponCode),
+        undefined,
+        cb,
+      );
+    },
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
         return editHandler(ApiUrl.courierRate.put_update, payload, cb);
