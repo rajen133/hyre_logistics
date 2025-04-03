@@ -51,7 +51,10 @@ function CourierPackageAndBillingDetails({
         deliveryType: values?.deliveryType,
         sourceCountry: values?.sourceCountry,
         destinationCountry: values?.destinationCountry,
-        weight: packageWeight,
+        weight: Math.max(
+          packageWeight?.totalVolWeight,
+          packageWeight?.totalWeight,
+        ),
       });
       setFreightCharge(data);
     })();
@@ -107,10 +110,30 @@ function CourierPackageAndBillingDetails({
             <EditIcon />
           </div>
           <div className={`flex justify-between`}>
+            <div>Total approx. volumetric weight</div>
+            <div className={"flex items-center gap-2"}>
+              <WeightIcon />
+              <div>{packageWeight?.totalVolWeight} kg.</div>
+            </div>
+          </div>
+          <div className={`flex justify-between`}>
             <div>Total approx. weight</div>
             <div className={"flex items-center gap-2"}>
               <WeightIcon />
-              <div>{packageWeight} kg.</div>
+              <div>{packageWeight?.totalWeight} kg.</div>
+            </div>
+          </div>{" "}
+          <div className={`flex justify-between`}>
+            <div>Total approx. chargeable weight</div>
+            <div className={"flex items-center gap-2"}>
+              <WeightIcon />
+              <div>
+                {Math.max(
+                  packageWeight?.totalWeight,
+                  packageWeight?.totalVolWeight,
+                )}{" "}
+                kg.
+              </div>
             </div>
           </div>
           <div className={`flex justify-between `}>

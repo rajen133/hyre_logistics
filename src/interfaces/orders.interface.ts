@@ -8,6 +8,7 @@ import {
 import { IConsignee, IUser } from "./user.interface";
 import { IAuditMetadata, IPaginateData } from "./utils.interface";
 import { IActivity, IOrder } from "./activity.interface";
+import { ICoupon } from "./coupon.interface";
 
 export interface IPackageCharge {
   title: string;
@@ -123,6 +124,7 @@ export interface IFreightCharge {
     commissionOnWeight: number;
     totalCommission: number;
   };
+  appliedCouponId?: ICoupon;
   hyrePayment: number;
   vendorPayment: number;
   hasPaid: boolean;

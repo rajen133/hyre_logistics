@@ -1,10 +1,16 @@
 import React, { useContext, useState } from "react";
 import { Alert } from "antd";
 import { MyButton, MyInput, MyModal } from "components";
-import { AppIconType, IOrder, PaymentThrough, UserType } from "interfaces";
+import {
+  AppIconType,
+  CouponDiscountTypeEnum,
+  IOrder,
+  PaymentThrough,
+  UserType,
+} from "interfaces";
 import { useAuthorization } from "hooks";
 import { Form, Formik } from "formik";
-import { getIconsHandler } from "utils";
+import { commaSeparator, getIconsHandler } from "utils";
 import { OrderContext } from "../context";
 import { CanPay, getEditableFields } from "../helpers";
 import { WalletContext } from "context";
@@ -36,6 +42,41 @@ function BillingDetailsComponent({
     "Vendor Payment": details?.payment?.vendorPayment,
     "Hyre Payment": details?.payment?.hyrePayment,
   };
+
+  const discountAmount = () => {
+    let total = details?.payment?.baseCharge + details?.payment?.freightCharge;
+    details?.charges?.forEach((e) => {
+      total += e?.amount;
+    });
+    const discountValue = details?.payment?.appliedCouponId?.discount;
+    const discountType = details?.payment?.appliedCouponId?.discountType;
+
+    return discountType === CouponDiscountTypeEnum.PERCENTAGE
+      ? total * (discountValue / 100)
+      : discountValue || 0;
+  };
+  const chargesObject = Object.fromEntries(
+    (details?.charges || []).map((e) => [
+      e?.title,
+      <span>Rs. {commaSeparator(e?.amount)}</span>,
+    ]),
+  );
+
+  const BillDetails = {
+    "Base charge": (
+      <span>Rs. {commaSeparator(details?.payment?.baseCharge)}</span>
+    ),
+    "Freight charge": (
+      <span>Rs. {commaSeparator(details?.payment?.freightCharge)}</span>
+    ),
+    ...chargesObject,
+    "Discount amount": (
+      <span className={"text-red-500"}>
+        Rs. {commaSeparator(discountAmount())}
+      </span>
+    ),
+  };
+
   return (
     <>
       {!isUser && (
@@ -56,26 +97,18 @@ function BillingDetailsComponent({
       <div
         className={`flex flex-col gap-2  p-3 bg-white text-gray-500 text-sm  rounded-md`}
       >
-        <div className={"grid grid-cols-[auto_100px]"}>
-          <span className={""}>Total Packages</span>
-          <span>{details?.payment?.totalPackages}</span>
-        </div>
-        <div className={"grid grid-cols-[auto_100px]"}>
-          <span className={""}>Total Chargeable Weight</span>
-          <span>{details?.totalChargeableWeight}kg.</span>
-        </div>
-        <div className={"grid grid-cols-[auto_100px] border-t pt-2"}>
-          <span className={""}>Base charge</span>
-          <span>Rs. {details?.payment?.baseCharge}</span>
-        </div>
-        <div className={"grid grid-cols-[auto_100px] pb-2"}>
-          <span>Freight charge</span>
-          <span>Rs. {details?.payment?.freightCharge}</span>
-        </div>
+        {Object.keys(BillDetails)?.map((e) => {
+          return (
+            <div key={e} className={"grid grid-cols-[auto_100px]"}>
+              <span className={""}>{e}</span>
+              {BillDetails?.[e]}
+            </div>
+          );
+        })}
         <div
           className={"grid grid-cols-[auto_100px] border-t py-2 text-primary"}
         >
-          <span>Total freight charge</span>
+          <span>Total Amount</span>
           <span>Rs. {details?.payment?.orderAmount}</span>
         </div>
         {showPaymentInfo && (

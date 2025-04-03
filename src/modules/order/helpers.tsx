@@ -12,6 +12,7 @@ import {
   VALID_STATUS_TRANSITIONS,
 } from "interfaces";
 import * as yup from "yup";
+import { calcVolumetricWeight } from "utils";
 
 export enum StepEnum {
   "BIDDING" = 0,
@@ -107,6 +108,7 @@ export const OrderFormik = {
       sourceCountry: values?.sourceCountry,
       destinationCountry: values?.destinationCountry,
       isSelfDrop: values?.isSelfDrop || false,
+      isDox: values?.isDox || false,
       pickupTimeSlot: values?.pickupTimeSlot,
       tempPackageItem: OrderFormik.packageValues(),
       validateTempPackageItem: false,
@@ -236,9 +238,15 @@ export const OrderFormik = {
 };
 
 export const calculatePackageWeight = (orderItems: IOrderItems[]) => {
-  return orderItems?.reduce((previousValue, currentValue) => {
-    return previousValue + currentValue?.weight;
-  }, 0);
+  let totalWeight = 0,
+    totalVolWeight = 0;
+
+  orderItems?.forEach((e) => {
+    totalWeight += e?.weight;
+    totalVolWeight += calcVolumetricWeight(e?.length, e?.breadth, e?.height);
+  });
+
+  return { totalVolWeight, totalWeight };
 };
 
 export const getEditableFields = (status: PackageStatusEnum) => {

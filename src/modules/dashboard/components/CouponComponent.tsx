@@ -32,9 +32,15 @@ function CouponComponent() {
                   "%"}{" "}
                 off
               </span>
-              <span>Min. send Rs.{coupon?.code}</span>
+              {coupon?.condition?.onlyOnFirstOrder ? (
+                <span>On your first order</span>
+              ) : (
+                <span>
+                  Min. send Rs.{coupon?.condition?.minimumSpendCondition}
+                </span>
+              )}
             </div>
-            <div className={"flex flex-col gap-2 justify-between pl-5"}>
+            <div className={"flex flex-col justify-between pl-5"}>
               <span className={"text-xl font-medium"}>{coupon?.title}</span>
               <div className={"flex items-center justify-between"}>
                 <span className={"text-gray-500"}>
@@ -43,7 +49,8 @@ function CouponComponent() {
                 <MyButton
                   onClick={() => handlerCopy(coupon?.code)}
                   color={"red"}
-                  name={"Collect"}
+                  variant={"dashed"}
+                  name={coupon?.code?.toUpperCase()}
                   size={"middle"}
                 />
               </div>

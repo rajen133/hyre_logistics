@@ -31,15 +31,20 @@ export function PickupDetailsForm({
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   return (
     <div className={"flex flex-col"}>
-      {!hideSelfDropField && (
-        <div className={" p-4 flex items-center justify-between border-b"}>
+      <div className={" p-4 flex items-center gap-2 border-b"}>
+        {!hideSelfDropField && (
           <MyInput
             label={"Self drop-off at courier"}
             inputType={"checkbox"}
             name={`isSelfDrop`}
           />
-        </div>
-      )}
+        )}
+        <MyInput
+          label={"Shipment Includes Document?"}
+          inputType={"checkbox"}
+          name={`isDox`}
+        />
+      </div>
       <div className={"flex flex-col w-full p-4 gap-4"}>
         {!values?.isSelfDrop && (
           <MyInput
@@ -208,14 +213,14 @@ export function PackageForm({ prefix }: { prefix?: string }) {
           name={`${prefix}.weight`}
           isRequired
           inputType={"number"}
-          placeholder={"Eg: 1"}
-          label={"Approx. weight (kg.)"}
+          placeholder={"0.00"}
+          label={"Approx. weight (KG.)"}
         />{" "}
         <MyInput
           name={`${prefix}.quantityInBox`}
           isRequired
           inputType={"number"}
-          placeholder={"Eg: 1"}
+          placeholder={"0"}
           label={"No. of items"}
         />
       </div>
@@ -224,21 +229,21 @@ export function PackageForm({ prefix }: { prefix?: string }) {
           inputType={"number"}
           name={`${prefix}.length`}
           isRequired
-          placeholder={"eg: 10cm"}
+          placeholder={"0.00"}
           label={"Length (cm)"}
         />{" "}
         <MyInput
           inputType={"number"}
           name={`${prefix}.breadth`}
           isRequired
-          placeholder={"eg: 10cm"}
+          placeholder={"0.00"}
           label={"Breadth (cm)"}
         />{" "}
         <MyInput
           inputType={"number"}
           name={`${prefix}.height`}
           isRequired
-          placeholder={"eg: 10cm"}
+          placeholder={"0.00"}
           label={"Height (cm)"}
         />
       </div>
@@ -1070,7 +1075,7 @@ export const FITBillingForm = () => {
   const { getBillDetailsHandler } = useContext(OrderContext);
 
   const totalWeight = useMemo(() => {
-    return calculatePackageWeight(values?.itemsVendor) || 0;
+    return calculatePackageWeight(values?.itemsVendor);
   }, [values?.itemsVendor]);
   useEffect(() => {
     if (!values?.deliveryType) return;
@@ -1080,7 +1085,7 @@ export const FITBillingForm = () => {
         deliveryType: values?.deliveryType,
         sourceCountry: values?.sourceCountry,
         destinationCountry: values?.destinationCountry,
-        weight: totalWeight,
+        weight: Math.max(totalWeight?.totalVolWeight, totalWeight?.totalWeight),
       });
       setFreightCharge(data);
     })();
@@ -1196,12 +1201,16 @@ export const ApplyCouponForm = ({
       },
     });
   };
+
+  if (details?.payment?.appliedCouponId?.code) {
+    return <></>;
+  }
   return (
     <Formik initialValues={{ coupon: "" }} onSubmit={onSubmit}>
       <Form
         className={"bg-white grid grid-cols-[auto_80px] gap-2 p-2 rounded-md"}
       >
-        <MyInput name={"coupon"} placeholder={"Coupon Code"} />
+        <MyInput name={"coupon"} placeholder={"Coupon code"} />
         <MyButton
           htmlType={"submit"}
           type={"text"}

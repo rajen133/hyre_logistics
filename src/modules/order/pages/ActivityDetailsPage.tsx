@@ -4,17 +4,21 @@ import {
   LoadingAnimation,
   MyButton,
   MyTab,
+  MyTable,
   ViewFile,
 } from "components";
 import { ActivityContext, OrderContext } from "../context";
 import {
   AppIconType,
   IOrder,
+  IOrderItems,
+  ITableColumns,
   ParamsNames,
   QueryNames,
   UserType,
 } from "interfaces";
 import {
+  calcVolumetricWeight,
   capitalizeFirstLetter,
   getIconsHandler,
   getPackageStatusColor,
@@ -25,7 +29,6 @@ import {
   ApplyCouponForm,
   BillingDetailsComponent,
   BoxLabelReport,
-  EditBulkPackageModal,
   EntityDetailsComponent,
   InvoiceReport,
   TimelineComponent,
@@ -41,6 +44,8 @@ function ActivityDetailsPage() {
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
   const navigate = useNavigate();
+
+  const canEditPackages = false;
 
   const BackIcon = getIconsHandler(AppIconType.BACK);
   const SupportIcon = getIconsHandler(AppIconType.SUPPORT);
@@ -100,23 +105,25 @@ function ActivityDetailsPage() {
           <span>Shipping Order Info</span>
         </div>
         <div className={"flex items-center gap-2"}>
-          {!isUser && <InvoiceReport order={details} />}
-          {!isUser && <WayBillReport order={details} />}
-          {!isUser && <BoxLabelReport order={details} />}
-          <div
+          {!isUser && (
+            <>
+              <InvoiceReport order={details} />
+              <WayBillReport order={details} />
+              <BoxLabelReport order={details} />
+            </>
+          )}
+          <MyButton
+            iconType={AppIconType.SUPPORT}
+            size={"middle"}
+            variant={"outlined"}
             onClick={() => {
               goToSupportDetails({
                 activity: idOf === "activity" ? ID : "",
                 order: idOf === "order" ? ID : "",
               });
             }}
-            className={
-              "flex items-center gap-1 bg-gray-100 p-2 rounded-md cursor-pointer hover:bg-gray-200"
-            }
-          >
-            <SupportIcon />
-            <span className={"text-xs"}>Support</span>
-          </div>
+            name={"Support"}
+          />
         </div>
       </div>
       {isDetailsLoading ? (
@@ -139,24 +146,7 @@ function ActivityDetailsPage() {
             />
           </div>
           <div className={"flex flex-col gap-2"}>
-            <PackageDetails details={details} />
-            {!isUser && (
-              <div className="flex flex-col w-full  bg-gradient-to-r from-blue-500 to-purple-600 text-white  rounded-md p-2">
-                <span className="text-lg">Manage Packages & Invoice</span>
-                <p className="text-sm opacity-90">
-                  Edit packages and create invoices efficiently.
-                </p>
-                <MyButton
-                  onClick={() => navigate(PageLinks.order.editFIT(ID))}
-                  iconType={AppIconType.EDIT}
-                  name={"Edit"}
-                  variant={"outlined"}
-                  block
-                  size={"middle"}
-                  color={"blue"}
-                />
-              </div>
-            )}
+            <PackageDetails details={details} id={ID} />
             <VendorAndTripDetails details={details} />
             <ApplyCouponForm activityId={ID} details={details} />
             <BillingDetailsComponent id={ID} details={details} />
@@ -217,14 +207,13 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
     </div>
   );
 };
-const PackageDetails = ({ details }: { details: IOrder }) => {
+const PackageDetails = ({ details, id }: { details: IOrder; id: string }) => {
   const [active, setActive] = useState<"vendor" | "customer">("customer");
+  const navigate = useNavigate();
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
   const items =
     active === "vendor" ? details?.itemsVendor : details?.itemsCustomer;
-  // TODO: able to edit package on status package receive
-  const [editVendorPackage, setVendorPackage] = useState(false);
   const { isPackageEditable, showVendorPackages } = getEditableFields(
     details?.status,
   );
@@ -236,69 +225,85 @@ const PackageDetails = ({ details }: { details: IOrder }) => {
     }
   }, [showVendorPackages]);
 
-  return (
-    <div className={"bg-white px-2 rounded-md"}>
-      <MyTab
-        activeTab={active}
-        setActiveTab={(val: any) => setActive(val)}
-        tabs={[
-          showVendorPackages && {
-            key: "vendor",
-            label: "Verified Packages",
-          },
-          {
-            key: "customer",
-            label: "Customer Requests",
-          },
-        ]}
-        tabBarExtraContent={
-          <div>
-            {canEdit && (
-              <div className={"flex justify-end"}>
-                <MyButton
-                  size={"small"}
-                  variant={"outlined"}
-                  color={"green"}
-                  name={"Verify packages"}
-                  onClick={() => setVendorPackage(true)}
-                />
-              </div>
-            )}
+  const ProductColumn: ITableColumns<IOrderItems>[] = [
+    {
+      title: "Description",
+      render: (value, record, index) => {
+        return (
+          <div className={"flex flex-col "}>
+            <span>{record?.description}</span>
+            <span className={"text-xs text-gray-500"}>
+              {record?.commodity?.map((e) => e?.name).join(", ")}
+            </span>
           </div>
-        }
-      />
-      <div className={" text-sm"}>
-        {items?.map((e, key) => {
-          const isLast = items?.length - 1 == key;
-          return (
-            <div
-              key={key}
-              className={`flex flex-col gap-1 px-2 py-1 ${!isLast && "border-b"}`}
-            >
-              <div className={"flex items-center justify-between"}>
-                <span>{e?.description}</span>
-              </div>
-              <div
-                className={
-                  "flex items-center justify-between text-gray-400 text-sm"
-                }
-              >
-                <span>
-                  {e?.length}" x {e?.breadth}" x {e?.height}"
-                </span>
-                <span>{e?.weight}kg.</span>
-              </div>
-            </div>
-          );
-        })}
-        {editVendorPackage && (
-          <EditBulkPackageModal
-            details={details}
-            onClose={() => setVendorPackage(false)}
-          />
-        )}
+        );
+      },
+    },
+
+    {
+      title: "WT.",
+      width: 100,
+      render: (value, record, index) => {
+        return `${record?.weight} KG.`;
+      },
+    },
+    {
+      title: "Volumetric WT.",
+      width: 100,
+      render: (value, record, index) => {
+        return `${calcVolumetricWeight(
+          record?.length,
+          record?.breadth,
+          record?.height,
+        )} KG.`;
+      },
+    },
+    {
+      title: "Chargeable WT.",
+      width: 100,
+      render: (value, record, index) => {
+        return <div className={""}>{record?.chargeableWeight} KG.</div>;
+      },
+    },
+  ];
+
+  return (
+    <>
+      <div className={"bg-white px-2 rounded-md"}>
+        <MyTab
+          activeTab={active}
+          setActiveTab={(val: any) => setActive(val)}
+          tabs={[
+            showVendorPackages && {
+              key: "vendor",
+              label: "Verified Packages",
+            },
+            {
+              key: "customer",
+              label: "Customer Requests",
+            },
+          ]}
+        />
+        <MyTable columns={ProductColumn} data={items} />
       </div>
-    </div>
+      {canEdit && (
+        <div className="flex flex-col w-full  bg-gradient-to-r from-blue-500 to-purple-600 text-white  rounded-md p-2">
+          <span className="text-lg">Manage Packages & Invoice</span>
+          <p className="text-sm opacity-90">
+            Edit packages and create invoices efficiently.
+          </p>
+          <MyButton
+            onClick={() => navigate(PageLinks.order.editFIT(id))}
+            iconType={AppIconType.EDIT}
+            name={"Edit"}
+            variant={"outlined"}
+            block
+            size={"middle"}
+            color={"blue"}
+          />
+        </div>
+      )}
+    </>
   );
 };
 

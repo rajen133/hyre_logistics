@@ -12,7 +12,7 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
   const [active, setActive] = useState<
-    "consignee" | "user" | "shipper" | "pickupAgent"
+    "consignee" | "user" | "shipper" | "pickupAgent" | "order" | "invoice"
   >(isUser ? "consignee" : "user");
 
   const { showPickupAgentInfo } = getEditableFields(details?.status);
@@ -20,6 +20,29 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
   const Details = () => {
     let DisplayDetails = {};
     switch (active) {
+      case "order":
+        DisplayDetails = {
+          DOX: details?.isDox ? "DOX" : "Non-DOX",
+          "Booked Date": moment(details?.bookedDate).format("YYYY-MM-DD"),
+          "Tracking ID": details?.trackingID || "N/A",
+          "Forwarding No.": details?.forwardingNumber || "N/A",
+          "Service Provider": details?.serviceProvider || "N/A",
+          Carrier: details?.carrier || "N/A",
+        };
+        break;
+      case "invoice":
+        DisplayDetails = {
+          "Invoice Date": moment(details?.invoice?.invoiceDate).format(
+            "YYYY-MM-DD",
+          ),
+          "Invoice Number": details?.invoice?.invoiceNumber || "N/A",
+          "Reference Number": details?.invoice?.referenceNumber || "N/A",
+          "Invoice Type": details?.invoice?.invoiceType || "N/A",
+          Currency: details?.invoice?.currency || "N/A",
+          "INCO Terms": details?.invoice?.INCOTerms || "N/A",
+          Note: details?.invoice?.note || "N/A",
+        };
+        break;
       case "user":
         DisplayDetails = {
           Name: `${details?.customer?.name?.first || ""} ${details?.customer?.name?.last || ""}`,
@@ -112,11 +135,9 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
           )}
           <PackageEditComponent editType={"pickupDetails"} details={details} />
         </div>
-
         <div className={"flex flex-col gap-1"}>
           <span className={"text-sm text-gray-500"}>Special Instruction</span>
           <span>{details?.specialInstructionByCustomer || "N/A"}</span>
-          {/*  TODO: verify it*/}
         </div>
       </div>
       <div className={"bg-white p-2 rounded-md"}>
@@ -124,6 +145,14 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
           activeTab={active}
           setActiveTab={(val: any) => setActive(val)}
           tabs={[
+            !isUser && {
+              key: "order",
+              label: "Order info",
+            },
+            !isUser && {
+              key: "invoice",
+              label: "Invoice info",
+            },
             !isUser && {
               key: "user",
               label: "User info",
