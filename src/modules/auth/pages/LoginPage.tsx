@@ -71,20 +71,19 @@ function LoginPage() {
         }}
         validationSchema={yup.object().shape({
           userType: yup.string().required(" "),
-          // email: yup
-          //   .string()
-          //   .email(" ")
-          //   .when("signWithGoogle", ([signWithGoogle], schema, options) => {
-          //     if (signWithGoogle) {
-          //       return schema;
-          //     }
-          //     return schema.required(" ");
-          //   })
-          //   .required(" "),
+          email: yup
+            .string()
+            .email(" ")
+            .when("signWithGoogle", ([signWithGoogle], schema, options) => {
+              if (signWithGoogle) {
+                return schema;
+              }
+              return schema.required(" ");
+            }),
         })}
         onSubmit={onSubmitHandler}
       >
-        {({ values, setFieldValue, handleSubmit, submitForm }) => {
+        {({ values, setFieldValue, handleSubmit }) => {
           return (
             <Form
               className={
@@ -132,9 +131,8 @@ function LoginPage() {
                     iconType={AppIconType.GOOGLE}
                     onClick={async () => {
                       await setFieldValue("signWithGoogle", true);
-                      // await submitForm();
+                      handleSubmit();
                     }}
-                    htmlType={"submit"}
                     variant={"outlined"}
                     name={"Continue with Google"}
                   />
