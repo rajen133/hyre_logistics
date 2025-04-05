@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { MyButton, MyInput, MyModal } from "components";
+import { MyButton, MyFile, MyInput, MyModal } from "components";
 import { Form, Formik } from "formik";
 import { useAppContext, UtilityContext } from "context";
 import * as yup from "yup";
@@ -23,6 +23,7 @@ function EditUserProfile({ onClose }: { onClose: any }) {
       <Formik
         enableReinitialize
         initialValues={{
+          displayPicture: userDetails?.displayPicture,
           name: {
             first: userDetails?.name?.first || "",
             last: userDetails?.name?.last || "",
@@ -37,7 +38,10 @@ function EditUserProfile({ onClose }: { onClose: any }) {
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-4 mt-4"}>
-          <div className={"grid grid-cols-2 gap-4"}>
+          <div className={"flex flex-col gap-5"}>
+            <div className={"flex items-center justify-center"}>
+              <MyFile name={"displayPicture"} isRequired />
+            </div>
             <MyInput
               name={"name.first"}
               placeholder={"Enter your first name"}

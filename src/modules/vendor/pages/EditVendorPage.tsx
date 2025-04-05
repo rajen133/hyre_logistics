@@ -29,16 +29,6 @@ function EditVendorPage() {
   };
   return (
     <PageTemplate
-      breadcrumb={[
-        {
-          path: PageLinks.dashboard.list,
-          name: "Home",
-        },
-        {
-          path: PageLinks.vendor.list,
-          name: "Vendor",
-        },
-      ]}
       backLink={PageLinks.vendor.list}
       title={editId ? "Edit Vendor" : "Create Vendor"}
     >

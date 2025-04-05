@@ -12,7 +12,7 @@ import { TransactionContext } from "../context";
 import moment from "moment";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
-import { capitalizeFirstLetter, getIconsHandler } from "utils";
+import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
 
 function TransactionPage() {
   const { isLoading, lists, getListHandler } = useContext(TransactionContext);
@@ -109,7 +109,7 @@ function TransactionPage() {
       hidden: isSmScreen,
       render: (value, record) => {
         const isDr = record?.transactionType === TransactionTypeEnum.DR;
-        return isDr ? <span>Rs. {record?.amount}</span> : "-";
+        return isDr ? <span>Rs. {commaSeparator(record?.amount)}</span> : "-";
       },
     },
     {
@@ -117,7 +117,7 @@ function TransactionPage() {
       hidden: isSmScreen,
       render: (value, record) => {
         const isCR = record?.transactionType === TransactionTypeEnum.CR;
-        return isCR ? <span>Rs. {record?.amount}</span> : "-";
+        return isCR ? <span>Rs. {commaSeparator(record?.amount)}</span> : "-";
       },
     },
 
@@ -125,7 +125,7 @@ function TransactionPage() {
       title: "Balance",
       hidden: isSmScreen,
       render: (value, record) => {
-        return `Rs.${record?.atm?.mainBalance}`;
+        return `Rs.${commaSeparator(record?.atm?.mainBalance)}`;
       },
     },
   ];
@@ -141,7 +141,6 @@ function TransactionPage() {
           columns={TableColumns}
           data={lists?.docs}
         />
-        <Outlet />
       </>
     </PageTemplate>
   );

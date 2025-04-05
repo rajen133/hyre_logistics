@@ -10,13 +10,16 @@ import { useAppContext } from "context";
 function ReferralPage() {
   const { isLoading, lists, getListHandler } = useContext(ReferralContext);
   const { isActiveList } = useQueryParams();
-  const { userDetails } = useAppContext();
+  const {
+    userDetails,
+    handler: { setSuccess },
+  } = useAppContext();
   const [code] = useState(userDetails?.referralCode);
   const { getResponsiveBackLink } = useQueryParams();
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(code);
-    alert("Code copied to clipboard!");
+    setSuccess("Code copied to clipboard!");
   };
   const fetchHandler = async () => {
     await getListHandler({

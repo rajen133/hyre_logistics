@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { MyButton, PageTemplate, ViewFile, Wallet } from "components";
+import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization } from "hooks";
 import RequestImage from "assets/request.svg";
@@ -21,31 +21,12 @@ function DashboardPage() {
   const isUser = currentRole === UserType.USER;
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
-  const CheckIcon = getIconsHandler(AppIconType.CHECK);
 
   return (
     <PageTemplate>
       <div className={"flex flex-col"}>
         <div className={"flex items-center justify-between"}>
           <div className={"flex items-center gap-4"}>
-            {userDetails?.displayPicture && (
-              <div className={"relative"}>
-                <ViewFile
-                  name={[userDetails?.displayPicture]}
-                  canPreview={false}
-                  className={"w-12 h-12 rounded-md object-cover"}
-                />
-                {isVerified && (
-                  <div
-                    className={
-                      "absolute bottom-[-5px] right-[-5px] bg-green-500 text-white rounded-full p-1 border-2 border-white"
-                    }
-                  >
-                    <CheckIcon className={"text-[12px]"} />
-                  </div>
-                )}
-              </div>
-            )}
             <div className={" text-lg"}>
               Hi,{" "}
               <span className={"font-bold"}>{userDetails?.name?.first}</span>
@@ -53,7 +34,9 @@ function DashboardPage() {
           </div>
           <div
             onClick={() => navigate(PageLinks.notification.list)}
-            className={"relative bg-gray-100 p-2 rounded-full"}
+            className={
+              "relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"
+            }
           >
             <NotificationIcon className={"text-[30px]"} />
             <div

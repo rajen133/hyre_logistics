@@ -66,15 +66,22 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.HYRE,
   },
   {
-    name: "Manage Customer",
-    path: PageLinks.deliveryType.list,
+    name: "Manage Users",
+    path: PageLinks.users.list,
     canAccessBy: UserType.HYRE,
+    icon: AppIconType.USER,
   },
-
+  {
+    name: "Manage Customers",
+    path: PageLinks.customers.list,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.CUSTOMER,
+  },
   {
     name: "Manage Vendor",
     path: PageLinks.vendor.list,
     canAccessBy: UserType.HYRE,
+    icon: AppIconType.VENDOR,
   },
   {
     name: "Withdraw Requests",
@@ -85,26 +92,25 @@ export const NavLink: INavigationItem[] = [
     name: "Manage Courier Rate",
     path: PageLinks.vendor.courierRate,
     canAccessBy: UserType.HYRE,
-  },
-  {
-    name: "Manage Wallet",
-    path: PageLinks.deliveryType.list,
-    canAccessBy: UserType.HYRE,
+    icon: AppIconType.COURIER_RATE,
   },
   {
     name: "Coupon",
     path: PageLinks.coupon.list,
     canAccessBy: UserType.HYRE,
+    icon: AppIconType.COUPON,
   },
   {
     name: "Delivery Type",
     path: PageLinks.deliveryType.list,
     canAccessBy: UserType.HYRE,
+    icon: AppIconType.DELIVERY_TYPE,
   },
   {
     name: "Badge",
     path: PageLinks.badge.list,
     canAccessBy: UserType.HYRE,
+    icon: AppIconType.BADGE,
   },
   {
     name: "My KYC",

@@ -5,6 +5,7 @@ import {
   IDeliveryType,
   IUser,
   IVendor,
+  UserType,
 } from "interfaces";
 
 export interface IAppState {
@@ -49,7 +50,7 @@ export interface IAppContext extends IAppState {
     setError(message: string): void;
     setSuccess(message: string): void;
     getCurrentHandler(): Promise<void>;
-    logoutHandler(): Promise<any>;
+    logoutHandler(userRole?: UserType): Promise<any>;
     clearError(): any;
     clearSuccess(): any;
   };

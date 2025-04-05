@@ -1,26 +1,48 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AppIconType, IWallet } from "interfaces";
 import { commaSeparator, getIconsHandler } from "utils";
 import moment from "moment";
 import WalletBG from "assets/walletbg.jpg";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
+import { useApiManager } from "hooks";
 
 function Wallet({
   wallet,
   isLoading,
   isMyWallet,
   type,
+  ownerType,
+  ownerId,
 }: {
   wallet?: IWallet;
   isLoading?: boolean;
   isMyWallet?: boolean;
   type?: "main" | "summery";
+  ownerType?: string;
+  ownerId?: string;
 }) {
   const WalletIcon = getIconsHandler(AppIconType.WALLET);
   const [showBalance, setShowBalance] = useState(false);
   const navigate = useNavigate();
   const RightIcon = getIconsHandler(AppIconType.RIGHT_ARROW);
+
+  const {
+    getCustomerWalletDetailsHandler,
+    isCustomerWalletDetailsLoading,
+    customerWalletDetails,
+  } = useApiManager();
+
+  const walletDetails = ownerId ? customerWalletDetails : wallet;
+
+  useEffect(() => {
+    (async () => {
+      if (ownerId) {
+        await getCustomerWalletDetailsHandler(ownerId, ownerType);
+      }
+    })();
+  }, [ownerId]);
+
   if (type == "summery") {
     return (
       <div
@@ -34,7 +56,7 @@ function Wallet({
           <div className={"flex flex-col"}>
             <span className={"text-black font-bold"}>NPR</span>
             <span className={"text-gray-500 text-xs"}>
-              Your total available balance
+              Total available balance
             </span>
           </div>
         </div>
@@ -44,7 +66,7 @@ function Wallet({
             <span className={"text-sm"}>Rs.</span>{" "}
             <span>
               {showBalance
-                ? commaSeparator(wallet?.availableBalance || 0)
+                ? commaSeparator(walletDetails?.availableBalance || 0)
                 : "XXXX"}
             </span>
           </span>
@@ -72,14 +94,16 @@ function Wallet({
             <span className={"text-xl"}>NPR</span>{" "}
             <span>
               {showBalance
-                ? commaSeparator(wallet?.availableBalance || 0.0)
-                : "XXXX"}
+                ? commaSeparator(walletDetails?.availableBalance || 0.0)
+                : "XXX"}
             </span>
           </span>
           <span className="text-xs">
             Last updated:{" "}
-            {wallet?.lastBalanceAddedAt
-              ? moment(wallet?.lastBalanceAddedAt).format("YYYY-MM-DD hh:mm A")
+            {walletDetails?.lastBalanceAddedAt
+              ? moment(walletDetails?.lastBalanceAddedAt).format(
+                  "YYYY-MM-DD hh:mm A",
+                )
               : "N/A"}
           </span>
         </div>

@@ -14,6 +14,9 @@ import { commaSeparator, getIconsHandler } from "utils";
 import { OrderContext } from "../context";
 import { CanPay, getEditableFields } from "../helpers";
 import { WalletContext } from "context";
+import { useNavigate } from "react-router-dom";
+import { PageLinks } from "constant";
+import Esewa from "assets/esewa.png";
 
 function BillingDetailsComponent({
   details,
@@ -109,7 +112,7 @@ function BillingDetailsComponent({
           className={"grid grid-cols-[auto_100px] border-t py-2 text-primary"}
         >
           <span>Total Amount</span>
-          <span>Rs. {details?.payment?.orderAmount}</span>
+          <span>Rs. {commaSeparator(details?.payment?.orderAmount)}</span>
         </div>
         {showPaymentInfo && (
           <Alert
@@ -207,7 +210,7 @@ const WalletPayment = ({
 }) => {
   const [isOpen, setOpen] = useState(false);
   const { myWallet, makeActivityPaymentHandler } = useContext(WalletContext);
-  const { getDetailsHandler } = useContext(OrderContext);
+  const navigate = useNavigate();
   const onSubmit = async (values: any) => {
     await makeActivityPaymentHandler(
       {
@@ -215,9 +218,22 @@ const WalletPayment = ({
         activityId: values?._id,
       },
       {
-        onSuccess: async () => {
-          await getDetailsHandler(details?._id);
-          setOpen(false);
+        onSuccess: async (res) => {
+          navigate(
+            PageLinks.wallet.paymentStatus({
+              id: res?._id,
+              message: res?.message,
+              status: 1,
+            }),
+          );
+        },
+        onError: async (res) => {
+          navigate(
+            PageLinks.wallet.paymentStatus({
+              message: res?.message,
+              status: 0,
+            }),
+          );
         },
       },
     );
@@ -229,6 +245,7 @@ const WalletPayment = ({
   const canPayThroughWallet = totalPayableAmount <= availableBalanceInWallet;
   const RadioOnIcon = getIconsHandler(AppIconType.RADIO_ON);
   const RadioOffIcon = getIconsHandler(AppIconType.RADIO_OFF);
+  const WalletIcon = getIconsHandler(AppIconType.WALLET);
   return (
     <>
       {/*  remarks, proof of receipt*/}
@@ -236,10 +253,10 @@ const WalletPayment = ({
         block
         variant={"outlined"}
         onClick={() => setOpen(true)}
-        name={`Pay Rs. ${details?.payment?.orderAmount}`}
+        name={`Pay Rs. ${commaSeparator(details?.payment?.orderAmount)}`}
       />
       {isOpen && (
-        <MyModal onCancel={() => setOpen(false)} title={""}>
+        <MyModal onCancel={() => setOpen(false)} title={"Proceed to pay"}>
           <Formik
             enableReinitialize
             onSubmit={onSubmit}
@@ -256,14 +273,15 @@ const WalletPayment = ({
                 selectedMedium === PaymentThrough.HYRE_WALLET;
               const isEsewaWallet = selectedMedium === PaymentThrough.ESEWA;
               return (
-                <Form className={"flex flex-col gap-4"}>
+                <Form className={"flex flex-col gap-4 mt-5"}>
                   {/*Hyre  Wallet*/}
-                  <div className={"flex flex-col gap-2"}>
-                    <span className={"text-sm font-medium"}>
-                      Use Hyre Wallet to pay Rs. {totalPayableAmount}
+                  <div className={"flex flex-col gap-2 "}>
+                    <span className={"text-xs "}>
+                      Use Hyre Wallet to pay Rs.{" "}
+                      {commaSeparator(totalPayableAmount)}
                     </span>
                     <div
-                      className={`flex items-center justify-between border cursor-pointer ${canPayThroughWallet ? "cursor-not-allowed" : ""} ${isHyreWallet ? "border-black" : ""} rounded-md p-2`}
+                      className={`flex items-center justify-between border-2 cursor-pointer ${canPayThroughWallet ? "cursor-not-allowed" : ""} ${isHyreWallet ? "border-blue-500" : ""} rounded-md p-2`}
                       onClick={() => {
                         canPayThroughWallet &&
                           setFieldValue(
@@ -273,41 +291,57 @@ const WalletPayment = ({
                       }}
                     >
                       <div className={"flex flex-col"}>
-                        <span className={"font-medium text-lg"}>
-                          Hyre Wallet
-                        </span>
+                        <div
+                          className={`flex items-center gap-2 font-medium  text-lg`}
+                        >
+                          <WalletIcon className={"text-black"} />{" "}
+                          <span> Hyre Wallet</span>
+                        </div>
                         <span className={"text-gray-500 text-xs"}>
                           Available Balance Rs.
-                          {availableBalanceInWallet || "0"}
+                          {commaSeparator(availableBalanceInWallet) || "0"}
                         </span>
                       </div>
-                      <div>
-                        {isHyreWallet ? <RadioOnIcon /> : <RadioOffIcon />}
+                      <div className={"text-lg"}>
+                        {isHyreWallet ? (
+                          <RadioOnIcon className={"text-blue-500"} />
+                        ) : (
+                          <RadioOffIcon />
+                        )}
                       </div>
                     </div>
                   </div>{" "}
                   {/*Esewa  Wallet*/}
                   <div className={"flex flex-col gap-2"}>
-                    <span className={"text-sm font-medium"}>
-                      Use Esewa to pay Rs. {totalPayableAmount}
+                    <span className={"text-xs"}>
+                      Use Esewa to pay Rs. {commaSeparator(totalPayableAmount)}
                     </span>
                     <div
-                      className={`flex items-center justify-between border cursor-pointer ${isEsewaWallet ? "border-black" : ""} rounded-md p-2`}
+                      className={`flex items-center justify-between border-2 cursor-pointer ${isEsewaWallet ? "border-blue-500" : ""} rounded-md p-2`}
                       onClick={() => {
                         canPayThroughWallet &&
                           setFieldValue("paymentThrough", PaymentThrough.ESEWA);
                       }}
                     >
-                      <div className={"flex flex-col"}>
+                      <div className={"flex gap-2 items-center"}>
+                        <img
+                          src={Esewa}
+                          alt={"esewa"}
+                          className={"w-[30px] object-contain"}
+                        />
                         <span className={"font-medium text-lg"}>Esewa</span>
                       </div>
-                      <div>
-                        {isEsewaWallet ? <RadioOnIcon /> : <RadioOffIcon />}
+                      <div className={"text-lg"}>
+                        {isEsewaWallet ? (
+                          <RadioOnIcon className={"text-blue-500"} />
+                        ) : (
+                          <RadioOffIcon />
+                        )}
                       </div>
                     </div>
                   </div>
                   <MyButton
-                    name={`Pay Rs.${totalPayableAmount}`}
+                    name={`Pay Rs.${commaSeparator(totalPayableAmount)}`}
                     htmlType={"submit"}
                   />
                 </Form>

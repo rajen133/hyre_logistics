@@ -1,9 +1,10 @@
 import { AppIconType } from "interfaces";
 import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
-import { LuBox, LuDot, LuDownload } from "react-icons/lu";
+import { LuBox, LuDownload } from "react-icons/lu";
 import {
   RiCoupon2Line,
+  RiCustomerServiceLine,
   RiFlightTakeoffFill,
   RiUserFollowLine,
   RiUserSharedLine,
@@ -21,14 +22,18 @@ import {
   IoPrint,
   IoReceiptOutline,
   IoSearch,
+  IoSend,
 } from "react-icons/io5";
-import { MdOutlineAddBox, MdOutlineDeleteSweep } from "react-icons/md";
+import {
+  MdOutlineAddBox,
+  MdOutlineDeleteSweep,
+  MdOutlineDeliveryDining,
+} from "react-icons/md";
 import { VscSettings } from "react-icons/vsc";
 import { FaCheck } from "react-icons/fa6";
 import { FiEdit } from "react-icons/fi";
-import { AiOutlineMenu } from "react-icons/ai";
+import { AiOutlineMenu, AiTwotoneShop } from "react-icons/ai";
 import {
-  IoIosArrowBack,
   IoIosLogOut,
   IoIosRadioButtonOff,
   IoIosRadioButtonOn,
@@ -36,8 +41,9 @@ import {
   IoMdRefresh,
 } from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
-import { FaRegUserCircle } from "react-icons/fa";
-import { PiHandWithdraw } from "react-icons/pi";
+import { FaGoogle, FaMagento, FaRegUserCircle } from "react-icons/fa";
+import { PiHandWithdraw, PiStrategy } from "react-icons/pi";
+import { TbArrowBadgeUp } from "react-icons/tb";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -53,10 +59,22 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RxHome;
     case AppIconType.CONFIGURE:
       return VscSettings;
+    case AppIconType.BADGE:
+      return TbArrowBadgeUp;
+    case AppIconType.VENDOR:
+      return AiTwotoneShop;
+    case AppIconType.COURIER_RATE:
+      return PiStrategy;
+    case AppIconType.DELIVERY_TYPE:
+      return MdOutlineDeliveryDining;
     case AppIconType.NOTIFICATION:
       return IoNotificationsOutline;
     case AppIconType.CHECK:
       return FaCheck;
+    case AppIconType.SEND:
+      return IoSend;
+    case AppIconType.GOOGLE:
+      return FaGoogle;
     case AppIconType.USER:
       return FaRegUserCircle;
     case AppIconType.REFERRAL:

@@ -20,12 +20,15 @@ function Index() {
             <TransactionPage />
           </PageTransition>
         }
-      >
-        <Route
-          path={`details/:${ParamsNames.ID}`}
-          element={<TransactionDetailsPage />}
-        />
-      </Route>
+      />
+      <Route
+        path={`transactions/details/:${ParamsNames.ID}`}
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <TransactionDetailsPage />
+          </PageTransition>
+        }
+      />
       <Route path={`payment/status`} element={<PaymentStatusPage />} />
       <Route
         path={`withdraw-requests`}

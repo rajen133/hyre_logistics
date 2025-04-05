@@ -2,6 +2,7 @@ import React, { useContext, useEffect } from "react";
 import {
   EmptyMessageComponent,
   LoadingAnimation,
+  MyButton,
   PageTemplate,
 } from "components";
 import moment from "moment";
@@ -15,6 +16,8 @@ import { getIconsHandler } from "utils";
 
 import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
+import { useQueryParams } from "hooks";
+import { useNavigate } from "react-router-dom";
 
 function NotificationPage() {
   const { isLoading, lists, getListHandler } = useContext(NotificationContext);
@@ -43,6 +46,7 @@ function NotificationPage() {
 }
 
 const NotificationCard = ({ details }: { details: INotification }) => {
+  const navigate = useNavigate();
   const Icon = (() => {
     switch (details?.category) {
       case NotificationCategoryEnum.COUPON:
@@ -63,6 +67,31 @@ const NotificationCard = ({ details }: { details: INotification }) => {
         return getIconsHandler(AppIconType.WALLET);
     }
   })();
+  const { goToActivityDetails, goToSupportDetails, goToKYCDetails } =
+    useQueryParams();
+  const onRedirectHandler = () => {
+    switch (details?.category) {
+      case NotificationCategoryEnum.ORDER:
+        return goToActivityDetails(details?.payload?.id);
+      case NotificationCategoryEnum.THREAD:
+        return goToSupportDetails({
+          thread: details?.payload?.id,
+        });
+      case NotificationCategoryEnum.POINT_SPENT:
+        return navigate(
+          PageLinks.wallet.transactionDetails(details?.payload?.id),
+        );
+      case NotificationCategoryEnum.POINT_EARNED:
+        return navigate(
+          PageLinks.wallet.transactionDetails(details?.payload?.id),
+        );
+      case NotificationCategoryEnum.REFERRAL:
+        return navigate(PageLinks.referral.list);
+      default:
+        return undefined;
+    }
+  };
+  const canReDirect = details?.payload?.id;
   return (
     <div
       className={`flex items-start gap-3 p-4  border-b ${details.hasRead ? "bg-white" : "bg-white"}`}
@@ -83,9 +112,20 @@ const NotificationCard = ({ details }: { details: INotification }) => {
       <div className="flex-1">
         <h4 className="font-medium text-gray-800">{details.title}</h4>
         <p className="text-sm text-gray-600">{details.body}</p>
-        <span className="text-xs text-gray-400">
-          {moment(details.createdAt).fromNow()}
-        </span>
+        <div className={"flex items-center gap-4"}>
+          <span className="text-xs text-gray-400">
+            {moment(details.createdAt).fromNow()}
+          </span>
+          {canReDirect && (
+            <MyButton
+              onClick={onRedirectHandler}
+              name={"View"}
+              variant={"text"}
+              size={"small"}
+              color={"blue"}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

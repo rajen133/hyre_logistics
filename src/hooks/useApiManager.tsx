@@ -2,6 +2,7 @@ import {
   CountryType,
   IDeliveryType,
   IPaginateData,
+  IWallet,
   PackageStatusEnum,
 } from "interfaces";
 import { useContextData } from "./index";
@@ -20,6 +21,11 @@ function UseApiManager() {
     lists: packageNextCTA,
     getListHandler: getPackageCTAHandler,
     isLoading: isCTALoading,
+  } = useContextData();
+  const {
+    details: customerWalletDetails,
+    getDetailsHandler: getCustomerWalletDetails,
+    isDetailsLoading: isCustomerWalletDetailsLoading,
   } = useContextData();
   const {
     lists: courierCountry,
@@ -51,6 +57,15 @@ function UseApiManager() {
       throw new Error("Error on uploading file");
     }
   };
+  const getCustomerWalletDetailsHandler = async (
+    ownerId: string,
+    ownerType: any,
+  ) => {
+    return await getCustomerWalletDetails(ApiUrl.wallet.get_my, {
+      ownerID: ownerId,
+      ownerType: ownerType,
+    });
+  };
   const getFilesHandler = async (path: string[]) => {
     try {
       let tempPath = path?.filter((e) => e);
@@ -69,6 +84,9 @@ function UseApiManager() {
     deliveryTypes: deliveryTypes as IPaginateData<IDeliveryType>,
     isCourierCountryLoading,
     courierCountry: courierCountry as Record<CountryType, CountryType[]>,
+    customerWalletDetails: customerWalletDetails as IWallet,
+    isCustomerWalletDetailsLoading,
+    getCustomerWalletDetailsHandler,
     getCourierCountryHandler,
     getNextPackageCTAHandler,
     getDeliveryTypeHandler,

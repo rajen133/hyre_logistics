@@ -1,4 +1,4 @@
-import { CountryType, KycStatusEnum, UserType } from "./enum.interface";
+import { KycStatusEnum, UserType } from "./enum.interface";
 import { IVendor } from "./cargo.interface";
 
 export interface IUser {
@@ -17,6 +17,20 @@ export interface IUser {
   username: string;
   _id: string;
   vendor?: IVendor;
+}
+export interface IAdminUser {
+  _id: string;
+  customer: IUser;
+  role: {
+    _id: string;
+    userType: string;
+    slug: string;
+    name: string;
+    isSeed: boolean;
+    isActive: boolean;
+  };
+  isPrimaryUser: boolean;
+  lastLoginAt: number;
 }
 
 export interface IAddress {

@@ -8,8 +8,12 @@ const EditCouponPage = lazy(() => import("./EditCouponPage"));
 const CouponPage = lazy(() => import("./CouponPage"));
 const ReferralPage = lazy(() => import("./ReferralPage"));
 const ApplyReferralsPage = lazy(() => import("./ApplyReferralsPage"));
+const UserPage = lazy(() => import("./UserPage"));
+const CustomerPage = lazy(() => import("./CustomerPage"));
 
 export {
+  CustomerPage,
+  UserPage,
   EditCouponPage,
   CouponPage,
   DeliveryTypePage,

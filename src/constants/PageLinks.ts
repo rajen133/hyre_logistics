@@ -1,10 +1,16 @@
-import { ParamsNames, QueryNames } from "interfaces";
+import { ParamsNames, QueryNames, UserType } from "interfaces";
 
 export const PageLinks = {
   deliveryType: {
     list: "/setup/delivery-type",
     create: "/setup/delivery-type/create",
     edit: (id: string) => `/setup/delivery-type/edit/${id}`,
+  },
+  users: {
+    list: "/setup/users",
+  },
+  customers: {
+    list: "/setup/customers",
   },
   badge: {
     list: "/setup/badge",
@@ -27,6 +33,7 @@ export const PageLinks = {
   },
   activity: {
     list: "/order/activity",
+    waybillDetails: "/order/track",
     details: (id: string) => `/order/activity?${QueryNames.ID}=${id}`, // for lg screen
     details_new: (id: string) => `/order/activity/details/${id}`, // for sm screen
   },
@@ -76,5 +83,6 @@ export const PageLinks = {
   auth: {
     login: "/",
     loginOtpVerification: `/login/otp`,
+    logout: (user: UserType) => `/?${QueryNames.USER_TYPE}=${user}`,
   },
 };

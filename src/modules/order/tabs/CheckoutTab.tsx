@@ -13,9 +13,8 @@ interface IProps {
   nextStepHandler?: (index: StepEnum) => any;
 }
 function CheckoutTab({ nextStepHandler }: IProps) {
-  const { values, setFieldValue } =
+  const { values, setFieldValue, errors } =
     useFormikContext<IUserPackageOrderPayload>();
-
   useEffect(() => {
     (async () => {
       if (!values?.destinationCountry) return;

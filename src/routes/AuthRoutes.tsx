@@ -46,9 +46,12 @@ export default function AuthRoute() {
 
 function PrivateRouteComponent() {
   const { isAuthenticated, isAuthenticating } = useAppContext();
+  const { pathname } = useLocation();
+  const waybill = pathname.includes(PageLinks.activity.waybillDetails);
 
+  const canAccess = waybill || isAuthenticated;
   if (isAuthenticating) return <></>;
-  return isAuthenticated ? (
+  return canAccess ? (
     <Outlet />
   ) : (
     <Navigate to={PageLinks.auth.login} replace />

@@ -11,10 +11,14 @@ import {
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { Api } from "services";
+import { string } from "yup";
 
 interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   isBiddingLoading: boolean;
+  isWaybillDetailsLoading: boolean;
   biddingLists: Partial<IBidding>[];
+  waybillDetails?: IOrder;
+  getWaybillDetails(waybill: string): Promise<void>;
   getBiddingHandler(
     srcCountry: string,
     destCountry: string,
@@ -39,6 +43,9 @@ export const OrderContext = createContext<IOrderContext>({
   isDetailsLoading: false,
   biddingLists: [],
   isBiddingLoading: false,
+  isWaybillDetailsLoading: false,
+  waybillDetails: undefined,
+  async getWaybillDetails(waybill) {},
   async getBiddingHandler(srcCountry, destCountry, weight) {},
   async editHandler(payload, cb) {},
   async requestOrderHandler(payload, cb) {},
@@ -66,6 +73,11 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
+  const {
+    isDetailsLoading: isWaybillDetailsLoading,
+    getDetailsHandler: getWaybillDetails,
+    details: waybillDetails,
+  } = useContextData();
   const { getApi } = Api();
 
   const {
@@ -75,7 +87,10 @@ export default function ContextProvider({ children }) {
   } = useContextData();
   const Handlers = {
     async getListHandler(query: any) {
-      return getListHandler(ApiUrl.package.get_list);
+      return getListHandler(ApiUrl.package.get_list, query);
+    },
+    async getWaybillDetails(waybill: string) {
+      return getWaybillDetails(ApiUrl.package.get_wayBillDetails(waybill));
     },
     async getBillDetailsHandler(query?: any) {
       try {
@@ -166,6 +181,8 @@ export default function ContextProvider({ children }) {
   return (
     <OrderContext.Provider
       value={{
+        isWaybillDetailsLoading,
+        waybillDetails,
         isDetailsLoading,
         isLoading,
         lists,

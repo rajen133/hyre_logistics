@@ -7,7 +7,13 @@ import { getEditableFields } from "../helpers";
 import moment from "moment";
 import { useAuthorization } from "hooks";
 
-const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
+const EntityDetailsComponent = ({
+  details,
+  viewable,
+}: {
+  details: IOrder;
+  viewable?: boolean;
+}) => {
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
@@ -82,7 +88,7 @@ const EntityDetailsComponent = ({ details }: { details: IOrder }) => {
 
     return (
       <div className={"flex flex-col gap-2"}>
-        {active !== "user" && (
+        {active !== "user" && !viewable && (
           <div className={"flex justify-end"}>
             <PackageEditComponent
               editType={

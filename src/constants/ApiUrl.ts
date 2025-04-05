@@ -6,6 +6,8 @@ export default {
     put_validateOTP: "/api/v1/user/validate-otp",
     get_currentProfile: "/api/v1/user/current",
     delete_logout: "/api/v1/user/logout",
+    get_googleLogin: (userType: string) =>
+      `/api/v1/user/google-login-auth-url/${userType}`,
     put_editProfile: "/api/v1/user/edit-profile",
   },
   deliveryType: {
@@ -25,6 +27,13 @@ export default {
   referral: {
     get_history: "/api/v1/referral/",
     post_apply: (code: string) => `/api/v1/referral/apply/${code}`,
+  },
+  user: {
+    get_lists: "/api/v1/user",
+  },
+  customers: {
+    get_lists: "/api/v1/user/customer",
+    get_details: (id: string) => `/api/v1/user/customer/detail/${id}`,
   },
   badge: {
     get_lists: "/api/v1/badge/",
@@ -132,6 +141,7 @@ export default {
   },
   package: {
     get_list: `/api/v1/package/`,
+    get_wayBillDetails: (id: string) => `/api/v1/package/track/${id}`,
     get_deliveryType: `/api/v1/delivery-type`,
     get_courierCountry: `/api/v1/courier-rate/countries`,
     get_details: (id: string) => `/api/v1/package/detail/${id}`,

@@ -13,19 +13,13 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
-import {
-  AppIconType,
-  IOrder,
-  ParamsNames,
-  QueryNames,
-  UserType,
-} from "interfaces";
+import { AppIconType, IOrder, QueryNames, UserType } from "interfaces";
 import {
   capitalizeFirstLetter,
   getIconsHandler,
   getPackageStatusColor,
 } from "utils";
-import { Outlet, useParams, useSearchParams } from "react-router-dom";
+import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams } from "hooks";
 
 enum ActivityType {

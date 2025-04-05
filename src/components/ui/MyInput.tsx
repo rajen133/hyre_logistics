@@ -81,6 +81,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             className={"bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
+            variant={"outlined"}
             placeholder={props?.placeholder}
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -88,6 +89,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
       case "otp":
         return (
           <Input.OTP
+            inputMode={"numeric"}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             size={inputSize}

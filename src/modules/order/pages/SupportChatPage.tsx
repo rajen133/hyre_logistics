@@ -81,7 +81,7 @@ function SupportChatPage() {
         </div>
       </div>
 
-      <div className={" sm:p-5 p-3 bg-bgSecondary h-full overflow-y-scroll"}>
+      <div className={"bg-bgSecondary h-full overflow-y-scroll"}>
         {isDetailsLoading ? (
           <div className={"text-center pt-2 "}>Loading...</div>
         ) : !details ? (
@@ -109,6 +109,7 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
     values: any,
     helpers: FormikHelpers<any>,
   ) => {
+    if (!values?.message) return;
     await editHandler(values, {
       onSuccess: async () => {
         helpers?.resetForm({
@@ -134,9 +135,9 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
     }
   }, [messages]); // Trigger when messages update
   return (
-    <div className="grid grid-rows-[auto_70px] gap-2 w-full h-full">
+    <div className="grid grid-rows-[auto_80px] gap-2 w-full h-full ">
       {/* Chat Box */}
-      <div className="w-full flex flex-col gap-5 h-full overflow-y-scroll">
+      <div className="w-full flex flex-col gap-5 sm:p-4 p-2 h-full overflow-y-scroll">
         {messages.map((msg, index) => {
           const isMyMessage = msg?.sender?._id === currentUserId;
           const isLastMessage = index === messages.length - 1;
@@ -188,12 +189,21 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
       >
         <Form
           className={
-            "px-4 rounded-md w-full grid items-center gap-2 sm:grid-cols-[auto_80px] grid-cols-1 border-b bg-white"
+            "px-4 py-2 w-full grid items-center gap-2 sm:grid-cols-[auto_80px] grid-cols-[auto_40px] border-b bg-white border-t"
           }
         >
-          <MyInput name={"message"} placeholder={"Enter your message"} />
-          <div className={"hidden sm:block"}>
-            <MyButton name={"Send"} variant={"text"} color={"blue"} />
+          <MyInput
+            inputType={"text-area"}
+            name={"message"}
+            placeholder={"Enter your message"}
+          />
+          <div className={"flex items-center justify-center"}>
+            <MyButton
+              htmlType={"submit"}
+              iconType={AppIconType.SEND}
+              variant={"filled"}
+              color={"blue"}
+            />
           </div>
         </Form>
       </Formik>

@@ -1,3 +1,5 @@
+import { TransactionTypeEnum } from "./wallet.interface";
+
 export enum NotificationCategoryEnum {
   POINT_EARNED = "POINT_EARNED",
   POINT_SPENT = "POINT_SPENT",
@@ -15,4 +17,10 @@ export interface INotification {
   category: NotificationCategoryEnum;
   hasRead: boolean;
   createdAt: Date;
+  payload?: {
+    amount: number;
+    id?: string;
+    transactionCategory: string;
+    transactionType: TransactionTypeEnum;
+  };
 }

@@ -4,11 +4,10 @@ import {
   MyInput,
   MyModal,
   MySegmented,
-  MyTab,
   MyTable,
   PageTemplate,
+  Wallet,
 } from "components";
-import { PageLinks } from "constant";
 import {
   GeneralStatusEnum,
   ITableColumns,
@@ -302,7 +301,12 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
             {({ setFieldValue, handleSubmit }) => {
               return (
                 <Form className={"flex flex-col gap-2"}>
-                  <div className={"bg-bgSecondary p-2 rounded-md"}>
+                  <Wallet
+                    type={"summery"}
+                    ownerType={record?.ownerType}
+                    ownerId={record?.owner?._id}
+                  />
+                  <div className={"text-red-500 pb-2 rounded-md"}>
                     <span>Requested amount: Rs. {record?.requestedAmount}</span>
                   </div>
 
@@ -310,7 +314,9 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
                     placeholder={"Enter amount"}
                     name={"amount"}
                     inputType={"number"}
-                    label={"Withdraw Amount"}
+                    label={
+                      "Withdrawal Amount (This is the amount that will be credited to the customer’s account)"
+                    }
                     isRequired
                   />
                   <MyInput

@@ -39,7 +39,7 @@ export default function UserProfileCard({
           onError={(status) => setErrorLoadingImage(status)}
           canPreview={false}
           name={[profile]}
-          className={"max-h-8 max-w-8 rounded-full"}
+          className={"max-h-8 max-w-8 object-cover rounded-full"}
         />
       ) : (
         <div

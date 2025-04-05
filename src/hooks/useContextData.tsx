@@ -12,6 +12,13 @@ function UseContextData() {
   const [lists, setLists] = useState<any>(undefined);
   const [details, setDetails] = useState<any>(undefined);
   const { getApi, putApi, deleteApi, postApi } = Api();
+  const getErroMessage = (err?: any): string => {
+    let message = err?.message;
+    if (err?.data?.length > 0) {
+      message = err?.data?.join(", ");
+    }
+    return message;
+  };
   const Handlers = {
     async getListHandler(url: string, query?: any) {
       try {
@@ -20,7 +27,7 @@ function UseContextData() {
         const res = await getApi(url, query);
         setLists(res?.data);
       } catch (err) {
-        setError(err?.message);
+        setError(getErroMessage(err));
       } finally {
         setLoading(false);
       }
@@ -32,7 +39,7 @@ function UseContextData() {
         const res = await getApi(url, query);
         setDetails(res?.data);
       } catch (err) {
-        setError(err?.message);
+        setError(getErroMessage(err));
       } finally {
         setDetailsLoading(false);
       }
@@ -45,7 +52,8 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(err?.message);
+        setError(getErroMessage(err));
+
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
@@ -62,7 +70,8 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(err?.message);
+        setError(getErroMessage(err));
+
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
@@ -80,7 +89,8 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(err?.message);
+        setError(getErroMessage(err));
+
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
@@ -105,7 +115,7 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        !config?.hideMessage && setError(err?.message);
+        !config?.hideMessage && setError(getErroMessage(err));
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }

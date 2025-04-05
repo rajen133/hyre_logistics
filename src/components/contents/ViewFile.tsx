@@ -9,7 +9,8 @@ interface ViewFileProps {
   onError?: (status?: boolean) => void;
 }
 
-const DEFAULT_CLASSES = "rounded-md max-h-[120px] max-w-[120px]";
+const DEFAULT_CLASSES =
+  "rounded-md max-h-[120px] max-w-[120px] min-h-[120px] min-w-[120px]";
 
 const ViewFile: React.FC<ViewFileProps> = ({
   name,
@@ -23,10 +24,10 @@ const ViewFile: React.FC<ViewFileProps> = ({
 
   const fetchFiles = useCallback(async (fileNames: string[]) => {
     try {
-      typeof onError === "function" && onError(false);
       const fileRes = await getFilesHandler(fileNames);
       setFiles(fileRes);
     } catch (error) {
+      console.log(error);
       typeof onError === "function" && onError(true);
       setFiles([]);
     }

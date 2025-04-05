@@ -11,6 +11,7 @@ import InvoiceReport from "./InvoiceReport";
 import BoxLabelReport from "./BoxLabelReport";
 
 export * from "./Forms";
+export * from "./Views";
 export {
   CourierPackageAndBillingDetails,
   EditPackageModal,

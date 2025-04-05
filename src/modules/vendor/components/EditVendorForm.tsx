@@ -119,8 +119,35 @@ function EditVendorForm() {
           <MyFile label={"Ward Image"} name={"ward.image"} />
         </div>
       </div>
+      <div className={"flex flex-col gap-5"}>
+        <span className={"font-bold text-[1.4rem]"}>Address</span>
+        <div className={"grid grid-cols-2 gap-4 items-start"}>
+          <MyInput
+            name={`address.street`}
+            placeholder={"Enter street"}
+            label={"Street"}
+            isRequired
+          />{" "}
+          <MyInput
+            name={`address.city`}
+            placeholder={"Enter city"}
+            label={"City"}
+            isRequired
+          />{" "}
+          <MyInput
+            name={`address.county`}
+            placeholder={"Enter county"}
+            label={"County"}
+          />{" "}
+          <MyInput
+            name={`address.postalCode`}
+            placeholder={"Enter postal code"}
+            label={"Postal code"}
+            isRequired
+          />
+        </div>
+      </div>
       {/*  TODO: contract*/}
-      {/*  TODO: badge*/}
     </div>
   );
 }

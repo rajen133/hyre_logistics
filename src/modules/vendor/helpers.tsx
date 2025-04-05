@@ -27,7 +27,7 @@ export const VendorFormik = {
       primaryEmail: values?.primaryEmail,
       phone: values?.phone,
       secondaryPhone: values?.secondaryPhone,
-      badge: values?.badge,
+      badge: values?.badge?._id,
       pan: {
         number: values?.pan?.number,
         image: values?.pan?.image || "",
@@ -47,6 +47,12 @@ export const VendorFormik = {
       contract: {
         document: values?.contract?.document,
         description: values?.contract?.description,
+      },
+      address: {
+        street: values?.address?.street,
+        city: values?.address?.city,
+        county: values?.address?.county,
+        postalCode: values?.address?.postalCode,
       },
     };
   },

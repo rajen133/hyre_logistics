@@ -13,9 +13,11 @@ import { getEditableFields, OrderFormik } from "../helpers";
 const TimelineComponent = ({
   details,
   getDetailsHandler,
+  viewableOnly,
 }: {
   details: IOrder;
-  getDetailsHandler(): Promise<void>;
+  viewableOnly?: boolean;
+  getDetailsHandler?(): Promise<void>;
 }) => {
   const timeLine = details?.timeline;
   const { packageNextCTA, getNextPackageCTAHandler, isCTALoading } =
@@ -27,10 +29,10 @@ const TimelineComponent = ({
 
   useEffect(() => {
     (async () => {
-      if (!details?._id) return;
+      if (!details?._id || viewableOnly) return;
       await getNextPackageCTAHandler(details?._id);
     })();
-  }, [details?._id]);
+  }, [details?._id, viewableOnly]);
   const onActionClick = async (status: PackageStatusEnum) => {
     setSelectedAction(status);
   };

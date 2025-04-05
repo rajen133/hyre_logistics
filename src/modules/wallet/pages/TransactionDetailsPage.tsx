@@ -1,5 +1,11 @@
 import React, { useContext, useEffect } from "react";
-import { MyModal } from "components";
+import {
+  EmptyMessageComponent,
+  LoadingAnimation,
+  MyLoader,
+  MyModal,
+  PageTemplate,
+} from "components";
 import { PageLinks } from "constant";
 import { ParamsNames } from "interfaces";
 import { TransactionContext } from "../context";
@@ -22,18 +28,26 @@ function TransactionDetailsPage() {
   }, [id]);
 
   return (
-    <MyModal
+    <PageTemplate
+      backLink={PageLinks.wallet.transaction}
       title={"Transactions Details"}
-      onCancel={() => navigate(PageLinks.wallet.transaction)}
     >
-      {isDetailsLoading ? (
-        <div className={"text-center text-gray-500"}>
-          Loading please wait...
+      <div className={"w-full flex items-center justify-center h-full"}>
+        <div className={"sm:w-[800px] w-full  h-full mt-10"}>
+          {isDetailsLoading ? (
+            <div>
+              <LoadingAnimation />
+            </div>
+          ) : !details ? (
+            <div>
+              <EmptyMessageComponent message={"Transaction not found."} />
+            </div>
+          ) : (
+            <TransactionDetails details={details} />
+          )}
         </div>
-      ) : (
-        <TransactionDetails details={details} />
-      )}
-    </MyModal>
+      </div>
+    </PageTemplate>
   );
 }
 

@@ -5,8 +5,10 @@ import {
   IAppState,
 } from "./context.interface";
 import { Api } from "services";
-import { ApiUrl } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import { setAccessToken, setRefreshToken } from "utils";
+import { useNavigate } from "react-router-dom";
+import { UserType } from "interfaces";
 const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
@@ -26,7 +28,7 @@ const AppStateContext = createContext<IAppContext>({
     setError(message) {},
     setSuccess(message) {},
     async getCurrentHandler() {},
-    logoutHandler: async () => {},
+    logoutHandler: async (userRole) => {},
     clearError(): any {},
     clearSuccess(): any {},
   },
@@ -35,6 +37,7 @@ const AppStateContext = createContext<IAppContext>({
 function AppContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, InitialState);
   const { getApi, deleteApi } = Api();
+  const navigate = useNavigate();
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
@@ -97,13 +100,14 @@ function AppContextProvider({ children }) {
         Handlers?.setAuthenticating(false);
       }
     },
-    logoutHandler: async () => {
+    logoutHandler: async (userRole?: UserType) => {
       try {
         Handlers?.setLoading(true);
         await deleteApi(ApiUrl.auth.delete_logout, undefined, {
           tokenType: "refresh",
         });
         Handlers?.logout();
+        navigate(PageLinks.auth.logout(userRole));
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {

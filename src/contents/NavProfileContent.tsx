@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { NavLink as RouterNavLink } from "react-router-dom";
 import { useAuthorization } from "hooks";
-import { AppIconType } from "interfaces";
+import { AppIconType, KycStatusEnum } from "interfaces";
 import { NavLink } from "constant";
 import { useAppContext } from "context";
 import { getIconsHandler } from "utils";
 import { EditUserProfile } from "contents";
+import { ViewFile } from "components";
 
 function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
   const {
@@ -24,24 +25,30 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
     }
     return canAccess(e?.canAccessBy);
   });
+  const isVerified = userDetails?.kycStatus === KycStatusEnum.VERIFIED;
 
   const Profile = (
     <div className={"flex flex-col sm:py-2 py-5 items-center justify-center"}>
       <div className={"flex flex-col items-center gap-4"}>
-        <div className={"relative"}>
-          <img
-            className="sm:w-20 sm:h-20 h-28 w-28 rounded-full object-cover"
-            src="https://randomuser.me/api/portraits/men/1.jpg" // TODO: Replace with the user's profile image URL
-            alt="User profile"
-          />
-          <div
-            className={
-              "absolute sm:bottom-[-10px] bottom-1 right-1 bg-green-500 shadow-lg text-white rounded-full p-1 border-2 border-white"
-            }
-          >
-            <CheckIcon className={"text-lg"} />
+        {userDetails?.displayPicture && (
+          <div className={"relative"}>
+            <ViewFile
+              name={[userDetails?.displayPicture]}
+              className={
+                "sm:max-w-20 sm:max-h-20 max-h-28 max-w-28 rounded-full object-cover"
+              }
+            />
+            {isVerified && (
+              <div
+                className={
+                  "absolute sm:bottom-[0px] bottom-1 right-1 bg-green-500 shadow-lg text-white rounded-full p-1 border-2 border-white"
+                }
+              >
+                <CheckIcon className={"text-xs"} />
+              </div>
+            )}
           </div>
-        </div>
+        )}
         <div className={"flex flex-col items-center"}>
           <span className={"text-xl font-medium"}>
             {userDetails?.name?.first || ""} {userDetails?.name?.last || ""}
@@ -87,7 +94,7 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
           })}
         <div
           onClick={async () => {
-            await logoutHandler();
+            await logoutHandler(userDetails?.userType);
           }}
           className={`flex items-center gap-2 text-red-500 cursor-pointer  p-4 sm:p-2  hover:bg-bgSecondary `}
         >

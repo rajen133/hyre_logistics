@@ -165,7 +165,7 @@ export const OrderFormik = {
   itemValidationSchema: yup.object().shape({
     commodity: yup?.array().of(yup.string()),
     description: yup?.string().required(" "),
-    quantityInBox: yup?.number().min(0, " ").required(" "),
+    // quantityInBox: yup?.number().min(0, " ").required(" "),
     length: yup?.number().min(0, " ").required(" "),
     height: yup?.number().min(0, " ").required(" "),
     breadth: yup?.number().min(0, " ").required(" "),
@@ -192,7 +192,7 @@ export const OrderFormik = {
       yup.object().shape({
         commodity: yup?.array().of(yup.string()),
         description: yup?.string().required(" "),
-        quantityInBox: yup?.number().min(0, " ").required(" "),
+        // quantityInBox: yup?.number().min(0, " ").required(" "),
         length: yup?.number().min(0, " ").required(" "),
         height: yup?.number().min(0, " ").required(" "),
         breadth: yup?.number().min(0, " ").required(" "),

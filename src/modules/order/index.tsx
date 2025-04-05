@@ -7,6 +7,7 @@ import {
   ShipmentRequestPage,
   SupportChatPage,
   SupportPage,
+  WayBillDetailsPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
@@ -15,6 +16,7 @@ import "./style.css";
 function Index() {
   return (
     <Route path={"order/"} element={<ContextProvider />}>
+      <Route path={"track"} element={<WayBillDetailsPage />} />
       <Route
         path={"shipment-request"}
         element={

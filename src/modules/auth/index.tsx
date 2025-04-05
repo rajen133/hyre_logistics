@@ -7,6 +7,7 @@ import { PageTransition } from "components";
 function Index() {
   return (
     <Route path="/" element={<AuthContextProvider />}>
+      {/*/auth/google/verify/*/}
       <Route
         path={""}
         element={

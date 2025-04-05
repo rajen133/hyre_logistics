@@ -52,9 +52,16 @@ export default function MyFile({ ...props }: IFile) {
       )}
       <label>
         {value ? (
-          <div className={"flex justify-center"}>
-            <div className={"border relative border-dotted rounded-md"}>
-              <ViewFile name={[image]} />
+          <div className={"flex justify-center "}>
+            <div
+              className={"border relative border-dotted rounded-md bg-red-600"}
+            >
+              <ViewFile
+                onError={() => {
+                  helpers?.setValue("");
+                }}
+                name={[image]}
+              />
               <div
                 onClick={onDeleteHandler}
                 className={

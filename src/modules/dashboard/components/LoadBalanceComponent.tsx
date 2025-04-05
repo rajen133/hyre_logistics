@@ -5,6 +5,7 @@ import { Form, Formik } from "formik";
 import { WalletContext } from "context";
 import * as yup from "yup";
 import { getIconsHandler } from "utils";
+import EsewaIcon from "assets/esewa.png";
 
 function LoadBalanceComponent() {
   const [isOpen, setOpen] = useState(false);
@@ -70,9 +71,7 @@ function LoadBalanceComponent() {
                     <img
                       className={"w-10 rounded-full shadow-sm"}
                       alt={"esewa"}
-                      src={
-                        "https://play-lh.googleusercontent.com/MRzMmiJAe0-xaEkDKB0MKwv1a3kjDieSfNuaIlRo750_EgqxjRFWKKF7xQyRSb4O95Y=w480-h960-rw"
-                      }
+                      src={EsewaIcon}
                     />
                     <div className="text-md font-medium text-black">
                       eSewa - Mobile Wallet
@@ -80,7 +79,7 @@ function LoadBalanceComponent() {
                   </div>
                 </div>
               </div>
-              <MyFormSubmitButton label={"Confirm"} />
+              <MyButton name={"Confirm"} htmlType={"submit"} />
             </Form>
           </Formik>
         </MyModal>

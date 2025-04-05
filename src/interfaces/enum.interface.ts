@@ -8,11 +8,15 @@ export enum AppIconType {
   "WITHDRAW" = "WITHDRAW",
   "CLOSE_FILL" = "CLOSE_FILL",
   "CUSTOMER" = "CUSTOMER",
+  "SEND" = "SEND",
   "USER" = "USER",
+  "VENDOR" = "VENDOR",
+  "BADGE" = "BADGE",
   "KYC" = "KYC",
   "MORE_MENU" = "MORE_MENU",
   "RIGHT_ARROW" = "RIGHT_ARROW",
   "CONFIGURE" = "CONFIGURE",
+  "DELIVERY_TYPE" = "DELIVERY_TYPE",
   "NOTIFICATION" = "NOTIFICATION",
   "COUPON" = "COUPON",
   "REFERRAL" = "REFERRAL",
@@ -26,6 +30,7 @@ export enum AppIconType {
   "PRINT" = "PRINT",
   "ADD_BOX" = "ADD_BOX",
   "SEARCH" = "SEARCH",
+  "GOOGLE" = "GOOGLE",
   "RECEIPT" = "RECEIPT",
   "WEIGHT" = "WEIGHT",
   "TRANSFER" = "TRANSFER",
@@ -34,6 +39,7 @@ export enum AppIconType {
   RADIO_OFF = "RADIO_OFF",
   SUPPORT = "SUPPORT",
   REFRESH = "REFRESH",
+  COURIER_RATE = "COURIER_RATE",
 }
 
 export enum QueryNames {
