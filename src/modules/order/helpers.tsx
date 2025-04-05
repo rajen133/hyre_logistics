@@ -188,29 +188,23 @@ export const OrderFormik = {
     consignee: yup.object().shape({
       name: yup?.string().required(" "),
     }),
-    itemsCustomer: yup.array(),
+    itemsCustomer: yup.array().of(
+      yup.object().shape({
+        commodity: yup?.array().of(yup.string()),
+        description: yup?.string().required(" "),
+        quantityInBox: yup?.number().min(0, " ").required(" "),
+        length: yup?.number().min(0, " ").required(" "),
+        height: yup?.number().min(0, " ").required(" "),
+        breadth: yup?.number().min(0, " ").required(" "),
+        weight: yup?.number().min(0, " ").required(" "),
+      }),
+    ),
     shipper: yup.object().shape({
       phone: yup?.string().required(" "),
       name: yup?.string().required(" "),
       address: yup?.string().required(" "),
     }),
     specialInstructionByCustomer: yup?.string().required(" "),
-    tempPackageItem: yup.object().when((values, schema, options) => {
-      const isValidateTempPackageItem =
-        options?.parent?.validateTempPackageItem;
-      if (isValidateTempPackageItem) {
-        return schema.shape({
-          commodity: yup?.array().of(yup.string()).min(1, " "),
-          description: yup?.string().required(" "),
-          quantityInBox: yup?.number().min(0, " ").required(" "),
-          length: yup?.number().min(0, " ").required(" "),
-          height: yup?.number().min(0, " ").required(" "),
-          breadth: yup?.number().min(0, " ").required(" "),
-          weight: yup?.number().min(0, " ").required(" "),
-        });
-      }
-      return schema.shape({});
-    }),
   }),
   shipperValidationSchema: yup.object().shape({
     shipper: yup.object().shape({

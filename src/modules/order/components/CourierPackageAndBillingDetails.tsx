@@ -163,11 +163,10 @@ function CourierPackageAndBillingDetails({
             <span>Rs. {freightCharge?.orderAmount}</span>
           </div>
           <Alert
-            message="Payment info"
             description={
               "Price depends on weight and delivery type. Weight must be verified by the vendor. Payment will be processed only after the request is accepted by the vendor."
             }
-            type="info"
+            type="warning"
             showIcon
           />
           <MyButton htmlType={"submit"} name={"Confirm"} />

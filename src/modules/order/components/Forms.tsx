@@ -20,7 +20,7 @@ import {
 } from "utils";
 import { calculatePackageWeight, OrderFormik } from "../helpers";
 import { OptionContext } from "context";
-import { useApiManager, useAuthorization } from "hooks";
+import { useApiManager, useAuthorization, useScreenSize } from "hooks";
 import { ActivityContext, OrderContext } from "../context";
 
 export function PickupDetailsForm({
@@ -257,17 +257,21 @@ export function PackageForm({ prefix }: { prefix?: string }) {
   );
 }
 
-export function VendorPackageBulkForm() {
+export function VendorPackageBulkForm({
+  fieldName = "itemsVendor",
+}: {
+  fieldName: string;
+}) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const {
     options: { commodity },
   } = useContext(OptionContext);
+  const { isSmScreen } = useScreenSize();
   const stats = useMemo(() => {
     let totalVolWeight = 0,
       totalWeight = 0,
       totalChargeableWeight = 0;
-
-    values?.itemsVendor?.forEach((e) => {
+    values?.[fieldName]?.forEach((e) => {
       totalWeight += e?.weight;
       totalVolWeight += calcVolumetricWeight(e?.length, e?.breadth, e?.height);
       totalChargeableWeight += Math.max(
@@ -281,26 +285,119 @@ export function VendorPackageBulkForm() {
       totalWeight: totalWeight,
       totalChargeableWeight: totalChargeableWeight,
     };
-  }, [values?.itemsVendor]);
+  }, [values?.[fieldName]]);
   return (
     <FieldArray
-      name={"itemsVendor"}
+      name={fieldName}
       render={({ push, remove, insert }) => {
         const TableColumns: ITableColumns<IOrderItems>[] = [
           {
             title: "S.N.",
+            hidden: isSmScreen,
             render: (values, record, index) => {
               return <>{record?.serialNumber || index + 1}.</>;
             },
           },
           {
+            title: "Package",
+            hidden: !isSmScreen,
+            render: (values, record, index) => {
+              return (
+                <div className={"flex flex-col gap-2"}>
+                  <MyInput
+                    placeholder={"Enter description"}
+                    inputSize={"middle"}
+                    name={`${fieldName}.${index}.description`}
+                  />
+                  <MyInput
+                    placeholder={"Select commodities"}
+                    name={`${fieldName}.${index}.commodity`}
+                    inputSize={"middle"}
+                    inputType={"select"}
+                    options={getCommodityOptions(commodity)}
+                  />
+                  <div className={"grid grid-cols-3 gap-2 text-xs"}>
+                    <div className={"flex items-center gap-1 "}>
+                      <span className={"text-gray-500"}>L(cm):</span>
+                      <MyInput
+                        inputSize={"middle"}
+                        inputType={"number"}
+                        name={`${fieldName}.${index}.length`}
+                        placeholder={"0.00"}
+                      />
+                    </div>{" "}
+                    <div className={"flex items-center gap-1"}>
+                      <span className={"text-gray-500"}>B(cm):</span>
+                      <MyInput
+                        inputSize={"middle"}
+                        inputType={"number"}
+                        name={`${fieldName}.${index}.breadth`}
+                        placeholder={"0.00"}
+                      />
+                    </div>
+                    <div className={"flex items-center gap-1"}>
+                      <span className={"text-gray-500"}>H(cm):</span>
+                      <MyInput
+                        inputSize={"middle"}
+                        inputType={"number"}
+                        name={`${fieldName}.${index}.height`}
+                        placeholder={"0.00"}
+                      />
+                    </div>
+                  </div>{" "}
+                  <div className={"grid grid-cols-3 gap-2"}>
+                    <div className={"col-span-2"}>
+                      <div className={"flex items-center gap-1 text-xs"}>
+                        <span className={"text-gray-500 text-xs"}>
+                          WT. (KG.)
+                        </span>
+                        <div className={"w-full"}>
+                          <MyInput
+                            inputSize={"middle"}
+                            name={`${fieldName}.${index}.weight`}
+                            inputType={"number"}
+                            placeholder={"0.00"}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className={"flex items-center gap-2"}>
+                      <MyButton
+                        size={"small"}
+                        variant={"outlined"}
+                        color={"red"}
+                        iconType={AppIconType.DELETE}
+                        onClick={() => remove(index)}
+                      />
+                      <MyButton
+                        size={"small"}
+                        variant={"outlined"}
+                        color={"blue"}
+                        iconType={AppIconType.ADD}
+                        onClick={() =>
+                          insert(
+                            index + 1,
+                            OrderFormik.packageValues({
+                              serialNumber: values?.[fieldName]?.length + 1,
+                            }),
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            },
+          },
+          {
             title: "Description",
+            hidden: isSmScreen,
             render: (values, record, index) => {
               return (
                 <div className={"min-w-[200px]"}>
                   <MyInput
                     inputSize={"middle"}
-                    name={`itemsVendor.${index}.description`}
+                    name={`${fieldName}.${index}.description`}
                   />
                 </div>
               );
@@ -308,11 +405,12 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "Commodity",
+            hidden: isSmScreen,
             render: (values, record, index) => {
               return (
                 <div className={"min-w-[200px]"}>
                   <MyInput
-                    name={`itemsVendor.${index}.commodity`}
+                    name={`${fieldName}.${index}.commodity`}
                     inputSize={"middle"}
                     inputType={"select"}
                     options={getCommodityOptions(commodity)}
@@ -323,12 +421,14 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "L (cm.)",
+            hidden: isSmScreen,
+
             render: (values, record, index) => {
               return (
                 <MyInput
                   inputSize={"middle"}
                   inputType={"number"}
-                  name={`itemsVendor.${index}.length`}
+                  name={`${fieldName}.${index}.length`}
                   placeholder={"0.00"}
                 />
               );
@@ -336,12 +436,14 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "B (cm.)",
+            hidden: isSmScreen,
+
             render: (values, record, index) => {
               return (
                 <MyInput
                   inputSize={"middle"}
                   inputType={"number"}
-                  name={`itemsVendor.${index}.breadth`}
+                  name={`${fieldName}.${index}.breadth`}
                   placeholder={"0.00"}
                 />
               );
@@ -349,12 +451,14 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "H (cm.)",
+            hidden: isSmScreen,
+
             render: (values, record, index) => {
               return (
                 <MyInput
                   inputSize={"middle"}
                   inputType={"number"}
-                  name={`itemsVendor.${index}.height`}
+                  name={`${fieldName}.${index}.height`}
                   placeholder={"0.00"}
                 />
               );
@@ -362,11 +466,13 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "WT.",
+            hidden: isSmScreen,
+
             render: (values, record, index) => {
               return (
                 <MyInput
                   inputSize={"middle"}
-                  name={`itemsVendor.${index}.weight`}
+                  name={`${fieldName}.${index}.weight`}
                   inputType={"number"}
                   placeholder={"0.00"}
                 />
@@ -375,6 +481,8 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "Vol. WT.",
+            hidden: isSmScreen,
+
             render: (values, record, index) => {
               return `${calcVolumetricWeight(
                 record?.length,
@@ -385,6 +493,8 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "Chargeable WT.",
+            hidden: isSmScreen,
+
             render: (values, record, index) => {
               return `${
                 Math.max(
@@ -400,6 +510,7 @@ export function VendorPackageBulkForm() {
           },
           {
             title: "",
+            hidden: isSmScreen,
             render: (a, record, index) => {
               return (
                 <div className={"flex items-center gap-2"}>
@@ -419,7 +530,7 @@ export function VendorPackageBulkForm() {
                       insert(
                         index + 1,
                         OrderFormik.packageValues({
-                          serialNumber: values?.itemsVendor?.length + 1,
+                          serialNumber: values?.[fieldName]?.length + 1,
                         }),
                       )
                     }
@@ -433,11 +544,15 @@ export function VendorPackageBulkForm() {
           <div className={"flex flex-col gap-2"}>
             <div
               className={
-                "flex items-center gap-5 justify-between border-b pb-2 px-2"
+                "flex sm:items-center items-start sm:flex-row flex-col gap-2 justify-between border-b pb-2 px-2"
               }
             >
               <span className={"font-medium "}>Package Items</span>
-              <div className={"flex items-center gap-5"}>
+              <div
+                className={
+                  "flex items-center sm:gap-5 gap-x-5 gap-y-2 flex-wrap"
+                }
+              >
                 <div className={"flex items-center gap-2 text-xs "}>
                   <span>Total weight:</span>
                   <span
@@ -464,27 +579,29 @@ export function VendorPackageBulkForm() {
                 </div>
               </div>
             </div>
-            <div className={""}>
-              <MyTable columns={TableColumns} data={values?.itemsVendor} />
-              {values?.itemsVendor?.length < 1 && (
-                <div>
-                  <MyButton
-                    color={"blue"}
-                    variant={"outlined"}
-                    size={"middle"}
-                    name={"Add"}
-                    iconType={AppIconType.ADD}
-                    onClick={() =>
-                      push(
-                        OrderFormik.packageValues({
-                          serialNumber: 1,
-                        }),
-                      )
-                    }
-                  />
-                </div>
-              )}
-            </div>
+            <MyTable
+              // hideHeader={isSmScreen}
+              columns={TableColumns}
+              data={values?.[fieldName]}
+            />
+            {values?.[fieldName]?.length < 1 && (
+              <div>
+                <MyButton
+                  color={"blue"}
+                  variant={"outlined"}
+                  size={"middle"}
+                  name={"Add"}
+                  iconType={AppIconType.ADD}
+                  onClick={() =>
+                    push(
+                      OrderFormik.packageValues({
+                        serialNumber: 1,
+                      }),
+                    )
+                  }
+                />
+              </div>
+            )}
           </div>
         );
       }}
