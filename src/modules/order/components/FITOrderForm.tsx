@@ -52,7 +52,7 @@ function FitOrderForm() {
         <MyInput inputType={"checkbox"} label={"Is DOX?"} name={"isDox"} />
       </div>
 
-      <VendorPackageBulkForm />
+      <VendorPackageBulkForm fieldName={"itemsVendor"} />
       <div className={"grid grid-cols-[400px_auto_500px] gap-5"}>
         <div className={"flex flex-col gap-2"}>
           <div className={"flex flex-col gap-2"}>
