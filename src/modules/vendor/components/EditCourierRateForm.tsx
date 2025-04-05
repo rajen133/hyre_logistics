@@ -278,7 +278,7 @@ const InputFormComponent = ({
         <MyInput
           inputType={"number"}
           name={`${formIndexName}.baseCharge`}
-          label={"Base charge"}
+          label={"Handling Charge"}
           isRequired
           placeholder={"eg: 200"}
         />{" "}

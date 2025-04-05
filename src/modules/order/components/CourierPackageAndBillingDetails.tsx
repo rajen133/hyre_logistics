@@ -5,7 +5,7 @@ import {
   IFreightCharge,
   IUserPackageOrderPayload,
 } from "interfaces";
-import { getIconsHandler } from "utils";
+import { commaSeparator, getIconsHandler } from "utils";
 import { calculatePackageWeight, StepEnum } from "../helpers";
 import { OrderContext } from "../context";
 import { MyButton, UserProfileCard } from "components";
@@ -109,35 +109,35 @@ function CourierPackageAndBillingDetails({
           >
             <EditIcon />
           </div>
+          {/*<div className={`flex justify-between`}>*/}
+          {/*  <div>Approx. volumetric weight</div>*/}
+          {/*  <div className={"flex items-center gap-2"}>*/}
+          {/*    <WeightIcon />*/}
+          {/*    <div>{packageWeight?.totalVolWeight} kg.</div>*/}
+          {/*  </div>*/}
+          {/*</div>*/}
           <div className={`flex justify-between`}>
-            <div>Total approx. volumetric weight</div>
+            <div>Approx. Weight</div>
             <div className={"flex items-center gap-2"}>
               <WeightIcon />
-              <div>{packageWeight?.totalVolWeight} kg.</div>
+              <div>{packageWeight?.totalWeight} K.G.</div>
             </div>
           </div>
-          <div className={`flex justify-between`}>
-            <div>Total approx. weight</div>
-            <div className={"flex items-center gap-2"}>
-              <WeightIcon />
-              <div>{packageWeight?.totalWeight} kg.</div>
-            </div>
-          </div>{" "}
-          <div className={`flex justify-between`}>
-            <div>Total approx. chargeable weight</div>
-            <div className={"flex items-center gap-2"}>
-              <WeightIcon />
-              <div>
-                {Math.max(
-                  packageWeight?.totalWeight,
-                  packageWeight?.totalVolWeight,
-                )}{" "}
-                kg.
-              </div>
-            </div>
-          </div>
+          {/*<div className={`flex justify-between`}>*/}
+          {/*  <div>Approx. chargeable weight</div>*/}
+          {/*  <div className={"flex items-center gap-2"}>*/}
+          {/*    <WeightIcon />*/}
+          {/*    <div>*/}
+          {/*      {Math.max(*/}
+          {/*        packageWeight?.totalWeight,*/}
+          {/*        packageWeight?.totalVolWeight,*/}
+          {/*      )}{" "}*/}
+          {/*      kg.*/}
+          {/*    </div>*/}
+          {/*  </div>*/}
+          {/*</div>*/}
           <div className={`flex justify-between `}>
-            <div>Total packages</div>
+            <div>Total Packages</div>
             <div className={"flex items-center gap-2"}>
               <div>{values?.itemsCustomer?.length}</div>
             </div>
@@ -148,19 +148,19 @@ function CourierPackageAndBillingDetails({
         <div
           className={`flex flex-col gap-2  p-3 border-t  text-gray-500 text-sm`}
         >
-          <div className={"grid grid-cols-[1fr_50px]"}>
-            <span className={""}>Base charge</span>
-            <span>Rs. {freightCharge?.baseCharge}</span>
+          <div className={"grid grid-cols-[1fr_100px] pb-2"}>
+            <span>Freight Charge</span>
+            <span>Rs. {commaSeparator(freightCharge?.freightCharge)}</span>
           </div>
-          <div className={"grid grid-cols-[1fr_50px] pb-2"}>
-            <span>Freight charge</span>
-            <span>Rs. {freightCharge?.freightCharge}</span>
+          <div className={"grid grid-cols-[1fr_100px]"}>
+            <span className={""}>Handling Charge</span>
+            <span>Rs. {commaSeparator(freightCharge?.baseCharge)}</span>
           </div>
           <div
-            className={"grid grid-cols-[1fr_50px] border-t py-2 text-primary"}
+            className={"grid grid-cols-[1fr_100px] border-t py-2 text-primary"}
           >
-            <span>Total freight charge</span>
-            <span>Rs. {freightCharge?.orderAmount}</span>
+            <span>Total Shipping Charge</span>
+            <span>Rs. {commaSeparator(freightCharge?.orderAmount)}</span>
           </div>
           <Alert
             description={

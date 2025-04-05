@@ -53,6 +53,7 @@ const EntityDetailsComponent = ({
         DisplayDetails = {
           Name: `${details?.customer?.name?.first || ""} ${details?.customer?.name?.last || ""}`,
           Phone: details?.customer?.phone || "N/A",
+          Email: details?.customer?.email || "N/A",
         };
         break;
       case "shipper":

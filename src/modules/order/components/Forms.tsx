@@ -60,7 +60,6 @@ export function PickupDetailsForm({
           inputType={"text-area"}
           placeholder={"Enter instruction"}
           label={"Instruction"}
-          isRequired
         />
       </div>
     </div>
@@ -112,8 +111,8 @@ export function ConsigneeForm() {
           />{" "}
           <MyInput
             name={`consignee.address.county`}
-            placeholder={"Enter county"}
-            label={"County"}
+            placeholder={"Enter state"}
+            label={"State"}
           />{" "}
           <MyInput
             name={`consignee.address.postalCode`}
@@ -974,7 +973,7 @@ export function ManageConsigneeDetails() {
           iconType={AppIconType.ADD}
           variant={"text"}
           color={"blue"}
-          name={"Add consignee details"}
+          name={"Add receiver details"}
         />
       )}
       {isOpen && (
@@ -1031,11 +1030,11 @@ export function ManageShipperDetails() {
           iconType={AppIconType.ADD}
           variant={"text"}
           color={"blue"}
-          name={"Add shipper details"}
+          name={"Add sender details"}
         />
       )}
       {isOpen && (
-        <MyModal title={"Shipper Details"} onCancel={() => setOpen(false)}>
+        <MyModal title={"Sender Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
             <ShipperForm />
             <MyButton name={"Submit"} color={"blue"} onClick={onSubmit} />
@@ -1278,7 +1277,7 @@ export const FITBillingForm = () => {
       </FieldArray>
       <div className={"p-2 pt-0 border-b "}>
         <div className={"grid grid-cols-[1fr_100px] "}>
-          <span className={""}>Base charge</span>
+          <span className={""}>Handling charge</span>
           <span>Rs. {freightCharge?.baseCharge || 0}</span>
         </div>
         <div className={"grid grid-cols-[1fr_100px] pt-2"}>

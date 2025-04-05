@@ -204,7 +204,7 @@ export const OrderFormik = {
       name: yup?.string().required(" "),
       address: yup?.string().required(" "),
     }),
-    specialInstructionByCustomer: yup?.string().required(" "),
+    // specialInstructionByCustomer: yup?.string().required(" "),
   }),
   shipperValidationSchema: yup.object().shape({
     shipper: yup.object().shape({
@@ -263,5 +263,5 @@ export const CanPay = (order: IOrder) => {
   const statusOrder = VALID_STATUS_TRANSITIONS?.[order?.status]?.order;
   const isFreightFinal = order?.isFreightFinal;
   const hasPaid = order?.payment.hasPaid;
-  return statusOrder === 12 && !hasPaid && isFreightFinal;
+  return statusOrder >= 11 && statusOrder <= 14 && !hasPaid && isFreightFinal;
 };

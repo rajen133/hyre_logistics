@@ -27,17 +27,18 @@ function CheckoutTab({ nextStepHandler }: IProps) {
         <div className={"border rounded-md flex flex-col  w-full"}>
           <PickupDetailsForm />
         </div>
+
         <div className={"flex flex-col gap-3"}>
           <span className={" text-gray-500"}>
-            Consignee Details<span className={"text-red-500"}> *</span>
-          </span>
-          <ManageConsigneeDetails />
-        </div>{" "}
-        <div className={"flex flex-col gap-3"}>
-          <span className={" text-gray-500"}>
-            Shipper Details <span className={"text-red-500"}> *</span>
+            Sender Details <span className={"text-red-500"}> *</span>
           </span>
           <ManageShipperDetails />
+        </div>
+        <div className={"flex flex-col gap-3"}>
+          <span className={" text-gray-500"}>
+            Receiver Details<span className={"text-red-500"}> *</span>
+          </span>
+          <ManageConsigneeDetails />
         </div>
       </div>
       <div>

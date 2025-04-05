@@ -81,11 +81,7 @@ function EditKYC() {
               />
             </div>
 
-            <MyFile
-              isRequired
-              label={"Profile Image"}
-              name={"displayPicture"}
-            />
+            <MyFile label={"Profile Image"} name={"displayPicture"} />
           </div>
 
           <div className={"flex flex-col gap-4"}>
@@ -104,7 +100,6 @@ function EditKYC() {
                   inputType={"date"}
                   label={"Date of birth"}
                   maxDate={moment().subtract(16, "year").toISOString()}
-                  isRequired
                 />
                 <div className={"text-gray-400 text-xs mt-1"}>
                   The minimum age requirement is 16 years.
@@ -114,34 +109,34 @@ function EditKYC() {
                 <MyFile name={"frontImage"} label={"Front Image"} isRequired />
                 <MyFile name={"backImage"} label={"Back Image"} isRequired />
               </div>
-              <MyInput
-                name={"documentNumber"}
-                inputType={"text"}
-                label={"Document number"}
-                placeholder={"Enter document number"}
-                isRequired
-              />
-              <MyInput
-                name={"issuedPlace"}
-                inputType={"text"}
-                label={"Issued place"}
-                placeholder={"Enter issued place"}
-                isRequired
-              />{" "}
-              <MyInput
-                maxDate={moment().toISOString()}
-                name={"issuedDate"}
-                inputType={"date"}
-                label={"Issued date"}
-                isRequired
-              />{" "}
-              <MyInput
-                minDate={moment().subtract(1, "day").toISOString()}
-                name={"expiryDate"}
-                inputType={"date"}
-                label={"Expiry date"}
-                isRequired
-              />
+              {/*<MyInput*/}
+              {/*  name={"documentNumber"}*/}
+              {/*  inputType={"text"}*/}
+              {/*  label={"Document number"}*/}
+              {/*  placeholder={"Enter document number"}*/}
+              {/*  isRequired*/}
+              {/*/>*/}
+              {/*<MyInput*/}
+              {/*  name={"issuedPlace"}*/}
+              {/*  inputType={"text"}*/}
+              {/*  label={"Issued place"}*/}
+              {/*  placeholder={"Enter issued place"}*/}
+              {/*  isRequired*/}
+              {/*/>{" "}*/}
+              {/*<MyInput*/}
+              {/*  maxDate={moment().toISOString()}*/}
+              {/*  name={"issuedDate"}*/}
+              {/*  inputType={"date"}*/}
+              {/*  label={"Issued date"}*/}
+              {/*  isRequired*/}
+              {/*/>{" "}*/}
+              {/*<MyInput*/}
+              {/*  minDate={moment().subtract(1, "day").toISOString()}*/}
+              {/*  name={"expiryDate"}*/}
+              {/*  inputType={"date"}*/}
+              {/*  label={"Expiry date"}*/}
+              {/*  isRequired*/}
+              {/*/>*/}
             </div>
           </div>
           <MyFormSubmitButton />

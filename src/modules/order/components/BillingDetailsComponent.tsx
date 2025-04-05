@@ -39,11 +39,17 @@ function BillingDetailsComponent({
     details?.isSelfDrop;
 
   const VendorBillingDetails = {
-    "Total Base Charge": details?.payment?.commission?.totalBaseCharge,
-    "Commission on Weight": details?.payment?.commission?.commissionOnWeight,
-    "Total Commission": details?.payment?.commission?.totalCommission,
-    "Vendor Payment": details?.payment?.vendorPayment,
-    "Hyre Payment": details?.payment?.hyrePayment,
+    "Total Base Charge": commaSeparator(
+      details?.payment?.commission?.totalBaseCharge,
+    ),
+    "Commission on Weight": commaSeparator(
+      details?.payment?.commission?.commissionOnWeight,
+    ),
+    "Total Commission": commaSeparator(
+      details?.payment?.commission?.totalCommission,
+    ),
+    "Vendor Payment": commaSeparator(details?.payment?.vendorPayment),
+    "Hyre Payment": commaSeparator(details?.payment?.hyrePayment),
   };
 
   const discountAmount = () => {

@@ -24,16 +24,16 @@ export const KYCFormik = {
   },
   validationSchema: yup.object().shape({
     legalName: yup.string().required(" "),
-    displayPicture: yup.string().required(" "),
+    // displayPicture: yup.string().required(" "),
     gender: yup.string().required(" "),
-    dateOfBirth: yup.string().required(" "),
+    // dateOfBirth: yup.string().required(" "),
     documentType: yup.string().required(" "),
-    documentNumber: yup.string().required(" "),
+    // documentNumber: yup.string().required(" "),
     frontImage: yup.string().required(" "),
     backImage: yup.string().required(" "),
-    issuedPlace: yup.string().required(" "),
-    issuedDate: yup.string().required(" "),
-    expiryDate: yup.string().required(" "),
+    // issuedPlace: yup.string().required(" "),
+    // issuedDate: yup.string().required(" "),
+    // expiryDate: yup.string().required(" "),
   }),
 };
 
