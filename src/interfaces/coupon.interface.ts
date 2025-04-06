@@ -1,9 +1,5 @@
 import { IAuditMetadata } from "./utils.interface";
-
-export enum ServiceEnum {
-  HYRE = "HYRE",
-  HYRE_CARGO = "HYRE_CARGO",
-}
+import { ServiceEnum } from "./cargo.interface";
 
 export enum CouponDiscountTypeEnum {
   FLAT = "FLAT",

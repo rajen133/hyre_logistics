@@ -1,5 +1,5 @@
 import { IAuditMetadata } from "./utils.interface";
-import { ServiceEnum } from "./coupon.interface";
+import { ServiceEnum } from "interfaces";
 import { UserType } from "./enum.interface";
 import { IUser } from "./user.interface";
 

@@ -3,7 +3,7 @@ const ApiConfig = {
     default: "https://hyre.evolv.world",
   },
   production: {
-    default: import.meta.env.VITE_API_URL,
+    default: import.meta.env.VITE_API_URL as string,
   },
 };
 
