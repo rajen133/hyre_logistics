@@ -13,7 +13,13 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
-import { AppIconType, IOrder, QueryNames, UserType } from "interfaces";
+import {
+  AppIconType,
+  IOrder,
+  PackageStatusEnum,
+  QueryNames,
+  UserType,
+} from "interfaces";
 import {
   capitalizeFirstLetter,
   getIconsHandler,
@@ -83,7 +89,7 @@ function ActivityPage() {
   return (
     <PageTemplate
       backLink={PageLinks.dashboard.list}
-      title={isAdmin ? "Orders" : "Activity"}
+      title={isUser ? "Activity" : "Orders"}
     >
       <div className={"flex flex-col gap-2 h-full overflow-y-scroll"}>
         <div className={"flex items-center justify-center"}>
@@ -167,6 +173,12 @@ const ActivityCard = ({
   isActive?: boolean;
 }) => {
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
+  const { currentRole } = useAuthorization();
+  const isVendor = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
+  const statusLabel =
+    isVendor && details?.status === PackageStatusEnum.SHIPMENT_ORDERED
+      ? "Order request"
+      : capitalizeFirstLetter(details?.status);
   return (
     <div
       onClick={onClick}
@@ -182,7 +194,7 @@ const ActivityCard = ({
           }}
           className={`text-white p-1 px-2  text-xs rounded-md`}
         >
-          {capitalizeFirstLetter(details?.status)}
+          {statusLabel}
         </div>
       </div>
       {/*src-dest country*/}

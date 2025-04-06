@@ -1,6 +1,7 @@
 import {
   CouponDiscountTypeEnum,
   IBadge,
+  ICommodity,
   ICoupon,
   IDeliveryType,
   ServiceEnum,
@@ -22,6 +23,21 @@ export const DeliveryTypeFormik = {
     description: yup.string().required(" "),
     icon: yup.string(),
     benefits: yup.array().of(yup.string()),
+  }),
+};
+export const CommodityFormik = {
+  initialValue: (values?: Partial<ICommodity>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      name: values?.name,
+      description: values?.description,
+      tags: values?.tags || [],
+      isFragile: values?.isFragile || false,
+      parent: values?.parent,
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required(" "),
   }),
 };
 export const BadgeFormik = {

@@ -7,7 +7,12 @@ import {
   UserProfileCard,
 } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, ITableColumns, IVendor } from "interfaces";
+import {
+  AppIconType,
+  ITableColumns,
+  IVendor,
+  VendorUserTypeEnum,
+} from "interfaces";
 import { VendorContext } from "../context";
 import { useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -50,6 +55,23 @@ function VendorPage() {
     {
       title: "Email",
       dataIndex: "primaryEmail",
+    },
+    {
+      title: "Vendor ID",
+      dataIndex: "vendorID",
+      render: (value, record) => {
+        return record?.vendorID || "N/A";
+      },
+    },
+    {
+      title: "Type",
+      dataIndex: "vendorType",
+      render: (value, record) => {
+        return record?.vendorType ===
+          VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR
+          ? "International Vendor"
+          : "Domestic Vendor";
+      },
     },
     {
       title: "Featured",

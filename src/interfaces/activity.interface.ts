@@ -21,6 +21,7 @@ export interface IActivityTimeline {
   _id: string;
 }
 export interface IPickupAgent {
+  vendor?: IVendor;
   name: string;
   remarks: string;
   email: string;

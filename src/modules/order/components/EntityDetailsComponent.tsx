@@ -21,7 +21,9 @@ const EntityDetailsComponent = ({
     "consignee" | "user" | "shipper" | "pickupAgent" | "order" | "invoice"
   >(isUser ? "consignee" : "user");
 
-  const { showPickupAgentInfo } = getEditableFields(details?.status);
+  const showPickupAgentInfo =
+    getEditableFields(details?.status)?.showPickupAgentInfo &&
+    (details?.pickupAgent?.name || details?.pickupAgent?.vendor);
 
   const Details = () => {
     let DisplayDetails = {};
@@ -79,6 +81,7 @@ const EntityDetailsComponent = ({
         break;
       case "pickupAgent":
         DisplayDetails = {
+          Vendor: details?.pickupAgent?.vendor?.legalName || "N/A",
           Name: details?.pickupAgent?.name || "N/A",
           Phone: details?.pickupAgent?.phone || "N/A",
           Email: details?.pickupAgent?.email || "N/A",
@@ -156,10 +159,11 @@ const EntityDetailsComponent = ({
               key: "order",
               label: "Order info",
             },
-            !isUser && {
-              key: "invoice",
-              label: "Invoice info",
-            },
+            !isUser &&
+              details?.invoice?.items?.length > 0 && {
+                key: "invoice",
+                label: "Invoice info",
+              },
             !isUser && {
               key: "user",
               label: "User info",

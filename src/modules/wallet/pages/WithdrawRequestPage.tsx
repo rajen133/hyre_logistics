@@ -1,11 +1,13 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
   MyButton,
+  MyFile,
   MyInput,
   MyModal,
   MySegmented,
   MyTable,
   PageTemplate,
+  ViewFile,
   Wallet,
 } from "components";
 import {
@@ -19,7 +21,7 @@ import moment from "moment";
 import { Outlet } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { WithdrawContext } from "context";
-import { capitalizeFirstLetter, StatusColor } from "utils";
+import { capitalizeFirstLetter, commaSeparator, StatusColor } from "utils";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
 
@@ -120,6 +122,20 @@ function WithdrawRequestPage() {
               <div className={"text-black"}>
                 {record?.adminRemarks || "N/A"}
               </div>
+            </div>{" "}
+            <div className={"flex flex-col gap-1 border-t mt-2 pt-2"}>
+              <div className={"text-xs text-gray-500"}>Proof of payments</div>
+              <div className={"text-black"}>
+                {record?.proofOfPayment &&
+                record?.proofOfPayment?.length > 0 ? (
+                  <ViewFile
+                    className={"max-w-[40px] max-h-[40px] rounded-md"}
+                    name={record?.proofOfPayment}
+                  />
+                ) : (
+                  <>N/A</>
+                )}
+              </div>
             </div>
             {record?.status === GeneralStatusEnum.PENDING && isAdmin && (
               <div className={"w-full mt-2"}>
@@ -190,7 +206,7 @@ function WithdrawRequestPage() {
       title: "Requested Amount",
       hidden: isSmScreen,
       render: (value, record) => {
-        return `Rs. ${record?.requestedAmount}`;
+        return `Rs. ${commaSeparator(record?.requestedAmount)}`;
       },
     },
     {
@@ -200,7 +216,21 @@ function WithdrawRequestPage() {
         return (
           <span
             className={`${isAdmin ? "text-red-500" : "text-green-500"}`}
-          >{`Rs. ${record?.withdrawAmount}`}</span>
+          >{`Rs. ${commaSeparator(record?.withdrawAmount)}`}</span>
+        );
+      },
+    },
+    {
+      title: "Proof of Payment",
+      hidden: isSmScreen,
+      render: (value, record) => {
+        return record?.proofOfPayment && record?.proofOfPayment?.length > 0 ? (
+          <ViewFile
+            className={"max-w-[40px] max-h-[40px] rounded-md"}
+            name={record?.proofOfPayment}
+          />
+        ) : (
+          <div>N/A</div>
         );
       },
     },
@@ -267,6 +297,7 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
         id: values?.id,
         remarks: values?.remarks,
         amount: values?.amount,
+        proofOfPayment: [values?.proofOfPayment],
       },
       {
         onSuccess: async () => {
@@ -295,6 +326,7 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
               id: record?._id,
               amount: record?.requestedAmount,
               type: "accept",
+              proofOfPayment: "",
             }}
             onSubmit={onSubmitHandler}
           >
@@ -325,6 +357,7 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
                     inputType={"text-area"}
                     label={"Remarks"}
                   />
+                  <MyFile name={"proofOfPayment"} label={"Proof of payment"} />
                   <MyButton name={"Approve"} htmlType={"submit"} />
                   <MyButton
                     name={"Reject"}

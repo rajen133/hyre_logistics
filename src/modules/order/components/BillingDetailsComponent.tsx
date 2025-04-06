@@ -39,7 +39,7 @@ function BillingDetailsComponent({
     details?.isSelfDrop;
 
   const VendorBillingDetails = {
-    "Total Base Charge": commaSeparator(
+    "Total Handling Charge": commaSeparator(
       details?.payment?.commission?.totalBaseCharge,
     ),
     "Commission on Weight": commaSeparator(
@@ -72,14 +72,14 @@ function BillingDetailsComponent({
   );
 
   const BillDetails = {
-    "Base charge": (
+    "Handling Charge": (
       <span>Rs. {commaSeparator(details?.payment?.baseCharge)}</span>
     ),
-    "Freight charge": (
+    "Freight Charge": (
       <span>Rs. {commaSeparator(details?.payment?.freightCharge)}</span>
     ),
     ...chargesObject,
-    "Discount amount": (
+    "Discount Amount": (
       <span className={"text-red-500"}>
         Rs. {commaSeparator(discountAmount())}
       </span>

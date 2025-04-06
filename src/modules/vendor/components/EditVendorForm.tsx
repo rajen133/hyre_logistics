@@ -1,8 +1,9 @@
 import React, { useContext } from "react";
 import { MyInput } from "components";
 import { MyFile } from "components";
-import { getBadgeOptions } from "utils";
+import { capitalizeFirstLetter, getBadgeOptions } from "utils";
 import { OptionContext } from "context";
+import { VendorUserTypeEnum } from "interfaces";
 
 function EditVendorForm() {
   const {
@@ -11,6 +12,28 @@ function EditVendorForm() {
   return (
     <div className={"flex flex-col gap-10"}>
       <div className={"grid grid-cols-2 gap-5"}>
+        <MyInput
+          name={"vendorID"}
+          label={"Vendor ID"}
+          placeholder={"Enter vendor id"}
+        />
+        <MyInput
+          name={"vendorType"}
+          label={"Vendor Type"}
+          inputType={"select"}
+          options={[
+            {
+              label: capitalizeFirstLetter("INTERNATIONAL CARGO"),
+              value: VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR,
+            },
+            {
+              label: capitalizeFirstLetter("DOMESTIC_LOGISTIC"),
+              value: VendorUserTypeEnum.DOMESTIC_LOGISTIC_VENDOR,
+            },
+          ]}
+          placeholder={"Eg: Hyre cargo pvt. ltd."}
+          isRequired
+        />
         <MyInput
           name={"name"}
           label={"Name"}
@@ -22,7 +45,7 @@ function EditVendorForm() {
           label={"Legal name"}
           placeholder={"Eg: Hyre cargo pvt. ltd."}
           isRequired
-        />
+        />{" "}
         <MyFile label={"Display Image"} name={"displayPicture"} />
         <MyFile label={"Logo"} name={"logo"} />
         <MyInput

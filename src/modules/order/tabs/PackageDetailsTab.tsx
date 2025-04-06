@@ -6,7 +6,7 @@ import {
   CourierPackageAndBillingDetails,
   PackageForm,
   PackageItemDetails,
-  VendorPackageBulkForm,
+  PackageBulkForm,
 } from "../components";
 import { OrderFormik, StepEnum } from "../helpers";
 import { useScreenSize } from "hooks";
@@ -33,7 +33,7 @@ function PackageDetailsTab({ nextStepHandler }: IProps) {
         nextStepHandler={nextStepHandler}
         showCourierDetails
       />
-      <VendorPackageBulkForm fieldName={"itemsCustomer"} />
+      <PackageBulkForm hideOptionalFields fieldName={"itemsCustomer"} />
       <div
         className={
           "flex sm:flex-row  sm:gap-5 gap-2 flex-col-reverse sm:justify-end"

@@ -5,7 +5,7 @@ import {
   ManageConsigneeDetails,
   ManageShipperDetails,
   SourceDestinationCountryForm,
-  VendorPackageBulkForm,
+  PackageBulkForm,
 } from "./Forms";
 import { MyInput } from "components";
 
@@ -19,6 +19,7 @@ function FitOrderForm() {
           label={"Booked Date"}
           name={"bookedDate"}
         />
+        <SourceDestinationCountryForm />
         <MyInput
           inputSize={"middle"}
           inputType={"text"}
@@ -46,13 +47,11 @@ function FitOrderForm() {
           label={"Carrier"}
           name={"carrier"}
         />
-        <SourceDestinationCountryForm />
       </div>
       <div className={"flex gap-5 justify-end"}>
         <MyInput inputType={"checkbox"} label={"Is DOX?"} name={"isDox"} />
       </div>
-
-      <VendorPackageBulkForm fieldName={"itemsVendor"} />
+      <PackageBulkForm fieldName={"itemsVendor"} />
       <div className={"grid grid-cols-[400px_auto_500px] gap-5"}>
         <div className={"flex flex-col gap-2"}>
           <div className={"flex flex-col gap-2"}>

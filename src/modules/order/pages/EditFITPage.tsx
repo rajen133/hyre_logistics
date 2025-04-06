@@ -50,7 +50,7 @@ function EditFITPage() {
   return (
     <PageTemplate
       backLink={PageLinks.dashboard.list}
-      title={ID ? "Edit FIT" : "Create FIT"}
+      title={ID ? "Edit Order" : "Create FIT"}
     >
       <Formik
         enableReinitialize

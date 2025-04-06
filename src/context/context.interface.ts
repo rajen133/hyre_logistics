@@ -26,6 +26,7 @@ export interface IOptionContext {
     commodity: ICommodity[];
     deliveryTypes: IDeliveryType[];
     coupons: ICoupon[];
+    deliveryPartner: IVendor[];
   };
   optionObject: {
     vendorObject: Record<string, IVendor>;
@@ -36,6 +37,7 @@ export interface IOptionContext {
   };
   handlers: {
     getVendorOptions(): Promise<void>;
+    getDeliveryPartnerOptions(): Promise<void>;
     getCouponOptions(): Promise<void>;
     getCommodityOptions(): Promise<void>;
     getBadgeOptions(): Promise<void>;

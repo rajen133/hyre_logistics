@@ -16,7 +16,7 @@ import {
 export const getVendorOptions = (options: IVendor[]): ISelectOption[] => {
   return options?.map((e) => {
     return {
-      label: e?.name,
+      label: e?.legalName || e?.name,
       value: e?._id,
     };
   });

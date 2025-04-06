@@ -26,6 +26,7 @@ function Init({ children }) {
       getVendorOptions,
       getCouponOptions,
       getCommodityOptions,
+      getDeliveryPartnerOptions,
     },
   } = useContext(OptionContext);
   const { getListHandler: getConsigneeHandler } = useContext(ConsigneeContext);
@@ -45,12 +46,16 @@ function Init({ children }) {
       if (!isAuthenticated) return;
       const isAdmin = currentRole === UserType.HYRE;
       const isUser = currentRole === UserType.USER;
+      const isCargo = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
       await Promise.all([
         ...(isAdmin
           ? [getBadgeOptions(), getVendorOptions(), getDeliveryTypeOptions()]
-          : isUser
-            ? [getConsigneeHandler()]
-            : []),
+          : isAdmin || isCargo
+            ? [getDeliveryPartnerOptions()]
+            : isUser
+              ? [getConsigneeHandler()]
+              : []),
+
         getCommodityOptions(),
         getCouponOptions(),
         getMyWalletHandler(),

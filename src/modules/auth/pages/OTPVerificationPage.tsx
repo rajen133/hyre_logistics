@@ -5,7 +5,7 @@ import { AuthContext } from "../context";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
-import { QueryNames } from "interfaces";
+import { QueryNames, UserType } from "interfaces";
 
 function OTPVerificationPage() {
   const { validateOTPHandler } = useContext(AuthContext);
@@ -18,8 +18,9 @@ function OTPVerificationPage() {
   const onSubmitHandler = async (values: any) => {
     await validateOTPHandler(values, {
       onSuccess: async (res: any) => {
-        const isSignup = res?.signup;
-        isSignup && navigate(PageLinks.referral.apply);
+        res?.signup &&
+          res?.userType === UserType.USER &&
+          navigate(PageLinks.referral.apply);
       },
     });
   };

@@ -17,8 +17,10 @@ export const OptionContext = createContext<IOptionContext>({
     deliveryTypes: [],
     commodity: [],
     coupons: [],
+    deliveryPartner: [],
   },
   handlers: {
+    async getDeliveryPartnerOptions() {},
     async getCouponOptions() {},
     async getDeliveryTypeOptions() {},
     async getBadgeOptions() {},
@@ -28,6 +30,7 @@ export const OptionContext = createContext<IOptionContext>({
 });
 
 export default function OptionContextProvider({ children }) {
+  const [deliveryPartner, setDeliveryPartner] = useState([]);
   const [badges, setBadge] = useState([]);
   const [vendors, setVendors] = useState([]);
   const [deliveryTypes, setDeliveryTypes] = useState([]);
@@ -42,6 +45,15 @@ export default function OptionContextProvider({ children }) {
   const { getApi } = Api();
   // Handlers
   const handlers = {
+    async getDeliveryPartnerOptions() {
+      try {
+        const res = await getApi(ApiUrl.vendor.get_deliveryPartner);
+        const lists = res?.data?.docs;
+        setDeliveryPartner(lists);
+      } catch (err) {
+      } finally {
+      }
+    },
     async getDeliveryTypeOptions() {
       try {
         const res = await getApi(ApiUrl.deliveryType.get_lists);
@@ -129,7 +141,14 @@ export default function OptionContextProvider({ children }) {
           commodityObject,
           couponObject,
         },
-        options: { badges, vendors, deliveryTypes, commodity, coupons },
+        options: {
+          badges,
+          vendors,
+          deliveryTypes,
+          commodity,
+          coupons,
+          deliveryPartner,
+        },
         handlers,
       }}
     >

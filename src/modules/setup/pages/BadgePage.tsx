@@ -90,6 +90,9 @@ function BadgePage() {
       titleRightButton={
         <>
           <MyButton
+            name={"Add"}
+            size={"middle"}
+            variant={"outlined"}
             onClick={() => navigate(PageLinks.badge.create)}
             iconType={AppIconType.ADD}
           />

@@ -8,7 +8,7 @@ import { PageLinks } from "constant";
 import * as yup from "yup";
 import Logo from "assets/logo.jpg";
 import { useAuthorization } from "hooks";
-import { capitalizeFirstLetter } from "utils";
+import { capitalizeFirstLetter, getIconsHandler } from "utils";
 
 function LoginPage() {
   const { loginHandler, googleSignInHandler } = useContext(AuthContext);
@@ -43,7 +43,8 @@ function LoginPage() {
       });
     }
   };
-  const TermsUrl = (import.meta.env.VITE_TERMS_CONDIITON_URL as string) || "";
+  const TermsUrl = (import.meta.env.VITE_TERMS_CONDITION_URL as string) || "";
+  const UserIcon = getIconsHandler(AppIconType.USER);
   const onSwitchUser = () => {
     query.set(
       QueryNames.USER_TYPE,
@@ -91,10 +92,17 @@ function LoginPage() {
               }
             >
               <div className={"flex flex-col"}>
+                <span className={"font-bold text-red-500 text-lg"}>
+                  Login as a{" "}
+                  {values?.userType === UserType.INTERNATIONAL_CARGO_VENDOR
+                    ? "Courier Staff"
+                    : values?.userType === UserType.USER
+                      ? "User"
+                      : "Admin"}
+                </span>
                 <span className={"font-bold text-xl"}>Welcome to Hyre.</span>
                 <span className={"text-gray-500 text-sm"}>
-                  Please sign in or signup below:{" "}
-                  {capitalizeFirstLetter(values?.userType)} login
+                  Please sign in or signup below
                 </span>
               </div>
               <div className={"flex flex-col gap-5"}>
@@ -140,7 +148,7 @@ function LoginPage() {
 
                 <div className={"flex justify-center"}>
                   <span className={"text-sm text-gray-500 text-center"}>
-                    By signing up you are agree to the{" "}
+                    By signing up you agree to the{" "}
                     <a
                       href={TermsUrl}
                       target={"_blank"}
@@ -155,11 +163,20 @@ function LoginPage() {
           );
         }}
       </Formik>
-      <div className={"flex  justify-center bg-gray-100 w-full py-2 px-5"}>
-        <div onClick={onSwitchUser} className={"cursor-pointer text-sm "}>
-          Login as:{" "}
-          <span className={"text-blue-600"}>
-            {userType === UserType.USER ? "Cargo" : "User"}
+      <div
+        onClick={onSwitchUser}
+        className={
+          "flex  justify-center bg-gray-100 w-full py-2 px-5 select-none cursor-pointer"
+        }
+      >
+        <div
+          className={
+            "flex items-center cursor-pointer text-sm gap-2 font-medium"
+          }
+        >
+          <UserIcon />
+          <span>
+            Login as a {userType === UserType.USER ? "Courier Staff" : "User"}
           </span>
         </div>
       </div>

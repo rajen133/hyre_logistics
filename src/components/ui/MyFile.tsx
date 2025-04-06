@@ -19,6 +19,7 @@ export default function MyFile({ ...props }: IFile) {
   } = useAppContext();
   const AddIcon = getIconsHandler(AppIconType.ADD);
   const DeleteIcon = getIconsHandler(AppIconType.DELETE);
+  // TODO: Handler multiple case.
   const changeHandler = async (e: any) => {
     try {
       setLoading(true);

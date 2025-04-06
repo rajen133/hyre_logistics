@@ -45,6 +45,7 @@ export default {
     delete_remove: (id: string) => `/api/v1/badge/delete/${id}`,
   },
   vendor: {
+    get_deliveryPartner: "/api/v1/vendor/delivery-partner",
     get_lists: "/api/v1/vendor/",
     get_details: (id: string) => `/api/v1/vendor/detail/${id}`,
     post_save: "/api/v1/vendor/",

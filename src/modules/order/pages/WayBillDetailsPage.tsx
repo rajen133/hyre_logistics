@@ -9,11 +9,7 @@ import {
 import { OrderContext } from "../context";
 import { AppIconType, QueryNames } from "interfaces";
 import { Form, Formik } from "formik";
-import {
-  EntityDetailsComponent,
-  TimelineComponent,
-  VendorAndTripDetails,
-} from "../components";
+import { TimelineComponent, VendorAndTripDetails } from "../components";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLinks } from "constant";
 
@@ -69,19 +65,17 @@ function WaybillDetailsPage() {
         ) : !waybillDetails ? (
           <EmptyMessageComponent message={"No data found"} />
         ) : (
-          <div
-            className={"grid sm:grid-cols-2 grid-cols-1 gap-2 sm:px-10 px-2"}
-          >
-            <div className={"flex flex-col gap-2"}>
-              <EntityDetailsComponent viewable details={waybillDetails} />
-              <MyButton
-                variant={"solid"}
-                block={true}
-                onClick={() => navigate(PageLinks.activity.waybillDetails)}
-                iconType={AppIconType.LOGOUT}
-                name={"Login to view more details"}
-              />
-            </div>
+          <div className={"grid gap-2 sm:px-10 px-2"}>
+            {/*<div className={"flex flex-col gap-2"}>*/}
+            {/*  <EntityDetailsComponent viewable details={waybillDetails} />*/}
+            {/*  <MyButton*/}
+            {/*    variant={"solid"}*/}
+            {/*    block={true}*/}
+            {/*    onClick={() => navigate(PageLinks.activity.waybillDetails)}*/}
+            {/*    iconType={AppIconType.LOGOUT}*/}
+            {/*    name={"Login to view more details"}*/}
+            {/*  />*/}
+            {/*</div>*/}
 
             <div className={"flex flex-col gap-2"}>
               <VendorAndTripDetails details={waybillDetails} />

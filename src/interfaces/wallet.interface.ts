@@ -106,4 +106,5 @@ export interface IWithdraw extends IAuditMetadata {
   requestedBy: string;
   atmBalance: number;
   hasSnooze: boolean;
+  proofOfPayment: string[];
 }

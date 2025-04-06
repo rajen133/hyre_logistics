@@ -1,5 +1,5 @@
 import { IAuditMetadata } from "./utils.interface";
-import { CountryType } from "./enum.interface";
+import { CountryType, KycStatusEnum } from "./enum.interface";
 import { IAddress } from "./user.interface";
 
 export interface IDeliveryType extends IAuditMetadata {
@@ -17,6 +17,15 @@ export interface IBadge extends IAuditMetadata {
   benchmark?: string[];
 }
 
+export enum ServiceEnum {
+  HYRE = "HYRE",
+  HYRE_CARGO = "HYRE_CARGO",
+  HYRE_DOMESTIC_LOGISTIC = "HYRE_DOMESTIC_LOGISTIC",
+}
+export enum VendorUserTypeEnum {
+  INTERNATIONAL_CARGO_VENDOR = "vendor:international_cargo",
+  DOMESTIC_LOGISTIC_VENDOR = "vendor:domestic_logistic",
+}
 export interface IVendor extends IAuditMetadata {
   vendorID?: string; //
   pan: {
@@ -42,8 +51,8 @@ export interface IVendor extends IAuditMetadata {
   address?: IAddress;
   isFeatured?: boolean;
   _id: string;
-  service: "HYRE_CARGO";
-  vendorType: "vendor:international_cargo";
+  service: ServiceEnum;
+  vendorType: VendorUserTypeEnum;
   displayPicture: string;
   name: string;
   legalName: string;
@@ -53,7 +62,7 @@ export interface IVendor extends IAuditMetadata {
   phone: string;
   secondaryPhone: string;
   badge: IBadge;
-  kycStatus: "VERIFIED";
+  kycStatus: KycStatusEnum;
   taxClearance: string[];
 }
 
@@ -81,7 +90,7 @@ export interface ICourierRate extends IAuditMetadata {
   rateSlab: ICourierRateCharge[];
 }
 
-export interface ICommodity {
+export interface ICommodity extends IAuditMetadata {
   _id: string;
   parent: string;
   name: string;

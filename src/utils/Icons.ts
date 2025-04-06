@@ -25,7 +25,9 @@ import {
   IoSend,
 } from "react-icons/io5";
 import {
+  MdCheckBox,
   MdOutlineAddBox,
+  MdOutlineCheckBoxOutlineBlank,
   MdOutlineDeleteSweep,
   MdOutlineDeliveryDining,
 } from "react-icons/md";
@@ -42,7 +44,7 @@ import {
 } from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
 import { FaGoogle, FaMagento, FaRegUserCircle } from "react-icons/fa";
-import { PiHandWithdraw, PiStrategy } from "react-icons/pi";
+import { PiCoins, PiHandWithdraw, PiStrategy } from "react-icons/pi";
 import { TbArrowBadgeUp } from "react-icons/tb";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
@@ -55,8 +57,14 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return GoDotFill;
     case AppIconType.PRINT:
       return IoPrint;
+    case AppIconType.COMMODITY:
+      return PiCoins;
     case AppIconType.HOME:
       return RxHome;
+    case AppIconType.CHECK_FILL:
+      return MdCheckBox;
+    case AppIconType.CHECK_SQUARE:
+      return MdOutlineCheckBoxOutlineBlank;
     case AppIconType.CONFIGURE:
       return VscSettings;
     case AppIconType.BADGE:

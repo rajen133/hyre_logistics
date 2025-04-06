@@ -14,6 +14,7 @@ interface IAcceptRejectPayload {
   type: "accept" | "reject";
   remarks: string;
   amount: number;
+  proofOfPayment: string[];
 }
 interface IWithdrawContext
   extends IContext<IPaginateData<IWithdraw>, IWithdraw> {

@@ -17,6 +17,7 @@ import {
   getDeliveryTypeOptions,
   getIconsHandler,
   getUnitOptions,
+  getVendorOptions,
 } from "utils";
 import { calculatePackageWeight, OrderFormik } from "../helpers";
 import { OptionContext } from "context";
@@ -162,8 +163,19 @@ export function ShipperForm() {
 }
 
 export function PickupAgentForm() {
+  const {
+    options: { deliveryPartner },
+  } = useContext(OptionContext);
   return (
     <>
+      <MyInput
+        name={"vendor"}
+        isRequired
+        inputType={"select"}
+        placeholder={"Select delivery partner"}
+        options={getVendorOptions(deliveryPartner)}
+        label={"Delivery Partner"}
+      />
       <MyInput
         name={"name"}
         isRequired
@@ -256,10 +268,12 @@ export function PackageForm({ prefix }: { prefix?: string }) {
   );
 }
 
-export function VendorPackageBulkForm({
+export function PackageBulkForm({
   fieldName = "itemsVendor",
+  hideOptionalFields,
 }: {
   fieldName: string;
+  hideOptionalFields?: boolean;
 }) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const {
@@ -304,60 +318,66 @@ export function VendorPackageBulkForm({
               return (
                 <div className={"flex flex-col gap-2"}>
                   <MyInput
-                    placeholder={"Enter description"}
+                    placeholder={
+                      "Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
+                    }
                     inputSize={"middle"}
                     name={`${fieldName}.${index}.description`}
                   />
-                  <MyInput
-                    placeholder={"Select commodities"}
-                    name={`${fieldName}.${index}.commodity`}
-                    inputSize={"middle"}
-                    inputType={"select"}
-                    options={getCommodityOptions(commodity)}
-                  />
-                  <div className={"grid grid-cols-3 gap-2 text-xs"}>
-                    <div className={"flex items-center gap-1 "}>
-                      <span className={"text-gray-500"}>L(cm):</span>
-                      <MyInput
-                        inputSize={"middle"}
-                        inputType={"number"}
-                        name={`${fieldName}.${index}.length`}
-                        placeholder={"0.00"}
-                      />
-                    </div>{" "}
-                    <div className={"flex items-center gap-1"}>
-                      <span className={"text-gray-500"}>B(cm):</span>
-                      <MyInput
-                        inputSize={"middle"}
-                        inputType={"number"}
-                        name={`${fieldName}.${index}.breadth`}
-                        placeholder={"0.00"}
-                      />
+                  {!hideOptionalFields && (
+                    <MyInput
+                      placeholder={"Select commodities"}
+                      name={`${fieldName}.${index}.commodity`}
+                      inputSize={"middle"}
+                      inputType={"select"}
+                      options={getCommodityOptions(commodity)}
+                    />
+                  )}
+                  {!hideOptionalFields && (
+                    <div className={"grid grid-cols-3 gap-2 text-xs"}>
+                      <div className={"flex items-center gap-1 "}>
+                        <span className={"text-gray-500"}>L(cm):</span>
+                        <MyInput
+                          inputSize={"middle"}
+                          inputType={"number"}
+                          name={`${fieldName}.${index}.length`}
+                          placeholder={"0.00"}
+                        />
+                      </div>{" "}
+                      <div className={"flex items-center gap-1"}>
+                        <span className={"text-gray-500"}>B(cm):</span>
+                        <MyInput
+                          inputSize={"middle"}
+                          inputType={"number"}
+                          name={`${fieldName}.${index}.breadth`}
+                          placeholder={"0.00"}
+                        />
+                      </div>
+                      <div className={"flex items-center gap-1"}>
+                        <span className={"text-gray-500"}>H(cm):</span>
+                        <MyInput
+                          inputSize={"middle"}
+                          inputType={"number"}
+                          name={`${fieldName}.${index}.height`}
+                          placeholder={"0.00"}
+                        />
+                      </div>
                     </div>
-                    <div className={"flex items-center gap-1"}>
-                      <span className={"text-gray-500"}>H(cm):</span>
-                      <MyInput
-                        inputSize={"middle"}
-                        inputType={"number"}
-                        name={`${fieldName}.${index}.height`}
-                        placeholder={"0.00"}
-                      />
-                    </div>
-                  </div>{" "}
+                  )}
                   <div className={"grid grid-cols-3 gap-2"}>
                     <div className={"col-span-2"}>
                       <div className={"flex items-center gap-1 text-xs"}>
-                        <span className={"text-gray-500 text-xs"}>
-                          WT. (KG.)
-                        </span>
-                        <div className={"w-full"}>
-                          <MyInput
-                            inputSize={"middle"}
-                            name={`${fieldName}.${index}.weight`}
-                            inputType={"number"}
-                            placeholder={"0.00"}
-                          />
+                        <div
+                          className={"text-gray-500 text-xs whitespace-nowrap"}
+                        >
+                          WT. (K.G.)
                         </div>
+                        <MyInput
+                          inputSize={"middle"}
+                          name={`${fieldName}.${index}.weight`}
+                          inputType={"number"}
+                          placeholder={"0.00"}
+                        />
                       </div>
                     </div>
                     <div className={"flex items-center gap-2"}>
@@ -395,6 +415,9 @@ export function VendorPackageBulkForm({
               return (
                 <div className={"min-w-[200px]"}>
                   <MyInput
+                    placeholder={
+                      "Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
+                    }
                     inputSize={"middle"}
                     name={`${fieldName}.${index}.description`}
                   />
@@ -404,7 +427,7 @@ export function VendorPackageBulkForm({
           },
           {
             title: "Commodity",
-            hidden: isSmScreen,
+            hidden: isSmScreen || hideOptionalFields,
             render: (values, record, index) => {
               return (
                 <div className={"min-w-[200px]"}>
@@ -420,7 +443,7 @@ export function VendorPackageBulkForm({
           },
           {
             title: "L (cm.)",
-            hidden: isSmScreen,
+            hidden: isSmScreen || hideOptionalFields,
 
             render: (values, record, index) => {
               return (
@@ -435,7 +458,7 @@ export function VendorPackageBulkForm({
           },
           {
             title: "B (cm.)",
-            hidden: isSmScreen,
+            hidden: isSmScreen || hideOptionalFields,
 
             render: (values, record, index) => {
               return (
@@ -450,7 +473,7 @@ export function VendorPackageBulkForm({
           },
           {
             title: "H (cm.)",
-            hidden: isSmScreen,
+            hidden: isSmScreen || hideOptionalFields,
 
             render: (values, record, index) => {
               return (
@@ -464,9 +487,9 @@ export function VendorPackageBulkForm({
             },
           },
           {
-            title: "WT.",
+            title: hideOptionalFields ? "Weight K.G." : "WT.",
             hidden: isSmScreen,
-
+            width: 150,
             render: (values, record, index) => {
               return (
                 <MyInput
@@ -480,7 +503,7 @@ export function VendorPackageBulkForm({
           },
           {
             title: "Vol. WT.",
-            hidden: isSmScreen,
+            hidden: isSmScreen || hideOptionalFields,
 
             render: (values, record, index) => {
               return `${calcVolumetricWeight(
@@ -492,7 +515,7 @@ export function VendorPackageBulkForm({
           },
           {
             title: "Chargeable WT.",
-            hidden: isSmScreen,
+            hidden: isSmScreen || hideOptionalFields,
 
             render: (values, record, index) => {
               return `${
@@ -543,7 +566,7 @@ export function VendorPackageBulkForm({
           <div className={"flex flex-col gap-2"}>
             <div
               className={
-                "flex sm:items-center items-start sm:flex-row flex-col gap-2 justify-between border-b pb-2 px-2"
+                "flex sm:items-center items-start  gap-2 justify-between border-b pb-2 px-2"
               }
             >
               <span className={"font-medium "}>Package Items</span>
@@ -560,29 +583,30 @@ export function VendorPackageBulkForm({
                     {stats?.totalWeight || 0} kg.
                   </span>
                 </div>
-                <div className={"flex items-center gap-2 text-xs "}>
-                  <span>Volumetric weight:</span>
-                  <span
-                    className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
-                  >
-                    {stats?.totalVolWeight || 0} kg.
-                  </span>
-                </div>
-                <div className={"flex items-center gap-2 text-xs "}>
-                  <span>Total chargeable weight:</span>
-                  <span
-                    className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
-                  >
-                    {stats?.totalChargeableWeight || 0} kg.
-                  </span>
-                </div>
+
+                {!hideOptionalFields && (
+                  <>
+                    <div className={"flex items-center gap-2 text-xs "}>
+                      <span>Volumetric weight:</span>
+                      <span
+                        className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
+                      >
+                        {stats?.totalVolWeight || 0} kg.
+                      </span>
+                    </div>
+                    <div className={"flex items-center gap-2 text-xs "}>
+                      <span>Total chargeable weight:</span>
+                      <span
+                        className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
+                      >
+                        {stats?.totalChargeableWeight || 0} kg.
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-            <MyTable
-              // hideHeader={isSmScreen}
-              columns={TableColumns}
-              data={values?.[fieldName]}
-            />
+            <MyTable columns={TableColumns} data={values?.[fieldName]} />
             {values?.[fieldName]?.length < 1 && (
               <div>
                 <MyButton
@@ -614,7 +638,9 @@ export function InvoiceForm() {
   const {
     optionObject: { commodityObject },
   } = useContext(OptionContext);
-
+  const CheckIcon = getIconsHandler(AppIconType.CHECK_FILL);
+  const CheckCircleIcon = getIconsHandler(AppIconType.CHECK_SQUARE);
+  const [showInvoice, setShowInvoice] = useState(false);
   const copyPackageItems = async () => {
     let count = 1;
     const newInvoiceItems: IPackageInvoiceItem[] =
@@ -672,251 +698,275 @@ export function InvoiceForm() {
   return (
     <div className={"flex flex-col gap-2"}>
       <div
-        className={"flex items-center gap-5 justify-between border-b pb-2 px-2"}
+        className={
+          "flex items-center gap-5 justify-between border-b pb-2 px-2 select-none"
+        }
       >
-        <span className={"font-medium "}>Shipment Invoice Details</span>
-        <MyButton
-          name={"Sync"}
-          onClick={() => copyPackageItems()}
-          size={"small"}
-          variant={"outlined"}
-          color={"blue"}
-          iconType={AppIconType.REFRESH}
-        />
+        <div
+          className={"flex items-center gap-2  cursor-pointer select-none "}
+          onClick={() => setShowInvoice((e) => !e)}
+        >
+          <div className={"cursor-pointer text-xl"}>
+            {showInvoice ? <CheckIcon /> : <CheckCircleIcon />}
+          </div>
+          <span className={"font-medium uppercase"}>
+            Create shipment invoice?
+          </span>
+        </div>
+        {showInvoice && (
+          <MyButton
+            name={"Sync"}
+            onClick={() => copyPackageItems()}
+            size={"small"}
+            variant={"outlined"}
+            color={"blue"}
+            iconType={AppIconType.REFRESH}
+          />
+        )}
       </div>
 
-      <div className={"flex flex-col gap-2 p-4"}>
-        <div className={"grid grid-cols-4 gap-x-5 gap-y-2"}>
-          <MyInput
-            inputSize={"middle"}
-            name={`invoice.invoiceNumber`}
-            placeholder={"Enter invoice number"}
-            label={"Invoice Number"}
-          />
-          <MyInput
-            inputSize={"middle"}
-            inputType={"date"}
-            name={`invoice.invoiceDate`}
-            label={"Invoice Date"}
-          />
-          <MyInput
-            inputSize={"middle"}
-            placeholder={"Enter reference number"}
-            name={`invoice.referenceNumber`}
-            label={"Reference Number"}
-            inputType={"number"}
-          />
-          <MyInput
-            inputSize={"middle"}
-            placeholder={"Enter invoice type"}
-            name={`invoice.invoiceType`}
-            label={"Invoice Type"}
-          />
-          <MyInput
-            inputSize={"middle"}
-            placeholder={"Select currency"}
-            options={getCurrencyOptions()}
-            inputType={"select"}
-            name={`invoice.currency`}
-            label={"Currency"}
-          />
-          <MyInput
-            inputSize={"middle"}
-            placeholder={"Enter INCO terms"}
-            name={`invoice.INCOTerms`}
-            label={"INCO Terms"}
-          />
-          <div className={"col-span-2"}>
+      {showInvoice && (
+        <div className={"flex flex-col gap-2 p-4"}>
+          <div className={"grid grid-cols-4 gap-x-5 gap-y-2"}>
             <MyInput
               inputSize={"middle"}
-              placeholder={"Enter invoice note"}
-              name={`invoice.note`}
-              label={"Note"}
+              name={`invoice.invoiceNumber`}
+              placeholder={"Enter invoice number"}
+              label={"Invoice Number"}
             />
+            <MyInput
+              inputSize={"middle"}
+              inputType={"date"}
+              name={`invoice.invoiceDate`}
+              label={"Invoice Date"}
+            />
+            <MyInput
+              inputSize={"middle"}
+              placeholder={"Enter reference number"}
+              name={`invoice.referenceNumber`}
+              label={"Reference Number"}
+              inputType={"number"}
+            />
+            <MyInput
+              inputSize={"middle"}
+              placeholder={"Enter invoice type"}
+              name={`invoice.invoiceType`}
+              label={"Invoice Type"}
+            />
+            <MyInput
+              inputSize={"middle"}
+              placeholder={"Select currency"}
+              options={getCurrencyOptions()}
+              inputType={"select"}
+              name={`invoice.currency`}
+              label={"Currency"}
+            />
+            <MyInput
+              inputSize={"middle"}
+              placeholder={"Enter INCO terms"}
+              name={`invoice.INCOTerms`}
+              label={"INCO Terms"}
+            />
+            <div className={"col-span-2"}>
+              <MyInput
+                inputSize={"middle"}
+                placeholder={"Enter invoice note"}
+                name={`invoice.note`}
+                label={"Note"}
+              />
+            </div>
           </div>
-        </div>
-        <div
-          className={"flex items-center gap-5 justify-end border-t pt-2 mt-2"}
-        >
-          {Object.keys(Details)?.map((key) => {
-            return (
-              <div key={key} className={"flex items-center gap-2 text-xs "}>
-                <span>{key}</span>
-                <span className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}>
-                  {Details?.[key]}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-        <FieldArray
-          name={"invoice.items"}
-          render={({ push, remove, insert }) => {
-            const TableColumns: ITableColumns<IPackageInvoiceItem>[] = [
-              {
-                title: "Package",
-                render: (v, record, index) => {
-                  return (
-                    <MyInput
-                      options={values?.itemsVendor?.map((e) => ({
-                        label: e?.serialNumber,
-                        value: e?.serialNumber,
-                      }))}
-                      inputSize={"middle"}
-                      inputType={"select"}
-                      name={`invoice.items.${index}.packageNumber`}
-                      isRequired
-                    />
-                  );
+          <div
+            className={"flex items-center gap-5 justify-end border-t pt-2 mt-2"}
+          >
+            {Object.keys(Details)?.map((key) => {
+              return (
+                <div key={key} className={"flex items-center gap-2 text-xs "}>
+                  <span>{key}</span>
+                  <span
+                    className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
+                  >
+                    {Details?.[key]}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <FieldArray
+            name={"invoice.items"}
+            render={({ push, remove, insert }) => {
+              const TableColumns: ITableColumns<IPackageInvoiceItem>[] = [
+                {
+                  title: "Package",
+                  render: (v, record, index) => {
+                    return (
+                      <MyInput
+                        options={values?.itemsVendor?.map((e) => ({
+                          label: e?.serialNumber,
+                          value: e?.serialNumber,
+                        }))}
+                        inputSize={"middle"}
+                        inputType={"select"}
+                        name={`invoice.items.${index}.packageNumber`}
+                        isRequired
+                      />
+                    );
+                  },
                 },
-              },
-              {
-                title: "SR. No.",
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.serialNumber`}
-                      isRequired
-                    />
-                  );
-                },
-              },
-              {
-                title: "Description",
-                ellipsis: true,
-                render: (values, record, index) => {
-                  return (
-                    <div className={""}>
+                {
+                  title: "SR. No.",
+                  render: (values, record, index) => {
+                    return (
                       <MyInput
                         inputSize={"middle"}
-                        name={`invoice.items.${index}.particular`}
+                        name={`invoice.items.${index}.serialNumber`}
+                        isRequired
                       />
-                    </div>
-                  );
+                    );
+                  },
                 },
-              },
-              {
-                title: "HS Code",
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.HS_CODE`}
-                    />
-                  );
+                {
+                  title: "Description",
+                  ellipsis: true,
+                  render: (values, record, index) => {
+                    return (
+                      <div className={""}>
+                        <MyInput
+                          inputSize={"middle"}
+                          name={`invoice.items.${index}.particular`}
+                        />
+                      </div>
+                    );
+                  },
                 },
-              },
-              {
-                title: "Unit",
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      inputType={"select"}
-                      options={getUnitOptions()}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.unitType`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "QTY.",
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      inputType={"number"}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.quantity`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "Unit Weight (Kg.)",
-                ellipsis: true,
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      inputType={"number"}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.unitWeight`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "Total Weight (Kg.)",
-                ellipsis: true,
-                render: (values, record, index) => {
-                  return record?.unitWeight * record?.quantity || "";
-                },
-              },
-              {
-                title: "Unit Rate",
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      inputSize={"middle"}
-                      inputType={"number"}
-                      name={`invoice.items.${index}.unitRate`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "Total Rate",
-                ellipsis: true,
-                render: (a, record, index) => {
-                  return `${values?.invoice?.currency || ""} ${record?.unitRate * record?.quantity || 0}`;
-                },
-              },
-              {
-                title: "",
-                render: (values, record, index) => {
-                  return (
-                    <div className={"flex  gap-2"}>
-                      <MyButton
-                        size={"small"}
-                        variant={"outlined"}
-                        color={"red"}
-                        iconType={AppIconType.DELETE}
-                        onClick={() => remove(index)}
+                {
+                  title: "HS Code",
+                  render: (values, record, index) => {
+                    return (
+                      <MyInput
+                        inputSize={"middle"}
+                        name={`invoice.items.${index}.HS_CODE`}
                       />
+                    );
+                  },
+                },
+                {
+                  title: "Unit",
+                  render: (values, record, index) => {
+                    return (
+                      <MyInput
+                        inputType={"select"}
+                        options={getUnitOptions()}
+                        inputSize={"middle"}
+                        name={`invoice.items.${index}.unitType`}
+                      />
+                    );
+                  },
+                },
+                {
+                  title: "QTY.",
+                  render: (values, record, index) => {
+                    return (
+                      <MyInput
+                        inputType={"number"}
+                        inputSize={"middle"}
+                        name={`invoice.items.${index}.quantity`}
+                      />
+                    );
+                  },
+                },
+                {
+                  title: "Unit Weight (Kg.)",
+                  ellipsis: true,
+                  render: (values, record, index) => {
+                    return (
+                      <MyInput
+                        inputType={"number"}
+                        inputSize={"middle"}
+                        name={`invoice.items.${index}.unitWeight`}
+                      />
+                    );
+                  },
+                },
+                {
+                  title: "Total Weight (Kg.)",
+                  ellipsis: true,
+                  render: (values, record, index) => {
+                    return record?.unitWeight * record?.quantity || "";
+                  },
+                },
+                {
+                  title: "Unit Rate",
+                  render: (values, record, index) => {
+                    return (
+                      <MyInput
+                        inputSize={"middle"}
+                        inputType={"number"}
+                        name={`invoice.items.${index}.unitRate`}
+                      />
+                    );
+                  },
+                },
+                {
+                  title: "Total Rate",
+                  ellipsis: true,
+                  render: (a, record, index) => {
+                    return `${values?.invoice?.currency || ""} ${record?.unitRate * record?.quantity || 0}`;
+                  },
+                },
+                {
+                  title: "",
+                  render: (values, record, index) => {
+                    return (
+                      <div className={"flex  gap-2"}>
+                        <MyButton
+                          size={"small"}
+                          variant={"outlined"}
+                          color={"red"}
+                          iconType={AppIconType.DELETE}
+                          onClick={() => remove(index)}
+                        />
+                        <MyButton
+                          size={"small"}
+                          variant={"outlined"}
+                          color={"blue"}
+                          iconType={AppIconType.ADD}
+                          onClick={() =>
+                            insert(
+                              index + 1,
+                              OrderFormik.invoicePackageValues(),
+                            )
+                          }
+                        />
+                      </div>
+                    );
+                  },
+                },
+              ];
+              return (
+                <div className={"flex flex-col gap-2"}>
+                  <MyTable
+                    columns={TableColumns}
+                    data={values?.invoice?.items}
+                  />
+                  {values?.invoice?.items?.length < 1 && (
+                    <div>
                       <MyButton
-                        size={"small"}
-                        variant={"outlined"}
                         color={"blue"}
+                        variant={"outlined"}
+                        size={"middle"}
+                        name={"Add"}
                         iconType={AppIconType.ADD}
-                        onClick={() =>
-                          insert(index + 1, OrderFormik.invoicePackageValues())
-                        }
+                        onClick={() => push(OrderFormik.invoicePackageValues())}
                       />
                     </div>
-                  );
-                },
-              },
-            ];
-            return (
-              <div className={"flex flex-col gap-2"}>
-                <MyTable columns={TableColumns} data={values?.invoice?.items} />
-                {values?.invoice?.items?.length < 1 && (
-                  <div>
-                    <MyButton
-                      color={"blue"}
-                      variant={"outlined"}
-                      size={"middle"}
-                      name={"Add"}
-                      iconType={AppIconType.ADD}
-                      onClick={() => push(OrderFormik.invoicePackageValues())}
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          }}
-        />
-      </div>
+                  )}
+                </div>
+              );
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -977,7 +1027,7 @@ export function ManageConsigneeDetails() {
         />
       )}
       {isOpen && (
-        <MyModal title={"Consignee Details"} onCancel={() => setOpen(false)}>
+        <MyModal title={"Receiver Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
             <ConsigneeForm />
             <MyButton name={"Submit"} color={"blue"} onClick={onSubmit} />
