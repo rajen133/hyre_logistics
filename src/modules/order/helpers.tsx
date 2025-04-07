@@ -13,6 +13,7 @@ import {
 } from "interfaces";
 import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
+import moment from "moment";
 
 export enum StepEnum {
   "BIDDING" = 0,
@@ -88,7 +89,7 @@ export const OrderFormik = {
   invoiceValues: (values?: Partial<IPackageInvoice>) => ({
     invoice: {
       invoiceNumber: values?.invoiceNumber, // same as wayBillNumber
-      invoiceDate: values?.invoiceDate, // invoice date w.r.t invoice
+      invoiceDate: values?.invoiceDate || moment().format("YYYY-MM-DD"), // invoice date w.r.t invoice
       referenceNumber: values?.referenceNumber, // invoice number w.r.t invoice
       shipmentValue: values?.shipmentValue,
       invoiceType: values?.invoiceType,
@@ -123,7 +124,7 @@ export const OrderFormik = {
   fitValues: (values?: Partial<IOrder>): any => {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
-      bookedDate: values?.bookedDate,
+      bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
       isDox: values?.isDox || false,
       trackingID: values?.trackingID,
       forwardingNumber: values?.forwardingNumber,

@@ -49,7 +49,7 @@ function BillingDetailsComponent({
       details?.payment?.commission?.totalCommission,
     ),
     "Vendor Payment": commaSeparator(details?.payment?.vendorPayment),
-    "Hyre Payment": commaSeparator(details?.payment?.hyrePayment),
+    "Aggregator Charge": commaSeparator(details?.payment?.hyrePayment),
   };
 
   const discountAmount = () => {

@@ -151,6 +151,8 @@ export default function ContextProvider({ children }) {
             return ApiUrl.package.put_accept(id);
           case PackageStatusEnum.REJECTED_VENDOR:
             return ApiUrl.package.put_reject(id);
+          case PackageStatusEnum.CANCELLED:
+            return ApiUrl.package.put_reject(id);
           case PackageStatusEnum.REJECTED_HYRE:
             return ApiUrl.package.put_reject(id);
           case PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN:

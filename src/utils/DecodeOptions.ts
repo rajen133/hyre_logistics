@@ -40,6 +40,58 @@ export const getCurrencyOptions = (): ISelectOption[] => {
     { label: "Indian Rupee", value: "INR" },
   ];
 };
+export const getINCOTerms = (): ISelectOption[] => {
+  return [
+    {
+      label: "CFR",
+      value: "CFR",
+    },
+    {
+      label: "CIF",
+      value: "CIF",
+    },
+    {
+      label: "CIP",
+      value: "CIP",
+    },
+    {
+      label: "CPT",
+      value: "CPT",
+    },
+    {
+      label: "DAP",
+      value: "DAP",
+    },
+    {
+      label: "DAT",
+      value: "DAT",
+    },
+    {
+      label: "DDP",
+      value: "DDP",
+    },
+    {
+      label: "DPU",
+      value: "DPU",
+    },
+    {
+      label: "EXW",
+      value: "EXW",
+    },
+    {
+      label: "FAS",
+      value: "FAS",
+    },
+    {
+      label: "FCA",
+      value: "FCA",
+    },
+    {
+      label: "FOB",
+      value: "FOB",
+    },
+  ];
+};
 export const getUnitOptions = (): ISelectOption[] => {
   return [
     { label: "Packet", value: "PKT" },

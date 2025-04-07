@@ -176,7 +176,10 @@ function LoginPage() {
         >
           <UserIcon />
           <span>
-            Login as a {userType === UserType.USER ? "Courier Staff" : "User"}
+            Login as a{" "}
+            {userType === UserType.INTERNATIONAL_CARGO_VENDOR
+              ? "User"
+              : "Courier Staff"}
           </span>
         </div>
       </div>

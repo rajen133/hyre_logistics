@@ -190,11 +190,7 @@ function BoxLabelReport({ order }: { order: IOrder }) {
                           >
                             Description of goods
                           </span>
-                          <span>
-                            {order?.itemsVendor
-                              ?.map((e) => e?.description)
-                              ?.join(", ") || "N/A"}
-                          </span>
+                          <span>{item?.description || "N/A"}</span>
                         </div>
                       </td>{" "}
                       <td>

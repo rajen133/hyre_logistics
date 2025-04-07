@@ -68,6 +68,7 @@ const TimelineComponent = ({
               onClick={() => onActionClick(e?.status)}
               key={key}
               size={"middle"}
+              color={isCancelType ? "red" : "default"}
               variant={
                 isCancelType ? "outlined" : key == 0 ? "solid" : "outlined"
               }

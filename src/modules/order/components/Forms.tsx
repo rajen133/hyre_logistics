@@ -16,6 +16,7 @@ import {
   getCurrencyOptions,
   getDeliveryTypeOptions,
   getIconsHandler,
+  getINCOTerms,
   getUnitOptions,
   getVendorOptions,
 } from "utils";
@@ -727,7 +728,7 @@ export function InvoiceForm() {
 
       {showInvoice && (
         <div className={"flex flex-col gap-2 p-4"}>
-          <div className={"grid grid-cols-4 gap-x-5 gap-y-2"}>
+          <div className={"grid grid-cols-5 gap-x-5 gap-y-2"}>
             <MyInput
               inputSize={"middle"}
               name={`invoice.invoiceNumber`}
@@ -749,6 +750,23 @@ export function InvoiceForm() {
             />
             <MyInput
               inputSize={"middle"}
+              name={`invoice.shipmentValue`}
+              placeholder={"Enter shipment value"}
+              label={"Shipment Value"}
+            />
+            <MyInput
+              inputSize={"middle"}
+              inputType={"select"}
+              options={[
+                {
+                  label: "INVOICE & PACKAGE LIST",
+                  value: "INVOICE & PACKAGE LIST",
+                },
+                {
+                  label: "PROFORMA INVOICE",
+                  value: "PROFORMA INVOICE",
+                },
+              ]}
               placeholder={"Enter invoice type"}
               name={`invoice.invoiceType`}
               label={"Invoice Type"}
@@ -763,11 +781,13 @@ export function InvoiceForm() {
             />
             <MyInput
               inputSize={"middle"}
+              inputType={"select"}
+              options={getINCOTerms()}
               placeholder={"Enter INCO terms"}
               name={`invoice.INCOTerms`}
               label={"INCO Terms"}
             />
-            <div className={"col-span-2"}>
+            <div className={"col-span-3"}>
               <MyInput
                 inputSize={"middle"}
                 placeholder={"Enter invoice note"}
