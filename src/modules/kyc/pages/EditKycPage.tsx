@@ -100,12 +100,6 @@ function EditKYC() {
                 label="Date of Birth"
                 maxDate={moment().subtract(16, "year").toISOString()}
                 isRequired
-                datePickerProps={{
-                  mode: "single",
-                  showYearDropdown: true,
-                  showMonthDropdown: true,
-                  dropdownMode: "select"
-                }}
               />
               <div className="text-gray-400 text-xs -mt-3">You must be at least 16 years old.</div>
             </div>
@@ -125,7 +119,7 @@ function EditKYC() {
               </div>
             </div>
 
-            <MyFormSubmitButton className="mt-4" />
+            <MyFormSubmitButton />
           </Form>
         </Formik>
       )}

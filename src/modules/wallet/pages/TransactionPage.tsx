@@ -117,7 +117,7 @@ function TransactionPage() {
             {capitalizeFirstLetter(record?.transactionStatus)}
           </span>
           <span className="text-xs text-gray-400">
-            {formatDate(record?.updatedAt)}
+            {formatDate((record?.updatedAt??"").toString())}
           </span>
         </div>
         <div className="font-medium text-base text-gray-800">

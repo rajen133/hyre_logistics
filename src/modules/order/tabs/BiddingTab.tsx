@@ -140,7 +140,7 @@ function BiddingTab({ nextStepHandler }: IProps) {
                     <CourierCompanyDetails
                       details={e}
                       onClick={() => {
-                        if (isMobile) setSelectedBid(e);
+                        if (isMobile) setSelectedBid(e as IBidding);
                         else
                           onDeliveryTypeSelect(
                             e.vendor._id,

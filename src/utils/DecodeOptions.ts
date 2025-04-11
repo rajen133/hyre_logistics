@@ -169,7 +169,7 @@ export const getWeightRangeOptions = (): ISelectOption[] => {
   ];
 };
 
-export const getGenderOptions = (): ISelectOption[] => {
+export const getGenderOptions = (): {label: string, value: any}[] => {
   return [
     {
       label: "Male",

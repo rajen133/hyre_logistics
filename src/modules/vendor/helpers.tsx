@@ -141,6 +141,7 @@ export const mapCourierRatesToPayload = (
         deliveryType: rate?.deliveryType,
         baseCharge: rate?.baseCharge,
         rateSlab: rate?.rateSlab,
+        benefits: rate?.benefits,
         baseChargeCommission: rate?.baseChargeCommission,
       });
     } else {
@@ -155,6 +156,7 @@ export const mapCourierRatesToPayload = (
             baseCharge: rate?.baseCharge,
             baseChargeCommission: rate?.baseChargeCommission,
             rateSlab: rate?.rateSlab,
+            benefits: rate?.benefits,
           },
         ],
       };

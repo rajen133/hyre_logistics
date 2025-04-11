@@ -19,7 +19,7 @@ interface SelectOptionType {
   [name: string]: any;
 }
 export interface ISelectOption extends SelectOptionType {
-  label?: React.ReactNode;
+  label?: string | React.ReactNode;
   value?: string | number | null;
   children?: Omit<SelectOptionType, "children">[];
 }
