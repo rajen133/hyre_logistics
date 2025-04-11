@@ -3,6 +3,10 @@
 @tailwind utilities;
 @tailwind variants;
 
+:root {
+    --vh: 100%;
+}
+
 .body{
     @apply font-sans
 }
@@ -43,3 +47,27 @@ input[type="search"]:focus {
     border: none !important;
     box-shadow: none !important; /* Removes any shadow */
 }
+
+/* global styles FOT OTP*/
+/* Tailwind-like styling for ant-otp-input */
+.ant-otp-input {
+    width: 56px;
+    height: 56px;
+    text-align: center;
+    font-size: 1.25rem; /* text-xl */
+    border-radius: 0.5rem; /* rounded-md */
+    border: 1px solid #D8D8D9;
+    transition: all 0.2s;
+}
+
+.ant-otp-input:focus {
+    border-color: #3b82f6; /* Tailwind's blue-500 */
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); /* ring-blue-500 */
+}
+
+.ant-otp {
+    gap: 0.75rem; /* gap-3 */
+    display: flex;
+    justify-content: center;
+}
+

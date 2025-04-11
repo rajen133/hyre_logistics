@@ -89,20 +89,18 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
       case "otp":
         return (
           <Input.OTP
-            inputMode={"numeric"}
+            inputMode="numeric"
             autoFocus={props?.autoFocus}
-            status={isError ? "error" : undefined}
-            size={inputSize}
-            variant={"filled"}
-            style={{
-              borderRadius: "100px",
-            }}
-            className={
-              "rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500"
-            }
             length={props?.otpLength}
-            onChange={(e) => handleChange(e)}
+            status={isError ? 'error' : undefined}
+            size={inputSize}
+            variant="filled"
+            onChange={(val) => handleChange(val)}
+            style={{ borderRadius: '12px' }}
+            className="flex justify-between gap-2" // wrapper layout
           />
+
+
         );
       case "select":
         return (
