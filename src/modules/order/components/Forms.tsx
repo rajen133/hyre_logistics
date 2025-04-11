@@ -32,8 +32,12 @@ export function PickupDetailsForm({
 }) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   return (
-    <div className={"flex flex-col"}>
-      <div className={" p-4 flex items-center gap-2 border-b"}>
+    <div className={"flex flex-col gap-2"}>
+      <div
+        className={
+          " flex sm:items-center items-start sm:flex-row flex-col gap-2"
+        }
+      >
         {!hideSelfDropField && (
           <MyInput
             label={"Self drop-off at courier"}
@@ -47,30 +51,28 @@ export function PickupDetailsForm({
           name={`isDox`}
         />
       </div>
-      <div className={"flex flex-col w-full p-4 gap-4"}>
-        {!values?.isSelfDrop && (
-          <MyInput
-            minDate={new Date().toDateString()}
-            name={`pickupTimeSlot`}
-            inputType={"date"}
-            isRequired
-            label={"Pickup time slot"}
-          />
-        )}
+      {!values?.isSelfDrop && (
         <MyInput
-          name={"specialInstructionByCustomer"}
-          inputType={"text-area"}
-          placeholder={"Enter instruction"}
-          label={"Instruction"}
+          minDate={new Date().toDateString()}
+          name={`pickupTimeSlot`}
+          inputType={"date"}
+          isRequired
+          label={"Pickup time slot"}
         />
-      </div>
+      )}
+      <MyInput
+        name={"specialInstructionByCustomer"}
+        inputType={"text-area"}
+        placeholder={"Enter instruction"}
+        label={"Instruction"}
+      />
     </div>
   );
 }
 
 export function ConsigneeForm() {
   return (
-    <div className={"flex flex-col gap-4"}>
+    <div className={"flex flex-col gap-2"}>
       <MyInput
         name={`consignee.name`}
         isRequired
@@ -82,7 +84,7 @@ export function ConsigneeForm() {
         placeholder={"eg: john@gmail.com"}
         label={"Email"}
       />
-      <div className={"grid grid-cols-2 items-start gap-4"}>
+      <div className={"grid grid-cols-2 items-start gap-2"}>
         <MyInput
           name={`consignee.phone`}
           isRequired
@@ -98,7 +100,7 @@ export function ConsigneeForm() {
 
       <div className={"flex flex-col gap-2"}>
         <span className={"font-medium"}>Address</span>
-        <div className={"grid grid-cols-2 gap-4 items-start"}>
+        <div className={"grid grid-cols-2 gap-2 items-start"}>
           <MyInput
             name={`consignee.address.street`}
             placeholder={"Enter street"}
@@ -1050,7 +1052,7 @@ export function ManageConsigneeDetails() {
         <MyModal title={"Receiver Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
             <ConsigneeForm />
-            <MyButton name={"Submit"} color={"blue"} onClick={onSubmit} />
+            <MyButton name={"Submit"} onClick={onSubmit} />
           </div>
         </MyModal>
       )}
@@ -1167,7 +1169,13 @@ export const PackageItemDetails = ({
   );
 };
 
-export const SourceDestinationCountryForm = () => {
+export const SourceDestinationCountryForm = ({
+  onlyCountry,
+  hideLabel,
+}: {
+  onlyCountry?: boolean;
+  hideLabel?: boolean;
+}) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
   const {
     isCourierCountryLoading,
@@ -1218,36 +1226,41 @@ export const SourceDestinationCountryForm = () => {
       <MyInput
         name={"sourceCountry"}
         inputType={"select"}
-        inputSize={"middle"}
-        label={"Source country"}
+        inputSize={onlyCountry ? "large" : "middle"}
+        label={!hideLabel && "Source country"}
         isRequired
-        placeholder={"Select country"}
+        onChange={async () => {
+          await setFieldValue("destinationCountry", "");
+        }}
+        placeholder={"Source country"}
         options={SourceCountry?.map((e) => ({
           value: e,
           label: e,
         }))}
       />{" "}
       <MyInput
-        inputSize={"middle"}
+        inputSize={onlyCountry ? "large" : "middle"}
         name={"destinationCountry"}
+        label={!hideLabel && "Destination country"}
         inputType={"select"}
-        label={"Destination country"}
-        placeholder={"Select country"}
+        placeholder={"Destination country"}
         isRequired
         options={DestinationCountry?.map((e) => ({
           value: e,
           label: e,
         }))}
       />
-      <MyInput
-        inputSize={"middle"}
-        name={"deliveryType"}
-        label={"Delivery type"}
-        inputType={"select"}
-        isRequired
-        placeholder={"Select delivery type"}
-        options={getDeliveryTypeOptions(deliveryTypes?.docs)}
-      />
+      {!onlyCountry && (
+        <MyInput
+          inputSize={"middle"}
+          label={!hideLabel && "Delivery type"}
+          name={"deliveryType"}
+          inputType={"select"}
+          isRequired
+          placeholder={"Delivery type"}
+          options={getDeliveryTypeOptions(deliveryTypes?.docs)}
+        />
+      )}
     </>
   );
 };

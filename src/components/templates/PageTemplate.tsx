@@ -26,7 +26,7 @@ function PageTemplate({
     <div
       className={`flex flex-col h-full pt-5  px-5 gap-5 hide-scrollbar bg-white rounded-xl`}
     >
-      {title && (
+      {(title || backLink) && (
         <div className={"flex items-center justify-between select-none"}>
           <div className={"flex items-center gap-4 "}>
             {backLink && (

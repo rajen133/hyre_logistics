@@ -4,6 +4,7 @@ import {
   ActivityDetailsPage,
   ActivityPage,
   EditFITPage,
+  NewRequestPage,
   ShipmentRequestPage,
   SupportChatPage,
   SupportPage,
@@ -22,7 +23,7 @@ function Index() {
         element={
           <PageTransition>
             <AccessComponent accessBy={[UserType.USER]}>
-              <ShipmentRequestPage />
+              <NewRequestPage />
             </AccessComponent>
           </PageTransition>
         }

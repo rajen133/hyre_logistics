@@ -4,17 +4,21 @@ import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
 import dayjs from "dayjs";
+import { useScreenSize } from "hooks";
 
-function MyInput({ isRequired, label, inputType, ...props }: IInput) {
+function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
 
   const hasMultipleValues = Array.isArray(field?.value);
   const shouldShowLabel = label && inputType !== "checkbox";
   const inputSize = props.inputSize ? props?.inputSize : "large";
+  const variant = props.variant ? props?.variant : "outlined";
+  const { isSmScreen } = useScreenSize();
   const handleChange = (value: any) => {
     helpers.setTouched(true);
     helpers.setValue(value);
+    typeof onChange == "function" && onChange(value);
   };
 
   const InputComponent = () => {
@@ -32,6 +36,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             }}
             status={isError ? "error" : undefined}
             size={inputSize}
+            variant={variant}
             className={"bg-transparent"}
             value={field?.value ? dayjs(field.value) : null} // Ensure correct value
             showTime={props?.showTime}
@@ -47,6 +52,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...props}
             status={isError ? "error" : undefined}
             size={inputSize}
+            variant={variant}
             className={"bg-transparent"}
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -55,6 +61,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <InputNumber
             {...field}
+            variant={variant}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
@@ -82,7 +89,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             status={isError ? "error" : undefined}
             size={inputSize}
             autoSize={props?.autoSize}
-            variant={props?.variant || "outlined"}
+            variant={variant}
             placeholder={props?.placeholder}
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -104,10 +111,11 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
       case "select":
         return (
           <Select
-            showSearch
+            showSearch={!isSmScreen}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             value={field?.value}
+            variant={variant}
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
             className={"bg-transparent"}
@@ -161,7 +169,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             className={`${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant="outlined"
+            variant={variant}
             onChange={(e) => handleChange(e.target.value)}
           />
         );

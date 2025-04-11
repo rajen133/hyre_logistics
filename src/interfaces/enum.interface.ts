@@ -47,6 +47,8 @@ export enum AppIconType {
 
 export enum QueryNames {
   "EMAIL" = "email",
+  "DESTINATION" = "destination",
+  "SOURCE" = "source",
   "TOKEN" = "token",
   "USER_TYPE" = "userType",
   "INACTIVE" = "inactive",
