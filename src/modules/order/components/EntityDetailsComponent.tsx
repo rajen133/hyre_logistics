@@ -30,12 +30,17 @@ const EntityDetailsComponent = ({
     switch (active) {
       case "order":
         DisplayDetails = {
+          Pickup: details?.isSelfDrop
+            ? "Self Pickup"
+            : moment(details?.pickupTimeSlot)?.format("YYYY-MM-DD"),
           DOX: details?.isDox ? "DOX" : "Non-DOX",
           "Booked Date": moment(details?.bookedDate).format("YYYY-MM-DD"),
           "Tracking ID": details?.trackingID || "N/A",
           "Forwarding No.": details?.forwardingNumber || "N/A",
           "Service Provider": details?.serviceProvider || "N/A",
           Carrier: details?.carrier || "N/A",
+          "Instruction by Customer":
+            details?.specialInstructionByCustomer || "N/A",
         };
         break;
       case "invoice":
@@ -110,7 +115,7 @@ const EntityDetailsComponent = ({
           const Value = DisplayDetails[key];
           return (
             <div
-              className={"grid grid-cols-[120px_1fr] gap-2 text-[14px]"}
+              className={"grid grid-cols-[200px_1fr] gap-2 text-[14px]"}
               key={key}
             >
               <span className={"text-gray-400"}>{key}</span>
@@ -123,33 +128,6 @@ const EntityDetailsComponent = ({
   };
   return (
     <>
-      <div className={"flex flex-col gap-5 bg-white p-2 rounded-md"}>
-        <div className={"flex items-center justify-between"}>
-          {details?.isSelfDrop ? (
-            <div className={"flex items-center gap-2"}>
-              <div
-                className={"bg-blue-500 text-white p-1 rounded-md text-[12px]"}
-              >
-                <CheckIcon />
-              </div>
-              <span className={"text-sm "}>Self drop-off at courier</span>
-            </div>
-          ) : (
-            <div className={"flex flex-col gap-1"}>
-              <span className={"text-sm text-gray-500"}> Pickup time:</span>
-              <span>
-                {moment(details?.pickupTimeSlot).format("YYYY-MM-DD hh:mm A") ||
-                  "N/A"}
-              </span>
-            </div>
-          )}
-          <PackageEditComponent editType={"pickupDetails"} details={details} />
-        </div>
-        <div className={"flex flex-col gap-1"}>
-          <span className={"text-sm text-gray-500"}>Special Instruction</span>
-          <span>{details?.specialInstructionByCustomer || "N/A"}</span>
-        </div>
-      </div>
       <div className={"bg-white p-2 rounded-md"}>
         <MyTab
           activeTab={active}

@@ -11,6 +11,14 @@ module.exports = {
       lightGray: "#B0B0B0",
       bgSecondary:"#EFEFEF",
       bgPrimary:"#FEFFFE",
+      ash: {
+        50: '#F5F5F5', // eeeeee — Fog Horizon
+        100: '#EEEEEE', // eeeeee — Fog Horizon
+        200: '#DDDDDD', // dddddd — Urban Smoke
+        300: '#CCCCCC', // CCCCC — Cement Mist
+        400: '#BBBBBB', // BBBBB — Bold Graphite
+        500: '#AAAAAA', // aaaaaa — Ash Whisper
+      },
     },
     extend: {
       fontFamily: {

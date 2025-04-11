@@ -57,8 +57,9 @@ const TimelineComponent = ({
     );
   };
   return (
-    <div className={"flex flex-col  bg-white w-full rounded-md"}>
-      <div className={"p-2 w-full flex flex-col gap-2"}>
+    <div className={"flex flex-col gap-1  bg-white w-full rounded-md"}>
+      <span className={"text-sm text-black"}>Timeline</span>
+      <div className={"pt-0 w-full flex flex-col gap-2"}>
         {packageNextCTA?.map((e, key) => {
           const isCancelType =
             e?.label.toLowerCase().includes("cancel") ||

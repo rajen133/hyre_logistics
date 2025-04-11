@@ -11,6 +11,8 @@ export interface IInput extends FormikInputType {
   otpLength?: number;
   minDate?: string;
   maxDate?: string;
+  autoSize?: boolean; // text area input to adjust its height.
+  variant?: "borderless" | "outlined" | "filled" | "underlined";
   inputType?:
     | "text"
     | "date"

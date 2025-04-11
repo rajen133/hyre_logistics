@@ -5,6 +5,7 @@ import {
   MySegmented,
   MyTab,
   PageTemplate,
+  UserIconPlaceholder,
 } from "components";
 import { PageLinks } from "constant";
 import {
@@ -16,7 +17,7 @@ import {
 } from "interfaces";
 import { getIconsHandler } from "utils";
 import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
-import { useAuthorization, useScreenSize } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { SupportContext } from "../context";
 import moment from "moment";
 
@@ -25,6 +26,7 @@ function SupportPage() {
     SupportChatStatusEnum.OPEN,
   );
   const { getListHandler, lists, isLoading } = useContext(SupportContext);
+  const { goToSupportDetails } = useQueryParams();
 
   useEffect(() => {
     (async () => {
@@ -40,76 +42,75 @@ function SupportPage() {
   const orderId = query.get(QueryNames.ORDER_ID);
   const showDetails = !isSmScreen && (activityId || threadId || orderId);
   return (
-    <PageTemplate backLink={PageLinks.dashboard.list} title={"Support"}>
-      <div className={"flex flex-col gap-4 h-full overflow-y-scroll"}>
-        <div className={"flex items-center justify-center"}>
-          <MySegmented
-            activeTab={activeTab}
-            setActiveTab={(value: any) => setActiveTab(value)}
-            tabs={[
-              {
-                key: SupportChatStatusEnum.OPEN,
-                label: "Open",
-              },
-              {
-                key: SupportChatStatusEnum.COMPLETED,
-                label: "Completed",
-              },
-              {
-                key: SupportChatStatusEnum.BLOCKED,
-                label: "Blocked",
-              },
-            ]}
-          />
+    <div
+      className={
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
+      }
+    >
+      <div className={"flex flex-col gap-5 h-full overflow-scroll"}>
+        <div>
+          <span className={"font-bold text-xl"}>Support</span>
         </div>
-        {isLoading ? (
-          <div className={"flex items-center justify-center h-full"}>
-            <LoadingAnimation />
+        <div className={"flex flex-col gap-2"}>
+          <div className={"flex justify-center"}>
+            <MySegmented
+              activeTab={activeTab}
+              setActiveTab={(value: any) => setActiveTab(value)}
+              tabs={[
+                {
+                  key: SupportChatStatusEnum.ARCHIVED,
+                  label: "All",
+                },
+                {
+                  key: SupportChatStatusEnum.OPEN,
+                  label: "Open",
+                },
+                {
+                  key: SupportChatStatusEnum.COMPLETED,
+                  label: "Completed",
+                },
+                {
+                  key: SupportChatStatusEnum.BLOCKED,
+                  label: "Blocked",
+                },
+              ]}
+            />
           </div>
-        ) : lists?.docs?.length < 1 ? (
-          <EmptyMessageComponent message={"No support chat"} />
+
+          <div className={"flex flex-col h-full"}>
+            {lists?.docs?.map((thread, key) => {
+              const isActive =
+                thread?._id === threadId || thread?.activity?._id == activityId;
+              return (
+                <ThreadCard
+                  isActive={isActive}
+                  details={thread}
+                  onClick={() => {
+                    goToSupportDetails({
+                      thread: thread?._id,
+                    });
+                  }}
+                  key={key}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className={"sm:block hidden h-full overflow-y-scroll"}>
+        {showDetails ? (
+          <Outlet />
         ) : (
           <div
             className={
-              "grid sm:grid-cols-[300px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
+              "bg-white h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
             }
           >
-            <div
-              className={
-                "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
-              }
-            >
-              {lists?.docs?.map((thread, key) => {
-                const isActive =
-                  thread?._id === threadId ||
-                  thread?.activity?._id == activityId;
-                return (
-                  <ThreadCard
-                    isActive={isActive}
-                    details={thread}
-                    onClick={() =>
-                      navigate(
-                        isSmScreen
-                          ? PageLinks.support.details_new({
-                              thread: thread?._id,
-                            })
-                          : PageLinks.support.details({
-                              thread: thread?._id,
-                            }),
-                      )
-                    }
-                    key={key}
-                  />
-                );
-              })}
-            </div>
-            <div className={"h-full overflow-y-scroll"}>
-              {showDetails && <Outlet />}
-            </div>
+            <span>Select a conversation from the list on the left.</span>
           </div>
         )}
       </div>
-    </PageTemplate>
+    </div>
   );
 }
 
@@ -125,34 +126,34 @@ const ThreadCard = ({
   const activity = details?.activity;
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
-  const VendorIcon = getIconsHandler(AppIconType.PARCEL);
+
+  const Name = (() => {
+    return !isUser
+      ? `${activity.customer.name.first || ""} ${activity.customer.name.last || ""}`
+      : activity?.vendor?.name;
+  })();
+  //  name
   return (
     <div
       onClick={onClick}
-      className={`p-2 flex flex-col gap-1 border-b cursor-pointer ${isActive ? "bg-blue-500 text-white" : ""}`}
+      className={`flex items-start gap-3 py-3 cursor-pointer px-3 w-full hover:bg-ash-100 rounded-lg ${isActive ? "bg-ash-100 " : ""}`}
     >
-      <div className={"flex items-start gap-2"}>
-        <div className={"bg-black text-white p-2 rounded-full"}>
-          <VendorIcon />
-        </div>
-        <div className={"flex flex-col w-full "}>
-          <div className={"flex items-center justify-between"}>
-            <span className={"text-lg font-medium"}>
-              {!isUser
-                ? `${activity.customer.name.first || ""} ${activity.customer.name.last || ""}`
-                : activity?.vendor?.name}
-            </span>
-            <span className={"text-xs"}>
-              {moment(details?.lastMessageAt)?.fromNow()}
-            </span>
-          </div>
-          <span className={`text-xs ${isActive ? "" : " text-orange-500"}`}>
-            {details?.activity?.activityID}
-          </span>
-          <span
-            className={`text-sm ${isActive ? "text-gray-100" : " text-gray-500"}`}
-          >
+      <div>
+        <UserIconPlaceholder />
+      </div>
+      <div className={"flex justify-between gap-2 w-full "}>
+        <div className={"flex flex-col gap-1 w-full"}>
+          <span>{Name}</span>
+          <span className={"text-xs text-ash-500 "}>
             {details?.lastMessage}
+          </span>
+        </div>
+        <div className={"flex flex-col  text-xs w-[100px]"}>
+          <span className={"text-ash-500"}>
+            {moment(details?.lastMessageAt)?.format("DD MMM yyyy")}
+          </span>
+          <span className={"text-red-400"}>
+            {details?.activity?.activityID}
           </span>
         </div>
       </div>

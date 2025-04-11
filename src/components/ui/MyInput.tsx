@@ -78,10 +78,11 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <Input.TextArea
             {...field}
-            className={"bg-transparent"}
+            className={props?.className || "bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant={"outlined"}
+            autoSize={props?.autoSize}
+            variant={props?.variant || "outlined"}
             placeholder={props?.placeholder}
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -92,15 +93,13 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             inputMode="numeric"
             autoFocus={props?.autoFocus}
             length={props?.otpLength}
-            status={isError ? 'error' : undefined}
+            status={isError ? "error" : undefined}
             size={inputSize}
-            variant="filled"
+            variant="outlined"
             onChange={(val) => handleChange(val)}
-            style={{ borderRadius: '12px' }}
+            style={{ borderRadius: "12px" }}
             className="flex justify-between gap-2" // wrapper layout
           />
-
-
         );
       case "select":
         return (
@@ -162,7 +161,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             className={`${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant="filled"
+            variant="outlined"
             onChange={(e) => handleChange(e.target.value)}
           />
         );

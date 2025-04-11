@@ -8,8 +8,10 @@ import React, {
 import {
   EmptyMessageComponent,
   LoadingAnimation,
+  MyButton,
   MySegmented,
   PageTemplate,
+  UserProfileCard,
 } from "components";
 import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
@@ -18,6 +20,7 @@ import {
   IOrder,
   PackageStatusEnum,
   QueryNames,
+  SupportChatStatusEnum,
   UserType,
 } from "interfaces";
 import {
@@ -86,6 +89,82 @@ function ActivityPage() {
   }, [activeTab]);
 
   const isLoading = isActivityLoading || isPackageLoading;
+  return (
+    <div
+      className={
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
+      }
+    >
+      <div className={"flex flex-col gap-5"}>
+        <div>
+          <span className={"font-bold text-xl"}>
+            {isUser ? "Activity" : "Orders"}
+          </span>
+        </div>
+        <div className={"flex flex-col gap-2"}>
+          <div className={"flex justify-center"}>
+            <MySegmented
+              activeTab={activeTab}
+              setActiveTab={(value: any) => setActiveTab(value)}
+              tabs={[
+                {
+                  key: "",
+                  label: "All",
+                },
+                {
+                  key: ActivityType.PENDING,
+                  label: "Pending",
+                },
+                {
+                  key: ActivityType.ON_GOING,
+                  label: "On going",
+                },
+                {
+                  key: ActivityType.COMPLETED,
+                  label: "Completed",
+                },
+                {
+                  key: ActivityType.CANCELLED,
+                  label: "Cancelled",
+                },
+              ]}
+            />
+          </div>
+
+          <div className={"flex flex-col h-full"}>
+            {orderLists?.map((order, key) => {
+              const id =
+                pageType == "activity"
+                  ? activityList?.docs?.[key]?._id
+                  : order?._id;
+              const isActive = id === selectedId;
+              return (
+                <ActivityCard
+                  isActive={isActive}
+                  details={order}
+                  onClick={() => goToActivityDetails(id)}
+                  key={key}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className={"sm:block hidden h-full overflow-y-scroll"}>
+        {selectedId ? (
+          <Outlet />
+        ) : (
+          <div
+            className={
+              "bg-white h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
+            }
+          >
+            <span>Select a conversation from the list on the left.</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
   return (
     <PageTemplate
       backLink={PageLinks.dashboard.list}
@@ -179,43 +258,46 @@ const ActivityCard = ({
     isVendor && details?.status === PackageStatusEnum.SHIPMENT_ORDERED
       ? "Order request"
       : capitalizeFirstLetter(details?.status);
+  const statusColor = getPackageStatusColor(details?.status);
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col gap-2 text-sm cursor-pointer p-2 border-b ${isActive ? "bg-blue-500 text-white" : "bg-transparent"}`}
+      className={`flex flex-col gap-2 py-3 cursor-pointer px-3 w-full hover:bg-ash-100 rounded-lg ${isActive ? "bg-ash-100 " : ""}`}
     >
-      <div className={"flex items-center justify-between "}>
-        <div className={"flex items-center gap-2"}>
-          <span className={"text-sm"}>#{details?.wayBillNumber}</span>
-        </div>
-        <div
-          style={{
-            backgroundColor: getPackageStatusColor(details?.status),
-          }}
-          className={`text-white p-1 px-2  text-xs rounded-md`}
-        >
-          {statusLabel}
+      <div className={"flex items-start justify-between"}>
+        <UserProfileCard
+          textClassName={"text-sm"}
+          title={details?.vendor?.legalName}
+          name={details?.customer?.name}
+        />
+        <div className={"flex flex-col gap-1"}>
+          <span
+            style={{
+              color: statusColor,
+            }}
+            className={"text-xs "}
+          >
+            {statusLabel}
+          </span>
+          <MyButton
+            className={"text-xs text-ash-500"}
+            size={"small"}
+            variant={"dashed"}
+            name={details?.wayBillNumber}
+          />
         </div>
       </div>
       {/*src-dest country*/}
-      <div className={"flex items-center justify-between "}>
+      <div className={"grid grid-cols-[1fr_20px_1fr] gap-5"}>
         <div className={"flex flex-col"}>
-          <span className={" font-medium"}>{details.sourceCountry}</span>
-          <span
-            className={`text-xs ${isActive ? "text-white" : "text-gray-500"}`}
-          >
-            {details?.shipper?.name || "Unknown"}
-          </span>
+          <span className={"text-black text-xs"}>{details.sourceCountry}</span>
         </div>
         <div>
-          <TransferIcon className={"text-[1.5rem]"} />
+          <TransferIcon className={"text-sm text-black"} />
         </div>
-        <div className={"flex flex-col"}>
-          <span className={"font-medium"}>{details?.destinationCountry}</span>
-          <span
-            className={`text-xs ${isActive ? "text-white" : "text-gray-500"}`}
-          >
-            {details?.consignee?.name || "Unknown"}
+        <div className={"flex flex-col text-right"}>
+          <span className={"text-black text-xs"}>
+            {details?.destinationCountry}
           </span>
         </div>
       </div>

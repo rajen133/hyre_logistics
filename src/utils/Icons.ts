@@ -39,11 +39,12 @@ import {
   IoIosLogOut,
   IoIosRadioButtonOff,
   IoIosRadioButtonOn,
+  IoIosSend,
   IoMdCloseCircle,
   IoMdRefresh,
 } from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
-import { FaGoogle, FaMagento, FaRegUserCircle } from "react-icons/fa";
+import { FaGoogle, FaMagento, FaRegUserCircle, FaUser } from "react-icons/fa";
 import { PiCoins, PiHandWithdraw, PiStrategy } from "react-icons/pi";
 import { TbArrowBadgeUp } from "react-icons/tb";
 
@@ -80,11 +81,11 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.CHECK:
       return FaCheck;
     case AppIconType.SEND:
-      return IoSend;
+      return IoIosSend;
     case AppIconType.GOOGLE:
       return FaGoogle;
     case AppIconType.USER:
-      return FaRegUserCircle;
+      return FaUser;
     case AppIconType.REFERRAL:
       return RiUserSharedLine;
     case AppIconType.COUPON:

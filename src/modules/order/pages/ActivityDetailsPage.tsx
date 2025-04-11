@@ -88,11 +88,13 @@ function ActivityDetailsPage() {
   const isDetailsLoading = isOrderDetailsLoading || isActivityDetailsLoading;
   return (
     <div
-      className={"border rounded-md flex  h-full  flex-col overflow-y-scroll"}
+      className={
+        "bg-white flex  h-full  flex-col overflow-y-scroll rounded-3xl"
+      }
     >
       <div
         className={
-          "bg-white  flex  justify-between items-center  p-5 border-b font-medium text-gray-800"
+          "bg-white  flex  justify-between items-center  p-5 pb-0 font-medium text-gray-800"
         }
       >
         <div className={"flex items-center gap-2"}>
@@ -102,7 +104,7 @@ function ActivityDetailsPage() {
               className={"text-[24px]"}
             />
           )}
-          <span>Shipping Order Info</span>
+          <span className={"font-bold text-xl"}>Shipping Order Info</span>
         </div>
         <div className={"flex items-center gap-2"}>
           {!isUser && (
@@ -135,7 +137,7 @@ function ActivityDetailsPage() {
       ) : (
         <div
           className={
-            "grid sm:grid-cols-2 grid-cols-1 sm:gap-5 gap-2 sm:p-5 p-3 bg-bgSecondary h-full overflow-y-scroll"
+            "grid sm:grid-cols-2 grid-cols-1 sm:gap-5 gap-2 sm:p-5 p-3  h-full overflow-y-scroll"
           }
         >
           <div className={"flex flex-col gap-2"}>
@@ -161,10 +163,10 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
 
   return (
-    <div className={"bg-white text-sm rounded-md"}>
+    <div className={"bg-ash-50 text-sm rounded-md"}>
       <div className={"flex items-center justify-between border-b p-2"}>
         <div className={"flex items-center gap-2"}>
-          <span className={""}>#{details?.wayBillNumber}</span>
+          <span className={""}>{details?.wayBillNumber}</span>
         </div>
         <div
           style={{
@@ -176,27 +178,20 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         </div>
       </div>
       {/*src-dest country*/}
-      <div className={"flex items-center justify-between p-2"}>
+      <div className={"flex items-center justify-between p-2 text-sm"}>
         <div className={"flex flex-col"}>
-          <span className={"font-bold"}>{details?.sourceCountry}</span>
+          <span>{details?.sourceCountry}</span>
         </div>{" "}
         <div>
           <TransferIcon className={"text-[1.5rem]"} />
         </div>
         <div className={"flex flex-col"}>
-          <span className={"font-bold"}>{details?.destinationCountry}</span>
+          <span>{details?.destinationCountry}</span>
         </div>
       </div>
 
       {/*vendor details*/}
       <div className={"flex items-center gap-2 p-2 border-t"}>
-        <div
-          className={
-            "h-[30px] w-[30px] bg-gray-100 flex items-center justify-center overflow-hidden rounded-md text-black"
-          }
-        >
-          <ViewFile name={[details?.vendor?.logo]} />
-        </div>
         <div className={"flex flex-col"}>
           <span className={"text-green-500 text-[0.8rem]"}>
             {details?.deliveryType?.name}

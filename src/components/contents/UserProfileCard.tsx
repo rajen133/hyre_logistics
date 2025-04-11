@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useApiManager } from "hooks";
 import ViewFile from "./ViewFile";
 import { Rate } from "antd";
+import { UserIconPlaceholder } from "components";
 
 const getRandomColor = () => {
   const colors = [
@@ -18,12 +19,14 @@ export default function UserProfileCard({
   name,
   profile,
   rating,
+  title,
   textClassName,
 }: {
   name: { first?: string; last?: string };
   profile?: string;
   rating?: number;
   textClassName?: string;
+  title?: string;
 }) {
   const [bgColor, setBgColor] = useState("");
   const [errorOnLoadingImage, setErrorLoadingImage] = useState(false);
@@ -34,25 +37,12 @@ export default function UserProfileCard({
 
   return (
     <div className=" flex items-center space-x-3">
-      {profile && !errorOnLoadingImage ? (
-        <ViewFile
-          onError={(status) => setErrorLoadingImage(status)}
-          canPreview={false}
-          name={[profile]}
-          className={"max-h-8 max-w-8 object-cover rounded-full"}
-        />
-      ) : (
-        <div
-          className={`w-8 h-8 flex items-center justify-center rounded-full text-white text-sm font-bold ${bgColor}`}
-        >
-          {name?.first?.charAt(0)}
-          {name?.last?.charAt(0)}
-        </div>
-      )}
+      <UserIconPlaceholder />
       <div className={"flex flex-col"}>
         <span className={` font-medium ${textClassName}`}>
           {name?.first || ""} {name?.last || ""}
         </span>
+        {title && <span className={"text-xs text-ash-500"}>{title}</span>}
         {rating && <Rate className={"text-[12px]"} allowHalf value={rating} />}
       </div>
     </div>
