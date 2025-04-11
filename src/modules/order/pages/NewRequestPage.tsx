@@ -107,7 +107,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     isSearched,
     values?.sourceCountry,
     values?.destinationCountry,
-    values?.itemsCustomer,
+    values?.itemsCustomer?.[0]?.weight,
   ]);
 
   return (
