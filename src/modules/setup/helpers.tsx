@@ -71,7 +71,7 @@ export const CouponFormik = {
       totalQuantity: values?.totalQuantity,
       discount: values?.discount,
       discountType: values?.discountType || CouponDiscountTypeEnum.FLAT,
-      perCustomerUsage: values?.perCustomerUsage,
+      perCustomerUsage: values?.perCustomerUsage || 1,
       condition: {
         minimumSpendCondition: values?.condition?.minimumSpendCondition, // only applicable if customer spend minimum X
         onlyOnFirstOrder: values?.condition?.onlyOnFirstOrder || false, // only applicable if the customer applied for the first order
@@ -84,7 +84,23 @@ export const CouponFormik = {
     validFrom: yup.string().required(" "),
     validUntil: yup.string().required(" "),
     totalQuantity: yup.number().min(0, " ").required(" "),
-    discount: yup.number().min(0, " ").required(" "),
+    discountType: yup
+      .mixed<CouponDiscountTypeEnum>()
+      .oneOf([CouponDiscountTypeEnum.FLAT, CouponDiscountTypeEnum.PERCENTAGE])
+      .required("Discount type is required"),
+
+    discount: yup
+      .number()
+      .typeError("Discount must be a number")
+      .required("Discount is required")
+      .when("discountType", ([discountType], schema) => {
+        if (discountType === CouponDiscountTypeEnum.PERCENTAGE) {
+          return schema
+            .min(1, "Must be at least 1%")
+            .max(100, "Cannot exceed 100%");
+        }
+        return schema.min(1, "Minimum discount is 1");
+      }),
     perCustomerUsage: yup.number().min(0, " ").required(" "),
   }),
 };

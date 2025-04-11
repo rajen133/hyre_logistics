@@ -138,12 +138,18 @@ function EditCouponPage() {
                 />
 
                 <MyInput
-                  label={"Discount"}
-                  name={"discount"}
+                  label="Discount"
+                  name="discount"
+                  inputType="number"
                   isRequired
-                  inputType={"number"}
-                  placeholder={"Enter discount amount"}
+                  placeholder="Enter discount amount"
+                  disabled={!values?.discountType}
+                  addonAfter={
+                    values?.discountType === CouponDiscountTypeEnum.PERCENTAGE ? "%" :
+                      values?.discountType === CouponDiscountTypeEnum.FLAT ? "Rs." : ""
+                  }
                 />
+
                 <MyInput
                   label={"Per Customer Usage Limit"}
                   name={"perCustomerUsage"}
@@ -159,7 +165,6 @@ function EditCouponPage() {
                 inputType={"checkbox"}
               />
               <div className={"grid grid-cols-2 gap-5"}>
-                {!values?.condition.onlyOnFirstOrder && (
                   <MyInput
                     name={"condition.minimumSpendCondition"}
                     label={"Minimum Spend Condition"}
@@ -167,7 +172,6 @@ function EditCouponPage() {
                     isRequired
                     inputType={"number"}
                   />
-                )}
               </div>
               <MyFormSubmitButton />
             </Form>

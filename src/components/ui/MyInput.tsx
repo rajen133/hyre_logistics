@@ -61,6 +61,8 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             size={inputSize}
             className={` bg-transparent w-full`}
             onChange={(e) => handleChange(e)}
+            addonAfter={props.addonAfter}   // ✅ Add this line
+            disabled={props.disabled}       // ✅ Optional: support disabled
           />
         );
       case "search":
