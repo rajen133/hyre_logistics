@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-import { useApiManager } from "hooks";
-import ViewFile from "./ViewFile";
 import { Rate } from "antd";
 import { UserIconPlaceholder } from "components";
 
@@ -27,6 +25,7 @@ export default function UserProfileCard({
   rating?: number;
   textClassName?: string;
   title?: string;
+  allowMultiLine?: boolean;
 }) {
   const [bgColor, setBgColor] = useState("");
   const [errorOnLoadingImage, setErrorLoadingImage] = useState(false);
@@ -34,6 +33,8 @@ export default function UserProfileCard({
   useEffect(() => {
     setBgColor(getRandomColor());
   }, []);
+
+  const fullName = `${name?.first || ""} ${name?.last || ""}`.trim();
 
   return (
     <div className=" flex items-center space-x-3">

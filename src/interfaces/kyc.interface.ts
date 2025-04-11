@@ -16,6 +16,7 @@ export enum KycDocumentTypeEnum {
 }
 export interface IKyc {
   _id: string;
+  phone: string;
   legalName: string;
   displayPicture: string;
   attemptedKYC: number;
