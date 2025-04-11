@@ -63,7 +63,7 @@ export const CouponFormik = {
       ...(values?._id ? { _id: values?._id } : {}),
       title: values?.title,
       code: values?.code,
-      vendor: values?.vendor || [],
+      vendor: values?.vendor?.map(each=> each._id) || [],
       forAllVendorUnderService: values?.forAllVendorUnderService || false,
       service: values?.service || ServiceEnum.HYRE_CARGO,
       validFrom: values?.validFrom,
@@ -73,7 +73,7 @@ export const CouponFormik = {
       discountType: values?.discountType || CouponDiscountTypeEnum.FLAT,
       perCustomerUsage: values?.perCustomerUsage || 1,
       condition: {
-        minimumSpendCondition: values?.condition?.minimumSpendCondition, // only applicable if customer spend minimum X
+        minimumSpendCondition: values?.condition?.minimumSpendCondition || 0, // only applicable if customer spend minimum X
         onlyOnFirstOrder: values?.condition?.onlyOnFirstOrder || false, // only applicable if the customer applied for the first order
       },
     };
@@ -102,5 +102,12 @@ export const CouponFormik = {
         return schema.min(1, "Minimum discount is 1");
       }),
     perCustomerUsage: yup.number().min(0, " ").required(" "),
+    condition: yup.object({
+      minimumSpendCondition: yup
+        .number()
+        .optional()
+        .typeError("Must be a number")
+        .positive("Must be greater than 0"),
+    }),
   }),
 };
