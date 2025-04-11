@@ -61,6 +61,23 @@ function EditCouponPage() {
                 />
               </div>
               <MyInput
+                label={"Service"}
+                name={"service"}
+                isRequired
+                inputType={"select"}
+                options={[
+                  {
+                    label: "Hyre-cargo",
+                    value: ServiceEnum.HYRE_CARGO,
+                  },
+                  {
+                    label: "Hyre",
+                    value: ServiceEnum.HYRE,
+                  },
+                ]}
+                placeholder={"Select service"}
+              />
+              <MyInput
                 label={"Apply to all vendors under this service"}
                 name={"forAllVendorUnderService"}
                 inputType={"checkbox"}
@@ -75,23 +92,7 @@ function EditCouponPage() {
                   placeholder={"Select vendor(s)"}
                 />
               )}
-              <MyInput
-                label={"Service"}
-                name={"service"}
-                isRequired
-                inputType={"select"}
-                options={[
-                  {
-                    label: "Hyre",
-                    value: ServiceEnum.HYRE,
-                  },
-                  {
-                    label: "Hyre-cargo",
-                    value: ServiceEnum.HYRE_CARGO,
-                  },
-                ]}
-                placeholder={"Select service"}
-              />
+
               <div className={"grid grid-cols-2 gap-5"}>
                 <MyInput
                   label={"Valid From"}

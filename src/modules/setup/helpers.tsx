@@ -65,7 +65,7 @@ export const CouponFormik = {
       code: values?.code,
       vendor: values?.vendor || [],
       forAllVendorUnderService: values?.forAllVendorUnderService || false,
-      service: values?.service || ServiceEnum.HYRE,
+      service: values?.service || ServiceEnum.HYRE_CARGO,
       validFrom: values?.validFrom,
       validUntil: values?.validUntil,
       totalQuantity: values?.totalQuantity,
