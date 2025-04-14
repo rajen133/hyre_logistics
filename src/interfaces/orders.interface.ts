@@ -112,9 +112,12 @@ export interface IFreightCharge {
     isDeleted: boolean;
     isActive: boolean;
   };
+  paymentSource?: string;
+
   slab?: ICourierRateCharge;
   fitCharge: number;
   totalPackages: number;
+  paidAt?: string;
   baseCharge: number;
   freightCharge: number;
   totalFreightCharge: number;

@@ -2,7 +2,6 @@ import React from "react";
 import { NavLink, PageLinks } from "constant";
 import { getIconsHandler } from "utils";
 import { NavLink as RouterNavLink, useNavigate } from "react-router-dom";
-import { useAppContext } from "context";
 import { useAuthorization, useScreenSize } from "hooks";
 import Logo from "assets/logo.jpg";
 import { NavProfileContent } from "contents";
@@ -11,12 +10,12 @@ import { AppIconType } from "interfaces";
 
 function NavComponent() {
   const { canAccess } = useAuthorization();
-  const { userDetails } = useAppContext();
   const UserIcon = getIconsHandler(AppIconType.USER);
   const navigate = useNavigate();
   const { isSmScreen } = useScreenSize();
   const AccessMenuLink = NavLink?.filter((e) => {
-    if (isSmScreen && !e?.showInMenu) return false;
+    if (isSmScreen && e?.hideFromMenuInSmScreen) return false;
+    if (!e?.showInMenu) return false;
     if (!e?.canAccessBy) {
       return true;
     }

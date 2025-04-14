@@ -2,12 +2,10 @@ import React, { useContext } from "react";
 import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization } from "hooks";
-import RequestImage from "assets/request.svg";
 import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { Alert } from "antd";
 import { PageLinks } from "constant";
 import {
-  CouponComponent,
   FindRateComponent,
   LoadBalanceComponent,
   WithdrawRequestComponent,
@@ -17,9 +15,8 @@ import { getIconsHandler } from "utils";
 
 function DashboardPage() {
   const navigate = useNavigate();
-  const { userDetails, kycStatus, currentRole } = useAuthorization();
+  const { userDetails, kycStatus, isAdmin, isUser } = useAuthorization();
   const isVerified = kycStatus === KycStatusEnum.VERIFIED;
-  const isUser = currentRole === UserType.USER;
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
 
@@ -51,12 +48,14 @@ function DashboardPage() {
           {/*wallet*/}
           <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
           {/* Balance Section */}
-          <div className={"grid grid-cols-2 gap-2 mt-2"}>
-            <LoadBalanceComponent />
-            <WithdrawRequestComponent />
-          </div>
+          {!isAdmin && (
+            <div className={"grid grid-cols-2 gap-2 mt-2"}>
+              <LoadBalanceComponent />
+              <WithdrawRequestComponent />
+            </div>
+          )}
           {/*<CouponComponent />*/}
-          <FindRateComponent />
+          {isUser && <FindRateComponent />}
 
           {!isVerified && isUser && (
             <Alert

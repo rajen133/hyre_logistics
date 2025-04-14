@@ -7,6 +7,7 @@ export interface INavigationItem {
   path?: string; // Page link
   icon?: AppIconType;
   showInMenu?: boolean; // show in tab; not inside more
+  hideFromMenuInSmScreen?: boolean;
   canAccessBy?: UserType[] | UserType; // User role required for access
 }
 

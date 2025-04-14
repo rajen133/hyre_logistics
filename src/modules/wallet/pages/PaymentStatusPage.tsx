@@ -28,36 +28,40 @@ const PaymentStatusPage = () => {
   const isSuccess = status == "1" && id;
 
   return (
-    <div className="h-full w-full flex items-center justify-center bg-bgSecondary">
+    <div className="h-full w-full flex items-center justify-center ">
       {isDetailsLoading ? (
         <div>Loading...</div>
       ) : (
-        <div
-          className={
-            "flex flex-col gap-5 bg-white p-5 rounded-md min-w-[500px]"
-          }
-        >
-          <div className={"flex flex-col gap-2 items-center "}>
+        <div>
+          <div
+            className={
+              "flex flex-col gap-5  bg-white p-5 rounded-md sm:max-w-[500px] min-w-[400px] w-full"
+            }
+          >
+            <div className={"flex flex-col gap-2 items-center "}>
+              {isSuccess ? (
+                <CheckIcon className={"text-[3rem] text-green-500"} />
+              ) : (
+                <CrossIcon className={"text-[3rem] text-red-500"} />
+              )}
+              <span className={"font-medium text-lg"}>
+                {isSuccess ? "Transaction Success" : "Transaction Failed"}{" "}
+              </span>
+            </div>
             {isSuccess ? (
-              <CheckIcon className={"text-[3rem] text-green-500"} />
+              <TransactionDetails details={details} />
             ) : (
-              <CrossIcon className={"text-[3rem] text-red-500"} />
+              <span className={"text-gray-500 text-center"}>
+                {message || "Something went wrong"}
+              </span>
             )}
-            <span className={"font-medium text-lg"}>
-              {isSuccess ? "Transaction Success" : "Transaction Failed"}{" "}
-            </span>
-          </div>
-          {isSuccess ? (
-            <TransactionDetails details={details} />
-          ) : (
-            <span className={"text-gray-500 text-center"}>{message}</span>
-          )}
-          <div className={"border-t pt-5 border-dashed mt-2"}>
-            <MyButton
-              onClick={() => navigate(PageLinks.dashboard.list)}
-              block
-              name={"Done"}
-            />
+            <div className={"border-t pt-5 border-dashed mt-2"}>
+              <MyButton
+                onClick={() => navigate(PageLinks.dashboard.list)}
+                block
+                name={"Done"}
+              />
+            </div>
           </div>
         </div>
       )}

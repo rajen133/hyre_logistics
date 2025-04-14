@@ -1,22 +1,114 @@
 import React, { useContext, useState } from "react";
-import { Alert } from "antd";
-import { MyButton, MyInput, MyModal } from "components";
+import { Alert, Popover } from "antd";
+import { MyButton, MyFile, MyInput, MyModal, ViewFile } from "components";
 import {
   AppIconType,
   CouponDiscountTypeEnum,
+  IFreightCharge,
   IOrder,
+  IPackageCharge,
   PaymentThrough,
   UserType,
 } from "interfaces";
 import { useAuthorization } from "hooks";
 import { Form, Formik } from "formik";
-import { commaSeparator, getIconsHandler } from "utils";
+import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
 import { OrderContext } from "../context";
 import { CanPay, getEditableFields } from "../helpers";
 import { WalletContext } from "context";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import Esewa from "assets/esewa.png";
+import moment from "moment";
+
+export const BillingAmountDetails = ({
+  additionalCharge,
+  charge,
+}: {
+  additionalCharge: IPackageCharge[];
+  charge: Partial<IFreightCharge>;
+}) => {
+  const AmountDetails = (() => {
+    let subTotal = charge?.baseCharge + charge?.freightCharge;
+    additionalCharge?.forEach((e) => {
+      subTotal += e?.amount;
+    });
+    const discountValue = charge?.appliedCouponId?.discount;
+    const discountType = charge?.appliedCouponId?.discountType;
+
+    const discountAmount =
+      discountType === CouponDiscountTypeEnum.PERCENTAGE
+        ? subTotal * (discountValue / 100)
+        : discountValue || 0;
+
+    return {
+      discountAmount: discountAmount || 0,
+      subTotal: subTotal || 0,
+    };
+  })();
+
+  const chargesObject = Object.fromEntries(
+    (additionalCharge || [])
+      ?.filter((e) => e?.amount)
+      .map((e) => [
+        e?.title,
+        <span className={"text-right"}>Rs. {commaSeparator(e?.amount)}</span>,
+      ]),
+  );
+
+  const BillDetails = {
+    "Handling Charge": (
+      <span className={"text-right"}>
+        Rs. {commaSeparator(charge?.baseCharge) || 0.0}
+      </span>
+    ),
+    "Freight Charge": (
+      <span className={"text-right"}>
+        Rs. {commaSeparator(charge?.freightCharge) || 0.0}
+      </span>
+    ),
+    ...chargesObject,
+  };
+
+  return (
+    <div className={"flex flex-col gap-1 text-sm text-gray-500"}>
+      {Object.keys(BillDetails)?.map((e) => {
+        return (
+          <div key={e} className={"grid grid-cols-[auto_100px]"}>
+            <span className={""}>{e}</span>
+            {BillDetails?.[e]}
+          </div>
+        );
+      })}
+      <div
+        className={
+          "grid grid-cols-[auto_100px] border-t border-dashed pt-1 text-gray-500"
+        }
+      >
+        <span>Subtotal</span>
+        <span className={"text-right"}>
+          Rs. {commaSeparator(AmountDetails?.subTotal)}
+        </span>
+      </div>{" "}
+      <div className={"grid grid-cols-[auto_100px]"}>
+        <span className={""}>Discount</span>
+        <span className={"text-right"}>
+          - Rs. {commaSeparator(AmountDetails?.discountAmount)}
+        </span>
+      </div>
+      <div
+        className={
+          "grid grid-cols-[auto_100px] border-t-4 border-double pt-1 text-black text-sm"
+        }
+      >
+        <span className={""}>Net Amount</span>
+        <span className={"text-right"}>
+          Rs. {commaSeparator(charge?.orderAmount || 0)}
+        </span>
+      </div>
+    </div>
+  );
+};
 
 function BillingDetailsComponent({
   details,
@@ -29,16 +121,15 @@ function BillingDetailsComponent({
   const isUser = currentRole === UserType.USER;
   const { canAcceptCashPayment } = getEditableFields(details?.status);
   const CheckIcon = getIconsHandler(AppIconType.CHECK_CIRCLE);
+  const InfoIcon = getIconsHandler(AppIconType.INFO);
   const canPay = CanPay(details) && isUser;
-  const showPaymentInfo = isUser && !details?.payment?.hasPaid;
 
   const canReceiveCashPayment =
     canAcceptCashPayment &&
     currentRole === UserType.INTERNATIONAL_CARGO_VENDOR &&
-    !details?.payment?.hasPaid &&
-    details?.isSelfDrop;
+    !details?.payment?.hasPaid;
 
-  const VendorBillingDetails = {
+  const CommissionDetails = {
     "Total Handling Charge": commaSeparator(
       details?.payment?.commission?.totalBaseCharge,
     ),
@@ -52,120 +143,126 @@ function BillingDetailsComponent({
     "Aggregator Charge": commaSeparator(details?.payment?.hyrePayment),
   };
 
-  const discountAmount = () => {
-    let total = details?.payment?.baseCharge + details?.payment?.freightCharge;
-    details?.charges?.forEach((e) => {
-      total += e?.amount;
-    });
-    const discountValue = details?.payment?.appliedCouponId?.discount;
-    const discountType = details?.payment?.appliedCouponId?.discountType;
-
-    return discountType === CouponDiscountTypeEnum.PERCENTAGE
-      ? total * (discountValue / 100)
-      : discountValue || 0;
-  };
-  const chargesObject = Object.fromEntries(
-    (details?.charges || []).map((e) => [
-      e?.title,
-      <span>Rs. {commaSeparator(e?.amount)}</span>,
-    ]),
-  );
-
-  const BillDetails = {
-    "Handling Charge": (
-      <span>Rs. {commaSeparator(details?.payment?.baseCharge)}</span>
-    ),
-    "Freight Charge": (
-      <span>Rs. {commaSeparator(details?.payment?.freightCharge)}</span>
-    ),
-    ...chargesObject,
-    "Discount Amount": (
-      <span className={"text-red-500"}>
-        Rs. {commaSeparator(discountAmount())}
-      </span>
-    ),
-  };
-
   return (
     <>
-      {!isUser && (
-        <div className={"flex flex-col gap-2 bg-white p-2 rounded-md"}>
-          <div className={"flex flex-col gap-1 text-sm"}>
-            {Object.keys(VendorBillingDetails)?.map((Key) => {
-              const Value = VendorBillingDetails[Key];
-              return (
-                <div className={"grid grid-cols-[auto_100px]"} key={Key}>
-                  <span className={"text-gray-500"}>{Key}</span>
-                  <span>Rs. {Value}</span>
+      <div className={`flex flex-col gap-4  p-4 bg-white text-sm  rounded-3xl`}>
+        {/*Title*/}
+        <div className={"flex items-center justify-between"}>
+          <span className={"text-base font-semibold text-black"}>Receipt</span>
+          {!isUser && (
+            <Popover
+              content={
+                <div className={"flex flex-col gap-1"}>
+                  {Object.keys(CommissionDetails)?.map((Key) => {
+                    const Value = CommissionDetails[Key];
+                    return (
+                      <div
+                        className={"grid grid-cols-[auto_100px] gap-5 text-xs"}
+                        key={Key}
+                      >
+                        <span>{Key}</span>
+                        <span className={"text-right"}>Rs. {Value}</span>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
-          </div>
+              }
+              title={"Commission Details"}
+            >
+              <div
+                className={
+                  "flex items-center gap-1 text-blue-500 cursor-pointer"
+                }
+              >
+                <span className={"text-sm text-gray-500"}>Commission</span>
+                <InfoIcon />
+              </div>
+            </Popover>
+          )}
         </div>
-      )}
-      <div
-        className={`flex flex-col gap-2  p-3 bg-white text-gray-500 text-sm  rounded-md`}
-      >
-        {Object.keys(BillDetails)?.map((e) => {
-          return (
-            <div key={e} className={"grid grid-cols-[auto_100px]"}>
-              <span className={""}>{e}</span>
-              {BillDetails?.[e]}
+        {/*Billing details*/}
+        <BillingAmountDetails
+          additionalCharge={details?.charges}
+          charge={details?.payment}
+        />
+        {details?.payment?.hasPaid ? (
+          <div className={"flex items-start gap-1 text-sm"}>
+            <CheckIcon className={"text-success text-xl"} />
+            <div>
+              <span className={"text-[#52C419]"}>Payment successful</span>
+              <div className={"flex flex-col gap-1"}>
+                <div className={"flex items-center gap-2 text-xs"}>
+                  <div>
+                    {capitalizeFirstLetter(details?.payment?.paymentSource)}{" "}
+                    payment {details?.payment?.remarks}
+                  </div>
+                  <div className={"text-ash-500"}>
+                    {moment(details?.payment?.paidAt).format(
+                      "DD MMM,YYYY hh:mm A",
+                    )}
+                  </div>
+                </div>
+                <div>
+                  {details?.payment?.proofOfReceipt?.length > 0 && (
+                    <ViewFile
+                      className={"max-h-[60px] max-w-[60px] rounded-md"}
+                      name={details?.payment?.proofOfReceipt}
+                    />
+                  )}
+                </div>
+              </div>
             </div>
-          );
-        })}
-        <div
-          className={"grid grid-cols-[auto_100px] border-t py-2 text-primary"}
-        >
-          <span>Total Amount</span>
-          <span>Rs. {commaSeparator(details?.payment?.orderAmount)}</span>
-        </div>
-        {showPaymentInfo && (
-          <Alert
-            message="Payment info"
-            description={
-              "Price depends on weight and delivery type. Weight must be verified by the vendor. Payment will be processed only after the request is accepted by the vendor."
-            }
-            type="info"
-            showIcon
-          />
+          </div>
+        ) : (
+          <div>
+            {!isUser || canPay ? (
+              <div className={"text-gray-500"}>
+                Payment: <span className={"text-red-500"}>Not paid</span>
+              </div>
+            ) : (
+              <div className={"text-red-500"}>
+                *Displayed price is an estimate. Payment will be processed only
+                after confirmed by vendor.
+              </div>
+            )}
+          </div>
         )}
         {canPay && <WalletPayment details={details} activityId={id} />}
         {canReceiveCashPayment && <ReceiveCashPayment details={details} />}
       </div>
-
-      {details?.payment?.hasPaid && (
-        <div className={"flex items-center gap-1 text-sm text-gray-500"}>
-          <CheckIcon className={"text-green-500 text-[18px]"} />
-          <span>Payment {isUser ? "Done." : "Received."}</span>
-        </div>
-      )}
     </>
   );
 }
 
 const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
   const [isOpen, setOpen] = useState(false);
-  const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const CheckIcon = getIconsHandler(AppIconType.CHECK_CIRCLE);
   const { receiveCashPayment, getDetailsHandler } = useContext(OrderContext);
   const onSubmit = async (values: any) => {
-    await receiveCashPayment(values, {
-      onSuccess: async () => {
-        await getDetailsHandler(details?._id);
+    await receiveCashPayment(
+      {
+        ...values,
+        proofOfReceipt: values?.proofOfReceipt ? [values?.proofOfReceipt] : [],
       },
-    });
+      {
+        onSuccess: async () => {
+          await getDetailsHandler(details?._id);
+        },
+      },
+    );
   };
   return (
     <div>
       {/*  remarks, proof of receipt*/}
       <MyButton
         block
-        variant={"outlined"}
+        className={"rounded-full"}
+        color={"green"}
         onClick={() => setOpen(true)}
         name={"Receive cash payment"}
       />
       {isOpen && (
-        <MyModal onCancel={() => setOpen(false)} title={"Confirm payment"}>
+        <MyModal onCancel={() => setOpen(false)}>
           <Formik
             enableReinitialize
             onSubmit={onSubmit}
@@ -173,22 +270,18 @@ const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
               _id: details?._id,
               amount: details?.payment?.orderAmount,
               remarks: "",
-              proofOfReceipt: [],
+              proofOfReceipt: "",
             }}
           >
-            <Form className={"flex flex-col gap-2"}>
+            <Form className={"flex flex-col gap-2 mt-10"}>
               <div className={"flex flex-col items-center gap-2"}>
-                <div
-                  className={"bg-green-500 text-white p-5 rounded-full text-lg"}
-                >
+                <div className={"text-success  rounded-full text-3xl"}>
                   <CheckIcon />
                 </div>
                 <div className={"flex flex-col  text-center"}>
-                  <span className={"text-sm text-gray-500"}>
-                    Total payment received
-                  </span>
+                  <span className={"text-sm"}>Total received payment</span>
                   <span className={"text-lg font-bold"}>
-                    Rs. {details?.payment?.orderAmount}
+                    Rs. {commaSeparator(details?.payment?.orderAmount)}
                   </span>
                 </div>
               </div>
@@ -198,6 +291,8 @@ const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
                 label={"Remarks"}
                 placeholder={"Enter remarks"}
               />
+              <MyFile name={"proofOfReceipt"} label={"Payment Receipt"} />
+
               <MyButton name={"Confirm"} htmlType={"submit"} />
             </Form>
           </Formik>
@@ -227,7 +322,7 @@ const WalletPayment = ({
         onSuccess: async (res) => {
           navigate(
             PageLinks.wallet.paymentStatus({
-              id: res?._id,
+              id: res?.transaction?._id,
               message: res?.message,
               status: 1,
             }),
@@ -257,9 +352,11 @@ const WalletPayment = ({
       {/*  remarks, proof of receipt*/}
       <MyButton
         block
-        variant={"outlined"}
+        className={"rounded-full"}
+        variant={"solid"}
+        color={"green"}
         onClick={() => setOpen(true)}
-        name={`Pay Rs. ${commaSeparator(details?.payment?.orderAmount)}`}
+        name={`Pay Rs.${commaSeparator(details?.payment?.orderAmount)}`}
       />
       {isOpen && (
         <MyModal onCancel={() => setOpen(false)} title={"Proceed to pay"}>

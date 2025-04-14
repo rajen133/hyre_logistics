@@ -79,11 +79,14 @@ function DeliveryTypePage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.list}
+      backLink={PageLinks.dashboard.more}
       title={"Delivery Type"}
-      titleRightButton={
+      titleRightChildren={
         <>
           <MyButton
+            size={"middle"}
+            variant={"outlined"}
+            name={"Create"}
             onClick={() => navigate(PageLinks.deliveryType.create)}
             iconType={AppIconType.ADD}
           />

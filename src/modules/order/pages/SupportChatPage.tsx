@@ -8,7 +8,12 @@ import { PageLinks } from "constant";
 import { SupportContext } from "../context";
 import moment from "moment";
 import { Form, Formik, FormikHelpers } from "formik";
-import { MyButton, MyInput, UserIconPlaceholder } from "components";
+import {
+  MyButton,
+  MyInput,
+  PageTemplate,
+  UserIconPlaceholder,
+} from "components";
 
 function SupportChatPage() {
   const [query] = useSearchParams();
@@ -47,34 +52,21 @@ function SupportChatPage() {
       : details?.thread?.activity?.vendor?.name;
   })();
   return (
-    <div
-      className={
-        "sm:rounded-3xl rounded-xl h-full flex flex-col overflow-y-scroll bg-white"
-      }
-    >
-      <div
-        className={
-          "flex items-center justify-between sm:px-5 px-2 pt-5 pb-2  font-medium "
-        }
-      >
-        <div className={"flex items-center gap-2"}>
-          {isSmScreen && (
-            <BackIcon
-              onClick={() => navigate(PageLinks.support.list)}
-              className={"text-[24px]"}
-            />
-          )}
-          <div className={"flex items-center gap-2"}>
-            <UserIconPlaceholder />
-            <span
-              className={
-                "sm:text-xl text-lg sm:w-[200px] w-[100px] truncate text-ellipsis"
-              }
-            >
-              {Name}
-            </span>
-          </div>
+    <PageTemplate
+      backLink={isSmScreen && PageLinks.support.list}
+      title={
+        <div className={"flex items-center gap-4"}>
+          <UserIconPlaceholder />
+          <span
+            className={
+              "sm:text-xl text-lg sm:w-[200px] w-[100px] truncate text-ellipsis"
+            }
+          >
+            {Name}
+          </span>
         </div>
+      }
+      titleRightChildren={
         <div className={"flex items-center"}>
           {details && (
             <MyButton
@@ -98,9 +90,9 @@ function SupportChatPage() {
             variant={"text"}
           />
         </div>
-      </div>
-
-      <div className={"h-full overflow-y-scroll sm:px-5 px-2"}>
+      }
+    >
+      <div className={"h-full overflow-y-scroll"}>
         {isDetailsLoading ? (
           <div className={"text-center pt-2 "}>Loading...</div>
         ) : !details ? (
@@ -111,7 +103,7 @@ function SupportChatPage() {
           </>
         )}
       </div>
-    </div>
+    </PageTemplate>
   );
 }
 

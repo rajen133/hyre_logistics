@@ -4,27 +4,29 @@ import { AppIconType, QueryNames } from "interfaces";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 interface IProps {
-  title?: string;
+  title?: any;
   breadcrumb?: { name: string; path?: string }[];
   haveActiveInactiveSwitch?: boolean;
   backLink?: string;
-  titleRightButton?: React.ReactElement;
+  titleRightChildren?: React.ReactElement;
   children: React.ReactElement;
   showNav?: boolean;
   isMobileView?: boolean;
+  transparentPage?: boolean;
 }
 function PageTemplate({
-  titleRightButton,
+  titleRightChildren,
   title,
   haveActiveInactiveSwitch,
   children,
   backLink,
+  transparentPage,
 }: IProps) {
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
     <div
-      className={`flex flex-col h-full pt-5  px-5 gap-5 hide-scrollbar bg-white rounded-xl`}
+      className={`flex flex-col h-full pt-5  px-5 gap-5 overflow-scroll hide-scrollbar ${transparentPage ? "bg-transparent" : "bg-white"} rounded-3xl`}
     >
       {(title || backLink) && (
         <div className={"flex items-center justify-between select-none"}>
@@ -41,11 +43,11 @@ function PageTemplate({
           </div>
           <div className={"flex items-center gap-3 h-full"}>
             {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
-            {titleRightButton}
+            {titleRightChildren}
           </div>
         </div>
       )}
-      <div className={` h-full overflow-y-scroll sm:pb-0 pb-10 hide-scrollbar`}>
+      <div className={` h-full overflow-y-scroll sm:pb-0 pb-2 hide-scrollbar`}>
         {children}
       </div>
     </div>

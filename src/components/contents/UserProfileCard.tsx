@@ -18,12 +18,14 @@ export default function UserProfileCard({
   profile,
   rating,
   title,
+  hideProfile,
   textClassName,
 }: {
   name: { first?: string; last?: string };
   profile?: string;
   rating?: number;
   textClassName?: string;
+  hideProfile?: boolean;
   title?: string;
   allowMultiLine?: boolean;
 }) {
@@ -38,9 +40,9 @@ export default function UserProfileCard({
 
   return (
     <div className=" flex items-center space-x-3">
-      <UserIconPlaceholder />
+      {!hideProfile && <UserIconPlaceholder />}
       <div className={"flex flex-col"}>
-        <span className={` font-medium ${textClassName}`}>
+        <span className={`text-base font-medium ${textClassName}`}>
           {name?.first || ""} {name?.last || ""}
         </span>
         {title && <span className={"text-xs text-ash-500"}>{title}</span>}

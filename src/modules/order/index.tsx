@@ -5,7 +5,6 @@ import {
   ActivityPage,
   EditFITPage,
   NewRequestPage,
-  ShipmentRequestPage,
   SupportChatPage,
   SupportPage,
   WayBillDetailsPage,

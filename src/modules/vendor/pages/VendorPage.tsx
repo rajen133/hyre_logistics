@@ -124,15 +124,9 @@ function VendorPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      breadcrumb={[
-        {
-          path: PageLinks.dashboard.list,
-          name: "Home",
-        },
-      ]}
-      backLink={PageLinks.dashboard.list}
+      backLink={PageLinks.dashboard.more}
       title={"Vendor"}
-      titleRightButton={
+      titleRightChildren={
         <>
           <MyButton
             variant={"outlined"}

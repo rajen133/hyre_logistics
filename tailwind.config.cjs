@@ -11,6 +11,7 @@ module.exports = {
       lightGray: "#B0B0B0",
       bgSecondary:"#EFEFEF",
       bgPrimary:"#FEFFFE",
+      success:"#52C419",
       ash: {
         50: '#F5F5F5', // eeeeee — Fog Horizon
         100: '#EEEEEE', // eeeeee — Fog Horizon

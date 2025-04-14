@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { NavLink as RouterNavLink } from "react-router-dom";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useScreenSize } from "hooks";
 import { AppIconType, KycStatusEnum } from "interfaces";
 import { NavLink } from "constant";
 import { useAppContext } from "context";
@@ -16,8 +16,9 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
   const { userDetails } = useAppContext();
   const LogoutIcon = getIconsHandler(AppIconType.LOGOUT);
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const { isSmScreen } = useScreenSize();
   const [isEditProfile, setEditProfile] = useState(false);
-  const MoreLink = NavLink.filter((e) => !e?.showInMenu); // TODO: perform authorization
+  const MoreLink = NavLink.filter((e) => !e?.showInMenu);
   const { canAccess } = useAuthorization();
   const AccessMoreLink = MoreLink?.filter((e) => {
     if (!e?.canAccessBy) {
@@ -31,7 +32,11 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
     <div className={"flex flex-col sm:py-2 py-5 items-center justify-center"}>
       <div className={"flex flex-col items-center gap-4"}>
         {userDetails?.displayPicture && (
-          <div className={"relative"}>
+          <div
+            className={
+              "relative  h-20 w-20 max-h-20 max-w-20 rounded-full bg-ash-100"
+            }
+          >
             <ViewFile
               name={[userDetails?.displayPicture]}
               className={
@@ -70,37 +75,39 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
 
   return (
     <div className={"min-w-[200px]"}>
-      {Profile}
-      <div
-        className={
-          "flex flex-col bg-white sm:border border-none rounded-lg overflow-hidden"
-        }
-      >
-        {showMoreNavLink &&
-          AccessMoreLink.map((e, key) => {
-            const Icon = getIconsHandler(e?.icon);
-            return (
-              <RouterNavLink
-                className={`flex border-b items-center justify-between cursor-pointer p-4 hover:bg-bgSecondary text-black hover:text-black`}
-                key={key}
-                to={e?.path}
-              >
-                <div className={"flex items-center gap-2"}>
-                  <Icon className={"text-xl"} />
-                  <span>{e?.name}</span>
-                </div>
-              </RouterNavLink>
-            );
-          })}
-        <div
-          onClick={async () => {
-            await logoutHandler(userDetails?.userType);
-          }}
-          className={`flex items-center gap-2 text-red-500 cursor-pointer  p-4 sm:p-2  hover:bg-bgSecondary `}
-        >
-          <LogoutIcon className={"text-xl"} />
-          <span className={""}>Logout</span>{" "}
+      {(!showMoreNavLink || isSmScreen) && Profile}
+      <div className={"flex flex-col"}>
+        <div className={"grid sm:grid-cols-3 grid-cols-1"}>
+          {showMoreNavLink &&
+            AccessMoreLink.map((e, key) => {
+              const Icon = getIconsHandler(e?.icon);
+              return (
+                <RouterNavLink
+                  className={
+                    "flex items-center gap-2 cursor-pointer sm:p-4 p-2 hover:bg-ash-100 rounded-md"
+                  }
+                  key={key}
+                  to={e?.path}
+                >
+                  <Icon className={"text-2xl"} />
+                  <span className={"text-base"}>{e?.name}</span>
+                </RouterNavLink>
+              );
+            })}
         </div>
+        {(!showMoreNavLink || isSmScreen) && (
+          <div
+            onClick={async () => {
+              await logoutHandler(userDetails?.userType);
+            }}
+            className={
+              "flex items-center gap-2 cursor-pointer text-red-500 p-2 hover:bg-ash-100 rounded-md"
+            }
+          >
+            <LogoutIcon className={"text-xl "} />
+            <span className={""}>Logout</span>{" "}
+          </div>
+        )}
       </div>
       {isEditProfile && (
         <EditUserProfile onClose={() => setEditProfile(false)} />

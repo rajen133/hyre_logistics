@@ -1,4 +1,3 @@
-import ShipmentRequestPage from "./ShipmentRequestPage";
 import ActivityPage from "./ActivityPage";
 import ActivityDetailsPage from "./ActivityDetailsPage";
 import EditFITPage from "./EditFITPage";
@@ -10,7 +9,6 @@ import NewRequestPage from "./NewRequestPage";
 export {
   NewRequestPage,
   WayBillDetailsPage,
-  ShipmentRequestPage,
   ActivityPage,
   ActivityDetailsPage,
   EditFITPage,

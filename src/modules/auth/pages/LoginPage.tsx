@@ -32,7 +32,6 @@ function LoginPage() {
   const UserIcon = getIconsHandler(AppIconType.USER);
 
   const onSubmitHandler = async (values: any) => {
-    console.log('values?.signWithGoogle', values?.signWithGoogle)
     if (values?.signWithGoogle) {
       await googleSignInHandler(values, {});
     } else {
@@ -88,7 +87,11 @@ function LoginPage() {
             />
             {[
               { type: UserType.USER, label: "User", icon: "👤" },
-              { type: UserType.INTERNATIONAL_CARGO_VENDOR, label: "Courier", icon: "🚚" },
+              {
+                type: UserType.INTERNATIONAL_CARGO_VENDOR,
+                label: "Courier",
+                icon: "🚚",
+              },
               { type: UserType.HYRE, label: "Admin", icon: "🛠" },
             ].map((role) => {
               const isActive = userType === role.type;
@@ -119,19 +122,16 @@ function LoginPage() {
             }}
             validationSchema={yup.object().shape({
               userType: yup.string().required(" "),
-              email: yup
-                .string()
-                .when("signWithGoogle", {
-                  is: false,
-                  then: (schema) =>
-                    schema
-                      .trim()
-                      .email("Please enter a valid email.")
-                      .required("Email is required."),
-                  otherwise: (schema) => schema.notRequired(),
-                }),
+              email: yup.string().when("signWithGoogle", {
+                is: false,
+                then: (schema) =>
+                  schema
+                    .trim()
+                    .email("Please enter a valid email.")
+                    .required("Email is required."),
+                otherwise: (schema) => schema.notRequired(),
+              }),
             })}
-
             onSubmit={onSubmitHandler}
           >
             {({ values, setFieldValue, handleSubmit }) => (

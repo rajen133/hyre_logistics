@@ -3,8 +3,10 @@ import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
 import { LuBox, LuDownload } from "react-icons/lu";
 import {
+  RiApps2Fill,
   RiCoupon2Line,
   RiCustomerServiceLine,
+  RiDiscountPercentFill,
   RiFlightTakeoffFill,
   RiUserFollowLine,
   RiUserSharedLine,
@@ -17,7 +19,9 @@ import { HiOutlineUsers } from "react-icons/hi";
 import {
   IoAddOutline,
   IoArrowBack,
+  IoCaretDown,
   IoChatbubbleEllipsesOutline,
+  IoClose,
   IoNotificationsOutline,
   IoPrint,
   IoReceiptOutline,
@@ -40,13 +44,20 @@ import {
   IoIosRadioButtonOff,
   IoIosRadioButtonOn,
   IoIosSend,
+  IoMdCheckmarkCircleOutline,
   IoMdCloseCircle,
   IoMdRefresh,
 } from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
-import { FaGoogle, FaMagento, FaRegUserCircle, FaUser } from "react-icons/fa";
+import {
+  FaGoogle,
+  FaInfoCircle,
+  FaMagento,
+  FaRegUserCircle,
+  FaUser,
+} from "react-icons/fa";
 import { PiCoins, PiHandWithdraw, PiStrategy } from "react-icons/pi";
-import { TbArrowBadgeUp } from "react-icons/tb";
+import { TbArrowBadgeUp, TbMessageCircleUser } from "react-icons/tb";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -56,6 +67,12 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiUserFollowLine;
     case AppIconType.DOT:
       return GoDotFill;
+    case AppIconType.DISCOUNT:
+      return RiDiscountPercentFill;
+    case AppIconType.DOWN:
+      return IoCaretDown;
+    case AppIconType.CLOSE:
+      return IoClose;
     case AppIconType.PRINT:
       return IoPrint;
     case AppIconType.COMMODITY:
@@ -84,6 +101,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return IoIosSend;
     case AppIconType.GOOGLE:
       return FaGoogle;
+    case AppIconType.INFO:
+      return FaInfoCircle;
     case AppIconType.USER:
       return FaUser;
     case AppIconType.REFERRAL:
@@ -95,7 +114,7 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.CLOSE_FILL:
       return IoMdCloseCircle;
     case AppIconType.SUPPORT:
-      return IoChatbubbleEllipsesOutline;
+      return TbMessageCircleUser;
     case AppIconType.REFRESH:
       return IoMdRefresh;
     case AppIconType.DOWNLOAD:
@@ -107,7 +126,7 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.WEIGHT:
       return GiWeight;
     case AppIconType.CHECK_CIRCLE:
-      return GoCheckCircleFill;
+      return IoMdCheckmarkCircleOutline;
     case AppIconType.EDIT:
       return FiEdit;
     case AppIconType.ADD_BOX:
@@ -115,7 +134,7 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.DOTS:
       return BsThreeDotsVertical;
     case AppIconType.MORE_MENU:
-      return AiOutlineMenu;
+      return RiApps2Fill;
     case AppIconType.PARCEL:
       return LuBox;
     case AppIconType.TRANSFER:

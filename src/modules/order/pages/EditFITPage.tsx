@@ -2,11 +2,11 @@ import React, { useContext, useEffect } from "react";
 import { PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
-import { OrderFormik } from "../helpers";
+import { FITFormik } from "../helpers";
 
 import { OrderContext } from "../context";
 import { FITOrderForm } from "../components";
-import { IUserPackageOrderPayload, ParamsNames } from "interfaces";
+import { IOrder, ParamsNames } from "interfaces";
 import { useQueryParams } from "hooks";
 import { useParams } from "react-router-dom";
 import { useAppContext } from "context";
@@ -20,7 +20,7 @@ function EditFITPage() {
   } = useAppContext();
   const params = useParams<ParamsNames>();
   const ID = params?.ID;
-  const onSubmit = async (values: IUserPackageOrderPayload) => {
+  const onSubmit = async (values: Partial<IOrder>) => {
     try {
       if (values?._id) {
         await editHandler(values, {
@@ -49,16 +49,17 @@ function EditFITPage() {
   }, [ID]);
   return (
     <PageTemplate
+      transparentPage
       backLink={PageLinks.dashboard.list}
       title={ID ? "Edit Order" : "Create FIT"}
     >
       <Formik
         enableReinitialize
-        initialValues={OrderFormik.fitValues(details)}
-        // validationSchema={OrderFormik.validationSchema}
+        initialValues={FITFormik.initialValues(details)}
+        validationSchema={FITFormik.validationSchema}
         onSubmit={onSubmit}
       >
-        <Form className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
+        <Form className={"flex flex-col gap-5 h-full w-full "}>
           <FITOrderForm />
         </Form>
       </Formik>

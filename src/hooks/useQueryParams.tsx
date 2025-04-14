@@ -12,10 +12,10 @@ function useQueryParams() {
   const isActiveList = query.get(QueryNames.INACTIVE) != "1";
 
   const getResponsiveBackLink = () => {
-    if (isSmScreen) {
-      return PageLinks.dashboard.more;
-    }
-    return PageLinks.dashboard.list;
+    // if (isSmScreen) {
+    return PageLinks.dashboard.more;
+    // }
+    // return PageLinks.dashboard.list;
   };
 
   const goToActivityDetails = (id: string) => {

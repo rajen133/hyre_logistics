@@ -113,8 +113,8 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   return (
     <div className={"h-full mb-[100px]"}>
       <div className="flex flex-col gap-2 relative h-full">
-        <span className={"font-bold text-2xl"}>Choose a vendor</span>
-        <div>
+        <span className={"font-bold text-2xl"}>Choose Courier Company</span>
+        <div className={"flex flex-col gap-2"}>
           {isBiddingLoading ? (
             new Array(5).fill("").map((e, key) => {
               return <VendorCard key={key} isLoading />;
@@ -131,7 +131,10 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                     e?.deliveryOptions.deliveryType._id,
                   );
                 }}
-                isSelected={e?.vendor?._id === values?.vendor}
+                isSelected={
+                  e?.vendor?._id === values?.vendor &&
+                  e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
+                }
                 details={e}
                 key={key}
               />
@@ -317,7 +320,7 @@ const VendorCard = ({
     >
       <div
         onClick={() => onClick()}
-        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${details?.vendor?.isFeatured ? "pt-8" : ""} ${isSelected ? "  border-black" : "border-white"} rounded-lg`}
+        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${details?.vendor?.isFeatured ? "pt-8" : ""} ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
       >
         <div className={"flex flex-col items-start"}>
           <div className={"flex items-start gap-2"}>
@@ -344,14 +347,17 @@ const VendorCard = ({
                 allowHalf
                 value={details?.currentAverageRating || 5}
               />
-              <div className="text-xs text-ash-400 mt-1">
+              <div className="text-xs text-gray-500 mt-1">
                 {getAddressHandler(details?.vendor?.address)}
               </div>
             </div>
           </div>
         </div>
-        <div className={"font-bold text-xl whitespace-nowrap"}>
-          NPR. {commaSeparator(details?.deliveryOptions?.totalCharge)}
+        <div className={"flex flex-col  whitespace-nowrap"}>
+          <span className={"text-ash-500 text-xs"}>Starting from</span>
+          <span className={"font-bold text-xl "}>
+            NPR. {commaSeparator(details?.deliveryOptions?.totalCharge)}
+          </span>
         </div>
       </div>
     </Badge.Ribbon>

@@ -15,7 +15,6 @@ function EditCourierRatePage() {
     helpers: FormikHelpers<any>,
   ) => {
     try {
-      console.log('onSubmit called', values)
       const payload = mapPayloadToCourierRates(values);
       await CourierRateFormik.validationSchema.validate(payload, {
         abortEarly: false,
@@ -64,7 +63,7 @@ function EditCourierRatePage() {
           name: "Home",
         },
       ]}
-      backLink={PageLinks.dashboard.list}
+      backLink={PageLinks.dashboard.more}
       title={"Manage Courier Rate"}
     >
       <Formik

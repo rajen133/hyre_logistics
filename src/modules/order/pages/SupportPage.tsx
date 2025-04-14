@@ -20,6 +20,7 @@ import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { SupportContext } from "../context";
 import moment from "moment";
+import { Skeleton } from "antd";
 
 function SupportPage() {
   const [activeTab, setActiveTab] = useState<SupportChatStatusEnum>(
@@ -30,10 +31,9 @@ function SupportPage() {
 
   useEffect(() => {
     (async () => {
-      await getListHandler({ status: activeTab });
+      await getListHandler(activeTab && { status: activeTab });
     })();
   }, [activeTab]);
-  const navigate = useNavigate();
   const [query] = useSearchParams();
   const { isSmScreen } = useScreenSize();
 
@@ -44,21 +44,26 @@ function SupportPage() {
   return (
     <div
       className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll hide-scrollbar gap-5"
       }
     >
-      <div className={"flex flex-col gap-5 h-full overflow-scroll"}>
-        <div>
-          <span className={"font-bold text-xl"}>Support</span>
-        </div>
-        <div className={"flex flex-col gap-2"}>
+      <PageTemplate
+        backLink={isSmScreen && PageLinks.dashboard.list}
+        title={"Support"}
+        transparentPage
+      >
+        <div
+          className={
+            "flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"
+          }
+        >
           <div className={"flex justify-center"}>
             <MySegmented
               activeTab={activeTab}
               setActiveTab={(value: any) => setActiveTab(value)}
               tabs={[
                 {
-                  key: SupportChatStatusEnum.ARCHIVED,
+                  key: "",
                   label: "All",
                 },
                 {
@@ -77,26 +82,39 @@ function SupportPage() {
             />
           </div>
 
-          <div className={"flex flex-col h-full"}>
-            {lists?.docs?.map((thread, key) => {
-              const isActive =
-                thread?._id === threadId || thread?.activity?._id == activityId;
-              return (
-                <ThreadCard
-                  isActive={isActive}
-                  details={thread}
-                  onClick={() => {
-                    goToSupportDetails({
-                      thread: thread?._id,
-                    });
-                  }}
-                  key={key}
-                />
-              );
-            })}
+          <div className={"flex flex-col h-full overflow-y-scroll"}>
+            {isLoading ? (
+              <div className={"flex flex-col gap-2"}>
+                {new Array(4).fill("").map((e, key) => {
+                  return <Skeleton active avatar key={key} />;
+                })}
+              </div>
+            ) : lists?.docs?.length < 1 ? (
+              <div>
+                <EmptyMessageComponent message={"No record found"} />
+              </div>
+            ) : (
+              lists?.docs?.map((thread, key) => {
+                const isActive =
+                  thread?._id === threadId ||
+                  thread?.activity?._id == activityId;
+                return (
+                  <ThreadCard
+                    isActive={isActive}
+                    details={thread}
+                    onClick={() => {
+                      goToSupportDetails({
+                        thread: thread?._id,
+                      });
+                    }}
+                    key={key}
+                  />
+                );
+              })
+            )}
           </div>
         </div>
-      </div>
+      </PageTemplate>
       <div className={"sm:block hidden h-full overflow-y-scroll"}>
         {showDetails ? (
           <Outlet />
@@ -136,25 +154,28 @@ const ThreadCard = ({
   return (
     <div
       onClick={onClick}
-      className={`flex items-start gap-3 py-3 cursor-pointer px-3 w-full hover:bg-ash-100 rounded-lg ${isActive ? "bg-ash-100 " : ""}`}
+      className={`flex flex-col py-3 cursor-pointer sm:px-3 px-0 w-full hover:bg-ash-100 rounded-lg ${isActive ? "bg-ash-100 " : ""}`}
     >
-      <div>
-        <UserIconPlaceholder />
-      </div>
-      <div className={"flex justify-between gap-2 w-full "}>
-        <div className={"flex flex-col gap-1 w-full"}>
-          <span>{Name}</span>
-          <span className={"text-xs text-ash-500 "}>
-            {details?.lastMessage}
-          </span>
+      <div className={"flex items-start gap-4"}>
+        <div>
+          <UserIconPlaceholder />
         </div>
-        <div className={"flex flex-col  text-xs w-[100px]"}>
-          <span className={"text-ash-500"}>
-            {moment(details?.lastMessageAt)?.format("DD MMM yyyy")}
-          </span>
-          <span className={"text-red-400"}>
-            {details?.activity?.activityID}
-          </span>
+        <div className={"flex justify-between gap-2 w-full "}>
+          <div className={"flex flex-col gap-1 w-full"}>
+            <div className={"flex items-center justify-between text-xs"}>
+              <span className={"text-red-400 "}>
+                {details?.activity?.activityID}
+              </span>
+              <span className={"text-ash-500"}>
+                {moment(details?.lastMessageAt)?.format("DD MMM yyyy")}
+              </span>
+            </div>
+
+            <span>{Name}</span>
+            <span className={"text-xs text-ash-500 "}>
+              {details?.lastMessage}
+            </span>
+          </div>
         </div>
       </div>
     </div>

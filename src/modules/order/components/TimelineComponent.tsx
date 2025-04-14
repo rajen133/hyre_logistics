@@ -57,9 +57,9 @@ const TimelineComponent = ({
     );
   };
   return (
-    <div className={"flex flex-col gap-1  bg-white w-full rounded-md"}>
-      <span className={"text-sm text-black"}>Timeline</span>
-      <div className={"pt-0 w-full flex flex-col gap-2"}>
+    <div className={"flex flex-col gap-2  bg-white w-full rounded-3xl p-4 "}>
+      <span className={"text-base font-semibold text-black"}>Timeline</span>
+      <div className={"w-full flex gap-3 flex-wrap"}>
         {packageNextCTA?.map((e, key) => {
           const isCancelType =
             e?.label.toLowerCase().includes("cancel") ||
@@ -68,11 +68,9 @@ const TimelineComponent = ({
             <MyButton
               onClick={() => onActionClick(e?.status)}
               key={key}
+              className={"rounded-full"}
               size={"middle"}
-              color={isCancelType ? "red" : "default"}
-              variant={
-                isCancelType ? "outlined" : key == 0 ? "solid" : "outlined"
-              }
+              variant={isCancelType ? "filled" : key == 0 ? "solid" : "filled"}
               name={e?.label}
             />
           );
@@ -91,10 +89,10 @@ const TimelineComponent = ({
                     {capitalizeFirstLetter(e?.status)}
                   </span>
                   <div className={"text-sm flex flex-col"}>
-                    <span>
+                    <span className={"text-xs"}>
                       {moment(e?.actionAt).format("YYYY-MM-DD hh:mm A")}
                     </span>
-                    <span>{e?.remarks}</span>
+                    <span className={"text-sm text-ash-500"}>{e?.remarks}</span>
                   </div>
                 </div>
               ),
