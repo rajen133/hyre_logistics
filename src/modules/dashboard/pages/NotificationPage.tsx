@@ -67,64 +67,68 @@ const NotificationCard = ({ details }: { details: INotification }) => {
         return getIconsHandler(AppIconType.WALLET);
     }
   })();
+
   const { goToActivityDetails, goToSupportDetails, goToKYCDetails } =
     useQueryParams();
+
   const onRedirectHandler = () => {
     switch (details?.category) {
       case NotificationCategoryEnum.ORDER:
         return goToActivityDetails(details?.payload?.id);
       case NotificationCategoryEnum.THREAD:
-        return goToSupportDetails({
-          thread: details?.payload?.id,
-        });
+        return goToSupportDetails({ thread: details?.payload?.id });
       case NotificationCategoryEnum.POINT_SPENT:
-        return navigate(
-          PageLinks.wallet.transactionDetails(details?.payload?.id),
-        );
       case NotificationCategoryEnum.POINT_EARNED:
-        return navigate(
-          PageLinks.wallet.transactionDetails(details?.payload?.id),
-        );
+        return navigate(PageLinks.wallet.transactionDetails(details?.payload?.id));
       case NotificationCategoryEnum.REFERRAL:
         return navigate(PageLinks.referral.list);
       default:
-        return undefined;
+        return;
     }
   };
-  const canReDirect = details?.payload?.id;
+
+  const canRedirect = !!details?.payload?.id;
+
   return (
     <div
-      className={`flex items-start gap-3 p-4  border-b ${details.hasRead ? "bg-white" : "bg-white"}`}
+      onClick={canRedirect ? onRedirectHandler : undefined}
+      className={`p-4 rounded-2xl shadow-sm mb-4 transition duration-200 bg-white 
+        ${
+        !details.hasRead ? "border border-blue-500/20" : "border border-gray-200"
+      }
+        ${
+        canRedirect ? "hover:shadow-md hover:bg-gray-50 cursor-pointer" : ""
+      }
+        max-w-xl mx-auto
+      `}
     >
-      <div className="flex-shrink-0">
-        <div className="w-10 h-10 flex items-center justify-center bg-black text-white rounded-full">
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
           {details?.category === NotificationCategoryEnum.SYSTEM ? (
             <img
               src={Logo}
               alt={"logo"}
-              className={"w-full h-full rounded-full "}
+              className="w-full h-full rounded-full object-cover"
             />
           ) : (
-            <Icon />
+            <Icon className="w-6 h-6 text-gray-600" />
           )}
         </div>
-      </div>
-      <div className="flex-1">
-        <h4 className="font-medium text-gray-800">{details.title}</h4>
-        <p className="text-sm text-gray-600">{details.body}</p>
-        <div className={"flex items-center gap-4"}>
-          <span className="text-xs text-gray-400">
-            {moment(details.createdAt).fromNow()}
-          </span>
-          {canReDirect && (
-            <MyButton
-              onClick={onRedirectHandler}
-              name={"View"}
-              variant={"text"}
-              size={"small"}
-              color={"blue"}
-            />
-          )}
+
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <h4 className="font-semibold text-gray-800 text-sm line-clamp-2">{details.title}</h4>
+            {!details.hasRead && (
+              <span className="w-2 h-2 bg-blue-500 rounded-full mt-1" />
+            )}
+          </div>
+          <p className="text-sm text-gray-600 mt-1 line-clamp-3">{details.body}</p>
+
+          <div className="flex items-center justify-between mt-3">
+            <span className="text-xs text-gray-400">
+              {moment(details.createdAt).fromNow()}
+            </span>
+          </div>
         </div>
       </div>
     </div>

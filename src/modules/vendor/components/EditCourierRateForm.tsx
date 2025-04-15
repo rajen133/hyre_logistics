@@ -263,154 +263,263 @@ const InputFormComponent = ({
   const formIndexName = `country.${countryIndex}.delivery.${deliveryTypeIndex}`;
 
   return (
-    <div className={"flex flex-col gap-5"}>
-      <div className={"grid grid-cols-3 gap-5 items-start"}>
+    <div className="flex flex-col gap-8">
+      {/* Top Inputs */}
+      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {selectedDeliveryDetail?.isNew && (
           <MyInput
-            inputType={"select"}
+            inputType="select"
             options={selectableDeliveryType()}
             name={`${formIndexName}.deliveryType`}
-            isRequired={true}
-            label={"Delivery type"}
-            placeholder={"Select delivery type"}
+            isRequired
+            label="Delivery type"
+            placeholder="Select delivery type"
           />
         )}
         <MyInput
-          inputType={"number"}
+          inputType="number"
           name={`${formIndexName}.baseCharge`}
-          label={"Handling Charge"}
+          label="Handling Charge"
           isRequired
-          placeholder={"eg: 200"}
-        />{" "}
+          placeholder="eg: 200"
+        />
         <MyInput
-          inputType={"number"}
+          inputType="number"
           name={`${formIndexName}.baseChargeCommission`}
-          label={"Base commission charge"}
+          label="Base commission charge"
           isRequired
-          placeholder={"eg: 200"}
+          placeholder="eg: 200"
         />
       </div>
+
+      {/* Benefits Section */}
+      <FieldArray
+        name={`${formIndexName}.benefits`}
+        render={({ insert, remove, push }) => {
+          const benefits = selectedDeliveryDetail?.benefits ?? [];
+
+          return (
+            <div className="flex flex-col gap-4">
+              <span className="text-[1rem] font-bold">Benefits</span>
+
+              <div className="grid grid-cols-=1 sm:grid-cols-2  gap-4">
+                {benefits.map((_, index) => (
+                  <div key={index} className="flex items-center gap-2 w-full">
+                    <div className="flex-1">
+                      <MyInput
+                        name={`${formIndexName}.benefits.${index}`}
+                        placeholder={`Benefit ${index + 1}`}
+                        className="w-full"
+                      />
+                    </div>
+                    {index !== 0 && (
+                      <MyButton
+                        iconType={AppIconType.DELETE}
+                        color="danger"
+                        variant="outlined"
+                        onClick={() => remove(index)}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <MyButton
+                iconType={AppIconType.ADD}
+                name="Add Benefit"
+                variant="outlined"
+                onClick={() => push("")}
+                className="self-start"
+              />
+            </div>
+          );
+        }}
+      />
+
+      {/* Rate Slab Table */}
       <FieldArray
         name={`${formIndexName}.rateSlab`}
         render={({ insert, remove }) => {
           const RateSlabColumn: ITableColumns<ICourierRateCharge>[] = [
-            {
-              title: "S.N",
-              render: (value, record, index) => {
-                return <span>{index + 1}.</span>;
-              },
-            },
+            { title: "S.N", render: (_, __, index) => <span>{index + 1}.</span> },
             {
               title: "Min. KG.",
-              render: (value, record, index) => {
-                return (
-                  <MyInput
-                    inputType={"number"}
-                    inputSize={"small"}
-                    placeholder={"eg: 1"}
-                    name={`${formIndexName}.rateSlab.${index}.minKG`}
-                  />
-                );
-              },
+              render: (_, __, index) => (
+                <MyInput
+                  inputType="number"
+                  placeholder="eg: 1"
+                  name={`${formIndexName}.rateSlab.${index}.minKG`}
+                />
+              ),
             },
             {
               title: "Max. KG.",
-              render: (value, record, index) => {
-                return (
-                  <MyInput
-                    inputType={"number"}
-                    inputSize={"small"}
-                    placeholder={"eg: 2"}
-                    name={`${formIndexName}.rateSlab.${index}.maxKG`}
-                  />
-                );
-              },
+              render: (_, __, index) => (
+                <MyInput
+                  inputType="number"
+                  placeholder="eg: 2"
+                  name={`${formIndexName}.rateSlab.${index}.maxKG`}
+                />
+              ),
             },
             {
               title: "Charge (Rs.)",
-              render: (value, record, index) => {
-                return (
-                  <MyInput
-                    inputType={"number"}
-                    placeholder={"eg: 10"}
-                    name={`${formIndexName}.rateSlab.${index}.charge`}
-                  />
-                );
-              },
+              render: (_, __, index) => (
+                <MyInput
+                  inputType="number"
+                  placeholder="eg: 10"
+                  name={`${formIndexName}.rateSlab.${index}.charge`}
+                />
+              ),
             },
             {
               title: "Commission (Rs.)",
-              render: (value, record, index) => {
-                return (
-                  <MyInput
-                    inputType={"number"}
-                    placeholder={"eg: 10"}
-                    name={`${formIndexName}.rateSlab.${index}.commission`}
-                  />
-                );
-              },
+              render: (_, __, index) => (
+                <MyInput
+                  inputType="number"
+                  placeholder="eg: 10"
+                  name={`${formIndexName}.rateSlab.${index}.commission`}
+                />
+              ),
             },
             {
               title: "Rate Type",
-              render: (value, record, index) => {
-                return (
+              render: (_, __, index) => (
+                <MyInput
+                  name={`${formIndexName}.rateSlab.${index}.rateType`}
+                  inputType="select"
+                  options={[
+                    { label: "Flat", value: CourierRateType.FLAT },
+                    { label: "Per. KG.", value: CourierRateType.PER_KG },
+                  ]}
+                />
+              ),
+            },
+            {
+              title: "Handling Free?",
+              render: (_, __, index) => (
+                <div className="flex justify-center">
                   <MyInput
-                    name={`${formIndexName}.rateSlab.${index}.rateType`}
-                    inputType={"select"}
-                    options={[
-                      {
-                        label: "Flat",
-                        value: CourierRateType.FLAT,
-                      },
-                      {
-                        label: "Per. KG.",
-                        value: CourierRateType.PER_KG,
-                      },
-                    ]}
+                    name={`${formIndexName}.rateSlab.${index}.freeHandlingCharge`}
+                    inputType="checkbox"
                   />
-                );
-              },
+                </div>
+              ),
             },
             {
               title: "Action",
-              render: (value, record, index) => {
-                return (
-                  <div className={"flex items-center gap-2"}>
+              render: (_, __, index) => (
+                <div className="flex items-center gap-2">
+                  <MyButton
+                    variant="outlined"
+                    onClick={() =>
+                      insert(index + 1, CourierRateFormik.rateValues())
+                    }
+                    iconType={AppIconType.ADD}
+                  />
+                  {index !== 0 && (
                     <MyButton
-                      variant={"outlined"}
-                      onClick={() =>
-                        insert(index + 1, CourierRateFormik.rateValues())
-                      }
-                      iconType={AppIconType.ADD}
+                      color="danger"
+                      variant="outlined"
+                      onClick={() => remove(index)}
+                      iconType={AppIconType.DELETE}
                     />
-                    {index !== 0 && (
-                      <MyButton
-                        color={"danger"}
-                        variant={"outlined"}
-                        onClick={() => remove(index)}
-                        iconType={AppIconType.DELETE}
-                      />
-                    )}
-                  </div>
-                );
-              },
+                  )}
+                </div>
+              ),
             },
           ];
+
           return (
-            <div className={"flex flex-col gap-2"}>
-              <span className={"text-[1rem] font-bold"}>Rate Slab</span>
-              <div>
+            <div className="flex flex-col gap-4">
+              <span className="text-[1rem] font-bold">Rate Slab</span>
+
+              {/* Table View (md and up) */}
+              <div className="hidden lg:block overflow-x-auto">
                 <MyTable
                   columns={RateSlabColumn}
                   data={selectedDeliveryDetail?.rateSlab}
                 />
               </div>
+
+
+              {/* Card View (sm and below) */}
+              <div className="flex flex-col gap-4 lg:hidden">
+                {(selectedDeliveryDetail?.rateSlab ?? []).map((_, index) => (
+                  <div key={index} className="border rounded-md p-4 shadow-sm flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-sm">Slab {index + 1}</span>
+                      <div className="flex gap-2">
+                        <MyButton
+                          variant="outlined"
+                          iconType={AppIconType.ADD}
+                          onClick={() =>
+                            insert(index + 1, CourierRateFormik.rateValues())
+                          }
+                        />
+                        {index !== 0 && (
+                          <MyButton
+                            variant="outlined"
+                            color="danger"
+                            iconType={AppIconType.DELETE}
+                            onClick={() => remove(index)}
+                          />
+                        )}
+                      </div>
+                    </div>
+
+                    <MyInput
+                      inputType="number"
+                      label="Min. KG"
+                      placeholder="eg: 1"
+                      name={`${formIndexName}.rateSlab.${index}.minKG`}
+                    />
+                    <MyInput
+                      inputType="number"
+                      label="Max. KG"
+                      placeholder="eg: 2"
+                      name={`${formIndexName}.rateSlab.${index}.maxKG`}
+                    />
+                    <MyInput
+                      inputType="number"
+                      label="Charge (Rs.)"
+                      placeholder="eg: 10"
+                      name={`${formIndexName}.rateSlab.${index}.charge`}
+                    />
+                    <MyInput
+                      inputType="number"
+                      label="Commission (Rs.)"
+                      placeholder="eg: 10"
+                      name={`${formIndexName}.rateSlab.${index}.commission`}
+                    />
+                    <MyInput
+                      inputType="select"
+                      label="Rate Type"
+                      name={`${formIndexName}.rateSlab.${index}.rateType`}
+                      options={[
+                        { label: "Flat", value: CourierRateType.FLAT },
+                        { label: "Per. KG.", value: CourierRateType.PER_KG },
+                      ]}
+                    />
+                    <div className="flex items-center gap-2">
+                      <MyInput
+                        name={`${formIndexName}.rateSlab.${index}.freeHandlingCharge`}
+                        inputType="checkbox"
+                      />
+                      <label className="text-sm">Handling Free?</label>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           );
         }}
       />
+
+
       <MyFormSubmitButton />
     </div>
+
   );
 };
 
@@ -436,6 +545,7 @@ const DeliveryTypeComponent = ({
       ...values?.country?.[countryIndex]?.delivery,
       CourierRateFormik.courierRateValues({
         isNew: true,
+        benefits: [],
       }),
     ];
     await setFieldValue(`country.${countryIndex}.delivery`, deliveryType);

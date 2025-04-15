@@ -71,6 +71,7 @@ export enum CourierRateType {
   "PER_KG" = "PER_KG",
 }
 export interface ICourierRateCharge {
+  freeHandlingCharge: boolean,
   minKG: number;
   maxKG: number;
   rateType: CourierRateType;
@@ -88,6 +89,7 @@ export interface ICourierRate extends IAuditMetadata {
   baseChargeCommission: number;
   isDox?: boolean;
   rateSlab: ICourierRateCharge[];
+  benefits: string[]
 }
 
 export interface ICommodity extends IAuditMetadata {

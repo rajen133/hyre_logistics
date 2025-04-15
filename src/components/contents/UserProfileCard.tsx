@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
-import { useApiManager } from "hooks";
-import ViewFile from "./ViewFile";
 import { Rate } from "antd";
+import ViewFile from "./ViewFile";
 
 const getRandomColor = () => {
   const colors = [
@@ -15,15 +14,17 @@ const getRandomColor = () => {
 };
 
 export default function UserProfileCard({
-  name,
-  profile,
-  rating,
-  textClassName,
-}: {
+                                          name,
+                                          profile,
+                                          rating,
+                                          textClassName,
+                                          allowMultiLine = true,
+                                        }: {
   name: { first?: string; last?: string };
   profile?: string;
   rating?: number;
   textClassName?: string;
+  allowMultiLine?: boolean;
 }) {
   const [bgColor, setBgColor] = useState("");
   const [errorOnLoadingImage, setErrorLoadingImage] = useState(false);
@@ -32,14 +33,16 @@ export default function UserProfileCard({
     setBgColor(getRandomColor());
   }, []);
 
+  const fullName = `${name?.first || ""} ${name?.last || ""}`.trim();
+
   return (
-    <div className=" flex items-center space-x-3">
+    <div className="flex items-center space-x-3">
       {profile && !errorOnLoadingImage ? (
         <ViewFile
           onError={(status) => setErrorLoadingImage(status)}
           canPreview={false}
           name={[profile]}
-          className={"max-h-8 max-w-8 object-cover rounded-full"}
+          className="max-h-8 max-w-8 object-cover rounded-full"
         />
       ) : (
         <div
@@ -49,11 +52,18 @@ export default function UserProfileCard({
           {name?.last?.charAt(0)}
         </div>
       )}
-      <div className={"flex flex-col"}>
-        <span className={` font-medium ${textClassName}`}>
-          {name?.first || ""} {name?.last || ""}
-        </span>
-        {rating && <Rate className={"text-[12px]"} allowHalf value={rating} />}
+      <div className="flex flex-col">
+        <span
+          className={`font-medium ${textClassName} ${
+            allowMultiLine
+              ? ""
+              : "max-w-[180px] whitespace-nowrap overflow-hidden text-ellipsis"
+          }`}
+        >
+  {fullName}
+</span>
+
+        {rating && <Rate className="text-[12px]" allowHalf disabled value={rating} />}
       </div>
     </div>
   );

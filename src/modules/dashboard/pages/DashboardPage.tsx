@@ -57,6 +57,30 @@ function DashboardPage() {
           </div>
           <CouponComponent />
 
+
+          <div
+            className={
+              "mt-4 border p-5 rounded-md grid grid-cols-[auto_100px] items-center"
+            }
+          >
+            <div className={"flex flex-col gap-4"}>
+              <span className={"text-xl font-bold"}>Send a package</span>
+              <span className={"text-sm"}>
+                We will help you find a vendor who will deliver your package
+              </span>
+              <div>
+                <MyButton
+                  iconType={AppIconType.ADD}
+                  onClick={() => navigate(PageLinks.shipmentRequest.create)}
+                  size={"large"}
+                  color={"default"}
+                  name={"Check Rates Now"}
+                />
+              </div>
+            </div>
+
+            <img src={RequestImage} alt={"request"} className={"w-[100px]"} />
+          </div>
           {!isVerified && isUser && (
             <Alert
               className={"mt-4"}
@@ -80,29 +104,6 @@ function DashboardPage() {
               }
             />
           )}
-          <div
-            className={
-              "mt-4 border p-5 rounded-md grid grid-cols-[auto_100px] items-center"
-            }
-          >
-            <div className={"flex flex-col gap-4"}>
-              <span className={"text-xl font-bold"}>Send a package</span>
-              <span className={"text-sm"}>
-                We will help you find a vendor who will deliver your package
-              </span>
-              <div>
-                <MyButton
-                  iconType={AppIconType.ADD}
-                  onClick={() => navigate(PageLinks.shipmentRequest.create)}
-                  size={"middle"}
-                  color={"blue"}
-                  name={"Send Now"}
-                />
-              </div>
-            </div>
-
-            <img src={RequestImage} alt={"request"} className={"w-[100px]"} />
-          </div>
         </div>
       </div>
     </PageTemplate>

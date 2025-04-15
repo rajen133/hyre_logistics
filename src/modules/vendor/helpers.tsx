@@ -97,6 +97,7 @@ export const CourierRateFormik = {
   }),
   initialValues: (values?: Partial<ICourierRateForm>) => ({
     vendor: values?.vendor,
+    benefits: [],
     country:
       values?.country?.length > 0
         ? values?.country?.map((e) =>
@@ -107,6 +108,7 @@ export const CourierRateFormik = {
   validationSchema: yup.object().shape({
     vendor: yup.string().required(" "),
     sourceCountry: yup.string().required(" "),
+    benefits: yup.array().of(yup.string().optional()),
     destinationCountry: yup.string().required(" "),
     delivery: yup.array().of(yup.object().shape({})),
     baseCharge: yup.number().min(0, " ").required(" "),
@@ -139,6 +141,7 @@ export const mapCourierRatesToPayload = (
         deliveryType: rate?.deliveryType,
         baseCharge: rate?.baseCharge,
         rateSlab: rate?.rateSlab,
+        benefits: rate?.benefits,
         baseChargeCommission: rate?.baseChargeCommission,
       });
     } else {
@@ -153,6 +156,7 @@ export const mapCourierRatesToPayload = (
             baseCharge: rate?.baseCharge,
             baseChargeCommission: rate?.baseChargeCommission,
             rateSlab: rate?.rateSlab,
+            benefits: rate?.benefits,
           },
         ],
       };

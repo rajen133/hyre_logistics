@@ -32,7 +32,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             }}
             status={isError ? "error" : undefined}
             size={inputSize}
-            className={"bg-transparent"}
+            className={ `${props.className ?? ""} bg-transparent«`}
             value={field?.value ? dayjs(field.value) : null} // Ensure correct value
             showTime={props?.showTime}
             onChange={(date, dateString) => {
@@ -47,7 +47,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...props}
             status={isError ? "error" : undefined}
             size={inputSize}
-            className={"bg-transparent"}
+            className={ `${props.className ?? ""} bg-transparent«`}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -61,6 +61,8 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             size={inputSize}
             className={` bg-transparent w-full`}
             onChange={(e) => handleChange(e)}
+            addonAfter={props.addonAfter}   // ✅ Add this line
+            disabled={props.disabled}       // ✅ Optional: support disabled
           />
         );
       case "search":
@@ -68,7 +70,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Input.Search
             {...field}
             {...props}
-            className={"bg-transparent"}
+            className={ `${props.className ?? ""} bg-transparent«`}
             status={isError ? "error" : undefined}
             size={inputSize}
             onChange={(e) => handleChange(e.target.value)}
@@ -78,7 +80,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <Input.TextArea
             {...field}
-            className={"bg-transparent"}
+            className={ `${props.className ?? ""} bg-transparent«`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={"outlined"}
@@ -111,7 +113,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             value={field?.value}
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
-            className={"bg-transparent"}
+            className={ `${props.className ?? ""} bg-transparent«`}
             onChange={(e) => {
               handleChange(e);
             }}
@@ -128,7 +130,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
               e?.stopPropagation();
               handleChange(e?.target?.value);
             }}
-            className={"bg-transparent"}
+            className={ `${props.className ?? ""} bg-transparent«`}
             options={props?.radioOptions}
           />
         );
@@ -139,7 +141,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             onChange={(e) => {
               handleChange(e);
             }}
-            className={"bg-transparent"}
+            className={ `${props.className ?? ""} bg-transparent«`}
             options={props?.radioOptions}
           />
         );
@@ -159,10 +161,18 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Input
             {...field}
             {...props}
-            className={`${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
+            className={`${
+              inputSize === "small"
+                ? "h-[27px] text-sm"
+                : inputSize === "middle"
+                  ? "h-[32px]"
+                  : ""
+            } rounded-md border-[#D8D8D9] hover:border-blue-500 ${
+              isError ? "bg-transparent !bg-transparent" : "bg-transparent"
+            } ${props.className || ""}`}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant="filled"
+            variant="outlined"
             onChange={(e) => handleChange(e.target.value)}
           />
         );
