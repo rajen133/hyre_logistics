@@ -259,7 +259,7 @@ const ReportsCards = ({ details }: { details: IOrder }) => {
     {
       title: "Waybill",
       onClick: () => {
-        setBoxLabel(true);
+        setWaybill(true);
       },
       Icon: TransferIcon,
     },

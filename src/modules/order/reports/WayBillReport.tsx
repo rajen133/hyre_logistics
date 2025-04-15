@@ -85,7 +85,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <div
                     className={"flex flex-col gap-2 items-center text-center"}
                   >
-                    <span className={"whitespace-nowrap"}>No. of pics</span>
+                    <span className={"whitespace-nowrap"}>No. of pcs</span>
                     <span>{order?.itemsVendor?.length}</span>
                   </div>
                 </td>
@@ -119,11 +119,12 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                 <td className={"w-1/2 "} rowSpan={4}>
                   {/*  Shipper details*/}
                   <div className={"flex flex-col font-bold text-xs"}>
-                    <span>{order?.vendor?.legalName || "N/A"}</span>
-                    <span>{getAddressHandler(order?.vendor?.address)}</span>
-                    <span>Phone No. : {order?.vendor?.phone || "N/A"}</span>
+                    <span>{order?.shipper?.name || "N/A"}</span>
+                    <span>{order?.shipper?.address}</span>
+                    <span>Phone No. : {order?.shipper?.phone || "N/A"}</span>
                     <span>
-                      Email No. : {order?.vendor?.primaryEmail || "N/A"}
+                      Email:{" "}
+                      {order?.shipper?.email || order?.customer?.email || "N/A"}
                     </span>
                   </div>
                 </td>
@@ -133,7 +134,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     <span>{order?.consignee?.name || "N/A"}</span>
                     <span>{getAddressHandler(order?.consignee?.address)}</span>
                     <span>Phone No. : {order?.consignee?.phone || "N/A"}</span>
-                    <span>Email No. : {order?.consignee?.email || "N/A"}</span>
+                    <span>Email: {order?.consignee?.email || "N/A"}</span>
                   </div>
                 </td>
                 <td>
@@ -159,9 +160,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     <span className={" uppercase whitespace-nowrap"}>
                       Volumetric WT.
                     </span>
-                    <span>
-                      {packageInfo?.totalVolumetricWeight || "N/A"} K.G.
-                    </span>
+                    <span>{packageInfo?.totalVolumetricWeight} K.G.</span>
                   </div>
                 </td>
               </tr>
