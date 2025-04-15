@@ -4,7 +4,7 @@ import {
   ActivityDetailsPage,
   ActivityPage,
   EditFITPage,
-  ShipmentRequestPage,
+  NewRequestPage,
   SupportChatPage,
   SupportPage,
   WayBillDetailsPage,
@@ -13,6 +13,7 @@ import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
 import { AccessComponent, PageTransition } from "components";
 import "./style.css";
+
 function Index() {
   return (
     <Route path={"order/"} element={<ContextProvider />}>
@@ -22,7 +23,7 @@ function Index() {
         element={
           <PageTransition>
             <AccessComponent accessBy={[UserType.USER]}>
-              <ShipmentRequestPage />
+              <NewRequestPage />
             </AccessComponent>
           </PageTransition>
         }
@@ -38,7 +39,9 @@ function Index() {
       <Route
         path={`edit-fit/:${ParamsNames.ID}`}
         element={
-          <AccessComponent accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR]}>
+          <AccessComponent
+            accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR, UserType.HYRE]}
+          >
             <EditFITPage />
           </AccessComponent>
         }

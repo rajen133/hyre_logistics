@@ -30,7 +30,7 @@ export interface IPickupAgent {
 export interface IOrder {
   _id: string;
   pickupTimeSlot?: string;
-  shipper: IShipper;
+  shipper: Partial<IShipper>;
   consignee: IConsignee;
   pickupAgent: IPickupAgent;
   payment: Partial<IFreightCharge>;

@@ -7,11 +7,11 @@ import React, {
 } from "react";
 import {
   EmptyMessageComponent,
-  LoadingAnimation,
+  MyButton,
   MySegmented,
   PageTemplate,
+  UserProfileCard,
 } from "components";
-import { PageLinks } from "constant";
 import { ActivityContext, OrderContext } from "../context";
 import {
   AppIconType,
@@ -26,9 +26,14 @@ import {
   getPackageStatusColor,
 } from "utils";
 import { Outlet, useSearchParams } from "react-router-dom";
-import { useAuthorization, useQueryParams } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import { Skeleton, Timeline } from "antd";
+import moment from "moment";
+import { useAppContext } from "context";
+import { PageLinks } from "constant";
 
 enum ActivityType {
+  ALL = "",
   PENDING = "PENDING",
   ON_GOING = "ONGOING",
   COMPLETED = "COMPLETED",
@@ -42,6 +47,7 @@ function ActivityPage() {
   const { currentRole } = useAuthorization();
   const [query] = useSearchParams();
   const selectedId = query.get(QueryNames.ID); // can be activity id or package id
+  const { isSmScreen } = useScreenSize();
   const {
     getListHandler: getActivityHandler,
     lists: activityList,
@@ -55,7 +61,6 @@ function ActivityPage() {
   const { goToActivityDetails } = useQueryParams();
 
   // Memoized values
-  const isAdmin = useMemo(() => currentRole === UserType.HYRE, [currentRole]);
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
   const pageType = useMemo(() => (isUser ? "activity" : "package"), [isUser]);
 
@@ -70,9 +75,11 @@ function ActivityPage() {
   const getListHandler = useCallback(async () => {
     try {
       if (isUser) {
-        await getActivityHandler({ category: activeTab });
+        await getActivityHandler();
       } else {
-        await getPackageHandler({ category: activeTab });
+        await getPackageHandler(
+          activeTab == ActivityType.ALL ? {} : { category: activeTab },
+        );
       }
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -87,55 +94,71 @@ function ActivityPage() {
 
   const isLoading = isActivityLoading || isPackageLoading;
   return (
-    <PageTemplate
-      backLink={PageLinks.dashboard.list}
-      title={isUser ? "Activity" : "Orders"}
+    <div
+      className={
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
+      }
     >
-      <div className={"flex flex-col gap-2 h-full overflow-y-scroll"}>
-        <div className={"flex items-center justify-center"}>
-          <MySegmented
-            activeTab={activeTab}
-            setActiveTab={(value: any) => setActiveTab(value)}
-            tabs={[
-              {
-                key: ActivityType.PENDING,
-                label: "Pending",
-              },
-              {
-                key: ActivityType.ON_GOING,
-                label: "On going",
-              },
-              {
-                key: ActivityType.COMPLETED,
-                label: "Completed",
-              },
-              {
-                key: ActivityType.CANCELLED,
-                label: "Cancelled",
-              },
-            ]}
-          />
-        </div>
-        {isLoading && orderLists?.length < 1 ? (
-          <div className={"flex items-center justify-center h-full"}>
-            <LoadingAnimation />
-          </div>
-        ) : orderLists?.length < 1 ? (
-          <EmptyMessageComponent
-            navigateTo={PageLinks.shipmentRequest.create}
-          />
-        ) : (
+      <PageTemplate
+        backLink={isSmScreen && PageLinks.dashboard.list}
+        transparentPage
+        title={isUser ? "Activity" : "Orders"}
+      >
+        <div
+          className={
+            "flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"
+          }
+        >
+          {!isUser && (
+            <div className={"flex justify-center"}>
+              <MySegmented
+                activeTab={activeTab}
+                setActiveTab={(value: any) => setActiveTab(value)}
+                tabs={[
+                  {
+                    key: "",
+                    label: "All",
+                  },
+                  {
+                    key: ActivityType.PENDING,
+                    label: "Pending",
+                  },
+                  {
+                    key: ActivityType.ON_GOING,
+                    label: "On going",
+                  },
+                  {
+                    key: ActivityType.COMPLETED,
+                    label: "Completed",
+                  },
+                  {
+                    key: ActivityType.CANCELLED,
+                    label: "Cancelled",
+                  },
+                ]}
+              />
+            </div>
+          )}
           <div
-            className={
-              "grid sm:grid-cols-[300px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
-            }
+            className={"flex flex-col h-full overflow-y-scroll hide-scrollbar"}
           >
-            <div
-              className={
-                "flex flex-col h-full sm:border  rounded-md overflow-y-scroll"
-              }
-            >
-              {orderLists?.map((order, key) => {
+            {isLoading ? (
+              <div className={"flex flex-col gap-2 mt-1"}>
+                {new Array(5).fill("").map((e, key) => {
+                  return (
+                    <div key={key} className={"flex items-start gap-2"}>
+                      <Skeleton.Avatar />
+                      <Skeleton active paragraph={{ rows: 1, width: "full" }} />
+                    </div>
+                  );
+                })}
+              </div>
+            ) : orderLists?.length < 1 ? (
+              <div>
+                <EmptyMessageComponent />
+              </div>
+            ) : (
+              orderLists?.map((order, key) => {
                 const id =
                   pageType == "activity"
                     ? activityList?.docs?.[key]?._id
@@ -149,17 +172,25 @@ function ActivityPage() {
                     key={key}
                   />
                 );
-              })}
-            </div>
-            {selectedId && (
-              <div className={"h-full overflow-y-scroll sm:block hidden"}>
-                <Outlet />
-              </div>
+              })
             )}
+          </div>
+        </div>
+      </PageTemplate>
+      <div className={"sm:block hidden h-full overflow-y-scroll"}>
+        {selectedId ? (
+          <Outlet />
+        ) : (
+          <div
+            className={
+              " h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
+            }
+          >
+            <span>Select a activity from the list on the left.</span>
           </div>
         )}
       </div>
-    </PageTemplate>
+    </div>
   );
 }
 
@@ -172,52 +203,85 @@ const ActivityCard = ({
   onClick: () => any;
   isActive?: boolean;
 }) => {
-  const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
+  const {
+    handler: { setSuccess },
+  } = useAppContext();
   const { currentRole } = useAuthorization();
   const isVendor = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
+  const isUser = currentRole === UserType.USER;
   const statusLabel =
     isVendor && details?.status === PackageStatusEnum.SHIPMENT_ORDERED
       ? "Order request"
       : capitalizeFirstLetter(details?.status);
+  const statusColor = getPackageStatusColor(details?.status);
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col gap-2 text-sm cursor-pointer p-2 border-b ${isActive ? "bg-blue-500 text-white" : "bg-transparent"}`}
+      className={`flex flex-col py-3 cursor-pointer sm:px-3 px-0 w-full hover:bg-ash-100 rounded-lg ${isActive ? "bg-ash-100 " : ""}`}
     >
-      <div className={"flex items-center justify-between "}>
+      <div className={"flex items-start mb-1 justify-between"}>
         <div className={"flex items-center gap-2"}>
-          <span className={"text-sm"}>#{details?.wayBillNumber}</span>
+          {!isUser && (
+            <div
+              className={`${details?.isFIT ? "bg-gray-300" : "bg-black"}  text-white text-center text-xs  p-1 px-2`}
+            >
+              {details?.isFIT ? "Manual" : "Hyre"}
+            </div>
+          )}
+          <MyButton
+            onClick={() => {
+              navigator.clipboard.writeText(details?.wayBillNumber);
+              setSuccess("Copied");
+            }}
+            name={details?.wayBillNumber}
+            size={"small"}
+            variant={"outlined"}
+          />
         </div>
-        <div
-          style={{
-            backgroundColor: getPackageStatusColor(details?.status),
-          }}
-          className={`text-white p-1 px-2  text-xs rounded-md`}
-        >
-          {statusLabel}
+        <div className={"flex items-end flex-col"}>
+          <span
+            style={{
+              color: statusColor,
+            }}
+            className={"text-xs "}
+          >
+            {statusLabel}
+          </span>
+          <span className={"text-xs font-medium"}>
+            {moment(details?.bookedDate).format("DD MMM, YYYY")}
+          </span>
         </div>
       </div>
+      <UserProfileCard
+        // hideProfile={isUser}
+        title={
+          isUser ? details?.deliveryType?.name : details?.vendor?.legalName
+        }
+        name={{
+          first: isUser
+            ? details?.vendor?.legalName
+            : details?.customer?.name?.first,
+          last: isUser ? "" : details?.customer?.name?.last,
+        }}
+      />
       {/*src-dest country*/}
-      <div className={"flex items-center justify-between "}>
-        <div className={"flex flex-col"}>
-          <span className={" font-medium"}>{details.sourceCountry}</span>
-          <span
-            className={`text-xs ${isActive ? "text-white" : "text-gray-500"}`}
-          >
-            {details?.shipper?.name || "Unknown"}
-          </span>
-        </div>
-        <div>
-          <TransferIcon className={"text-[1.5rem]"} />
-        </div>
-        <div className={"flex flex-col"}>
-          <span className={"font-medium"}>{details?.destinationCountry}</span>
-          <span
-            className={`text-xs ${isActive ? "text-white" : "text-gray-500"}`}
-          >
-            {details?.consignee?.name || "Unknown"}
-          </span>
-        </div>
+      <div
+        className={
+          "flex items-start w-full mt-2 ml-1  whitespace-nowrap h-[30px]"
+        }
+      >
+        <Timeline
+          mode={"right"}
+          items={[
+            {
+              label: capitalizeFirstLetter(details.sourceCountry),
+            },
+            {
+              label: capitalizeFirstLetter(details.destinationCountry),
+              color: "red",
+            },
+          ]}
+        />
       </div>
     </div>
   );

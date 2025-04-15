@@ -9,7 +9,7 @@ import {
 import { OrderContext } from "../context";
 import { AppIconType, QueryNames } from "interfaces";
 import { Form, Formik } from "formik";
-import { TimelineComponent, VendorAndTripDetails } from "../components";
+import { TimelineComponent } from "../components";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLinks } from "constant";
 
@@ -78,7 +78,6 @@ function WaybillDetailsPage() {
             {/*</div>*/}
 
             <div className={"flex flex-col gap-2"}>
-              <VendorAndTripDetails details={waybillDetails} />
               <TimelineComponent details={waybillDetails} viewableOnly />
             </div>
           </div>

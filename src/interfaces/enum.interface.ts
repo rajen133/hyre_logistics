@@ -1,6 +1,7 @@
 export enum AppIconType {
   "HOME" = "HOME",
   "PARCEL" = "PARCEL",
+  "DOWN" = "DOWN",
   "WALLET" = "WALLET",
   "LOGISTICS" = "LOGISTICS",
   "ADD" = "ADD",
@@ -10,7 +11,9 @@ export enum AppIconType {
   "CUSTOMER" = "CUSTOMER",
   "SEND" = "SEND",
   "USER" = "USER",
+  "CLOSE" = "CLOSE",
   "VENDOR" = "VENDOR",
+  "INFO" = "INFO",
   "BADGE" = "BADGE",
   "KYC" = "KYC",
   "MORE_MENU" = "MORE_MENU",
@@ -18,6 +21,7 @@ export enum AppIconType {
   "RIGHT_ARROW" = "RIGHT_ARROW",
   "CONFIGURE" = "CONFIGURE",
   "DELIVERY_TYPE" = "DELIVERY_TYPE",
+  "DISCOUNT" = "DISCOUNT",
   "NOTIFICATION" = "NOTIFICATION",
   "COUPON" = "COUPON",
   "REFERRAL" = "REFERRAL",
@@ -47,6 +51,8 @@ export enum AppIconType {
 
 export enum QueryNames {
   "EMAIL" = "email",
+  "DESTINATION" = "destination",
+  "SOURCE" = "source",
   "TOKEN" = "token",
   "USER_TYPE" = "userType",
   "INACTIVE" = "inactive",

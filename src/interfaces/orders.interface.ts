@@ -80,7 +80,6 @@ export interface IUserPackageOrderPayload
   vendor?: string;
   weight?: number;
   deliveryType: string;
-  tempPackageItem: IOrderItems; // store the value on adding package
   copyPackageToInvoice?: boolean; // copy value of invoice to package;
 }
 
@@ -113,9 +112,12 @@ export interface IFreightCharge {
     isDeleted: boolean;
     isActive: boolean;
   };
+  paymentSource?: string;
+
   slab?: ICourierRateCharge;
   fitCharge: number;
   totalPackages: number;
+  paidAt?: string;
   baseCharge: number;
   freightCharge: number;
   totalFreightCharge: number;

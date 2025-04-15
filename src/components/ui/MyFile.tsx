@@ -54,10 +54,9 @@ export default function MyFile({ ...props }: IFile) {
       <label>
         {value ? (
           <div className={"flex justify-center "}>
-            <div
-              className={"border relative border-dotted rounded-md bg-red-600"}
-            >
+            <div className={"relative rounded-md h-[120px] w-[120px]"}>
               <ViewFile
+                className={"max-h-[120px] max-w-[120px] rounded-md"}
                 onError={() => {
                   helpers?.setValue("");
                 }}

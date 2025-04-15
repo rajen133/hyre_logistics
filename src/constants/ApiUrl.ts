@@ -109,6 +109,8 @@ export default {
     get_details: (id: string) => `/api/v1/activity/detail/${id}`,
     put_applyCoupon: (activityID: string, couponID: string) =>
       `/api/v1/activity/apply-coupon/${activityID}/${couponID}`,
+    delete_revokeCoupon: (activityID: string) =>
+      `/api/v1/activity/revoke-coupon/${activityID}`,
   },
   notifications: {
     get_list: `/api/v1/notification/`,

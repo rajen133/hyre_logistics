@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Rate } from "antd";
-import ViewFile from "./ViewFile";
+import { UserIconPlaceholder } from "components";
 
 const getRandomColor = () => {
   const colors = [
@@ -14,16 +14,19 @@ const getRandomColor = () => {
 };
 
 export default function UserProfileCard({
-                                          name,
-                                          profile,
-                                          rating,
-                                          textClassName,
-                                          allowMultiLine = true,
-                                        }: {
+  name,
+  profile,
+  rating,
+  title,
+  hideProfile,
+  textClassName,
+}: {
   name: { first?: string; last?: string };
   profile?: string;
   rating?: number;
   textClassName?: string;
+  hideProfile?: boolean;
+  title?: string;
   allowMultiLine?: boolean;
 }) {
   const [bgColor, setBgColor] = useState("");
@@ -36,34 +39,14 @@ export default function UserProfileCard({
   const fullName = `${name?.first || ""} ${name?.last || ""}`.trim();
 
   return (
-    <div className="flex items-center space-x-3">
-      {profile && !errorOnLoadingImage ? (
-        <ViewFile
-          onError={(status) => setErrorLoadingImage(status)}
-          canPreview={false}
-          name={[profile]}
-          className="max-h-8 max-w-8 object-cover rounded-full"
-        />
-      ) : (
-        <div
-          className={`w-8 h-8 flex items-center justify-center rounded-full text-white text-sm font-bold ${bgColor}`}
-        >
-          {name?.first?.charAt(0)}
-          {name?.last?.charAt(0)}
-        </div>
-      )}
-      <div className="flex flex-col">
-        <span
-          className={`font-medium ${textClassName} ${
-            allowMultiLine
-              ? ""
-              : "max-w-[180px] whitespace-nowrap overflow-hidden text-ellipsis"
-          }`}
-        >
-  {fullName}
-</span>
-
-        {rating && <Rate className="text-[12px]" allowHalf disabled value={rating} />}
+    <div className=" flex items-center space-x-3">
+      {!hideProfile && <UserIconPlaceholder />}
+      <div className={"flex flex-col"}>
+        <span className={`text-base font-medium ${textClassName}`}>
+          {name?.first || ""} {name?.last || ""}
+        </span>
+        {title && <span className={"text-xs text-ash-500"}>{title}</span>}
+        {rating && <Rate className={"text-[12px]"} allowHalf value={rating} />}
       </div>
     </div>
   );

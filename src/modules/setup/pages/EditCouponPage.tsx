@@ -98,14 +98,12 @@ function EditCouponPage() {
                   label={"Valid From"}
                   name={"validFrom"}
                   isRequired
-                  showTime
                   minDate={new Date().toDateString()}
                   inputType={"date"}
                   placeholder={"Select start date"}
                 />{" "}
                 <MyInput
                   label={"Valid Until"}
-                  showTime
                   name={"validUntil"}
                   minDate={new Date().toDateString()}
                   isRequired
@@ -145,8 +143,11 @@ function EditCouponPage() {
                   placeholder="Enter discount amount"
                   disabled={!values?.discountType}
                   addonAfter={
-                    values?.discountType === CouponDiscountTypeEnum.PERCENTAGE ? "%" :
-                      values?.discountType === CouponDiscountTypeEnum.FLAT ? "Rs." : ""
+                    values?.discountType === CouponDiscountTypeEnum.PERCENTAGE
+                      ? "%"
+                      : values?.discountType === CouponDiscountTypeEnum.FLAT
+                        ? "Rs."
+                        : ""
                   }
                 />
 
@@ -165,13 +166,13 @@ function EditCouponPage() {
                 inputType={"checkbox"}
               />
               <div className={"grid grid-cols-2 gap-5"}>
-                  <MyInput
-                    name={"condition.minimumSpendCondition"}
-                    label={"Minimum Spend Condition"}
-                    placeholder={"Enter minimum spend condition"}
-                    isRequired
-                    inputType={"number"}
-                  />
+                <MyInput
+                  name={"condition.minimumSpendCondition"}
+                  label={"Minimum Spend Condition"}
+                  placeholder={"Enter minimum spend condition"}
+                  isRequired
+                  inputType={"number"}
+                />
               </div>
               <MyFormSubmitButton />
             </Form>

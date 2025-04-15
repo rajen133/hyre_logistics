@@ -79,15 +79,9 @@ function BadgePage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      breadcrumb={[
-        {
-          path: PageLinks.dashboard.list,
-          name: "Home",
-        },
-      ]}
-      backLink={PageLinks.dashboard.list}
+      backLink={PageLinks.dashboard.more}
       title={"Badge"}
-      titleRightButton={
+      titleRightChildren={
         <>
           <MyButton
             name={"Add"}

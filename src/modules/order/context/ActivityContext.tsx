@@ -16,6 +16,7 @@ interface IActivityContext
     couponCode: string,
     cb: ICallbackFunction,
   ): Promise<void>;
+  revokeCouponHandler(activityId: string, cb: ICallbackFunction): Promise<void>;
 }
 
 export const ActivityContext = createContext<IActivityContext>({
@@ -29,6 +30,7 @@ export const ActivityContext = createContext<IActivityContext>({
   async toggleVisibility(id, visibilityStatus, cb) {},
   async deleteHandler(id, cb) {},
   async applyCouponHandler(activityId, couponCode, cb) {},
+  async revokeCouponHandler(activityId, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -62,6 +64,9 @@ export default function ContextProvider({ children }) {
         undefined,
         cb,
       );
+    },
+    async revokeCouponHandler(activityId: string, cb: ICallbackFunction) {
+      return deleteHandler(ApiUrl.activity.delete_revokeCoupon(activityId), cb);
     },
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {

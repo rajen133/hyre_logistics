@@ -63,7 +63,7 @@ export const CouponFormik = {
       ...(values?._id ? { _id: values?._id } : {}),
       title: values?.title,
       code: values?.code,
-      vendor: values?.vendor?.map(each=> each._id) || [],
+      vendor: values?.vendor?.map((each) => each._id) || [],
       forAllVendorUnderService: values?.forAllVendorUnderService || false,
       service: values?.service || ServiceEnum.HYRE_CARGO,
       validFrom: values?.validFrom,
@@ -106,8 +106,8 @@ export const CouponFormik = {
       minimumSpendCondition: yup
         .number()
         .optional()
-        .typeError("Must be a number")
-        .positive("Must be greater than 0"),
+        .min(0, " ")
+        .typeError("Must be a number"),
     }),
   }),
 };

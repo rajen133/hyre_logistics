@@ -128,9 +128,9 @@ function CouponPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.list}
+      backLink={PageLinks.dashboard.more}
       title={"Coupon"}
-      titleRightButton={
+      titleRightChildren={
         <>
           <MyButton
             size={"middle"}

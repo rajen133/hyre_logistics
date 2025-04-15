@@ -7,8 +7,8 @@
     --vh: 100%;
 }
 
-.body{
-    @apply font-sans
+body{
+    @apply font-sans bg-ash-50
 }
 
 /*loader*/

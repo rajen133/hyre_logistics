@@ -4,17 +4,21 @@ import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
 import dayjs from "dayjs";
+import { useScreenSize } from "hooks";
 
-function MyInput({ isRequired, label, inputType, ...props }: IInput) {
+function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
 
   const hasMultipleValues = Array.isArray(field?.value);
   const shouldShowLabel = label && inputType !== "checkbox";
   const inputSize = props.inputSize ? props?.inputSize : "large";
+  const variant = props.variant ? props?.variant : "outlined";
+  const { isSmScreen } = useScreenSize();
   const handleChange = (value: any) => {
     helpers.setTouched(true);
     helpers.setValue(value);
+    typeof onChange == "function" && onChange(value);
   };
 
   const InputComponent = () => {
@@ -32,7 +36,8 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             }}
             status={isError ? "error" : undefined}
             size={inputSize}
-            className={ `${props.className ?? ""} bg-transparent«`}
+            variant={variant}
+            className={"bg-transparent"}
             value={field?.value ? dayjs(field.value) : null} // Ensure correct value
             showTime={props?.showTime}
             onChange={(date, dateString) => {
@@ -47,7 +52,8 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             {...props}
             status={isError ? "error" : undefined}
             size={inputSize}
-            className={ `${props.className ?? ""} bg-transparent«`}
+            variant={variant}
+            className={"bg-transparent"}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -55,14 +61,13 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <InputNumber
             {...field}
+            variant={variant}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full`}
             onChange={(e) => handleChange(e)}
-            addonAfter={props.addonAfter}   // ✅ Add this line
-            disabled={props.disabled}       // ✅ Optional: support disabled
           />
         );
       case "search":
@@ -70,7 +75,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Input.Search
             {...field}
             {...props}
-            className={ `${props.className ?? ""} bg-transparent«`}
+            className={"bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
             onChange={(e) => handleChange(e.target.value)}
@@ -80,10 +85,11 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
         return (
           <Input.TextArea
             {...field}
-            className={ `${props.className ?? ""} bg-transparent«`}
+            className={props?.className || "bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant={"outlined"}
+            autoSize={props?.autoSize}
+            variant={variant}
             placeholder={props?.placeholder}
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -94,26 +100,25 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             inputMode="numeric"
             autoFocus={props?.autoFocus}
             length={props?.otpLength}
-            status={isError ? 'error' : undefined}
+            status={isError ? "error" : undefined}
             size={inputSize}
-            variant="filled"
+            variant="outlined"
             onChange={(val) => handleChange(val)}
-            style={{ borderRadius: '12px' }}
+            style={{ borderRadius: "12px" }}
             className="flex justify-between gap-2" // wrapper layout
           />
-
-
         );
       case "select":
         return (
           <Select
-            showSearch
+            showSearch={!isSmScreen}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             value={field?.value}
+            variant={variant}
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
-            className={ `${props.className ?? ""} bg-transparent«`}
+            className={"bg-transparent"}
             onChange={(e) => {
               handleChange(e);
             }}
@@ -130,7 +135,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
               e?.stopPropagation();
               handleChange(e?.target?.value);
             }}
-            className={ `${props.className ?? ""} bg-transparent«`}
+            className={"bg-transparent"}
             options={props?.radioOptions}
           />
         );
@@ -141,7 +146,7 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
             onChange={(e) => {
               handleChange(e);
             }}
-            className={ `${props.className ?? ""} bg-transparent«`}
+            className={"bg-transparent"}
             options={props?.radioOptions}
           />
         );
@@ -161,18 +166,10 @@ function MyInput({ isRequired, label, inputType, ...props }: IInput) {
           <Input
             {...field}
             {...props}
-            className={`${
-              inputSize === "small"
-                ? "h-[27px] text-sm"
-                : inputSize === "middle"
-                  ? "h-[32px]"
-                  : ""
-            } rounded-md border-[#D8D8D9] hover:border-blue-500 ${
-              isError ? "bg-transparent !bg-transparent" : "bg-transparent"
-            } ${props.className || ""}`}
+            className={`${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
-            variant="outlined"
+            variant={variant}
             onChange={(e) => handleChange(e.target.value)}
           />
         );

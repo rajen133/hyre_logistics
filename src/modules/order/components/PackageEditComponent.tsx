@@ -1,17 +1,23 @@
 import React, { useContext, useState } from "react";
-import { AppIconType, IOrder } from "interfaces";
-import { getIconsHandler } from "utils";
+import { IOrder } from "interfaces";
 import { MyButton, MyModal } from "components";
 import { Form, Formik } from "formik";
 import {
   ConsigneeForm,
-  PackageForm,
   PickupAgentForm,
   PickupDetailsForm,
   ShipperForm,
 } from "./Forms";
 import { getEditableFields, OrderFormik } from "../helpers";
 import { OrderContext } from "../context";
+import {
+  AssignRiderValidationSchema,
+  AssignRiderValues,
+  ConsigneeValidationSchema,
+  ConsigneeValues,
+  ShipperValidationSchema,
+  ShipperValues,
+} from "../formikValues";
 
 interface IProps {
   editType:
@@ -24,13 +30,11 @@ interface IProps {
 }
 function PackageEditComponent({ details, editType }: IProps) {
   const [isOpen, setOpen] = useState(false);
-  const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { editHandler, getDetailsHandler } = useContext(OrderContext);
   const {
     isConsigneeEditable,
     isShipperEditable,
     isAssignedRiderEditable,
-    isPackageEditable,
     isPickupDetailsEditable,
   } = getEditableFields(details?.status);
   const CurrentFormDetails = () => {
@@ -38,23 +42,23 @@ function PackageEditComponent({ details, editType }: IProps) {
       case "consignee":
         return {
           Element: <ConsigneeForm />,
-          title: "Edit consignee details",
+          title: "Edit Receiver",
           isEditable: isConsigneeEditable,
-          initialValue: OrderFormik.consigneeValues(details?.consignee),
-          validationSchema: OrderFormik.consigneeValidationSchema,
+          initialValue: ConsigneeValues(details?.consignee),
+          validationSchema: ConsigneeValidationSchema,
         };
       case "shipper":
         return {
           Element: <ShipperForm />,
-          title: "Edit shipper details",
+          title: "Edit Sender",
           isEditable: isShipperEditable,
-          initialValue: OrderFormik.shipperValues(details?.shipper),
-          validationSchema: OrderFormik.shipperValidationSchema,
+          initialValue: ShipperValues(details?.shipper),
+          validationSchema: ShipperValidationSchema,
         };
       case "pickupDetails":
         return {
           Element: <PickupDetailsForm />,
-          title: "Edit pickup details",
+          title: "Edit Pickup",
           isEditable: isPickupDetailsEditable,
           initialValue: OrderFormik.pickupDetailsValues({
             isSelfDrop: details?.isSelfDrop,
@@ -66,18 +70,10 @@ function PackageEditComponent({ details, editType }: IProps) {
       case "pickupAgent":
         return {
           Element: <PickupAgentForm />,
-          title: "Edit Rider Details",
+          title: "Edit Pickup Agent",
           isEditable: isAssignedRiderEditable,
-          initialValue: OrderFormik.assignRiderValue(details?.pickupAgent),
-          validationSchema: OrderFormik.assignRiderValidationSchema,
-        };
-      case "vendorPackages":
-        return {
-          Element: <PackageForm />,
-          title: "Edit packages",
-          isEditable: isPackageEditable,
-          initialValue: {}, // TODO: update it.
-          validationSchema: undefined,
+          initialValue: AssignRiderValues(details?.pickupAgent),
+          validationSchema: AssignRiderValidationSchema,
         };
       default:
         return {
@@ -90,7 +86,6 @@ function PackageEditComponent({ details, editType }: IProps) {
     }
   };
 
-  // TODO: validation schema, validate can edit,
   const onSubmit = async (values: any) => {
     await editHandler(values, {
       onSuccess: async () => {
@@ -106,10 +101,10 @@ function PackageEditComponent({ details, editType }: IProps) {
   return (
     <div>
       <div
-        className={"cursor-pointer text-gray-500"}
+        className={"cursor-pointer text-blue-500 text-sm font-medium"}
         onClick={() => setOpen(true)}
       >
-        <EditIcon />
+        Edit
       </div>
       {isOpen && (
         <MyModal onCancel={() => setOpen(false)} title={title}>

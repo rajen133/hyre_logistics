@@ -91,7 +91,7 @@ function CommodityPage() {
       haveActiveInactiveSwitch
       backLink={getResponsiveBackLink()}
       title={"Commodity"}
-      titleRightButton={
+      titleRightChildren={
         <>
           <MyButton
             name={"Add"}

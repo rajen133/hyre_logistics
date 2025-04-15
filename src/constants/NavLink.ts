@@ -29,13 +29,6 @@ export const NavLink: INavigationItem[] = [
     showInMenu: true,
     canAccessBy: UserType.USER,
   },
-  // {
-  //   name: "Notifications",
-  //   path: PageLinks.notification.list,
-  //   icon: AppIconType.NOTIFICATION,
-  //   showInMenu: false,
-  // },
-
   {
     name: "Support",
     path: PageLinks.support.list,
@@ -69,14 +62,27 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.HYRE,
   },
   {
-    name: "Manage Users",
-    path: PageLinks.users.list,
-    canAccessBy: UserType.HYRE,
-    icon: AppIconType.USER,
+    name: "More",
+    path: PageLinks.dashboard.more,
+    icon: AppIconType.MORE_MENU,
+    showInMenu: true,
+    hideFromMenuInSmScreen: true,
   },
   {
-    name: "Manage Customers",
-    path: PageLinks.customers.list,
+    name: "Withdraw Requests",
+    path: PageLinks.wallet.withdrawRequest,
+    icon: AppIconType.WITHDRAW,
+  },
+
+  {
+    name: "Manage Courier Rate",
+    path: PageLinks.vendor.courierRate,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.COURIER_RATE,
+  },
+  {
+    name: "Manage Users",
+    path: PageLinks.users.list,
     canAccessBy: UserType.HYRE,
     icon: AppIconType.CUSTOMER,
   },
@@ -87,15 +93,10 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.VENDOR,
   },
   {
-    name: "Withdraw Requests",
-    path: PageLinks.wallet.withdrawRequest,
-    icon: AppIconType.WITHDRAW,
-  },
-  {
-    name: "Manage Courier Rate",
-    path: PageLinks.vendor.courierRate,
+    name: "Manage Customers",
+    path: PageLinks.customers.list,
     canAccessBy: UserType.HYRE,
-    icon: AppIconType.COURIER_RATE,
+    icon: AppIconType.CUSTOMER,
   },
   {
     name: "Coupon",

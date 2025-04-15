@@ -8,15 +8,18 @@ import { PageLinks } from "constant";
 import { SupportContext } from "../context";
 import moment from "moment";
 import { Form, Formik, FormikHelpers } from "formik";
-import { MyButton, MyInput } from "components";
+import {
+  MyButton,
+  MyInput,
+  PageTemplate,
+  UserIconPlaceholder,
+} from "components";
 
 function SupportChatPage() {
   const [query] = useSearchParams();
 
   const navigate = useNavigate();
-  const RefreshIcon = getIconsHandler(AppIconType.REFRESH);
   const BackIcon = getIconsHandler(AppIconType.BACK);
-  const OrderIcon = getIconsHandler(AppIconType.PARCEL);
   const { getDetailsHandler, isDetailsLoading, details } =
     useContext(SupportContext);
 
@@ -41,25 +44,34 @@ function SupportChatPage() {
   const { goToActivityDetails } = useQueryParams();
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
+
+  const Name = (() => {
+    if (!details) return "Support";
+    return !isUser
+      ? `${details?.thread?.activity?.customer.name.first || ""} ${details?.thread?.activity.customer.name.last || ""}`
+      : details?.thread?.activity?.vendor?.name;
+  })();
   return (
-    <div className={"border rounded-md h-full flex flex-col overflow-y-scroll"}>
-      <div
-        className={
-          "bg-white flex items-center justify-between p-5 border-b font-medium text-gray-800"
-        }
-      >
-        <div className={"flex items-center gap-2"}>
-          {isSmScreen && (
-            <BackIcon
-              onClick={() => navigate(PageLinks.support.list)}
-              className={"text-[24px]"}
-            />
-          )}
-          <span>{details?.thread?.activity?.activityID || "Support Chat"}</span>
+    <PageTemplate
+      backLink={isSmScreen && PageLinks.support.list}
+      title={
+        <div className={"flex items-center gap-4"}>
+          <UserIconPlaceholder />
+          <span
+            className={
+              "sm:text-xl text-lg sm:w-[200px] w-[100px] truncate text-ellipsis"
+            }
+          >
+            {Name}
+          </span>
         </div>
-        <div className={"flex items-center gap-2"}>
+      }
+      titleRightChildren={
+        <div className={"flex items-center"}>
           {details && (
-            <div
+            <MyButton
+              iconType={AppIconType.PARCEL}
+              size={"middle"}
               onClick={() =>
                 goToActivityDetails(
                   isUser
@@ -67,21 +79,20 @@ function SupportChatPage() {
                     : details?.thread?.activity?.courier?.order?._id,
                 )
               }
-              className={"hover:bg-gray-100 rounded-full cursor-pointer p-2"}
-            >
-              <OrderIcon />
-            </div>
+              variant={"text"}
+              name={"Order"}
+            />
           )}
-          <div
+          <MyButton
+            iconType={AppIconType.REFRESH}
+            size={"middle"}
             onClick={() => fetchAPIHandler()}
-            className={"hover:bg-gray-100 rounded-full cursor-pointer p-2"}
-          >
-            <RefreshIcon />
-          </div>
+            variant={"text"}
+          />
         </div>
-      </div>
-
-      <div className={"bg-bgSecondary h-full overflow-y-scroll"}>
+      }
+    >
+      <div className={"h-full overflow-y-scroll"}>
         {isDetailsLoading ? (
           <div className={"text-center pt-2 "}>Loading...</div>
         ) : !details ? (
@@ -92,7 +103,7 @@ function SupportChatPage() {
           </>
         )}
       </div>
-    </div>
+    </PageTemplate>
   );
 }
 
@@ -161,7 +172,7 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
                 )}
               </div>
               <div
-                className={`text-sm ${isMyMessage ? "bg-[#1f2937] text-white" : "bg-white text-black"}   p-2 px-4 max-w-[400px] rounded-xl`}
+                className={`text-sm ${isMyMessage ? "bg-[#1f2937] text-white" : "bg-ash-100 text-black"}   p-2 px-4 max-w-[400px] rounded-2xl`}
               >
                 {msg.message}
               </div>
@@ -187,22 +198,26 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
         initialValues={{ threadID: details?.thread?._id, message: "" }}
         onSubmit={onSendMessageHandler}
       >
-        <Form
-          className={
-            "px-4 py-2 w-full grid items-center gap-2 sm:grid-cols-[auto_80px] grid-cols-[auto_40px] border-b bg-white border-t"
-          }
-        >
-          <MyInput
-            inputType={"text-area"}
-            name={"message"}
-            placeholder={"Enter your message"}
-          />
+        <Form className={"flex items-center gap-2"}>
+          <div className={"w-full"}>
+            <MyInput
+              inputType={"text-area"}
+              name={"message"}
+              placeholder={"Enter message"}
+              variant={"borderless"}
+              autoSize
+              className={"bg-ash-50 rounded-full px-5 text-sm w-full"}
+            />
+          </div>
+
           <div className={"flex items-center justify-center"}>
             <MyButton
               htmlType={"submit"}
+              size={"middle"}
               iconType={AppIconType.SEND}
-              variant={"filled"}
-              color={"blue"}
+              variant={"solid"}
+              className={"rounded-full"}
+              color={"default"}
             />
           </div>
         </Form>

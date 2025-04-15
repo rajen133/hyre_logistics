@@ -2,12 +2,11 @@ import React, { useContext } from "react";
 import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization } from "hooks";
-import RequestImage from "assets/request.svg";
 import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { Alert } from "antd";
 import { PageLinks } from "constant";
 import {
-  CouponComponent,
+  FindRateComponent,
   LoadBalanceComponent,
   WithdrawRequestComponent,
 } from "../components";
@@ -16,9 +15,8 @@ import { getIconsHandler } from "utils";
 
 function DashboardPage() {
   const navigate = useNavigate();
-  const { userDetails, kycStatus, currentRole } = useAuthorization();
+  const { userDetails, kycStatus, isAdmin, isUser } = useAuthorization();
   const isVerified = kycStatus === KycStatusEnum.VERIFIED;
-  const isUser = currentRole === UserType.USER;
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
 
@@ -50,37 +48,15 @@ function DashboardPage() {
           {/*wallet*/}
           <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
           {/* Balance Section */}
-
-          <div className={"grid grid-cols-2 gap-2 mt-2"}>
-            <LoadBalanceComponent />
-            <WithdrawRequestComponent />
-          </div>
-          <CouponComponent />
-
-
-          <div
-            className={
-              "mt-4 border p-5 rounded-md grid grid-cols-[auto_100px] items-center"
-            }
-          >
-            <div className={"flex flex-col gap-4"}>
-              <span className={"text-xl font-bold"}>Send a package</span>
-              <span className={"text-sm"}>
-                We will help you find a vendor who will deliver your package
-              </span>
-              <div>
-                <MyButton
-                  iconType={AppIconType.ADD}
-                  onClick={() => navigate(PageLinks.shipmentRequest.create)}
-                  size={"large"}
-                  color={"default"}
-                  name={"Check Rates Now"}
-                />
-              </div>
+          {!isAdmin && (
+            <div className={"grid grid-cols-2 gap-2 mt-2"}>
+              <LoadBalanceComponent />
+              <WithdrawRequestComponent />
             </div>
+          )}
+          {/*<CouponComponent />*/}
+          {isUser && <FindRateComponent />}
 
-            <img src={RequestImage} alt={"request"} className={"w-[100px]"} />
-          </div>
           {!isVerified && isUser && (
             <Alert
               className={"mt-4"}
