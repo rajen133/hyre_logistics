@@ -13,6 +13,7 @@ import {
 } from "interfaces";
 import {
   calcVolumetricWeight,
+  capitalizeFirstLetter,
   getCommodityOptions,
   getCurrencyOptions,
   getDeliveryTypeOptions,
@@ -687,7 +688,7 @@ export function InvoiceForm() {
               },
               {
                 title: "Unit",
-                minWidth: 100,
+                minWidth: 140,
                 render: (values, record, index) => {
                   return (
                     <MyInput
@@ -754,7 +755,7 @@ export function InvoiceForm() {
                 title: "Total Rate",
                 minWidth: 100,
                 render: (a, record, index) => {
-                  return `Rs. ${values?.invoice?.currency || ""} ${record?.unitRate * record?.quantity || 0}`;
+                  return `${values?.invoice?.currency || ""} ${record?.unitRate * record?.quantity || 0}`;
                 },
               },
               {
@@ -999,7 +1000,7 @@ export const SourceDestinationCountryForm = ({
         placeholder={"Source country"}
         options={SourceCountry?.map((e) => ({
           value: e,
-          label: e,
+          label: capitalizeFirstLetter(e),
         }))}
       />{" "}
       <MyInput
@@ -1011,7 +1012,7 @@ export const SourceDestinationCountryForm = ({
         isRequired
         options={DestinationCountry?.map((e) => ({
           value: e,
-          label: e,
+          label: capitalizeFirstLetter(e),
         }))}
       />
       {!onlyCountry && (
@@ -1043,17 +1044,19 @@ export const FITReceiptDetails = () => {
   }, [values?.itemsVendor]);
   useEffect(() => {
     if (!values?.deliveryType) return;
+    if (!showReceipt) return;
     (async () => {
       const data = await getBillDetailsHandler({
-        vendor: currentVendorId,
+        vendor: currentVendorId || values?.vendor,
         deliveryType: values?.deliveryType,
         sourceCountry: values?.sourceCountry,
         destinationCountry: values?.destinationCountry,
         weight: totalWeight?.chargeableWeight,
+        totalPackages: values?.itemsVendor?.length,
       });
       setFreightCharge(data);
     })();
-  }, [values?.deliveryType, totalWeight]);
+  }, [values?.deliveryType, totalWeight, showReceipt]);
 
   return (
     <>

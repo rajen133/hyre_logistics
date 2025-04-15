@@ -152,7 +152,9 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           </div>
           <UserProfileCard
             name={{
-              first: details?.pickupAgent?.vendor?.legalName,
+              first:
+                details?.pickupAgent?.vendor?.legalName ||
+                details?.pickupAgent?.vendor?.name,
             }}
             title={`${[details?.pickupAgent?.name, details?.pickupAgent?.phone, details?.pickupAgent?.email, details?.pickupAgent?.remarks]?.filter((e) => e)?.join(" , ")} `}
           />

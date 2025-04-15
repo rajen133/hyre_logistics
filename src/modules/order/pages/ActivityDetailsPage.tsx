@@ -161,7 +161,6 @@ function ActivityDetailsPage() {
                       />
                     </div>
                   </div>
-                  <ReportsCards details={details} />
                 </>
               )}
               {!isUser && <ReportsCards details={details} />}

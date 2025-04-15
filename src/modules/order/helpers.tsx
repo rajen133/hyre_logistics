@@ -38,6 +38,7 @@ export const FITFormik = {
       ...(values?._id ? { _id: values?._id } : {}),
       bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
       trackingID: values?.trackingID,
+      vendor: values?.vendor?._id,
       forwardingNumber: values?.forwardingNumber,
       serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
       carrier: values?.carrier,

@@ -130,10 +130,10 @@ function BillingDetailsComponent({
     !details?.payment?.hasPaid;
 
   const CommissionDetails = {
-    "Total Handling Charge": commaSeparator(
+    "Commission on Handling Charge": commaSeparator(
       details?.payment?.commission?.totalBaseCharge,
     ),
-    "Commission on Weight": commaSeparator(
+    "Commission on Freight Charge": commaSeparator(
       details?.payment?.commission?.commissionOnWeight,
     ),
     "Total Commission": commaSeparator(
