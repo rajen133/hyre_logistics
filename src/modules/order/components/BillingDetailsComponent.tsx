@@ -20,6 +20,7 @@ import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import Esewa from "assets/esewa.png";
 import moment from "moment";
+import { AiFillCloseCircle } from "react-icons/ai";
 
 export const BillingAmountDetails = ({
   additionalCharge,
@@ -127,7 +128,8 @@ function BillingDetailsComponent({
   const canReceiveCashPayment =
     canAcceptCashPayment &&
     currentRole === UserType.INTERNATIONAL_CARGO_VENDOR &&
-    !details?.payment?.hasPaid;
+    !details?.payment?.hasPaid &&
+    details?.isSelfDrop;
 
   const CommissionDetails = {
     "Commission on Handling Charge": commaSeparator(
@@ -189,7 +191,7 @@ function BillingDetailsComponent({
           <div className={"flex items-start gap-1 text-sm"}>
             <CheckIcon className={"text-success text-xl"} />
             <div>
-              <span className={"text-[#52C419]"}>Payment successful</span>
+              <span className={"text-success"}>Payment successful</span>
               <div className={"flex flex-col gap-1"}>
                 <div className={"flex items-center gap-2 text-xs"}>
                   <div>
@@ -216,8 +218,12 @@ function BillingDetailsComponent({
         ) : (
           <div>
             {!isUser || canPay ? (
-              <div className={"text-gray-500"}>
-                Payment: <span className={"text-red-500"}>Not paid</span>
+              <div
+                className={"text-gray-500 flex items-center gap-1 text-base"}
+              >
+                Payment:{" "}
+                <AiFillCloseCircle className={"text-red-500 text-xl"} />
+                <span className={"text-red-500 text-base"}>Not paid</span>
               </div>
             ) : (
               <div className={"text-red-500"}>

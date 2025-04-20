@@ -273,10 +273,11 @@ function OrderDetails({
         />
         <MyInput
           name="itemsCustomer.0.weight"
-          inputType="select"
+          inputType="number"
+          label={"Approx. weight K.G."}
           placeholder="Courier approx. weight"
           isRequired
-          options={getWeightRangeOptions()}
+          // options={getWeightRangeOptions()}
         />
 
         {!isSearched && (

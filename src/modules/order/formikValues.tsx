@@ -120,6 +120,7 @@ export const ConsigneeValidationSchema = yup.object().shape({
   consignee: yup.object().shape({
     name: yup?.string().required(" "),
     phone: yup?.string().required(" "),
+    email: yup?.string().email(" "),
     address: yup.object().shape({
       street: yup.string().required(" "),
       city: yup.string().required(" "),

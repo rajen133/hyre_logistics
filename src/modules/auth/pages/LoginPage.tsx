@@ -99,7 +99,7 @@ function LoginPage() {
                 <div
                   key={role.type}
                   onClick={() => setUserType(role.type)}
-                  className={`flex-1 text-center text-sm px-3 py-2 rounded-full cursor-pointer transition-all font-medium relative z-10 ${
+                  className={`flex-1 text-center text-sm px-1 py-1 rounded-full cursor-pointer transition-all font-medium relative z-10 ${
                     isActive ? "text-black" : "text-gray-600"
                   }`}
                 >
@@ -124,11 +124,7 @@ function LoginPage() {
               userType: yup.string().required(" "),
               email: yup.string().when("signWithGoogle", {
                 is: false,
-                then: (schema) =>
-                  schema
-                    .trim()
-                    .email("Please enter a valid email.")
-                    .required("Email is required."),
+                then: (schema) => schema.trim().email(" ").required(" "),
                 otherwise: (schema) => schema.notRequired(),
               }),
             })}
