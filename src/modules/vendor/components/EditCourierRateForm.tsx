@@ -1,9 +1,11 @@
-import React, { useContext, useEffect, useMemo } from "react";
-import { FieldArray, useFormikContext } from "formik";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { FieldArray, Form, Formik, useFormikContext } from "formik";
 import {
   MyButton,
   MyFormSubmitButton,
   MyInput,
+  MyModal,
+  MyMoreOption,
   MyTab,
   MyTable,
 } from "components";
@@ -28,11 +30,12 @@ import {
   ICourierRateCharge,
   ITableColumns,
 } from "interfaces";
+import * as yup from "yup";
+import { useAuthorization } from "hooks";
 
 function EditCourierRateForm() {
-  const { values, setFieldValue, errors } =
-    useFormikContext<ICourierRateForm>();
-
+  const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
+  const { isVendor } = useAuthorization();
   const selectedCountryIndex = values?.selectedCountryIndex;
   const selectedDeliveryIndex = values?.selectedDeliveryIndex;
 
@@ -114,20 +117,23 @@ function EditCourierRateForm() {
   };
   const RemoveIcon = getIconsHandler(AppIconType.DELETE);
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
+  const viewOnly = isVendor;
   return (
-    <div className={"flex flex-col gap-5"}>
-      <div className={"grid grid-cols-3 gap-5 items-start"}>
-        <MyInput
-          label={"Vendor"}
-          placeholder={"Select vendor"}
-          inputType={"select"}
-          name={"vendor"}
-          isRequired
-          options={getVendorOptions(vendors)}
-        />
-      </div>
+    <div className={"flex flex-col gap-5 "}>
+      {!viewOnly && (
+        <div className={"grid grid-cols-3 gap-5 items-start"}>
+          <MyInput
+            label={"Vendor"}
+            placeholder={"Select vendor"}
+            inputType={"select"}
+            name={"vendor"}
+            isRequired
+            options={getVendorOptions(vendors)}
+          />
+        </div>
+      )}
       {values?.vendor && (
-        <div>
+        <div className={""}>
           <MyTab
             activeTab={String(selectedCountryIndex)}
             setActiveTab={async (active) => {
@@ -136,43 +142,61 @@ function EditCourierRateForm() {
             }}
             tabs={countryList?.map((e, key) => {
               return {
-                label: e?.isNew ? (
+                label: (
                   <div className={"flex items-center gap-2"}>
-                    <span>
-                      {capitalizeFirstLetter(e?.destinationCountry) ||
-                        `New ${key + 1}`}
-                    </span>
-                    <div
-                      onClick={async (e) => {
-                        e?.stopPropagation();
-                        await onDeleteCountry(key);
-                      }}
-                      className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
-                    >
-                      <RemoveIcon className={"text-gray-500"} />
-                    </div>
+                    {e?.destinationCountry && e?.sourceCountry ? (
+                      <div className={"flex items-center gap-2"}>
+                        <span>
+                          {capitalizeFirstLetter(
+                            e?.sourceCountry,
+                          )?.toUpperCase()}
+                        </span>
+                        <span>to</span>
+                        <span>
+                          {capitalizeFirstLetter(
+                            e?.destinationCountry,
+                          )?.toUpperCase()}
+                        </span>
+                      </div>
+                    ) : (
+                      <span>{`New ${key + 1}`}</span>
+                    )}
+
+                    {e?.isNew && (
+                      <div
+                        onClick={async (e) => {
+                          e?.stopPropagation();
+                          await onDeleteCountry(key);
+                        }}
+                        className={
+                          "p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"
+                        }
+                      >
+                        <RemoveIcon className={"text-gray-500"} />
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  capitalizeFirstLetter(e?.destinationCountry)
                 ),
                 key: String(key),
               };
             })}
             tabBarExtraContent={
-              <div className={"pb-1"}>
-                <MyButton
-                  onClick={() => onCreateNewCountry()}
-                  size={"middle"}
-                  name={"Country"}
-                  variant={"outlined"}
-                  iconType={AppIconType.ADD}
-                />
-              </div>
+              !viewOnly && (
+                <div className={"pb-1"}>
+                  <MyButton
+                    onClick={() => onCreateNewCountry()}
+                    size={"middle"}
+                    name={"Country"}
+                    variant={"outlined"}
+                    iconType={AppIconType.ADD}
+                  />
+                </div>
+              )
             }
           />
 
           {selectedCountryIndex && (
-            <div className={"flex flex-col gap-5"}>
+            <div className={"flex flex-col gap-5 "}>
               {selectedCountryDetails?.isNew && (
                 <div
                   className={
@@ -198,9 +222,10 @@ function EditCourierRateForm() {
                   />
                 </div>
               )}
-              <div className={"grid grid-cols-[200px_auto] gap-10"}>
+              <div className={"grid grid-cols-[250px_auto] gap-10"}>
                 <div>
                   <DeliveryTypeComponent
+                    viewOnly={viewOnly}
                     delivery={selectedCountryDetails?.delivery}
                     selectDeliveryType={(index) => setDeliveryIndex(index)}
                     selectedDeliveryType={selectedDeliveryIndex}
@@ -210,6 +235,7 @@ function EditCourierRateForm() {
 
                 {selectedDeliveryIndex && (
                   <InputFormComponent
+                    viewOnly={viewOnly}
                     countryIndex={selectedCountryIndex}
                     deliveryTypeIndex={selectedDeliveryIndex}
                   />
@@ -226,9 +252,11 @@ function EditCourierRateForm() {
 const InputFormComponent = ({
   countryIndex,
   deliveryTypeIndex,
+  viewOnly,
 }: {
   countryIndex: string;
   deliveryTypeIndex: string;
+  viewOnly?: boolean;
 }) => {
   const { values } = useFormikContext<ICourierRateForm>();
   const {
@@ -263,7 +291,7 @@ const InputFormComponent = ({
   const formIndexName = `country.${countryIndex}.delivery.${deliveryTypeIndex}`;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 h-full overflow-scroll">
       {/* Top Inputs */}
       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {selectedDeliveryDetail?.isNew && (
@@ -278,6 +306,7 @@ const InputFormComponent = ({
         )}
         <MyInput
           inputType="number"
+          disabled={viewOnly}
           name={`${formIndexName}.baseCharge`}
           label="Handling Charge"
           isRequired
@@ -285,6 +314,7 @@ const InputFormComponent = ({
         />
         <MyInput
           inputType="number"
+          disabled={viewOnly}
           name={`${formIndexName}.baseChargeCommission`}
           label="Base commission charge"
           isRequired
@@ -299,38 +329,47 @@ const InputFormComponent = ({
           const benefits = selectedDeliveryDetail?.benefits ?? [];
 
           return (
-            <div className="flex flex-col gap-4">
-              <span className="text-[1rem] font-bold">Benefits</span>
-
-              <div className="grid grid-cols-=1 sm:grid-cols-2  gap-4">
-                {benefits.map((_, index) => (
-                  <div key={index} className="flex items-center gap-2 w-full">
-                    <div className="flex-1">
-                      <MyInput
-                        name={`${formIndexName}.benefits.${index}`}
-                        placeholder={`Benefit ${index + 1}`}
-                        className="w-full"
-                      />
-                    </div>
-                    {index !== 0 && (
-                      <MyButton
-                        iconType={AppIconType.DELETE}
-                        color="danger"
-                        variant="outlined"
-                        onClick={() => remove(index)}
-                      />
-                    )}
+            <div className="flex flex-col gap-2">
+              {benefits?.length > 0 && (
+                <>
+                  <span className="text-[1rem] font-bold">Benefits</span>
+                  <div className="grid grid-cols-=1 sm:grid-cols-2  gap-2">
+                    {benefits.map((_, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center gap-2 w-full"
+                      >
+                        <div className="flex-1">
+                          <MyInput
+                            disabled={viewOnly}
+                            name={`${formIndexName}.benefits.${index}`}
+                            placeholder={`Benefit ${index + 1}`}
+                            className="w-full"
+                          />
+                        </div>
+                        {!viewOnly && (
+                          <MyButton
+                            iconType={AppIconType.DELETE}
+                            color="danger"
+                            variant="outlined"
+                            onClick={() => remove(index)}
+                          />
+                        )}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-
-              <MyButton
-                iconType={AppIconType.ADD}
-                name="Add Benefit"
-                variant="outlined"
-                onClick={() => push("")}
-                className="self-start"
-              />
+                </>
+              )}
+              {!viewOnly && (
+                <MyButton
+                  iconType={AppIconType.ADD}
+                  size={"middle"}
+                  name="Benefit"
+                  variant="outlined"
+                  onClick={() => push("")}
+                  className="self-start"
+                />
+              )}
             </div>
           );
         }}
@@ -341,12 +380,16 @@ const InputFormComponent = ({
         name={`${formIndexName}.rateSlab`}
         render={({ insert, remove }) => {
           const RateSlabColumn: ITableColumns<ICourierRateCharge>[] = [
-            { title: "S.N", render: (_, __, index) => <span>{index + 1}.</span> },
+            {
+              title: "S.N",
+              render: (_, __, index) => <span>{index + 1}.</span>,
+            },
             {
               title: "Min. KG.",
               render: (_, __, index) => (
                 <MyInput
                   inputType="number"
+                  disabled={viewOnly}
                   placeholder="eg: 1"
                   name={`${formIndexName}.rateSlab.${index}.minKG`}
                 />
@@ -358,6 +401,7 @@ const InputFormComponent = ({
                 <MyInput
                   inputType="number"
                   placeholder="eg: 2"
+                  disabled={viewOnly}
                   name={`${formIndexName}.rateSlab.${index}.maxKG`}
                 />
               ),
@@ -366,6 +410,7 @@ const InputFormComponent = ({
               title: "Charge (Rs.)",
               render: (_, __, index) => (
                 <MyInput
+                  disabled={viewOnly}
                   inputType="number"
                   placeholder="eg: 10"
                   name={`${formIndexName}.rateSlab.${index}.charge`}
@@ -377,6 +422,7 @@ const InputFormComponent = ({
               render: (_, __, index) => (
                 <MyInput
                   inputType="number"
+                  disabled={viewOnly}
                   placeholder="eg: 10"
                   name={`${formIndexName}.rateSlab.${index}.commission`}
                 />
@@ -386,6 +432,7 @@ const InputFormComponent = ({
               title: "Rate Type",
               render: (_, __, index) => (
                 <MyInput
+                  disabled={viewOnly}
                   name={`${formIndexName}.rateSlab.${index}.rateType`}
                   inputType="select"
                   options={[
@@ -400,13 +447,14 @@ const InputFormComponent = ({
               render: (_, __, index) => (
                 <div className="flex justify-center">
                   <MyInput
+                    disabled={viewOnly}
                     name={`${formIndexName}.rateSlab.${index}.freeHandlingCharge`}
                     inputType="checkbox"
                   />
                 </div>
               ),
             },
-            {
+            !viewOnly && {
               title: "Action",
               render: (_, __, index) => (
                 <div className="flex items-center gap-2">
@@ -431,70 +479,81 @@ const InputFormComponent = ({
           ];
 
           return (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
               <span className="text-[1rem] font-bold">Rate Slab</span>
 
               {/* Table View (md and up) */}
-              <div className="hidden lg:block overflow-x-auto">
+              <div className="hidden lg:block h-full overflow-scroll">
                 <MyTable
-                  columns={RateSlabColumn}
+                  columns={RateSlabColumn?.filter((e) => e)}
                   data={selectedDeliveryDetail?.rateSlab}
                 />
               </div>
 
-
               {/* Card View (sm and below) */}
               <div className="flex flex-col gap-4 lg:hidden">
                 {(selectedDeliveryDetail?.rateSlab ?? []).map((_, index) => (
-                  <div key={index} className="border rounded-md p-4 shadow-sm flex flex-col gap-3">
+                  <div
+                    key={index}
+                    className="border rounded-md p-4 shadow-sm flex flex-col gap-3"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-sm">Slab {index + 1}</span>
-                      <div className="flex gap-2">
-                        <MyButton
-                          variant="outlined"
-                          iconType={AppIconType.ADD}
-                          onClick={() =>
-                            insert(index + 1, CourierRateFormik.rateValues())
-                          }
-                        />
-                        {index !== 0 && (
+                      <span className="font-medium text-sm">
+                        Slab {index + 1}
+                      </span>
+                      {!viewOnly && (
+                        <div className="flex gap-2">
                           <MyButton
                             variant="outlined"
-                            color="danger"
-                            iconType={AppIconType.DELETE}
-                            onClick={() => remove(index)}
+                            iconType={AppIconType.ADD}
+                            onClick={() =>
+                              insert(index + 1, CourierRateFormik.rateValues())
+                            }
                           />
-                        )}
-                      </div>
+                          {index !== 0 && (
+                            <MyButton
+                              variant="outlined"
+                              color="danger"
+                              iconType={AppIconType.DELETE}
+                              onClick={() => remove(index)}
+                            />
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <MyInput
                       inputType="number"
                       label="Min. KG"
                       placeholder="eg: 1"
+                      disabled={viewOnly}
                       name={`${formIndexName}.rateSlab.${index}.minKG`}
                     />
                     <MyInput
                       inputType="number"
                       label="Max. KG"
                       placeholder="eg: 2"
+                      disabled={viewOnly}
                       name={`${formIndexName}.rateSlab.${index}.maxKG`}
                     />
                     <MyInput
                       inputType="number"
                       label="Charge (Rs.)"
                       placeholder="eg: 10"
+                      disabled={viewOnly}
                       name={`${formIndexName}.rateSlab.${index}.charge`}
                     />
                     <MyInput
                       inputType="number"
                       label="Commission (Rs.)"
                       placeholder="eg: 10"
+                      disabled={viewOnly}
                       name={`${formIndexName}.rateSlab.${index}.commission`}
                     />
                     <MyInput
                       inputType="select"
                       label="Rate Type"
+                      disabled={viewOnly}
                       name={`${formIndexName}.rateSlab.${index}.rateType`}
                       options={[
                         { label: "Flat", value: CourierRateType.FLAT },
@@ -503,6 +562,7 @@ const InputFormComponent = ({
                     />
                     <div className="flex items-center gap-2">
                       <MyInput
+                        disabled={viewOnly}
                         name={`${formIndexName}.rateSlab.${index}.freeHandlingCharge`}
                         inputType="checkbox"
                       />
@@ -516,10 +576,8 @@ const InputFormComponent = ({
         }}
       />
 
-
-      <MyFormSubmitButton />
+      {!viewOnly && <MyFormSubmitButton />}
     </div>
-
   );
 };
 
@@ -528,18 +586,22 @@ const DeliveryTypeComponent = ({
   selectDeliveryType,
   selectedDeliveryType,
   countryIndex,
+  viewOnly,
 }: {
   delivery: ICourierDeliveryRateForm[];
   selectDeliveryType: (index: string) => void;
   selectedDeliveryType: string;
   countryIndex: string;
+  viewOnly?: boolean;
 }) => {
   const {
     options: { deliveryTypes },
     optionObject: { deliveryTypeObject },
   } = useContext(OptionContext);
+  const { deleteHandler, getListHandler } = useContext(CourierRateContext);
   const AddIcon = getIconsHandler(AppIconType.ADD);
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
+  const [cloneRate, setCloneRate] = useState(undefined);
   const onAddDelivery = async () => {
     const deliveryType = [
       ...values?.country?.[countryIndex]?.delivery,
@@ -561,23 +623,23 @@ const DeliveryTypeComponent = ({
     }
   };
   return (
-    <div className={"flex flex-col bg-white border rounded-md overflow-hidden"}>
-      <div className={"text-[0.8rem] border-b py-2 px-2 bg-black text-white"}>
+    <div className={"flex flex-col gap-2 bg-white rounded-md overflow-hidden"}>
+      <div className={"text-sm border-b p-2 bg-black text-white"}>
         Delivery Type
       </div>
-      <div className={"flex flex-col"}>
+      <div className={"flex flex-col gap-2 px-2"}>
         {delivery?.map((e, key) => {
           const isSelected = String(key) == selectedDeliveryType;
           return (
             <div
-              className={`px-2 py-2 flex items-center justify-between border-b cursor-pointer  ${isSelected ? "text-blue-500" : ""}`}
+              className={` flex items-center justify-between  cursor-pointer  ${isSelected ? "text-blue-500" : ""}`}
               key={key}
               onClick={() => selectDeliveryType(String(key))}
             >
               {e?.deliveryType
                 ? deliveryTypeObject?.[e?.deliveryType]?.name
                 : `New ${key + 1}`}
-              {e?.isNew && (
+              {e?.isNew ? (
                 <div
                   onClick={async (e) => {
                     e?.stopPropagation();
@@ -587,20 +649,127 @@ const DeliveryTypeComponent = ({
                 >
                   <DeleteIcon className={"text-gray-500"} />
                 </div>
+              ) : (
+                !viewOnly && (
+                  <MyMoreOption
+                    items={[
+                      {
+                        label: "Clone",
+                        onClick: () => {
+                          setCloneRate(e?._id);
+                        },
+                      },
+                      {
+                        label: "Delete",
+                        color: "red",
+                        onClick: async () => {
+                          await deleteHandler(e?._id, {
+                            onSuccess: async () => {
+                              await getListHandler({ vendor: values?.vendor });
+                            },
+                          });
+                        },
+                      },
+                    ]}
+                  />
+                )
               )}
             </div>
           );
         })}
-        {delivery?.length !== deliveryTypes?.length && (
+        {delivery?.length !== deliveryTypes?.length && !viewOnly && (
           <div
-            className={`flex items-center gap-2 px-2 py-2 border-b cursor-pointer text-sm `}
+            className={`flex items-center gap-2 pb-2 border-b cursor-pointer text-sm `}
             onClick={() => onAddDelivery()}
           >
-            <AddIcon /> <span>Add New</span>
+            <AddIcon /> <span>New</span>
           </div>
+        )}
+        {cloneRate && (
+          <CloneRateSlapModal
+            rateSlab={cloneRate}
+            vendor={values?.vendor}
+            closeHandler={() => setCloneRate(undefined)}
+          />
         )}
       </div>
     </div>
+  );
+};
+
+const CloneRateSlapModal = ({
+  rateSlab,
+  vendor,
+  closeHandler,
+}: {
+  rateSlab: string;
+  vendor: string;
+  closeHandler(): void;
+}) => {
+  const {
+    options: { deliveryTypes, vendors },
+  } = useContext(OptionContext);
+  const { cloneRateSlapHandler, getListHandler } =
+    useContext(CourierRateContext);
+  const onSubmitHandler = async (values: any) => {
+    await cloneRateSlapHandler(values, {
+      onSuccess: async () => {
+        await getListHandler({ vendor: values?.vendor });
+      },
+    });
+  };
+  return (
+    <MyModal onClose={closeHandler} title={"Clone Rate Slap"}>
+      <Formik
+        initialValues={{
+          vendor: vendor,
+          deliveryType: "",
+          sourceCountry: "",
+          destinationCountry: "",
+          courierRateID: rateSlab,
+        }}
+        validationSchema={yup.object().shape({
+          vendor: yup.string().required(" "),
+          deliveryType: yup.string().required(" "),
+          sourceCountry: yup.string().required(" "),
+          destinationCountry: yup.string().required(" "),
+          courierRateID: yup.string().required(" "),
+        })}
+        onSubmit={onSubmitHandler}
+      >
+        <Form className={"flex flex-col gap-2"}>
+          <MyInput
+            label={"Vendor"}
+            name={"vendor"}
+            isRequired
+            inputType={"select"}
+            options={getVendorOptions(vendors)}
+          />{" "}
+          <MyInput
+            label={"Source"}
+            name={"sourceCountry"}
+            isRequired
+            inputType={"select"}
+            options={getCountryOptions()}
+          />{" "}
+          <MyInput
+            label={"Destination"}
+            name={"destinationCountry"}
+            isRequired
+            inputType={"select"}
+            options={getCountryOptions()}
+          />{" "}
+          <MyInput
+            label={"Delivery Type"}
+            name={"deliveryType"}
+            isRequired
+            inputType={"select"}
+            options={getDeliveryTypeOptions(deliveryTypes)}
+          />
+          <MyFormSubmitButton />
+        </Form>
+      </Formik>
+    </MyModal>
   );
 };
 

@@ -49,9 +49,9 @@ function Init({ children }) {
       const isCargo = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
       await Promise.all([
         ...(isAdmin
-          ? [getBadgeOptions(), getVendorOptions(), getDeliveryTypeOptions()]
+          ? [getBadgeOptions(), getVendorOptions()]
           : isAdmin || isCargo
-            ? [getDeliveryPartnerOptions()]
+            ? [getDeliveryPartnerOptions(), getDeliveryTypeOptions()]
             : isUser
               ? [getConsigneeHandler()]
               : []),

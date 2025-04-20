@@ -6,10 +6,11 @@ import { Form, Formik, FormikHelpers } from "formik";
 import { CourierRateFormik, mapPayloadToCourierRates } from "../helpers";
 import { EditCourierRateForm } from "../components";
 import { ICourierRateForm } from "../interface";
+import { useAuthorization } from "hooks";
 
 function EditCourierRatePage() {
   const { editHandler, getListHandler } = useContext(CourierRateContext);
-
+  const { currentVendorId } = useAuthorization();
   const onSubmit = async (
     values: ICourierRateForm,
     helpers: FormikHelpers<any>,
@@ -57,21 +58,17 @@ function EditCourierRatePage() {
   };
   return (
     <PageTemplate
-      breadcrumb={[
-        {
-          path: PageLinks.dashboard.list,
-          name: "Home",
-        },
-      ]}
       backLink={PageLinks.dashboard.more}
       title={"Manage Courier Rate"}
     >
       <Formik
         enableReinitialize
-        initialValues={CourierRateFormik.initialValues({})}
+        initialValues={CourierRateFormik.initialValues({
+          vendor: currentVendorId,
+        })}
         onSubmit={onSubmit}
       >
-        <Form>
+        <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
           <EditCourierRateForm />
         </Form>
       </Formik>

@@ -61,6 +61,7 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
         return (
           <InputNumber
             {...field}
+            disabled={props?.disabled}
             variant={variant}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
@@ -111,6 +112,7 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
       case "select":
         return (
           <Select
+            disabled={props?.disabled}
             showSearch={!isSmScreen}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
@@ -153,6 +155,7 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
       case "checkbox":
         return (
           <Checkbox
+            disabled={props?.disabled}
             checked={field?.value}
             onChange={() => {
               handleChange(!field?.value);

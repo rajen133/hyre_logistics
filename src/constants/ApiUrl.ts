@@ -85,6 +85,7 @@ export default {
     get_lists: (vendor: string) => `/api/v1/courier-rate/${vendor}`,
     get_details: (id: string) => `/api/v1/courier-rate/detail/${id}`,
     post_save: "/api/v1/courier-rate/",
+    post_clone: "/api/v1/courier-rate/clone",
     put_update: "/api/v1/courier-rate/",
     put_toggleVisibility: (id: string, status: boolean) =>
       `/api/v1/courier-rate/toggle-visibility/${id}/${status}`,

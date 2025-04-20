@@ -8,9 +8,11 @@ import {
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 
-export const CourierRateContext = createContext<
-  IContext<IPaginateData<ICourierRate>, ICourierRate>
->({
+interface ICourierRateContext
+  extends IContext<IPaginateData<ICourierRate>, ICourierRate> {
+  cloneRateSlapHandler(payload: any, cb: ICallbackFunction): Promise<void>;
+}
+export const CourierRateContext = createContext<ICourierRateContext>({
   isLoading: false,
   lists: undefined,
   details: undefined,
@@ -19,6 +21,7 @@ export const CourierRateContext = createContext<
   async editHandler(payload, cb) {},
   async getDetailsHandler(id) {},
   async getListHandler(query) {},
+  async cloneRateSlapHandler(payload, cb) {},
   async toggleVisibility(id, visibilityStatus, cb) {},
   async deleteHandler(id, cb) {},
 });
@@ -50,6 +53,9 @@ export default function ContextProvider({ children }) {
       } else {
         return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
       }
+    },
+    async cloneRateSlapHandler(payload: any, cb: ICallbackFunction) {
+      return saveHandler(ApiUrl.courierRate.post_clone, payload, cb);
     },
     async toggleVisibility(
       id: string,
