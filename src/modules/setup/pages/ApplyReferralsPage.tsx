@@ -51,6 +51,14 @@ function ApplyReferralsPage() {
             />
             <div className={"flex flex-col gap-1"}>
               <MyButton htmlType={"submit"} name={"Apply"} />
+              <MyButton
+                htmlType={"button"}
+                onClick={() => {
+                  navigate(PageLinks.dashboard.list);
+                }}
+                name={"Skip"}
+                variant={"text"}
+              />
             </div>
           </Form>
         </Formik>
