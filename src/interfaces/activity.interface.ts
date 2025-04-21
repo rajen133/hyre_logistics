@@ -19,6 +19,7 @@ export interface IActivityTimeline {
   disclaimer: string;
   images: string[];
   _id: string;
+  timelineDate: Date;
 }
 export interface IPickupAgent {
   vendor?: IVendor;

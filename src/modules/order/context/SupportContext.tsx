@@ -9,6 +9,7 @@ import {
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { useAppContext } from "context";
+import { string } from "yup";
 
 export const SupportContext = createContext<
   IContext<IPaginateData<ISupportThread>, ISupportChat>
@@ -21,6 +22,7 @@ export const SupportContext = createContext<
   async getDetailsHandler(id) {},
   async getListHandler(query) {},
   async deleteHandler(id, cb) {},
+  async toggleVisibility(id, visibilityStatus, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -34,6 +36,7 @@ export default function ContextProvider({ children }) {
     setDetails,
     saveHandler,
     deleteHandler,
+    editHandler,
   } = useContextData();
   const { userDetails } = useAppContext();
 
@@ -76,6 +79,16 @@ export default function ContextProvider({ children }) {
           typeof cb?.onSuccess === "function" && (await cb.onSuccess(res));
         },
       });
+    },
+    async toggleVisibility(id: string, status: string, cb: ICallbackFunction) {
+      return editHandler(
+        ApiUrl.support.put_changeStatus,
+        {
+          threadID: id,
+          status: status,
+        },
+        cb,
+      );
     },
   };
   return (

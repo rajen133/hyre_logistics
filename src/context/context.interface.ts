@@ -12,11 +12,16 @@ export interface IAppState {
   isLoading: boolean;
   isAuthenticating: boolean;
   isAuthenticated: boolean;
+  showWalletBalance: boolean;
   isError: boolean;
   error: string;
   isSuccess: boolean;
   successMessage: string;
   userDetails: IUser;
+  count?: {
+    notificationCount: number;
+    threadCount: number;
+  };
 }
 
 export interface IOptionContext {
@@ -47,11 +52,13 @@ export interface IOptionContext {
 export interface IAppContext extends IAppState {
   handler: {
     setLoading(state: boolean): void;
+    setShowWalletBalance(state: boolean): void;
     setAuthenticating(state: boolean): void;
     setAuthenticated(state: boolean): void;
     setError(message: string): void;
     setSuccess(message: string): void;
     getCurrentHandler(): Promise<void>;
+    getCountHandler(): Promise<void>;
     logoutHandler(userRole?: UserType): Promise<any>;
     clearError(): any;
     clearSuccess(): any;
@@ -60,6 +67,8 @@ export interface IAppContext extends IAppState {
 
 export enum AppReducerActionEnum {
   SET_LOADING = "SET_LOADING",
+  SET_COUNT = "SET_COUNT",
+  SET_SHOW_WALLET_BALANCE = "SET_SHOW_WALLET_BALANCE",
   SET_AUTHENTICATING = "SET_AUTHENTICATING",
   SET_AUTHENTICATED = "SET_AUTHENTICATED",
   SET_ERROR = "SET_ERROR",

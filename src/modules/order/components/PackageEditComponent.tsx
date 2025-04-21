@@ -15,6 +15,8 @@ import {
   AssignRiderValues,
   ConsigneeValidationSchema,
   ConsigneeValues,
+  PickupDetailsValidationSchema,
+  PickupDetailsValues,
   ShipperValidationSchema,
   ShipperValues,
 } from "../formikValues";
@@ -60,12 +62,13 @@ function PackageEditComponent({ details, editType }: IProps) {
           Element: <PickupDetailsForm />,
           title: "Edit Pickup",
           isEditable: isPickupDetailsEditable,
-          initialValue: OrderFormik.pickupDetailsValues({
+          initialValue: PickupDetailsValues({
             isSelfDrop: details?.isSelfDrop,
             pickupTimeSlot: details?.pickupTimeSlot,
             specialInstructionByCustomer: details?.specialInstructionByCustomer,
+            itemsCustomer: details?.itemsCustomer,
           }),
-          validationSchema: OrderFormik.pickupDetailsValidationSchema,
+          validationSchema: PickupDetailsValidationSchema,
         };
       case "pickupAgent":
         return {

@@ -9,14 +9,7 @@ const root = ReactDOM.createRoot(
 );
 root.render(
   <BrowserRouter>
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: "#1677ff", // button background
-          colorTextLightSolid: "#000", // OK button text color
-        },
-      }}
-    >
+    <ConfigProvider>
       <App />
     </ConfigProvider>
   </BrowserRouter>,

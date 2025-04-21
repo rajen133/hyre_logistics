@@ -13,21 +13,28 @@ const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
   isAuthenticated: false,
+  showWalletBalance: false,
   isError: false,
   error: null,
   isSuccess: false,
   successMessage: "",
   userDetails: null,
+  count: {
+    notificationCount: 0,
+    threadCount: 0,
+  },
 };
 const AppStateContext = createContext<IAppContext>({
   ...InitialState,
   handler: {
+    setShowWalletBalance(state) {},
     setAuthenticated(state) {},
     setAuthenticating(state) {},
     setLoading(state) {},
     setError(message) {},
     setSuccess(message) {},
     async getCurrentHandler() {},
+    async getCountHandler() {},
     logoutHandler: async (userRole) => {},
     clearError(): any {},
     clearSuccess(): any {},
@@ -42,6 +49,12 @@ function AppContextProvider({ children }) {
   const Handlers = {
     setLoading: (isLoading: boolean) => {
       dispatch({ type: AppReducerActionEnum.SET_LOADING, payload: isLoading });
+    },
+    setShowWalletBalance: (status: boolean) => {
+      dispatch({
+        type: AppReducerActionEnum.SET_SHOW_WALLET_BALANCE,
+        payload: status,
+      });
     },
 
     setAuthenticating: (isAuthenticating: boolean) => {
@@ -84,7 +97,14 @@ function AppContextProvider({ children }) {
     logout: () => {
       dispatch({ type: AppReducerActionEnum.LOGOUT });
     },
-
+    getCountHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.auth.get_unReadCount);
+        dispatch({ type: AppReducerActionEnum.SET_COUNT, payload: res?.data });
+      } catch (err) {
+      } finally {
+      }
+    },
     getCurrentHandler: async () => {
       try {
         Handlers?.setAuthenticating(true);
@@ -140,6 +160,8 @@ const reducer = (
       return { ...state, isLoading: action.payload };
     case AppReducerActionEnum.SET_AUTHENTICATING:
       return { ...state, isAuthenticating: action.payload };
+    case AppReducerActionEnum.SET_SHOW_WALLET_BALANCE:
+      return { ...state, showWalletBalance: action.payload };
     case AppReducerActionEnum.SET_AUTHENTICATED:
       return { ...state, isAuthenticated: action.payload };
     case AppReducerActionEnum.SET_ERROR:
@@ -152,6 +174,8 @@ const reducer = (
       return { ...state, isSuccess: false, successMessage: "" };
     case AppReducerActionEnum.SET_USER_DETAILS:
       return { ...state, userDetails: action.payload };
+    case AppReducerActionEnum.SET_COUNT:
+      return { ...state, count: action.payload };
     case AppReducerActionEnum.LOGOUT:
       return {
         ...InitialState,

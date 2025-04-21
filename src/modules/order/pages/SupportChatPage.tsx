@@ -1,7 +1,12 @@
 import React, { useContext, useEffect, useMemo, useRef } from "react";
-import { AppIconType, ISupportChat, QueryNames, UserType } from "interfaces";
-import { getIconsHandler } from "utils";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import {
+  AppIconType,
+  ISupportChat,
+  QueryNames,
+  SupportChatStatusEnum,
+  UserType,
+} from "interfaces";
+import { useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 
 import { PageLinks } from "constant";
@@ -11,6 +16,7 @@ import { Form, Formik, FormikHelpers } from "formik";
 import {
   MyButton,
   MyInput,
+  MyMoreOption,
   PageTemplate,
   UserIconPlaceholder,
 } from "components";
@@ -18,9 +24,7 @@ import {
 function SupportChatPage() {
   const [query] = useSearchParams();
 
-  const navigate = useNavigate();
-  const BackIcon = getIconsHandler(AppIconType.BACK);
-  const { getDetailsHandler, isDetailsLoading, details } =
+  const { getDetailsHandler, isDetailsLoading, details, toggleVisibility } =
     useContext(SupportContext);
 
   const { isSmScreen } = useScreenSize();
@@ -89,6 +93,29 @@ function SupportChatPage() {
             onClick={() => fetchAPIHandler()}
             variant={"text"}
           />
+          `
+          {!isUser && (
+            <MyMoreOption
+              items={[
+                SupportChatStatusEnum.OPEN,
+                SupportChatStatusEnum.COMPLETED,
+                SupportChatStatusEnum.BLOCKED,
+              ]
+                ?.filter((e) => e !== details?.thread?.status)
+                ?.map((e) => {
+                  return {
+                    label: e,
+                    onClick: async () => {
+                      await toggleVisibility(details?.thread?._id, e, {
+                        onSuccess: async () => {
+                          await getDetailsHandler(details?.thread?._id);
+                        },
+                      });
+                    },
+                  };
+                })}
+            />
+          )}
         </div>
       }
     >

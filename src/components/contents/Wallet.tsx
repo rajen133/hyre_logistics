@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { AppIconType, IWallet } from "interfaces";
 import { commaSeparator, getIconsHandler } from "utils";
 import moment from "moment";
@@ -6,6 +6,7 @@ import WalletBG from "assets/walletbg.jpg";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import { useApiManager } from "hooks";
+import { useAppContext } from "context";
 
 function Wallet({
   wallet,
@@ -23,15 +24,14 @@ function Wallet({
   ownerId?: string;
 }) {
   const WalletIcon = getIconsHandler(AppIconType.WALLET);
-  const [showBalance, setShowBalance] = useState(false);
   const navigate = useNavigate();
   const RightIcon = getIconsHandler(AppIconType.RIGHT_ARROW);
-
   const {
-    getCustomerWalletDetailsHandler,
-    isCustomerWalletDetailsLoading,
-    customerWalletDetails,
-  } = useApiManager();
+    showWalletBalance,
+    handler: { setShowWalletBalance },
+  } = useAppContext();
+  const { getCustomerWalletDetailsHandler, customerWalletDetails } =
+    useApiManager();
 
   const walletDetails = ownerId ? customerWalletDetails : wallet;
 
@@ -46,7 +46,7 @@ function Wallet({
   if (type == "summery") {
     return (
       <div
-        onClick={() => setShowBalance((e) => !e)}
+        onClick={() => setShowWalletBalance(!showWalletBalance)}
         className={
           "flex items-center cursor-pointer select-none justify-between  p-2 rounded-md bg-gray-100"
         }
@@ -65,7 +65,7 @@ function Wallet({
           <span className="text-lg font-bold">
             <span className={"text-sm"}>Rs.</span>{" "}
             <span>
-              {showBalance
+              {showWalletBalance
                 ? commaSeparator(walletDetails?.availableBalance || 0)
                 : "XXXX"}
             </span>
@@ -79,7 +79,7 @@ function Wallet({
       style={{
         backgroundImage: `url(${WalletBG})`,
       }}
-      className="relative flex bg-no-repeat select-none bg-center bg-cover flex-col gap-5 p-5  shadow-md mt-5 rounded-lg text-black"
+      className="relative flex bg-no-repeat  select-none bg-center bg-cover flex-col gap-5 p-5  rounded-3xl text-black"
     >
       <div className={"flex items-center gap-2"}>
         <WalletIcon className={"text-2xl"} />
@@ -88,12 +88,12 @@ function Wallet({
       <div className={"flex items-end justify-between"}>
         <div
           className={"flex flex-col cursor-pointer"}
-          onClick={() => setShowBalance((e) => !e)}
+          onClick={() => setShowWalletBalance(!showWalletBalance)}
         >
           <span className="text-3xl font-bold">
             <span className={"text-xl"}>NPR</span>{" "}
             <span>
-              {showBalance
+              {showWalletBalance
                 ? commaSeparator(walletDetails?.availableBalance || 0.0)
                 : "XXX"}
             </span>
@@ -110,7 +110,7 @@ function Wallet({
         {isMyWallet && (
           <div
             onClick={() => navigate(PageLinks.wallet.transaction)}
-            className={"flex items-center text-xs font-medium"}
+            className={"flex items-center text-xs font-medium cursor-pointer"}
           >
             <span>Transactions</span>
             <RightIcon />

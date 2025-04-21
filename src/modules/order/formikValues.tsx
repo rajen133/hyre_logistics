@@ -81,6 +81,7 @@ export const PickupDetailsValues = (
   isSelfDrop: values?.isSelfDrop || false,
   pickupTimeSlot: values?.pickupTimeSlot,
   specialInstructionByCustomer: values?.specialInstructionByCustomer,
+  itemsCustomer: values?.itemsCustomer || [],
 });
 
 export const InvoiceValues = (values?: Partial<IPackageInvoice>) => ({
@@ -142,4 +143,17 @@ export const ItemValidationSchema = yup.object().shape({
   height: yup?.number().min(0, " ").required(" "),
   breadth: yup?.number().min(0, " ").required(" "),
   weight: yup?.number().min(0, " ").required(" "),
+});
+
+export const PickupDetailsValidationSchema = yup.object().shape({
+  isSelfDrop: yup.boolean(),
+  pickupTimeSlot: yup
+    .string()
+    .when("isSelfDrop", ([isSelfDrop], schema, options) => {
+      if (isSelfDrop) {
+        return schema;
+      }
+      return schema.required(" ");
+    }),
+  itemsCustomer: yup.array().of(ItemValidationSchema),
 });

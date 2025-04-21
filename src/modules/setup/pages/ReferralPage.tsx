@@ -6,6 +6,7 @@ import { ReferralContext } from "../context";
 import { useQueryParams } from "hooks";
 import ReferralImage from "assets/referral.png";
 import { useAppContext } from "context";
+import moment from "moment";
 
 function ReferralPage() {
   const { isLoading, lists, getListHandler } = useContext(ReferralContext);
@@ -34,7 +35,13 @@ function ReferralPage() {
 
   const TableColumns: ITableColumns<IReferral>[] = [
     {
-      title: "Name",
+      title: "Date",
+      render: (value, record) => {
+        return <span>{moment(record?.createdAt).format("YYYY-MM-DD")}</span>;
+      },
+    },
+    {
+      title: "User",
       render: (value, record) => {
         return <UserProfileCard name={record?.referredUser?.name} />;
       },
@@ -43,9 +50,7 @@ function ReferralPage() {
       title: "Point Earned",
       render: (value, record) => {
         return (
-          <span className={"text-green-500 font-bold"}>
-            {record?.referrerPoint}
-          </span>
+          <span className={"text-green-500"}>{record?.referrerPoint}</span>
         );
       },
     },
@@ -76,7 +81,6 @@ function ReferralPage() {
         <div>
           <h3 className={""}>Referred Friends</h3>
           <MyTable
-            hideHeader
             isLoading={isLoading}
             columns={TableColumns}
             data={lists?.docs}

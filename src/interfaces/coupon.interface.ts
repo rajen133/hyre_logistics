@@ -18,6 +18,7 @@ export interface ICoupon extends IAuditMetadata {
   availableQuantity: number;
   discount: number;
   perCustomerUsage: number;
+  discountFromVendor: boolean; // vendor will liable if true else Hyre will burn the cash
   discountType: CouponDiscountTypeEnum;
   condition: {
     minimumSpendCondition: number; // only applicable if customer spend minimum X

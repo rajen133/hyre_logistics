@@ -10,6 +10,7 @@ import {
   IPackageInvoiceItem,
   ITableColumns,
   IUserPackageOrderPayload,
+  PackageStatusEnum,
 } from "interfaces";
 import {
   calcVolumetricWeight,
@@ -21,6 +22,7 @@ import {
   getINCOTerms,
   getUnitOptions,
   getVendorOptions,
+  getWeightRangeOptions,
 } from "utils";
 import { calculatePackageWeight, OrderFormik } from "../helpers";
 import { OptionContext } from "context";
@@ -71,6 +73,25 @@ export function PickupDetailsForm({
         placeholder={"Enter instruction"}
         label={"Instruction"}
       />
+      <div className={"flex flex-col gap-2"}>
+        <span className={"font-medium text-sm"}>
+          What to deliver <span className={"text-red-500"}>*</span>
+        </span>
+        <MyInput
+          name="itemsCustomer.0.description"
+          inputType="text-area"
+          placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
+          isRequired
+          options={getWeightRangeOptions()}
+        />
+        <MyInput
+          name="itemsCustomer.0.weight"
+          inputType="number"
+          label={"Approx. weight K.G."}
+          placeholder="Courier approx. weight"
+          isRequired
+        />
+      </div>
     </div>
   );
 }
@@ -1241,7 +1262,11 @@ export const ApplyCouponForm = ({
       </div>
     );
   }
-  if (!isUser || details?.payment?.hasPaid) {
+  if (
+    !isUser ||
+    details?.payment?.hasPaid ||
+    details?.status === PackageStatusEnum.CANCELLED
+  ) {
     return <></>;
   }
   return (

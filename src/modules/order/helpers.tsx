@@ -132,11 +132,6 @@ export const OrderFormik = {
       landmark: values?.landmark,
     },
   }),
-  pickupDetailsValues: (values?: Partial<IUserPackageOrderPayload>) => ({
-    isSelfDrop: values?.isSelfDrop || false,
-    pickupTimeSlot: values?.pickupTimeSlot,
-    specialInstructionByCustomer: values?.specialInstructionByCustomer,
-  }),
   invoiceValues: (values?: Partial<IPackageInvoice>) => ({
     invoice: {
       invoiceNumber: values?.invoiceNumber, // same as wayBillNumber
@@ -174,40 +169,6 @@ export const OrderFormik = {
       ...OrderFormik.shipperValues(values?.shipper),
     };
   },
-  fitValues: (values?: Partial<IOrder>): any => {
-    return {
-      ...(values?._id ? { _id: values?._id } : {}),
-      bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
-      isDox: values?.isDox || false,
-      trackingID: values?.trackingID,
-      forwardingNumber: values?.forwardingNumber,
-      serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
-      carrier: values?.carrier,
-
-      deliveryType: values?.deliveryType?._id,
-      sourceCountry: values?.sourceCountry,
-      destinationCountry: values?.destinationCountry,
-      isSelfDrop: true,
-      itemsVendor: values?.itemsVendor?.map((e) =>
-        OrderFormik.packageValues(e),
-      ) || [OrderFormik.packageValues({ serialNumber: 1 })],
-      charges: values?.charges?.map((e) => OrderFormik.charges(e)) || [],
-      ...OrderFormik.consigneeValues(values?.consignee),
-      ...OrderFormik.invoiceValues(values?.invoice),
-      ...OrderFormik.shipperValues(values?.shipper),
-    };
-  },
-  pickupDetailsValidationSchema: yup.object().shape({
-    isSelfDrop: yup.boolean(),
-    pickupTimeSlot: yup
-      .string()
-      .when("isSelfDrop", ([isSelfDrop], schema, options) => {
-        if (isSelfDrop) {
-          return schema;
-        }
-        return schema.required(" ");
-      }),
-  }),
   biddingValidationSchema: yup.object().shape({
     sourceCountry: yup.string().required(" "),
     destinationCountry: yup.string().required(" "),

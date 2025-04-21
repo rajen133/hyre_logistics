@@ -77,11 +77,18 @@ function EditCouponPage() {
                 ]}
                 placeholder={"Select service"}
               />
-              <MyInput
-                label={"Apply to all vendors under this service"}
-                name={"forAllVendorUnderService"}
-                inputType={"checkbox"}
-              />
+              <div className={"flex items-center gap-5"}>
+                <MyInput
+                  label={"Apply to all vendors under this service"}
+                  name={"forAllVendorUnderService"}
+                  inputType={"checkbox"}
+                />{" "}
+                <MyInput
+                  label={"Vendor is liable to burn the cash"}
+                  name={"discountFromVendor"}
+                  inputType={"checkbox"}
+                />
+              </div>
               {!values?.forAllVendorUnderService && (
                 <MyInput
                   label={"Vendor"}
@@ -92,7 +99,6 @@ function EditCouponPage() {
                   placeholder={"Select vendor(s)"}
                 />
               )}
-
               <div className={"grid grid-cols-2 gap-5"}>
                 <MyInput
                   label={"Valid From"}
@@ -159,7 +165,6 @@ function EditCouponPage() {
                   placeholder={"Enter usage limit per customer"}
                 />
               </div>
-
               <MyInput
                 label={"Applicable to first order only"}
                 name={"condition.onlyOnFirstOrder"}

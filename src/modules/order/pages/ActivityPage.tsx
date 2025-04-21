@@ -186,7 +186,9 @@ function ActivityPage() {
               " h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
             }
           >
-            <span>Select a activity from the list on the left.</span>
+            {orderLists?.length > 0 && (
+              <span>Select a activity from the list on the left.</span>
+            )}
           </div>
         )}
       </div>

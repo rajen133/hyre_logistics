@@ -16,7 +16,7 @@ function Init({ children }) {
     isLoading,
     isAuthenticated,
     isAuthenticating,
-    handler: { getCurrentHandler, setAuthenticating },
+    handler: { getCurrentHandler, setAuthenticating, getCountHandler },
   } = useAppContext();
   const { currentRole } = useAuthorization();
   const {
@@ -58,6 +58,7 @@ function Init({ children }) {
 
         getCommodityOptions(),
         getCouponOptions(),
+        getCountHandler(),
         getMyWalletHandler(),
       ]);
     })();

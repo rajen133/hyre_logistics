@@ -5,6 +5,7 @@ export default {
     put_requestOTP: "/api/v1/user/request-otp",
     put_validateOTP: "/api/v1/user/validate-otp",
     get_currentProfile: "/api/v1/user/current",
+    get_unReadCount: "/api/v1/notification/unread-count",
     delete_logout: "/api/v1/user/logout",
     get_googleLogin: (userType: string) =>
       `/api/v1/user/google-login-auth-url/${userType}`,
@@ -142,6 +143,7 @@ export default {
     get_chat: `/api/v1/support/chat`,
     post_sendMessage: "api/v1/support/chat",
     delete_message: (id: string) => `/api/v1/support/chat/delete/${id}`,
+    put_changeStatus: `/api/v1/support/thread/change-status`,
   },
   package: {
     get_list: `/api/v1/package/`,
