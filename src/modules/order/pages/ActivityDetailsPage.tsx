@@ -25,7 +25,12 @@ import {
 } from "../components";
 import { PageLinks } from "constant";
 import { Popover, Rate, Skeleton } from "antd";
-import { BoxLabelReport, InvoiceReport, WayBillReport } from "../reports";
+import {
+  AddressLabelReport,
+  BoxLabelReport,
+  InvoiceReport,
+  WayBillReport,
+} from "../reports";
 import VendorAndTripDetails from "../components/VendorAndTripDetailsComponent";
 import { getEditableFields } from "../helpers";
 import { Form, Formik } from "formik";
@@ -313,7 +318,12 @@ const ReportsCards = ({ details }: { details: IOrder }) => {
       {showBoxLabel && (
         <BoxLabelReport order={details} onClose={() => setBoxLabel(false)} />
       )}
-      {/*{sh&&<BoxLabelReport order={details} onClose={()=>setBoxLabel(false)}/>}*/}
+      {showAddressLabel && (
+        <AddressLabelReport
+          order={details}
+          onClose={() => setAddressLabel(false)}
+        />
+      )}
     </>
   );
 };

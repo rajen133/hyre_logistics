@@ -71,3 +71,10 @@ input[type="search"]:focus {
     justify-content: center;
 }
 
+/*Break page*/
+@media print {
+    .page-break {
+        page-break-before: always; /* or use page-break-after depending on context */
+        break-before: always; /* modern version */
+    }
+}
