@@ -15,7 +15,7 @@ import {
   QueryNames,
   UserType,
 } from "interfaces";
-import { getIconsHandler } from "utils";
+import { getIconsHandler, ReviewLabel } from "utils";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
@@ -29,6 +29,7 @@ import { BoxLabelReport, InvoiceReport, WayBillReport } from "../reports";
 import VendorAndTripDetails from "../components/VendorAndTripDetailsComponent";
 import { getEditableFields } from "../helpers";
 import { Form, Formik } from "formik";
+import { RatingContext } from "context";
 
 function ActivityDetailsPage() {
   const params = useParams<ParamsNames>();
@@ -317,20 +318,40 @@ const ReportsCards = ({ details }: { details: IOrder }) => {
   );
 };
 const RatingCard = ({ details }: { details: IOrder }) => {
-  const onSubmitHandler = (values) => {
+  const { editHandler } = useContext(RatingContext);
+  const onSubmitHandler = async (values: any) => {
     console.log(values);
+    await editHandler(
+      {
+        activityID: details?.activity,
+        rating: values?.rating,
+        reviews: values?.review,
+      },
+      {
+        onSuccess: async () => {},
+      },
+    );
   };
+  const { userDetails } = useAuthorization();
   return (
     <div className={"p-4 bg-white rounded-3xl"}>
       <div>
         <Formik
           initialValues={{
             rating: 5,
-            review: "",
+            review: [],
           }}
           onSubmit={onSubmitHandler}
         >
           {({ setFieldValue, values }) => {
+            const ratingLabels = (() => {
+              return (
+                ReviewLabel?.[details?.vendor?.service]?.[
+                  userDetails?.userType
+                ]?.[values?.rating] || []
+              );
+            })();
+
             return (
               <Form className={"flex flex-col gap-2"}>
                 <span className={"text-center text-base font-semibold"}>
@@ -344,11 +365,37 @@ const RatingCard = ({ details }: { details: IOrder }) => {
                     }}
                   />
                 </div>
-                <MyInput
-                  name={"review"}
-                  label={"Review"}
-                  inputType={"text-area"}
-                />
+                {ratingLabels?.length > 0 && (
+                  <div className={"flex flex-col gap-2"}>
+                    <span>Review</span>
+                    <div className={"flex flex-wrap gap-4 gap-y-2"}>
+                      {ratingLabels?.map((e, key) => {
+                        const isSelected = values?.review?.find(
+                          (val) => val == e,
+                        );
+                        return (
+                          <div
+                            onClick={async () => {
+                              let tempReview = [...values?.review];
+                              if (isSelected) {
+                                tempReview = tempReview?.filter(
+                                  (val) => val !== e,
+                                );
+                              } else {
+                                tempReview.push(e);
+                              }
+                              await setFieldValue("review", tempReview);
+                            }}
+                            className={`text-xs ${isSelected ? "bg-black text-white" : "bg-ash-100"}  cursor-pointer px-2 py-1 rounded-full`}
+                            key={key}
+                          >
+                            {e}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
                 <MyButton
                   className={"rounded-full"}
                   name={"Submit"}

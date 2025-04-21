@@ -11,12 +11,13 @@ function MyButton({ name, variant, iconType, ...props }: IProps) {
   const Icon = getIconsHandler(iconType);
   return (
     <Button
+      {...props}
       color={props?.color || "default"}
       name={name}
       size={props?.size || "large"}
       variant={variant || "solid"}
+      disabled={props?.disabled}
       icon={iconType && <Icon />}
-      {...props}
     >
       {name}
     </Button>

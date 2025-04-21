@@ -602,6 +602,9 @@ const DeliveryTypeComponent = ({
   const AddIcon = getIconsHandler(AppIconType.ADD);
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const [cloneRate, setCloneRate] = useState(undefined);
+  const selectedCountry = values?.country?.[
+    countryIndex
+  ] as ICountryShippingRateForm;
   const onAddDelivery = async () => {
     const deliveryType = [
       ...values?.country?.[countryIndex]?.delivery,
@@ -687,6 +690,11 @@ const DeliveryTypeComponent = ({
         )}
         {cloneRate && (
           <CloneRateSlapModal
+            destinationCountry={selectedCountry?.destinationCountry}
+            sourceCountry={selectedCountry?.sourceCountry}
+            deliveryType={
+              selectedCountry?.delivery?.[selectedDeliveryType]?.deliveryType
+            }
             rateSlab={cloneRate}
             vendor={values?.vendor}
             closeHandler={() => setCloneRate(undefined)}
@@ -701,10 +709,16 @@ const CloneRateSlapModal = ({
   rateSlab,
   vendor,
   closeHandler,
+  destinationCountry,
+  sourceCountry,
+  deliveryType,
 }: {
   rateSlab: string;
   vendor: string;
   closeHandler(): void;
+  sourceCountry: string;
+  destinationCountry: string;
+  deliveryType: string;
 }) => {
   const {
     options: { deliveryTypes, vendors },
@@ -719,13 +733,13 @@ const CloneRateSlapModal = ({
     });
   };
   return (
-    <MyModal onClose={closeHandler} title={"Clone Rate Slap"}>
+    <MyModal onCancel={closeHandler} title={"Clone Rate Slap"}>
       <Formik
         initialValues={{
           vendor: vendor,
-          deliveryType: "",
-          sourceCountry: "",
-          destinationCountry: "",
+          deliveryType: deliveryType,
+          sourceCountry: sourceCountry,
+          destinationCountry: destinationCountry,
           courierRateID: rateSlab,
         }}
         validationSchema={yup.object().shape({

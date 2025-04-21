@@ -7,6 +7,7 @@ import WithdrawContextProvider, { WithdrawContext } from "./WithdrawContext";
 import NotificationContextProvider, {
   NotificationContext,
 } from "./NotificationContext";
+import RatingContextProvider, { RatingContext } from "./RatingContext";
 import React from "react";
 
 export default function AppContext({ children }) {
@@ -14,13 +15,15 @@ export default function AppContext({ children }) {
     <AppContextProvider>
       <OptionContextProvider>
         <NotificationContextProvider>
-          <WalletContextProvider>
-            <ConsigneeContextProvider>
-              <UtilityContextProvider>
-                <WithdrawContextProvider>{children}</WithdrawContextProvider>
-              </UtilityContextProvider>
-            </ConsigneeContextProvider>
-          </WalletContextProvider>
+          <RatingContextProvider>
+            <WalletContextProvider>
+              <ConsigneeContextProvider>
+                <UtilityContextProvider>
+                  <WithdrawContextProvider>{children}</WithdrawContextProvider>
+                </UtilityContextProvider>
+              </ConsigneeContextProvider>
+            </WalletContextProvider>
+          </RatingContextProvider>
         </NotificationContextProvider>
       </OptionContextProvider>
     </AppContextProvider>
@@ -35,4 +38,5 @@ export {
   WalletContext,
   ConsigneeContext,
   OptionContext,
+  RatingContext,
 };

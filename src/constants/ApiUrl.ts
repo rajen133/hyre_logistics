@@ -73,6 +73,11 @@ export default {
       `/api/v1/commodity/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/commodity/delete/${id}`,
   },
+  rating: {
+    get_lists: "/api/v1/rating",
+    post_save: "/api/v1/rating/",
+    delete_remove: (id: string) => `/api/v1/rating/delete/${id}`,
+  },
   coupon: {
     get_lists: "/api/v1/coupon",
     get_details: (id: string) => `/api/v1/coupon/detail/${id}`,

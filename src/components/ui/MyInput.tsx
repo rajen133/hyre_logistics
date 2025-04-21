@@ -61,6 +61,7 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
         return (
           <InputNumber
             {...field}
+            inputMode={props?.inputMode}
             disabled={props?.disabled}
             variant={variant}
             autoFocus={props?.autoFocus}

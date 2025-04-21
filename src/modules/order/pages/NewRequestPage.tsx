@@ -164,7 +164,8 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
 }
 
 function RequestCheckoutModal() {
-  const { values, handleSubmit } = useFormikContext<IUserPackageOrderPayload>();
+  const { values, handleSubmit, errors } =
+    useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
   const filledReceiverDetails =
@@ -173,9 +174,13 @@ function RequestCheckoutModal() {
     values?.consignee?.address?.postalCode &&
     values?.consignee?.address?.street &&
     values?.consignee?.address?.city;
+  const canContinue =
+    !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
+  console.log(errors, canContinue);
   return (
     <>
       <MyButton
+        disabled={!canContinue}
         onClick={() =>
           filledReceiverDetails ? setCheckout(true) : setReceiver(true)
         }
@@ -203,7 +208,7 @@ function RequestCheckoutModal() {
                 label={"Address"}
                 placeholder={"Address"}
               />
-              <PickupDetailsForm />
+              <PickupDetailsForm hidePackageDetails />
             </div>
             <MyButton
               name={"Confirm"}
@@ -277,7 +282,7 @@ function OrderDetails({
           label={"Approx. weight K.G."}
           placeholder="Courier approx. weight"
           isRequired
-          // options={getWeightRangeOptions()}
+          inputMode={"numeric"}
         />
 
         {!isSearched && (

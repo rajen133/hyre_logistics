@@ -34,8 +34,10 @@ import { ChargesValues } from "../formikValues";
 
 export function PickupDetailsForm({
   hideSelfDropField,
+  hidePackageDetails,
 }: {
   hideSelfDropField?: boolean;
+  hidePackageDetails?: boolean;
 }) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   return (
@@ -73,25 +75,27 @@ export function PickupDetailsForm({
         placeholder={"Enter instruction"}
         label={"Instruction"}
       />
-      <div className={"flex flex-col gap-2"}>
-        <span className={"font-medium text-sm"}>
-          What to deliver <span className={"text-red-500"}>*</span>
-        </span>
-        <MyInput
-          name="itemsCustomer.0.description"
-          inputType="text-area"
-          placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
-          isRequired
-          options={getWeightRangeOptions()}
-        />
-        <MyInput
-          name="itemsCustomer.0.weight"
-          inputType="number"
-          label={"Approx. weight K.G."}
-          placeholder="Courier approx. weight"
-          isRequired
-        />
-      </div>
+      {!hidePackageDetails && (
+        <div className={"flex flex-col gap-2"}>
+          <span className={"font-medium text-sm"}>
+            What to deliver <span className={"text-red-500"}>*</span>
+          </span>
+          <MyInput
+            name="itemsCustomer.0.description"
+            inputType="text-area"
+            placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
+            isRequired
+            options={getWeightRangeOptions()}
+          />
+          <MyInput
+            name="itemsCustomer.0.weight"
+            inputType="number"
+            label={"Approx. weight K.G."}
+            placeholder="Courier approx. weight"
+            isRequired
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -849,6 +853,12 @@ export function ManageConsigneeDetails() {
       setOpen(false);
     } catch (err) {}
   };
+  const filledReceiverDetails =
+    values?.consignee?.name &&
+    values?.consignee?.phone &&
+    values?.consignee?.address?.postalCode &&
+    values?.consignee?.address?.street &&
+    values?.consignee?.address?.city;
   return (
     <>
       {isFilled ? (
@@ -887,10 +897,17 @@ export function ManageConsigneeDetails() {
         />
       )}
       {isOpen && (
-        <MyModal title={"Receiver Details"} onCancel={() => setOpen(false)}>
+        <MyModal
+          title={"Receiver Details"}
+          onCancel={filledReceiverDetails ? () => setOpen(false) : undefined}
+        >
           <div className={"flex flex-col gap-4"}>
             <ConsigneeForm />
-            <MyButton name={"Submit"} onClick={onSubmit} />
+            <MyButton
+              disabled={!filledReceiverDetails}
+              name={"Submit"}
+              onClick={onSubmit}
+            />
           </div>
         </MyModal>
       )}
