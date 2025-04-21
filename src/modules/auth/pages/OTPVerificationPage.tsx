@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { Form, Formik, useFormikContext } from "formik";
+import { Form, Formik, FormikBag, useFormikContext } from "formik";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { MyButton, MyInput } from "components";
@@ -17,16 +17,21 @@ function OTPVerificationPage() {
   const userType = query.get(QueryNames.USER_TYPE);
   const navigate = useNavigate();
 
-  const onSubmitHandler = async (values: any) => {
+  const onSubmitHandler = async (
+    values: any,
+    helpers?: FormikBag<any, any>,
+  ) => {
     if (!values?.otp || values.otp.length !== 6 || !/^\d+$/.test(values.otp)) {
       return;
     }
-
     await validateOTPHandler(values, {
       onSuccess: async (res: any) => {
         if (res?.signup && res?.userType === UserType.USER) {
           navigate(PageLinks.referral.apply);
         }
+      },
+      onError: async (err) => {
+        helpers?.setFieldError("otp", " ");
       },
     });
   };
@@ -40,11 +45,16 @@ function OTPVerificationPage() {
 
       {/* Form Section */}
       <div className="mt-10 w-full flex flex-col items-center">
-        <Formik initialValues={{ otp: "", hash: token }} onSubmit={onSubmitHandler}>
+        <Formik
+          initialValues={{ otp: "", hash: token }}
+          onSubmit={onSubmitHandler}
+        >
           <Form className="flex flex-col gap-6 w-full max-w-md bg-white sm:border border-gray-200 rounded-lg p-6">
             {/* Headings */}
             <div className="text-center sm:text-left space-y-3">
-              <h1 className="font-bold text-2xl text-gray-900">Welcome to Hyre 👋</h1>
+              <h1 className="font-bold text-2xl text-gray-900">
+                Welcome to Hyre 👋
+              </h1>
 
               <p className="text-sm text-gray-500 leading-relaxed">
                 Please sign in or signup below
@@ -52,15 +62,21 @@ function OTPVerificationPage() {
 
               {email && (
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  We just sent a one-time code to <span className="font-semibold text-gray-800">{email}</span>
+                  We just sent a one-time code to{" "}
+                  <span className="font-semibold text-gray-800">{email}</span>
                 </p>
               )}
             </div>
 
-
             {/* OTP Input + Submit */}
             <div className="flex flex-col gap-5">
-              <MyInput autoFocus inputType="otp" otpLength={6} isRequired name="otp" />
+              <MyInput
+                autoFocus
+                inputType="otp"
+                otpLength={6}
+                isRequired
+                name="otp"
+              />
               <MyButton htmlType="submit" name="Verify" />
             </div>
 
