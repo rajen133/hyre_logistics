@@ -112,7 +112,7 @@ function AppContextProvider({ children }) {
         Handlers.setUserDetails(res?.data);
         Handlers?.setAuthenticated(true);
       } catch (err) {
-        Handlers?.setError(err?.message);
+        // Handlers?.setError(err?.message);
         Handlers?.setAuthenticated(false);
         setAccessToken();
         setRefreshToken();

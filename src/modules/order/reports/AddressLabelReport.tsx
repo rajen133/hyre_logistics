@@ -1,10 +1,8 @@
 import React, { useRef } from "react";
 import { AppIconType, IOrder } from "interfaces";
-import { MyButton, MyModal, ViewFile } from "components";
-import moment from "moment";
+import { MyButton, MyModal } from "components";
 import { useReactToPrint } from "react-to-print";
 import { getAddressHandler } from "utils";
-import Logo from "assets/logo.jpg";
 import Barcode from "react-barcode";
 
 function AddressLabelReport({
@@ -19,10 +17,14 @@ function AddressLabelReport({
     contentRef,
   });
   const ShipperDetails = {
-    Name: <span>{order?.shipper?.name || "N/A"}</span>,
-    Address: <span>{order?.shipper?.address || "N/A"}</span>,
+    Name: (
+      <span className={"font-bold text-xl underline uppercase"}>
+        {order?.vendor?.legalName || order?.vendor?.name || "N/A"}
+      </span>
+    ),
+    Address: <span>{getAddressHandler(order?.vendor?.address) || "N/A"}</span>,
     Country: <span>{order?.sourceCountry || "N/A"}</span>,
-    Phone: <span>{order?.shipper?.phone || "N/A"}</span>,
+    Phone: <span>{order?.vendor?.phone || "N/A"}</span>,
   };
   const ReceiverDetails = {
     Name: <span>{order?.shipper?.name || "N/A"}</span>,
@@ -31,6 +33,7 @@ function AddressLabelReport({
       <span>{order?.consignee?.address?.postalCode || "N/A"}</span>
     ),
     City: <span>{order?.consignee?.address?.city || "N/A"}</span>,
+    State: <span>{order?.consignee?.address?.county || "N/A"}</span>,
     Country: <span>{order?.destinationCountry || "N/A"}</span>,
     Phone: <span>{order?.consignee?.phone || "N/A"}</span>,
     "Secondary Phone": <span>{order?.consignee?.secondaryPhone || "N/A"}</span>,
@@ -52,9 +55,12 @@ function AddressLabelReport({
           />
         </div>
 
-        <div className={"bg-white flex flex-col gap-4 p-2"} ref={contentRef}>
-          {order?.itemsVendor?.map((item, key) => {
-            const isLastItem = order?.itemsVendor?.length === key + 1;
+        <div
+          className={"bg-white flex flex-col gap-4 p-5 uppercase"}
+          ref={contentRef}
+        >
+          {[...order?.itemsVendor]?.map((item, key) => {
+            const isLastItem = [...order?.itemsVendor]?.length === key + 1;
             const breakPage = (key + 1) % 2 == 0 && !isLastItem;
             return (
               <>
@@ -83,8 +89,14 @@ function AddressLabelReport({
                       );
                     })}
                   </div>
-                  <div className={"flex flex-col gap-1 text-center"}>
+
+                  <div
+                    className={
+                      "w-full flex flex-col items-end gap-1 text-center"
+                    }
+                  >
                     <Barcode
+                      fontSize={30}
                       className={"h-[80px]"}
                       value={order?.wayBillNumber}
                     />
@@ -115,8 +127,13 @@ function AddressLabelReport({
                       );
                     })}
                   </div>
-                  <div className={"flex flex-col gap-1 text-center"}>
+                  <div
+                    className={
+                      "w-full flex flex-col items-end gap-1 text-center"
+                    }
+                  >
                     <Barcode
+                      fontSize={30}
                       className={"h-[80px]"}
                       value={order?.wayBillNumber}
                     />

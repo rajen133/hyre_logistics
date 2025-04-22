@@ -51,7 +51,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
         </div>
         <div
           ref={contentRef}
-          className="mt-5 uppercase flex flex-col gap-2 p-2"
+          className="mt-5 uppercase flex flex-col gap-2 p-5"
         >
           {/* Header Section */}
           <div className="flex justify-between">
