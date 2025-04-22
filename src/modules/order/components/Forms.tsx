@@ -1286,6 +1286,15 @@ export const ApplyCouponForm = ({
   ) {
     return <></>;
   }
+
+  // filter applicable coupon
+  const applicableCoupon = coupons?.filter(
+    (coupon) =>
+      coupon?.service === details?.vendor?.service &&
+      (coupon?.forAllVendorUnderService ||
+        coupon?.vendor?.some((e) => e?._id === details?.vendor?._id)),
+  );
+
   return (
     <Formik initialValues={{ coupon: "" }} onSubmit={onSubmit}>
       {({ setFieldValue, handleSubmit }) => {
@@ -1309,7 +1318,7 @@ export const ApplyCouponForm = ({
               />
             </div>
             <div className={"flex items-center flex-wrap gap-2  w-full"}>
-              {coupons?.map((e) => {
+              {applicableCoupon?.map((e) => {
                 return (
                   <div
                     onClick={() => onSelectCoupon(e?.code)}
