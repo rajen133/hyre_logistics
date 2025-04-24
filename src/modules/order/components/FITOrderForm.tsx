@@ -11,11 +11,21 @@ import {
 import { MyButton, MyInput } from "components";
 import { useFormikContext } from "formik";
 import { IOrder } from "interfaces";
+import { getEditableFields } from "../helpers";
 
 function FitOrderForm() {
-  const { errors } = useFormikContext<IOrder>();
+  const { errors, values } = useFormikContext<IOrder>();
   const isConsigneeValid = !errors?.consignee;
   const isShipperValid = !errors?.shipper;
+
+  let { isConsigneeEditable, isShipperEditable, canEditPackages } =
+    getEditableFields(values?.status);
+  if (!values?._id) {
+    canEditPackages = true;
+    isShipperEditable = true;
+    isConsigneeEditable = true;
+  }
+
   return (
     <div className={"grid grid-cols-3 gap-5 h-full w-full overflow-scroll "}>
       <div
@@ -70,31 +80,42 @@ function FitOrderForm() {
           </div>
         </div>
         {/*  Parcel Details*/}
-        <PackageBulkForm fieldName={"itemsVendor"} />
+        {canEditPackages && <PackageBulkForm fieldName={"itemsVendor"} />}
         {/*Invoice*/}
         <InvoiceForm />
       </div>
       <div className={"flex flex-col gap-3 h-full overflow-scroll"}>
         {/*Shipper details*/}
-        <div className={"bg-white p-4 flex flex-col gap-4 rounded-3xl"}>
-          <div className={"flex flex-col gap-2"}>
-            <SourceDestinationCountryForm />
+        {(isShipperEditable || isConsigneeEditable) && (
+          <div className={"bg-white p-4 flex flex-col gap-4 rounded-3xl"}>
+            {isShipperEditable && (
+              <>
+                <div className={"flex flex-col gap-2"}>
+                  <SourceDestinationCountryForm />
+                </div>
+                <div className={"flex flex-col gap-2"}>
+                  <span className={"text-base font-semibold"}>
+                    Shipper/Sender
+                  </span>
+                  <ManageShipperDetails />
+                </div>
+              </>
+            )}
+            {isConsigneeEditable && (
+              <div className={"flex flex-col gap-2"}>
+                <span className={"text-base font-semibold"}>
+                  Receiver/Consignee
+                </span>
+                <ManageConsigneeDetails />
+              </div>
+            )}
           </div>
-          <div className={"flex flex-col gap-2"}>
-            <span className={"text-base font-semibold"}>Shipper/Sender</span>
-            <ManageShipperDetails />
-          </div>
-          <div className={"flex flex-col gap-2"}>
-            <span className={"text-base font-semibold"}>
-              Receiver/Consignee
-            </span>
-            <ManageConsigneeDetails />
-          </div>
-        </div>
+        )}
         {/*Extra charge form*/}
-        <ExtraChargesForm />
+        {canEditPackages && <ExtraChargesForm />}
         {/*  receipt details*/}
         <FITReceiptDetails />
+
         <div className={"flex flex-col"}>
           {[
             !isShipperValid && "Shipper is required",

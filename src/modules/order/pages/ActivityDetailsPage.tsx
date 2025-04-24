@@ -75,7 +75,7 @@ function ActivityDetailsPage() {
   };
   const { goToSupportDetails } = useQueryParams();
 
-  const { showVerifiedPackage, canEditPackages } = getEditableFields(
+  const { showVerifiedPackage, canEditOrdersByVendor } = getEditableFields(
     details?.status,
   );
   const canRate =
@@ -142,7 +142,7 @@ function ActivityDetailsPage() {
             <div
               className={"flex flex-col gap-4 w-full h-full sm:overflow-scroll"}
             >
-              {!isUser && canEditPackages && !details?.payment?.hasPaid && (
+              {!isUser && canEditOrdersByVendor && (
                 <>
                   <div className="flex flex-col gap-2 items-start w-full  bg-gradient-to-r from-blue-500 to-purple-600 text-white  rounded-3xl p-4">
                     <div className={"flex flex-col"}>
@@ -330,7 +330,6 @@ const ReportsCards = ({ details }: { details: IOrder }) => {
 const RatingCard = ({ details }: { details: IOrder }) => {
   const { editHandler } = useContext(RatingContext);
   const onSubmitHandler = async (values: any) => {
-    console.log(values);
     await editHandler(
       {
         activityID: details?.activity,

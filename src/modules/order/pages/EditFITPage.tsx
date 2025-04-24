@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
-import { FITFormik } from "../helpers";
+import { FITFormik, getEditableFields } from "../helpers";
 
 import { OrderContext } from "../context";
 import { FITOrderForm } from "../components";
@@ -23,6 +23,21 @@ function EditFITPage() {
   const onSubmit = async (values: Partial<IOrder>) => {
     try {
       if (values?._id) {
+        let { isConsigneeEditable, isShipperEditable, canEditPackages } =
+          getEditableFields(values?.status);
+        if (!canEditPackages) {
+          delete values?.["itemsVendor"];
+        }
+        if (!isShipperEditable) {
+          delete values?.["shipper"];
+          delete values?.["charges"];
+          delete values?.["sourceCountry"];
+          delete values?.["destinationCountry"];
+          delete values?.["deliveryType"];
+        }
+        if (!isConsigneeEditable) {
+          delete values?.["consignee"];
+        }
         await editHandler(values, {
           onSuccess: async (res) => {
             goToActivityDetails(res?._id);

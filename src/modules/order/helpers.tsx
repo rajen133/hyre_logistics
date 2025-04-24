@@ -1,12 +1,6 @@
 import {
-  IConsignee,
   IOrder,
   IOrderItems,
-  IPackageCharge,
-  IPackageInvoice,
-  IPackageInvoiceItem,
-  IPickupAgent,
-  IShipper,
   IUserPackageOrderPayload,
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
@@ -15,27 +9,22 @@ import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
 import moment from "moment";
 import {
-  ChargesValidationSchema,
   ChargesValues,
-  ConsigneeValidationSchema,
   ConsigneeValues,
   InvoiceValues,
-  ItemValidationSchema,
   PackageItemsValues,
-  ShipperValidationSchema,
   ShipperValues,
+  ConsigneeValidationSchema,
+  ChargesValidationSchema,
+  ItemValidationSchema,
+  ShipperValidationSchema,
 } from "./formikValues";
-
-export enum StepEnum {
-  "BIDDING" = 0,
-  "PACKAGE_DETAILS" = 1,
-  "CHECKOUT" = 2,
-}
 
 export const FITFormik = {
   initialValues: (values?: Partial<IOrder>): any => {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
+      ...(values?.status ? { status: values?.status } : {}),
       bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
       trackingID: values?.trackingID,
       vendor: values?.vendor?._id,
@@ -73,81 +62,6 @@ export const FITFormik = {
 };
 
 export const OrderFormik = {
-  assignRiderValue: (values?: Partial<IPickupAgent>) => ({
-    name: values?.name,
-    email: values?.email,
-    remarks: values?.remarks,
-    phone: values?.phone,
-    vendor: values?.vendor?._id,
-  }),
-  packageValues: (values?: Partial<IOrderItems>) => ({
-    commodity: values?.commodity?.map((e) => e?._id) || [],
-    description: values?.description,
-    serialNumber: values?.serialNumber,
-    length: values?.length || 0,
-    breadth: values?.breadth || 0,
-    height: values?.height || 0,
-    weight: values?.weight,
-    quantityInBox: values?.quantityInBox,
-    isHandleWithCare: values?.isHandleWithCare || false,
-  }),
-  charges: (values?: Partial<IPackageCharge>) => ({
-    title: values?.title,
-    description: values?.description,
-    amount: values?.amount,
-  }),
-  invoicePackageValues: (values?: Partial<IPackageInvoiceItem>) => ({
-    packageNumber: values?.packageNumber,
-    serialNumber: values?.serialNumber,
-    particular: values?.particular,
-    HS_CODE: values?.HS_CODE,
-    unitType: values?.unitType,
-    quantity: values?.quantity,
-    unitWeight: values?.unitWeight, // in KG
-    totalWeight: values?.totalWeight,
-    unitRate: values?.unitRate,
-    amount: values?.amount,
-  }),
-  consigneeValues: (values?: Partial<IConsignee>) => ({
-    consignee: {
-      name: values?.name,
-      email: values?.email,
-      country: values?.country,
-      phone: values?.phone,
-      secondaryPhone: values?.secondaryPhone,
-      address: {
-        street: values?.address?.street,
-        city: values?.address?.city,
-        county: values?.address?.county,
-        postalCode: values?.address?.postalCode,
-      },
-    },
-  }),
-  shipperValues: (values?: Partial<IShipper>) => ({
-    shipper: {
-      phone: values?.phone,
-      name: values?.name,
-      address: values?.address,
-      email: values?.email,
-      landmark: values?.landmark,
-    },
-  }),
-  invoiceValues: (values?: Partial<IPackageInvoice>) => ({
-    invoice: {
-      invoiceNumber: values?.invoiceNumber, // same as wayBillNumber
-      invoiceDate: values?.invoiceDate || moment().format("YYYY-MM-DD"), // invoice date w.r.t invoice
-      referenceNumber: values?.referenceNumber, // invoice number w.r.t invoice
-      shipmentValue: values?.shipmentValue,
-      invoiceType: values?.invoiceType,
-      currency: values?.currency,
-      INCOTerms: values?.INCOTerms,
-      note: values?.note,
-      items:
-        values?.items?.map((e) => OrderFormik.invoicePackageValues(e)) || [],
-      totalWeight: values?.totalWeight,
-      invoiceAmount: values?.invoiceAmount,
-    },
-  }),
   initialValues: (values?: Partial<IUserPackageOrderPayload>) => {
     return {
       vendor: values?.vendor,
@@ -159,87 +73,41 @@ export const OrderFormik = {
       pickupTimeSlot: values?.pickupTimeSlot,
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
       itemsCustomer: values?.itemsCustomer?.map((e) =>
-        OrderFormik.packageValues(),
+        PackageItemsValues(),
       ) || [
-        OrderFormik.packageValues({
+        PackageItemsValues({
           weight: 1,
         }),
       ],
-      ...OrderFormik.consigneeValues(values?.consignee),
-      ...OrderFormik.shipperValues(values?.shipper),
+      ...ConsigneeValues(values?.consignee),
+      ...ShipperValues(values?.shipper),
     };
   },
-  biddingValidationSchema: yup.object().shape({
-    sourceCountry: yup.string().required(" "),
-    destinationCountry: yup.string().required(" "),
-  }),
-  itemValidationSchema: yup.object().shape({
-    commodity: yup?.array().of(yup.string()),
-    description: yup?.string().required(" "),
-    length: yup?.number().min(0, " ").required(" "),
-    height: yup?.number().min(0, " ").required(" "),
-    breadth: yup?.number().min(0, " ").required(" "),
-    weight: yup?.number().min(0, " ").required(" "),
-  }),
-  validationSchema: yup.object().shape({
-    isSelfDrop: yup.boolean(),
-    vendor: yup.string().required(" "),
-    deliveryType: yup.string().required(" "),
-    sourceCountry: yup.string().required(" "),
-    destinationCountry: yup.string().required(" "),
-    pickupTimeSlot: yup
-      .string()
-      .when("isSelfDrop", ([isSelfDrop], schema, options) => {
-        if (isSelfDrop) {
-          return schema;
-        }
-        return schema.required(" ");
-      }),
-    consignee: yup.object().shape({
-      name: yup?.string().required(" "),
-      phone: yup?.string().required(" "),
-      email: yup?.string().email(" "),
-      address: yup.object().shape({
-        street: yup.string().required(" "),
-        city: yup.string().required(" "),
-        postalCode: yup.string(),
-      }),
-    }),
-    itemsCustomer: yup.array().of(
-      yup.object().shape({
-        description: yup?.string().required(" "),
-        weight: yup?.number().min(0, " ").required(" "),
-      }),
-    ),
-    shipper: yup.object().shape({
-      name: yup?.string().required(" "),
-      phone: yup?.string().required(" "),
-      address: yup?.string().required(" "),
-    }),
-  }),
-  shipperValidationSchema: yup.object().shape({
-    shipper: yup.object().shape({
-      name: yup?.string().required(" "),
-      phone: yup?.string().required(" "),
-      address: yup?.string().required(" "),
-    }),
-  }),
-  consigneeValidationSchema: yup.object().shape({
-    consignee: yup.object().shape({
-      name: yup?.string().required(" "),
-      phone: yup?.string().required(" "),
-      address: yup.object().shape({
-        street: yup.string().required(" "),
-        city: yup.string().required(" "),
-        postalCode: yup.string(),
-      }),
-    }),
-  }),
-  assignRiderValidationSchema: yup.object().shape({
-    name: yup?.string().required(" "),
-    email: yup?.string(),
-    phone: yup?.string().required(" "),
-  }),
+  validationSchema: yup
+    .object()
+    .shape({
+      isSelfDrop: yup.boolean(),
+      vendor: yup.string().required(" "),
+      deliveryType: yup.string().required(" "),
+      sourceCountry: yup.string().required(" "),
+      destinationCountry: yup.string().required(" "),
+      pickupTimeSlot: yup
+        .string()
+        .when("isSelfDrop", ([isSelfDrop], schema, options) => {
+          if (isSelfDrop) {
+            return schema;
+          }
+          return schema.required(" ");
+        }),
+      itemsCustomer: yup.array().of(
+        yup.object().shape({
+          description: yup?.string().required(" "),
+          weight: yup?.number().min(0, " ").required(" "),
+        }),
+      ),
+    })
+    .concat(ConsigneeValidationSchema)
+    .concat(ShipperValidationSchema),
 };
 
 export const calculatePackageWeight = (orderItems: IOrderItems[]) => {
@@ -261,7 +129,6 @@ export const calculatePackageWeight = (orderItems: IOrderItems[]) => {
 
 export const getEditableFields = (status: PackageStatusEnum) => {
   const statusOrder = VALID_STATUS_TRANSITIONS?.[status]?.order;
-
   return {
     isPickupDetailsEditable: statusOrder >= 0 && statusOrder <= 9,
     showVerifiedPackage: statusOrder >= 11,
@@ -272,6 +139,7 @@ export const getEditableFields = (status: PackageStatusEnum) => {
     canAcceptCashPayment: statusOrder >= 11 && statusOrder <= 14, // Cash payment allowed from order 11 to 14
     showPickupAgentInfo: statusOrder >= 9,
     takeLocationAsInputInTimeline: statusOrder >= 12,
+    canEditOrdersByVendor: statusOrder >= 9 && statusOrder <= 18,
   };
 };
 
