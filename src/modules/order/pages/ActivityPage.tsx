@@ -13,18 +13,8 @@ import {
   UserProfileCard,
 } from "components";
 import { ActivityContext, OrderContext } from "../context";
-import {
-  AppIconType,
-  IOrder,
-  PackageStatusEnum,
-  QueryNames,
-  UserType,
-} from "interfaces";
-import {
-  capitalizeFirstLetter,
-  getIconsHandler,
-  getPackageStatusColor,
-} from "utils";
+import { IOrder, PackageStatusEnum, QueryNames, UserType } from "interfaces";
+import { capitalizeFirstLetter, getPackageStatusColor } from "utils";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { Skeleton, Timeline } from "antd";

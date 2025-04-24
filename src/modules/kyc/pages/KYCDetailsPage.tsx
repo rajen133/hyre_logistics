@@ -1,5 +1,10 @@
 import React, { useContext, useEffect } from "react";
-import { MyFormSubmitButton, MyInput } from "components";
+import {
+  EmptyMessageComponent,
+  MyFormSubmitButton,
+  MyInput,
+  PageTemplate,
+} from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "../context";
 import {
@@ -20,6 +25,7 @@ import {
 import { KYC_MESSAGE } from "../helpers";
 import { Form, Formik } from "formik";
 import moment from "moment";
+import { Skeleton } from "antd";
 
 function KYCDetailsPage() {
   const { getDetailsHandler, isDetailsLoading, details, updateKYCStatus } =
@@ -45,24 +51,15 @@ function KYCDetailsPage() {
     });
   };
   return (
-    <div className={"border rounded-md h-full flex flex-col overflow-y-scroll"}>
-      <div className={"bg-white p-5 border-b font-medium text-gray-800"}>
-        <div className={"flex items-center gap-2"}>
-          {isSmScreen && (
-            <BackIcon
-              onClick={() => navigate(PageLinks.activity.list)}
-              className={"text-[24px]"}
-            />
-          )}
-          <span>KYC Information</span>
-        </div>
-      </div>
-
-      <div className={" sm:p-5 p-3 h-full overflow-y-scroll"}>
+    <PageTemplate
+      title={"KYC Information"}
+      backLink={isSmScreen && PageLinks.kyc.list}
+    >
+      <div className={" h-full overflow-y-scroll"}>
         {isDetailsLoading ? (
-          <span className={"text-left pt-2"}>Loading...</span>
+          <Skeleton active round paragraph className={"mt-4"} />
         ) : !details ? (
-          <span className={"text-left pt-2"}>Something went wrong.</span>
+          <EmptyMessageComponent message={"Something went wrong"} />
         ) : (
           <div className={"flex flex-col gap-5"}>
             <div className={"flex items-start"}>
@@ -121,7 +118,7 @@ function KYCDetailsPage() {
           </div>
         )}
       </div>
-    </div>
+    </PageTemplate>
   );
 }
 
