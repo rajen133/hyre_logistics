@@ -17,6 +17,12 @@ interface IActivityContext
     cb: ICallbackFunction,
   ): Promise<void>;
   revokeCouponHandler(activityId: string, cb: ICallbackFunction): Promise<void>;
+  editTimelineHandler(
+    activityId: string,
+    timelineId: string,
+    payload: any,
+    cb: ICallbackFunction,
+  ): Promise<void>;
 }
 
 export const ActivityContext = createContext<IActivityContext>({
@@ -31,6 +37,7 @@ export const ActivityContext = createContext<IActivityContext>({
   async deleteHandler(id, cb) {},
   async applyCouponHandler(activityId, couponCode, cb) {},
   async revokeCouponHandler(activityId, cb) {},
+  async editTimelineHandler(activityId, timelineId, payload, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -67,6 +74,18 @@ export default function ContextProvider({ children }) {
     },
     async revokeCouponHandler(activityId: string, cb: ICallbackFunction) {
       return deleteHandler(ApiUrl.activity.delete_revokeCoupon(activityId), cb);
+    },
+    async editTimelineHandler(
+      activityId: string,
+      timelineId: string,
+      payload: any,
+      cb: ICallbackFunction,
+    ) {
+      return editHandler(
+        ApiUrl.activity.put_timeline(activityId, timelineId),
+        payload,
+        cb,
+      );
     },
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {

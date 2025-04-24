@@ -22,6 +22,7 @@ import {
   IoCaretDown,
   IoChatbubbleEllipsesOutline,
   IoClose,
+  IoLocationSharp,
   IoNotificationsOutline,
   IoPrint,
   IoReceiptOutline,
@@ -63,6 +64,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
     case AppIconType.CUSTOMER:
       return HiOutlineUsers;
+    case AppIconType.LOCATION:
+      return IoLocationSharp;
     case AppIconType.KYC:
       return RiUserFollowLine;
     case AppIconType.DOT:

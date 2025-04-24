@@ -1,6 +1,7 @@
 export enum AppIconType {
   "HOME" = "HOME",
   "PARCEL" = "PARCEL",
+  "LOCATION" = "LOCATION",
   "DOWN" = "DOWN",
   "WALLET" = "WALLET",
   "LOGISTICS" = "LOGISTICS",

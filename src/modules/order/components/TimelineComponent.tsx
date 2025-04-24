@@ -1,14 +1,24 @@
-import { IOrder, PackageStatusEnum } from "interfaces";
-import { useApiManager } from "hooks";
+import {
+  AppIconType,
+  IActivityTimeline,
+  IOrder,
+  PackageStatusEnum,
+} from "interfaces";
+import { useApiManager, useAuthorization } from "hooks";
+import * as yup from "yup";
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { OrderContext } from "../context";
-import { MyButton, MyInput, MyModal } from "components";
+import { ActivityContext, OrderContext } from "../context";
+import { MyButton, MyFormSubmitButton, MyInput, MyModal } from "components";
 import { Alert, Timeline } from "antd";
-import { capitalizeFirstLetter } from "utils";
+import { capitalizeFirstLetter, getIconsHandler } from "utils";
 import moment from "moment/moment";
 import { Form, Formik } from "formik";
 import { PickupAgentForm } from "./Forms";
-import { getEditableFields, OrderFormik } from "../helpers";
+import { getEditableFields } from "../helpers";
+import {
+  AssignRiderValidationSchema,
+  AssignRiderValues,
+} from "../formikValues";
 
 const TimelineComponent = ({
   details,
@@ -20,8 +30,9 @@ const TimelineComponent = ({
   getDetailsHandler?(): Promise<void>;
 }) => {
   const timeLine = details?.timeline;
-  const { packageNextCTA, getNextPackageCTAHandler, isCTALoading } =
-    useApiManager();
+  const LocationIcon = getIconsHandler(AppIconType.LOCATION);
+  const { packageNextCTA, getNextPackageCTAHandler } = useApiManager();
+  const { isUser } = useAuthorization();
   const { processOrderAction } = useContext(OrderContext);
 
   const [selectedAction, setSelectedAction] = useState<PackageStatusEnum>();
@@ -85,13 +96,29 @@ const TimelineComponent = ({
               color: "green",
               children: (
                 <div className={"flex flex-col gap-1"}>
-                  <span className={"text-black"}>
-                    {capitalizeFirstLetter(e?.status)}
-                  </span>
+                  <div className={"flex items-center gap-2"}>
+                    <span className={"text-black"}>
+                      {capitalizeFirstLetter(e?.status)}
+                    </span>
+                    {!isUser && (
+                      <EditTimeLineModal
+                        orderDetails={details}
+                        timelineDetails={e}
+                        getDetailsHandler={getDetailsHandler}
+                      />
+                    )}
+                  </div>
+
                   <div className={"text-sm flex flex-col"}>
                     <span className={"text-xs"}>
                       {moment(e?.actionAt).format("YYYY-MM-DD hh:mm A")}
                     </span>
+                    {e?.location && (
+                      <div className={"flex items-center text-xs"}>
+                        <LocationIcon />
+                        <span className={"text-xs"}>{e?.location}</span>
+                      </div>
+                    )}
                     <span className={"text-sm text-ash-500"}>{e?.remarks}</span>
                   </div>
                 </div>
@@ -112,12 +139,12 @@ const TimelineComponent = ({
               location: "",
               remarks: "",
               ...(selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN
-                ? OrderFormik.assignRiderValue(details?.pickupAgent)
+                ? AssignRiderValues(details?.pickupAgent)
                 : {}),
             }}
             validationSchema={
               selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN
-                ? OrderFormik.assignRiderValidationSchema
+                ? AssignRiderValidationSchema
                 : undefined
             }
             onSubmit={onConfirm}
@@ -154,6 +181,67 @@ const TimelineComponent = ({
         </MyModal>
       )}
     </div>
+  );
+};
+
+const EditTimeLineModal = ({
+  timelineDetails,
+  orderDetails,
+  getDetailsHandler,
+}: {
+  orderDetails?: Partial<IOrder>;
+  timelineDetails: IActivityTimeline;
+  getDetailsHandler?: any;
+}) => {
+  const [isOpen, setOpen] = useState(false);
+  const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const { editTimelineHandler } = useContext(ActivityContext);
+  const onSubmit = async (values: any) => {
+    await editTimelineHandler(orderDetails?._id, timelineDetails?._id, values, {
+      onSuccess: async () => {
+        getDetailsHandler();
+      },
+    });
+  };
+  return (
+    <>
+      <EditIcon className={"cursor-pointer"} onClick={() => setOpen(true)} />
+      {isOpen && (
+        <MyModal title={"Edit Timeline"} onCancel={() => setOpen(false)}>
+          <Formik
+            initialValues={{
+              remarks: timelineDetails?.remarks,
+              location: timelineDetails?.location,
+              timelineDate: timelineDetails?.actionAt || new Date(),
+            }}
+            validationSchema={yup.object().shape({
+              timelineDate: yup.string().required(" "),
+            })}
+            onSubmit={onSubmit}
+          >
+            <Form className={"flex flex-col gap-2"}>
+              <MyInput
+                isRequired
+                inputType={"date"}
+                label={"Timeline Date"}
+                name={"timelineDate"}
+              />
+              <MyInput
+                placeholder={"Enter location"}
+                label={"Location"}
+                name={"location"}
+              />{" "}
+              <MyInput
+                placeholder={"Enter remarks"}
+                label={"Remarks"}
+                name={"remarks"}
+              />
+              <MyFormSubmitButton />
+            </Form>
+          </Formik>
+        </MyModal>
+      )}
+    </>
   );
 };
 export default TimelineComponent;

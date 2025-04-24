@@ -116,6 +116,8 @@ export default {
     get_details: (id: string) => `/api/v1/activity/detail/${id}`,
     put_applyCoupon: (activityID: string, couponID: string) =>
       `/api/v1/activity/apply-coupon/${activityID}/${couponID}`,
+    put_timeline: (activityID: string, timelineId: string) =>
+      `/api/v1/package/timeline-remarks/${activityID}/${timelineId}`,
     delete_revokeCoupon: (activityID: string) =>
       `/api/v1/activity/revoke-coupon/${activityID}`,
   },
