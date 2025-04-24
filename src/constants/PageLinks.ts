@@ -84,6 +84,7 @@ export const PageLinks = {
       `/wallet/payment/status?${QueryNames.STATUS}=${params?.status}&${QueryNames.ID}=${params?.id}&${QueryNames.MESSAGE}=${params?.message}`,
     transactionDetails: (id: string) => `/wallet/transactions/details/${id}`,
     withdrawRequest: `/wallet/withdraw-requests`,
+    refund: `/wallet/refunds`,
   },
   auth: {
     login: "/",

@@ -1,5 +1,5 @@
 import { IAuditMetadata } from "./utils.interface";
-import { ServiceEnum } from "interfaces";
+import { IUniversalOrderPayment, ServiceEnum } from "interfaces";
 import { UserType } from "./enum.interface";
 import { IUser } from "./user.interface";
 
@@ -107,4 +107,27 @@ export interface IWithdraw extends IAuditMetadata {
   atmBalance: number;
   hasSnooze: boolean;
   proofOfPayment: string[];
+}
+
+export enum RefundModeEnum {
+  "AUTO_SYSTEM" = "AUTO_SYSTEM",
+  "MANUAL_ADMIN" = "MANUAL_ADMIN",
+}
+
+export interface IWalletRefund extends IAuditMetadata {
+  _id: string;
+  ownerType: WalletTypeEnum;
+  owner: IUser;
+  activityID: string;
+  paymentDetail: IUniversalOrderPayment;
+  refundedAmount: number; // actual refunded amount (may differ from requested)
+  remarks: string;
+  status: GeneralStatusEnum;
+  actionAt: Date;
+  actionBy: string;
+  requestedBy: string;
+  atmBalance: number; // at the moment balance in wallet when admin approves or reject; after settlement
+  refundMode: RefundModeEnum; // differentiates automated vs admin-initiated
+  settlementTxnID?: string; // ref to wallet transaction if approved
+  isFullRefunded: boolean;
 }

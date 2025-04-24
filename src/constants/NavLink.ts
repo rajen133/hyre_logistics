@@ -73,6 +73,12 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.wallet.withdrawRequest,
     icon: AppIconType.WITHDRAW,
   },
+  {
+    name: "Refunds",
+    path: PageLinks.wallet.refund,
+    canAccessBy: [UserType.HYRE],
+    icon: AppIconType.REFUND,
+  },
 
   {
     name: "Manage Courier Rate",

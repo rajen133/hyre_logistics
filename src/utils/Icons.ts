@@ -58,7 +58,11 @@ import {
   FaUser,
 } from "react-icons/fa";
 import { PiCoins, PiHandWithdraw, PiStrategy } from "react-icons/pi";
-import { TbArrowBadgeUp, TbMessageCircleUser } from "react-icons/tb";
+import {
+  TbArrowBadgeUp,
+  TbCreditCardRefund,
+  TbMessageCircleUser,
+} from "react-icons/tb";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -76,6 +80,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return IoCaretDown;
     case AppIconType.CLOSE:
       return IoClose;
+    case AppIconType.REFUND:
+      return TbCreditCardRefund;
     case AppIconType.PRINT:
       return IoPrint;
     case AppIconType.COMMODITY:

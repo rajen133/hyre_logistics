@@ -100,7 +100,16 @@ export interface IBidding {
   minCharge: number;
 }
 
-export interface IFreightCharge {
+export interface IUniversalOrderPayment {
+  vendorPayment: number;
+  hyrePayment: number;
+  orderAmount: number;
+  couponDiscount: number;
+  vendorBearsCouponDiscount: boolean;
+  vendorAmountBeforeDiscount: number;
+  hyreAmountBeforeDiscount: number;
+}
+export interface IFreightCharge extends IUniversalOrderPayment {
   rate?: {
     _id: string;
     vendor: string;
@@ -127,12 +136,10 @@ export interface IFreightCharge {
     totalCommission: number;
   };
   appliedCouponId?: ICoupon;
-  hyrePayment: number;
-  vendorPayment: number;
   hasPaid: boolean;
   proofOfReceipt: any[];
-  orderAmount: number;
   remarks: string;
+  couponDiscount: number;
   // advanceSettlement: number;
 }
 

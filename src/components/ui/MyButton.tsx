@@ -7,13 +7,14 @@ import { AppIconType } from "interfaces";
 interface IProps extends ButtonProps {
   iconType?: AppIconType;
 }
-function MyButton({ name, variant, iconType, ...props }: IProps) {
+function MyButton({ name, variant, iconType, iconPosition, ...props }: IProps) {
   const Icon = getIconsHandler(iconType);
   return (
     <Button
       {...props}
       color={props?.color || "default"}
       name={name}
+      iconPosition={iconPosition || "start"}
       size={props?.size || "large"}
       variant={variant || "solid"}
       disabled={props?.disabled}

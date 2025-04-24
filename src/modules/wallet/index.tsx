@@ -2,6 +2,7 @@ import React from "react";
 import { Route } from "react-router-dom";
 import {
   PaymentStatusPage,
+  RefundPage,
   TransactionDetailsPage,
   TransactionPage,
   WithdrawRequestPage,
@@ -35,6 +36,14 @@ function Index() {
         element={
           <PageTransition>
             <WithdrawRequestPage />
+          </PageTransition>
+        }
+      />{" "}
+      <Route
+        path={`refunds`}
+        element={
+          <PageTransition>
+            <RefundPage />
           </PageTransition>
         }
       />

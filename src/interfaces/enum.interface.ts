@@ -12,6 +12,7 @@ export enum AppIconType {
   "CUSTOMER" = "CUSTOMER",
   "SEND" = "SEND",
   "USER" = "USER",
+  "REFUND" = "REFUND",
   "CLOSE" = "CLOSE",
   "VENDOR" = "VENDOR",
   "INFO" = "INFO",

@@ -137,6 +137,12 @@ export default {
     put_reject: (id: string) => `/api/v1/withdraw/reject/${id}`,
     put_approve: (id: string) => `/api/v1/withdraw/approve/${id}`,
   },
+  refund: {
+    get_list: `/api/v1/refund`,
+    get_details: (request_id: string) => `/api/v1/refund/detail/${request_id}`,
+    put_reject: (id: string) => `/api/v1/refund/reject/${id}`,
+    put_approve: (id: string) => `/api/v1/refund/approve/${id}`,
+  },
   wallet: {
     get_my: `/api/v1/wallet`,
     get_transaction: `/api/v1/transaction`,
