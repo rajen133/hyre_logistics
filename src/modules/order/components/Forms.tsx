@@ -30,7 +30,13 @@ import { useApiManager, useAuthorization, useScreenSize } from "hooks";
 import { ActivityContext, OrderContext } from "../context";
 import moment from "moment";
 import { BillingAmountDetails } from "./BillingDetailsComponent";
-import { ChargesValues } from "../formikValues";
+import {
+  ChargesValues,
+  ConsigneeValidationSchema,
+  InvoicePackageValues,
+  PackageItemsValues,
+  ShipperValidationSchema,
+} from "../formikValues";
 
 export function PickupDetailsForm({
   hideSelfDropField,
@@ -408,7 +414,7 @@ export function PackageBulkForm({
                     onClick={() =>
                       insert(
                         index + 1,
-                        OrderFormik.packageValues({
+                        PackageItemsValues({
                           serialNumber: values?.[fieldName]?.length + 1,
                         }),
                       )
@@ -476,7 +482,7 @@ export function PackageBulkForm({
                   iconType={AppIconType.ADD}
                   onClick={() =>
                     push(
-                      OrderFormik.packageValues({
+                      PackageItemsValues({
                         serialNumber: 1,
                       }),
                     )
@@ -503,7 +509,7 @@ export function InvoiceForm() {
       values?.itemsVendor?.flatMap((item) => {
         if (!item?.commodity?.length) {
           return {
-            ...OrderFormik.invoicePackageValues({
+            ...InvoicePackageValues({
               packageNumber: item?.serialNumber,
               particular: item?.description,
               serialNumber: count++,
@@ -513,7 +519,7 @@ export function InvoiceForm() {
         }
 
         return item.commodity.map((commodity) => ({
-          ...OrderFormik.invoicePackageValues({
+          ...InvoicePackageValues({
             packageNumber: item?.serialNumber,
             particular:
               commodityObject?.[typeof commodity == "string" ? commodity : ""]
@@ -801,7 +807,7 @@ export function InvoiceForm() {
                         color={"blue"}
                         iconType={AppIconType.ADD}
                         onClick={() =>
-                          insert(index + 1, OrderFormik.invoicePackageValues())
+                          insert(index + 1, InvoicePackageValues())
                         }
                       />
                     </div>
@@ -818,7 +824,7 @@ export function InvoiceForm() {
                     size={"middle"}
                     name={"Add invoice items"}
                     iconType={AppIconType.ADD}
-                    onClick={() => push(OrderFormik.invoicePackageValues())}
+                    onClick={() => push(InvoicePackageValues())}
                   />
                 </div>
               );
@@ -844,7 +850,7 @@ export function ManageConsigneeDetails() {
 
   const onSubmit = async () => {
     try {
-      await OrderFormik.consigneeValidationSchema.validate(
+      await ConsigneeValidationSchema.validate(
         { consignee: consigneeDetails },
         {
           abortEarly: false,
@@ -923,7 +929,7 @@ export function ManageShipperDetails() {
   const details = values?.shipper;
   const onSubmit = async () => {
     try {
-      await OrderFormik.shipperValidationSchema.validate(
+      await ShipperValidationSchema.validate(
         { shipper: details },
         {
           abortEarly: false,
