@@ -1,12 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
-import {
-  EmptyMessageComponent,
-  LoadingAnimation,
-  MyButton,
-  MyInput,
-  PageTemplate,
-} from "components";
-import { ActivityContext, OrderContext } from "../context";
+import { EmptyMessageComponent, MyButton, PageTemplate } from "components";
+import { ActivityContext } from "../context";
+import { OrderContext } from "context";
 import {
   AppIconType,
   IOrder,

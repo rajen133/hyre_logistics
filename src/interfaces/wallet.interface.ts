@@ -6,6 +6,7 @@ import { IUser } from "./user.interface";
 export enum WalletTypeEnum {
   CUSTOMER = "customer",
   VENDOR = "vendor",
+  HYRE = "hyre",
 }
 export enum TransactionTypeEnum {
   DR = "DR",

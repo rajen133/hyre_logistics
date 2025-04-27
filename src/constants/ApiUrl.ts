@@ -34,7 +34,7 @@ export default {
   },
   customers: {
     get_lists: "/api/v1/user/customer",
-    get_details: (id: string) => `/api/v1/user/customer/detail/${id}`,
+    get_details: (id: string) => `/api/v1/user/detail/${id}`,
   },
   badge: {
     get_lists: "/api/v1/badge/",

@@ -7,7 +7,8 @@ import {
 import { useApiManager, useAuthorization } from "hooks";
 import * as yup from "yup";
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { ActivityContext, OrderContext } from "../context";
+import { ActivityContext } from "../context";
+import { OrderContext } from "context";
 import { MyButton, MyFormSubmitButton, MyInput, MyModal } from "components";
 import { Alert, Timeline } from "antd";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";

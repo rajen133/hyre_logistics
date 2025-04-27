@@ -11,17 +11,18 @@ import {
   AppIconType,
   ITableColumns,
   IVendor,
+  UserType,
   VendorUserTypeEnum,
 } from "interfaces";
-import { VendorContext } from "../context";
+import { VendorContext } from "context";
 import { useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 
 function VendorPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(VendorContext);
-  const { isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { goToWithReturnUrl, isActiveList } = useQueryParams();
 
   const fetchHandler = async () => {
     await getListHandler({
@@ -86,6 +87,17 @@ function VendorPage() {
           <MyMoreOption
             items={[
               {
+                label: "View",
+                onClick: () => {
+                  goToWithReturnUrl(
+                    PageLinks.dashboard.userProfile(
+                      UserType.INTERNATIONAL_CARGO_VENDOR,
+                      record?._id,
+                    ),
+                  );
+                },
+              },
+              {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
                   await toggleVisibility(
@@ -140,6 +152,14 @@ function VendorPage() {
     >
       <div>
         <MyTable
+          onRowClickHandler={(data) => {
+            goToWithReturnUrl(
+              PageLinks.dashboard.userProfile(
+                UserType.INTERNATIONAL_CARGO_VENDOR,
+                data?._id,
+              ),
+            );
+          }}
           isLoading={isLoading}
           columns={TableColumns}
           data={lists?.docs}

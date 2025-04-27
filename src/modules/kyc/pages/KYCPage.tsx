@@ -6,7 +6,7 @@ import {
   UserProfileCard,
 } from "components";
 import { PageLinks } from "constant";
-import { KycContext } from "../context";
+import { KycContext } from "context";
 import { IKyc, KycStatusEnum, QueryNames } from "interfaces";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
@@ -88,7 +88,11 @@ function KYCPage() {
               }}
               scrollableTarget={"scrollableDiv"}
               hasMore={lists?.docs?.length < lists?.totalDocs}
-              loader={<div>Loading...</div>}
+              loader={
+                <div className={"text-center text-xs text-gray-500"}>
+                  Loading...
+                </div>
+              }
               dataLength={lists?.docs?.length || 0}
             >
               {isLoading ? (

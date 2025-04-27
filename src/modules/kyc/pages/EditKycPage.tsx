@@ -3,23 +3,25 @@ import { MyFile, MyFormSubmitButton, MyInput, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
 import { KYCFormik } from "../helpers";
-import { KycContext } from "../context";
 import { getGenderOptions, getKycDocumentTypeOptions } from "utils";
 import { useAuthorization } from "hooks";
 import { GenderEnum, KycStatusEnum } from "interfaces";
 import { useNavigate } from "react-router-dom";
-import { useAppContext } from "context";
+import { useAppContext, KycContext } from "context";
 import moment from "moment";
 
 function EditKYC() {
-  const { getMyKycHandler, myKyc, isMyKycLoading, editHandler } = useContext(KycContext);
+  const { getMyKycHandler, myKyc, isMyKycLoading, editHandler } =
+    useContext(KycContext);
   const {
     handler: { getCurrentHandler },
   } = useAppContext();
   const navigate = useNavigate();
   const { kycStatus } = useAuthorization();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
-  const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
+  const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(
+    kycStatus,
+  );
   const [showEdit, setShowEdit] = useState(!isSubmitted || canEdit);
 
   useEffect(() => {
@@ -46,10 +48,21 @@ function EditKYC() {
       {isSubmitted && !showEdit ? (
         <div className="flex flex-col gap-4 border rounded-xl p-4 bg-white">
           <div className="text-gray-800 font-semibold text-lg">KYC Preview</div>
-          <div className="text-sm text-gray-600">Name: {myKyc?.legalName || "-"}</div>
-          <div className="text-sm text-gray-600">Gender: {myKyc?.gender || "-"}</div>
-          <div className="text-sm text-gray-600">Document Type: {myKyc?.documentType || "-"}</div>
-          <div className="text-sm text-gray-600">Date of Birth: {myKyc?.dateOfBirth ? moment(myKyc?.dateOfBirth).format("YYYY-MM-DD") : "-"}</div>
+          <div className="text-sm text-gray-600">
+            Name: {myKyc?.legalName || "-"}
+          </div>
+          <div className="text-sm text-gray-600">
+            Gender: {myKyc?.gender || "-"}
+          </div>
+          <div className="text-sm text-gray-600">
+            Document Type: {myKyc?.documentType || "-"}
+          </div>
+          <div className="text-sm text-gray-600">
+            Date of Birth:{" "}
+            {myKyc?.dateOfBirth
+              ? moment(myKyc?.dateOfBirth).format("YYYY-MM-DD")
+              : "-"}
+          </div>
           {canEdit && (
             <div className="mt-2">
               <button
@@ -70,11 +83,17 @@ function EditKYC() {
         >
           <Form className="flex flex-col gap-6 mt-2 border rounded-xl bg-white p-5">
             <div className="flex flex-col items-center gap-4">
-              <MyFile label="Profile Image" name="displayPicture" className="w-full max-w-xs" />
+              <MyFile
+                label="Profile Image"
+                name="displayPicture"
+                className="w-full max-w-xs"
+              />
             </div>
 
             <div className="flex flex-col gap-4">
-              <span className="font-semibold text-base border-b pb-1">Personal Information</span>
+              <span className="font-semibold text-base border-b pb-1">
+                Personal Information
+              </span>
               <MyInput
                 name="legalName"
                 label="Full Name"
@@ -101,11 +120,15 @@ function EditKYC() {
                 maxDate={moment().subtract(16, "year").toISOString()}
                 isRequired
               />
-              <div className="text-gray-400 text-xs -mt-3">You must be at least 16 years old.</div>
+              <div className="text-gray-400 text-xs -mt-3">
+                You must be at least 16 years old.
+              </div>
             </div>
 
             <div className="flex flex-col gap-4">
-              <span className="font-semibold text-base border-b pb-1">Document Details</span>
+              <span className="font-semibold text-base border-b pb-1">
+                Document Details
+              </span>
               <MyInput
                 name="documentType"
                 options={getKycDocumentTypeOptions()}

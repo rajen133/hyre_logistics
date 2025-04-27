@@ -9,7 +9,6 @@ import {
 } from "components";
 import { Form, Formik, useFormikContext } from "formik";
 import { OrderFormik } from "../helpers";
-import { OrderContext } from "../context";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   AppIconType,
@@ -29,7 +28,7 @@ import {
   getAddressHandler,
   getWeightRangeOptions,
 } from "utils";
-import { useAppContext } from "context";
+import { useAppContext, OrderContext } from "context";
 import { Badge, Rate, Skeleton } from "antd";
 import { PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";

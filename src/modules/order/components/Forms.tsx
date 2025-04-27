@@ -24,10 +24,10 @@ import {
   getVendorOptions,
   getWeightRangeOptions,
 } from "utils";
-import { calculatePackageWeight, OrderFormik } from "../helpers";
-import { OptionContext } from "context";
+import { calculatePackageWeight } from "../helpers";
+import { OptionContext, OrderContext } from "context";
 import { useApiManager, useAuthorization, useScreenSize } from "hooks";
-import { ActivityContext, OrderContext } from "../context";
+import { ActivityContext } from "../context";
 import moment from "moment";
 import { BillingAmountDetails } from "./BillingDetailsComponent";
 import {

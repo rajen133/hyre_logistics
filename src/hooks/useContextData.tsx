@@ -33,7 +33,7 @@ function UseContextData() {
           ...(query?.havePagination
             ? {
                 pageSize: query?.pageSize || PAGE_SIZE,
-                page: query?.page,
+                page: query?.page || 1,
               }
             : {}),
         });

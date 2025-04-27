@@ -13,9 +13,8 @@ import {
 import { useAuthorization } from "hooks";
 import { Form, Formik } from "formik";
 import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
-import { OrderContext } from "../context";
 import { CanPay, getEditableFields } from "../helpers";
-import { WalletContext } from "context";
+import { WalletContext, OrderContext } from "context";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import Esewa from "assets/esewa.png";

@@ -1,13 +1,12 @@
 import React from "react";
 import { Route } from "react-router-dom";
 import { EditKycPage, KYCDetailsPage, KYCPage, MyKycPage } from "./pages";
-import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
 import { AccessComponent, PageTransition } from "components";
 
 function Index() {
   return (
-    <Route path="/kyc" element={<ContextProvider />}>
+    <Route path="/kyc">
       <Route
         path={""}
         element={

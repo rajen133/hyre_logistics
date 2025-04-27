@@ -17,6 +17,7 @@ function GoogleVerifyPage() {
   const accessToken = query.get("accessToken");
   const refreshToken = query.get("refreshToken");
   const isSignup = query.get("signup");
+  const userType = query.get("userType");
 
   const {
     handler: { getCurrentHandler },
@@ -26,9 +27,11 @@ function GoogleVerifyPage() {
       setAccessToken(accessToken);
       setRefreshToken(refreshToken);
       await getCurrentHandler();
-      isSignup && navigate(PageLinks.referral.apply);
+      if (isSignup && userType === UserType.USER) {
+        navigate(PageLinks.referral.apply);
+      }
     })();
-  }, [accessToken, refreshToken, isSignup]);
+  }, [accessToken, refreshToken, isSignup, userType]);
 
   return <div></div>;
 }

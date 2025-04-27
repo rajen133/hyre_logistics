@@ -31,7 +31,10 @@ function MyMoreOption({ items }: MyMoreOption) {
         }}
         trigger={["click"]}
       >
-        <div className={"cursor-pointer hover:bg-gray-50 rounded-full p-2"}>
+        <div
+          onClick={(e) => e?.stopPropagation()}
+          className={"cursor-pointer hover:bg-gray-50 rounded-full p-2"}
+        >
           <MoreIcon />
         </div>
       </Dropdown>

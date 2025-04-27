@@ -6,7 +6,7 @@ import {
   MyInput,
   PageTemplate,
 } from "components";
-import { OrderContext } from "../context";
+import { OrderContext } from "context";
 import { AppIconType, QueryNames } from "interfaces";
 import { Form, Formik } from "formik";
 import { TimelineComponent } from "../components";

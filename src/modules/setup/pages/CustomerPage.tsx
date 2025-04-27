@@ -1,10 +1,12 @@
 import React, { useContext, useEffect } from "react";
-import { MyTable, PageTemplate, UserProfileCard } from "components";
-import { IAdminUser, ITableColumns, IUser } from "interfaces";
-import { CustomerContext, UserContext } from "../context";
+import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
+import { AppIconType, ITableColumns, IUser, UserType } from "interfaces";
+import { CustomerContext } from "context";
 import { useQueryParams } from "hooks";
-import { Badge, Tag } from "antd";
+import { Tag } from "antd";
 import { getSerialNumber } from "utils";
+import { useNavigate } from "react-router-dom";
+import { PageLinks } from "constant";
 
 function CustomerPage() {
   const { isLoading, lists, getListHandler, currentPage } =
@@ -22,8 +24,8 @@ function CustomerPage() {
       await fetchHandler(1);
     })();
   }, [isActiveList]);
-  const { getResponsiveBackLink } = useQueryParams();
-
+  const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
+  const navigate = useNavigate();
   const TableColumns: ITableColumns<IUser>[] = [
     {
       title: "S.N.",
@@ -56,6 +58,28 @@ function CustomerPage() {
       title: "Email",
       render: (value, record) => {
         return record?.email;
+      },
+    },
+    {
+      title: "",
+      render: (value, record) => {
+        return (
+          <div>
+            <MyButton
+              onClick={() =>
+                goToWithReturnUrl(
+                  PageLinks.dashboard.userProfile(UserType.USER, record?._id),
+                )
+              }
+              name={"View"}
+              size={"small"}
+              color={"blue"}
+              variant={"outlined"}
+              iconPosition={"end"}
+              iconType={AppIconType.RIGHT_ARROW}
+            />
+          </div>
+        );
       },
     },
   ];

@@ -22,7 +22,7 @@ function FindRateComponent() {
       }}
       onSubmit={onSubmit}
     >
-      <Form className={"flex flex-col gap-5 py-10"}>
+      <Form className={"flex flex-col gap-5 "}>
         <span className={"font-bold text-2xl"}>
           Get ready for your first order
         </span>

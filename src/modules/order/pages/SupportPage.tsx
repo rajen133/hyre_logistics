@@ -106,7 +106,11 @@ function SupportPage() {
               }}
               scrollableTarget={"scrollableDiv"}
               hasMore={lists?.docs?.length < lists?.totalDocs}
-              loader={<div>Loading...</div>}
+              loader={
+                <div className={"text-center text-xs text-gray-500"}>
+                  Loading...
+                </div>
+              }
               dataLength={lists?.docs?.length || 0}
             >
               {isLoading ? (
@@ -174,7 +178,7 @@ const ThreadCard = ({
 
   const Name = (() => {
     return !isUser
-      ? `${activity.customer.name.first || ""} ${activity.customer.name.last || ""}`
+      ? `${activity?.customer?.name?.first || ""} ${activity?.customer?.name?.last || ""}`
       : activity?.vendor?.name;
   })();
   //  name

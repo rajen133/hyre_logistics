@@ -62,6 +62,8 @@ export const PageLinks = {
   },
   dashboard: {
     list: "/dashboard",
+    userProfile: (userType: UserType, id: string) =>
+      `/user/profile/${userType}/${id}`,
     more: "/more",
   },
   referral: {

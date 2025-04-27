@@ -2,13 +2,11 @@ import React, { useContext, useEffect } from "react";
 import {
   EmptyMessageComponent,
   LoadingAnimation,
-  MyLoader,
-  MyModal,
   PageTemplate,
 } from "components";
 import { PageLinks } from "constant";
 import { ParamsNames } from "interfaces";
-import { TransactionContext } from "../context";
+import { TransactionContext } from "context";
 import { useNavigate, useParams } from "react-router-dom";
 import { TransactionDetails } from "../components";
 

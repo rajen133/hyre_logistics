@@ -9,6 +9,13 @@ import NotificationContextProvider, {
 } from "./NotificationContext";
 import RatingContextProvider, { RatingContext } from "./RatingContext";
 import RefundContextProvider, { RefundContext } from "./RefundContext";
+import TransactionContextProvider, {
+  TransactionContext,
+} from "./TransactionContext";
+import CustomerContextProvider, { CustomerContext } from "./CustomerContext";
+import OrderContextProvider, { OrderContext } from "./OrderContext";
+import VendorContextProvider, { VendorContext } from "./VendorContext";
+import KycContextProvider, { KycContext } from "./KycContext";
 import React from "react";
 
 export default function AppContext({ children }) {
@@ -16,19 +23,29 @@ export default function AppContext({ children }) {
     <AppContextProvider>
       <OptionContextProvider>
         <NotificationContextProvider>
-          <RatingContextProvider>
-            <WalletContextProvider>
-              <RefundContextProvider>
-                <ConsigneeContextProvider>
-                  <UtilityContextProvider>
-                    <WithdrawContextProvider>
-                      {children}
-                    </WithdrawContextProvider>
-                  </UtilityContextProvider>
-                </ConsigneeContextProvider>
-              </RefundContextProvider>
-            </WalletContextProvider>
-          </RatingContextProvider>
+          <TransactionContextProvider>
+            <CustomerContextProvider>
+              <OrderContextProvider>
+                <KycContextProvider>
+                  <RatingContextProvider>
+                    <WalletContextProvider>
+                      <RefundContextProvider>
+                        <ConsigneeContextProvider>
+                          <UtilityContextProvider>
+                            <WithdrawContextProvider>
+                              <VendorContextProvider>
+                                {children}
+                              </VendorContextProvider>
+                            </WithdrawContextProvider>
+                          </UtilityContextProvider>
+                        </ConsigneeContextProvider>
+                      </RefundContextProvider>
+                    </WalletContextProvider>
+                  </RatingContextProvider>
+                </KycContextProvider>
+              </OrderContextProvider>
+            </CustomerContextProvider>
+          </TransactionContextProvider>
         </NotificationContextProvider>
       </OptionContextProvider>
     </AppContextProvider>
@@ -37,6 +54,9 @@ export default function AppContext({ children }) {
 
 export {
   useAppContext,
+  OrderContext,
+  TransactionContext,
+  CustomerContext,
   RefundContext,
   NotificationContext,
   WithdrawContext,
@@ -45,4 +65,6 @@ export {
   ConsigneeContext,
   OptionContext,
   RatingContext,
+  KycContext,
+  VendorContext,
 };

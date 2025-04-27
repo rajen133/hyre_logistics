@@ -56,10 +56,8 @@ function DashboardPage() {
               <WithdrawRequestComponent />
             </div>
           )}
-          {/*<CouponComponent />*/}
-          {isUser && <FindRateComponent />}
-
           {!isVerified && isUser && <VerifyAccountCard />}
+          {isUser && <FindRateComponent />}
         </div>
       </div>
     </PageTemplate>

@@ -64,10 +64,12 @@ export enum QueryNames {
   ACTIVITY_ID = "activity_id",
   ORDER_ID = "order_id",
   THREAD_ID = "thread_id",
+  RETURN_URL = "returnUrl",
 }
 export enum ParamsNames {
   "HASH" = "HASH",
   "ID" = "ID",
+  "TYPE" = "TYPE",
 }
 
 export enum LocalStorageName {

@@ -7,13 +7,12 @@ import {
   TransactionPage,
   WithdrawRequestPage,
 } from "./pages";
-import ContextProvider from "./context";
 import { ParamsNames } from "interfaces";
 import { PageTransition } from "components";
 
 function Index() {
   return (
-    <Route path={"wallet/"} element={<ContextProvider />}>
+    <Route path={"wallet/"}>
       <Route
         path={"transactions"}
         element={

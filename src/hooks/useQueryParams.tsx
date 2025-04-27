@@ -1,5 +1,10 @@
 import { ParamsNames, QueryNames } from "interfaces";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { useScreenSize } from "./index";
 import { PageLinks } from "constant";
 
@@ -7,15 +12,21 @@ function useQueryParams() {
   const [query] = useSearchParams();
   const params = useParams<ParamsNames>();
   const navigate = useNavigate();
+  const location = useLocation();
   const editId = params.ID;
   const { isSmScreen } = useScreenSize();
   const isActiveList = query.get(QueryNames.INACTIVE) != "1";
+  const returnUrl = query.get(QueryNames.RETURN_URL);
 
   const getResponsiveBackLink = () => {
-    // if (isSmScreen) {
-    return PageLinks.dashboard.more;
-    // }
-    // return PageLinks.dashboard.list;
+    return returnUrl || PageLinks.dashboard.more;
+  };
+
+  const goToWithReturnUrl = (url: string) => {
+    return navigate({
+      pathname: url,
+      search: `?${QueryNames.RETURN_URL}=${location.pathname}`,
+    });
   };
 
   const goToActivityDetails = (id: string) => {
@@ -60,6 +71,7 @@ function useQueryParams() {
     goToActivityDetails,
     goToKYCDetails,
     goToSupportDetails,
+    goToWithReturnUrl,
   };
 }
 

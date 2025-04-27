@@ -12,7 +12,7 @@ import {
   PageTemplate,
   UserProfileCard,
 } from "components";
-import { ActivityContext, OrderContext } from "../context";
+import { ActivityContext } from "../context";
 import {
   IOrder,
   IPaginateData,
@@ -25,7 +25,7 @@ import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { Skeleton, Timeline } from "antd";
 import moment from "moment";
-import { useAppContext } from "context";
+import { useAppContext, OrderContext } from "context";
 import { PageLinks } from "constant";
 import InfiniteScroll from "react-infinite-scroll-component";
 
@@ -178,7 +178,11 @@ function ActivityPage() {
               }}
               scrollableTarget={"scrollableDiv"}
               hasMore={orderLists?.docs?.length < orderLists?.totalDocs}
-              loader={<div>Loading...</div>}
+              loader={
+                <div className={"text-center text-xs text-gray-500"}>
+                  Loading...
+                </div>
+              }
               dataLength={orderLists?.docs?.length || 0}
             >
               {isLoading ? (

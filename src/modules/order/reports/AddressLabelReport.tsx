@@ -27,7 +27,7 @@ function AddressLabelReport({
     Phone: <span>{order?.vendor?.phone || "N/A"}</span>,
   };
   const ReceiverDetails = {
-    Name: <span>{order?.shipper?.name || "N/A"}</span>,
+    Name: <span>{order?.consignee?.name || "N/A"}</span>,
     Address: <span>{order?.consignee?.address?.street || "N/A"}</span>,
     "Postal code": (
       <span>{order?.consignee?.address?.postalCode || "N/A"}</span>

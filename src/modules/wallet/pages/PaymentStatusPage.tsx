@@ -3,7 +3,7 @@ import { getIconsHandler } from "utils";
 import { AppIconType, QueryNames } from "interfaces";
 import { MyButton } from "components";
 import { TransactionDetails } from "../components";
-import { TransactionContext } from "../context";
+import { TransactionContext } from "context";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLinks } from "constant";
 

@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { AppIconType, IWallet } from "interfaces";
+import { AppIconType, IWallet, UserType, WalletTypeEnum } from "interfaces";
 import { commaSeparator, getIconsHandler } from "utils";
 import moment from "moment";
 import WalletBG from "assets/walletbg.jpg";
@@ -20,7 +20,7 @@ function Wallet({
   isLoading?: boolean;
   isMyWallet?: boolean;
   type?: "main" | "summery";
-  ownerType?: string;
+  ownerType?: WalletTypeEnum;
   ownerId?: string;
 }) {
   const WalletIcon = getIconsHandler(AppIconType.WALLET);

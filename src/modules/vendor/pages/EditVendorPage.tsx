@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { MyFormSubmitButton, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { VendorContext } from "../context";
+import { VendorContext } from "context";
 import { useQueryParams } from "hooks";
 import { Form, Formik } from "formik";
 import { VendorFormik } from "../helpers";

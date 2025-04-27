@@ -6,7 +6,7 @@ import {
   PageTemplate,
 } from "components";
 import { PageLinks } from "constant";
-import { KycContext } from "../context";
+import { KycContext } from "context";
 import {
   AppIconType,
   KycStatusEnum,
@@ -14,7 +14,7 @@ import {
   QueryNames,
 } from "interfaces";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { KYCDetails } from "../components";
+import { KYCDetails } from "contents";
 
 import { useScreenSize } from "hooks";
 import {
