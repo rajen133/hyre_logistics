@@ -45,6 +45,7 @@ export const OrderContext = createContext<IOrderContext>({
   isBiddingLoading: false,
   isWaybillDetailsLoading: false,
   waybillDetails: undefined,
+  currentPage: 1,
   async getWaybillDetails(waybill) {},
   async getBiddingHandler(srcCountry, destCountry, weight) {},
   async editHandler(payload, cb) {},
@@ -72,6 +73,7 @@ export default function ContextProvider({ children }) {
     toggleVisibilityHandler,
     saveHandler,
     deleteHandler,
+    currentPage,
   } = useContextData();
   const {
     isDetailsLoading: isWaybillDetailsLoading,
@@ -87,7 +89,10 @@ export default function ContextProvider({ children }) {
   } = useContextData();
   const Handlers = {
     async getListHandler(query: any) {
-      return getListHandler(ApiUrl.package.get_list, query);
+      return getListHandler(ApiUrl.package.get_list, {
+        ...query,
+        havePagination: true,
+      });
     },
     async getWaybillDetails(waybill: string) {
       return getWaybillDetails(ApiUrl.package.get_wayBillDetails(waybill));
@@ -188,6 +193,7 @@ export default function ContextProvider({ children }) {
         isDetailsLoading,
         isLoading,
         lists,
+        currentPage,
         details,
         isBiddingLoading,
         biddingLists,

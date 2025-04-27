@@ -12,17 +12,25 @@ import { Outlet, useSearchParams } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter } from "utils";
 import { Skeleton } from "antd";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 function KYCPage() {
   const [activeTab, setActiveTab] = useState<KycStatusEnum>(
     KycStatusEnum.PENDING,
   );
-  const { getListHandler, lists, isLoading } = useContext(KycContext);
+  const { getListHandler, lists, isLoading, currentPage } =
+    useContext(KycContext);
   const { isSmScreen } = useScreenSize();
   useEffect(() => {
     (async () => {
       await getListHandler({
-        status: activeTab,
+        ...(activeTab
+          ? {
+              status: activeTab,
+            }
+          : {}),
+        page: 1,
+        havePagination: true,
       });
     })();
   }, [activeTab]);
@@ -67,36 +75,54 @@ function KYCPage() {
           </div>
 
           <div
+            id="scrollableDiv"
             className={"flex flex-col h-full overflow-y-scroll hide-scrollbar"}
           >
-            {isLoading ? (
-              <div className={"flex flex-col gap-2 mt-1"}>
-                {new Array(5).fill("").map((e, key) => {
+            <InfiniteScroll
+              next={async () => {
+                await getListHandler({
+                  havePagination: true,
+                  page: currentPage + 1,
+                  savePrevState: true,
+                });
+              }}
+              scrollableTarget={"scrollableDiv"}
+              hasMore={lists?.docs?.length < lists?.totalDocs}
+              loader={<div>Loading...</div>}
+              dataLength={lists?.docs?.length || 0}
+            >
+              {isLoading ? (
+                <div className={"flex flex-col gap-2 mt-1"}>
+                  {new Array(5).fill("").map((e, key) => {
+                    return (
+                      <div key={key} className={"flex items-start gap-2"}>
+                        <Skeleton.Avatar />
+                        <Skeleton
+                          active
+                          paragraph={{ rows: 1, width: "full" }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : lists?.docs?.length < 1 ? (
+                <div>
+                  <EmptyMessageComponent />
+                </div>
+              ) : (
+                lists?.docs?.map((kyc, key) => {
+                  const isActive = kyc?._id === selectedId;
                   return (
-                    <div key={key} className={"flex items-start gap-2"}>
-                      <Skeleton.Avatar />
-                      <Skeleton active paragraph={{ rows: 1, width: "full" }} />
-                    </div>
+                    <UserDetails
+                      isActive={isActive}
+                      details={kyc}
+                      onClick={() => goToKYCDetails(kyc?._id)}
+                      key={key}
+                    />
                   );
-                })}
-              </div>
-            ) : lists?.docs?.length < 1 ? (
-              <div>
-                <EmptyMessageComponent />
-              </div>
-            ) : (
-              lists?.docs?.map((kyc, key) => {
-                const isActive = kyc?._id === selectedId;
-                return (
-                  <UserDetails
-                    isActive={isActive}
-                    details={kyc}
-                    onClick={() => goToKYCDetails(kyc?._id)}
-                    key={key}
-                  />
-                );
-              })
-            )}
+                })
+              )}
+            </InfiniteScroll>
           </div>
         </div>
       </PageTemplate>

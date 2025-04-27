@@ -16,6 +16,7 @@ export const KycContext = createContext<IKyContext>({
   details: undefined,
   myKyc: undefined,
   isMyKycLoading: false,
+  currentPage: 1,
   isDetailsLoading: false,
   async getMyKycHandler() {},
   async editHandler(payload, cb) {},
@@ -35,6 +36,7 @@ export default function ContextProvider({ children }) {
     lists,
     editHandler,
     saveHandler,
+    currentPage,
   } = useContextData();
   const {
     details: myKyc,
@@ -76,6 +78,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

@@ -13,7 +13,13 @@ import {
   UserProfileCard,
 } from "components";
 import { ActivityContext, OrderContext } from "../context";
-import { IOrder, PackageStatusEnum, QueryNames, UserType } from "interfaces";
+import {
+  IOrder,
+  IPaginateData,
+  PackageStatusEnum,
+  QueryNames,
+  UserType,
+} from "interfaces";
 import { capitalizeFirstLetter, getPackageStatusColor } from "utils";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
@@ -21,6 +27,7 @@ import { Skeleton, Timeline } from "antd";
 import moment from "moment";
 import { useAppContext } from "context";
 import { PageLinks } from "constant";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 enum ActivityType {
   ALL = "",
@@ -42,43 +49,72 @@ function ActivityPage() {
     getListHandler: getActivityHandler,
     lists: activityList,
     isLoading: isActivityLoading,
+    currentPage: activityCurrentPage,
   } = useContext(ActivityContext);
   const {
     getListHandler: getPackageHandler,
     isLoading: isPackageLoading,
     lists: packageList,
+    currentPage: orderCurrentPage,
   } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
-
+  const currentPage =
+    currentRole === UserType.USER ? activityCurrentPage : orderCurrentPage;
   // Memoized values
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
   const pageType = useMemo(() => (isUser ? "activity" : "package"), [isUser]);
 
-  const orderLists = (() => {
+  const orderLists: IPaginateData<IOrder> = (() => {
+    let data: IPaginateData<IOrder>;
     if (currentRole === UserType.USER) {
-      return activityList?.docs?.map((e) => e?.courier?.order);
+      data = {
+        ...activityList,
+        docs: activityList?.docs?.map((e) => e?.courier?.order),
+      };
     } else {
-      return packageList?.docs?.map((e) => e);
+      data = {
+        ...packageList,
+        docs: packageList?.docs,
+      };
     }
+    return data;
   })();
   // Fetch data handler
-  const getListHandler = useCallback(async () => {
-    try {
-      if (isUser) {
-        await getActivityHandler();
-      } else {
-        await getPackageHandler(
-          activeTab == ActivityType.ALL ? {} : { category: activeTab },
-        );
+  const getListHandler = useCallback(
+    async ({
+      page,
+      savePrevState,
+    }: {
+      page?: number;
+      savePrevState?: boolean;
+    }) => {
+      try {
+        let paginateQuery = {
+          page,
+          savePrevState,
+          havePagination: true,
+        };
+        if (isUser) {
+          await getActivityHandler({
+            ...paginateQuery,
+          });
+        } else {
+          await getPackageHandler(
+            activeTab == ActivityType.ALL
+              ? { ...paginateQuery }
+              : { category: activeTab, ...paginateQuery },
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching data:", error);
       }
-    } catch (error) {
-      console.error("Error fetching data:", error);
-    }
-  }, [activeTab, isUser, getActivityHandler, getPackageHandler]);
+    },
+    [activeTab, isUser, getActivityHandler, getPackageHandler],
+  );
 
   useEffect(() => {
     (async () => {
-      await getListHandler();
+      await getListHandler({ page: 1 });
     })();
   }, [activeTab]);
 
@@ -130,40 +166,57 @@ function ActivityPage() {
             </div>
           )}
           <div
-            className={"flex flex-col h-full overflow-y-scroll hide-scrollbar"}
+            id="scrollableDiv"
+            className={"flex flex-col overflow-y-scroll hide-scrollbar"}
           >
-            {isLoading ? (
-              <div className={"flex flex-col gap-2 mt-1"}>
-                {new Array(5).fill("").map((e, key) => {
+            <InfiniteScroll
+              next={async () => {
+                await getListHandler({
+                  page: currentPage + 1,
+                  savePrevState: true,
+                });
+              }}
+              scrollableTarget={"scrollableDiv"}
+              hasMore={orderLists?.docs?.length < orderLists?.totalDocs}
+              loader={<div>Loading...</div>}
+              dataLength={orderLists?.docs?.length || 0}
+            >
+              {isLoading ? (
+                <div className={"flex flex-col gap-2 mt-1"}>
+                  {new Array(5).fill("").map((e, key) => {
+                    return (
+                      <div key={key} className={"flex items-start gap-2"}>
+                        <Skeleton.Avatar />
+                        <Skeleton
+                          active
+                          paragraph={{ rows: 1, width: "full" }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : orderLists?.docs?.length < 1 ? (
+                <div>
+                  <EmptyMessageComponent />
+                </div>
+              ) : (
+                orderLists?.docs?.map((order, key) => {
+                  const id =
+                    pageType == "activity"
+                      ? activityList?.docs?.[key]?._id
+                      : order?._id;
+                  const isActive = id === selectedId;
                   return (
-                    <div key={key} className={"flex items-start gap-2"}>
-                      <Skeleton.Avatar />
-                      <Skeleton active paragraph={{ rows: 1, width: "full" }} />
-                    </div>
+                    <ActivityCard
+                      isActive={isActive}
+                      details={order}
+                      onClick={() => goToActivityDetails(id)}
+                      key={key}
+                    />
                   );
-                })}
-              </div>
-            ) : orderLists?.length < 1 ? (
-              <div>
-                <EmptyMessageComponent />
-              </div>
-            ) : (
-              orderLists?.map((order, key) => {
-                const id =
-                  pageType == "activity"
-                    ? activityList?.docs?.[key]?._id
-                    : order?._id;
-                const isActive = id === selectedId;
-                return (
-                  <ActivityCard
-                    isActive={isActive}
-                    details={order}
-                    onClick={() => goToActivityDetails(id)}
-                    key={key}
-                  />
-                );
-              })
-            )}
+                })
+              )}
+            </InfiniteScroll>
           </div>
         </div>
       </PageTemplate>
@@ -176,7 +229,7 @@ function ActivityPage() {
               " h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
             }
           >
-            {orderLists?.length > 0 && (
+            {orderLists?.docs?.length > 0 && (
               <span>Select a activity from the list on the left.</span>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import { IContext, IPaginateData, IUser } from "interfaces";
+import { IContext, IGetApiQuery, IPaginateData, IUser } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 
@@ -10,6 +10,7 @@ export const CustomerContext = createContext<
   lists: undefined,
   details: undefined,
   isDetailsLoading: false,
+  currentPage: 1,
 
   async editHandler(payload, cb) {},
   async getDetailsHandler(id) {},
@@ -26,10 +27,14 @@ export default function ContextProvider({ children }) {
     details,
     getListHandler,
     lists,
+    currentPage,
   } = useContextData();
   const Handlers = {
-    async getListHandler(query: any) {
-      return getListHandler(ApiUrl.customers.get_lists, query);
+    async getListHandler(query: IGetApiQuery) {
+      return getListHandler(ApiUrl.customers.get_lists, {
+        ...query,
+        havePagination: true,
+      });
     },
     async getDetailsHandler(id: string) {
       return getDetailsHandler(ApiUrl.customers.get_details(id));
@@ -41,6 +46,7 @@ export default function ContextProvider({ children }) {
         isDetailsLoading,
         isLoading,
         lists,
+        currentPage,
         details,
         ...Handlers,
       }}

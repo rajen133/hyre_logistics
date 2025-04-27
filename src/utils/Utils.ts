@@ -7,6 +7,7 @@ import {
   SupportChatStatusEnum,
   UserType,
 } from "interfaces";
+import { PAGE_SIZE } from "constant";
 
 export function capitalizeFirstLetter(str: string) {
   if (!str) return ""; // Handle empty or undefined input
@@ -15,6 +16,9 @@ export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
+export const getSerialNumber = (index: number, currentPage: number) => {
+  return (currentPage - 1) * PAGE_SIZE + index + 1;
+};
 export const StatusColor = {
   [GeneralStatusEnum.CANCELLED]: "#F44336",
   [GeneralStatusEnum.DONE]: "#4CAF50",

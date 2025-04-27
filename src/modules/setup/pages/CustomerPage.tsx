@@ -4,19 +4,22 @@ import { IAdminUser, ITableColumns, IUser } from "interfaces";
 import { CustomerContext, UserContext } from "../context";
 import { useQueryParams } from "hooks";
 import { Badge, Tag } from "antd";
+import { getSerialNumber } from "utils";
 
 function CustomerPage() {
-  const { isLoading, lists, getListHandler } = useContext(CustomerContext);
+  const { isLoading, lists, getListHandler, currentPage } =
+    useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
 
-  const fetchHandler = async () => {
+  const fetchHandler = async (page?: number) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      page: page,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler();
+      await fetchHandler(1);
     })();
   }, [isActiveList]);
   const { getResponsiveBackLink } = useQueryParams();
@@ -25,7 +28,7 @@ function CustomerPage() {
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${index + 1}.`;
+        return getSerialNumber(index, currentPage);
       },
     },
     {
@@ -58,13 +61,18 @@ function CustomerPage() {
   ];
   return (
     <PageTemplate backLink={getResponsiveBackLink()} title={"Customers"}>
-      <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
-      </div>
+      <MyTable
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={lists?.docs}
+        pagination={{
+          currentPage: currentPage,
+          onChange: async (page) => {
+            await fetchHandler(page);
+          },
+          totalDocs: lists?.totalDocs,
+        }}
+      />
     </PageTemplate>
   );
 }

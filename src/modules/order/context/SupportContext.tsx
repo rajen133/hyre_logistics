@@ -18,6 +18,7 @@ export const SupportContext = createContext<
   lists: undefined,
   details: undefined,
   isDetailsLoading: false,
+  currentPage: 1,
   async editHandler(payload, cb) {},
   async getDetailsHandler(id) {},
   async getListHandler(query) {},
@@ -37,6 +38,7 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
     editHandler,
+    currentPage,
   } = useContextData();
   const { userDetails } = useAppContext();
 
@@ -98,6 +100,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

@@ -111,7 +111,9 @@ const TimelineComponent = ({
 
                   <div className={"text-sm flex flex-col"}>
                     <span className={"text-xs"}>
-                      {moment(e?.actionAt).format("YYYY-MM-DD hh:mm A")}
+                      {moment(e?.timelineDate || e?.actionAt).format(
+                        "YYYY-MM-DD",
+                      )}
                     </span>
                     {e?.location && (
                       <div className={"flex items-center text-xs"}>
@@ -212,7 +214,10 @@ const EditTimeLineModal = ({
             initialValues={{
               remarks: timelineDetails?.remarks,
               location: timelineDetails?.location,
-              timelineDate: timelineDetails?.actionAt || new Date(),
+              timelineDate:
+                timelineDetails?.timelineDate ||
+                timelineDetails?.actionAt ||
+                new Date(),
             }}
             validationSchema={yup.object().shape({
               timelineDate: yup.string().required(" "),

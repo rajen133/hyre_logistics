@@ -21,17 +21,27 @@ import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { SupportContext } from "../context";
 import moment from "moment";
 import { Skeleton } from "antd";
+import InfiniteScroll from "react-infinite-scroll-component";
 
 function SupportPage() {
   const [activeTab, setActiveTab] = useState<SupportChatStatusEnum>(
     SupportChatStatusEnum.OPEN,
   );
-  const { getListHandler, lists, isLoading } = useContext(SupportContext);
+  const { getListHandler, lists, isLoading, currentPage } =
+    useContext(SupportContext);
   const { goToSupportDetails } = useQueryParams();
 
   useEffect(() => {
     (async () => {
-      await getListHandler(activeTab && { status: activeTab });
+      await getListHandler({
+        ...(activeTab
+          ? {
+              status: activeTab,
+            }
+          : {}),
+        page: 1,
+        havePagination: true,
+      });
     })();
   }, [activeTab]);
   const [query] = useSearchParams();
@@ -82,36 +92,53 @@ function SupportPage() {
             />
           </div>
 
-          <div className={"flex flex-col h-full overflow-y-scroll"}>
-            {isLoading ? (
-              <div className={"flex flex-col gap-2"}>
-                {new Array(4).fill("").map((e, key) => {
-                  return <Skeleton active avatar key={key} />;
-                })}
-              </div>
-            ) : lists?.docs?.length < 1 ? (
-              <div>
-                <EmptyMessageComponent message={"No record found"} />
-              </div>
-            ) : (
-              lists?.docs?.map((thread, key) => {
-                const isActive =
-                  thread?._id === threadId ||
-                  thread?.activity?._id == activityId;
-                return (
-                  <ThreadCard
-                    isActive={isActive}
-                    details={thread}
-                    onClick={() => {
-                      goToSupportDetails({
-                        thread: thread?._id,
-                      });
-                    }}
-                    key={key}
-                  />
-                );
-              })
-            )}
+          <div
+            id="scrollableDiv"
+            className={"flex flex-col h-full overflow-y-scroll"}
+          >
+            <InfiniteScroll
+              next={async () => {
+                await getListHandler({
+                  havePagination: true,
+                  page: currentPage + 1,
+                  savePrevState: true,
+                });
+              }}
+              scrollableTarget={"scrollableDiv"}
+              hasMore={lists?.docs?.length < lists?.totalDocs}
+              loader={<div>Loading...</div>}
+              dataLength={lists?.docs?.length || 0}
+            >
+              {isLoading ? (
+                <div className={"flex flex-col gap-2"}>
+                  {new Array(4).fill("").map((e, key) => {
+                    return <Skeleton active avatar key={key} />;
+                  })}
+                </div>
+              ) : lists?.docs?.length < 1 ? (
+                <div>
+                  <EmptyMessageComponent message={"No record found"} />
+                </div>
+              ) : (
+                lists?.docs?.map((thread, key) => {
+                  const isActive =
+                    thread?._id === threadId ||
+                    thread?.activity?._id == activityId;
+                  return (
+                    <ThreadCard
+                      isActive={isActive}
+                      details={thread}
+                      onClick={() => {
+                        goToSupportDetails({
+                          thread: thread?._id,
+                        });
+                      }}
+                      key={key}
+                    />
+                  );
+                })
+              )}
+            </InfiniteScroll>
           </div>
         </div>
       </PageTemplate>

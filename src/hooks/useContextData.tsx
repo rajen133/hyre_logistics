@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useAppContext } from "context";
 import { Api } from "services";
-import { ICallbackFunction } from "interfaces";
+import { ICallbackFunction, IGetApiQuery } from "interfaces";
+import { PAGE_SIZE } from "constant";
 
 function UseContextData() {
   const {
@@ -11,6 +12,9 @@ function UseContextData() {
   const [isDetailsLoading, setDetailsLoading] = useState(false);
   const [lists, setLists] = useState<any>(undefined);
   const [details, setDetails] = useState<any>(undefined);
+
+  const [currentPage, setCurrentPage] = useState(1);
+
   const { getApi, putApi, deleteApi, postApi } = Api();
   const getErroMessage = (err?: any): string => {
     let message = err?.message;
@@ -20,12 +24,29 @@ function UseContextData() {
     return message;
   };
   const Handlers = {
-    async getListHandler(url: string, query?: any) {
+    async getListHandler(url: string, query?: IGetApiQuery) {
+      const hideLoading = query?.savePrevState;
       try {
-        setLoading(true);
-        setLists(undefined);
-        const res = await getApi(url, query);
-        setLists(res?.data);
+        !hideLoading && setLoading(true);
+        const res = await getApi(url, {
+          ...query,
+          ...(query?.havePagination
+            ? {
+                pageSize: query?.pageSize || PAGE_SIZE,
+                page: query?.page,
+              }
+            : {}),
+        });
+
+        setCurrentPage((e) => query?.page || 1);
+        setLists((e) => {
+          if (!e || !query?.savePrevState) {
+            return res?.data;
+          } else {
+            e?.docs?.push(...res?.data?.docs);
+            return e;
+          }
+        });
       } catch (err) {
         setError(getErroMessage(err));
       } finally {
@@ -132,6 +153,7 @@ function UseContextData() {
     details,
     setDetails,
     setLists,
+    currentPage,
     ...Handlers,
   };
 }

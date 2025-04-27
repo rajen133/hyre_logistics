@@ -47,9 +47,10 @@ export interface IPaginateData<T> {
 export interface IContext<TList, TDetails> {
   lists?: TList;
   details?: TDetails;
+  currentPage?: number;
   isLoading?: boolean;
   isDetailsLoading?: boolean;
-  getListHandler?(query?: any): Promise<void>;
+  getListHandler?(query?: IGetApiQuery): Promise<void>;
   getDetailsHandler?(id: string | Record<string, string>): Promise<void>;
   editHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
   deleteHandler?(id: string, cb?: ICallbackFunction): Promise<void>;
@@ -64,4 +65,12 @@ export interface IAuditMetadata {
   createdAt?: Date;
   isActive?: boolean;
   updatedAt?: Date;
+}
+
+export interface IGetApiQuery {
+  havePagination?: boolean;
+  pageSize?: number;
+  page?: number;
+  savePrevState?: boolean;
+  [Key: string]: any;
 }

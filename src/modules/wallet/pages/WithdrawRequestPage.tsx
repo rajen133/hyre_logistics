@@ -26,19 +26,24 @@ import { Form, Formik } from "formik";
 import * as yup from "yup";
 
 function WithdrawRequestPage() {
-  const { isLoading, lists, getListHandler } = useContext(WithdrawContext);
+  const { isLoading, lists, getListHandler, currentPage } =
+    useContext(WithdrawContext);
   const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(
     GeneralStatusEnum.PENDING,
   );
   const { getResponsiveBackLink } = useQueryParams();
-  const fetchHandler = async () => {
-    await getListHandler({ status: activeTab });
+  const fetchHandler = async ({ currentPage }: { currentPage?: number }) => {
+    await getListHandler({
+      status: activeTab,
+      page: currentPage,
+      havePagination: true,
+    });
   };
   const { currentRole } = useAuthorization();
   const isAdmin = currentRole === UserType.HYRE;
   useEffect(() => {
     (async () => {
-      await fetchHandler();
+      await fetchHandler({ currentPage: 1 });
     })();
   }, [activeTab]);
 
@@ -275,6 +280,15 @@ function WithdrawRequestPage() {
         </div>
 
         <MyTable
+          pagination={{
+            currentPage,
+            totalDocs: lists?.totalDocs,
+            onChange: async (page) => {
+              await fetchHandler({
+                currentPage: page,
+              });
+            },
+          }}
           hideHeader={isSmScreen}
           isLoading={isLoading}
           columns={TableColumns}
