@@ -44,9 +44,11 @@ function NotificationPage() {
         ) : lists?.docs?.length < 1 ? (
           <EmptyMessageComponent message={"No notifications"} />
         ) : (
-          lists?.docs?.map((e) => {
-            return <NotificationCard key={e?._id} details={e} />;
-          })
+          <div className={"flex flex-col"}>
+            {lists?.docs?.map((e) => {
+              return <NotificationCard key={e?._id} details={e} />;
+            })}
+          </div>
         )}
       </div>
     </PageTemplate>
@@ -102,11 +104,11 @@ const NotificationCard = ({ details }: { details: INotification }) => {
   return (
     <div
       onClick={canRedirect ? onRedirectHandler : undefined}
-      className={`p-4 rounded-3xl ${canRedirect ? "hover:bg-gray-50 cursor-pointer" : ""}
+      className={`px-4 py-2 rounded-3xl ${canRedirect ? "hover:bg-gray-50 cursor-pointer" : ""}
       `}
     >
       <div className="flex items-start gap-4">
-        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+        <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
           {details?.category === NotificationCategoryEnum.SYSTEM ? (
             <img
               src={Logo}
@@ -114,24 +116,23 @@ const NotificationCard = ({ details }: { details: INotification }) => {
               className="w-full h-full rounded-full object-cover"
             />
           ) : (
-            <Icon className="w-6 h-6 text-gray-600" />
+            <Icon className="w-5 h-5 text-gray-600" />
           )}
         </div>
 
-        <div className="flex-1 min-w-0">
+        <div className="flex flex-col gap-1 flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h4 className="font-semibold text-gray-800 text-sm line-clamp-2">
+            <span className="font-semibold text-gray-800 text-sm line-clamp-2">
               {details.title}
-            </h4>
+            </span>
             {!details.hasRead && (
               <span className="w-2 h-2 bg-blue-500 rounded-full mt-1" />
             )}
           </div>
-          <p className="text-sm text-gray-600 mt-1 line-clamp-3">
+          <span className="text-sm text-gray-600  line-clamp-3">
             {details.body}
-          </p>
-
-          <div className="flex items-center justify-between mt-3">
+          </span>
+          <div className="flex items-center justify-between">
             <span className="text-xs text-gray-400">
               {moment(details.createdAt).fromNow()}
             </span>
