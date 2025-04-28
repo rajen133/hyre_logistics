@@ -1,8 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import {
   EmptyMessageComponent,
-  LoadingAnimation,
-  MyButton,
+  FilterComponent,
   PageTemplate,
 } from "components";
 import moment from "moment";
@@ -18,21 +17,30 @@ import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
 import { useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
+import { Skeleton } from "antd";
 
 function NotificationPage() {
   const { isLoading, lists, getListHandler } = useContext(NotificationContext);
+  const { from, to } = useQueryParams();
+
   useEffect(() => {
     (async () => {
-      await getListHandler();
+      await getListHandler({
+        startDate: from,
+        endDate: to,
+      });
     })();
-  }, []);
+  }, [from, to]);
   return (
     <PageTemplate backLink={PageLinks.dashboard.list} title={"Notification"}>
-      <>
+      <div className={"flex flex-col gap-2 w-full"}>
+        <div className={"flex justify-end"}>
+          <FilterComponent />
+        </div>
         {isLoading ? (
-          <div className={"flex items-center justify-center h-full"}>
-            <LoadingAnimation />
-          </div>
+          new Array(4).fill("").map((e, key) => {
+            return <Skeleton key={key} avatar active />;
+          })
         ) : lists?.docs?.length < 1 ? (
           <EmptyMessageComponent message={"No notifications"} />
         ) : (
@@ -40,7 +48,7 @@ function NotificationPage() {
             return <NotificationCard key={e?._id} details={e} />;
           })
         )}
-      </>
+      </div>
     </PageTemplate>
   );
 }
@@ -79,7 +87,9 @@ const NotificationCard = ({ details }: { details: INotification }) => {
         return goToSupportDetails({ thread: details?.payload?.id });
       case NotificationCategoryEnum.POINT_SPENT:
       case NotificationCategoryEnum.POINT_EARNED:
-        return navigate(PageLinks.wallet.transactionDetails(details?.payload?.id));
+        return navigate(
+          PageLinks.wallet.transactionDetails(details?.payload?.id),
+        );
       case NotificationCategoryEnum.REFERRAL:
         return navigate(PageLinks.referral.list);
       default:
@@ -92,14 +102,7 @@ const NotificationCard = ({ details }: { details: INotification }) => {
   return (
     <div
       onClick={canRedirect ? onRedirectHandler : undefined}
-      className={`p-4 rounded-2xl shadow-sm mb-4 transition duration-200 bg-white 
-        ${
-        !details.hasRead ? "border border-blue-500/20" : "border border-gray-200"
-      }
-        ${
-        canRedirect ? "hover:shadow-md hover:bg-gray-50 cursor-pointer" : ""
-      }
-        max-w-xl mx-auto
+      className={`p-4 rounded-3xl ${canRedirect ? "hover:bg-gray-50 cursor-pointer" : ""}
       `}
     >
       <div className="flex items-start gap-4">
@@ -117,12 +120,16 @@ const NotificationCard = ({ details }: { details: INotification }) => {
 
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
-            <h4 className="font-semibold text-gray-800 text-sm line-clamp-2">{details.title}</h4>
+            <h4 className="font-semibold text-gray-800 text-sm line-clamp-2">
+              {details.title}
+            </h4>
             {!details.hasRead && (
               <span className="w-2 h-2 bg-blue-500 rounded-full mt-1" />
             )}
           </div>
-          <p className="text-sm text-gray-600 mt-1 line-clamp-3">{details.body}</p>
+          <p className="text-sm text-gray-600 mt-1 line-clamp-3">
+            {details.body}
+          </p>
 
           <div className="flex items-center justify-between mt-3">
             <span className="text-xs text-gray-400">

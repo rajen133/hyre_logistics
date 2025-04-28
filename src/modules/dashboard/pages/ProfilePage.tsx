@@ -29,7 +29,7 @@ import {
   PackageStatusEnum,
   ParamsNames,
   UserType,
-  WalletTypeEnum,
+  WalletOwnerTypeEnum,
 } from "interfaces";
 import {
   capitalizeFirstLetter,
@@ -342,7 +342,9 @@ const UserDetails = ({
       </div>
       <Wallet
         ownerId={id}
-        ownerType={isCustomer ? WalletTypeEnum.CUSTOMER : WalletTypeEnum.VENDOR}
+        ownerType={
+          isCustomer ? WalletOwnerTypeEnum.CUSTOMER : WalletOwnerTypeEnum.VENDOR
+        }
         type={"summery"}
       />
     </div>

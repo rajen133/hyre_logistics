@@ -1,35 +1,39 @@
 import React, { useContext, useEffect } from "react";
-import { MyTable, PageTemplate } from "components";
+import { FilterComponent, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import {
-  AppIconType,
   GeneralStatusEnum,
-  ITableColumns,
   ITransaction,
   TransactionTypeEnum,
 } from "interfaces";
 import { TransactionContext } from "context";
 import moment from "moment";
-import { Outlet, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
-import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
+import { capitalizeFirstLetter, commaSeparator } from "utils";
 import { TransactionTableColumn } from "contents";
 
 function TransactionPage() {
-  const { isLoading, lists, getListHandler } = useContext(TransactionContext);
+  const { isLoading, lists, getListHandler, currentPage } =
+    useContext(TransactionContext);
   const navigate = useNavigate();
+  const { from, to } = useQueryParams();
 
-  const fetchHandler = async () => {
-    await getListHandler({});
+  const fetchHandler = async ({ page }: { page: number }) => {
+    await getListHandler({
+      havePagination: true,
+      page,
+      startDate: from,
+      endDate: to,
+    });
   };
 
   useEffect(() => {
     (async () => {
-      await fetchHandler();
+      await fetchHandler({ page: 1 });
     })();
-  }, []);
+  }, [from, to]);
 
-  const CheckIcon = getIconsHandler(AppIconType.CHECK);
   const { getResponsiveBackLink } = useQueryParams();
   const { isSmScreen } = useScreenSize();
   const TableColumns = TransactionTableColumn();
@@ -82,20 +86,34 @@ function TransactionPage() {
 
   return (
     <PageTemplate backLink={getResponsiveBackLink()} title={"Transactions"}>
-      {isSmScreen ? (
-        <div className="flex flex-col gap-3">
-          {lists?.docs?.map((tx) => renderMobileCard(tx))}
+      <div className={"flex flex-col gap-2"}>
+        <div className={"flex justify-end"}>
+          <FilterComponent onSubmitCB={(values) => {}} />
         </div>
-      ) : (
-        <MyTable
-          onRowClickHandler={(data, index) => {
-            navigate(PageLinks.wallet.transactionDetails(data?._id));
-          }}
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
-      )}
+        {isSmScreen ? (
+          <div className="flex flex-col gap-3">
+            {lists?.docs?.map((tx) => renderMobileCard(tx))}
+          </div>
+        ) : (
+          <MyTable
+            onRowClickHandler={(data, index) => {
+              navigate(PageLinks.wallet.transactionDetails(data?._id));
+            }}
+            pagination={{
+              currentPage: currentPage,
+              totalDocs: lists?.totalDocs,
+              onChange: async (page) => {
+                await fetchHandler({
+                  page: page,
+                });
+              },
+            }}
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
+          />
+        )}
+      </div>
     </PageTemplate>
   );
 }

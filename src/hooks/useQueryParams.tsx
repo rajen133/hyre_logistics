@@ -6,7 +6,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { useScreenSize } from "./index";
-import { PageLinks } from "constant";
+import { DEFAULT_FROM_DATE, DEFAULT_TO_DATE, PageLinks } from "constant";
 
 function useQueryParams() {
   const [query] = useSearchParams();
@@ -17,6 +17,8 @@ function useQueryParams() {
   const { isSmScreen } = useScreenSize();
   const isActiveList = query.get(QueryNames.INACTIVE) != "1";
   const returnUrl = query.get(QueryNames.RETURN_URL);
+  const from = query.get(QueryNames.FROM) || DEFAULT_FROM_DATE;
+  const to = query.get(QueryNames.TO) || DEFAULT_TO_DATE;
 
   const getResponsiveBackLink = () => {
     return returnUrl || PageLinks.dashboard.more;
@@ -67,6 +69,8 @@ function useQueryParams() {
   return {
     isActiveList,
     editId,
+    from,
+    to,
     getResponsiveBackLink,
     goToActivityDetails,
     goToKYCDetails,

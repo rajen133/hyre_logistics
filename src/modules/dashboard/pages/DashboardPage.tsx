@@ -36,7 +36,7 @@ function DashboardPage() {
               "relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"
             }
           >
-            <NotificationIcon className={"text-[30px]"} />
+            <NotificationIcon className={"text-[20px]"} />
             {count?.notificationCount > 0 && (
               <div
                 className={

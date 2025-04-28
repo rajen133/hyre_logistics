@@ -11,6 +11,7 @@ export const TransactionContext = createContext<
   details: undefined,
   isDetailsLoading: false,
 
+  currentPage: 1,
   async getDetailsHandler(id) {},
   async getListHandler(query) {},
 });
@@ -22,6 +23,7 @@ export default function ContextProvider({ children }) {
     getDetailsHandler,
     details,
     getListHandler,
+    currentPage,
     lists,
   } = useContextData();
   const Handlers = {
@@ -39,6 +41,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

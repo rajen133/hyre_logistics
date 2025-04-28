@@ -3,7 +3,7 @@ import { IUniversalOrderPayment, ServiceEnum } from "interfaces";
 import { UserType } from "./enum.interface";
 import { IUser } from "./user.interface";
 
-export enum WalletTypeEnum {
+export enum WalletOwnerTypeEnum {
   CUSTOMER = "customer",
   VENDOR = "vendor",
   HYRE = "hyre",
@@ -35,7 +35,7 @@ export enum PaymentSourceEnum {
 }
 export interface IWallet extends IAuditMetadata {
   _id: string;
-  ownerType: WalletTypeEnum;
+  ownerType: WalletOwnerTypeEnum;
   owner: string;
   availableBalance: number;
   unsettledBalance: number;
@@ -67,7 +67,7 @@ export interface ITransaction extends IAuditMetadata {
   transactionID: string;
   prefixCode: string;
   serialNumber: number;
-  ownerType: WalletTypeEnum;
+  ownerType: WalletOwnerTypeEnum;
   owner: string;
   secondParty?: string;
   transactionType: TransactionTypeEnum;
@@ -97,7 +97,7 @@ export interface IWithdrawAccount {
 export interface IWithdraw extends IAuditMetadata {
   withdrawnTo: IWithdrawAccount;
   _id: string;
-  ownerType: UserType;
+  ownerType: WalletOwnerTypeEnum;
   owner: IUser;
   requestedAmount: number;
   withdrawAmount: number;
@@ -117,7 +117,7 @@ export enum RefundModeEnum {
 
 export interface IWalletRefund extends IAuditMetadata {
   _id: string;
-  ownerType: WalletTypeEnum;
+  ownerType: WalletOwnerTypeEnum;
   owner: IUser;
   activityID: string;
   paymentDetail: IUniversalOrderPayment;

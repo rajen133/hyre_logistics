@@ -12,6 +12,7 @@ export enum AppIconType {
   "CUSTOMER" = "CUSTOMER",
   "SEND" = "SEND",
   "USER" = "USER",
+  "FILTER" = "FILTER",
   "REFUND" = "REFUND",
   "CLOSE" = "CLOSE",
   "VENDOR" = "VENDOR",
@@ -53,6 +54,8 @@ export enum AppIconType {
 
 export enum QueryNames {
   "EMAIL" = "email",
+  "FROM" = "from",
+  "TO" = "to",
   "DESTINATION" = "destination",
   "SOURCE" = "source",
   "TOKEN" = "token",

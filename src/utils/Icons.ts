@@ -22,6 +22,7 @@ import {
   IoCaretDown,
   IoChatbubbleEllipsesOutline,
   IoClose,
+  IoFilter,
   IoLocationSharp,
   IoNotificationsOutline,
   IoPrint,
@@ -78,6 +79,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiDiscountPercentFill;
     case AppIconType.DOWN:
       return IoCaretDown;
+    case AppIconType.FILTER:
+      return IoFilter;
     case AppIconType.CLOSE:
       return IoClose;
     case AppIconType.REFUND:
