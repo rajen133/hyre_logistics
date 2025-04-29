@@ -76,6 +76,8 @@ export default {
   rating: {
     get_lists: "/api/v1/rating",
     post_save: "/api/v1/rating/",
+    get_ratingDetails: (activity: string) =>
+      `/api/v1/rating/activity/${activity}`,
     delete_remove: (id: string) => `/api/v1/rating/delete/${id}`,
   },
   coupon: {

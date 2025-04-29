@@ -2,6 +2,7 @@ import {
   CountryType,
   IDeliveryType,
   IPaginateData,
+  IRating,
   IWallet,
   PackageStatusEnum,
 } from "interfaces";
@@ -15,12 +16,22 @@ interface INextCTA {
   order: number;
   status: PackageStatusEnum;
 }
+interface IPackageRating {
+  customer: IRating;
+  vendor: IRating;
+}
+
 function UseApiManager() {
   const { postFormApi, getBlobResApi } = Api();
   const {
     lists: packageNextCTA,
     getListHandler: getPackageCTAHandler,
     isLoading: isCTALoading,
+  } = useContextData();
+  const {
+    details: ratingDetails,
+    getDetailsHandler: getRatingDetails,
+    isLoading: isRatingLoading,
   } = useContextData();
   const {
     details: customerWalletDetails,
@@ -39,6 +50,9 @@ function UseApiManager() {
   } = useContextData();
   const getNextPackageCTAHandler = (packageId: string) => {
     return getPackageCTAHandler(ApiUrl.package.get_nextCTA(packageId));
+  };
+  const getRatingDetailsHandler = (activityID: string) => {
+    return getRatingDetails(ApiUrl.rating.get_ratingDetails(activityID));
   };
   const getDeliveryTypeHandler = (srcCountry: string, destCountry: string) => {
     return getDeliveryType(ApiUrl.package.get_deliveryType, {
@@ -85,8 +99,11 @@ function UseApiManager() {
     isCourierCountryLoading,
     courierCountry: courierCountry as Record<CountryType, CountryType[]>,
     customerWalletDetails: customerWalletDetails as IWallet,
+    ratingDetails: ratingDetails as IPackageRating,
     isCustomerWalletDetailsLoading,
+    isRatingLoading,
     getCustomerWalletDetailsHandler,
+    getRatingDetailsHandler,
     getCourierCountryHandler,
     getNextPackageCTAHandler,
     getDeliveryTypeHandler,

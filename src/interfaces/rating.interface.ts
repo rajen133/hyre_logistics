@@ -1,7 +1,16 @@
+import { UserType } from "./enum.interface";
+import { IUser } from "./user.interface";
+import { ServiceEnum } from "./cargo.interface";
+
 export interface IRating {
   activityID: string;
   rating: number;
-  reviews: string;
+  reviews: string[];
+  _id: string;
+  ratedByType: UserType;
+  ratedBy: IUser;
+  service: ServiceEnum;
+  createdAt: string;
 }
 export enum ReviewEnum {
   // 1 Star

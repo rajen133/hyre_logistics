@@ -12,7 +12,12 @@ import {
 } from "interfaces";
 import { getIconsHandler, ReviewLabel } from "utils";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import {
+  useApiManager,
+  useAuthorization,
+  useQueryParams,
+  useScreenSize,
+} from "hooks";
 import {
   ApplyCouponForm,
   BillingDetailsComponent,
@@ -35,8 +40,7 @@ function ActivityDetailsPage() {
   const params = useParams<ParamsNames>();
   const [query] = useSearchParams();
   const ID = params?.ID || query?.get(QueryNames.ID);
-  const { currentRole } = useAuthorization();
-  const isUser = currentRole === UserType.USER;
+  const { currentRole, isUser, isAdmin } = useAuthorization();
   const navigate = useNavigate();
 
   const BackIcon = getIconsHandler(AppIconType.BACK);
@@ -74,7 +78,9 @@ function ActivityDetailsPage() {
     details?.status,
   );
   const canRate =
-    isUser && details?.status === PackageStatusEnum.SHIPMENT_DELIVERED;
+    !isAdmin &&
+    !details?.isFIT &&
+    details?.status === PackageStatusEnum.SHIPMENT_DELIVERED;
   useEffect(() => {
     (async () => {
       if (!ID) return;
@@ -324,6 +330,14 @@ const ReportsCards = ({ details }: { details: IOrder }) => {
 };
 const RatingCard = ({ details }: { details: IOrder }) => {
   const { editHandler } = useContext(RatingContext);
+  const { getRatingDetailsHandler, isRatingLoading, ratingDetails } =
+    useApiManager();
+  useEffect(() => {
+    (async () => {
+      await getRatingDetailsHandler(details?.activity);
+    })();
+  }, []);
+
   const onSubmitHandler = async (values: any) => {
     await editHandler(
       {
@@ -332,11 +346,48 @@ const RatingCard = ({ details }: { details: IOrder }) => {
         reviews: values?.review,
       },
       {
-        onSuccess: async () => {},
+        onSuccess: async () => {
+          await getRatingDetailsHandler(details?.activity);
+        },
       },
     );
   };
-  const { userDetails } = useAuthorization();
+  const { userDetails, isUser } = useAuthorization();
+  const isRated = isUser ? ratingDetails?.customer : ratingDetails?.vendor;
+  if (isRatingLoading) {
+    return <></>;
+  }
+  if (isRated) {
+    return (
+      <div className={"flex flex-col gap-2 p-4 bg-white rounded-3xl"}>
+        <span className={"text-base font-semibold"}>Your review</span>
+        <Rate
+          disabled
+          value={
+            isUser
+              ? ratingDetails?.customer?.rating
+              : ratingDetails?.vendor?.rating
+          }
+        />
+        <div className={"flex flex-wrap gap-2 gap-y-2"}>
+          {[
+            ...((isUser
+              ? ratingDetails?.customer?.reviews
+              : ratingDetails?.vendor?.reviews) || []),
+          ]?.map((e, key) => {
+            return (
+              <div
+                className={`text-xs bg-ash-100 px-2 py-1 rounded-full`}
+                key={key}
+              >
+                {e}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className={"p-4 bg-white rounded-3xl"}>
       <div>
@@ -378,7 +429,7 @@ const RatingCard = ({ details }: { details: IOrder }) => {
                           (val) => val == e,
                         );
                         return (
-                          <div
+                          <button
                             onClick={async () => {
                               let tempReview = [...values?.review];
                               if (isSelected) {
@@ -394,7 +445,7 @@ const RatingCard = ({ details }: { details: IOrder }) => {
                             key={key}
                           >
                             {e}
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
