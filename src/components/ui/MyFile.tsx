@@ -10,7 +10,7 @@ import { ViewFile } from "components";
 
 export default function MyFile({ ...props }: IFile) {
   const [field, meta, helpers] = useField(props);
-  const { uploadFileHandler } = useApiManager();
+  const { uploadFileHandler, deleteFileHandler } = useApiManager();
   const value = field?.value;
   const shouldShowLabel = props?.label;
   const isError = meta?.error && meta?.touched;
@@ -37,7 +37,10 @@ export default function MyFile({ ...props }: IFile) {
     }
   };
 
-  const onDeleteHandler = () => {
+  const onDeleteHandler = async (e: any) => {
+    e?.stopPropagation();
+    console.log("deleted");
+    await deleteFileHandler(value);
     helpers?.setValue("");
   };
   const image = useMemo(() => {

@@ -5,8 +5,7 @@ import { AppIconType, KycStatusEnum } from "interfaces";
 import { NavLink } from "constant";
 import { useAppContext } from "context";
 import { getIconsHandler } from "utils";
-import { EditUserProfile } from "contents";
-import { ViewFile } from "components";
+import { ViewFile, EditUserProfile } from "components";
 
 function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
   const {

@@ -1,9 +1,7 @@
 import React from "react";
-import { PageTemplate } from "components";
+import { PageTemplate, NavProfileContent } from "components";
 
 import { PageLinks } from "constant";
-
-import { NavProfileContent } from "contents";
 
 function MorePage() {
   return (

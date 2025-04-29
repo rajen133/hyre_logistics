@@ -11,7 +11,6 @@ export default defineConfig({
     alias: {
       configs: path.resolve(__dirname, "src/configs"),
       components: path.resolve(__dirname, "src/components"),
-      contents: path.resolve(__dirname, "src/contents"),
       constant: path.resolve(__dirname, "src/constants"),
       assets: path.resolve(__dirname, "src/assets"),
       context: path.resolve(__dirname, "./src/context"),

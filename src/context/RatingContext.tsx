@@ -1,41 +1,73 @@
 import { createContext } from "react";
 import {
   ICallbackFunction,
-  IConsignee,
   IContext,
+  IGetApiQuery,
   IPaginateData,
   IRating,
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 
-export const RatingContext = createContext<
-  IContext<IPaginateData<IRating>, IRating>
->({
+interface IRatingContext extends IContext<IPaginateData<IRating>, IRating> {
+  givenRating: IPaginateData<IRating>;
+  isGivenRatingLoading: boolean;
+  givenRatingCurrentPage: number;
+  getGivenRatingHandler: (query: IGetApiQuery) => Promise<void>;
+
+  averageRating: {
+    average: number;
+    total: number;
+  };
+  isAverageRatingLoading: boolean;
+  getAverageRatingHandler: (query: any) => Promise<void>;
+}
+export const RatingContext = createContext<IRatingContext>({
   isLoading: false,
+  givenRating: undefined,
+  currentPage: 1,
+  givenRatingCurrentPage: 1,
+  isGivenRatingLoading: false,
   lists: undefined,
-  details: undefined,
-  isDetailsLoading: false,
+
+  averageRating: undefined,
+  isAverageRatingLoading: false,
+  getAverageRatingHandler: async (query: any) => {},
+
+  async getGivenRatingHandler(query) {},
+  async getListHandler(query) {},
 
   async editHandler(payload, cb) {},
-  async getListHandler(query) {},
   async deleteHandler(id, cb) {},
 });
 
 export default function ContextProvider({ children }) {
   const {
     isLoading,
-    isDetailsLoading,
-    details,
+    isDetailsLoading: isAverageRatingLoading,
+    details: averageRating,
+    getDetailsHandler: getAverageRatingHandler,
     getListHandler,
     lists,
-    editHandler,
     saveHandler,
+    currentPage,
     deleteHandler,
   } = useContextData();
+  const {
+    isLoading: isGivenRatingLoading,
+    getListHandler: getGivenRatingHandler,
+    lists: givenRating,
+    currentPage: givenRatingCurrentPage,
+  } = useContextData();
   const Handlers = {
-    async getListHandler(query: any) {
-      return getListHandler(ApiUrl.rating.get_lists);
+    async getListHandler(query: IGetApiQuery) {
+      return getListHandler(ApiUrl.rating.get_received, query);
+    },
+    async getAverageRatingHandler(query: any) {
+      return getAverageRatingHandler(ApiUrl.rating.get_averageRating, query);
+    },
+    async getGivenRatingHandler(query: IGetApiQuery) {
+      return getGivenRatingHandler(ApiUrl.rating.get_given, query);
     },
     async editHandler(payload: any, cb: ICallbackFunction) {
       return saveHandler(ApiUrl.rating.post_save, payload, cb);
@@ -47,10 +79,14 @@ export default function ContextProvider({ children }) {
   return (
     <RatingContext.Provider
       value={{
-        isDetailsLoading,
+        currentPage,
+        givenRatingCurrentPage,
+        isGivenRatingLoading,
+        givenRating,
+        isAverageRatingLoading,
         isLoading,
         lists,
-        details,
+        averageRating,
         ...Handlers,
       }}
     >

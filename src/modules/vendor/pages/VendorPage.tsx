@@ -47,7 +47,7 @@ function VendorPage() {
       render: (value, record, index) => {
         return (
           <UserProfileCard
-            profile={record?.logo}
+            profile={record?.logo || record?.displayPicture}
             name={{ first: record?.name }}
           />
         );

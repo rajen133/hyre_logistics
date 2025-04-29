@@ -74,7 +74,9 @@ export default {
     delete_remove: (id: string) => `/api/v1/commodity/delete/${id}`,
   },
   rating: {
-    get_lists: "/api/v1/rating",
+    get_received: "/api/v1/rating/receives",
+    get_averageRating: "/api/v1/rating/average",
+    get_given: "/api/v1/rating/given",
     post_save: "/api/v1/rating/",
     get_ratingDetails: (activity: string) =>
       `/api/v1/rating/activity/${activity}`,

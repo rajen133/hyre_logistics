@@ -22,7 +22,6 @@
       "templates":[ "src/templates"],
       "components":[ "src/components"],
       "constant":[ "src/constants"],
-      "contents":[ "src/contents"],
       "assets":[ "src/assets"],
       "context":[ "src/context"],
       "hooks":[ "src/hooks"],

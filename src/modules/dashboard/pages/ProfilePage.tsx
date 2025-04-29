@@ -5,7 +5,10 @@ import {
   MyTable,
   PageTemplate,
   ViewFile,
+  KYCDetails,
+  TransactionTableColumn,
   Wallet,
+  VendorDetails,
 } from "components";
 import { PageLinks } from "constant";
 
@@ -14,6 +17,7 @@ import {
   CustomerContext,
   KycContext,
   OrderContext,
+  RatingContext,
   TransactionContext,
   VendorContext,
 } from "context";
@@ -22,6 +26,7 @@ import {
   AppIconType,
   IKyc,
   IOrder,
+  IRating,
   ITableColumns,
   IUser,
   IVendor,
@@ -37,14 +42,16 @@ import {
   getIconsHandler,
   getPackageStatusColor,
 } from "utils";
-import { KYCDetails, TransactionTableColumn } from "contents";
 import moment from "moment";
 import { Rate, Skeleton } from "antd";
+import { KYC_MESSAGE } from "../../kyc/helpers";
 
 enum Tabs {
   "TRANSACTIONS" = "TRANSACTIONS",
   "ORDERS" = "ORDERS",
   "KYC" = "KYC",
+  "REVIEW_RECEIVED" = "REVIEW_RECEIVED",
+  "REVIEW_GIVEN" = "REVIEW_GIVEN",
 }
 function ProfilePage() {
   const params = useParams<ParamsNames>();
@@ -52,36 +59,41 @@ function ProfilePage() {
   const id = params.ID;
   const { getResponsiveBackLink } = useQueryParams();
   const [isLoading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<Tabs>(Tabs.ORDERS);
-  const { getListHandler: getTransactionHandler, lists: transactions } =
+  const [activeTab, setActiveTab] = useState<Tabs>(Tabs.KYC);
+  const { getListHandler: getTransactionHandler } =
     useContext(TransactionContext);
   const { getMyKycHandler: getKYCDetails, myKyc: kycDetails } =
     useContext(KycContext);
-  const { getListHandler: getOrdersHandler, lists: orders } =
-    useContext(OrderContext);
+  const { getListHandler: getOrdersHandler } = useContext(OrderContext);
   const { getDetailsHandler: getVendorDetailsHandler, details: vendorDetails } =
     useContext(VendorContext);
   const {
     getDetailsHandler: getCustomerDetailsHandler,
     details: customerDetails,
   } = useContext(CustomerContext);
+  const {
+    getAverageRatingHandler,
+    averageRating,
+    getListHandler: getReceivedRatingHandler,
+    getGivenRatingHandler,
+  } = useContext(RatingContext);
   const isUser = userType == UserType.USER;
   useEffect(() => {
     (async () => {
+      const query = {
+        ...(isUser ? { customerID: id } : { vendorID: id }),
+        havePagination: true,
+      };
       setLoading(true);
       await Promise.all([
-        isUser ? getCustomerDetailsHandler(id) : getVendorDetailsHandler(id),
-        getOrdersHandler(
-          isUser
-            ? { customerID: id, havePagination: true }
-            : { vendorID: id, havePagination: true },
-        ),
-        getTransactionHandler(
-          isUser
-            ? { customerID: id, havePagination: true }
-            : { vendorID: id, havePagination: true },
-        ),
-        getKYCDetails({ customerID: id }),
+        getAverageRatingHandler(query),
+        getOrdersHandler(query),
+        getTransactionHandler(query),
+        getReceivedRatingHandler(query),
+        getGivenRatingHandler(query),
+        ...(isUser
+          ? [getKYCDetails({ customerID: id }), getCustomerDetailsHandler(id)]
+          : [getVendorDetailsHandler(id)]),
       ]);
       setLoading(false);
     })();
@@ -89,7 +101,7 @@ function ProfilePage() {
   return (
     <div
       className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full h-auto overflow-y-scroll gap-5"
       }
     >
       <PageTemplate
@@ -99,8 +111,11 @@ function ProfilePage() {
           isLoading ? "Profile" : isUser ? "User Profile" : "Vendor Profile"
         }
       >
-        <div className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
+        <div
+          className={"flex flex-col gap-5 sm:h-full h-auto overflow-y-scroll"}
+        >
           <UserDetails
+            averageRating={averageRating?.average}
             customerDetails={customerDetails}
             vendorDetails={vendorDetails}
             userType={userType}
@@ -110,24 +125,35 @@ function ProfilePage() {
         </div>
       </PageTemplate>
       <PageTemplate>
-        <div className={"flex flex-col gap-2 h-full overflow-y-scroll"}>
-          <div className={"flex justify-center"}>
+        <div
+          className={
+            "flex flex-col gap-5 sm:h-full h-auto sm:overflow-y-scroll overflow-auto"
+          }
+        >
+          <div className={"flex justify-center "}>
             <MySegmented
               activeTab={activeTab}
               setActiveTab={(value: any) => setActiveTab(value)}
               tabs={[
                 {
+                  label: isUser ? "KYC" : "Profile",
+                  key: Tabs.KYC,
+                },
+                {
                   label: "Transactions",
                   key: Tabs.TRANSACTIONS,
                 },
-
                 {
                   label: "Orders",
                   key: Tabs.ORDERS,
                 },
                 {
-                  label: "KYC",
-                  key: Tabs.KYC,
+                  label: "Review Received",
+                  key: Tabs.REVIEW_RECEIVED,
+                },
+                {
+                  label: "Review Provided",
+                  key: Tabs.REVIEW_GIVEN,
                 },
               ]}
             />
@@ -137,8 +163,18 @@ function ProfilePage() {
             <TransactionTab />
           ) : activeTab === Tabs.ORDERS ? (
             <OrderTab isUser={isUser} id={id} />
+          ) : activeTab === Tabs.KYC ? (
+            <KYCTab
+              vendorDetails={vendorDetails}
+              isUser={isUser}
+              kycDetails={kycDetails}
+            />
           ) : (
-            <KYCTab kycDetails={kycDetails} />
+            <RatingTab
+              showGivenRating={activeTab == Tabs.REVIEW_GIVEN}
+              isUser={isUser}
+              id={id}
+            />
           )}
         </div>
       </PageTemplate>
@@ -260,12 +296,94 @@ const OrderTab = ({ isUser, id }) => {
     />
   );
 };
-const KYCTab = ({ kycDetails }: { kycDetails: IKyc }) => {
+const RatingTab = ({ isUser, id, showGivenRating }) => {
+  const {
+    givenRating,
+    getGivenRatingHandler,
+    getListHandler: getReceivedRatingHandler,
+    lists: receivedRating,
+    isGivenRatingLoading,
+    isLoading: isReceivedRatingLoading,
+    currentPage: receivedCurrentPage,
+    givenRatingCurrentPage,
+  } = useContext(RatingContext);
+
+  const TableColumns: ITableColumns<IRating>[] = [
+    {
+      title: "Date",
+      render: (value, record) => moment(record?.createdAt).format("YYYY-MM-DD"),
+    },
+    {
+      title: "Rating",
+      render: (value, record) => <Rate disabled value={record?.rating} />,
+    },
+    {
+      title: "Review",
+      render: (value, record) => record?.reviews?.join(", "),
+    },
+  ];
+  let currentPage = showGivenRating
+    ? givenRatingCurrentPage
+    : receivedCurrentPage;
+  let totalDocs = showGivenRating
+    ? givenRating?.totalDocs
+    : receivedRating?.totalDocs;
+  let isLoading = showGivenRating
+    ? isGivenRatingLoading
+    : isReceivedRatingLoading;
+  let data = showGivenRating ? givenRating?.docs : receivedRating?.docs;
+  const fetchHandler = showGivenRating
+    ? getGivenRatingHandler
+    : getReceivedRatingHandler;
   return (
-    <div>
-      <KYCDetails details={kycDetails} />
-    </div>
+    <MyTable
+      pagination={{
+        currentPage,
+        totalDocs,
+        onChange: async (page) => {
+          await fetchHandler({
+            havePagination: true,
+            page: page,
+            ...(isUser ? { customerID: id } : { vendorID: id }),
+          });
+        },
+      }}
+      isLoading={isLoading}
+      columns={TableColumns}
+      data={data}
+    />
   );
+};
+const KYCTab = ({
+  kycDetails,
+  vendorDetails,
+  isUser,
+}: {
+  kycDetails: IKyc;
+  vendorDetails: IVendor;
+  isUser: boolean;
+}) => {
+  const StatusDetails = KYC_MESSAGE?.[kycDetails?.status];
+  if (isUser) {
+    return (
+      <div className={"flex flex-col gap-4"}>
+        <div className={"flex justify-start"}>
+          <div
+            className={"text-white text-sm p-1 px-2 rounded-3xl"}
+            style={{
+              backgroundColor: StatusDetails?.color,
+            }}
+          >
+            {capitalizeFirstLetter(kycDetails?.status)}
+          </div>
+        </div>
+
+        <KYCDetails details={kycDetails} />
+      </div>
+    );
+  } else {
+    return <VendorDetails details={vendorDetails} />;
+  }
 };
 
 const UserDetails = ({
@@ -274,12 +392,14 @@ const UserDetails = ({
   customerDetails,
   vendorDetails,
   isLoading,
+  averageRating,
 }: {
   id: string;
   userType: UserType;
   customerDetails: IUser;
   vendorDetails: IVendor;
   isLoading?: boolean;
+  averageRating?: number;
 }) => {
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
   const isCustomer = userType == UserType.USER;
@@ -295,7 +415,7 @@ const UserDetails = ({
         ? `${customerDetails?.name?.first || ""} ${customerDetails?.name?.last || ""}`
         : vendorDetails?.legalName,
       email: isCustomer ? customerDetails?.email : vendorDetails?.primaryEmail,
-      rating: 5, // TODO: update its value.
+      rating: averageRating,
     };
   })();
   if (isLoading) {

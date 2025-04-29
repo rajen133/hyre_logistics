@@ -4,6 +4,7 @@ import {
   MyFormSubmitButton,
   MyInput,
   PageTemplate,
+  KYCDetails,
 } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
@@ -14,7 +15,6 @@ import {
   QueryNames,
 } from "interfaces";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { KYCDetails } from "contents";
 
 import { useScreenSize } from "hooks";
 import {

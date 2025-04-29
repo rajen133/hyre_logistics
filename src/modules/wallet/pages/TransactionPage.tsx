@@ -1,5 +1,10 @@
 import React, { useContext, useEffect } from "react";
-import { FilterComponent, MyTable, PageTemplate } from "components";
+import {
+  FilterComponent,
+  MyTable,
+  PageTemplate,
+  TransactionTableColumn,
+} from "components";
 import { PageLinks } from "constant";
 import {
   GeneralStatusEnum,
@@ -11,7 +16,6 @@ import moment from "moment";
 import { useNavigate } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, commaSeparator } from "utils";
-import { TransactionTableColumn } from "contents";
 
 function TransactionPage() {
   const { isLoading, lists, getListHandler, currentPage } =

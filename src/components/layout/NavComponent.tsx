@@ -4,7 +4,7 @@ import { getIconsHandler } from "utils";
 import { NavLink as RouterNavLink, useNavigate } from "react-router-dom";
 import { useAuthorization, useScreenSize } from "hooks";
 import Logo from "assets/logo.jpg";
-import { NavProfileContent } from "contents";
+import { NavProfileContent } from "components";
 import { Popover } from "antd";
 import { AppIconType } from "interfaces";
 

@@ -22,7 +22,7 @@ interface IPackageRating {
 }
 
 function UseApiManager() {
-  const { postFormApi, getBlobResApi } = Api();
+  const { postFormApi, getBlobResApi, deleteApi } = Api();
   const {
     lists: packageNextCTA,
     getListHandler: getPackageCTAHandler,
@@ -71,6 +71,11 @@ function UseApiManager() {
       throw new Error("Error on uploading file");
     }
   };
+  const deleteFileHandler = async (name: string) => {
+    try {
+      await deleteApi(ApiUrl.file.delete_file(name));
+    } catch (err) {}
+  };
   const getCustomerWalletDetailsHandler = async (
     ownerId: string,
     ownerType: any,
@@ -108,6 +113,7 @@ function UseApiManager() {
     getNextPackageCTAHandler,
     getDeliveryTypeHandler,
     uploadFileHandler,
+    deleteFileHandler,
     getFilesHandler,
   };
 }
