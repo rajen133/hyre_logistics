@@ -107,7 +107,7 @@ function UseContextData() {
         setSuccess("Update successfully");
 
         if (typeof cb?.onSuccess === "function") {
-          await cb.onSuccess(res?.data);
+          await cb?.onSuccess(res?.data);
         }
       } catch (err) {
         setError(getErroMessage(err));

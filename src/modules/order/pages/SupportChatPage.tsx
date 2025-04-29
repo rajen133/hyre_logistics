@@ -52,7 +52,7 @@ function SupportChatPage() {
   const Name = (() => {
     if (!details) return "Support";
     return !isUser
-      ? `${details?.thread?.activity?.customer.name.first || ""} ${details?.thread?.activity.customer.name.last || ""}`
+      ? `${details?.thread?.activity?.customer?.name?.first || ""} ${details?.thread?.activity?.customer?.name?.last || ""}`
       : details?.thread?.activity?.vendor?.name;
   })();
   return (
@@ -94,28 +94,29 @@ function SupportChatPage() {
             variant={"text"}
           />
           `
-          {!isUser && (
-            <MyMoreOption
-              items={[
-                SupportChatStatusEnum.OPEN,
-                SupportChatStatusEnum.COMPLETED,
-                SupportChatStatusEnum.BLOCKED,
-              ]
-                ?.filter((e) => e !== details?.thread?.status)
-                ?.map((e) => {
-                  return {
-                    label: e,
-                    onClick: async () => {
-                      await toggleVisibility(details?.thread?._id, e, {
-                        onSuccess: async () => {
-                          await getDetailsHandler(details?.thread?._id);
-                        },
-                      });
-                    },
-                  };
-                })}
-            />
-          )}
+          {!isUser &&
+            details?.thread?.status === SupportChatStatusEnum.OPEN && (
+              <MyMoreOption
+                items={[
+                  SupportChatStatusEnum.OPEN,
+                  SupportChatStatusEnum.COMPLETED,
+                  SupportChatStatusEnum.BLOCKED,
+                ]
+                  ?.filter((e) => e !== details?.thread?.status)
+                  ?.map((status) => {
+                    return {
+                      label: status,
+                      onClick: async () => {
+                        await toggleVisibility(details?.thread?._id, status, {
+                          onSuccess: async () => {
+                            await fetchAPIHandler();
+                          },
+                        });
+                      },
+                    };
+                  })}
+              />
+            )}
         </div>
       }
     >
