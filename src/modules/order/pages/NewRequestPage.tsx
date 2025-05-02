@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -23,11 +23,7 @@ import {
   PickupDetailsForm,
   SourceDestinationCountryForm,
 } from "../components";
-import {
-  commaSeparator,
-  getAddressHandler,
-  getWeightRangeOptions,
-} from "utils";
+import { commaSeparator, getAddressHandler } from "utils";
 import { useAppContext, OrderContext } from "context";
 import { Badge, Rate, Skeleton } from "antd";
 import { PageLinks } from "constant";
@@ -69,17 +65,13 @@ function NewRequestPage() {
       >
         <Form
           className={
-            "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full sm:gap-10 gap-5"
+            "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full overflow-y-scroll hide-scrollbar sm:gap-10 gap-5"
           }
         >
           <div className={""}>
             <OrderDetails isSearched={isSearched} setSearch={setSearched} />
           </div>
-          {isSearched && (
-            <div className={"h-full"}>
-              <BiddingList isSearched={isSearched} />
-            </div>
-          )}
+          {isSearched && <BiddingList isSearched={isSearched} />}
         </Form>
       </Formik>
     </PageTemplate>
@@ -110,54 +102,51 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   ]);
 
   return (
-    <div className={"h-full mb-[100px]"}>
-      <div className="flex flex-col gap-2 relative h-full">
-        <span className={"font-bold text-2xl"}>Choose Courier Company</span>
-        <div className={"flex flex-col gap-2"}>
-          {isBiddingLoading ? (
-            new Array(5).fill("").map((e, key) => {
-              return <VendorCard key={key} isLoading />;
-            })
-          ) : biddingLists?.length < 1 ? (
-            <EmptyMessageComponent message={"No courier company found"} />
-          ) : (
-            biddingLists?.map((e, key) => (
-              <VendorCard
-                onClick={async () => {
-                  await setFieldValue("vendor", e?.vendor?._id);
-                  await setFieldValue(
-                    "deliveryType",
-                    e?.deliveryOptions.deliveryType._id,
-                  );
-                }}
-                isSelected={
-                  e?.vendor?._id === values?.vendor &&
-                  e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
-                }
-                details={e}
-                key={key}
-              />
-            ))
-          )}
-        </div>
-        {selectedBid && (
-          <div className="sm:absolute fixed sm:bottom-10 bottom-5 shadow-lg p-5 border border-ash-50 rounded-xl left-5 right-5 bg-white ">
-            <span className={"text-xs text-red-500"}>
-              *Displayed price is an estimate. Final price will be confirmed
-              after vendor approval.
-            </span>
-            <div className={"flex justify-between  items-center"}>
-              <div>
-                <div className="text-xl font-bold text-black mt-1">
-                  NPR{" "}
-                  {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
-                </div>
-              </div>
-              <RequestCheckoutModal />
-            </div>
-          </div>
+    <div className="flex flex-col gap-2 relative h-full overflow-y-scroll hide-scrollbar">
+      <span className={"font-bold text-2xl"}>Choose Courier Company</span>
+      <div className={"flex flex-col gap-2 h-full overflow-y-scroll pb-40"}>
+        {isBiddingLoading ? (
+          new Array(5).fill("").map((e, key) => {
+            return <VendorCard key={key} isLoading />;
+          })
+        ) : biddingLists?.length < 1 ? (
+          <EmptyMessageComponent message={"No courier company found"} />
+        ) : (
+          biddingLists?.map((e, key) => (
+            <VendorCard
+              onClick={async () => {
+                await setFieldValue("vendor", e?.vendor?._id);
+                await setFieldValue(
+                  "deliveryType",
+                  e?.deliveryOptions.deliveryType._id,
+                );
+              }}
+              isSelected={
+                e?.vendor?._id === values?.vendor &&
+                e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
+              }
+              details={e}
+              key={key}
+            />
+          ))
         )}
       </div>
+      {selectedBid && (
+        <div className="sm:absolute fixed sm:bottom-10 bottom-5 shadow-lg p-5 border border-ash-50 rounded-xl left-5 right-5 bg-white ">
+          <span className={"text-xs text-red-500"}>
+            *Displayed price is an estimate. Final price will be confirmed after
+            vendor approval.
+          </span>
+          <div className={"flex justify-between  items-center"}>
+            <div>
+              <div className="text-xl font-bold text-black mt-1">
+                NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
+              </div>
+            </div>
+            <RequestCheckoutModal />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -175,7 +164,6 @@ function RequestCheckoutModal() {
     values?.consignee?.address?.city;
   const canContinue =
     !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
-  console.log(errors, canContinue);
   return (
     <>
       <MyButton
@@ -265,15 +253,12 @@ function OrderDetails({
       <span className={"font-bold text-xl"}>Get a delivery</span>
       <div className={"flex flex-col gap-2"}>
         <SourceDestinationCountryForm onlyCountry />
-        <span className={"font-medium text-sm"}>
-          What to deliver <span className={"text-red-500"}>*</span>
-        </span>
         <MyInput
+          label={"What to deliver"}
           name="itemsCustomer.0.description"
           inputType="text-area"
           placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
           isRequired
-          options={getWeightRangeOptions()}
         />
         <MyInput
           name="itemsCustomer.0.weight"

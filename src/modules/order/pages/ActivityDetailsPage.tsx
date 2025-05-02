@@ -1,13 +1,14 @@
 import React, { useContext, useEffect, useState } from "react";
 import { EmptyMessageComponent, MyButton, PageTemplate } from "components";
 import { ActivityContext } from "../context";
-import { OrderContext } from "context";
+import { OrderContext, RatingContext } from "context";
 import {
   AppIconType,
   IOrder,
   PackageStatusEnum,
   ParamsNames,
   QueryNames,
+  ServiceEnum,
   UserType,
 } from "interfaces";
 import { getIconsHandler, ReviewLabel } from "utils";
@@ -21,6 +22,7 @@ import {
 import {
   ApplyCouponForm,
   BillingDetailsComponent,
+  RatingComponent,
   TimelineComponent,
 } from "../components";
 import { PageLinks } from "constant";
@@ -34,7 +36,6 @@ import {
 import VendorAndTripDetails from "../components/VendorAndTripDetailsComponent";
 import { getEditableFields } from "../helpers";
 import { Form, Formik } from "formik";
-import { RatingContext } from "context";
 
 function ActivityDetailsPage() {
   const params = useParams<ParamsNames>();
@@ -77,10 +78,6 @@ function ActivityDetailsPage() {
   const { showVerifiedPackage, canEditOrdersByVendor } = getEditableFields(
     details?.status,
   );
-  const canRate =
-    !isAdmin &&
-    !details?.isFIT &&
-    details?.status === PackageStatusEnum.SHIPMENT_DELIVERED;
   useEffect(() => {
     (async () => {
       if (!ID) return;
@@ -136,7 +133,7 @@ function ActivityDetailsPage() {
               {showVerifiedPackage && (
                 <PackageDetails details={details} id={ID} />
               )}
-              {canRate && <RatingCard details={details} />}
+              <RatingComponent details={details} />
 
               <VendorAndTripDetails details={details} />
             </div>
@@ -326,142 +323,6 @@ const ReportsCards = ({ details }: { details: IOrder }) => {
         />
       )}
     </>
-  );
-};
-const RatingCard = ({ details }: { details: IOrder }) => {
-  const { editHandler } = useContext(RatingContext);
-  const { getRatingDetailsHandler, isRatingLoading, ratingDetails } =
-    useApiManager();
-  useEffect(() => {
-    (async () => {
-      await getRatingDetailsHandler(details?.activity);
-    })();
-  }, []);
-
-  const onSubmitHandler = async (values: any) => {
-    await editHandler(
-      {
-        activityID: details?.activity,
-        rating: values?.rating,
-        reviews: values?.review,
-      },
-      {
-        onSuccess: async () => {
-          await getRatingDetailsHandler(details?.activity);
-        },
-      },
-    );
-  };
-  const { userDetails, isUser } = useAuthorization();
-  const isRated = isUser ? ratingDetails?.customer : ratingDetails?.vendor;
-  if (isRatingLoading) {
-    return <></>;
-  }
-  if (isRated) {
-    return (
-      <div className={"flex flex-col gap-2 p-4 bg-white rounded-3xl"}>
-        <span className={"text-base font-semibold"}>Your review</span>
-        <Rate
-          disabled
-          value={
-            isUser
-              ? ratingDetails?.customer?.rating
-              : ratingDetails?.vendor?.rating
-          }
-        />
-        <div className={"flex flex-wrap gap-2 gap-y-2"}>
-          {[
-            ...((isUser
-              ? ratingDetails?.customer?.reviews
-              : ratingDetails?.vendor?.reviews) || []),
-          ]?.map((e, key) => {
-            return (
-              <div
-                className={`text-xs bg-ash-100 px-2 py-1 rounded-full`}
-                key={key}
-              >
-                {e}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className={"p-4 bg-white rounded-3xl"}>
-      <div>
-        <Formik
-          initialValues={{
-            rating: 5,
-            review: [],
-          }}
-          onSubmit={onSubmitHandler}
-        >
-          {({ setFieldValue, values }) => {
-            const ratingLabels = (() => {
-              return (
-                ReviewLabel?.[details?.vendor?.service]?.[
-                  userDetails?.userType
-                ]?.[values?.rating] || []
-              );
-            })();
-
-            return (
-              <Form className={"flex flex-col gap-2"}>
-                <span className={"text-center text-base font-semibold"}>
-                  Rate our vendor service
-                </span>
-                <div className={"flex justify-center"}>
-                  <Rate
-                    value={values?.rating}
-                    onChange={async (val) => {
-                      await setFieldValue("rating", val);
-                    }}
-                  />
-                </div>
-                {ratingLabels?.length > 0 && (
-                  <div className={"flex flex-col gap-2"}>
-                    <span>Review</span>
-                    <div className={"flex flex-wrap gap-4 gap-y-2"}>
-                      {ratingLabels?.map((e, key) => {
-                        const isSelected = values?.review?.find(
-                          (val) => val == e,
-                        );
-                        return (
-                          <button
-                            onClick={async () => {
-                              let tempReview = [...values?.review];
-                              if (isSelected) {
-                                tempReview = tempReview?.filter(
-                                  (val) => val !== e,
-                                );
-                              } else {
-                                tempReview.push(e);
-                              }
-                              await setFieldValue("review", tempReview);
-                            }}
-                            className={`text-xs ${isSelected ? "bg-black text-white" : "bg-ash-100"}  cursor-pointer px-2 py-1 rounded-full`}
-                            key={key}
-                          >
-                            {e}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-                <MyButton
-                  className={"rounded-full"}
-                  name={"Submit"}
-                  htmlType={"submit"}
-                />
-              </Form>
-            );
-          }}
-        </Formik>
-      </div>
-    </div>
   );
 };
 export default ActivityDetailsPage;

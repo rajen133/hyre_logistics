@@ -27,6 +27,7 @@ function LoadBalanceComponent() {
         onClick={() => setOpen(true)}
         iconType={AppIconType.ADD}
         name={"Load Wallet"}
+        className={"rounded-full"}
       />
       {isOpen && (
         <MyModal title={""} onCancel={() => setOpen(false)}>

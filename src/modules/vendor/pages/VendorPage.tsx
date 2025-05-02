@@ -153,12 +153,12 @@ function VendorPage() {
       <div>
         <MyTable
           onRowClickHandler={(data) => {
-            goToWithReturnUrl(
-              PageLinks.dashboard.userProfile(
-                UserType.INTERNATIONAL_CARGO_VENDOR,
-                data?._id,
-              ),
-            );
+            // goToWithReturnUrl(
+            //   PageLinks.dashboard.userProfile(
+            //     UserType.INTERNATIONAL_CARGO_VENDOR,
+            //     data?._id,
+            //   ),
+            // );
           }}
           isLoading={isLoading}
           columns={TableColumns}

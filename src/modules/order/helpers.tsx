@@ -101,7 +101,10 @@ export const OrderFormik = {
         }),
       itemsCustomer: yup.array().of(
         yup.object().shape({
-          description: yup?.string().required(" "),
+          description: yup
+            ?.string()
+            .min(3, "Must be longer than 3 character")
+            .required(" "),
           weight: yup?.number().min(0, " ").required(" "),
         }),
       ),

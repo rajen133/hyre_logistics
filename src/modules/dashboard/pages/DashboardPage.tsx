@@ -3,7 +3,7 @@ import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization } from "hooks";
 import { AppIconType, KycStatusEnum } from "interfaces";
-import { Alert, Progress } from "antd";
+import { Progress } from "antd";
 import { PageLinks } from "constant";
 import {
   FindRateComponent,
@@ -22,7 +22,7 @@ function DashboardPage() {
   const { count } = useAppContext();
   return (
     <PageTemplate>
-      <div className={"flex flex-col"}>
+      <div className={"flex flex-col gap-5"}>
         <div className={"flex items-center justify-between"}>
           <div className={"flex items-center gap-4"}>
             <div className={" text-lg"}>
@@ -46,16 +46,23 @@ function DashboardPage() {
             )}
           </div>
         </div>
-        <div className={"max-w-[500px]"}>
-          {/*wallet*/}
-          <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
-          {/* Balance Section */}
-          {!isAdmin && (
-            <div className={"grid grid-cols-2 gap-2 mt-2"}>
-              <LoadBalanceComponent />
-              <WithdrawRequestComponent />
-            </div>
-          )}
+        <div className={"max-w-[500px] flex flex-col gap-5"}>
+          <div>
+            {/*wallet*/}
+            <Wallet
+              isMyWallet
+              wallet={myWallet}
+              isLoading={isMyWalletLoading}
+            />
+            {/* Balance Section */}
+            {!isAdmin && (
+              <div className={"grid grid-cols-2 gap-2 mt-2"}>
+                <LoadBalanceComponent />
+                <WithdrawRequestComponent />
+              </div>
+            )}
+          </div>
+
           {!isVerified && isUser && <VerifyAccountCard />}
           {isUser && <FindRateComponent />}
         </div>
@@ -67,7 +74,7 @@ function DashboardPage() {
 const VerifyAccountCard = () => {
   const navigate = useNavigate();
   return (
-    <div className="w-full rounded-2xl mt-5 p-4 flex items-start justify-between">
+    <div className="w-full rounded-2xl flex items-start justify-between">
       <div>
         <h2 className="text-lg font-semibold text-gray-900 mb-1">
           Verify Your Account

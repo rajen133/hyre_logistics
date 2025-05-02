@@ -46,6 +46,7 @@ function WithdrawRequestComponent() {
         onClick={() => setOpen(true)}
         iconType={AppIconType.WITHDRAW}
         name={"Withdraw Request"}
+        className={"rounded-full"}
       />
       {isOpen && (
         <MyModal title={"Withdraw Request"} onCancel={() => setOpen(false)}>

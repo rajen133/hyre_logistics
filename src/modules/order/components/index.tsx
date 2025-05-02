@@ -4,10 +4,12 @@ import BillingDetailsComponent, {
 } from "./BillingDetailsComponent";
 import PackageEditComponent from "./PackageEditComponent";
 import FITOrderForm from "./FITOrderForm";
+import RatingComponent from "./RatingComponent";
 import VendorAndTripDetailsComponent from "./VendorAndTripDetailsComponent";
 
 export * from "./Forms";
 export {
+  RatingComponent,
   VendorAndTripDetailsComponent,
   BillingAmountDetails,
   TimelineComponent,

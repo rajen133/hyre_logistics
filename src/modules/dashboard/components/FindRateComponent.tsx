@@ -22,14 +22,20 @@ function FindRateComponent() {
       }}
       onSubmit={onSubmit}
     >
-      <Form className={"flex flex-col gap-5 "}>
+      <Form className={"flex flex-col gap-2 "}>
         <span className={"font-bold text-2xl"}>
           Get ready for your first order
         </span>
         <div className={"flex flex-col gap-3"}>
           <SourceDestinationCountryForm onlyCountry />
           <div>
-            <MyButton htmlType={"submit"} name={"Continue"} />
+            <MyButton
+              size={"middle"}
+              color={"default"}
+              variant={"solid"}
+              htmlType={"submit"}
+              name={"Continue"}
+            />
           </div>
         </div>
       </Form>
