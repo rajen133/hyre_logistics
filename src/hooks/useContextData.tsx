@@ -16,7 +16,7 @@ function UseContextData() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const { getApi, putApi, deleteApi, postApi } = Api();
-  const getErroMessage = (err?: any): string => {
+  const getErrorMessage = (err?: any): string => {
     let message = err?.message;
     if (err?.data?.length > 0) {
       message = err?.data?.join(", ");
@@ -48,19 +48,25 @@ function UseContextData() {
           }
         });
       } catch (err) {
-        setError(getErroMessage(err));
+        setError(getErrorMessage(err));
       } finally {
         setLoading(false);
       }
     },
-    async getDetailsHandler(url: string, query?: any) {
+    async getDetailsHandler(url: string, query?: any, cb?: ICallbackFunction) {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
         const res = await getApi(url, query);
         setDetails(res?.data);
+        if (typeof cb?.onSuccess === "function") {
+          await cb.onSuccess(res?.data);
+        }
       } catch (err) {
-        setError(getErroMessage(err));
+        setError(getErrorMessage(err));
+        if (typeof cb?.onError === "function") {
+          await cb.onError(err);
+        }
       } finally {
         setDetailsLoading(false);
       }
@@ -73,7 +79,7 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(getErroMessage(err));
+        setError(getErrorMessage(err));
 
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
@@ -91,7 +97,7 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(getErroMessage(err));
+        setError(getErrorMessage(err));
 
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
@@ -110,7 +116,7 @@ function UseContextData() {
           await cb?.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(getErroMessage(err));
+        setError(getErrorMessage(err));
 
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
@@ -136,7 +142,7 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        !config?.hideMessage && setError(getErroMessage(err));
+        !config?.hideMessage && setError(getErrorMessage(err));
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }

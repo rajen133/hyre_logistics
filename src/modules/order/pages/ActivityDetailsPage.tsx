@@ -292,6 +292,7 @@ const ReportsCards = ({ details }: { details: IOrder }) => {
           const Icon = e?.Icon;
           return (
             <div
+              key={key}
               onClick={() => e?.onClick()}
               className={"flex flex-col items-center gap-1"}
             >

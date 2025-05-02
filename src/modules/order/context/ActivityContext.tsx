@@ -8,7 +8,6 @@ import {
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
-import { string } from "yup";
 
 interface IActivityContext
   extends IContext<IPaginateData<IActivity>, IActivity> {
@@ -50,6 +49,7 @@ export default function ContextProvider({ children }) {
     details,
     getListHandler,
     lists,
+    setLists,
     editHandler,
     saveHandler,
     currentPage,
@@ -65,7 +65,22 @@ export default function ContextProvider({ children }) {
     },
 
     async getDetailsHandler(id: string) {
-      return getDetailsHandler(ApiUrl.activity.get_details(id));
+      return getDetailsHandler(ApiUrl.activity.get_details(id), undefined, {
+        onSuccess: async (res) => {
+          // update the list status
+          let tempData: IActivity[] = [...(lists?.docs || [])];
+          const detailsIndex = tempData?.findIndex(
+            (e) => e?.courier?.order?._id === res?.courier?.order?._id,
+          );
+          if (detailsIndex === -1) return;
+          tempData[detailsIndex].courier.order.status =
+            res?.courier?.order?.status;
+          setLists((e: any) => {
+            e.docs = tempData;
+            return e;
+          });
+        },
+      });
     },
     async applyCouponHandler(
       activityId: string,

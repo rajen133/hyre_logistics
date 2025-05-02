@@ -11,7 +11,6 @@ import {
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { Api } from "services";
-import { string } from "yup";
 
 interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   isBiddingLoading: boolean;
@@ -74,6 +73,7 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
     currentPage,
+    setLists: setOrderLists,
   } = useContextData();
   const {
     isDetailsLoading: isWaybillDetailsLoading,
@@ -118,7 +118,19 @@ export default function ContextProvider({ children }) {
       );
     },
     async getDetailsHandler(id: string) {
-      return getDetailsHandler(ApiUrl.package.get_details(id));
+      return getDetailsHandler(ApiUrl.package.get_details(id), undefined, {
+        onSuccess: async (res: IOrder) => {
+          // update the list status
+          let tempData: IOrder[] = [...(lists?.docs || [])];
+          const detailsIndex = tempData?.findIndex((e) => e?._id === res?._id);
+          if (detailsIndex === -1) return;
+          tempData[detailsIndex].status = res?.status;
+          setOrderLists((e) => {
+            e.docs = tempData;
+            return e;
+          });
+        },
+      });
     },
 
     async editHandler(payload: any, cb: ICallbackFunction) {
