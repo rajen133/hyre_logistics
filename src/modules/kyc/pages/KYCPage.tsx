@@ -4,6 +4,7 @@ import {
   MySegmented,
   PageTemplate,
   UserProfileCard,
+  InfiniteScroll,
 } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
@@ -12,7 +13,6 @@ import { Outlet, useSearchParams } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter } from "utils";
 import { Skeleton } from "antd";
-import InfiniteScroll from "react-infinite-scroll-component";
 
 function KYCPage() {
   const [activeTab, setActiveTab] = useState<KycStatusEnum>(
@@ -79,21 +79,15 @@ function KYCPage() {
             className={"flex flex-col h-full overflow-y-scroll hide-scrollbar"}
           >
             <InfiniteScroll
-              next={async () => {
+              fetchHandler={async () => {
                 await getListHandler({
                   havePagination: true,
                   page: currentPage + 1,
                   savePrevState: true,
                 });
               }}
-              scrollableTarget={"scrollableDiv"}
-              hasMore={lists?.docs?.length < lists?.totalDocs}
-              loader={
-                <div className={"text-center text-xs text-gray-500"}>
-                  Loading...
-                </div>
-              }
-              dataLength={lists?.docs?.length || 0}
+              totalDocs={lists?.totalDocs || 0}
+              totalLength={lists?.docs?.length || 0}
             >
               {isLoading ? (
                 <div className={"flex flex-col gap-2 mt-1"}>

@@ -1,27 +1,23 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
   EmptyMessageComponent,
-  LoadingAnimation,
   MySegmented,
-  MyTab,
   PageTemplate,
   UserIconPlaceholder,
+  InfiniteScroll,
 } from "components";
 import { PageLinks } from "constant";
 import {
-  AppIconType,
   ISupportThread,
   QueryNames,
   SupportChatStatusEnum,
   UserType,
 } from "interfaces";
-import { getIconsHandler } from "utils";
-import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
+import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { SupportContext } from "../context";
 import moment from "moment";
 import { Skeleton } from "antd";
-import InfiniteScroll from "react-infinite-scroll-component";
 
 function SupportPage() {
   const [activeTab, setActiveTab] = useState<SupportChatStatusEnum>(
@@ -97,21 +93,15 @@ function SupportPage() {
             className={"flex flex-col h-full overflow-y-scroll"}
           >
             <InfiniteScroll
-              next={async () => {
+              fetchHandler={async () => {
                 await getListHandler({
                   havePagination: true,
                   page: currentPage + 1,
                   savePrevState: true,
                 });
               }}
-              scrollableTarget={"scrollableDiv"}
-              hasMore={lists?.docs?.length < lists?.totalDocs}
-              loader={
-                <div className={"text-center text-xs text-gray-500"}>
-                  Loading...
-                </div>
-              }
-              dataLength={lists?.docs?.length || 0}
+              totalDocs={lists?.totalDocs || 0}
+              totalLength={lists?.docs?.length || 0}
             >
               {isLoading ? (
                 <div className={"flex flex-col gap-2"}>

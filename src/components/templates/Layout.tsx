@@ -1,12 +1,46 @@
 import React from "react";
-import { NavLink, PageLinks } from "constant";
-import { getIconsHandler } from "utils";
-import { NavLink as RouterNavLink, useNavigate } from "react-router-dom";
+import { useAppContext } from "context";
 import { useAuthorization, useScreenSize } from "hooks";
-import Logo from "assets/logo.jpg";
-import { NavProfileContent } from "components";
-import { Popover } from "antd";
+import { NavLink, PageLinks } from "constant";
+import {
+  NavLink as RouterNavLink,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import { getIconsHandler } from "utils";
 import { AppIconType } from "interfaces";
+import { Popover } from "antd";
+import { NavProfileContent } from "components";
+
+function Index({ children }) {
+  const { isAuthenticated } = useAppContext();
+  const {
+    size: { height },
+  } = useScreenSize();
+  const { pathname } = useLocation();
+  const allowedPages = [PageLinks.dashboard.list, PageLinks.dashboard.more];
+  const { isSmScreen } = useScreenSize();
+  const showNav =
+    (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) &&
+    isAuthenticated;
+  return (
+    <div
+      style={{
+        height: `${height}px`,
+      }}
+      className={`w-screen overflow-y-scroll hide-scrollbar grid ${showNav ? " sm:grid-cols-[100px_auto] sm:grid-rows-1 grid-rows-[auto_80px] col" : ""}`}
+    >
+      {showNav && <NavComponent />}
+      <div
+        className={
+          "h-full overflow-y-scroll sm:order-last order-first hide-scrollbar sm:px-5 px-2 sm:py-5 py-2"
+        }
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function NavComponent() {
   const { canAccess } = useAuthorization();
@@ -31,7 +65,7 @@ function NavComponent() {
       <div className={"sm:mt-[25px] mt-0 w-full sm:p-0 px-5"}>
         <div className={"  justify-center sm:flex hidden"}>
           <img
-            src={Logo}
+            src={"/logo.jpg"}
             className={"h-[50px] object-contain rounded-2xl"}
             alt={"logo"}
           />
@@ -91,4 +125,4 @@ function NavComponent() {
   );
 }
 
-export default NavComponent;
+export default Index;

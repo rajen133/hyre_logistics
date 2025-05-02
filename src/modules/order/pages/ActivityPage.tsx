@@ -11,6 +11,7 @@ import {
   MySegmented,
   PageTemplate,
   UserProfileCard,
+  InfiniteScroll,
 } from "components";
 import { ActivityContext } from "../context";
 import {
@@ -27,7 +28,6 @@ import { Skeleton, Timeline } from "antd";
 import moment from "moment";
 import { useAppContext, OrderContext } from "context";
 import { PageLinks } from "constant";
-import InfiniteScroll from "react-infinite-scroll-component";
 
 enum ActivityType {
   ALL = "",
@@ -36,10 +36,18 @@ enum ActivityType {
   COMPLETED = "COMPLETED",
   CANCELLED = "CANCELLED",
 }
+enum OrderType {
+  ALL = "",
+  HYRE = "HYRE",
+  FIT = "FIT",
+}
 
 function ActivityPage() {
   const [activeTab, setActiveTab] = useState<ActivityType>(
     ActivityType.PENDING,
+  );
+  const [activeOrderType, setActiveOrderType] = useState<OrderType>(
+    OrderType.ALL,
   );
   const { currentRole } = useAuthorization();
   const [query] = useSearchParams();
@@ -93,6 +101,9 @@ function ActivityPage() {
           page,
           savePrevState,
           havePagination: true,
+          ...(activeOrderType !== OrderType.ALL
+            ? { isFit: activeOrderType === OrderType.FIT }
+            : {}),
         };
         if (isUser) {
           await getActivityHandler({
@@ -109,16 +120,19 @@ function ActivityPage() {
         console.error("Error fetching data:", error);
       }
     },
-    [activeTab, isUser, getActivityHandler, getPackageHandler],
+    [activeTab, isUser, getActivityHandler, getPackageHandler, activeOrderType],
   );
 
   useEffect(() => {
     (async () => {
-      await getListHandler({ page: 1 });
+      await getListHandler({
+        page: 1,
+      });
     })();
-  }, [activeTab]);
+  }, [activeTab, activeOrderType]);
 
   const isLoading = isActivityLoading || isPackageLoading;
+
   return (
     <div
       className={
@@ -128,6 +142,30 @@ function ActivityPage() {
       <PageTemplate
         backLink={isSmScreen && PageLinks.dashboard.list}
         transparentPage
+        titleRightChildren={
+          !isUser && (
+            <>
+              <MySegmented
+                activeTab={activeOrderType}
+                setActiveTab={(value: any) => setActiveOrderType(value)}
+                tabs={[
+                  {
+                    key: OrderType.ALL,
+                    label: "All",
+                  },
+                  {
+                    key: OrderType.HYRE,
+                    label: "Hyre",
+                  },
+                  {
+                    key: OrderType.FIT,
+                    label: "FIT",
+                  },
+                ]}
+              />
+            </>
+          )
+        }
         title={isUser ? "Activity" : "Orders"}
       >
         <div
@@ -170,20 +208,14 @@ function ActivityPage() {
             className={"flex flex-col overflow-y-scroll hide-scrollbar"}
           >
             <InfiniteScroll
-              next={async () => {
+              totalDocs={orderLists?.totalDocs}
+              totalLength={orderLists?.docs?.length}
+              fetchHandler={async () => {
                 await getListHandler({
                   page: currentPage + 1,
                   savePrevState: true,
                 });
               }}
-              scrollableTarget={"scrollableDiv"}
-              hasMore={orderLists?.docs?.length < orderLists?.totalDocs}
-              loader={
-                <div className={"text-center text-xs text-gray-500"}>
-                  Loading...
-                </div>
-              }
-              dataLength={orderLists?.docs?.length || 0}
             >
               {isLoading ? (
                 <div className={"flex flex-col gap-2 mt-1"}>
