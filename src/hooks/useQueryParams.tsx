@@ -20,6 +20,12 @@ function useQueryParams() {
   const from = query.get(QueryNames.FROM) || DEFAULT_FROM_DATE;
   const to = query.get(QueryNames.TO) || DEFAULT_TO_DATE;
 
+  const getActivityPageLink = (id: string) => {
+    return isSmScreen
+      ? PageLinks.activity.details_new(id)
+      : PageLinks.activity.details(id);
+  };
+
   const getResponsiveBackLink = () => {
     return returnUrl || PageLinks.dashboard.more;
   };
@@ -32,11 +38,7 @@ function useQueryParams() {
   };
 
   const goToActivityDetails = (id: string) => {
-    navigate(
-      isSmScreen
-        ? PageLinks.activity.details_new(id)
-        : PageLinks.activity.details(id),
-    );
+    navigate(getActivityPageLink(id));
   };
   const goToKYCDetails = (id: string) => {
     navigate(
@@ -76,6 +78,7 @@ function useQueryParams() {
     goToKYCDetails,
     goToSupportDetails,
     goToWithReturnUrl,
+    getActivityPageLink,
   };
 }
 

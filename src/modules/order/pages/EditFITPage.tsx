@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
-import { FITFormik, getEditableFields } from "../helpers";
+import { FITFormik } from "../helpers";
 
 import { FITOrderForm } from "../components";
 import { IOrder, ParamsNames } from "interfaces";
@@ -13,7 +13,7 @@ import { useAppContext, OrderContext } from "context";
 function EditFITPage() {
   const { createFITOrderHandler, getDetailsHandler, details, editHandler } =
     useContext(OrderContext);
-  const { goToActivityDetails } = useQueryParams();
+  const { goToActivityDetails, getActivityPageLink } = useQueryParams();
   const {
     handler: { setLoading },
   } = useAppContext();
@@ -34,9 +34,7 @@ function EditFITPage() {
           },
         });
       }
-    } catch (err) {
-      console.log(err, "error");
-    }
+    } catch (err) {}
   };
   useEffect(() => {
     (async () => {
@@ -49,12 +47,12 @@ function EditFITPage() {
   return (
     <PageTemplate
       transparentPage
-      backLink={PageLinks.dashboard.list}
+      backLink={ID ? getActivityPageLink(ID) : PageLinks.dashboard.list}
       title={ID ? "Edit Order" : "Create FIT"}
     >
       <Formik
         enableReinitialize
-        initialValues={FITFormik.initialValues(details)}
+        initialValues={FITFormik.initialValues(ID && details)}
         validationSchema={FITFormik.validationSchema}
         onSubmit={onSubmit}
       >
