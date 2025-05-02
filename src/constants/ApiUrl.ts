@@ -1,15 +1,15 @@
-import { PackageStatusEnum } from "interfaces";
-
 export default {
   auth: {
     put_requestOTP: "/api/v1/user/request-otp",
     put_validateOTP: "/api/v1/user/validate-otp",
     get_currentProfile: "/api/v1/user/current",
     get_unReadCount: "/api/v1/notification/unread-count",
+    get_setting: "/api/v1/settings",
+    put_setting: "/api/v1/settings",
     delete_logout: "/api/v1/user/logout",
     get_googleLogin: (userType: string) =>
       `/api/v1/user/google-login-auth-url/${userType}`,
-    put_editProfile: "/api/v1/user/edit-profile",
+    put_profile: "/api/v1/user/edit-profile",
   },
   deliveryType: {
     get_lists: "/api/v1/delivery-type/",

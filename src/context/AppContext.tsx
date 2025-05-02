@@ -19,6 +19,7 @@ const InitialState: IAppState = {
   isSuccess: false,
   successMessage: "",
   userDetails: null,
+  setting: null,
   count: {
     notificationCount: 0,
     threadCount: 0,
@@ -34,6 +35,7 @@ const AppStateContext = createContext<IAppContext>({
     setError(message) {},
     setSuccess(message) {},
     async getCurrentHandler() {},
+    async getSettingsHandler() {},
     async getCountHandler() {},
     logoutHandler: async (userRole) => {},
     clearError(): any {},
@@ -105,6 +107,17 @@ function AppContextProvider({ children }) {
       } finally {
       }
     },
+    getSettingsHandler: async () => {
+      try {
+        const res = await getApi(ApiUrl.auth.get_setting);
+        dispatch({
+          type: AppReducerActionEnum.SET_SETTING,
+          payload: res?.data,
+        });
+      } catch (err) {
+      } finally {
+      }
+    },
     getCurrentHandler: async () => {
       try {
         Handlers?.setAuthenticating(true);
@@ -160,6 +173,8 @@ const reducer = (
       return { ...state, isLoading: action.payload };
     case AppReducerActionEnum.SET_AUTHENTICATING:
       return { ...state, isAuthenticating: action.payload };
+    case AppReducerActionEnum.SET_SETTING:
+      return { ...state, setting: action.payload };
     case AppReducerActionEnum.SET_SHOW_WALLET_BALANCE:
       return { ...state, showWalletBalance: action.payload };
     case AppReducerActionEnum.SET_AUTHENTICATED:

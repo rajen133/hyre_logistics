@@ -3,6 +3,7 @@ import {
   ICommodity,
   ICoupon,
   IDeliveryType,
+  ISetting,
   IUser,
   IVendor,
   UserType,
@@ -18,6 +19,7 @@ export interface IAppState {
   isSuccess: boolean;
   successMessage: string;
   userDetails: IUser;
+  setting: ISetting;
   count?: {
     notificationCount: number;
     threadCount: number;
@@ -58,6 +60,7 @@ export interface IAppContext extends IAppState {
     setError(message: string): void;
     setSuccess(message: string): void;
     getCurrentHandler(): Promise<void>;
+    getSettingsHandler(): Promise<void>;
     getCountHandler(): Promise<void>;
     logoutHandler(userRole?: UserType): Promise<any>;
     clearError(): any;
@@ -67,6 +70,7 @@ export interface IAppContext extends IAppState {
 
 export enum AppReducerActionEnum {
   SET_LOADING = "SET_LOADING",
+  SET_SETTING = "SET_SETTING",
   SET_COUNT = "SET_COUNT",
   SET_SHOW_WALLET_BALANCE = "SET_SHOW_WALLET_BALANCE",
   SET_AUTHENTICATING = "SET_AUTHENTICATING",

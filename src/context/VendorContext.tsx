@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import {
   ICallbackFunction,
   IContext,
@@ -7,6 +7,7 @@ import {
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
+import { OptionContext } from "./OptionContext";
 
 export const VendorContext = createContext<
   IContext<IPaginateData<IVendor>, IVendor>
@@ -36,6 +37,9 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
+  const {
+    handlers: { getVendorOptions },
+  } = useContext(OptionContext);
   const Handlers = {
     async getListHandler(query: any) {
       return getListHandler(ApiUrl.vendor.get_lists, query);
@@ -46,9 +50,21 @@ export default function ContextProvider({ children }) {
 
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(ApiUrl.vendor.put_update, payload, cb);
+        return editHandler(ApiUrl.vendor.put_update, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getVendorOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       } else {
-        return saveHandler(ApiUrl.vendor.post_save, payload, cb);
+        return saveHandler(ApiUrl.vendor.post_save, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getVendorOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       }
     },
     async toggleVisibility(
@@ -62,7 +78,13 @@ export default function ContextProvider({ children }) {
       );
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
-      return deleteHandler(ApiUrl.vendor.delete_remove(id), cb);
+      return deleteHandler(ApiUrl.vendor.delete_remove(id), {
+        ...cb?.onError,
+        onSuccess: async (res) => {
+          await getVendorOptions();
+          typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+        },
+      });
     },
   };
   return (

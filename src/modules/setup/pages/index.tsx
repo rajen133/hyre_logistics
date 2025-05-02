@@ -12,8 +12,10 @@ const UserPage = lazy(() => import("./UserPage"));
 const CustomerPage = lazy(() => import("./CustomerPage"));
 const CommodityPage = lazy(() => import("./CommodityPage"));
 const EditCommodityPage = lazy(() => import("./EditCommodityPage"));
+const EditSettingPage = lazy(() => import("./EditSettingPage"));
 
 export {
+  EditSettingPage,
   CommodityPage,
   EditCommodityPage,
   CustomerPage,

@@ -25,10 +25,11 @@ export interface IInput extends FormikInputType {
     | "checkbox-group"
     | "otp"
     | "number"
+    | "switch"
     | "checkbox";
   options?: ISelectOption[];
   addonAfter?: string;
-  disabled?: boolean,
+  disabled?: boolean;
   radioOptions?: { label: string; value: any }[];
 }
 

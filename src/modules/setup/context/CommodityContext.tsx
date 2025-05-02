@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import {
   IBadge,
   ICallbackFunction,
@@ -8,6 +8,7 @@ import {
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
+import { OptionContext } from "context";
 
 export const CommodityContext = createContext<
   IContext<ICommodity[], ICommodity>
@@ -37,6 +38,9 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
+  const {
+    handlers: { getCommodityOptions },
+  } = useContext(OptionContext);
   const Handlers = {
     async getListHandler(query: any) {
       return getListHandler(ApiUrl.commodity.get_lists, query);
@@ -47,9 +51,21 @@ export default function ContextProvider({ children }) {
 
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(ApiUrl.commodity.put_update, payload, cb);
+        return editHandler(ApiUrl.commodity.put_update, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getCommodityOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       } else {
-        return saveHandler(ApiUrl.commodity.post_save, payload, cb);
+        return saveHandler(ApiUrl.commodity.post_save, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getCommodityOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       }
     },
     async toggleVisibility(
@@ -63,7 +79,13 @@ export default function ContextProvider({ children }) {
       );
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
-      return deleteHandler(ApiUrl.commodity.delete_remove(id), cb);
+      return deleteHandler(ApiUrl.commodity.delete_remove(id), {
+        ...cb?.onError,
+        onSuccess: async (res) => {
+          await getCommodityOptions();
+          typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+        },
+      });
     },
   };
   return (

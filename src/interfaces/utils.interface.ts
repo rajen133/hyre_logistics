@@ -74,3 +74,31 @@ export interface IGetApiQuery {
   savePrevState?: boolean;
   [Key: string]: any;
 }
+
+export interface ISetting {
+  systemOn: boolean;
+  referral: {
+    isActivated: boolean;
+    isUnlimited: boolean;
+    referredPoint: number;
+    referrerPoint: number;
+  };
+  aws: {
+    bucketName: string;
+    emailQueueUrl: string;
+    key: string;
+    region: string;
+    secret: string;
+  };
+  socialMedia: {
+    email: {
+      email: string;
+    };
+    google: { clientSecret: string; clientID: string };
+    twitter: { bearerToken: string; clientID: string; clientSecret: "" };
+  };
+  esewa: {
+    productKey: string;
+    secretKey: string;
+  };
+}

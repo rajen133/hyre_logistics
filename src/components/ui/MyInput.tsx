@@ -1,5 +1,13 @@
 import React from "react";
-import { Input, DatePicker, Select, Radio, Checkbox, InputNumber } from "antd";
+import {
+  Input,
+  DatePicker,
+  Select,
+  Radio,
+  Checkbox,
+  InputNumber,
+  Switch,
+} from "antd";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
@@ -164,6 +172,16 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
           >
             {label}
           </Checkbox>
+        );
+      case "switch":
+        return (
+          <Switch
+            className={"bg-gray-100"}
+            value={!!field?.value}
+            onChange={(checked) => {
+              handleChange(checked);
+            }}
+          />
         );
       default:
         return (

@@ -4,6 +4,7 @@ import {
   ICommodity,
   ICoupon,
   IDeliveryType,
+  ISetting,
   ServiceEnum,
 } from "interfaces";
 import * as yup from "yup";
@@ -39,6 +40,45 @@ export const CommodityFormik = {
   validationSchema: yup.object().shape({
     name: yup.string().required(" "),
   }),
+};
+export const SettingForm = {
+  initialValue: (values?: Partial<ISetting>) => {
+    return {
+      systemOn: values?.systemOn,
+      referral: {
+        isActivated: values?.referral?.isActivated,
+        isUnlimited: values?.referral?.isUnlimited,
+        referredPoint: values?.referral?.referredPoint,
+        referrerPoint: values?.referral?.referrerPoint,
+      },
+      esewa: {
+        productKey: values?.esewa?.productKey,
+        secretKey: values?.esewa?.secretKey,
+      },
+      aws: {
+        bucketName: values?.aws?.bucketName,
+        emailQueueUrl: values?.aws?.emailQueueUrl,
+        key: values?.aws?.key,
+        region: values?.aws?.region,
+        secret: values?.aws?.secret,
+      },
+      socialMedia: {
+        email: {
+          email: values?.socialMedia?.email?.email,
+        },
+        google: {
+          clientSecret: values?.socialMedia?.google?.clientSecret,
+          clientID: values?.socialMedia?.google?.clientID,
+        },
+        twitter: {
+          bearerToken: values?.socialMedia?.twitter?.bearerToken,
+          clientID: values?.socialMedia?.twitter?.clientID,
+          clientSecret: values?.socialMedia?.twitter?.clientSecret,
+        },
+      },
+    };
+  },
+  validationSchema: yup.object().shape({}),
 };
 export const BadgeFormik = {
   initialValue: (values?: Partial<IBadge>) => {

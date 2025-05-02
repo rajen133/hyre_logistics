@@ -13,6 +13,7 @@ import {
   CustomerPage,
   CommodityPage,
   EditCommodityPage,
+  EditSettingPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
@@ -54,7 +55,15 @@ function Index() {
             <UserPage />
           </AccessComponent>
         }
-      />{" "}
+      />
+      <Route
+        path={`settings`}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <EditSettingPage />
+          </AccessComponent>
+        }
+      />
       <Route
         path={`customers`}
         element={

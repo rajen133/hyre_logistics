@@ -1,4 +1,4 @@
-import { ParamsNames, QueryNames, UserType } from "interfaces";
+import { QueryNames, UserType } from "interfaces";
 
 export const PageLinks = {
   deliveryType: {
@@ -6,11 +6,13 @@ export const PageLinks = {
     create: "/setup/delivery-type/create",
     edit: (id: string) => `/setup/delivery-type/edit/${id}`,
   },
-  users: {
-    list: "/setup/users",
-  },
-  customers: {
-    list: "/setup/customers",
+  setup: {
+    setting: "/setup/settings",
+    users: "/setup/users",
+    customers: "/setup/customers",
+    notifications: "/notifications",
+    parcel: "/parcel",
+    shipmentRequest: "/order/shipment-request",
   },
   badge: {
     list: "/setup/badge",
@@ -33,9 +35,6 @@ export const PageLinks = {
     create: "/setup/coupon/create",
     edit: (id: string) => `/setup/coupon/edit/${id}`,
   },
-  parcel: {
-    list: "/parcel",
-  },
   activity: {
     list: "/order/activity",
     waybillDetails: "/order/track",
@@ -53,9 +52,7 @@ export const PageLinks = {
     }) =>
       `/order/support/details?${QueryNames.ORDER_ID}=${ids?.order || ""}&${QueryNames.ACTIVITY_ID}=${ids?.activity || ""}&${QueryNames.THREAD_ID}=${ids?.thread || ""}`, // for sm screen
   },
-  shipmentRequest: {
-    create: "/order/shipment-request",
-  },
+
   order: {
     createFit: "/order/create-fit",
     editFIT: (id: string) => `/order/edit-fit/${id}`,
@@ -76,9 +73,6 @@ export const PageLinks = {
     edit: "/kyc/edit",
     details: (id: string) => `/kyc?${QueryNames.ID}=${id}`, // for lg screen
     details_new: (id: string) => `/kyc/details/${id}`, // for sm screen
-  },
-  notification: {
-    list: "/notifications",
   },
   wallet: {
     transaction: "/wallet/transactions",

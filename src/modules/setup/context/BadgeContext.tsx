@@ -1,7 +1,8 @@
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import { IBadge, ICallbackFunction, IContext, IPaginateData } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
+import { OptionContext } from "context";
 
 export const BadgeContext = createContext<
   IContext<IPaginateData<IBadge>, IBadge>
@@ -31,6 +32,9 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
+  const {
+    handlers: { getBadgeOptions },
+  } = useContext(OptionContext);
   const Handlers = {
     async getListHandler(query: any) {
       return getListHandler(ApiUrl.badge.get_lists, query);
@@ -41,9 +45,21 @@ export default function ContextProvider({ children }) {
 
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(ApiUrl.badge.put_update, payload, cb);
+        return editHandler(ApiUrl.badge.put_update, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getBadgeOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       } else {
-        return saveHandler(ApiUrl.badge.post_save, payload, cb);
+        return saveHandler(ApiUrl.badge.post_save, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getBadgeOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       }
     },
     async toggleVisibility(
@@ -57,7 +73,13 @@ export default function ContextProvider({ children }) {
       );
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
-      return deleteHandler(ApiUrl.badge.delete_remove(id), cb);
+      return deleteHandler(ApiUrl.badge.delete_remove(id), {
+        ...cb?.onError,
+        onSuccess: async (res) => {
+          await getBadgeOptions();
+          typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+        },
+      });
     },
   };
   return (

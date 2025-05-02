@@ -16,7 +16,12 @@ function Init({ children }) {
     isLoading,
     isAuthenticated,
     isAuthenticating,
-    handler: { getCurrentHandler, setAuthenticating, getCountHandler },
+    handler: {
+      getCurrentHandler,
+      setAuthenticating,
+      getCountHandler,
+      getSettingsHandler,
+    },
   } = useAppContext();
   const { currentRole } = useAuthorization();
   const {
@@ -49,7 +54,12 @@ function Init({ children }) {
       const isCargo = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
       await Promise.all([
         ...(isAdmin
-          ? [getBadgeOptions(), getVendorOptions(), getDeliveryTypeOptions()]
+          ? [
+              getBadgeOptions(),
+              getVendorOptions(),
+              getDeliveryTypeOptions(),
+              getSettingsHandler(),
+            ]
           : isAdmin || isCargo
             ? [getDeliveryPartnerOptions(), getDeliveryTypeOptions()]
             : isUser

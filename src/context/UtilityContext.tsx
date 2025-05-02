@@ -6,10 +6,12 @@ import { ApiUrl } from "constant";
 interface IUtilityContext {
   applyReferralHandler(code: string, cb: ICallbackFunction): Promise<void>;
   editMyProfileHandler(payload: any, cb: ICallbackFunction): Promise<void>;
+  editSystemSettingHandler(payload: any, cb: ICallbackFunction): Promise<void>;
 }
 export const UtilityContext = createContext<IUtilityContext>({
   async applyReferralHandler(code, cb) {},
   async editMyProfileHandler(payload, cb) {},
+  async editSystemSettingHandler(payload, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -20,7 +22,10 @@ export default function ContextProvider({ children }) {
       return saveHandler(ApiUrl.referral.post_apply(code), {}, cb);
     },
     editMyProfileHandler: async (payload: any, cb: ICallbackFunction) => {
-      return editHandler(ApiUrl.auth.put_editProfile, payload, cb);
+      return editHandler(ApiUrl.auth.put_profile, payload, cb);
+    },
+    editSystemSettingHandler: async (payload: any, cb: ICallbackFunction) => {
+      return editHandler(ApiUrl.auth.put_setting, payload, cb);
     },
   };
   return (

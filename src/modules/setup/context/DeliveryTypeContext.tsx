@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 import {
   ICallbackFunction,
   IContext,
@@ -7,6 +7,7 @@ import {
 } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
+import { OptionContext } from "context";
 
 export const DeliveryTypeContext = createContext<
   IContext<IPaginateData<IDeliveryType>, IDeliveryType>
@@ -36,6 +37,9 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
+  const {
+    handlers: { getDeliveryTypeOptions },
+  } = useContext(OptionContext);
   const Handlers = {
     async getListHandler(query: any) {
       return getListHandler(ApiUrl.deliveryType.get_lists, query);
@@ -46,9 +50,21 @@ export default function ContextProvider({ children }) {
 
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(ApiUrl.deliveryType.put_update, payload, cb);
+        return editHandler(ApiUrl.deliveryType.put_update, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getDeliveryTypeOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       } else {
-        return saveHandler(ApiUrl.deliveryType.post_save, payload, cb);
+        return saveHandler(ApiUrl.deliveryType.post_save, payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getDeliveryTypeOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+          },
+        });
       }
     },
     async toggleVisibility(
@@ -62,7 +78,13 @@ export default function ContextProvider({ children }) {
       );
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
-      return deleteHandler(ApiUrl.deliveryType.delete_remove(id), cb);
+      return deleteHandler(ApiUrl.deliveryType.delete_remove(id), {
+        ...cb?.onError,
+        onSuccess: async (res) => {
+          await getDeliveryTypeOptions();
+          typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
+        },
+      });
     },
   };
   return (

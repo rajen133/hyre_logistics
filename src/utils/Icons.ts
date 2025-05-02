@@ -5,7 +5,6 @@ import { LuBox, LuDownload } from "react-icons/lu";
 import {
   RiApps2Fill,
   RiCoupon2Line,
-  RiCustomerServiceLine,
   RiDiscountPercentFill,
   RiFlightTakeoffFill,
   RiUserFollowLine,
@@ -13,14 +12,13 @@ import {
 } from "react-icons/ri";
 import { RxHome } from "react-icons/rx";
 import { BiWallet } from "react-icons/bi";
-import { GoCheckCircleFill, GoChevronRight, GoDotFill } from "react-icons/go";
+import { GoChevronRight, GoDotFill } from "react-icons/go";
 import { LiaShoppingCartSolid } from "react-icons/lia";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
   IoAddOutline,
   IoArrowBack,
   IoCaretDown,
-  IoChatbubbleEllipsesOutline,
   IoClose,
   IoFilter,
   IoLocationSharp,
@@ -28,7 +26,6 @@ import {
   IoPrint,
   IoReceiptOutline,
   IoSearch,
-  IoSend,
 } from "react-icons/io5";
 import {
   MdCheckBox,
@@ -40,7 +37,7 @@ import {
 import { VscSettings } from "react-icons/vsc";
 import { FaCheck } from "react-icons/fa6";
 import { FiEdit } from "react-icons/fi";
-import { AiOutlineMenu, AiTwotoneShop } from "react-icons/ai";
+import { AiOutlineSetting, AiTwotoneShop } from "react-icons/ai";
 import {
   IoIosLogOut,
   IoIosRadioButtonOff,
@@ -51,13 +48,7 @@ import {
   IoMdRefresh,
 } from "react-icons/io";
 import { GiWeight } from "react-icons/gi";
-import {
-  FaGoogle,
-  FaInfoCircle,
-  FaMagento,
-  FaRegUserCircle,
-  FaUser,
-} from "react-icons/fa";
+import { FaGoogle, FaInfoCircle, FaUser } from "react-icons/fa";
 import { PiCoins, PiHandWithdraw, PiStrategy } from "react-icons/pi";
 import {
   TbArrowBadgeUp,
@@ -77,6 +68,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return GoDotFill;
     case AppIconType.DISCOUNT:
       return RiDiscountPercentFill;
+    case AppIconType.SETTING:
+      return AiOutlineSetting;
     case AppIconType.DOWN:
       return IoCaretDown;
     case AppIconType.FILTER:

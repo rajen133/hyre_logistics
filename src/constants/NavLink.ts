@@ -24,7 +24,7 @@ export const NavLink: INavigationItem[] = [
   },
   {
     name: "New",
-    path: PageLinks.shipmentRequest.create,
+    path: PageLinks.setup.shipmentRequest,
     icon: AppIconType.ADD_BOX,
     showInMenu: true,
     canAccessBy: UserType.USER,
@@ -88,9 +88,15 @@ export const NavLink: INavigationItem[] = [
   },
   {
     name: "Manage Users",
-    path: PageLinks.users.list,
+    path: PageLinks.setup.users,
     canAccessBy: UserType.HYRE,
     icon: AppIconType.CUSTOMER,
+  },
+  {
+    name: "System Setting",
+    path: PageLinks.setup.setting,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.SETTING,
   },
   {
     name: "Manage Vendor",
@@ -100,7 +106,7 @@ export const NavLink: INavigationItem[] = [
   },
   {
     name: "Manage Customers",
-    path: PageLinks.customers.list,
+    path: PageLinks.setup.customers,
     canAccessBy: UserType.HYRE,
     icon: AppIconType.CUSTOMER,
   },

@@ -1,10 +1,5 @@
 import React, { useEffect } from "react";
-import {
-  AppIconType,
-  IWallet,
-  UserType,
-  WalletOwnerTypeEnum,
-} from "interfaces";
+import { AppIconType, IWallet, WalletOwnerTypeEnum } from "interfaces";
 import { commaSeparator, getIconsHandler } from "utils";
 import moment from "moment";
 import WalletBG from "assets/walletbg.jpg";
