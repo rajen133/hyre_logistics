@@ -10,7 +10,7 @@ function FindRateComponent() {
   const navigate = useNavigate();
   const onSubmit = (values: any) => {
     navigate({
-      pathname: PageLinks.shipmentRequest.create,
+      pathname: PageLinks.setup.shipmentRequest,
       search: `${QueryNames.DESTINATION}=${values?.destinationCountry}&${QueryNames.SOURCE}=${values?.sourceCountry}`,
     });
   };

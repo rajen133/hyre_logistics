@@ -11,7 +11,6 @@ export const PageLinks = {
     users: "/setup/users",
     customers: "/setup/customers",
     notifications: "/notifications",
-    parcel: "/parcel",
     shipmentRequest: "/order/shipment-request",
   },
   badge: {

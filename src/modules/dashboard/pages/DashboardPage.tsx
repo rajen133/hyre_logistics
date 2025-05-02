@@ -31,7 +31,7 @@ function DashboardPage() {
             </div>
           </div>
           <div
-            onClick={() => navigate(PageLinks.notification.list)}
+            onClick={() => navigate(PageLinks.setup.notifications)}
             className={
               "relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"
             }
