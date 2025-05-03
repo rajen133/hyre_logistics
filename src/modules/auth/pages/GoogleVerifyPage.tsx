@@ -1,14 +1,8 @@
-import React, { useContext, useEffect } from "react";
-import { MyButton, MyInput } from "components";
-import { Form, Formik } from "formik";
-import { AppIconType, QueryNames, UserType } from "interfaces";
-import { AuthContext } from "../context";
+import React, { useEffect } from "react";
+import { UserType } from "interfaces";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLinks } from "constant";
-import * as yup from "yup";
-import Logo from "assets/logo.jpg";
-import { useAuthorization } from "hooks";
-import { capitalizeFirstLetter, setAccessToken, setRefreshToken } from "utils";
+import { setAccessToken, setRefreshToken } from "utils";
 import { useAppContext } from "context";
 
 function GoogleVerifyPage() {
@@ -33,7 +27,7 @@ function GoogleVerifyPage() {
     })();
   }, [accessToken, refreshToken, isSignup, userType]);
 
-  return <div></div>;
+  return <></>;
 }
 
 export default GoogleVerifyPage;

@@ -127,7 +127,7 @@ function RefundPage() {
               name={"Activity"}
               size={"middle"}
               variant={"outlined"}
-              onClick={() => goToActivityDetails(record?.activityID)} // TODO: replace with order id
+              onClick={() => goToActivityDetails(record?.activityID)}
               iconType={AppIconType.PARCEL}
             />{" "}
             {record?.settlementTxnID && (

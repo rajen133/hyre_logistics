@@ -69,7 +69,6 @@ function EditBadgePage() {
                 inputType={"text-area"}
                 placeholder={"Write about delivery type"}
               />
-              {/*  TODO: icon*/}
               <div className={"flex flex-col gap-2"}>
                 <span>Benchmark</span>
                 <FieldArray

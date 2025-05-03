@@ -45,11 +45,7 @@ const RatingCard = ({ details }: { details: IOrder }) => {
   const shouldShowForm =
     (isUser && !isRatedByUser) || (isVendor && !isRatedByVendor);
 
-  const ratingSource = isUser
-    ? ratingDetails?.customer
-    : isVendor
-      ? ratingDetails?.vendor
-      : null;
+  const ratingSource = isUser ? ratingDetails?.customer : null;
 
   const renderAdminView = () => (
     <>
@@ -88,7 +84,7 @@ const RatingCard = ({ details }: { details: IOrder }) => {
           rating={ratingSource?.rating}
           reviews={ratingSource?.reviews}
         />
-      ) : isAdmin ? (
+      ) : isAdmin || isVendor ? (
         renderAdminView()
       ) : undefined}
     </div>

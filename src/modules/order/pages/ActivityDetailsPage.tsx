@@ -1,24 +1,17 @@
 import React, { useContext, useEffect, useState } from "react";
 import { EmptyMessageComponent, MyButton, PageTemplate } from "components";
 import { ActivityContext } from "../context";
-import { OrderContext, RatingContext } from "context";
+import { OrderContext } from "context";
 import {
   AppIconType,
   IOrder,
-  PackageStatusEnum,
   ParamsNames,
   QueryNames,
-  ServiceEnum,
   UserType,
 } from "interfaces";
-import { getIconsHandler, ReviewLabel } from "utils";
+import { getIconsHandler } from "utils";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import {
-  useApiManager,
-  useAuthorization,
-  useQueryParams,
-  useScreenSize,
-} from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   ApplyCouponForm,
   BillingDetailsComponent,
@@ -26,7 +19,7 @@ import {
   TimelineComponent,
 } from "../components";
 import { PageLinks } from "constant";
-import { Popover, Rate, Skeleton } from "antd";
+import { Popover, Skeleton } from "antd";
 import {
   AddressLabelReport,
   BoxLabelReport,
@@ -35,8 +28,6 @@ import {
 } from "../reports";
 import VendorAndTripDetails from "../components/VendorAndTripDetailsComponent";
 import { getEditableFields } from "../helpers";
-import { Form, Formik } from "formik";
-
 function ActivityDetailsPage() {
   const params = useParams<ParamsNames>();
   const [query] = useSearchParams();
@@ -134,7 +125,6 @@ function ActivityDetailsPage() {
                 <PackageDetails details={details} id={ID} />
               )}
               <RatingComponent details={details} />
-
               <VendorAndTripDetails details={details} />
             </div>
             <div

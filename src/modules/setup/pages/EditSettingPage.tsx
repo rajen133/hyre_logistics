@@ -137,7 +137,7 @@ function EditSettingPage() {
                     inputSize={"middle"}
                     inputType={"password"}
                     placeholder={"eg: xyasasd asdfyasdfn asdhf"}
-                    name={"esewa.productKey"}
+                    name={"esewa.secretKey"}
                   />
                 }
                 description={

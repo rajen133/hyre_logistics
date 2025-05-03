@@ -102,7 +102,7 @@ function ActivityPage() {
           savePrevState,
           havePagination: true,
           ...(activeOrderType !== OrderType.ALL
-            ? { isFit: activeOrderType === OrderType.FIT }
+            ? { isFIT: activeOrderType === OrderType.FIT }
             : {}),
         };
         if (isUser) {

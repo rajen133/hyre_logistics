@@ -28,7 +28,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   return (
     <div className="bg-white rounded-3xl  p-4 flex flex-col gap-4 text-gray-900">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-start">
         <div className="flex flex-col items-start gap-1">
           <span className="text-xs text-gray-400 tracking-wide">
             WAYBILL NUMBER
@@ -46,7 +46,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         </div>
         <div className={"flex flex-col items-end gap-2"}>
           <div
-            className={`text-sm font-medium px-3 py-1 rounded-full shadow-sm`}
+            className={`text-xs font-medium px-3 py-1 rounded-full shadow-sm`}
             style={{
               backgroundColor: getPackageStatusColor(details?.status),
               color: "white",
