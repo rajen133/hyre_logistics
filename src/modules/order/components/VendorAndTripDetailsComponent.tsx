@@ -16,17 +16,18 @@ import { PackageEditComponent } from "./index";
 const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
   const {
+    isAuthenticated,
     handler: { setSuccess },
   } = useAppContext();
   const { isUser } = useAuthorization();
-  const showUserDetails = !isUser && !details?.isFIT;
-  const showParcelInfo = !details?.isFIT;
+  const showUserDetails = !isUser && !details?.isFIT && isAuthenticated;
+  const showParcelInfo = !details?.isFIT && isAuthenticated;
   const showPickupAgentInfo =
     details?.pickupAgent?.name || details?.pickupAgent?.vendor?.legalName;
-  const showOrderDetails = !isUser;
-  const showInvoiceDetails = !isUser;
+  const showOrderDetails = !isUser && isAuthenticated;
+  const showInvoiceDetails = !isUser && isAuthenticated;
   return (
-    <div className="bg-white rounded-3xl  p-4 flex flex-col gap-4 text-gray-900">
+    <div className="bg-white rounded-3xl  p-4 flex flex-col gap-4 text-gray-900 w-full">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div className="flex flex-col items-start gap-1">
@@ -58,7 +59,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
       </div>
 
       {/* Pickup Info */}
-      <div className={"flex flex-col gap-1"}>
+      <div className={"flex flex-col gap-1 "}>
         <div className={"flex items-center justify-between"}>
           <span className="text-base font-semibold">Pickup Details</span>
           <PackageEditComponent editType={"pickupDetails"} details={details} />

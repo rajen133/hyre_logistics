@@ -101,7 +101,7 @@ const TimelineComponent = ({
                     <span className={"text-black"}>
                       {capitalizeFirstLetter(e?.status)}
                     </span>
-                    {!isUser && (
+                    {!isUser && !viewableOnly && (
                       <EditTimeLineModal
                         orderDetails={details}
                         timelineDetails={e}
