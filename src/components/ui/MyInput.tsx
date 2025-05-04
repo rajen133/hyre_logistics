@@ -8,6 +8,7 @@ import {
   InputNumber,
   Switch,
 } from "antd";
+import PhoneInput from "react-phone-input-2";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
@@ -183,12 +184,39 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
             }}
           />
         );
+      case "phone":
+        return (
+          <PhoneInput
+            containerClass="w-full border-red-500"
+            inputStyle={{
+              height:
+                inputSize == "small"
+                  ? "27px"
+                  : inputSize == "middle"
+                    ? "32px"
+                    : "42px",
+              width: "100%",
+              borderColor: isError ? "red" : undefined,
+            }}
+            dropdownStyle={{
+              outlineColor: isError ? "red" : undefined,
+            }}
+            buttonStyle={{
+              borderColor: isError ? "red" : undefined,
+            }}
+            disableCountryCode
+            enableSearch
+            country={"np"}
+            value={field?.value}
+            onChange={(phone) => handleChange(phone)}
+          />
+        );
       default:
         return (
           <Input
             {...field}
             {...props}
-            className={`${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
+            className={` ${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={variant}

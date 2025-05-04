@@ -26,7 +26,8 @@ export interface IInput extends FormikInputType {
     | "otp"
     | "number"
     | "switch"
-    | "checkbox";
+    | "checkbox"
+    | "phone";
   options?: ISelectOption[];
   addonAfter?: string;
   disabled?: boolean;

@@ -82,10 +82,12 @@ function EditVendorForm() {
             <MyInput
               name={"phone"}
               label={"Phone"}
+              inputType={"phone"}
               placeholder={"Eg: 9844111111"}
               isRequired
             />{" "}
             <MyInput
+              inputType={"phone"}
               name={"secondaryPhone"}
               label={"Secondary phone"}
               placeholder={"Eg: 9844111111"}

@@ -124,10 +124,12 @@ export function ConsigneeForm() {
         <MyInput
           name={`consignee.phone`}
           isRequired
+          inputType={"phone"}
           placeholder={"Enter phone"}
           label={"Phone"}
         />
         <MyInput
+          inputType={"phone"}
           name={`consignee.secondaryPhone`}
           placeholder={"Enter secondary phone"}
           label={"Secondary phone"}
@@ -182,6 +184,7 @@ export function ShipperForm() {
       <MyInput
         name={`shipper.phone`}
         isRequired
+        inputType={"phone"}
         placeholder={"Enter phone"}
         label={"Contact"}
       />
@@ -224,6 +227,7 @@ export function PickupAgentForm() {
       <MyInput
         name={"phone"}
         isRequired
+        inputType={"phone"}
         label={"Phone"}
         placeholder={"Enter phone"}
       />
