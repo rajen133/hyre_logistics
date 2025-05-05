@@ -2,30 +2,43 @@ import { useState, useEffect } from "react";
 import { Rate } from "antd";
 import { UserIconPlaceholder } from "components";
 import ViewFile from "./ViewFile";
+import { UserType } from "interfaces";
+import { useAppContext } from "context";
+import { useAuthorization, useQueryParams } from "hooks";
+import { PageLinks } from "constant";
 
 export default function UserProfileCard({
   name,
   profile,
   rating,
   title,
-  hideProfile,
   textClassName,
+  link,
+  hideProfile,
 }: {
   name: { first?: string; last?: string };
   profile?: string;
   rating?: number;
   textClassName?: string;
-  hideProfile?: boolean;
   title?: string;
-  allowMultiLine?: boolean;
+  hideProfile?: boolean;
+  link?: {
+    type: UserType;
+    userId: string;
+  };
 }) {
+  const { isAdmin, isVendor } = useAuthorization();
   const [errorOnLoadingImage, setErrorLoadingImage] = useState(false);
 
   const fullName = `${name?.first || ""} ${name?.last || ""}`.trim();
 
+  const isLinkable = (isAdmin || isVendor) && link?.userId;
+  const { goToWithReturnUrl } = useQueryParams();
   return (
     <div className=" flex items-center space-x-3">
-      {!profile || errorOnLoadingImage ? (
+      {hideProfile ? (
+        <></>
+      ) : !profile || errorOnLoadingImage ? (
         <UserIconPlaceholder />
       ) : (
         <ViewFile
@@ -36,8 +49,16 @@ export default function UserProfileCard({
         />
       )}
       <div className={"flex flex-col"}>
-        <span className={`text-base font-medium ${textClassName}`}>
-          {name?.first || ""} {name?.last || ""}
+        <span
+          onClick={() =>
+            isLinkable &&
+            goToWithReturnUrl(
+              PageLinks.dashboard.userProfile(link?.type, link?.userId),
+            )
+          }
+          className={`text-base font-medium ${textClassName} ${isLinkable && "cursor-pointer text-blue-500 hover:underline"}`}
+        >
+          {fullName}
         </span>
         {title && <span className={"text-xs text-ash-500"}>{title}</span>}
         {rating && <Rate className={"text-[12px]"} allowHalf value={rating} />}

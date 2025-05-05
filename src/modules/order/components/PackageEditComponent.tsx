@@ -9,7 +9,7 @@ import {
   ShipperForm,
 } from "./Forms";
 import { getEditableFields } from "../helpers";
-import { OrderContext } from "context";
+import { OrderContext, useAppContext } from "context";
 import {
   AssignRiderValidationSchema,
   AssignRiderValues,
@@ -33,6 +33,7 @@ interface IProps {
 function PackageEditComponent({ details, editType }: IProps) {
   const [isOpen, setOpen] = useState(false);
   const { editHandler, getDetailsHandler } = useContext(OrderContext);
+  const { isAuthenticated } = useAppContext();
   const {
     isConsigneeEditable,
     isShipperEditable,
@@ -45,7 +46,7 @@ function PackageEditComponent({ details, editType }: IProps) {
         return {
           Element: <ConsigneeForm />,
           title: "Edit Receiver",
-          isEditable: isConsigneeEditable,
+          isEditable: isConsigneeEditable && isAuthenticated,
           initialValue: ConsigneeValues(details?.consignee),
           validationSchema: ConsigneeValidationSchema,
         };
@@ -53,7 +54,7 @@ function PackageEditComponent({ details, editType }: IProps) {
         return {
           Element: <ShipperForm />,
           title: "Edit Sender",
-          isEditable: isShipperEditable,
+          isEditable: isShipperEditable && isAuthenticated,
           initialValue: ShipperValues(details?.shipper),
           validationSchema: ShipperValidationSchema,
         };
@@ -61,7 +62,7 @@ function PackageEditComponent({ details, editType }: IProps) {
         return {
           Element: <PickupDetailsForm />,
           title: "Edit Pickup",
-          isEditable: isPickupDetailsEditable,
+          isEditable: isPickupDetailsEditable && isAuthenticated,
           initialValue: PickupDetailsValues({
             isSelfDrop: details?.isSelfDrop,
             pickupTimeSlot: details?.pickupTimeSlot,
@@ -74,7 +75,7 @@ function PackageEditComponent({ details, editType }: IProps) {
         return {
           Element: <PickupAgentForm />,
           title: "Edit Pickup Agent",
-          isEditable: isAssignedRiderEditable,
+          isEditable: isAssignedRiderEditable && isAuthenticated,
           initialValue: AssignRiderValues(details?.pickupAgent),
           validationSchema: AssignRiderValidationSchema,
         };

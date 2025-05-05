@@ -12,7 +12,7 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 
-import { useQueryParams } from "hooks";
+import { useAuthorization, useQueryParams } from "hooks";
 import {
   CustomerContext,
   KycContext,
@@ -59,6 +59,7 @@ function ProfilePage() {
   const id = params.ID;
   const { getResponsiveBackLink } = useQueryParams();
   const [isLoading, setLoading] = useState(false);
+  const { isAdmin } = useAuthorization();
   const [activeTab, setActiveTab] = useState<Tabs>(Tabs.KYC);
   const { getListHandler: getTransactionHandler } =
     useContext(TransactionContext);
@@ -77,21 +78,25 @@ function ProfilePage() {
     getListHandler: getReceivedRatingHandler,
     getGivenRatingHandler,
   } = useContext(RatingContext);
-  const isUser = userType == UserType.USER;
+  const isUserProfileView = userType == UserType.USER;
   useEffect(() => {
     (async () => {
       const query = {
-        ...(isUser ? { customerID: id } : { vendorID: id }),
+        ...(isUserProfileView ? { customerID: id } : { vendorID: id }),
         havePagination: true,
       };
       setLoading(true);
       await Promise.all([
-        getAverageRatingHandler(query),
         getOrdersHandler(query),
-        getTransactionHandler(query),
-        getReceivedRatingHandler(query),
-        getGivenRatingHandler(query),
-        ...(isUser
+        getAverageRatingHandler(query),
+        ...(isAdmin
+          ? [
+              getGivenRatingHandler(query),
+              getReceivedRatingHandler(query),
+              getTransactionHandler(query),
+            ]
+          : []),
+        ...(isUserProfileView
           ? [getKYCDetails({ customerID: id }), getCustomerDetailsHandler(id)]
           : [getVendorDetailsHandler(id)]),
       ]);
@@ -108,7 +113,11 @@ function ProfilePage() {
         transparentPage
         backLink={getResponsiveBackLink()}
         title={
-          isLoading ? "Profile" : isUser ? "User Profile" : "Vendor Profile"
+          isLoading
+            ? "Profile"
+            : isUserProfileView
+              ? "User Profile"
+              : "Vendor Profile"
         }
       >
         <div
@@ -136,10 +145,10 @@ function ProfilePage() {
               setActiveTab={(value: any) => setActiveTab(value)}
               tabs={[
                 {
-                  label: isUser ? "KYC" : "Profile",
+                  label: isUserProfileView ? "KYC" : "Profile",
                   key: Tabs.KYC,
                 },
-                {
+                isAdmin && {
                   label: "Transactions",
                   key: Tabs.TRANSACTIONS,
                 },
@@ -147,32 +156,32 @@ function ProfilePage() {
                   label: "Orders",
                   key: Tabs.ORDERS,
                 },
-                {
+                isAdmin && {
                   label: "Review Received",
                   key: Tabs.REVIEW_RECEIVED,
                 },
-                {
+                isAdmin && {
                   label: "Review Provided",
                   key: Tabs.REVIEW_GIVEN,
                 },
-              ]}
+              ]?.filter((e) => e)}
             />
           </div>
 
           {activeTab === Tabs.TRANSACTIONS ? (
             <TransactionTab />
           ) : activeTab === Tabs.ORDERS ? (
-            <OrderTab isUser={isUser} id={id} />
+            <OrderTab isUser={isUserProfileView} id={id} />
           ) : activeTab === Tabs.KYC ? (
             <KYCTab
               vendorDetails={vendorDetails}
-              isUser={isUser}
+              isUser={isUserProfileView}
               kycDetails={kycDetails}
             />
           ) : (
             <RatingTab
               showGivenRating={activeTab == Tabs.REVIEW_GIVEN}
-              isUser={isUser}
+              isUser={isUserProfileView}
               id={id}
             />
           )}
@@ -185,11 +194,7 @@ function ProfilePage() {
 const TransactionTab = () => {
   const navigate = useNavigate();
   const TableColumns = TransactionTableColumn();
-  const {
-    getListHandler: getTransactionHandler,
-    lists: transactions,
-    isLoading,
-  } = useContext(TransactionContext);
+  const { lists: transactions, isLoading } = useContext(TransactionContext);
   return (
     <MyTable
       onRowClickHandler={(data, index) => {

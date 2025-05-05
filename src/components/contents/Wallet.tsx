@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useContext, useEffect } from "react";
 import { AppIconType, IWallet, WalletOwnerTypeEnum } from "interfaces";
 import { commaSeparator, getIconsHandler } from "utils";
 import moment from "moment";
@@ -6,7 +6,9 @@ import WalletBG from "assets/walletbg.jpg";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import { useApiManager } from "hooks";
-import { useAppContext } from "context";
+import { useAppContext, WalletContext } from "context";
+import { MyButton } from "components";
+import { Skeleton } from "antd";
 
 function Wallet({
   wallet,
@@ -30,8 +32,12 @@ function Wallet({
     showWalletBalance,
     handler: { setShowWalletBalance },
   } = useAppContext();
-  const { getCustomerWalletDetailsHandler, customerWalletDetails } =
-    useApiManager();
+  const { getMyWalletHandler } = useContext(WalletContext);
+  const {
+    getCustomerWalletDetailsHandler,
+    customerWalletDetails,
+    isCustomerWalletDetailsLoading,
+  } = useApiManager();
 
   const walletDetails = ownerId ? customerWalletDetails : wallet;
 
@@ -79,33 +85,49 @@ function Wallet({
       style={{
         backgroundImage: `url(${WalletBG})`,
       }}
-      className="relative flex bg-no-repeat  select-none bg-center bg-cover flex-col gap-5 p-5  rounded-3xl text-black"
+      className="relative flex flex-col justify-between bg-no-repeat  select-none bg-center bg-cover  gap-5 p-5  rounded-3xl text-black h-[140px]"
     >
-      <div className={"flex items-center gap-2"}>
-        <WalletIcon className={"text-2xl"} />
-        <span className="text-lg">Hyre Balance</span>
+      <div className={"flex items-center justify-between"}>
+        <div className={"flex items-center gap-2"}>
+          <WalletIcon className={"text-2xl"} />
+          <span className="text-lg">Hyre Balance</span>
+        </div>
+        {isMyWallet && (
+          <MyButton
+            onClick={() => getMyWalletHandler()}
+            size={"small"}
+            iconType={AppIconType.REFRESH}
+            variant={"text"}
+          />
+        )}
       </div>
       <div className={"flex items-end justify-between"}>
         <div
           className={"flex flex-col cursor-pointer"}
           onClick={() => setShowWalletBalance(!showWalletBalance)}
         >
-          <span className="text-3xl font-bold">
-            <span className={"text-xl"}>NPR</span>{" "}
-            <span>
-              {showWalletBalance
-                ? commaSeparator(walletDetails?.availableBalance || 0.0)
-                : "XXX"}
-            </span>
-          </span>
-          <span className="text-xs">
-            Last updated:{" "}
-            {walletDetails?.lastBalanceAddedAt
-              ? moment(walletDetails?.lastBalanceAddedAt).format(
-                  "YYYY-MM-DD hh:mm A",
-                )
-              : "N/A"}
-          </span>
+          {isCustomerWalletDetailsLoading || isLoading ? (
+            <Skeleton.Input size={"large"} active />
+          ) : (
+            <>
+              <span className="text-3xl font-bold">
+                <span className={"text-xl"}>NPR</span>{" "}
+                <span>
+                  {showWalletBalance
+                    ? commaSeparator(walletDetails?.availableBalance || 0.0)
+                    : "XXX"}
+                </span>
+              </span>
+              <span className="text-xs">
+                Last updated:{" "}
+                {walletDetails?.lastBalanceAddedAt
+                  ? moment(walletDetails?.lastBalanceAddedAt).format(
+                      "YYYY-MM-DD hh:mm A",
+                    )
+                  : "N/A"}
+              </span>
+            </>
+          )}
         </div>
         {isMyWallet && (
           <div

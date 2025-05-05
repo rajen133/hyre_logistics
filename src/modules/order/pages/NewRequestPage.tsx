@@ -185,6 +185,7 @@ function RequestCheckoutModal() {
               <span className={"text-lg font-medium"}>Pickup Details</span>
               <MyInput
                 isRequired
+                inputType={"phone"}
                 name={"shipper.phone"}
                 label={"Phone number"}
                 placeholder={"Phone number"}

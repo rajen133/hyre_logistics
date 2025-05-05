@@ -1,5 +1,5 @@
 import React from "react";
-import { AppIconType, IOrder, KycStatusEnum } from "interfaces";
+import { AppIconType, IOrder, KycStatusEnum, UserType } from "interfaces";
 import {
   capitalizeFirstLetter,
   getAddressHandler,
@@ -16,17 +16,18 @@ import { PackageEditComponent } from "./index";
 const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
   const {
+    isAuthenticated,
     handler: { setSuccess },
   } = useAppContext();
-  const { isUser } = useAuthorization();
-  const showUserDetails = !isUser && !details?.isFIT;
-  const showParcelInfo = !details?.isFIT;
+  const { isUser, isAdmin } = useAuthorization();
+  const showUserDetails = !isUser && !details?.isFIT && isAuthenticated;
+  const showParcelInfo = !details?.isFIT && isAuthenticated;
   const showPickupAgentInfo =
     details?.pickupAgent?.name || details?.pickupAgent?.vendor?.legalName;
-  const showOrderDetails = !isUser;
-  const showInvoiceDetails = !isUser;
+  const showOrderDetails = !isUser && isAuthenticated;
+  const showInvoiceDetails = !isUser && isAuthenticated;
   return (
-    <div className="bg-white rounded-3xl  p-4 flex flex-col gap-4 text-gray-900">
+    <div className="bg-white rounded-3xl  p-4 flex flex-col gap-4 text-gray-900 w-full">
       {/* Header */}
       <div className="flex justify-between items-start">
         <div className="flex flex-col items-start gap-1">
@@ -58,7 +59,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
       </div>
 
       {/* Pickup Info */}
-      <div className={"flex flex-col gap-1"}>
+      <div className={"flex flex-col gap-1 "}>
         <div className={"flex items-center justify-between"}>
           <span className="text-base font-semibold">Pickup Details</span>
           <PackageEditComponent editType={"pickupDetails"} details={details} />
@@ -108,6 +109,10 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         <div className={"flex flex-col gap-2"}>
           <span className="text-base font-semibold ">User Details</span>
           <UserProfileCard
+            link={{
+              userId: details?.customer?._id,
+              type: UserType.USER,
+            }}
             name={details?.customer?.name}
             title={
               details?.customer?.kycStatus == KycStatusEnum.VERIFIED
@@ -249,7 +254,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         <span className="text-base font-semibold mb-2 block">
           Courier Company
         </span>
-        <div className="flex items-start gap-4">
+        <div className="flex items-center gap-4">
           <div className="h-10 w-10 flex items-center justify-center rounded-md overflow-hidden">
             <ViewFile
               canPreview={false}
@@ -261,12 +266,19 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
             <span className="text-xs text-red-500">
               {details?.deliveryType?.name}
             </span>
-            <span className="text-sm font-bold">
-              {details?.vendor?.legalName || details?.vendor?.name}
-            </span>
-            <span className="text-xs text-gray-500">
-              {getAddressHandler(details?.vendor?.address)}
-            </span>
+            <UserProfileCard
+              link={
+                isAdmin && {
+                  userId: details?.vendor?._id,
+                  type: UserType.INTERNATIONAL_CARGO_VENDOR,
+                }
+              }
+              hideProfile
+              name={{
+                first: details?.vendor?.legalName || details?.vendor?.name,
+              }}
+              title={getAddressHandler(details?.vendor?.address)}
+            />
           </div>
         </div>
       </div>
