@@ -407,6 +407,7 @@ const UserDetails = ({
   averageRating?: number;
 }) => {
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const { isAdmin } = useAuthorization();
   const isCustomer = userType == UserType.USER;
   const details = (() => {
     return {
@@ -465,13 +466,17 @@ const UserDetails = ({
           </div>
         </div>
       </div>
-      <Wallet
-        ownerId={id}
-        ownerType={
-          isCustomer ? WalletOwnerTypeEnum.CUSTOMER : WalletOwnerTypeEnum.VENDOR
-        }
-        type={"summery"}
-      />
+      {isAdmin && (
+        <Wallet
+          ownerId={id}
+          ownerType={
+            isCustomer
+              ? WalletOwnerTypeEnum.CUSTOMER
+              : WalletOwnerTypeEnum.VENDOR
+          }
+          type={"summery"}
+        />
+      )}
     </div>
   );
 };
