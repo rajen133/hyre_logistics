@@ -59,50 +59,59 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
       </div>
 
       {/* Pickup Info */}
-      <div className={"flex flex-col gap-1 "}>
-        <div className={"flex items-center justify-between"}>
-          <span className="text-base font-semibold">Pickup Details</span>
-          <PackageEditComponent editType={"pickupDetails"} details={details} />
-        </div>
-        <div className="grid grid-cols-2 text-sm text-gray-700">
-          <div>
-            <span className="text-xs text-gray-400">Pickup</span>
+      {isAuthenticated && (
+        <div className={"flex flex-col gap-1 "}>
+          <div className={"flex items-center justify-between"}>
+            <span className="text-base font-semibold">Pickup Details</span>
+            <PackageEditComponent
+              editType={"pickupDetails"}
+              details={details}
+            />
+          </div>
+          <div className="grid grid-cols-2 text-sm text-gray-700">
             <div>
-              {details?.isSelfDrop
-                ? "Self Drop"
-                : moment(details?.pickupTimeSlot).format("YYYY-MM-DD")}
-            </div>
-          </div>
-          <div>
-            <span className="text-xs text-gray-400">Contact</span>
-            <div>{details?.shipper?.phone || "N/A"}</div>
-          </div>
-          <div>
-            <span className="text-xs text-gray-400">Address</span>
-            <div>{details?.shipper?.address || "N/A"}</div>
-          </div>
-          <div>
-            <span className="text-xs text-gray-400">Special Instruction</span>
-            <div>{details?.specialInstructionByCustomer || "N/A"}</div>
-          </div>
-        </div>
-        {/* Parcel Info */}
-        {showParcelInfo && (
-          <div className={"flex items-center gap-2 border p-2 rounded-md mt-2"}>
-            <div className={"bg-ash-50 rounded-full p-1 text-red-500"}>
-              <ParcelIcon />
-            </div>
-            <div className={"flex items-center gap-2"}>
-              <span>
-                {details?.itemsCustomer?.map((e) => e?.description).join(", ")}
-              </span>
-              <div className="text-xs text-gray-400">
-                Approx. weight: {details?.itemsCustomer?.[0]?.weight} K.G.
+              <span className="text-xs text-gray-400">Pickup</span>
+              <div>
+                {details?.isSelfDrop
+                  ? "Self Drop"
+                  : moment(details?.pickupTimeSlot).format("YYYY-MM-DD")}
               </div>
             </div>
+            <div>
+              <span className="text-xs text-gray-400">Contact</span>
+              <div>{details?.shipper?.phone || "N/A"}</div>
+            </div>
+            <div>
+              <span className="text-xs text-gray-400">Address</span>
+              <div>{details?.shipper?.address || "N/A"}</div>
+            </div>
+            <div>
+              <span className="text-xs text-gray-400">Special Instruction</span>
+              <div>{details?.specialInstructionByCustomer || "N/A"}</div>
+            </div>
           </div>
-        )}
-      </div>
+          {/* Parcel Info */}
+          {showParcelInfo && (
+            <div
+              className={"flex items-center gap-2 border p-2 rounded-md mt-2"}
+            >
+              <div className={"bg-ash-50 rounded-full p-1 text-red-500"}>
+                <ParcelIcon />
+              </div>
+              <div className={"flex items-center gap-2"}>
+                <span>
+                  {details?.itemsCustomer
+                    ?.map((e) => e?.description)
+                    .join(", ")}
+                </span>
+                <div className="text-xs text-gray-400">
+                  Approx. weight: {details?.itemsCustomer?.[0]?.weight} K.G.
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/*User details*/}
       {showUserDetails && (

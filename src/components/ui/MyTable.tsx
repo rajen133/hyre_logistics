@@ -5,6 +5,7 @@ import { PAGE_SIZE } from "constant";
 interface IProps {
   columns: ITableColumns<any>[];
   data: any[];
+  virtual?: boolean;
   isLoading?: boolean;
   hideHeader?: boolean;
   onRowClickHandler?: (data: any, index: number) => void;
@@ -17,6 +18,7 @@ interface IProps {
 function MyTable({
   columns,
   data,
+  virtual,
   isLoading,
   onRowClickHandler,
   hideHeader,
@@ -28,12 +30,14 @@ function MyTable({
   return (
     <div className={"flex flex-col gap-2"}>
       <Table
+        virtual={virtual}
         rowHoverable
         onRow={(data, index) => {
           return {
             onClick: () => onRowClick(data, index),
           };
         }}
+        scroll={virtual && { x: 2000, y: 400 }}
         showHeader={!hideHeader}
         loading={isLoading}
         columns={columns}

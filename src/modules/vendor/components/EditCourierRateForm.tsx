@@ -322,59 +322,6 @@ const InputFormComponent = ({
         />
       </div>
 
-      {/* Benefits Section */}
-      <FieldArray
-        name={`${formIndexName}.benefits`}
-        render={({ insert, remove, push }) => {
-          const benefits = selectedDeliveryDetail?.benefits ?? [];
-
-          return (
-            <div className="flex flex-col gap-2">
-              {benefits?.length > 0 && (
-                <>
-                  <span className="text-[1rem] font-bold">Benefits</span>
-                  <div className="grid grid-cols-=1 sm:grid-cols-2  gap-2">
-                    {benefits.map((_, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center gap-2 w-full"
-                      >
-                        <div className="flex-1">
-                          <MyInput
-                            disabled={viewOnly}
-                            name={`${formIndexName}.benefits.${index}`}
-                            placeholder={`Benefit ${index + 1}`}
-                            className="w-full"
-                          />
-                        </div>
-                        {!viewOnly && (
-                          <MyButton
-                            iconType={AppIconType.DELETE}
-                            color="danger"
-                            variant="outlined"
-                            onClick={() => remove(index)}
-                          />
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-              {!viewOnly && (
-                <MyButton
-                  iconType={AppIconType.ADD}
-                  size={"middle"}
-                  name="Benefit"
-                  variant="outlined"
-                  onClick={() => push("")}
-                  className="self-start"
-                />
-              )}
-            </div>
-          );
-        }}
-      />
-
       {/* Rate Slab Table */}
       <FieldArray
         name={`${formIndexName}.rateSlab`}
@@ -485,6 +432,7 @@ const InputFormComponent = ({
               {/* Table View (md and up) */}
               <div className="hidden lg:block h-full overflow-scroll">
                 <MyTable
+                  virtual
                   columns={RateSlabColumn?.filter((e) => e)}
                   data={selectedDeliveryDetail?.rateSlab}
                 />
