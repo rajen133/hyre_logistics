@@ -866,7 +866,6 @@ export function ManageConsigneeDetails() {
   const filledReceiverDetails =
     values?.consignee?.name &&
     values?.consignee?.phone &&
-    values?.consignee?.address?.postalCode &&
     values?.consignee?.address?.street &&
     values?.consignee?.address?.city;
   return (
@@ -907,10 +906,7 @@ export function ManageConsigneeDetails() {
         />
       )}
       {isOpen && (
-        <MyModal
-          title={"Receiver Details"}
-          onCancel={filledReceiverDetails ? () => setOpen(false) : undefined}
-        >
+        <MyModal title={"Receiver Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
             <ConsigneeForm />
             <MyButton

@@ -341,8 +341,8 @@ const ActivityCard = ({
         name={{
           first: isUser
             ? details?.vendor?.legalName
-            : details?.customer?.name?.first,
-          last: isUser ? "" : details?.customer?.name?.last,
+            : details?.customer?.name?.first || details?.shipper?.name,
+          last: isUser ? "" : details?.customer?.name?.last || "",
         }}
       />
       {/*src-dest country*/}
