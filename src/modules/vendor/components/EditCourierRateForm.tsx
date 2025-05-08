@@ -7,7 +7,6 @@ import {
   MyModal,
   MyMoreOption,
   MyTab,
-  MyTable,
 } from "components";
 import {
   ICountryShippingRateForm,
@@ -24,14 +23,10 @@ import {
 } from "utils";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik, mapCourierRatesToPayload } from "../helpers";
-import {
-  AppIconType,
-  CourierRateType,
-  ICourierRateCharge,
-  ITableColumns,
-} from "interfaces";
+import { AppIconType, CourierRateType, ICourierRateCharge } from "interfaces";
 import * as yup from "yup";
 import { useAuthorization } from "hooks";
+import { TableVirtuoso } from "react-virtuoso";
 
 function EditCourierRateForm() {
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
@@ -322,76 +317,143 @@ const InputFormComponent = ({
         />
       </div>
 
-      {/* Rate Slab Table */}
-      <FieldArray
-        name={`${formIndexName}.rateSlab`}
-        render={({ insert, remove }) => {
-          const RateSlabColumn: ITableColumns<ICourierRateCharge>[] = [
-            {
-              title: "S.N",
-              render: (_, __, index) => <span>{index + 1}.</span>,
-            },
-            {
-              title: "Min. KG.",
-              render: (_, __, index) => (
+      <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
+        <span className="text-[1rem] font-bold">Rate Slab</span>
+        <FieldArray name={`${formIndexName}.rateSlab`}>
+          {({ insert, remove }) => {
+            return (
+              <RateTable
+                parentFieldName={formIndexName}
+                rateSlab={selectedDeliveryDetail?.rateSlab}
+                insert={insert}
+                remove={remove}
+              />
+            );
+          }}
+        </FieldArray>
+      </div>
+
+      {!viewOnly && <MyFormSubmitButton />}
+    </div>
+  );
+};
+
+const RateTable = ({
+  parentFieldName,
+  viewOnly,
+  rateSlab,
+  insert,
+  remove,
+}: {
+  parentFieldName: string;
+  viewOnly?: boolean;
+  rateSlab: ICourierRateCharge[];
+  insert: (index: number, value: any) => void;
+  remove: (index: number) => void;
+}) => {
+  const formIndexName = parentFieldName;
+  const Headers = [
+    "S.N",
+    "Min. KG.",
+    "Max. KG.",
+    "Charge (Rs.)",
+    "Commission (Rs.)",
+    "Rate Type",
+    "Handling Free?",
+    !viewOnly && "Action",
+  ];
+  return useMemo(() => {
+    return (
+      <div className="h-[40vh] overflow-scroll">
+        <TableVirtuoso
+          height={200}
+          totalCount={rateSlab?.length}
+          data={rateSlab}
+          components={{
+            Table: ({ style, ...props }) => (
+              <table {...props} style={{ ...style, width: "100%" }} />
+            ),
+            TableRow: ({ style, ...props }) => (
+              <tr
+                {...props}
+                style={{
+                  ...style,
+                }}
+              />
+            ),
+            TableHead: ({ style, ...props }) => (
+              <thead
+                {...props}
+                className={" text-left text-[14px] bg-gray-100 p-2"}
+                style={{
+                  ...style,
+                }}
+              />
+            ),
+          }}
+          fixedHeaderContent={() => (
+            <>
+              {Headers?.filter((e) => e)?.map((title, key) => {
+                return (
+                  <th className={"p-2 py-4"} key={key}>
+                    {title}
+                  </th>
+                );
+              })}
+            </>
+          )}
+          itemContent={(index, rate) => (
+            <>
+              <td className={"p-2"}>
+                <span>{index + 1}.</span>
+              </td>
+              <td className={"p-2"}>
                 <MyInput
                   inputType="number"
                   disabled={viewOnly}
                   placeholder="eg: 1"
                   name={`${formIndexName}.rateSlab.${index}.minKG`}
                 />
-              ),
-            },
-            {
-              title: "Max. KG.",
-              render: (_, __, index) => (
+              </td>
+              <td>
                 <MyInput
                   inputType="number"
                   placeholder="eg: 2"
                   disabled={viewOnly}
                   name={`${formIndexName}.rateSlab.${index}.maxKG`}
                 />
-              ),
-            },
-            {
-              title: "Charge (Rs.)",
-              render: (_, __, index) => (
+              </td>
+              <td>
                 <MyInput
                   disabled={viewOnly}
                   inputType="number"
                   placeholder="eg: 10"
                   name={`${formIndexName}.rateSlab.${index}.charge`}
                 />
-              ),
-            },
-            {
-              title: "Commission (Rs.)",
-              render: (_, __, index) => (
+              </td>
+              <td>
                 <MyInput
                   inputType="number"
                   disabled={viewOnly}
                   placeholder="eg: 10"
                   name={`${formIndexName}.rateSlab.${index}.commission`}
                 />
-              ),
-            },
-            {
-              title: "Rate Type",
-              render: (_, __, index) => (
+              </td>
+              <td>
                 <MyInput
                   disabled={viewOnly}
                   name={`${formIndexName}.rateSlab.${index}.rateType`}
                   inputType="select"
                   options={[
                     { label: "Flat", value: CourierRateType.FLAT },
-                    { label: "Per. KG.", value: CourierRateType.PER_KG },
+                    {
+                      label: "Per. KG.",
+                      value: CourierRateType.PER_KG,
+                    },
                   ]}
                 />
-              ),
-            },
-            {
-              title: "Handling Free?",
-              render: (_, __, index) => (
+              </td>
+              <td>
                 <div className="flex justify-center">
                   <MyInput
                     disabled={viewOnly}
@@ -399,134 +461,34 @@ const InputFormComponent = ({
                     inputType="checkbox"
                   />
                 </div>
-              ),
-            },
-            !viewOnly && {
-              title: "Action",
-              render: (_, __, index) => (
-                <div className="flex items-center gap-2">
-                  <MyButton
-                    variant="outlined"
-                    onClick={() =>
-                      insert(index + 1, CourierRateFormik.rateValues())
-                    }
-                    iconType={AppIconType.ADD}
-                  />
-                  {index !== 0 && (
+              </td>
+              {!viewOnly && (
+                <td>
+                  <div className="flex items-center gap-2">
                     <MyButton
-                      color="danger"
                       variant="outlined"
-                      onClick={() => remove(index)}
-                      iconType={AppIconType.DELETE}
+                      onClick={() =>
+                        insert(index + 1, CourierRateFormik.rateValues())
+                      }
+                      iconType={AppIconType.ADD}
                     />
-                  )}
-                </div>
-              ),
-            },
-          ];
-
-          return (
-            <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
-              <span className="text-[1rem] font-bold">Rate Slab</span>
-
-              {/* Table View (md and up) */}
-              <div className="hidden lg:block h-full overflow-scroll">
-                <MyTable
-                  virtual
-                  columns={RateSlabColumn?.filter((e) => e)}
-                  data={selectedDeliveryDetail?.rateSlab}
-                />
-              </div>
-
-              {/* Card View (sm and below) */}
-              <div className="flex flex-col gap-4 lg:hidden">
-                {(selectedDeliveryDetail?.rateSlab ?? []).map((_, index) => (
-                  <div
-                    key={index}
-                    className="border rounded-md p-4 shadow-sm flex flex-col gap-3"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium text-sm">
-                        Slab {index + 1}
-                      </span>
-                      {!viewOnly && (
-                        <div className="flex gap-2">
-                          <MyButton
-                            variant="outlined"
-                            iconType={AppIconType.ADD}
-                            onClick={() =>
-                              insert(index + 1, CourierRateFormik.rateValues())
-                            }
-                          />
-                          {index !== 0 && (
-                            <MyButton
-                              variant="outlined"
-                              color="danger"
-                              iconType={AppIconType.DELETE}
-                              onClick={() => remove(index)}
-                            />
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <MyInput
-                      inputType="number"
-                      label="Min. KG"
-                      placeholder="eg: 1"
-                      disabled={viewOnly}
-                      name={`${formIndexName}.rateSlab.${index}.minKG`}
-                    />
-                    <MyInput
-                      inputType="number"
-                      label="Max. KG"
-                      placeholder="eg: 2"
-                      disabled={viewOnly}
-                      name={`${formIndexName}.rateSlab.${index}.maxKG`}
-                    />
-                    <MyInput
-                      inputType="number"
-                      label="Charge (Rs.)"
-                      placeholder="eg: 10"
-                      disabled={viewOnly}
-                      name={`${formIndexName}.rateSlab.${index}.charge`}
-                    />
-                    <MyInput
-                      inputType="number"
-                      label="Commission (Rs.)"
-                      placeholder="eg: 10"
-                      disabled={viewOnly}
-                      name={`${formIndexName}.rateSlab.${index}.commission`}
-                    />
-                    <MyInput
-                      inputType="select"
-                      label="Rate Type"
-                      disabled={viewOnly}
-                      name={`${formIndexName}.rateSlab.${index}.rateType`}
-                      options={[
-                        { label: "Flat", value: CourierRateType.FLAT },
-                        { label: "Per. KG.", value: CourierRateType.PER_KG },
-                      ]}
-                    />
-                    <div className="flex items-center gap-2">
-                      <MyInput
-                        disabled={viewOnly}
-                        name={`${formIndexName}.rateSlab.${index}.freeHandlingCharge`}
-                        inputType="checkbox"
+                    {index !== 0 && (
+                      <MyButton
+                        color="danger"
+                        variant="outlined"
+                        onClick={() => remove(index)}
+                        iconType={AppIconType.DELETE}
                       />
-                      <label className="text-sm">Handling Free?</label>
-                    </div>
+                    )}
                   </div>
-                ))}
-              </div>
-            </div>
-          );
-        }}
-      />
-
-      {!viewOnly && <MyFormSubmitButton />}
-    </div>
-  );
+                </td>
+              )}
+            </>
+          )}
+        />
+      </div>
+    );
+  }, [rateSlab?.length]);
 };
 
 const DeliveryTypeComponent = ({
