@@ -11,10 +11,18 @@ import {
   IVendor,
   KycDocumentTypeEnum,
   KycStatusEnum,
+  VendorUserTypeEnum,
 } from "interfaces";
 
-export const getVendorOptions = (options: IVendor[]): ISelectOption[] => {
-  return options?.map((e) => {
+export const getVendorOptions = (
+  options: IVendor[],
+  type?: VendorUserTypeEnum,
+): ISelectOption[] => {
+  let tempOptions = [...options];
+  if (type) {
+    tempOptions = options?.filter((e) => e?.vendorType === type);
+  }
+  return tempOptions?.map((e) => {
     return {
       label: e?.legalName || e?.name,
       value: e?._id,
@@ -169,7 +177,7 @@ export const getWeightRangeOptions = (): ISelectOption[] => {
   ];
 };
 
-export const getGenderOptions = (): {label: string, value: any}[] => {
+export const getGenderOptions = (): { label: string; value: any }[] => {
   return [
     {
       label: "Male",

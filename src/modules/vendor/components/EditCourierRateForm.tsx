@@ -23,7 +23,12 @@ import {
 } from "utils";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik, mapCourierRatesToPayload } from "../helpers";
-import { AppIconType, CourierRateType, ICourierRateCharge } from "interfaces";
+import {
+  AppIconType,
+  CourierRateType,
+  ICourierRateCharge,
+  VendorUserTypeEnum,
+} from "interfaces";
 import * as yup from "yup";
 import { useAuthorization } from "hooks";
 import { TableVirtuoso } from "react-virtuoso";
@@ -123,7 +128,10 @@ function EditCourierRateForm() {
             inputType={"select"}
             name={"vendor"}
             isRequired
-            options={getVendorOptions(vendors)}
+            options={getVendorOptions(
+              vendors,
+              VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR,
+            )}
           />
         </div>
       )}
