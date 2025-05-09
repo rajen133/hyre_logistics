@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { AppIconType, IOrder } from "interfaces";
 import { MyButton, MyModal } from "components";
 import { useReactToPrint } from "react-to-print";
-import { getAddressHandler } from "utils";
+import { getAddressHandler, getPhoneWithCountryCode } from "utils";
 import Barcode from "react-barcode";
 
 function AddressLabelReport({
@@ -35,7 +35,14 @@ function AddressLabelReport({
     City: <span>{order?.consignee?.address?.city || "N/A"}</span>,
     State: <span>{order?.consignee?.address?.county || "N/A"}</span>,
     Country: <span>{order?.destinationCountry || "N/A"}</span>,
-    Phone: <span>{order?.consignee?.phone || "N/A"}</span>,
+    Phone: (
+      <span>
+        {getPhoneWithCountryCode(
+          order?.consignee?.phone,
+          order?.destinationCountry,
+        ) || "N/A"}
+      </span>
+    ),
     "Secondary Phone": <span>{order?.consignee?.secondaryPhone || "N/A"}</span>,
   };
   return (

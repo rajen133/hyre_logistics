@@ -1,6 +1,6 @@
 import type { FieldConfig } from "formik";
 import React from "react";
-import { ISelectOption } from "interfaces";
+import { CountryType, ISelectOption } from "interfaces";
 import { boolean } from "yup";
 export type SizeType = "small" | "middle" | "large";
 type FormikInputType = React.InputHTMLAttributes<any> & FieldConfig<any>;
@@ -28,6 +28,7 @@ export interface IInput extends FormikInputType {
     | "switch"
     | "checkbox"
     | "phone";
+  phoneCountry?: CountryType;
   options?: ISelectOption[];
   addonAfter?: string;
   disabled?: boolean;

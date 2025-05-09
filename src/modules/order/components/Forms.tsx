@@ -3,6 +3,7 @@ import { MyButton, MyInput, MyModal, MyTable } from "components";
 import { FieldArray, Form, Formik, useFormikContext } from "formik";
 import {
   AppIconType,
+  CountryType,
   CouponDiscountTypeEnum,
   IFreightCharge,
   IOrder,
@@ -15,11 +16,14 @@ import {
 import {
   calcVolumetricWeight,
   capitalizeFirstLetter,
+  CountryPhoneCodes,
+  getAddressHandler,
   getCommodityOptions,
   getCurrencyOptions,
   getDeliveryTypeOptions,
   getIconsHandler,
   getINCOTerms,
+  getPhoneWithCountryCode,
   getUnitOptions,
   getVendorOptions,
   getWeightRangeOptions,
@@ -106,7 +110,7 @@ export function PickupDetailsForm({
   );
 }
 
-export function ConsigneeForm() {
+export function ConsigneeForm({ country }: { country?: CountryType }) {
   return (
     <div className={"flex flex-col gap-2"}>
       <MyInput
@@ -124,12 +128,14 @@ export function ConsigneeForm() {
         <MyInput
           name={`consignee.phone`}
           isRequired
+          phoneCountry={country}
           inputType={"phone"}
           placeholder={"Enter phone"}
           label={"Phone"}
         />
         <MyInput
           inputType={"phone"}
+          phoneCountry={country}
           name={`consignee.secondaryPhone`}
           placeholder={"Enter secondary phone"}
           label={"Secondary phone"}
@@ -167,7 +173,7 @@ export function ConsigneeForm() {
   );
 }
 
-export function ShipperForm() {
+export function ShipperForm({ country }: { country?: CountryType }) {
   return (
     <div className={" flex flex-col gap-2"}>
       <MyInput
@@ -184,6 +190,7 @@ export function ShipperForm() {
       <MyInput
         name={`shipper.phone`}
         isRequired
+        phoneCountry={country}
         inputType={"phone"}
         placeholder={"Enter phone"}
         label={"Contact"}
@@ -887,14 +894,16 @@ export function ManageConsigneeDetails() {
           </div>
           <span>{consigneeDetails?.email}</span>
           <span>
-            {consigneeDetails?.phone} {consigneeDetails?.secondaryPhone}
+            {getPhoneWithCountryCode(
+              consigneeDetails?.phone,
+              values?.destinationCountry,
+            )}
+            {getPhoneWithCountryCode(
+              consigneeDetails?.secondaryPhone,
+              values?.destinationCountry,
+            )}
           </span>
-          <span>
-            {consigneeDetails?.address?.street},{" "}
-            {consigneeDetails?.address?.city},{" "}
-            {consigneeDetails?.address?.county},{" "}
-            {consigneeDetails?.address?.postalCode}
-          </span>
+          <span>{getAddressHandler(consigneeDetails?.address)}</span>
         </div>
       ) : (
         <MyButton
@@ -908,7 +917,7 @@ export function ManageConsigneeDetails() {
       {isOpen && (
         <MyModal title={"Receiver Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
-            <ConsigneeForm />
+            <ConsigneeForm country={values?.destinationCountry} />
             <MyButton
               disabled={!filledReceiverDetails}
               name={"Submit"}
@@ -954,7 +963,9 @@ export function ManageShipperDetails() {
             />
           </div>
           <span>{details?.email}</span>
-          <span>{details?.phone}</span>
+          <span>
+            {getPhoneWithCountryCode(details?.phone, values?.sourceCountry)}
+          </span>
           <span>{details?.address}</span>
         </div>
       ) : (
@@ -969,7 +980,7 @@ export function ManageShipperDetails() {
       {isOpen && (
         <MyModal title={"Sender Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
-            <ShipperForm />
+            <ShipperForm country={values?.sourceCountry} />
             <MyButton name={"Submit"} color={"default"} onClick={onSubmit} />
           </div>
         </MyModal>

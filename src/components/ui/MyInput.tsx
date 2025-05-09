@@ -8,12 +8,13 @@ import {
   InputNumber,
   Switch,
 } from "antd";
-import PhoneInput from "react-phone-input-2";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
 import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
+import { CountryType } from "interfaces";
+import { CountryPhoneCodes } from "utils";
 
 function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
@@ -186,29 +187,20 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
         );
       case "phone":
         return (
-          <PhoneInput
-            containerClass="w-full border-red-500"
-            inputStyle={{
-              height:
-                inputSize == "small"
-                  ? "27px"
-                  : inputSize == "middle"
-                    ? "32px"
-                    : "42px",
-              width: "100%",
-              borderColor: isError ? "red" : undefined,
-            }}
-            dropdownStyle={{
-              outlineColor: isError ? "red" : undefined,
-            }}
-            buttonStyle={{
-              borderColor: isError ? "red" : undefined,
-            }}
-            disableCountryCode
-            enableSearch
-            country={"np"}
-            value={field?.value}
-            onChange={(phone) => handleChange(phone)}
+          <InputNumber
+            {...field}
+            inputMode={props?.inputMode || "tel"}
+            disabled={props?.disabled}
+            variant={variant}
+            addonBefore={
+              CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]
+            }
+            autoFocus={props?.autoFocus}
+            status={isError ? "error" : undefined}
+            placeholder={props?.placeholder}
+            size={inputSize}
+            className={` bg-transparent w-full no-spinner`}
+            onChange={(e) => handleChange(e)}
           />
         );
       default:

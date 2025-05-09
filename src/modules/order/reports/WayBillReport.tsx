@@ -7,6 +7,7 @@ import {
   calcVolumetricWeight,
   capitalizeFirstLetter,
   getAddressHandler,
+  getPhoneWithCountryCode,
 } from "utils";
 
 function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
@@ -130,7 +131,13 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     <div className={"flex flex-col font-bold text-xs"}>
                       <span>{order?.shipper?.name || "N/A"}</span>
                       <span>{order?.shipper?.address}</span>
-                      <span>Phone No. : {order?.shipper?.phone || "N/A"}</span>
+                      <span>
+                        Phone No. :{" "}
+                        {getPhoneWithCountryCode(
+                          order?.shipper?.phone,
+                          order?.sourceCountry,
+                        ) || "N/A"}
+                      </span>
                       <span>
                         Email:{" "}
                         {order?.shipper?.email ||
@@ -151,7 +158,11 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                         )?.toUpperCase()}
                       </span>
                       <span>
-                        Phone No. : {order?.consignee?.phone || "N/A"}
+                        Phone No. :{" "}
+                        {getPhoneWithCountryCode(
+                          order?.consignee?.phone,
+                          order?.destinationCountry,
+                        ) || "N/A"}
                       </span>
                       <span>Email: {order?.consignee?.email || "N/A"}</span>
                     </div>
