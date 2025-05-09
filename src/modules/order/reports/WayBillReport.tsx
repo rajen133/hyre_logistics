@@ -9,6 +9,7 @@ import {
   getAddressHandler,
   getPhoneWithCountryCode,
 } from "utils";
+import Barcode from "react-barcode";
 
 function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -69,11 +70,17 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     </div>
                   </td>
                   <td colSpan={2}>
-                    <div className={"flex flex-col items-center"}>
+                    <div
+                      className={
+                        "w-full flex flex-col items-center text-center"
+                      }
+                    >
                       <span className={"uppercase text-xs"}>AWB Number</span>
-                      <span className={"font-bold text-sm"}>
-                        {order?.wayBillNumber}
-                      </span>
+                      <Barcode
+                        fontSize={20}
+                        className={"h-[60px]"}
+                        value={order?.wayBillNumber}
+                      />
                     </div>
                   </td>
                 </tr>
