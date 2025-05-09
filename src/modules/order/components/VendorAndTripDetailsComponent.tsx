@@ -2,7 +2,6 @@ import React from "react";
 import { AppIconType, IOrder, KycStatusEnum, UserType } from "interfaces";
 import {
   capitalizeFirstLetter,
-  CountryPhoneCodes,
   getAddressHandler,
   getIconsHandler,
   getPackageStatusColor,
@@ -117,6 +116,25 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/*Parcel details*/}
+      {!isAuthenticated && (
+        <div className={"flex flex-col gap-1 "}>
+          <div className={"flex items-center justify-between"}>
+            <span className="text-base font-semibold">Parcel Details</span>
+          </div>
+          <div className="grid grid-cols-2 text-sm text-gray-700">
+            <div>
+              <span className="text-xs text-gray-400">Chargeable Weight</span>
+              <div>{details?.totalChargeableWeight} Kg.</div>
+            </div>{" "}
+            <div>
+              <span className="text-xs text-gray-400">Total Parcel(s)</span>
+              <div>{details?.itemsVendor?.length}</div>
+            </div>
+          </div>
         </div>
       )}
 
