@@ -12,6 +12,7 @@ import {
   PageTemplate,
   UserProfileCard,
   InfiniteScroll,
+  FilterComponent,
 } from "components";
 import { ActivityContext } from "../context";
 import {
@@ -53,6 +54,7 @@ function ActivityPage() {
   const [query] = useSearchParams();
   const selectedId = query.get(QueryNames.ID); // can be activity id or package id
   const { isSmScreen } = useScreenSize();
+  const { status, from, to } = useQueryParams();
   const {
     getListHandler: getActivityHandler,
     lists: activityList,
@@ -100,10 +102,13 @@ function ActivityPage() {
         let paginateQuery = {
           page,
           savePrevState,
+          startDate: from,
+          endDate: to,
           havePagination: true,
           ...(activeOrderType !== OrderType.ALL
             ? { isFIT: activeOrderType === OrderType.FIT }
             : {}),
+          ...(status ? { status } : {}),
         };
         if (isUser) {
           await getActivityHandler({
@@ -124,12 +129,18 @@ function ActivityPage() {
   );
 
   useEffect(() => {
+    // Switch to All tab, on filter.
+    if (status) {
+      setActiveTab(ActivityType.ALL);
+    }
+  }, [status]);
+  useEffect(() => {
     (async () => {
       await getListHandler({
         page: 1,
       });
     })();
-  }, [activeTab, activeOrderType]);
+  }, [activeTab, activeOrderType, status, from, to]);
 
   const isLoading = isActivityLoading || isPackageLoading;
 
@@ -162,6 +173,13 @@ function ActivityPage() {
                     label: "FIT",
                   },
                 ]}
+              />
+              <FilterComponent
+                fields={{
+                  dateRange: true,
+                  orderStatus: true,
+                }}
+                hideDatePills
               />
             </>
           )

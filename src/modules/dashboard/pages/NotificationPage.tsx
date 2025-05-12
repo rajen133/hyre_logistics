@@ -35,7 +35,10 @@ function NotificationPage() {
     <PageTemplate backLink={PageLinks.dashboard.list} title={"Notification"}>
       <div className={"flex flex-col gap-2 w-full"}>
         <div className={"flex justify-end"}>
-          <FilterComponent />
+          <FilterComponent
+            fields={{ dateRange: true }}
+            required={{ dateRange: true }}
+          />
         </div>
         {isLoading ? (
           new Array(4).fill("").map((e, key) => {

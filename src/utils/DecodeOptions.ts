@@ -11,8 +11,10 @@ import {
   IVendor,
   KycDocumentTypeEnum,
   KycStatusEnum,
+  PackageStatusEnum,
   VendorUserTypeEnum,
 } from "interfaces";
+import { capitalizeFirstLetter } from "./Utils";
 
 export const getVendorOptions = (
   options: IVendor[],
@@ -34,6 +36,14 @@ export const getBadgeOptions = (options: IBadge[]): ISelectOption[] => {
     return {
       label: e?.name,
       value: e?._id,
+    };
+  });
+};
+export const getOrderStatusOptions = (): ISelectOption[] => {
+  return Object.values(PackageStatusEnum)?.map((value) => {
+    return {
+      label: capitalizeFirstLetter(value),
+      value: value,
     };
   });
 };
@@ -139,7 +149,6 @@ export const getCountryOptions = (): ISelectOption[] => {
 export const getCommodityOptions = (
   commodity: ICommodity[],
 ): ISelectOption[] => {
-  // TODO: implement child
   return commodity?.map((e) => {
     return {
       label: e?.name,

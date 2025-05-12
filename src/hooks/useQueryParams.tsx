@@ -19,6 +19,7 @@ function useQueryParams() {
   const returnUrl = query.get(QueryNames.RETURN_URL);
   const from = query.get(QueryNames.FROM) || DEFAULT_FROM_DATE;
   const to = query.get(QueryNames.TO) || DEFAULT_TO_DATE;
+  const status = query.get(QueryNames.STATUS);
 
   const getActivityPageLink = (id: string) => {
     return isSmScreen
@@ -73,6 +74,7 @@ function useQueryParams() {
     editId,
     from,
     to,
+    status,
     getResponsiveBackLink,
     goToActivityDetails,
     goToKYCDetails,
