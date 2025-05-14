@@ -7,6 +7,7 @@ import MyLoader from "./MyLoader";
 import MyModal from "./MyModal";
 import MyFile from "./MyFile";
 import MySegmented from "./MySegmented";
+import MyVirtualizeTable from "./MyVirtualizeTable";
 
 export {
   MyModal,
@@ -18,4 +19,5 @@ export {
   MyLoader,
   MyFile,
   MySegmented,
+  MyVirtualizeTable,
 };
