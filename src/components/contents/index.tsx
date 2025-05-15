@@ -11,9 +11,11 @@ import NavProfileContent from "./NavProfileContent";
 import KYCDetails from "./KYCDetails";
 import TransactionTableColumn from "./TransactionTableColumn";
 import VendorDetails from "./VendorDetails";
+import PwaInstallPrompt from "./PwaInstallPrompt";
 
 export * from "./Token";
 export {
+  PwaInstallPrompt,
   VendorDetails,
   FilterComponent,
   EmptyMessageComponent,
