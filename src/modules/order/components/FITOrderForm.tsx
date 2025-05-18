@@ -25,7 +25,6 @@ function FitOrderForm() {
     isShipperEditable = true;
     isConsigneeEditable = true;
   }
-  console.log(values);
 
   return (
     <div className={"grid grid-cols-3 gap-5 h-full w-full overflow-scroll "}>
