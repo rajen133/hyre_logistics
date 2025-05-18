@@ -22,12 +22,15 @@ const usePWAInstallPrompt = () => {
   }, []);
 
   const promptInstall = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
+    if (!deferredPrompt) return null;
 
-    await deferredPrompt?.userChoice;
-    setDeferredPrompt(null); // Clear the prompt
-    setCanInstall(false); // Hide the button after install attempt
+    deferredPrompt.prompt();
+    const result = await deferredPrompt.userChoice;
+
+    setDeferredPrompt(null); // Clear prompt reference
+    setCanInstall(false);    // Hide install options
+
+    return result; //Return userChoice object
   };
 
   return { canInstall, promptInstall };

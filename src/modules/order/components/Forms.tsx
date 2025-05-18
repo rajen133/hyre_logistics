@@ -277,9 +277,9 @@ export function PackageBulkForm({
     });
 
     return {
-      totalVolWeight: totalVolWeight,
-      totalWeight: totalWeight,
-      totalChargeableWeight: totalChargeableWeight,
+      totalVolWeight: totalVolWeight?.toFixed(2),
+      totalWeight: totalWeight?.toFixed(2),
+      totalChargeableWeight: totalChargeableWeight?.toFixed(2),
     };
   }, [values?.[fieldName]]);
 
