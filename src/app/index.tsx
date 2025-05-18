@@ -10,7 +10,7 @@ const App = () => {
     <Suspense fallback={<MyLoader />}>
       <AppContext>
         <Init>
-          <PwaInstallPrompt />
+          {/*<PwaInstallPrompt />*/}
           <Layout>{AuthRoute()}</Layout>
         </Init>
       </AppContext>

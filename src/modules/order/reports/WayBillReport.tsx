@@ -46,7 +46,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
             onClick={() => reactToPrintFn()}
           />
         </div>
-        <div ref={contentRef} className={"p-5 flex flex-col gap-5"}>
+        <div ref={contentRef} className={"p-5 pt-10 flex flex-col gap-5"}>
           <>
             <table
               className={"border border-collapse w-full report_table uppercase"}

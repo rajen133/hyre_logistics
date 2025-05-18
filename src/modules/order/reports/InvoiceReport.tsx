@@ -51,7 +51,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
         </div>
         <div
           ref={contentRef}
-          className="mt-5 uppercase flex flex-col gap-2 p-8"
+          className="mt-5 uppercase flex flex-col gap-2 p-10"
         >
           {/* Header Section */}
           <div className="flex justify-between">
@@ -197,14 +197,462 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
                 </tr>
               </tbody>
             </table>
+          </div>{" "}
+          {/* Table Section */}
+          <div className="mt-2">
+            <table className="w-full border-collapse border border-gray-400 text-xs">
+              <thead>
+                <tr className="bg-gray-200 border border-gray-400">
+                  <th className="border p-2">S.NO</th>
+                  <th className="border p-2">DESCRIPTION OF GOODS</th>
+                  <th className="border p-2">CUSTOM COMMODITY CODE</th>
+                  <th className="border p-2">UNIT TYPE</th>
+                  <th className="border p-2">QTY</th>
+                  <th className="border p-2">
+                    UNIT VALUE ({invoiceDetails?.currency})
+                  </th>
+                  <th className="border p-2">
+                    SUB TOTAL ({invoiceDetails?.currency})
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(packageInfo?.items)?.map((value, index) => {
+                  const details: IPackageInvoiceItem[] =
+                    packageInfo?.items?.[value];
+                  return (
+                    <>
+                      <tr key={index + "box"} className="">
+                        <td
+                          colSpan={7}
+                          className="border text-center p-2 font-bold"
+                        >
+                          BOX NO {value}
+                        </td>
+                      </tr>
+                      {details?.map((invoiceItem, iKey) => {
+                        return (
+                          <tr key={iKey}>
+                            <td className="border p-2">
+                              {invoiceItem?.serialNumber}.
+                            </td>{" "}
+                            <td className="border p-2 uppercase">
+                              {invoiceItem?.particular}
+                            </td>{" "}
+                            <td className="border p-2"></td>
+                            <td className="border p-2">
+                              {invoiceItem?.unitType}
+                            </td>{" "}
+                            <td className="border p-2 text-center">
+                              {invoiceItem?.quantity}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate * invoiceItem?.quantity}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  );
+                })}
+                <tr className={"font-bold"}>
+                  <td className="border p-2" colSpan={4}>
+                    Total
+                  </td>
+                  <td className="border p-2  text-center">
+                    {packageInfo?.totalQty}
+                  </td>
+                  <td className="border p-2"></td>
+                  <td className="border p-2  text-right">
+                    {invoiceDetails?.currency} {packageInfo?.totalPrice}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>{" "}
+          {/* Table Section */}
+          <div className="mt-2">
+            <table className="w-full border-collapse border border-gray-400 text-xs">
+              <thead>
+                <tr className="bg-gray-200 border border-gray-400">
+                  <th className="border p-2">S.NO</th>
+                  <th className="border p-2">DESCRIPTION OF GOODS</th>
+                  <th className="border p-2">CUSTOM COMMODITY CODE</th>
+                  <th className="border p-2">UNIT TYPE</th>
+                  <th className="border p-2">QTY</th>
+                  <th className="border p-2">
+                    UNIT VALUE ({invoiceDetails?.currency})
+                  </th>
+                  <th className="border p-2">
+                    SUB TOTAL ({invoiceDetails?.currency})
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(packageInfo?.items)?.map((value, index) => {
+                  const details: IPackageInvoiceItem[] =
+                    packageInfo?.items?.[value];
+                  return (
+                    <>
+                      <tr key={index + "box"} className="">
+                        <td
+                          colSpan={7}
+                          className="border text-center p-2 font-bold"
+                        >
+                          BOX NO {value}
+                        </td>
+                      </tr>
+                      {details?.map((invoiceItem, iKey) => {
+                        return (
+                          <tr key={iKey}>
+                            <td className="border p-2">
+                              {invoiceItem?.serialNumber}.
+                            </td>{" "}
+                            <td className="border p-2 uppercase">
+                              {invoiceItem?.particular}
+                            </td>{" "}
+                            <td className="border p-2"></td>
+                            <td className="border p-2">
+                              {invoiceItem?.unitType}
+                            </td>{" "}
+                            <td className="border p-2 text-center">
+                              {invoiceItem?.quantity}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate * invoiceItem?.quantity}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  );
+                })}
+                <tr className={"font-bold"}>
+                  <td className="border p-2" colSpan={4}>
+                    Total
+                  </td>
+                  <td className="border p-2  text-center">
+                    {packageInfo?.totalQty}
+                  </td>
+                  <td className="border p-2"></td>
+                  <td className="border p-2  text-right">
+                    {invoiceDetails?.currency} {packageInfo?.totalPrice}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>{" "}
+          {/* Table Section */}
+          <div className="mt-2">
+            <table className="w-full border-collapse border border-gray-400 text-xs">
+              <thead>
+                <tr className="bg-gray-200 border border-gray-400">
+                  <th className="border p-2">S.NO</th>
+                  <th className="border p-2">DESCRIPTION OF GOODS</th>
+                  <th className="border p-2">CUSTOM COMMODITY CODE</th>
+                  <th className="border p-2">UNIT TYPE</th>
+                  <th className="border p-2">QTY</th>
+                  <th className="border p-2">
+                    UNIT VALUE ({invoiceDetails?.currency})
+                  </th>
+                  <th className="border p-2">
+                    SUB TOTAL ({invoiceDetails?.currency})
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(packageInfo?.items)?.map((value, index) => {
+                  const details: IPackageInvoiceItem[] =
+                    packageInfo?.items?.[value];
+                  return (
+                    <>
+                      <tr key={index + "box"} className="">
+                        <td
+                          colSpan={7}
+                          className="border text-center p-2 font-bold"
+                        >
+                          BOX NO {value}
+                        </td>
+                      </tr>
+                      {details?.map((invoiceItem, iKey) => {
+                        return (
+                          <tr key={iKey}>
+                            <td className="border p-2">
+                              {invoiceItem?.serialNumber}.
+                            </td>{" "}
+                            <td className="border p-2 uppercase">
+                              {invoiceItem?.particular}
+                            </td>{" "}
+                            <td className="border p-2"></td>
+                            <td className="border p-2">
+                              {invoiceItem?.unitType}
+                            </td>{" "}
+                            <td className="border p-2 text-center">
+                              {invoiceItem?.quantity}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate * invoiceItem?.quantity}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  );
+                })}
+                <tr className={"font-bold"}>
+                  <td className="border p-2" colSpan={4}>
+                    Total
+                  </td>
+                  <td className="border p-2  text-center">
+                    {packageInfo?.totalQty}
+                  </td>
+                  <td className="border p-2"></td>
+                  <td className="border p-2  text-right">
+                    {invoiceDetails?.currency} {packageInfo?.totalPrice}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>{" "}
+          {/* Table Section */}
+          <div className="mt-2">
+            <table className="w-full border-collapse border border-gray-400 text-xs">
+              <thead>
+                <tr className="bg-gray-200 border border-gray-400">
+                  <th className="border p-2">S.NO</th>
+                  <th className="border p-2">DESCRIPTION OF GOODS</th>
+                  <th className="border p-2">CUSTOM COMMODITY CODE</th>
+                  <th className="border p-2">UNIT TYPE</th>
+                  <th className="border p-2">QTY</th>
+                  <th className="border p-2">
+                    UNIT VALUE ({invoiceDetails?.currency})
+                  </th>
+                  <th className="border p-2">
+                    SUB TOTAL ({invoiceDetails?.currency})
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(packageInfo?.items)?.map((value, index) => {
+                  const details: IPackageInvoiceItem[] =
+                    packageInfo?.items?.[value];
+                  return (
+                    <>
+                      <tr key={index + "box"} className="">
+                        <td
+                          colSpan={7}
+                          className="border text-center p-2 font-bold"
+                        >
+                          BOX NO {value}
+                        </td>
+                      </tr>
+                      {details?.map((invoiceItem, iKey) => {
+                        return (
+                          <tr key={iKey}>
+                            <td className="border p-2">
+                              {invoiceItem?.serialNumber}.
+                            </td>{" "}
+                            <td className="border p-2 uppercase">
+                              {invoiceItem?.particular}
+                            </td>{" "}
+                            <td className="border p-2"></td>
+                            <td className="border p-2">
+                              {invoiceItem?.unitType}
+                            </td>{" "}
+                            <td className="border p-2 text-center">
+                              {invoiceItem?.quantity}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate * invoiceItem?.quantity}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  );
+                })}
+                <tr className={"font-bold"}>
+                  <td className="border p-2" colSpan={4}>
+                    Total
+                  </td>
+                  <td className="border p-2  text-center">
+                    {packageInfo?.totalQty}
+                  </td>
+                  <td className="border p-2"></td>
+                  <td className="border p-2  text-right">
+                    {invoiceDetails?.currency} {packageInfo?.totalPrice}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>{" "}
+          {/* Table Section */}
+          <div className="mt-2">
+            <table className="w-full border-collapse border border-gray-400 text-xs">
+              <thead>
+                <tr className="bg-gray-200 border border-gray-400">
+                  <th className="border p-2">S.NO</th>
+                  <th className="border p-2">DESCRIPTION OF GOODS</th>
+                  <th className="border p-2">CUSTOM COMMODITY CODE</th>
+                  <th className="border p-2">UNIT TYPE</th>
+                  <th className="border p-2">QTY</th>
+                  <th className="border p-2">
+                    UNIT VALUE ({invoiceDetails?.currency})
+                  </th>
+                  <th className="border p-2">
+                    SUB TOTAL ({invoiceDetails?.currency})
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(packageInfo?.items)?.map((value, index) => {
+                  const details: IPackageInvoiceItem[] =
+                    packageInfo?.items?.[value];
+                  return (
+                    <>
+                      <tr key={index + "box"} className="">
+                        <td
+                          colSpan={7}
+                          className="border text-center p-2 font-bold"
+                        >
+                          BOX NO {value}
+                        </td>
+                      </tr>
+                      {details?.map((invoiceItem, iKey) => {
+                        return (
+                          <tr key={iKey}>
+                            <td className="border p-2">
+                              {invoiceItem?.serialNumber}.
+                            </td>{" "}
+                            <td className="border p-2 uppercase">
+                              {invoiceItem?.particular}
+                            </td>{" "}
+                            <td className="border p-2"></td>
+                            <td className="border p-2">
+                              {invoiceItem?.unitType}
+                            </td>{" "}
+                            <td className="border p-2 text-center">
+                              {invoiceItem?.quantity}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate * invoiceItem?.quantity}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  );
+                })}
+                <tr className={"font-bold"}>
+                  <td className="border p-2" colSpan={4}>
+                    Total
+                  </td>
+                  <td className="border p-2  text-center">
+                    {packageInfo?.totalQty}
+                  </td>
+                  <td className="border p-2"></td>
+                  <td className="border p-2  text-right">
+                    {invoiceDetails?.currency} {packageInfo?.totalPrice}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>{" "}
+          {/* Table Section */}
+          <div className="mt-2">
+            <table className="w-full border-collapse border border-gray-400 text-xs">
+              <thead>
+                <tr className="bg-gray-200 border border-gray-400">
+                  <th className="border p-2">S.NO</th>
+                  <th className="border p-2">DESCRIPTION OF GOODS</th>
+                  <th className="border p-2">CUSTOM COMMODITY CODE</th>
+                  <th className="border p-2">UNIT TYPE</th>
+                  <th className="border p-2">QTY</th>
+                  <th className="border p-2">
+                    UNIT VALUE ({invoiceDetails?.currency})
+                  </th>
+                  <th className="border p-2">
+                    SUB TOTAL ({invoiceDetails?.currency})
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.keys(packageInfo?.items)?.map((value, index) => {
+                  const details: IPackageInvoiceItem[] =
+                    packageInfo?.items?.[value];
+                  return (
+                    <>
+                      <tr key={index + "box"} className="">
+                        <td
+                          colSpan={7}
+                          className="border text-center p-2 font-bold"
+                        >
+                          BOX NO {value}
+                        </td>
+                      </tr>
+                      {details?.map((invoiceItem, iKey) => {
+                        return (
+                          <tr key={iKey}>
+                            <td className="border p-2">
+                              {invoiceItem?.serialNumber}.
+                            </td>{" "}
+                            <td className="border p-2 uppercase">
+                              {invoiceItem?.particular}
+                            </td>{" "}
+                            <td className="border p-2"></td>
+                            <td className="border p-2">
+                              {invoiceItem?.unitType}
+                            </td>{" "}
+                            <td className="border p-2 text-center">
+                              {invoiceItem?.quantity}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate}
+                            </td>{" "}
+                            <td className="border p-2  text-right">
+                              {invoiceItem?.unitRate * invoiceItem?.quantity}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </>
+                  );
+                })}
+                <tr className={"font-bold"}>
+                  <td className="border p-2" colSpan={4}>
+                    Total
+                  </td>
+                  <td className="border p-2  text-center">
+                    {packageInfo?.totalQty}
+                  </td>
+                  <td className="border p-2"></td>
+                  <td className="border p-2  text-right">
+                    {invoiceDetails?.currency} {packageInfo?.totalPrice}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-
           {/* Amount in Words */}
           <p className="mt-2 text-sm font-semibold uppercase">
             IN WORDS: {invoiceDetails?.currency}{" "}
             {toWords(packageInfo?.totalPrice)} only
           </p>
-
           {/* Notes Section */}
           <div className="mt-4 flex flex-col gap-2 text-sm">
             <span className="font-bold">NOTES</span>
@@ -214,7 +662,6 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
               Terms of Delivery: <span className="italic">Prepaid</span>
             </span>
           </div>
-
           <div className={"flex items-start justify-between mt-10"}>
             <div className={"border-t w-[200px]"}></div>
             {/* Company Stamp */}

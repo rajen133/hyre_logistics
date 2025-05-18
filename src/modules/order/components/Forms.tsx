@@ -544,9 +544,9 @@ export function InvoiceForm() {
   })();
 
   const Details = {
-    "Total Quantity:": stats?.totalQuantity,
-    "Total Weight:": stats?.totalWeight,
-    "Total Amount:": stats?.totalAmount,
+    "Total Quantity:": stats?.totalQuantity?.toFixed(2),
+    "Total Weight:": stats?.totalWeight?.toFixed(2),
+    "Total Amount:": stats?.totalAmount?.toFixed(2),
   };
 
   return (
