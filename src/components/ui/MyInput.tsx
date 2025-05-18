@@ -200,7 +200,7 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full no-spinner`}
-            onChange={(e) => handleChange(e)}
+            onChange={(e) => handleChange(e?.toString())}
           />
         );
       default:

@@ -6,7 +6,7 @@ function PwaInstallPrompt() {
   const [isOpen, setOpen] = useState(true);
   if (!canInstall || !isOpen) return <></>;
   return (
-    <div className="fixed top-1 left-4 right-4 max-w-sm mx-auto bg-white border border-gray-200 shadow-xl rounded-xl p-4 flex justify-between items-start sm:items-center z-50">
+    <div className="fixed bottom-1 left-4 right-4 max-w-sm mx-auto bg-white border border-gray-200 shadow-xl rounded-xl p-4 flex justify-between items-start sm:items-center z-50">
       <div className="flex-1">
         <h2 className="text-base font-semibold text-gray-900 mb-1">
           Install Hyre App

@@ -71,6 +71,10 @@ input[type="search"]:focus {
     justify-content: center;
 }
 
+/*[type='text']{*/
+/*    !*border-color: #D8D8D9 !important;*!*/
+/*}*/
+
 /*Break page*/
 @media print {
     .page-break {

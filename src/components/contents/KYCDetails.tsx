@@ -22,6 +22,7 @@ function KycDetails({ details }: { details: IKyc }) {
             name={"Gender"}
             value={capitalizeFirstLetter(details?.gender) || "N/A"}
           />
+          <NameValue name={"Phone"} value={details?.phone || "N/A"} />
         </div>
         <NameValue
           name={"Profile Image"}

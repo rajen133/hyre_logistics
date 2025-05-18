@@ -63,7 +63,7 @@ function AddressLabelReport({
         </div>
 
         <div
-          className={"bg-white flex flex-col gap-4 p-5 uppercase"}
+          className={"bg-white flex flex-col gap-4 p-5  pt-10 uppercase"}
           ref={contentRef}
         >
           {[...order?.itemsVendor]?.map((item, key) => {
