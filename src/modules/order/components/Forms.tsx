@@ -1,12 +1,21 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { MyButton, MyInput, MyModal, MyTable } from "components";
+
+import moment from "moment";
 import { FieldArray, Form, Formik, useFormikContext } from "formik";
+
+import {
+  MyButton,
+  MyInput,
+  MyModal,
+  MyTable,
+  MyVirtualizeTable,
+} from "components";
 import {
   AppIconType,
+  CountryType,
   CouponDiscountTypeEnum,
   IFreightCharge,
   IOrder,
-  IOrderItems,
   IPackageInvoiceItem,
   ITableColumns,
   IUserPackageOrderPayload,
@@ -15,21 +24,20 @@ import {
 import {
   calcVolumetricWeight,
   capitalizeFirstLetter,
+  getAddressHandler,
   getCommodityOptions,
   getCurrencyOptions,
   getDeliveryTypeOptions,
   getIconsHandler,
   getINCOTerms,
+  getPhoneWithCountryCode,
   getUnitOptions,
   getVendorOptions,
   getWeightRangeOptions,
 } from "utils";
-import { calculatePackageWeight } from "../helpers";
 import { OptionContext, OrderContext } from "context";
-import { useApiManager, useAuthorization, useScreenSize } from "hooks";
-import { ActivityContext } from "../context";
-import moment from "moment";
-import { BillingAmountDetails } from "./BillingDetailsComponent";
+import { useApiManager, useAuthorization } from "hooks";
+
 import {
   ChargesValues,
   ConsigneeValidationSchema,
@@ -37,6 +45,10 @@ import {
   PackageItemsValues,
   ShipperValidationSchema,
 } from "../formikValues";
+import { ActivityContext } from "../context";
+import { calculatePackageWeight } from "../helpers";
+
+import { BillingAmountDetails } from "./BillingDetailsComponent";
 
 export function PickupDetailsForm({
   hideSelfDropField,
@@ -106,7 +118,7 @@ export function PickupDetailsForm({
   );
 }
 
-export function ConsigneeForm() {
+export function ConsigneeForm({ country }: { country?: CountryType }) {
   return (
     <div className={"flex flex-col gap-2"}>
       <MyInput
@@ -124,12 +136,14 @@ export function ConsigneeForm() {
         <MyInput
           name={`consignee.phone`}
           isRequired
+          phoneCountry={country}
           inputType={"phone"}
           placeholder={"Enter phone"}
           label={"Phone"}
         />
         <MyInput
           inputType={"phone"}
+          phoneCountry={country}
           name={`consignee.secondaryPhone`}
           placeholder={"Enter secondary phone"}
           label={"Secondary phone"}
@@ -167,7 +181,7 @@ export function ConsigneeForm() {
   );
 }
 
-export function ShipperForm() {
+export function ShipperForm({ country }: { country?: CountryType }) {
   return (
     <div className={" flex flex-col gap-2"}>
       <MyInput
@@ -184,6 +198,7 @@ export function ShipperForm() {
       <MyInput
         name={`shipper.phone`}
         isRequired
+        phoneCountry={country}
         inputType={"phone"}
         placeholder={"Enter phone"}
         label={"Contact"}
@@ -247,10 +262,7 @@ export function PackageBulkForm({
   fieldName: string;
 }) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
-  const {
-    options: { commodity },
-  } = useContext(OptionContext);
-  const { isSmScreen } = useScreenSize();
+
   const stats = useMemo(() => {
     let totalVolWeight = 0,
       totalWeight = 0,
@@ -270,165 +282,11 @@ export function PackageBulkForm({
       totalChargeableWeight: totalChargeableWeight,
     };
   }, [values?.[fieldName]]);
+
   return (
     <FieldArray
       name={fieldName}
       render={({ push, remove, insert }) => {
-        const TableColumns: ITableColumns<IOrderItems>[] = [
-          {
-            title: "S.N.",
-            hidden: isSmScreen,
-            render: (values, record, index) => {
-              return <>{record?.serialNumber || index + 1}.</>;
-            },
-          },
-          {
-            title: "Description",
-            render: (values, record, index) => {
-              return (
-                <div className={"min-w-[200px]"}>
-                  <MyInput
-                    placeholder={
-                      "Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
-                    }
-                    inputSize={"middle"}
-                    name={`${fieldName}.${index}.description`}
-                  />
-                </div>
-              );
-            },
-          },
-          {
-            title: "Commodity",
-            render: (values, record, index) => {
-              return (
-                <div className={"min-w-[200px]"}>
-                  <MyInput
-                    placeholder={"Select commodities"}
-                    name={`${fieldName}.${index}.commodity`}
-                    inputSize={"middle"}
-                    inputType={"select"}
-                    options={getCommodityOptions(commodity)}
-                  />
-                </div>
-              );
-            },
-          },
-          {
-            title: "L (cm.)",
-            minWidth: 100,
-
-            render: (values, record, index) => {
-              return (
-                <MyInput
-                  inputSize={"middle"}
-                  inputType={"number"}
-                  name={`${fieldName}.${index}.length`}
-                  placeholder={"0.00"}
-                />
-              );
-            },
-          },
-          {
-            title: "B (cm.)",
-            minWidth: 100,
-
-            render: (values, record, index) => {
-              return (
-                <MyInput
-                  inputSize={"middle"}
-                  inputType={"number"}
-                  name={`${fieldName}.${index}.breadth`}
-                  placeholder={"0.00"}
-                />
-              );
-            },
-          },
-          {
-            title: "H (cm.)",
-            minWidth: 100,
-
-            render: (values, record, index) => {
-              return (
-                <MyInput
-                  inputSize={"middle"}
-                  inputType={"number"}
-                  name={`${fieldName}.${index}.height`}
-                  placeholder={"0.00"}
-                />
-              );
-            },
-          },
-          {
-            title: "WT.",
-            minWidth: 100,
-            render: (values, record, index) => {
-              return (
-                <MyInput
-                  inputSize={"middle"}
-                  name={`${fieldName}.${index}.weight`}
-                  inputType={"number"}
-                  placeholder={"0.00"}
-                />
-              );
-            },
-          },
-          {
-            title: "Vol. WT.",
-            render: (values, record, index) => {
-              return `${calcVolumetricWeight(
-                record?.length,
-                record?.breadth,
-                record?.height,
-              )} KG.`;
-            },
-          },
-          {
-            title: "Chargeable WT.",
-            render: (values, record, index) => {
-              return `${
-                Math.max(
-                  calcVolumetricWeight(
-                    record?.length,
-                    record?.breadth,
-                    record?.height,
-                  ),
-                  record.weight,
-                ) || 0
-              } KG.`;
-            },
-          },
-          {
-            title: "",
-            render: (a, record, index) => {
-              return (
-                <div className={"flex items-center gap-2"}>
-                  <MyButton
-                    size={"small"}
-                    variant={"outlined"}
-                    color={"red"}
-                    iconType={AppIconType.DELETE}
-                    onClick={() => remove(index)}
-                  />
-                  <MyButton
-                    size={"small"}
-                    variant={"outlined"}
-                    color={"blue"}
-                    iconType={AppIconType.ADD}
-                    onClick={() =>
-                      insert(
-                        index + 1,
-                        PackageItemsValues({
-                          serialNumber: values?.[fieldName]?.length + 1,
-                        }),
-                      )
-                    }
-                  />
-                </div>
-              );
-            },
-          },
-        ];
         return (
           <div className={"flex flex-col gap-4 p-4 bg-white rounded-3xl"}>
             <div className={"flex items-center justify-between"}>
@@ -473,8 +331,8 @@ export function PackageBulkForm({
                 </div>
               </div>
             </div>
-            <div className={"overflow-x-scroll"}>
-              <MyTable columns={TableColumns} data={values?.[fieldName]} />
+            <div className={"overflow-x-scroll h-[200px]"}>
+              <VendorPackageTable insert={insert} remove={remove} />
             </div>
             {values?.[fieldName]?.length < 1 && (
               <div>
@@ -500,6 +358,136 @@ export function PackageBulkForm({
     />
   );
 }
+
+const VendorPackageTable = ({ insert, remove }) => {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const {
+    options: { commodity },
+  } = useContext(OptionContext);
+  const Headers = [
+    "S.N.",
+    "Description",
+    "Commodity",
+    "L (cm.)",
+    "B (cm.)",
+    "H (cm.)",
+    "WT.",
+    // "Vol. WT.",
+    // "Chargeable WT.",
+    "Actions",
+  ];
+
+  return useMemo(() => {
+    return (
+      <MyVirtualizeTable
+        data={values?.itemsVendor}
+        headers={Headers}
+        tableRows={(index) => {
+          const record = values?.itemsVendor[index];
+          return (
+            <>
+              <td>{record?.serialNumber || index + 1}.</td>
+              <td className={"min-w-[300px]"}>
+                <MyInput
+                  placeholder={
+                    "Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
+                  }
+                  inputSize={"middle"}
+                  name={`itemsVendor.${index}.description`}
+                />
+              </td>
+              <td className={"min-w-[200px]"}>
+                <MyInput
+                  placeholder={"Select commodities"}
+                  name={`itemsVendor.${index}.commodity`}
+                  inputSize={"middle"}
+                  inputType={"select"}
+                  options={getCommodityOptions(commodity)}
+                />
+              </td>
+              <td className={"min-w-[100px]"}>
+                <MyInput
+                  inputSize={"middle"}
+                  inputType={"number"}
+                  name={`itemsVendor.${index}.length`}
+                  placeholder={"0.00"}
+                />
+              </td>
+              <td className={"min-w-[100px]"}>
+                <MyInput
+                  inputSize={"middle"}
+                  inputType={"number"}
+                  name={`itemsVendor.${index}.breadth`}
+                  placeholder={"0.00"}
+                />
+              </td>
+              <td className={"min-w-[100px]"}>
+                <MyInput
+                  inputSize={"middle"}
+                  inputType={"number"}
+                  name={`itemsVendor.${index}.height`}
+                  placeholder={"0.00"}
+                />
+              </td>
+              <td className={"min-w-[100px]"}>
+                <MyInput
+                  inputSize={"middle"}
+                  name={`itemsVendor.${index}.weight`}
+                  inputType={"number"}
+                  placeholder={"0.00"}
+                />
+              </td>
+              {/*<td className={"min-w-[100px]"}>*/}
+              {/*  {calcVolumetricWeight(*/}
+              {/*    record?.length,*/}
+              {/*    record?.breadth,*/}
+              {/*    record?.height,*/}
+              {/*  )}{" "}*/}
+              {/*  KG.*/}
+              {/*</td>*/}
+              {/*<td className={"min-w-[100px]"}>*/}
+              {/*  {Math.max(*/}
+              {/*    calcVolumetricWeight(*/}
+              {/*      record?.length,*/}
+              {/*      record?.breadth,*/}
+              {/*      record?.height,*/}
+              {/*    ),*/}
+              {/*    record.weight,*/}
+              {/*  ) || 0}{" "}*/}
+              {/*  KG.*/}
+              {/*</td>*/}
+              <td>
+                <div className={"flex items-center gap-2"}>
+                  <MyButton
+                    size={"small"}
+                    variant={"outlined"}
+                    color={"red"}
+                    iconType={AppIconType.DELETE}
+                    onClick={() => remove(index)}
+                  />
+                  <MyButton
+                    size={"small"}
+                    variant={"outlined"}
+                    color={"blue"}
+                    iconType={AppIconType.ADD}
+                    onClick={() =>
+                      insert(
+                        index + 1,
+                        PackageItemsValues({
+                          serialNumber: values?.itemsVendor?.length + 1,
+                        }),
+                      )
+                    }
+                  />
+                </div>
+              </td>
+            </>
+          );
+        }}
+      />
+    );
+  }, [values?.itemsVendor?.length]);
+};
 
 export function InvoiceForm() {
   const { values, setFieldValue } =
@@ -660,165 +648,6 @@ export function InvoiceForm() {
         <FieldArray
           name={"invoice.items"}
           render={({ push, remove, insert }) => {
-            const TableColumns: ITableColumns<IPackageInvoiceItem>[] = [
-              {
-                title: "Package",
-                minWidth: 100,
-                render: (v, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"Package"}
-                      options={values?.itemsVendor?.map((e) => ({
-                        label: e?.serialNumber,
-                        value: e?.serialNumber,
-                      }))}
-                      inputSize={"middle"}
-                      inputType={"select"}
-                      name={`invoice.items.${index}.packageNumber`}
-                      isRequired
-                    />
-                  );
-                },
-              },
-              {
-                title: "SR. No.",
-                minWidth: 100,
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"SR. No."}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.serialNumber`}
-                      isRequired
-                    />
-                  );
-                },
-              },
-              {
-                title: "Description",
-                minWidth: 200,
-
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"Description"}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.particular`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "HS Code",
-                minWidth: 100,
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"Code"}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.HS_CODE`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "Unit",
-                minWidth: 140,
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"unit"}
-                      inputType={"select"}
-                      options={getUnitOptions()}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.unitType`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "QTY.",
-                minWidth: 100,
-
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"0"}
-                      inputType={"number"}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.quantity`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "Unit Weight (Kg.)",
-                minWidth: 100,
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"0.00"}
-                      inputType={"number"}
-                      inputSize={"middle"}
-                      name={`invoice.items.${index}.unitWeight`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "Total Weight (Kg.)",
-                minWidth: 100,
-                render: (values, record, index) => {
-                  return record?.unitWeight * record?.quantity || "N/A";
-                },
-              },
-              {
-                title: "Unit Rate",
-                minWidth: 100,
-                render: (values, record, index) => {
-                  return (
-                    <MyInput
-                      placeholder={"0.00"}
-                      inputSize={"middle"}
-                      inputType={"number"}
-                      name={`invoice.items.${index}.unitRate`}
-                    />
-                  );
-                },
-              },
-              {
-                title: "Total Rate",
-                minWidth: 100,
-                render: (a, record, index) => {
-                  return `${values?.invoice?.currency || ""} ${record?.unitRate * record?.quantity || 0}`;
-                },
-              },
-              {
-                title: "",
-                render: (values, record, index) => {
-                  return (
-                    <div className={"flex  gap-2"}>
-                      <MyButton
-                        size={"small"}
-                        variant={"outlined"}
-                        color={"red"}
-                        iconType={AppIconType.DELETE}
-                        onClick={() => remove(index)}
-                      />
-                      <MyButton
-                        size={"small"}
-                        variant={"outlined"}
-                        color={"blue"}
-                        iconType={AppIconType.ADD}
-                        onClick={() =>
-                          insert(index + 1, InvoicePackageValues())
-                        }
-                      />
-                    </div>
-                  );
-                },
-              },
-            ];
             if (values?.invoice?.items?.length < 1) {
               return (
                 <div>
@@ -834,8 +663,8 @@ export function InvoiceForm() {
               );
             }
             return (
-              <div className={"overflow-x-scroll"}>
-                <MyTable columns={TableColumns} data={values?.invoice?.items} />
+              <div className={"h-[300px] overflow-x-scroll"}>
+                <InvoiceItemTable remove={remove} insert={insert} />
               </div>
             );
           }}
@@ -844,6 +673,130 @@ export function InvoiceForm() {
     </div>
   );
 }
+
+const InvoiceItemTable = ({ remove, insert }) => {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+
+  const Headers = [
+    "Package",
+    "SR. No.",
+    "Description",
+    "HS Code",
+    "Unit",
+    "QTY.",
+    "Unit Weight (Kg.)",
+    "Unit Rate",
+    "Actions",
+  ];
+  return useMemo(() => {
+    return (
+      <MyVirtualizeTable
+        data={values?.invoice?.items}
+        headers={Headers}
+        tableRows={(index) => {
+          // const record = values?.invoice?.items?.[index];
+          return (
+            <>
+              <td>
+                <MyInput
+                  placeholder={"Package"}
+                  options={values?.itemsVendor?.map((e) => ({
+                    label: e?.serialNumber,
+                    value: e?.serialNumber,
+                  }))}
+                  inputSize={"middle"}
+                  inputType={"select"}
+                  name={`invoice.items.${index}.packageNumber`}
+                  isRequired
+                />
+              </td>
+              <td className={"min-w-[100px] "}>
+                <MyInput
+                  placeholder={"SR. No."}
+                  inputSize={"middle"}
+                  name={`invoice.items.${index}.serialNumber`}
+                  isRequired
+                />
+              </td>
+              <td className={"min-w-[200px] "}>
+                <MyInput
+                  placeholder={"Description"}
+                  inputSize={"middle"}
+                  name={`invoice.items.${index}.particular`}
+                />
+              </td>
+              <td className={"min-w-[100px] "}>
+                <MyInput
+                  placeholder={"Code"}
+                  inputSize={"middle"}
+                  name={`invoice.items.${index}.HS_CODE`}
+                />
+              </td>
+              <td className={"min-w-[100px] "}>
+                <MyInput
+                  placeholder={"unit"}
+                  inputType={"select"}
+                  options={getUnitOptions()}
+                  inputSize={"middle"}
+                  name={`invoice.items.${index}.unitType`}
+                />
+              </td>
+              <td className={"min-w-[100px] "}>
+                <MyInput
+                  placeholder={"0"}
+                  inputType={"number"}
+                  inputSize={"middle"}
+                  name={`invoice.items.${index}.quantity`}
+                />
+              </td>
+              <td className={"min-w-[100px]"}>
+                <MyInput
+                  placeholder={"0.00"}
+                  inputType={"number"}
+                  inputSize={"middle"}
+                  name={`invoice.items.${index}.unitWeight`}
+                />
+              </td>
+              {/*<td className={"min-w-[100px] p-2"}>*/}
+              {/*  {record?.unitWeight * record?.quantity || "N/A"}*/}
+              {/*</td>*/}
+              <td className={"min-w-[100px]"}>
+                <MyInput
+                  placeholder={"0.00"}
+                  inputSize={"middle"}
+                  inputType={"number"}
+                  name={`invoice.items.${index}.unitRate`}
+                />
+              </td>
+              {/*<td className={"min-w-[100px] p-2"}>*/}
+              {/*  {values?.invoice?.currency || ""}*/}
+              {/*  {record?.unitRate * record?.quantity || 0}*/}
+              {/*</td>*/}
+              <td>
+                <div className={"flex  gap-2 "}>
+                  <MyButton
+                    size={"small"}
+                    variant={"outlined"}
+                    color={"red"}
+                    iconType={AppIconType.DELETE}
+                    onClick={() => remove(index)}
+                  />
+                  <MyButton
+                    size={"small"}
+                    variant={"outlined"}
+                    color={"blue"}
+                    iconType={AppIconType.ADD}
+                    onClick={() => insert(index + 1, InvoicePackageValues())}
+                  />
+                </div>
+              </td>
+            </>
+          );
+        }}
+      />
+    );
+  }, [values?.invoice?.items?.length]);
+};
 
 export function ManageConsigneeDetails() {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
@@ -866,7 +819,6 @@ export function ManageConsigneeDetails() {
   const filledReceiverDetails =
     values?.consignee?.name &&
     values?.consignee?.phone &&
-    values?.consignee?.address?.postalCode &&
     values?.consignee?.address?.street &&
     values?.consignee?.address?.city;
   return (
@@ -888,14 +840,16 @@ export function ManageConsigneeDetails() {
           </div>
           <span>{consigneeDetails?.email}</span>
           <span>
-            {consigneeDetails?.phone} {consigneeDetails?.secondaryPhone}
+            {getPhoneWithCountryCode(
+              consigneeDetails?.phone,
+              values?.destinationCountry,
+            )}
+            {getPhoneWithCountryCode(
+              consigneeDetails?.secondaryPhone,
+              values?.destinationCountry,
+            )}
           </span>
-          <span>
-            {consigneeDetails?.address?.street},{" "}
-            {consigneeDetails?.address?.city},{" "}
-            {consigneeDetails?.address?.county},{" "}
-            {consigneeDetails?.address?.postalCode}
-          </span>
+          <span>{getAddressHandler(consigneeDetails?.address)}</span>
         </div>
       ) : (
         <MyButton
@@ -907,12 +861,9 @@ export function ManageConsigneeDetails() {
         />
       )}
       {isOpen && (
-        <MyModal
-          title={"Receiver Details"}
-          onCancel={filledReceiverDetails ? () => setOpen(false) : undefined}
-        >
+        <MyModal title={"Receiver Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
-            <ConsigneeForm />
+            <ConsigneeForm country={values?.destinationCountry} />
             <MyButton
               disabled={!filledReceiverDetails}
               name={"Submit"}
@@ -958,7 +909,9 @@ export function ManageShipperDetails() {
             />
           </div>
           <span>{details?.email}</span>
-          <span>{details?.phone}</span>
+          <span>
+            {getPhoneWithCountryCode(details?.phone, values?.sourceCountry)}
+          </span>
           <span>{details?.address}</span>
         </div>
       ) : (
@@ -973,7 +926,7 @@ export function ManageShipperDetails() {
       {isOpen && (
         <MyModal title={"Sender Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
-            <ShipperForm />
+            <ShipperForm country={values?.sourceCountry} />
             <MyButton name={"Submit"} color={"default"} onClick={onSubmit} />
           </div>
         </MyModal>

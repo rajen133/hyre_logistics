@@ -5,6 +5,7 @@ import {
   getAddressHandler,
   getIconsHandler,
   getPackageStatusColor,
+  getPhoneWithCountryCode,
 } from "utils";
 import { useAuthorization } from "hooks";
 import { MyButton, UserProfileCard, ViewFile } from "components";
@@ -79,7 +80,12 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
             </div>
             <div>
               <span className="text-xs text-gray-400">Contact</span>
-              <div>{details?.shipper?.phone || "N/A"}</div>
+              <div>
+                {getPhoneWithCountryCode(
+                  details?.shipper?.phone,
+                  details?.sourceCountry,
+                ) || "N/A"}
+              </div>
             </div>
             <div>
               <span className="text-xs text-gray-400">Address</span>
@@ -113,6 +119,25 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         </div>
       )}
 
+      {/*Parcel details*/}
+      {!isAuthenticated && (
+        <div className={"flex flex-col gap-1 "}>
+          <div className={"flex items-center justify-between"}>
+            <span className="text-base font-semibold">Parcel Details</span>
+          </div>
+          <div className="grid grid-cols-2 text-sm text-gray-700">
+            <div>
+              <span className="text-xs text-gray-400">Chargeable Weight</span>
+              <div>{details?.totalChargeableWeight} Kg.</div>
+            </div>{" "}
+            <div>
+              <span className="text-xs text-gray-400">Total Parcel(s)</span>
+              <div>{details?.itemsVendor?.length}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/*User details*/}
       {showUserDetails && (
         <div className={"flex flex-col gap-2"}>
@@ -141,7 +166,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           name={{
             first: details?.shipper?.name,
           }}
-          title={`${details?.shipper?.address}, ${[details?.shipper?.landmark, details?.shipper?.phone, details?.shipper?.email]?.filter((e) => e)?.join(" , ")} `}
+          title={`${details?.shipper?.address}, ${[details?.shipper?.landmark, getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry), details?.shipper?.email]?.filter((e) => e)?.join(" , ")} `}
         />
       </div>
       {/* Receiver details */}
@@ -154,7 +179,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           name={{
             first: details?.consignee?.name,
           }}
-          title={`${getAddressHandler(details?.consignee?.address)}, ${[details?.consignee?.phone, details?.consignee?.secondaryPhone, details?.consignee?.email]?.filter((e) => e)?.join(" , ")} `}
+          title={`${getAddressHandler(details?.consignee?.address)}, ${[getPhoneWithCountryCode(details?.consignee?.phone, details?.destinationCountry), getPhoneWithCountryCode(details?.consignee?.secondaryPhone, details?.destinationCountry), details?.consignee?.email]?.filter((e) => e)?.join(" , ")} `}
         />
       </div>
       {/* Pickup agent details */}

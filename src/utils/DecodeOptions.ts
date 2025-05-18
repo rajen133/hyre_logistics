@@ -11,10 +11,20 @@ import {
   IVendor,
   KycDocumentTypeEnum,
   KycStatusEnum,
+  PackageStatusEnum,
+  VendorUserTypeEnum,
 } from "interfaces";
+import { capitalizeFirstLetter } from "./Utils";
 
-export const getVendorOptions = (options: IVendor[]): ISelectOption[] => {
-  return options?.map((e) => {
+export const getVendorOptions = (
+  options: IVendor[],
+  type?: VendorUserTypeEnum,
+): ISelectOption[] => {
+  let tempOptions = [...options];
+  if (type) {
+    tempOptions = options?.filter((e) => e?.vendorType === type);
+  }
+  return tempOptions?.map((e) => {
     return {
       label: e?.legalName || e?.name,
       value: e?._id,
@@ -26,6 +36,14 @@ export const getBadgeOptions = (options: IBadge[]): ISelectOption[] => {
     return {
       label: e?.name,
       value: e?._id,
+    };
+  });
+};
+export const getOrderStatusOptions = (): ISelectOption[] => {
+  return Object.values(PackageStatusEnum)?.map((value) => {
+    return {
+      label: capitalizeFirstLetter(value),
+      value: value,
     };
   });
 };
@@ -131,7 +149,6 @@ export const getCountryOptions = (): ISelectOption[] => {
 export const getCommodityOptions = (
   commodity: ICommodity[],
 ): ISelectOption[] => {
-  // TODO: implement child
   return commodity?.map((e) => {
     return {
       label: e?.name,
@@ -169,7 +186,7 @@ export const getWeightRangeOptions = (): ISelectOption[] => {
   ];
 };
 
-export const getGenderOptions = (): {label: string, value: any}[] => {
+export const getGenderOptions = (): { label: string; value: any }[] => {
   return [
     {
       label: "Male",

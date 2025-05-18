@@ -122,7 +122,11 @@ function FitOrderForm() {
             !isConsigneeValid && "Receiver is required",
           ]
             ?.filter((e) => e)
-            ?.map((e) => <span className={"text-red-500 text-xs"}>* {e}</span>)}
+            ?.map((e, key) => (
+              <span key={key} className={"text-red-500 text-xs"}>
+                * {e}
+              </span>
+            ))}
         </div>
         <div>
           <MyButton

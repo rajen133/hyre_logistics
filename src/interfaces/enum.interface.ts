@@ -336,5 +336,5 @@ export enum CountryType {
   "VIETNAM" = "VIETNAM",
   "YEMEN" = "YEMEN",
   "ZAMBIA" = "ZAMBIA",
-  "ZIMBABWE" = "ZIMBABWE"
+  "ZIMBABWE" = "ZIMBABWE",
 }

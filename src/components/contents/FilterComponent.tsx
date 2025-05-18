@@ -7,24 +7,46 @@ import { AppIconType, QueryNames } from "interfaces";
 import { useSearchParams } from "react-router-dom";
 import { useQueryParams } from "hooks";
 import * as yup from "yup";
+import { getOrderStatusOptions } from "utils";
 
 interface IFilterValues {
-  from: string;
-  to: string;
+  from?: string;
+  to?: string;
+  status?: string;
 }
-interface IFilter {
+interface IFilterProps {
   onSubmitCB?: (query?: IFilterValues) => void;
+  hideDatePills?: boolean;
+  required?: {
+    dateRange?: boolean;
+    orderStatus?: boolean;
+  };
+  fields: {
+    dateRange?: boolean;
+    orderStatus?: boolean;
+  };
 }
-function FilterComponent({ onSubmitCB }: IFilter) {
-  const [isOpen, setOpen] = useState(false);
+function FilterComponent({
+  onSubmitCB,
+  hideDatePills,
+  fields,
+  required,
+}: IFilterProps) {
   const [query, setQuery] = useSearchParams();
-  const { from, to } = useQueryParams();
+  const { from, to, status } = useQueryParams();
   const onSubmit = (values: IFilterValues) => {
-    setOpen(false);
-    query.set(QueryNames.FROM, values?.from);
-    query.set(QueryNames.TO, values?.to);
+    fields?.dateRange && query.set(QueryNames.FROM, values?.from);
+    fields?.dateRange && query.set(QueryNames.TO, values?.to);
+    fields?.orderStatus && query.set(QueryNames.STATUS, values?.status);
     setQuery(query);
     typeof onSubmitCB == "function" && onSubmitCB(values);
+  };
+
+  const onClear = () => {
+    fields?.dateRange && query.set(QueryNames.FROM, "");
+    fields?.dateRange && query.set(QueryNames.TO, "");
+    fields?.orderStatus && query.set(QueryNames.STATUS, "");
+    setQuery(query);
   };
 
   const getDateRange = (day: number) => {
@@ -49,7 +71,11 @@ function FilterComponent({ onSubmitCB }: IFilter) {
     },
   ];
   const ValidationSchema = yup.object().shape({
-    from: yup.string().required(" "),
+    from: yup.string().when((values, schema) => {
+      if (required?.dateRange) {
+        return schema.required(" ");
+      }
+    }),
     to: yup
       .string()
       .test(
@@ -63,57 +89,75 @@ function FilterComponent({ onSubmitCB }: IFilter) {
           return true; // if either is missing, don't block
         },
       )
-      .required(" "),
+      .when((values, schema) => {
+        if (required?.dateRange) {
+          return schema.required(" ");
+        }
+      }),
   });
   return (
     <Formik
       validationSchema={ValidationSchema}
       enableReinitialize
       onSubmit={onSubmit}
-      initialValues={{ from, to }}
+      initialValues={{ from, to, status }}
     >
       {({ values, submitForm, setFieldValue }) => {
         return (
           <Form className={"flex items-center gap-2"}>
-            <div className={"flex items-center gap-2"}>
-              {Dates?.map((date, key) => {
-                const isSelected =
-                  date?.value?.from === values?.from &&
-                  date?.value?.to === values?.to;
-                return (
-                  <button
-                    onClick={async () => {
-                      await setFieldValue("from", date?.value?.from);
-                      await setFieldValue("to", date?.value?.to);
-                      await submitForm();
-                    }}
-                    key={key}
-                    className={`p-2 rounded-md text-xs ${isSelected ? "bg-success text-white" : "bg-ash-100 text-black"}`}
-                  >
-                    {date?.name}
-                  </button>
-                );
-              })}
-            </div>
+            {!hideDatePills && (
+              <div className={"flex items-center gap-2"}>
+                {Dates?.map((date, key) => {
+                  const isSelected =
+                    date?.value?.from === values?.from &&
+                    date?.value?.to === values?.to;
+                  return (
+                    <button
+                      onClick={async () => {
+                        await setFieldValue("from", date?.value?.from);
+                        await setFieldValue("to", date?.value?.to);
+                        await submitForm();
+                      }}
+                      key={key}
+                      className={`p-2 rounded-md text-xs ${isSelected ? "bg-success text-white" : "bg-ash-100 text-black"}`}
+                    >
+                      {date?.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <Popover
               placement={"bottom"}
-              open={isOpen}
               content={
                 <div className={"flex flex-col gap-2 min-w-[200px]"}>
-                  <MyInput
-                    inputSize={"middle"}
-                    name={"from"}
-                    isRequired
-                    label={"From"}
-                    inputType={"date"}
-                  />
-                  <MyInput
-                    inputSize={"middle"}
-                    name={"to"}
-                    isRequired
-                    label={"To"}
-                    inputType={"date"}
-                  />
+                  {fields?.dateRange && (
+                    <>
+                      <MyInput
+                        inputSize={"middle"}
+                        name={"status"}
+                        options={getOrderStatusOptions()}
+                        placeholder={"Select order status"}
+                        isRequired={required?.orderStatus}
+                        label={"Order Status"}
+                        inputType={"select"}
+                      />
+                      <MyInput
+                        inputSize={"middle"}
+                        name={"from"}
+                        isRequired={required?.dateRange}
+                        label={"From"}
+                        inputType={"date"}
+                      />
+                      <MyInput
+                        inputSize={"middle"}
+                        name={"to"}
+                        label={"To"}
+                        isRequired={required?.dateRange}
+                        inputType={"date"}
+                      />
+                    </>
+                  )}
                   <MyButton
                     size={"middle"}
                     onClick={async (e) => {
@@ -122,12 +166,20 @@ function FilterComponent({ onSubmitCB }: IFilter) {
                     }}
                     name={"Filter"}
                   />
+                  <MyButton
+                    size={"middle"}
+                    variant={"outlined"}
+                    onClick={(e) => {
+                      e?.stopPropagation();
+                      onClear();
+                    }}
+                    name={"Clear"}
+                  />
                 </div>
               }
             >
               <div>
                 <MyButton
-                  onClick={() => setOpen((e) => !e)}
                   size={"middle"}
                   variant={"outlined"}
                   iconType={AppIconType.FILTER}

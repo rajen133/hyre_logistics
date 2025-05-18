@@ -159,7 +159,6 @@ function RequestCheckoutModal() {
   const filledReceiverDetails =
     values?.consignee?.name &&
     values?.consignee?.phone &&
-    values?.consignee?.address?.postalCode &&
     values?.consignee?.address?.street &&
     values?.consignee?.address?.city;
   const canContinue =

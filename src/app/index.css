@@ -78,3 +78,7 @@ input[type="search"]:focus {
         break-before: always; /* modern version */
     }
 }
+
+.virtualized_table_row , td{
+    padding: 10px;
+}

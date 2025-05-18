@@ -15,6 +15,7 @@ const RatingCard = ({ details }: { details: IOrder }) => {
   const { userDetails, isUser, isAdmin, isVendor } = useAuthorization();
 
   useEffect(() => {
+    if (details?.isFIT) return;
     getRatingDetailsHandler(details?.activity);
   }, []);
 

@@ -92,7 +92,10 @@ function TransactionPage() {
     <PageTemplate backLink={getResponsiveBackLink()} title={"Transactions"}>
       <div className={"flex flex-col gap-2"}>
         <div className={"flex justify-end"}>
-          <FilterComponent onSubmitCB={(values) => {}} />
+          <FilterComponent
+            fields={{ dateRange: true }}
+            required={{ dateRange: true }}
+          />
         </div>
         {isSmScreen ? (
           <div className="flex flex-col gap-3">

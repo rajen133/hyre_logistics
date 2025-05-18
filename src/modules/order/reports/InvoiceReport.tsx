@@ -4,7 +4,7 @@ import { MyButton, MyModal } from "components";
 import moment from "moment";
 import { useReactToPrint } from "react-to-print";
 import { toWords } from "number-to-words";
-import { getAddressHandler } from "utils";
+import { getAddressHandler, getPhoneWithCountryCode } from "utils";
 
 function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -83,7 +83,13 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
                 <span className="text-sm">
                   {getAddressHandler(order?.consignee?.address)}
                 </span>
-                <span className="text-sm">TEL: {order?.consignee?.phone}</span>
+                <span className="text-sm">
+                  TEL:{" "}
+                  {getPhoneWithCountryCode(
+                    order?.consignee?.phone,
+                    order?.destinationCountry,
+                  )}
+                </span>
               </div>
             </div>
 
