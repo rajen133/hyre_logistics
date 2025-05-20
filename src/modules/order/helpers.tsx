@@ -142,7 +142,7 @@ export const getEditableFields = (status: PackageStatusEnum) => {
     canAcceptCashPayment: statusOrder >= 11 && statusOrder <= 14, // Cash payment allowed from order 11 to 14
     showPickupAgentInfo: statusOrder >= 9,
     takeLocationAsInputInTimeline: statusOrder >= 12,
-    canEditOrdersByVendor: statusOrder >= 9 && statusOrder <= 18,
+    canEditOrdersByVendor: statusOrder >= 9 && statusOrder <= 30,
   };
 };
 
