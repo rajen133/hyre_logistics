@@ -1,4 +1,5 @@
 import { KycStatusEnum } from "./enum.interface";
+import { IAuditMetadata } from "./utils.interface";
 
 export enum GenderEnum {
   MALE = "MALE",
@@ -14,22 +15,25 @@ export enum KycDocumentTypeEnum {
   "VOTER_ID" = "VOTER_ID",
   "PAN" = "PAN",
 }
-export interface IKyc {
+export interface IKyc extends IAuditMetadata {
   _id: string;
   phone: string;
   legalName: string;
   displayPicture: string;
+
   attemptedKYC: number;
   customer: string;
   gender: GenderEnum;
   dateOfBirth: Date;
   documentType: KycDocumentTypeEnum;
-  documentNumber: string;
   frontImage: string;
   backImage: string;
+
   issuedPlace: string;
   issuedDate: Date;
   expiryDate: Date;
+  documentNumber: string;
+
   status: KycStatusEnum;
   adminActionBy: string;
   adminRemarks: string;

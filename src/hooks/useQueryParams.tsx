@@ -26,6 +26,11 @@ function useQueryParams() {
       ? PageLinks.activity.details_new(id)
       : PageLinks.activity.details(id);
   };
+  const getKycPageLink = (id: string) => {
+    return isSmScreen
+      ? PageLinks.kyc.details_new(id)
+      : PageLinks.kyc.details(id);
+  };
 
   const getResponsiveBackLink = () => {
     return returnUrl || PageLinks.dashboard.more;
@@ -42,9 +47,7 @@ function useQueryParams() {
     navigate(getActivityPageLink(id));
   };
   const goToKYCDetails = (id: string) => {
-    navigate(
-      isSmScreen ? PageLinks.kyc.details_new(id) : PageLinks.kyc.details(id),
-    );
+    navigate(getKycPageLink(id));
   };
   const goToSupportDetails = ({
     activity,
@@ -76,6 +79,7 @@ function useQueryParams() {
     to,
     status,
     getResponsiveBackLink,
+    getKycPageLink,
     goToActivityDetails,
     goToKYCDetails,
     goToSupportDetails,

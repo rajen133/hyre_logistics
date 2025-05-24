@@ -9,6 +9,7 @@ import * as yup from "yup";
 export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>) => {
     return {
+      ...(values?.customer ? { customerID: values?.customer } : {}),
       legalName: values?.legalName || "",
       displayPicture: values?.displayPicture || "",
       gender: values?.gender || GenderEnum.MALE,
@@ -26,11 +27,11 @@ export const KYCFormik = {
     legalName: yup.string().required(" "),
     // displayPicture: yup.string().required(" "),
     gender: yup.string().required(" "),
-    // dateOfBirth: yup.string().required(" "),
+    dateOfBirth: yup.string().required(" "),
     documentType: yup.string().required(" "),
-    // documentNumber: yup.string().required(" "),
     frontImage: yup.string().required(" "),
     backImage: yup.string().required(" "),
+    // documentNumber: yup.string().required(" "),
     // issuedPlace: yup.string().required(" "),
     // issuedDate: yup.string().required(" "),
     // expiryDate: yup.string().required(" "),
