@@ -108,6 +108,7 @@ export function PickupDetailsForm({
           <MyInput
             name="itemsCustomer.0.weight"
             inputType="number"
+            allowHalfStepOnly
             label={"Approx. weight K.G."}
             placeholder="Courier approx. weight"
             isRequired

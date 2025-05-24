@@ -16,7 +16,14 @@ import { useScreenSize } from "hooks";
 import { CountryType } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 
-function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
+function MyInput({
+  isRequired,
+  label,
+  inputType,
+  onChange,
+  allowHalfStepOnly,
+  ...props
+}: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
 
@@ -29,6 +36,10 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
     helpers.setTouched(true);
     helpers.setValue(value);
     typeof onChange == "function" && onChange(value);
+  };
+  const validateValue = (val: number | null) => {
+    if (val === null) return true;
+    return val % 1 === 0 || val % 1 === 0.5;
   };
 
   const InputComponent = () => {
@@ -71,6 +82,7 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
         return (
           <InputNumber
             {...field}
+            step={allowHalfStepOnly ? 0.5 : 1}
             inputMode={props?.inputMode}
             disabled={props?.disabled}
             variant={variant}
@@ -79,7 +91,10 @@ function MyInput({ isRequired, label, inputType, onChange, ...props }: IInput) {
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full`}
-            onChange={(e) => handleChange(e)}
+            onChange={(e) => {
+              if (allowHalfStepOnly && !validateValue(e)) return;
+              handleChange(e);
+            }}
           />
         );
       case "search":
