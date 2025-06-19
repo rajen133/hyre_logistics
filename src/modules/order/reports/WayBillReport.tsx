@@ -11,6 +11,7 @@ import {
   getPhoneWithCountryCode,
 } from "utils";
 import Barcode from "react-barcode";
+import {VITE_TRACKING_URL} from "../../../configs/ApiConfig";
 
 function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -87,7 +88,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                       <div className={"flex flex-col gap-2 items-center"}>
                         <QRCode
                           className={"w-[60px] h-[60px] bg-red-300"}
-                          value={"https://www.youtube.com/"}
+                          value={`${VITE_TRACKING_URL}${order?.wayBillNumber}`}
                         />
                         <span className={"uppercase text-xs whitespace-nowrap"}>
                           TRACK YOUR SHIPMENT
