@@ -45,7 +45,16 @@ function CustomerPage() {
       },
     },
     {
-      title: "Status",
+      title: "KYC Status",
+      render: (value, record) => {
+        return (
+          <Tag color={record?.kycStatus ? "green" : "red"}>
+            {record?.kycStatus ? "Verified" : "Unverified"}
+          </Tag>
+        );
+      },
+    },{
+      title: "OTP Verified",
       render: (value, record) => {
         return (
           <Tag color={record?.isEmailVerified ? "green" : "red"}>
