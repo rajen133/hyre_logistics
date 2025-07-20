@@ -99,7 +99,7 @@ function WithdrawRequestPage() {
               <div className={"text-xs text-gray-500"}>Requested By</div>
               {record?.ownerType === WalletOwnerTypeEnum.VENDOR ? (
                 <div className={"text-black"}>
-                  {record?.owner?.name || "N/A"} ({record?.ownerType})
+                  {record?.owner?.name?.toString() || "N/A"} ({record?.ownerType})
                 </div>
               ) : (
                 <div className={"text-black"}>
@@ -166,7 +166,7 @@ function WithdrawRequestPage() {
           <div className={"flex flex-col"}>
             <span>
               {record?.ownerType === WalletOwnerTypeEnum.VENDOR
-                ? record?.owner?.name
+                ? record?.owner?.name?.toString()
                 : (record?.owner?.name?.first || "N/A") +
                   " " +
                   record?.owner?.name?.last}
