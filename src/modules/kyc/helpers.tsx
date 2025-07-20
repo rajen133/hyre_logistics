@@ -6,6 +6,12 @@ import {
 } from "interfaces";
 import * as yup from "yup";
 
+export function slugToLabel(slug: string): string {
+  return slug
+      .replace(/[-_]+/g, ' ')          // Replace hyphens and underscores with spaces
+      .toLowerCase()                   // Convert the whole string to lowercase
+      .replace(/\b\w/g, char => char.toUpperCase());  // Capitalize each word
+}
 export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>) => {
     return {

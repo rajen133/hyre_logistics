@@ -7,6 +7,7 @@ import { Tag } from "antd";
 import { getSerialNumber } from "utils";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
+import {slugToLabel} from "../../kyc/helpers";
 
 function CustomerPage() {
   const { isLoading, lists, getListHandler, currentPage } =
@@ -49,7 +50,7 @@ function CustomerPage() {
       render: (value, record) => {
         return (
           <Tag color={record?.kycStatus ? "green" : "red"}>
-            {record?.kycStatus ? "Verified" : "Unverified"}
+            {record?.kycStatus ? slugToLabel(record?.kycStatus): "N/A"}
           </Tag>
         );
       },
