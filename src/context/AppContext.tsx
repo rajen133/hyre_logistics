@@ -13,7 +13,7 @@ const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
   isAuthenticated: false,
-  showWalletBalance: false,
+  showWalletBalance: true,
   isError: false,
   error: null,
   isSuccess: false,
