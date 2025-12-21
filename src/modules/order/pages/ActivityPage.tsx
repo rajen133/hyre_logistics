@@ -99,22 +99,24 @@ function ActivityPage() {
       savePrevState?: boolean;
     }) => {
       try {
-        let paginateQuery = {
+        const paginateQuery: any = {
           page,
           savePrevState,
-          startDate: from,
-          endDate: to,
+
           havePagination: true,
           ...(activeOrderType !== OrderType.ALL
             ? { isFIT: activeOrderType === OrderType.FIT }
             : {}),
           ...(status ? { status } : {}),
         };
+
         if (isUser) {
           await getActivityHandler({
             ...paginateQuery,
           });
         } else {
+          paginateQuery.startDate= from;
+          paginateQuery.endDate= to;
           await getPackageHandler(
             activeTab == ActivityType.ALL
               ? { ...paginateQuery }

@@ -464,7 +464,7 @@ const RateTable = ({
         />
       </div>
     );
-  }, [rateSlab?.length]);
+  }, [rateSlab?.length, parentFieldName]);
 };
 
 const DeliveryTypeComponent = ({

@@ -70,6 +70,7 @@ export const PageLinks = {
     list: "/kyc",
     my: "/kyc/my",
     edit: "/kyc/edit",
+    editAdmin: (id: string) => `/kyc/edit/${id}`,
     details: (id: string) => `/kyc?${QueryNames.ID}=${id}`, // for lg screen
     details_new: (id: string) => `/kyc/details/${id}`, // for sm screen
   },

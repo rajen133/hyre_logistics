@@ -4,20 +4,21 @@ import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
 import { KYCFormik } from "../helpers";
 import { getGenderOptions, getKycDocumentTypeOptions } from "utils";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useQueryParams } from "hooks";
 import { GenderEnum, KycStatusEnum } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { useAppContext, KycContext } from "context";
 import moment from "moment";
 
 function EditKYC() {
-  const { getMyKycHandler, myKyc, isMyKycLoading, editHandler } =
+  const { getMyKycHandler, myKyc, editHandler, getDetailsHandler, details } =
     useContext(KycContext);
+  const { editId, goToKYCDetails, getKycPageLink } = useQueryParams();
   const {
     handler: { getCurrentHandler },
   } = useAppContext();
   const navigate = useNavigate();
-  const { kycStatus } = useAuthorization();
+  const { kycStatus, isUser, isAdmin } = useAuthorization();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(
     kycStatus,
@@ -26,23 +27,34 @@ function EditKYC() {
 
   useEffect(() => {
     (async () => {
-      if (!isSubmitted) return;
-      await getMyKycHandler();
+      if (isUser) {
+        if (!isSubmitted) return;
+        await getMyKycHandler();
+      }
+      if (isAdmin) {
+        await getDetailsHandler(editId);
+      }
     })();
-  }, []);
+  }, [isUser, isAdmin]);
 
   const onSubmit = async (values: any) => {
     await editHandler(values, {
       onSuccess: async () => {
         await getCurrentHandler();
-        navigate(PageLinks.kyc.my);
+        isUser ? navigate(PageLinks.kyc.my) : goToKYCDetails(editId);
       },
     });
   };
 
   return (
     <PageTemplate
-      backLink={!isSubmitted ? PageLinks?.dashboard?.list : PageLinks.kyc.my}
+      backLink={
+        isUser
+          ? !isSubmitted
+            ? PageLinks?.dashboard?.list
+            : PageLinks.kyc.my
+          : getKycPageLink(editId)
+      }
       title={"Submit KYC"}
     >
       {isSubmitted && !showEdit ? (
@@ -77,7 +89,7 @@ function EditKYC() {
       ) : (
         <Formik
           enableReinitialize
-          initialValues={KYCFormik.initialValue(myKyc)}
+          initialValues={KYCFormik.initialValue(isAdmin ? details : myKyc)}
           validationSchema={KYCFormik.validationSchema}
           onSubmit={onSubmit}
         >
@@ -140,6 +152,30 @@ function EditKYC() {
                 <MyFile name="frontImage" label="Front Image" isRequired />
                 <MyFile name="backImage" label="Back Image" isRequired />
               </div>
+              {isAdmin && (
+                <div className={"grid grid-cols-2 gap-5"}>
+                  <MyInput
+                    name={"documentNumber"}
+                    label={"Document Number"}
+                    placeholder={"Enter document number"}
+                  />
+                  <MyInput
+                    name={"issuedPlace"}
+                    label={"Issued place"}
+                    placeholder={"Enter issues place"}
+                  />
+                  <MyInput
+                    name={"issuedDate"}
+                    label={"Issued Date"}
+                    inputType={"date"}
+                  />{" "}
+                  <MyInput
+                    name={"expiryDate"}
+                    label={"Expiry Date"}
+                    inputType={"date"}
+                  />
+                </div>
+              )}
             </div>
 
             <MyFormSubmitButton />

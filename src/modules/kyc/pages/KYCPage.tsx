@@ -13,6 +13,7 @@ import { Outlet, useSearchParams } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter } from "utils";
 import { Skeleton } from "antd";
+import moment from "moment";
 
 function KYCPage() {
   const [activeTab, setActiveTab] = useState<KycStatusEnum>(
@@ -162,9 +163,13 @@ const UserDetails = ({
           name={{ first: capitalizeFirstLetter(details?.legalName) }}
         />
       </div>
-
+      {details?.attemptedKYC > 1 && (
+        <span className={`text-xs `}>
+          Submissions count: {details?.attemptedKYC || 1}
+        </span>
+      )}
       <span className={`text-xs `}>
-        Submissions count: {details?.attemptedKYC || 1}
+        Updated at: {moment(details?.updatedAt).format("YYYY-MM-DD hh:mm A")}
       </span>
     </div>
   );

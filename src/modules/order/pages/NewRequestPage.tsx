@@ -1,33 +1,15 @@
-import React, { useContext, useEffect, useState } from "react";
-import {
-  EmptyMessageComponent,
-  MyButton,
-  MyInput,
-  MyModal,
-  PageTemplate,
-  ViewFile,
-} from "components";
-import { Form, Formik, useFormikContext } from "formik";
-import { OrderFormik } from "../helpers";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
-import {
-  AppIconType,
-  IBidding,
-  IUserPackageOrderPayload,
-  QueryNames,
-  UserType,
-} from "interfaces";
-import {
-  ConsigneeForm,
-  ManageConsigneeDetails,
-  PickupDetailsForm,
-  SourceDestinationCountryForm,
-} from "../components";
-import { commaSeparator, getAddressHandler } from "utils";
-import { useAppContext, OrderContext } from "context";
-import { Badge, Rate, Skeleton } from "antd";
-import { PageLinks } from "constant";
-import { useSearchParams } from "react-router-dom";
+import React, {useContext, useEffect, useState} from "react";
+import {EmptyMessageComponent, MyButton, MyInput, MyModal, PageTemplate, ViewFile,} from "components";
+import {Form, Formik, useFormikContext} from "formik";
+import {OrderFormik} from "../helpers";
+import {useAuthorization, useQueryParams, useScreenSize} from "hooks";
+import {AppIconType, CountryType, IBidding, IUserPackageOrderPayload, QueryNames, UserType,} from "interfaces";
+import {ConsigneeForm, ManageConsigneeDetails, PickupDetailsForm, SourceDestinationCountryForm,} from "../components";
+import {commaSeparator, getAddressHandler} from "utils";
+import {OrderContext, useAppContext} from "context";
+import {Badge, Rate, Skeleton} from "antd";
+import {PageLinks} from "constant";
+import {useSearchParams} from "react-router-dom";
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -143,7 +125,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                 NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
               </div>
             </div>
-            <RequestCheckoutModal />
+            <RequestCheckoutModal destinationCountry={values?.destinationCountry} />
           </div>
         </div>
       )}
@@ -151,7 +133,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   );
 }
 
-function RequestCheckoutModal() {
+function RequestCheckoutModal({destinationCountry}: {destinationCountry: CountryType}) {
   const { values, handleSubmit, errors } =
     useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
@@ -208,7 +190,7 @@ function RequestCheckoutModal() {
       {openReceiver && (
         <MyModal title={"Receiver Details"} onCancel={() => setReceiver(false)}>
           <div className={"flex flex-col gap-2"}>
-            <ConsigneeForm />
+            <ConsigneeForm country={destinationCountry??CountryType.NEPAL} />
             <MyButton
               disabled={!filledReceiverDetails}
               name={"Continue"}
@@ -263,6 +245,7 @@ function OrderDetails({
         <MyInput
           name="itemsCustomer.0.weight"
           inputType="number"
+          allowHalfStepOnly
           label={"Approx. weight K.G."}
           placeholder="Courier approx. weight"
           isRequired

@@ -6,9 +6,16 @@ import {
 } from "interfaces";
 import * as yup from "yup";
 
+export function slugToLabel(slug: string): string {
+  return slug
+      .replace(/[-_]+/g, ' ')          // Replace hyphens and underscores with spaces
+      .toLowerCase()                   // Convert the whole string to lowercase
+      .replace(/\b\w/g, char => char.toUpperCase());  // Capitalize each word
+}
 export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>) => {
     return {
+      ...(values?.customer ? { customerID: values?.customer } : {}),
       legalName: values?.legalName || "",
       displayPicture: values?.displayPicture || "",
       gender: values?.gender || GenderEnum.MALE,
@@ -26,11 +33,11 @@ export const KYCFormik = {
     legalName: yup.string().required(" "),
     // displayPicture: yup.string().required(" "),
     gender: yup.string().required(" "),
-    // dateOfBirth: yup.string().required(" "),
+    dateOfBirth: yup.string().required(" "),
     documentType: yup.string().required(" "),
-    // documentNumber: yup.string().required(" "),
     frontImage: yup.string().required(" "),
     backImage: yup.string().required(" "),
+    // documentNumber: yup.string().required(" "),
     // issuedPlace: yup.string().required(" "),
     // issuedDate: yup.string().required(" "),
     // expiryDate: yup.string().required(" "),

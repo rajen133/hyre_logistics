@@ -32,6 +32,7 @@ export interface IInput extends FormikInputType {
   options?: ISelectOption[];
   addonAfter?: string;
   disabled?: boolean;
+  allowHalfStepOnly?: boolean; // only allow .5 after decimal
   radioOptions?: { label: string; value: any }[];
 }
 

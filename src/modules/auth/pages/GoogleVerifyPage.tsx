@@ -21,9 +21,10 @@ function GoogleVerifyPage() {
       setAccessToken(accessToken);
       setRefreshToken(refreshToken);
       await getCurrentHandler();
-      if (isSignup && userType === UserType.USER) {
-        navigate(PageLinks.referral.apply);
-      }
+      // TODO check if referral is on from system admin then dynamically navigate the user
+      // if (isSignup && userType === UserType.USER) {
+      //   navigate(PageLinks.referral.apply);
+      // }
     })();
   }, [accessToken, refreshToken, isSignup, userType]);
 

@@ -15,6 +15,7 @@ import {
   ITableColumns,
   IWithdraw,
   UserType,
+  WalletOwnerTypeEnum,
   WithdrawMethodEnum,
 } from "interfaces";
 import moment from "moment";
@@ -96,10 +97,16 @@ function WithdrawRequestPage() {
             </div>
             <div className={"flex flex-col border-t mt-2 pt-2"}>
               <div className={"text-xs text-gray-500"}>Requested By</div>
-              <div className={"text-black"}>
-                {record?.owner?.name?.first || "N/A"}{" "}
-                {record?.owner?.name?.last} ({record?.ownerType})
-              </div>
+              {record?.ownerType === WalletOwnerTypeEnum.VENDOR ? (
+                <div className={"text-black"}>
+                  {record?.owner?.name?.toString() || "N/A"} ({record?.ownerType})
+                </div>
+              ) : (
+                <div className={"text-black"}>
+                  {record?.owner?.name?.first || "N/A"}{" "}
+                  {record?.owner?.name?.last} ({record?.ownerType})
+                </div>
+              )}
             </div>
             <div className={"flex flex-col  pt-2"}>
               <div className={"text-xs text-gray-500"}>Reasons</div>
@@ -158,7 +165,11 @@ function WithdrawRequestPage() {
         return (
           <div className={"flex flex-col"}>
             <span>
-              {record?.owner?.name?.first || "N/A"} {record?.owner?.name?.last}
+              {record?.ownerType === WalletOwnerTypeEnum.VENDOR
+                ? record?.owner?.name?.toString()
+                : (record?.owner?.name?.first || "N/A") +
+                  " " +
+                  record?.owner?.name?.last}
             </span>
             <span className={"text-xs text-gray-500"}>{record?.ownerType}</span>
           </div>

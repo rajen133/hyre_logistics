@@ -26,9 +26,10 @@ function OTPVerificationPage() {
     }
     await validateOTPHandler(values, {
       onSuccess: async (res: any) => {
-        if (res?.signup && res?.userType === UserType.USER) {
-          navigate(PageLinks.referral.apply);
-        }
+        // TODO dynamically decide if referral is turned on
+        // if (res?.signup && res?.userType === UserType.USER) {
+        //   navigate(PageLinks.referral.apply);
+        // }
       },
       onError: async (err) => {
         helpers?.setFieldError("otp", " ");

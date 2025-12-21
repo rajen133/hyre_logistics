@@ -58,9 +58,10 @@ function Init({ children }) {
               getBadgeOptions(),
               getVendorOptions(),
               getDeliveryTypeOptions(),
+              getDeliveryPartnerOptions(),
               getSettingsHandler(),
             ]
-          : isAdmin || isCargo
+          : isCargo
             ? [getDeliveryPartnerOptions(), getDeliveryTypeOptions()]
             : isUser
               ? [getConsigneeHandler()]

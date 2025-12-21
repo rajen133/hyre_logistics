@@ -49,6 +49,14 @@ function Index() {
             <EditKycPage />
           </AccessComponent>
         }
+      />{" "}
+      <Route
+        path={`edit/:${ParamsNames.ID}`}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <EditKycPage />
+          </AccessComponent>
+        }
       />
     </Route>
   );

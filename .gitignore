@@ -24,4 +24,5 @@ secrets.json
 *.sln
 *.sw?
 coverage
-.env.development
+.env.*
+.ignore/

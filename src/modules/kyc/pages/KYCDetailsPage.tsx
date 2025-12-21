@@ -5,6 +5,7 @@ import {
   MyInput,
   PageTemplate,
   KYCDetails,
+  MyButton,
 } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
@@ -62,7 +63,7 @@ function KYCDetailsPage() {
           <EmptyMessageComponent message={"Something went wrong"} />
         ) : (
           <div className={"flex flex-col gap-5"}>
-            <div className={"flex items-start"}>
+            <div className={"flex items-center justify-between"}>
               <div
                 className={"text-white text-sm p-1 px-2 rounded-md"}
                 style={{
@@ -70,6 +71,16 @@ function KYCDetailsPage() {
                 }}
               >
                 {capitalizeFirstLetter(details?.status)}
+              </div>
+              <div>
+                <MyButton
+                  color={"default"}
+                  type={"dashed"}
+                  onClick={() => navigate(PageLinks.kyc.editAdmin(Id))}
+                  variant={"outlined"}
+                  size={"middle"}
+                  name={"Edit"}
+                />
               </div>
             </div>
 
@@ -79,8 +90,10 @@ function KYCDetailsPage() {
               {details?.adminActionAt && (
                 <div className={"flex flex-col gap-1 text-sm"}>
                   <span>
-                    Action at:{" "}
-                    {moment(details?.adminActionAt).format("YYYY-MM-DD")}
+                    Admin Action at:{" "}
+                    {moment(details?.adminActionAt).format(
+                      "YYYY-MM-DD hh:mm A",
+                    )}
                   </span>{" "}
                   <span>Remarks: {details?.adminRemarks}</span>
                 </div>

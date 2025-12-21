@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { AppIconType, IOrder } from "interfaces";
 import { MyButton, MyModal, ViewFile } from "components";
 import moment from "moment";
+import QRCode from "react-qr-code";
 import { useReactToPrint } from "react-to-print";
 import {
   calcVolumetricWeight,
@@ -10,6 +11,7 @@ import {
   getPhoneWithCountryCode,
 } from "utils";
 import Barcode from "react-barcode";
+import {VITE_TRACKING_URL} from "../../../configs/ApiConfig";
 
 function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -46,7 +48,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
             onClick={() => reactToPrintFn()}
           />
         </div>
-        <div ref={contentRef} className={"p-5 pt-10 flex flex-col gap-5"}>
+        <div ref={contentRef} className={"p-5 pt-0 flex flex-col gap-5"}>
           <>
             <table
               className={"border border-collapse w-full report_table uppercase"}
@@ -72,15 +74,26 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <td colSpan={2}>
                     <div
                       className={
-                        "w-full flex flex-col items-center text-center"
+                        "w-full flex justify-around gap-5 items-start text-center"
                       }
                     >
-                      <span className={"uppercase text-xs"}>AWB Number</span>
-                      <Barcode
-                        fontSize={20}
-                        className={"h-[60px]"}
-                        value={order?.wayBillNumber}
-                      />
+                      <div>
+                        {/*<span className={"uppercase text-xs"}>AWB Number</span>*/}
+                        <Barcode
+                          fontSize={20}
+                          className={"h-[100px] w-[190px]"}
+                          value={order?.wayBillNumber}
+                        />
+                      </div>
+                      <div className={"flex flex-col gap-2 items-center"}>
+                        <QRCode
+                          className={"w-[60px] h-[60px] bg-red-300"}
+                          value={`${VITE_TRACKING_URL}${order?.wayBillNumber}`}
+                        />
+                        <span className={"uppercase text-xs whitespace-nowrap"}>
+                          TRACK YOUR SHIPMENT
+                        </span>
+                      </div>
                     </div>
                   </td>
                 </tr>
@@ -95,7 +108,11 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <td className={"font-bold text-sm text-center"}>
                     Destination
                   </td>
-                  <td className={"font-medium text-xs whitespace-nowrap"}>
+                  <td
+                    className={
+                      "font-medium text-center text-xs whitespace-nowrap"
+                    }
+                  >
                     Forwarding No.
                   </td>
                   <td rowSpan={2} className={"text-xs font-bold"}>
@@ -283,14 +300,12 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                         SHIPPER AGREES TO {order?.vendor?.name} standard terms
                         and conditions of carriage.
                       </span>
-                      <br />
                       <div className={"flex flex-col"}>
                         <span className={"font-bold uppercase"}>
                           Shipper's signature
                         </span>
                         <span className={"font-bold uppercase"}>Date: </span>
                       </div>
-                      <br />
                       <div className={"flex items-center gap-2"}>
                         <span className={"font-bold uppercase"}>
                           Booking Date:
