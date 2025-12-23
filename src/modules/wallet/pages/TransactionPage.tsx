@@ -80,7 +80,9 @@ function TransactionPage() {
           Balance: Rs.{commaSeparator(record?.atm?.mainBalance)}
         </div>
         <div
-          className={`text-lg font-semibold ${isExpenses ? "text-red-500" : "text-green-500"}`}
+          className={`text-lg font-semibold ${
+            isExpenses ? "text-red-500" : "text-green-500"
+          }`}
         >
           Rs. {commaSeparator(record?.amount)}
         </div>
@@ -93,7 +95,8 @@ function TransactionPage() {
       <div className={"flex flex-col gap-2"}>
         <div className={"flex justify-end"}>
           <FilterComponent
-            fields={{ dateRange: true }}
+            hideFilterIcon={true}
+            fields={{ dateRange: true, orderStatus: false }}
             required={{ dateRange: true }}
           />
         </div>

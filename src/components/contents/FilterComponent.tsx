@@ -17,6 +17,7 @@ interface IFilterValues {
 interface IFilterProps {
   onSubmitCB?: (query?: IFilterValues) => void;
   hideDatePills?: boolean;
+  hideFilterIcon?: boolean;
   required?: {
     dateRange?: boolean;
     orderStatus?: boolean;
@@ -29,6 +30,7 @@ interface IFilterProps {
 function FilterComponent({
   onSubmitCB,
   hideDatePills,
+  hideFilterIcon,
   fields,
   required,
 }: IFilterProps) {
@@ -119,7 +121,11 @@ function FilterComponent({
                         await submitForm();
                       }}
                       key={key}
-                      className={`p-2 rounded-md text-xs ${isSelected ? "bg-success text-white" : "bg-ash-100 text-black"}`}
+                      className={`p-2 rounded-md text-xs ${
+                        isSelected
+                          ? "bg-success text-white"
+                          : "bg-ash-100 text-black"
+                      }`}
                     >
                       {date?.name}
                     </button>
@@ -178,13 +184,15 @@ function FilterComponent({
                 </div>
               }
             >
-              <div>
-                <MyButton
-                  size={"middle"}
-                  variant={"outlined"}
-                  iconType={AppIconType.FILTER}
-                />
-              </div>
+              {!hideFilterIcon && (
+                <div>
+                  <MyButton
+                    size={"middle"}
+                    variant={"outlined"}
+                    iconType={AppIconType.FILTER}
+                  />
+                </div>
+              )}
             </Popover>
           </Form>
         );
