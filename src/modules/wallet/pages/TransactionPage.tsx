@@ -95,7 +95,6 @@ function TransactionPage() {
       <div className={"flex flex-col gap-2"}>
         <div className={"flex justify-end"}>
           <FilterComponent
-            hideFilterIcon={true}
             fields={{ dateRange: true, orderStatus: false }}
             required={{ dateRange: true }}
           />
