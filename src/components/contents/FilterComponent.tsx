@@ -17,7 +17,6 @@ interface IFilterValues {
 interface IFilterProps {
   onSubmitCB?: (query?: IFilterValues) => void;
   hideDatePills?: boolean;
-  hideFilterIcon?: boolean;
   required?: {
     dateRange?: boolean;
     orderStatus?: boolean;
@@ -30,7 +29,6 @@ interface IFilterProps {
 function FilterComponent({
   onSubmitCB,
   hideDatePills,
-  hideFilterIcon,
   fields,
   required,
 }: IFilterProps) {
@@ -137,7 +135,7 @@ function FilterComponent({
               placement={"bottom"}
               content={
                 <div className={"flex flex-col gap-2 min-w-[200px]"}>
-                  {fields?.dateRange && (
+                  {fields?.orderStatus && (
                     <>
                       <MyInput
                         inputSize={"middle"}
@@ -148,6 +146,10 @@ function FilterComponent({
                         label={"Order Status"}
                         inputType={"select"}
                       />
+                    </>
+                  )}
+                  {fields?.dateRange && (
+                    <>
                       <MyInput
                         inputSize={"middle"}
                         name={"from"}
@@ -184,15 +186,13 @@ function FilterComponent({
                 </div>
               }
             >
-              {!hideFilterIcon && (
-                <div>
-                  <MyButton
-                    size={"middle"}
-                    variant={"outlined"}
-                    iconType={AppIconType.FILTER}
-                  />
-                </div>
-              )}
+              <div>
+                <MyButton
+                  size={"middle"}
+                  variant={"outlined"}
+                  iconType={AppIconType.FILTER}
+                />
+              </div>
             </Popover>
           </Form>
         );
