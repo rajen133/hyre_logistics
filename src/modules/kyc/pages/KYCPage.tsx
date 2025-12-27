@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   EmptyMessageComponent,
   MySegmented,
@@ -14,6 +14,7 @@ import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter } from "utils";
 import { Skeleton } from "antd";
 import moment from "moment";
+import { list } from "postcss";
 
 function KYCPage() {
   const [activeTab, setActiveTab] = useState<KycStatusEnum>(
@@ -38,6 +39,30 @@ function KYCPage() {
   const [query] = useSearchParams();
   const selectedId = query?.get(QueryNames.ID);
   const { goToKYCDetails } = useQueryParams();
+  const lastTabRef = useRef(activeTab);
+
+  useEffect(() => {
+    if (!lists || !Array.isArray(lists.docs)) return;
+
+    const ids = lists.docs.map((d) => d._id);
+    const tabChanged = lastTabRef.current !== activeTab;
+    lastTabRef.current = activeTab;
+
+    // If tab didn't change and selectedId belongs to this tab → do nothing
+    if (!tabChanged && selectedId && ids.includes(selectedId)) {
+      return;
+    }
+
+    // If no selectedId or selectedId doesn't belong to this tab or tab changed → select first item or undefined
+    if (!selectedId || !ids.includes(selectedId) || tabChanged) {
+      if (lists.docs.length > 0) {
+        goToKYCDetails(lists.docs[0]._id);
+      } else {
+        goToKYCDetails(undefined as any);
+      }
+    }
+  }, [lists, selectedId, activeTab]);
+
   return (
     <div
       className={
@@ -134,9 +159,7 @@ function KYCPage() {
               " h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
             }
           >
-            {lists?.docs?.length > 0 && (
-              <span>Select a user card from the list on the left.</span>
-            )}
+            <span>Select a user card from the list on the left.</span>
           </div>
         )}
       </div>
@@ -155,7 +178,9 @@ const UserDetails = ({
 }) => {
   return (
     <div
-      className={`flex flex-col gap-1 rounded-lg cursor-pointer p-2  ${isActive ? "bg-ash-100 " : ""}`}
+      className={`flex flex-col gap-1 rounded-lg cursor-pointer p-2  ${
+        isActive ? "bg-ash-100 " : ""
+      }`}
       onClick={onClick}
     >
       <div className={"flex items-center justify-between"}>

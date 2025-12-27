@@ -51,6 +51,7 @@ function KYCDetailsPage() {
       },
     });
   };
+
   return (
     <PageTemplate
       title={"KYC Information"}
@@ -72,16 +73,18 @@ function KYCDetailsPage() {
               >
                 {capitalizeFirstLetter(details?.status)}
               </div>
-              <div>
+              {details?.status === KycStatusEnum.PENDING && (
                 <MyButton
-                  color={"default"}
-                  type={"dashed"}
-                  onClick={() => navigate(PageLinks.kyc.editAdmin(Id))}
-                  variant={"outlined"}
-                  size={"middle"}
-                  name={"Edit"}
+                  color="default"
+                  type="dashed"
+                  variant="outlined"
+                  size="middle"
+                  name="Edit"
+                  onClick={() => {
+                    navigate(`${PageLinks.kyc.editAdmin(details._id)}`);
+                  }}
                 />
-              </div>
+              )}
             </div>
 
             <KYCDetails details={details} />

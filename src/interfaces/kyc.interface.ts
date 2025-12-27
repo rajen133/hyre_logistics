@@ -23,6 +23,7 @@ export interface IKyc extends IAuditMetadata {
 
   attemptedKYC: number;
   customer: string;
+  customerID?:string;
   gender: GenderEnum;
   dateOfBirth: Date;
   documentType: KycDocumentTypeEnum;
