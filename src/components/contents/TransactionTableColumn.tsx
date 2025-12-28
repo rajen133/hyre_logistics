@@ -5,10 +5,14 @@ import {
   GeneralStatusEnum,
   ITableColumns,
   ITransaction,
+  KycStatusEnum,
   TransactionTypeEnum,
+  UserType,
+  WalletOwnerTypeEnum
 } from "interfaces";
 import moment from "moment/moment";
 import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
+import { UserProfileCard } from "components";
 
 function TransactionTableColumn() {
   const { isSmScreen } = useScreenSize();
@@ -19,6 +23,34 @@ function TransactionTableColumn() {
       title: "Transaction ID",
       hidden: isSmScreen,
       render: (value, record) => record?.transactionID,
+    },
+    {
+      title: "Owner",
+
+      hidden: isSmScreen,
+      render: (value, record) => {
+        const userName =  (record?.owner?.name as unknown as { first: string })?.first ??
+          record?.owner?.name ??
+          "N/A";
+        const ownerType = record?.ownerType as unknown as UserType;
+        const isHyre = record.ownerType === WalletOwnerTypeEnum.HYRE;
+        return (
+          <UserProfileCard
+            link={{
+              userId: record?.owner?._id,
+              type: ownerType,
+            }}
+            name={{
+              first: isHyre ? "HYRE" : userName,
+            }}
+            title={
+              isHyre ? "" : ( record?.owner?.kycStatus == KycStatusEnum.VERIFIED
+                ? `KYC verified-${ownerType.toUpperCase()}`
+                : `KYC unverified-${ownerType.toUpperCase()}`)
+            }
+          />
+        );
+      },
     },
     {
       title: "Description",
