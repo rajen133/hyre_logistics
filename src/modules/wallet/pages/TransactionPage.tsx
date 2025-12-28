@@ -14,7 +14,7 @@ import {
 import { TransactionContext } from "context";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
-import { useQueryParams, useScreenSize } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, commaSeparator } from "utils";
 
 function TransactionPage() {
