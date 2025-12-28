@@ -27,6 +27,7 @@ import { KYC_MESSAGE } from "../helpers";
 import { Form, Formik } from "formik";
 import moment from "moment";
 import { Skeleton } from "antd";
+import { preview } from "vite";
 
 function KYCDetailsPage() {
   const { getDetailsHandler, isDetailsLoading, details, updateKYCStatus } =
@@ -81,7 +82,11 @@ function KYCDetailsPage() {
                   size="middle"
                   name="Edit"
                   onClick={() => {
-                    navigate(`${PageLinks.kyc.editAdmin(details._id)}`);
+                    navigate(`${PageLinks.kyc.editAdmin(details._id)}`, {
+                      state: {
+                        fromAdminDetails: true,
+                      },
+                    });
                   }}
                 />
               )}

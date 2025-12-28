@@ -9,8 +9,11 @@ import { GenderEnum, KycStatusEnum } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { useAppContext, KycContext } from "context";
 import moment from "moment";
+import { useLocation } from "react-router-dom";
 
 function EditKYC() {
+  const location = useLocation();
+  const fromAdminKycDetails = location.state?.fromAdminDetails === true;
   const { getMyKycHandler, myKyc, editHandler, getDetailsHandler, details } =
     useContext(KycContext);
   const { editId, goToKYCDetails, getKycPageLink } = useQueryParams();
@@ -23,7 +26,11 @@ function EditKYC() {
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(
     kycStatus,
   );
-  const [showEdit, setShowEdit] = useState(!isSubmitted || canEdit);
+  const [showEdit, setShowEdit] = useState(() => {
+    if (fromAdminKycDetails) return false;
+
+    return !isSubmitted || canEdit;
+  });
 
   useEffect(() => {
     (async () => {
@@ -52,6 +59,7 @@ function EditKYC() {
       <div className="text-sm text-gray-600">
         Name: {myKyc?.legalName || "-"}
       </div>
+      <div className="text-sm text-gray-600">Phone: {myKyc?.phone || "-"}</div>
       <div className="text-sm text-gray-600">
         Gender: {myKyc?.gender || "-"}
       </div>

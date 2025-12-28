@@ -58,7 +58,7 @@ function KYCPage() {
       if (lists.docs.length > 0) {
         goToKYCDetails(lists.docs[0]._id);
       } else {
-        goToKYCDetails(undefined as any);
+        goToKYCDetails("");
       }
     }
   }, [lists, selectedId, activeTab]);
