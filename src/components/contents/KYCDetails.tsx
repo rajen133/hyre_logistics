@@ -1,8 +1,8 @@
 import React from "react";
-import { IKyc } from "interfaces";
+import { IKyc, UserType } from "interfaces";
 import { capitalizeFirstLetter } from "utils";
 import moment from "moment/moment";
-import { ViewFile } from "components";
+import { UserProfileCard, ViewFile } from "components";
 
 function KycDetails({ details }: { details: IKyc }) {
   const NameValue = ({ name, value }) => {
@@ -15,6 +15,20 @@ function KycDetails({ details }: { details: IKyc }) {
   };
   return (
     <div className={"flex flex-col gap-5"}>
+      <NameValue
+        name={"App Profile"}
+        value={
+          <UserProfileCard
+            link={{
+              userId: details?.customer?._id,
+              type: UserType.USER,
+            }}
+            name={{ first: capitalizeFirstLetter(details?.legalName) }}
+            title={details?.customer?.email}
+          />
+        }
+      />
+      <NameValue name={"KYC Data"} value={""} />
       <div className={"grid grid-cols-2 gap-5 items-start"}>
         <div className={"flex flex-col gap-5"}>
           <NameValue name={"Name"} value={details?.legalName || "N/A"} />
