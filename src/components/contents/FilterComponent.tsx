@@ -119,7 +119,11 @@ function FilterComponent({
                         await submitForm();
                       }}
                       key={key}
-                      className={`p-2 rounded-md text-xs ${isSelected ? "bg-success text-white" : "bg-ash-100 text-black"}`}
+                      className={`p-2 rounded-md text-xs ${
+                        isSelected
+                          ? "bg-success text-white"
+                          : "bg-ash-100 text-black"
+                      }`}
                     >
                       {date?.name}
                     </button>
@@ -131,7 +135,7 @@ function FilterComponent({
               placement={"bottom"}
               content={
                 <div className={"flex flex-col gap-2 min-w-[200px]"}>
-                  {fields?.dateRange && (
+                  {fields?.orderStatus && (
                     <>
                       <MyInput
                         inputSize={"middle"}
@@ -142,6 +146,10 @@ function FilterComponent({
                         label={"Order Status"}
                         inputType={"select"}
                       />
+                    </>
+                  )}
+                  {fields?.dateRange && (
+                    <>
                       <MyInput
                         inputSize={"middle"}
                         name={"from"}
