@@ -115,8 +115,8 @@ function ActivityPage() {
             ...paginateQuery,
           });
         } else {
-          paginateQuery.startDate= from;
-          paginateQuery.endDate= to;
+          paginateQuery.startDate = from;
+          paginateQuery.endDate = to;
           await getPackageHandler(
             activeTab == ActivityType.ALL
               ? { ...paginateQuery }
@@ -318,13 +318,17 @@ const ActivityCard = ({
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col py-3 cursor-pointer sm:px-3 px-0 w-full hover:bg-ash-100 rounded-lg ${isActive ? "bg-ash-100 " : ""}`}
+      className={`flex flex-col py-3 cursor-pointer sm:px-3 px-0 w-full hover:bg-ash-100 rounded-lg ${
+        isActive ? "bg-ash-100 " : ""
+      }`}
     >
       <div className={"flex items-start mb-1 justify-between"}>
         <div className={"flex items-center gap-2"}>
           {!isUser && (
             <div
-              className={`${details?.isFIT ? "bg-gray-300" : "bg-black"}  text-white text-center text-xs  p-1 px-2`}
+              className={`${
+                details?.isFIT ? "bg-gray-300" : "bg-black"
+              }  text-white text-center text-xs  p-1 px-2`}
             >
               {details?.isFIT ? "Manual" : "Hyre"}
             </div>
