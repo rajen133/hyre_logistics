@@ -28,6 +28,7 @@ export interface ISelectOption extends SelectOptionType {
 export interface ICallbackFunction {
   onSuccess?: (res: any) => Promise<any>;
   onError?: (error: any) => Promise<any>;
+  
 }
 
 export interface IPaginateData<T> {
