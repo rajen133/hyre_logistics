@@ -6,6 +6,7 @@ import {
   MyModal,
   MySegmented,
   MyTable,
+  PageHelmet,
   PageTemplate,
   ViewFile,
   Wallet,
@@ -99,7 +100,8 @@ function WithdrawRequestPage() {
               <div className={"text-xs text-gray-500"}>Requested By</div>
               {record?.ownerType === WalletOwnerTypeEnum.VENDOR ? (
                 <div className={"text-black"}>
-                  {record?.owner?.name?.toString() || "N/A"} ({record?.ownerType})
+                  {record?.owner?.name?.toString() || "N/A"} (
+                  {record?.ownerType})
                 </div>
               ) : (
                 <div className={"text-black"}>
@@ -263,51 +265,54 @@ function WithdrawRequestPage() {
     },
   ];
   return (
-    <PageTemplate
-      backLink={getResponsiveBackLink()}
-      title={"Withdraw Requests"}
-    >
-      <div className={"flex flex-col gap-5"}>
-        <div className={"flex justify-center"}>
-          <MySegmented
-            activeTab={activeTab}
-            setActiveTab={(val: any) => setActiveTab(val)}
-            tabs={[
-              {
-                label: "Pending",
-                key: GeneralStatusEnum.PENDING,
-              },
+    <>
+      <PageHelmet title=" Wallet | Withdraw Requests" />
+      <PageTemplate
+        backLink={getResponsiveBackLink()}
+        title={"Withdraw Requests"}
+      >
+        <div className={"flex flex-col gap-5"}>
+          <div className={"flex justify-center"}>
+            <MySegmented
+              activeTab={activeTab}
+              setActiveTab={(val: any) => setActiveTab(val)}
+              tabs={[
+                {
+                  label: "Pending",
+                  key: GeneralStatusEnum.PENDING,
+                },
 
-              {
-                label: "Done",
-                key: GeneralStatusEnum.DONE,
+                {
+                  label: "Done",
+                  key: GeneralStatusEnum.DONE,
+                },
+                {
+                  label: "Cancelled",
+                  key: GeneralStatusEnum.CANCELLED,
+                },
+              ]}
+            />
+          </div>
+
+          <MyTable
+            pagination={{
+              currentPage,
+              totalDocs: lists?.totalDocs,
+              onChange: async (page) => {
+                await fetchHandler({
+                  currentPage: page,
+                });
               },
-              {
-                label: "Cancelled",
-                key: GeneralStatusEnum.CANCELLED,
-              },
-            ]}
+            }}
+            hideHeader={isSmScreen}
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
           />
+          <Outlet />
         </div>
-
-        <MyTable
-          pagination={{
-            currentPage,
-            totalDocs: lists?.totalDocs,
-            onChange: async (page) => {
-              await fetchHandler({
-                currentPage: page,
-              });
-            },
-          }}
-          hideHeader={isSmScreen}
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
-        <Outlet />
-      </div>
-    </PageTemplate>
+      </PageTemplate>
+    </>
   );
 }
 

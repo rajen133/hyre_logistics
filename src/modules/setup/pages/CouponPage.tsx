@@ -1,5 +1,11 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import {
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  PageHelmet,
+  PageTemplate,
+} from "components";
 import { PageLinks } from "constant";
 import { AppIconType, IBadge, ICoupon, ITableColumns } from "interfaces";
 import { CouponContext } from "../context";
@@ -126,30 +132,33 @@ function CouponPage() {
     },
   ];
   return (
-    <PageTemplate
-      haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
-      title={"Coupon"}
-      titleRightChildren={
-        <>
-          <MyButton
-            size={"middle"}
-            variant={"outlined"}
-            onClick={() => navigate(PageLinks.coupon.create)}
-            iconType={AppIconType.ADD}
-            name={"Create"}
+    <>
+      <PageHelmet title="Setup | Coupon" />
+      <PageTemplate
+        haveActiveInactiveSwitch
+        backLink={PageLinks.dashboard.more}
+        title={"Coupon"}
+        titleRightChildren={
+          <>
+            <MyButton
+              size={"middle"}
+              variant={"outlined"}
+              onClick={() => navigate(PageLinks.coupon.create)}
+              iconType={AppIconType.ADD}
+              name={"Create"}
+            />
+          </>
+        }
+      >
+        <div>
+          <MyTable
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
           />
-        </>
-      }
-    >
-      <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
-      </div>
-    </PageTemplate>
+        </div>
+      </PageTemplate>
+    </>
   );
 }
 

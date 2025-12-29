@@ -13,6 +13,7 @@ import {
   UserProfileCard,
   InfiniteScroll,
   FilterComponent,
+  PageHelmet,
 } from "components";
 import { ActivityContext } from "../context";
 import {
@@ -147,151 +148,154 @@ function ActivityPage() {
   const isLoading = isActivityLoading || isPackageLoading;
 
   return (
-    <div
-      className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
-      }
-    >
-      <PageTemplate
-        backLink={isSmScreen && PageLinks.dashboard.list}
-        transparentPage
-        titleRightChildren={
-          !isUser && (
-            <>
-              <MySegmented
-                activeTab={activeOrderType}
-                setActiveTab={(value: any) => setActiveOrderType(value)}
-                tabs={[
-                  {
-                    key: OrderType.ALL,
-                    label: "All",
-                  },
-                  {
-                    key: OrderType.HYRE,
-                    label: "Hyre",
-                  },
-                  {
-                    key: OrderType.FIT,
-                    label: "FIT",
-                  },
-                ]}
-              />
-              <FilterComponent
-                fields={{
-                  dateRange: true,
-                  orderStatus: true,
-                }}
-                hideDatePills
-              />
-            </>
-          )
+    <>
+      <PageHelmet title="Order | Activity" />
+      <div
+        className={
+          "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
         }
-        title={isUser ? "Activity" : "Orders"}
       >
-        <div
-          className={
-            "flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"
+        <PageTemplate
+          backLink={isSmScreen && PageLinks.dashboard.list}
+          transparentPage
+          titleRightChildren={
+            !isUser && (
+              <>
+                <MySegmented
+                  activeTab={activeOrderType}
+                  setActiveTab={(value: any) => setActiveOrderType(value)}
+                  tabs={[
+                    {
+                      key: OrderType.ALL,
+                      label: "All",
+                    },
+                    {
+                      key: OrderType.HYRE,
+                      label: "Hyre",
+                    },
+                    {
+                      key: OrderType.FIT,
+                      label: "FIT",
+                    },
+                  ]}
+                />
+                <FilterComponent
+                  fields={{
+                    dateRange: true,
+                    orderStatus: true,
+                  }}
+                  hideDatePills
+                />
+              </>
+            )
           }
+          title={isUser ? "Activity" : "Orders"}
         >
-          {!isUser && (
-            <div className={"flex justify-center"}>
-              <MySegmented
-                activeTab={activeTab}
-                setActiveTab={(value: any) => setActiveTab(value)}
-                tabs={[
-                  {
-                    key: "",
-                    label: "All",
-                  },
-                  {
-                    key: ActivityType.PENDING,
-                    label: "Pending",
-                  },
-                  {
-                    key: ActivityType.ON_GOING,
-                    label: "On going",
-                  },
-                  {
-                    key: ActivityType.COMPLETED,
-                    label: "Completed",
-                  },
-                  {
-                    key: ActivityType.CANCELLED,
-                    label: "Cancelled",
-                  },
-                ]}
-              />
-            </div>
-          )}
-          <div
-            id="scrollableDiv"
-            className={"flex flex-col overflow-y-scroll hide-scrollbar"}
-          >
-            <InfiniteScroll
-              totalDocs={orderLists?.totalDocs}
-              totalLength={orderLists?.docs?.length}
-              fetchHandler={async () => {
-                await getListHandler({
-                  page: currentPage + 1,
-                  savePrevState: true,
-                });
-              }}
-            >
-              {isLoading ? (
-                <div className={"flex flex-col gap-2 mt-1"}>
-                  {new Array(5).fill("").map((e, key) => {
-                    return (
-                      <div key={key} className={"flex items-start gap-2"}>
-                        <Skeleton.Avatar />
-                        <Skeleton
-                          active
-                          paragraph={{ rows: 1, width: "full" }}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : orderLists?.docs?.length < 1 ? (
-                <div>
-                  <EmptyMessageComponent />
-                </div>
-              ) : (
-                orderLists?.docs?.map((order, key) => {
-                  const id =
-                    pageType == "activity"
-                      ? activityList?.docs?.[key]?._id
-                      : order?._id;
-                  const isActive = id === selectedId;
-                  return (
-                    <ActivityCard
-                      isActive={isActive}
-                      details={order}
-                      onClick={() => goToActivityDetails(id)}
-                      key={key}
-                    />
-                  );
-                })
-              )}
-            </InfiniteScroll>
-          </div>
-        </div>
-      </PageTemplate>
-      <div className={"sm:block hidden h-full overflow-y-scroll"}>
-        {selectedId ? (
-          <Outlet />
-        ) : (
           <div
             className={
-              " h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
+              "flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"
             }
           >
-            {orderLists?.docs?.length > 0 && (
-              <span>Select a activity from the list on the left.</span>
+            {!isUser && (
+              <div className={"flex justify-center"}>
+                <MySegmented
+                  activeTab={activeTab}
+                  setActiveTab={(value: any) => setActiveTab(value)}
+                  tabs={[
+                    {
+                      key: "",
+                      label: "All",
+                    },
+                    {
+                      key: ActivityType.PENDING,
+                      label: "Pending",
+                    },
+                    {
+                      key: ActivityType.ON_GOING,
+                      label: "On going",
+                    },
+                    {
+                      key: ActivityType.COMPLETED,
+                      label: "Completed",
+                    },
+                    {
+                      key: ActivityType.CANCELLED,
+                      label: "Cancelled",
+                    },
+                  ]}
+                />
+              </div>
             )}
+            <div
+              id="scrollableDiv"
+              className={"flex flex-col overflow-y-scroll hide-scrollbar"}
+            >
+              <InfiniteScroll
+                totalDocs={orderLists?.totalDocs}
+                totalLength={orderLists?.docs?.length}
+                fetchHandler={async () => {
+                  await getListHandler({
+                    page: currentPage + 1,
+                    savePrevState: true,
+                  });
+                }}
+              >
+                {isLoading ? (
+                  <div className={"flex flex-col gap-2 mt-1"}>
+                    {new Array(5).fill("").map((e, key) => {
+                      return (
+                        <div key={key} className={"flex items-start gap-2"}>
+                          <Skeleton.Avatar />
+                          <Skeleton
+                            active
+                            paragraph={{ rows: 1, width: "full" }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : orderLists?.docs?.length < 1 ? (
+                  <div>
+                    <EmptyMessageComponent />
+                  </div>
+                ) : (
+                  orderLists?.docs?.map((order, key) => {
+                    const id =
+                      pageType == "activity"
+                        ? activityList?.docs?.[key]?._id
+                        : order?._id;
+                    const isActive = id === selectedId;
+                    return (
+                      <ActivityCard
+                        isActive={isActive}
+                        details={order}
+                        onClick={() => goToActivityDetails(id)}
+                        key={key}
+                      />
+                    );
+                  })
+                )}
+              </InfiniteScroll>
+            </div>
           </div>
-        )}
+        </PageTemplate>
+        <div className={"sm:block hidden h-full overflow-y-scroll"}>
+          {selectedId ? (
+            <Outlet />
+          ) : (
+            <div
+              className={
+                " h-full w-full rounded-3xl py-5 flex justify-center items-center text-gray-500"
+              }
+            >
+              {orderLists?.docs?.length > 0 && (
+                <span>Select a activity from the list on the left.</span>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

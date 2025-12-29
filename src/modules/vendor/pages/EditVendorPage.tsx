@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { MyFormSubmitButton, PageTemplate } from "components";
+import { MyFormSubmitButton, PageHelmet, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { VendorContext } from "context";
 import { useQueryParams } from "hooks";
@@ -28,22 +28,25 @@ function EditVendorPage() {
     });
   };
   return (
-    <PageTemplate
-      backLink={PageLinks.vendor.list}
-      title={editId ? "Edit Vendor" : "Create Vendor"}
-    >
-      <Formik
-        enableReinitialize
-        initialValues={VendorFormik.initialValue(editId ? details : {})}
-        validationSchema={VendorFormik.validationSchema}
-        onSubmit={onSubmit}
+    <>
+      <PageHelmet title="Create Vendors" />
+      <PageTemplate
+        backLink={PageLinks.vendor.list}
+        title={editId ? "Edit Vendor" : "Create Vendor"}
       >
-        <Form className={"flex flex-col gap-5"}>
-          <EditVendorForm />
-          <MyFormSubmitButton />
-        </Form>
-      </Formik>
-    </PageTemplate>
+        <Formik
+          enableReinitialize
+          initialValues={VendorFormik.initialValue(editId ? details : {})}
+          validationSchema={VendorFormik.validationSchema}
+          onSubmit={onSubmit}
+        >
+          <Form className={"flex flex-col gap-5"}>
+            <EditVendorForm />
+            <MyFormSubmitButton />
+          </Form>
+        </Formik>
+      </PageTemplate>
+    </>
   );
 }
 

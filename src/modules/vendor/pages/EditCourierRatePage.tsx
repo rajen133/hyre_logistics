@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { PageTemplate } from "components";
+import { PageHelmet, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CourierRateContext } from "../context";
 import { Form, Formik, FormikHelpers } from "formik";
@@ -58,22 +58,25 @@ function EditCourierRatePage() {
     }
   };
   return (
-    <PageTemplate
-      backLink={PageLinks.dashboard.more}
-      title={"Manage Courier Rate"}
-    >
-      <Formik
-        enableReinitialize
-        initialValues={CourierRateFormik.initialValues({
-          vendor: currentVendorId,
-        })}
-        onSubmit={onSubmit}
+    <>
+      <PageHelmet title="Vendor | Manage Courier Rate" />
+      <PageTemplate
+        backLink={PageLinks.dashboard.more}
+        title={"Manage Courier Rate"}
       >
-        <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-          <EditCourierRateForm />
-        </Form>
-      </Formik>
-    </PageTemplate>
+        <Formik
+          enableReinitialize
+          initialValues={CourierRateFormik.initialValues({
+            vendor: currentVendorId,
+          })}
+          onSubmit={onSubmit}
+        >
+          <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
+            <EditCourierRateForm />
+          </Form>
+        </Formik>
+      </PageTemplate>
+    </>
   );
 }
 

@@ -3,6 +3,7 @@ import {
   MyButton,
   MyMoreOption,
   MyTable,
+  PageHelmet,
   PageTemplate,
   UserProfileCard,
 } from "components";
@@ -134,38 +135,41 @@ function VendorPage() {
     },
   ];
   return (
-    <PageTemplate
-      haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
-      title={"Vendor"}
-      titleRightChildren={
-        <>
-          <MyButton
-            variant={"outlined"}
-            name={"Add"}
-            size={"middle"}
-            onClick={() => navigate(PageLinks.vendor.create)}
-            iconType={AppIconType.ADD}
+    <>
+      <PageHelmet title="Vendors" />
+      <PageTemplate
+        haveActiveInactiveSwitch
+        backLink={PageLinks.dashboard.more}
+        title={"Vendor"}
+        titleRightChildren={
+          <>
+            <MyButton
+              variant={"outlined"}
+              name={"Add"}
+              size={"middle"}
+              onClick={() => navigate(PageLinks.vendor.create)}
+              iconType={AppIconType.ADD}
+            />
+          </>
+        }
+      >
+        <div>
+          <MyTable
+            onRowClickHandler={(data) => {
+              // goToWithReturnUrl(
+              //   PageLinks.dashboard.userProfile(
+              //     UserType.INTERNATIONAL_CARGO_VENDOR,
+              //     data?._id,
+              //   ),
+              // );
+            }}
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
           />
-        </>
-      }
-    >
-      <div>
-        <MyTable
-          onRowClickHandler={(data) => {
-            // goToWithReturnUrl(
-            //   PageLinks.dashboard.userProfile(
-            //     UserType.INTERNATIONAL_CARGO_VENDOR,
-            //     data?._id,
-            //   ),
-            // );
-          }}
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
-      </div>
-    </PageTemplate>
+        </div>
+      </PageTemplate>
+    </>
   );
 }
 

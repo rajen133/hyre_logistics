@@ -1,5 +1,11 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import {
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  PageHelmet,
+  PageTemplate,
+} from "components";
 import { PageLinks } from "constant";
 import { AppIconType, IDeliveryType, ITableColumns } from "interfaces";
 import { DeliveryTypeContext } from "../context";
@@ -77,30 +83,33 @@ function DeliveryTypePage() {
     },
   ];
   return (
-    <PageTemplate
-      haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
-      title={"Delivery Type"}
-      titleRightChildren={
-        <>
-          <MyButton
-            size={"middle"}
-            variant={"outlined"}
-            name={"Create"}
-            onClick={() => navigate(PageLinks.deliveryType.create)}
-            iconType={AppIconType.ADD}
+    <>
+      <PageHelmet title="Setup | Delivery Type" />
+      <PageTemplate
+        haveActiveInactiveSwitch
+        backLink={PageLinks.dashboard.more}
+        title={"Delivery Type"}
+        titleRightChildren={
+          <>
+            <MyButton
+              size={"middle"}
+              variant={"outlined"}
+              name={"Create"}
+              onClick={() => navigate(PageLinks.deliveryType.create)}
+              iconType={AppIconType.ADD}
+            />
+          </>
+        }
+      >
+        <div>
+          <MyTable
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
           />
-        </>
-      }
-    >
-      <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
-      </div>
-    </PageTemplate>
+        </div>
+      </PageTemplate>
+    </>
   );
 }
 

@@ -1,5 +1,11 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import {
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  PageHelmet,
+  PageTemplate,
+} from "components";
 import { PageLinks } from "constant";
 import { AppIconType, IBadge, ICommodity, ITableColumns } from "interfaces";
 import { CommodityContext } from "../context";
@@ -87,26 +93,29 @@ function CommodityPage() {
     },
   ];
   return (
-    <PageTemplate
-      haveActiveInactiveSwitch
-      backLink={getResponsiveBackLink()}
-      title={"Commodity"}
-      titleRightChildren={
-        <>
-          <MyButton
-            name={"Add"}
-            size={"middle"}
-            variant={"outlined"}
-            onClick={() => navigate(PageLinks.commodity.create)}
-            iconType={AppIconType.ADD}
-          />
-        </>
-      }
-    >
-      <div>
-        <MyTable isLoading={isLoading} columns={TableColumns} data={lists} />
-      </div>
-    </PageTemplate>
+    <>
+      <PageHelmet title="Setup | Commodity" />
+      <PageTemplate
+        haveActiveInactiveSwitch
+        backLink={getResponsiveBackLink()}
+        title={"Commodity"}
+        titleRightChildren={
+          <>
+            <MyButton
+              name={"Add"}
+              size={"middle"}
+              variant={"outlined"}
+              onClick={() => navigate(PageLinks.commodity.create)}
+              iconType={AppIconType.ADD}
+            />
+          </>
+        }
+      >
+        <div>
+          <MyTable isLoading={isLoading} columns={TableColumns} data={lists} />
+        </div>
+      </PageTemplate>
+    </>
   );
 }
 
