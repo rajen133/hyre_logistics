@@ -104,7 +104,7 @@ function KYCDetailsPage() {
                   initialValues={{
                     action: KycStatusEnum.VERIFIED,
                     remarks: "",
-                    _id: details?.customer,
+                    _id: details?.customer?._id,
                   }}
                   onSubmit={onUpdateStatusHandler}
                 >
