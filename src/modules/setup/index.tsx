@@ -31,6 +31,7 @@ function Index() {
             </AccessComponent>
           }
         />
+
         <Route
           path={"create"}
           element={
@@ -39,6 +40,15 @@ function Index() {
             </AccessComponent>
           }
         />
+        <Route
+          path="kyc"
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <ReferralPage />
+            </AccessComponent>
+          }
+        />
+        <Route />
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
