@@ -1,10 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import {
-  MyFormSubmitButton,
-  MyInput,
-  PageHelmet,
-  PageTemplate,
-} from "components";
+import { MyFormSubmitButton, MyInput, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CommodityContext } from "../context";
 import { useQueryParams } from "hooks";
@@ -33,47 +28,44 @@ function EditCommodityPage() {
     });
   };
   return (
-    <>
-      <PageHelmet title="Create Commodity" />
-      <PageTemplate
-        backLink={getResponsiveBackLink()}
-        title={editId ? "Edit Commodity" : "Create Commodity"}
+    <PageTemplate
+      backLink={getResponsiveBackLink()}
+      title={editId ? "Edit Commodity" : "Create Commodity"}
+    >
+      <Formik
+        enableReinitialize
+        initialValues={CommodityFormik.initialValue(editId ? details : {})}
+        validationSchema={CommodityFormik.validationSchema}
+        onSubmit={onSubmit}
       >
-        <Formik
-          enableReinitialize
-          initialValues={CommodityFormik.initialValue(editId ? details : {})}
-          validationSchema={CommodityFormik.validationSchema}
-          onSubmit={onSubmit}
-        >
-          {({ values }) => {
-            return (
-              <Form className={"flex flex-col gap-5"}>
-                <MyInput
-                  label={"Name"}
-                  name={"name"}
-                  isRequired
-                  placeholder={"eg: Premium"}
-                />
-                <MyInput
-                  label={"Description"}
-                  name={"description"}
-                  isRequired
-                  inputType={"text-area"}
-                  placeholder={"Write about delivery type"}
-                />{" "}
-                <MyInput
-                  label={"Fragile?"}
-                  name={"isFragile"}
-                  isRequired
-                  inputType={"checkbox"}
-                />
-                <MyFormSubmitButton />
-              </Form>
-            );
-          }}
-        </Formik>
-      </PageTemplate>
-    </>
+        {({ values }) => {
+          return (
+            <Form className={"flex flex-col gap-5"}>
+              <MyInput
+                label={"Name"}
+                name={"name"}
+                isRequired
+                placeholder={"eg: Premium"}
+              />
+              <MyInput
+                label={"Description"}
+                name={"description"}
+                isRequired
+                inputType={"text-area"}
+                placeholder={"Write about delivery type"}
+              />{" "}
+              <MyInput
+                label={"Fragile?"}
+                name={"isFragile"}
+                isRequired
+                inputType={"checkbox"}
+              />
+              <MyFormSubmitButton />
+            </Form>
+          );
+        }}
+      </Formik>
+    </PageTemplate>
   );
 }
 

@@ -5,7 +5,6 @@ import {
   MyModal,
   MySegmented,
   MyTable,
-  PageHelmet,
   PageTemplate,
   UserProfileCard,
 } from "components";
@@ -155,42 +154,39 @@ function RefundPage() {
     },
   ];
   return (
-    <>
-      <PageHelmet title="Wallet | Refunds" />
-      <PageTemplate backLink={getResponsiveBackLink()} title={"Refund"}>
-        <div className={"flex flex-col gap-5"}>
-          <div className={"flex justify-center"}>
-            <MySegmented
-              activeTab={activeTab}
-              setActiveTab={(val: any) => setActiveTab(val)}
-              tabs={[
-                {
-                  label: "Pending",
-                  key: GeneralStatusEnum.PENDING,
-                },
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Refund"}>
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-center"}>
+          <MySegmented
+            activeTab={activeTab}
+            setActiveTab={(val: any) => setActiveTab(val)}
+            tabs={[
+              {
+                label: "Pending",
+                key: GeneralStatusEnum.PENDING,
+              },
 
-                {
-                  label: "Done",
-                  key: GeneralStatusEnum.DONE,
-                },
-                {
-                  label: "Cancelled",
-                  key: GeneralStatusEnum.CANCELLED,
-                },
-              ]}
-            />
-          </div>
-
-          <MyTable
-            hideHeader={isSmScreen}
-            isLoading={isLoading}
-            columns={TableColumns}
-            data={lists?.docs}
+              {
+                label: "Done",
+                key: GeneralStatusEnum.DONE,
+              },
+              {
+                label: "Cancelled",
+                key: GeneralStatusEnum.CANCELLED,
+              },
+            ]}
           />
-          <Outlet />
         </div>
-      </PageTemplate>
-    </>
+
+        <MyTable
+          hideHeader={isSmScreen}
+          isLoading={isLoading}
+          columns={TableColumns}
+          data={lists?.docs}
+        />
+        <Outlet />
+      </div>
+    </PageTemplate>
   );
 }
 

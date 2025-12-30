@@ -3,7 +3,6 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./app";
 import { ConfigProvider } from "antd";
-import { HelmetProvider } from "react-helmet-async";
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement,
@@ -11,9 +10,7 @@ const root = ReactDOM.createRoot(
 root.render(
   <BrowserRouter>
     <ConfigProvider>
-      <HelmetProvider>
-        <App />
-      </HelmetProvider>
+      <App />
     </ConfigProvider>
   </BrowserRouter>,
 );

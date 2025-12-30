@@ -4,7 +4,6 @@ import {
   MyButton,
   MyInput,
   MyModal,
-  PageHelmet,
   PageTemplate,
   ViewFile,
 } from "components";
@@ -262,42 +261,39 @@ function OrderDetails({
     values?.itemsCustomer?.[0]?.description &&
     values?.itemsCustomer?.[0]?.weight;
   return (
-    <>
-      <PageHelmet title="Order | Shipment-request" />
-      <div className={"flex flex-col gap-4"}>
-        {/*  selection of country and weight*/}
-        <span className={"font-bold text-xl"}>Get a delivery</span>
-        <div className={"flex flex-col gap-2"}>
-          <SourceDestinationCountryForm onlyCountry />
-          <MyInput
-            label={"What to deliver"}
-            name="itemsCustomer.0.description"
-            inputType="text-area"
-            placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
-            isRequired
-          />
-          <MyInput
-            name="itemsCustomer.0.weight"
-            inputType="number"
-            allowHalfStepOnly
-            label={"Approx. weight K.G."}
-            placeholder="Courier approx. weight"
-            isRequired
-            inputMode={"numeric"}
-          />
+    <div className={"flex flex-col gap-4"}>
+      {/*  selection of country and weight*/}
+      <span className={"font-bold text-xl"}>Get a delivery</span>
+      <div className={"flex flex-col gap-2"}>
+        <SourceDestinationCountryForm onlyCountry />
+        <MyInput
+          label={"What to deliver"}
+          name="itemsCustomer.0.description"
+          inputType="text-area"
+          placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
+          isRequired
+        />
+        <MyInput
+          name="itemsCustomer.0.weight"
+          inputType="number"
+          allowHalfStepOnly
+          label={"Approx. weight K.G."}
+          placeholder="Courier approx. weight"
+          isRequired
+          inputMode={"numeric"}
+        />
 
-          {!isSearched && (
-            <MyButton
-              disabled={!canSearch}
-              name="Search"
-              onClick={onSearch}
-              htmlType={"button"}
-              iconType={AppIconType.SEARCH}
-            />
-          )}
-        </div>
+        {!isSearched && (
+          <MyButton
+            disabled={!canSearch}
+            name="Search"
+            onClick={onSearch}
+            htmlType={"button"}
+            iconType={AppIconType.SEARCH}
+          />
+        )}
       </div>
-    </>
+    </div>
   );
 }
 

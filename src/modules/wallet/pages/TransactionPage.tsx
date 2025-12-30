@@ -92,42 +92,39 @@ function TransactionPage() {
   };
 
   return (
-    <>
-      <PageHelmet title=" Wallet | Transactions" />
-      <PageTemplate backLink={getResponsiveBackLink()} title={"Transactions"}>
-        <div className={"flex flex-col gap-2"}>
-          <div className={"flex justify-end"}>
-            <FilterComponent
-              fields={{ dateRange: true, orderStatus: false }}
-              required={{ dateRange: true }}
-            />
-          </div>
-          {isSmScreen ? (
-            <div className="flex flex-col gap-3">
-              {lists?.docs?.map((tx) => renderMobileCard(tx))}
-            </div>
-          ) : (
-            <MyTable
-              onRowClickHandler={(data, index) => {
-                navigate(PageLinks.wallet.transactionDetails(data?._id));
-              }}
-              pagination={{
-                currentPage: currentPage,
-                totalDocs: lists?.totalDocs,
-                onChange: async (page) => {
-                  await fetchHandler({
-                    page: page,
-                  });
-                },
-              }}
-              isLoading={isLoading}
-              columns={TableColumns}
-              data={lists?.docs}
-            />
-          )}
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Transactions"}>
+      <div className={"flex flex-col gap-2"}>
+        <div className={"flex justify-end"}>
+          <FilterComponent
+            fields={{ dateRange: true, orderStatus: false }}
+            required={{ dateRange: true }}
+          />
         </div>
-      </PageTemplate>
-    </>
+        {isSmScreen ? (
+          <div className="flex flex-col gap-3">
+            {lists?.docs?.map((tx) => renderMobileCard(tx))}
+          </div>
+        ) : (
+          <MyTable
+            onRowClickHandler={(data, index) => {
+              navigate(PageLinks.wallet.transactionDetails(data?._id));
+            }}
+            pagination={{
+              currentPage: currentPage,
+              totalDocs: lists?.totalDocs,
+              onChange: async (page) => {
+                await fetchHandler({
+                  page: page,
+                });
+              },
+            }}
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
+          />
+        )}
+      </div>
+    </PageTemplate>
   );
 }
 

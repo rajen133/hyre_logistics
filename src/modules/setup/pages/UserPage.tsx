@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { MyTable, PageHelmet, PageTemplate, UserProfileCard } from "components";
+import { MyTable, PageTemplate, UserProfileCard } from "components";
 import { IAdminUser, ITableColumns } from "interfaces";
 import { UserContext } from "../context";
 import { useQueryParams } from "hooks";
@@ -41,18 +41,15 @@ function UserPage() {
     },
   ];
   return (
-    <>
-      <PageHelmet title="Setup | Users" />
-      <PageTemplate backLink={getResponsiveBackLink()} title={"Users"}>
-        <div>
-          <MyTable
-            isLoading={isLoading}
-            columns={TableColumns}
-            data={lists?.docs}
-          />
-        </div>
-      </PageTemplate>
-    </>
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Users"}>
+      <div>
+        <MyTable
+          isLoading={isLoading}
+          columns={TableColumns}
+          data={lists?.docs}
+        />
+      </div>
+    </PageTemplate>
   );
 }
 

@@ -6,7 +6,6 @@ import {
   MyModal,
   MySegmented,
   MyTable,
-  PageHelmet,
   PageTemplate,
   ViewFile,
   Wallet,
@@ -265,54 +264,51 @@ function WithdrawRequestPage() {
     },
   ];
   return (
-    <>
-      <PageHelmet title=" Wallet | Withdraw Requests" />
-      <PageTemplate
-        backLink={getResponsiveBackLink()}
-        title={"Withdraw Requests"}
-      >
-        <div className={"flex flex-col gap-5"}>
-          <div className={"flex justify-center"}>
-            <MySegmented
-              activeTab={activeTab}
-              setActiveTab={(val: any) => setActiveTab(val)}
-              tabs={[
-                {
-                  label: "Pending",
-                  key: GeneralStatusEnum.PENDING,
-                },
-
-                {
-                  label: "Done",
-                  key: GeneralStatusEnum.DONE,
-                },
-                {
-                  label: "Cancelled",
-                  key: GeneralStatusEnum.CANCELLED,
-                },
-              ]}
-            />
-          </div>
-
-          <MyTable
-            pagination={{
-              currentPage,
-              totalDocs: lists?.totalDocs,
-              onChange: async (page) => {
-                await fetchHandler({
-                  currentPage: page,
-                });
+    <PageTemplate
+      backLink={getResponsiveBackLink()}
+      title={"Withdraw Requests"}
+    >
+      <div className={"flex flex-col gap-5"}>
+        <div className={"flex justify-center"}>
+          <MySegmented
+            activeTab={activeTab}
+            setActiveTab={(val: any) => setActiveTab(val)}
+            tabs={[
+              {
+                label: "Pending",
+                key: GeneralStatusEnum.PENDING,
               },
-            }}
-            hideHeader={isSmScreen}
-            isLoading={isLoading}
-            columns={TableColumns}
-            data={lists?.docs}
+
+              {
+                label: "Done",
+                key: GeneralStatusEnum.DONE,
+              },
+              {
+                label: "Cancelled",
+                key: GeneralStatusEnum.CANCELLED,
+              },
+            ]}
           />
-          <Outlet />
         </div>
-      </PageTemplate>
-    </>
+
+        <MyTable
+          pagination={{
+            currentPage,
+            totalDocs: lists?.totalDocs,
+            onChange: async (page) => {
+              await fetchHandler({
+                currentPage: page,
+              });
+            },
+          }}
+          hideHeader={isSmScreen}
+          isLoading={isLoading}
+          columns={TableColumns}
+          data={lists?.docs}
+        />
+        <Outlet />
+      </div>
+    </PageTemplate>
   );
 }
 

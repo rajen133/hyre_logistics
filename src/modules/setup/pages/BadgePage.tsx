@@ -1,11 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import {
-  MyButton,
-  MyMoreOption,
-  MyTable,
-  PageHelmet,
-  PageTemplate,
-} from "components";
+import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { AppIconType, IBadge, IDeliveryType, ITableColumns } from "interfaces";
 import { BadgeContext } from "../context";
@@ -83,33 +77,30 @@ function BadgePage() {
     },
   ];
   return (
-    <>
-      <PageHelmet title="Setup | Badge" />
-      <PageTemplate
-        haveActiveInactiveSwitch
-        backLink={PageLinks.dashboard.more}
-        title={"Badge"}
-        titleRightChildren={
-          <>
-            <MyButton
-              name={"Add"}
-              size={"middle"}
-              variant={"outlined"}
-              onClick={() => navigate(PageLinks.badge.create)}
-              iconType={AppIconType.ADD}
-            />
-          </>
-        }
-      >
-        <div>
-          <MyTable
-            isLoading={isLoading}
-            columns={TableColumns}
-            data={lists?.docs}
+    <PageTemplate
+      haveActiveInactiveSwitch
+      backLink={PageLinks.dashboard.more}
+      title={"Badge"}
+      titleRightChildren={
+        <>
+          <MyButton
+            name={"Add"}
+            size={"middle"}
+            variant={"outlined"}
+            onClick={() => navigate(PageLinks.badge.create)}
+            iconType={AppIconType.ADD}
           />
-        </div>
-      </PageTemplate>
-    </>
+        </>
+      }
+    >
+      <div>
+        <MyTable
+          isLoading={isLoading}
+          columns={TableColumns}
+          data={lists?.docs}
+        />
+      </div>
+    </PageTemplate>
   );
 }
 

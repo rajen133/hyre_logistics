@@ -1,11 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import {
-  MyButton,
-  MyTable,
-  PageHelmet,
-  PageTemplate,
-  UserProfileCard,
-} from "components";
+import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
 import {
   AppIconType,
   ITableColumns,
@@ -119,23 +113,20 @@ function CustomerPage() {
     },
   ];
   return (
-    <>
-      <PageHelmet title="Setup | Customers" />
-      <PageTemplate backLink={getResponsiveBackLink()} title={"Customers"}>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-          pagination={{
-            currentPage: currentPage,
-            onChange: async (page) => {
-              await fetchHandler(page);
-            },
-            totalDocs: lists?.totalDocs,
-          }}
-        />
-      </PageTemplate>
-    </>
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Customers"}>
+      <MyTable
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={lists?.docs}
+        pagination={{
+          currentPage: currentPage,
+          onChange: async (page) => {
+            await fetchHandler(page);
+          },
+          totalDocs: lists?.totalDocs,
+        }}
+      />
+    </PageTemplate>
   );
 }
 
