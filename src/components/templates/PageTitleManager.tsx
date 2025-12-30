@@ -43,7 +43,7 @@ export const PageTitleManager = () => {
           break;
 
         case UserType.USER:
-          title = "User Dashboard | Hyre";
+          title = "Home | Hyre";
           break;
 
         default:
