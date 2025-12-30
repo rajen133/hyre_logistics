@@ -11,10 +11,27 @@ export const PageTitleManager = () => {
   const role = userDetails?.userType;
 
   useEffect(() => {
-    if (isAuthenticating || !role) return;
+    if (isAuthenticating) return;
 
     let title = "Hyre";
 
+    // Public / Auth pages (Login)
+    if (
+      pathname === "/" ||
+      pathname === "/login" ||
+      pathname.startsWith("/login")
+    ) {
+      document.title = "Login | Hyre";
+      return;
+    }
+
+    // If no role found, set default title
+    if (!role) {
+      document.title = "Hyre";
+      return;
+    }
+
+    // Dynamic route titles for dashboard based on user role
     if (matchPath({ path: "/dashboard/*" }, pathname)) {
       switch (role) {
         case UserType.HYRE:
@@ -37,6 +54,7 @@ export const PageTitleManager = () => {
       return;
     }
 
+    // Static route titles
     for (const [route, value] of Object.entries(PageTitles)) {
       if (matchPath({ path: route, end: true }, pathname)) {
         title = value;

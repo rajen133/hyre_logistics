@@ -23,8 +23,9 @@ export const PageTitles={
     "/setup/commodity/edit/:id": "Edit Commodity | Setup | Hyre",
 
      // Vendor
-     [PageLinks.vendor.list]:"Vendors | Setup | Hyre",
-     [PageLinks.vendor.create]:"Create Vendor | Setup | Hyre",
+     [PageLinks.vendor.list]:"Vendors | Hyre",
+     [PageLinks.vendor.create]:"Create Vendor | Vendor | Hyre",
+     [PageLinks.vendor.courierRate]:"Edit Courier Rate | Vendor | Hyre",
     "/vendor/edit/:id": "Edit Vendor | Setup | Hyre",
 
     // Coupon
@@ -53,23 +54,23 @@ export const PageTitles={
     "/order/activity/:id": "Activity Details | Order | Hyre",
    
    // Support
-  [PageLinks.support.list]: "Support | Orders | Hyre",
-  "/order/support/details": "Support Details | Orders | Hyre",
-  "/order/support": "Support Details | Orders | Hyre", // query param based
+  [PageLinks.support.list]: "Support | Order | Hyre",
+  "/order/support/details": "Support Details | Order | Hyre",
+  "/order/support": "Support Details | Order | Hyre", // query param based
 
   // KYC
   [PageLinks.kyc.list]: "KYC | Hyre",
-  [PageLinks.kyc.my]: "My KYC | Hyre",
-  [PageLinks.kyc.edit]: "Edit KYC | Hyre",
-  "/kyc/edit/:id": "Edit KYC | Hyre",
+  [PageLinks.kyc.my]: "My KYC | KYC | Hyre",
+  [PageLinks.kyc.edit]: "Edit KYC | KYC | Hyre",
+  "/kyc/edit/:id": "Edit KYC | KYC | Hyre",
   "/kyc/details/:id": "KYC Details | Hyre",
   "/kyc": "KYC Details | Hyre", // query param based
 
   // Wallet
-  [PageLinks.wallet.transaction]: "Wallet Transactions | Hyre",
-  "/wallet/transactions/details/:id": "Transaction Details | Hyre",
-  [PageLinks.wallet.withdrawRequest]: "Withdraw Requests | Hyre",
-  [PageLinks.wallet.refund]: "Refunds | Hyre",
+  [PageLinks.wallet.transaction]: "Transactions | Wallet | Hyre",
+  "/wallet/transactions/details/:id": "Transaction Details | Wallet | Hyre",
+  [PageLinks.wallet.withdrawRequest]: "Withdraw Requests | Wallet | Hyre",
+  [PageLinks.wallet.refund]: "Refunds | Wallet | Hyre",
   "/wallet/payment/status": "Payment Status | Hyre",
 
   // Auth
