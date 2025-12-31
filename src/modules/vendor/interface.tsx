@@ -5,7 +5,8 @@ export interface ICourierDeliveryRateForm {
   deliveryType: string;
   baseCharge: number;
   baseChargeCommission: number;
-  estimatedDeliveryTime: number;
+  estimatedDeliveryTimeMin: number;
+  estimatedDeliveryTimeMax: number;
   isNew?: boolean;
   benefits: string[];
   rateSlab: ICourierRateCharge[];

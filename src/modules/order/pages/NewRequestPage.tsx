@@ -29,6 +29,7 @@ import { OrderContext, useAppContext } from "context";
 import { Badge, Rate, Skeleton } from "antd";
 import { PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
+import { InfoCircleOutlined } from "@ant-design/icons";
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -113,29 +114,23 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
         ) : biddingLists?.length < 1 ? (
           <EmptyMessageComponent message={"No courier company found"} />
         ) : (
-          biddingLists?.map(
-            (e, key) => (
-              console.log("Bidding List:", e),
-              (
-                <VendorCard
-                  onClick={async () => {
-                    await setFieldValue("vendor", e?.vendor?._id);
-                    await setFieldValue(
-                      "deliveryType",
-                      e?.deliveryOptions.deliveryType._id,
-                    );
-                  }}
-                  isSelected={
-                    e?.vendor?._id === values?.vendor &&
-                    e?.deliveryOptions?.deliveryType?._id ==
-                      values?.deliveryType
-                  }
-                  details={e}
-                  key={key}
-                />
-              )
-            ),
-          )
+          biddingLists?.map((e, key) => (
+            <VendorCard
+              onClick={async () => {
+                await setFieldValue("vendor", e?.vendor?._id);
+                await setFieldValue(
+                  "deliveryType",
+                  e?.deliveryOptions.deliveryType._id,
+                );
+              }}
+              isSelected={
+                e?.vendor?._id === values?.vendor &&
+                e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
+              }
+              details={e}
+              key={key}
+            />
+          ))
         )}
       </div>
       {selectedBid && (
@@ -331,7 +326,7 @@ const VendorCard = ({
         <div className={"flex flex-col items-start"}>
           <div className={"flex items-start gap-2"}>
             <div
-              className={"flex items-center justify-center h-[40px] w-[40px]"}
+              className={"flex items-center justify-center h-[50px] w-[50px]"}
             >
               <ViewFile
                 canPreview={false}
@@ -342,31 +337,64 @@ const VendorCard = ({
               />
             </div>
             <div className={"flex flex-col"}>
-              <span className={"text-xs text-red-500"}>
-                {details?.deliveryOptions?.deliveryType?.name}
-              </span>
-              <span className={"font-bold text-xl"}>
+              <div className="flex items-center gap-4">
+                <span
+                  className={
+                    "font-inter font-semibold leading-[22px] tracking-normal text-[14px] text-[#EE1E1E] "
+                  }
+                >
+                  {details?.deliveryOptions?.deliveryType?.name}
+                </span>
+
+                <div className="flex items-center gap-1">
+                  <span
+                    className={
+                      "font-inter font-semibold leading-[22px] tracking-normal text-sm text-[#EE1E1E] "
+                    }
+                  >
+                    <svg width="5" height="5" viewBox="0 0 8 8">
+                      <circle cx="4" cy="4" r="4" fill="#2BA218" />
+                    </svg>
+                  </span>
+                  <span className="font-inter font-semibold text-[14px] leading-[22px] tracking-[0px] align-middle text-[#2BA218] mr-1">
+                    {[
+                      details?.deliveryOptions?.deliveryType
+                        ?.estimatedDeliveryTimeMin,
+                      details?.deliveryOptions?.deliveryType
+                        ?.estimatedDeliveryTimeMax,
+                    ]
+                      .filter((v) => v !== null && v !== undefined)
+                      .join("-") || "N/A"}{" "}
+                    days
+                  </span>
+                  <span>
+                    <InfoCircleOutlined className="w-[22px] h-[22px]  opacity-100 " />
+                  </span>
+                </div>
+              </div>
+
+              <span
+                className={
+                  "font-inter font-bold text-xl leading-[22px] tracking-normal align-middle"
+                }
+              >
                 {details?.vendor?.legalName || details?.vendor?.name}
               </span>
               <Rate
-                className={"text-[12px]"}
+                className={"text-[14px] py-2"}
                 allowHalf
                 value={details?.currentAverageRating || 5}
               />
-              <div className="text-xs text-gray-500 mt-1">
+              <div className="font-inter font-semibold text-xs text-gray-600  tracking-normal align-middle">
                 {getAddressHandler(details?.vendor?.address)}
-              </div>
-              <div className="text-xs mt-1 font-bold">
-                Estimated Delivery Time:{" "}
-                {details?.deliveryOptions?.deliveryType
-                  ?.estimatedDeliveryTime || "N/A"}{" "}
-                days
               </div>
             </div>
           </div>
         </div>
         <div className={"flex flex-col  whitespace-nowrap"}>
-          <span className={"text-ash-500 text-xs"}>Starting from</span>
+          <span className={"text-gray-600 text-xs font-semibold"}>
+            Starting from
+          </span>
           <span className={"font-bold text-xl "}>
             NPR. {commaSeparator(details?.deliveryOptions?.totalCharge)}
           </span>
