@@ -8,7 +8,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { getIconsHandler } from "utils";
-import { AppIconType } from "interfaces";
+import { AppIconType, UserType } from "interfaces";
 import { Popover } from "antd";
 import { NavProfileContent } from "components";
 
@@ -23,12 +23,17 @@ function Index({ children }) {
   const showNav =
     (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) &&
     isAuthenticated;
+
   return (
     <div
       style={{
         height: `${height}px`,
       }}
-      className={`w-screen overflow-y-scroll hide-scrollbar grid ${showNav ? " sm:grid-cols-[100px_auto] sm:grid-rows-1 grid-rows-[auto_80px] col" : ""}`}
+      className={`w-screen overflow-y-scroll hide-scrollbar grid ${
+        showNav
+          ? " sm:grid-cols-[100px_auto] sm:grid-rows-1 grid-rows-[auto_80px] col"
+          : ""
+      }`}
     >
       {showNav && <NavComponent />}
       <div
@@ -43,6 +48,7 @@ function Index({ children }) {
 }
 
 function NavComponent() {
+  const { userDetails, isAuthenticating } = useAppContext();
   const { canAccess } = useAuthorization();
   const UserIcon = getIconsHandler(AppIconType.USER);
   const navigate = useNavigate();
@@ -55,6 +61,24 @@ function NavComponent() {
     }
     return canAccess(e?.canAccessBy);
   });
+
+  // Role based dashboard label
+  const role = userDetails?.userType;
+
+  if (isAuthenticating || !role) return null;
+
+  const getRoleLabel = () => {
+    switch (role) {
+      case UserType.USER:
+        return "";
+
+      case UserType.INTERNATIONAL_CARGO_VENDOR:
+        return "Vendor";
+
+      default:
+        return "Admin";
+    }
+  };
 
   return (
     <div
@@ -85,7 +109,9 @@ function NavComponent() {
                       className={`flex flex-col gap-1 items-center text-center transition-all`}
                     >
                       <div
-                        className={`p-2 ${isActive ? "bg-ash-200  rounded-xl" : ""} text-gray-500`}
+                        className={`p-2 ${
+                          isActive ? "bg-ash-200  rounded-xl" : ""
+                        } text-gray-500`}
                       >
                         <Icon className={"text-[24px] "} />
                       </div>
@@ -110,16 +136,17 @@ function NavComponent() {
           </div>
         </div>
       </div>
-      <div className={"pb-[24px] sm:flex hidden items-center justify-center"}>
-        <Popover placement={"rightTop"} content={<NavProfileContent />}>
-          <div
-            className={
-              "bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer"
-            }
-          >
-            <UserIcon />
-          </div>
-        </Popover>
+      <div className="pb-[24px] sm:flex hidden justify-center">
+        <div className="flex flex-col items-center gap-1">
+          <Popover placement="rightTop" content={<NavProfileContent />}>
+            <div className="bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer">
+              <UserIcon />
+            </div>
+          </Popover>
+          <span className="text-[12px] text-gray-600 font-bold">
+            {getRoleLabel()}
+          </span>
+        </div>
       </div>
     </div>
   );
