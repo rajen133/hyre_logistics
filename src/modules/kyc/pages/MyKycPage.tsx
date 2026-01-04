@@ -1,10 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import {
-  LoadingAnimation,
-  PageHelmet,
-  PageTemplate,
-  ViewFile,
-} from "components";
+import { LoadingAnimation, PageTemplate, ViewFile } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
