@@ -303,6 +303,9 @@ const VendorCard = ({
   onClick?: any;
   isLoading?: boolean;
 }) => {
+  const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
+  const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
+
   if (isLoading) {
     return (
       <div>
@@ -310,6 +313,7 @@ const VendorCard = ({
       </div>
     );
   }
+
   return (
     <Badge.Ribbon
       placement="start"
@@ -340,42 +344,44 @@ const VendorCard = ({
               <div className="flex items-center gap-4">
                 <span
                   className={
-                    "font-inter font-semibold leading-[22px] tracking-normal text-[14px] text-[#EE1E1E] "
+                    " font-semibold leading-[22px] tracking-normal text-[14px] text-[#EE1E1E] "
                   }
                 >
                   {details?.deliveryOptions?.deliveryType?.name}
                 </span>
 
-                <div className="flex items-center gap-1">
-                  <span
-                    className={
-                      "font-inter font-semibold leading-[22px] tracking-normal text-sm text-[#EE1E1E] "
-                    }
-                  >
-                    <svg width="5" height="5" viewBox="0 0 8 8">
-                      <circle cx="4" cy="4" r="4" fill="#2BA218" />
-                    </svg>
-                  </span>
-                  <span className="font-inter font-semibold text-[14px] leading-[22px] tracking-[0px] align-middle text-[#2BA218] mr-1">
-                    {[
-                      details?.deliveryOptions?.deliveryType
-                        ?.estimatedDeliveryTimeMin,
-                      details?.deliveryOptions?.deliveryType
-                        ?.estimatedDeliveryTimeMax,
-                    ]
-                      .filter((v) => v !== null && v !== undefined)
-                      .join("-") || "N/A"}{" "}
-                    days
-                  </span>
-                  <span>
-                    <InfoCircleOutlined className="w-[22px] h-[22px]  opacity-100 " />
-                  </span>
-                </div>
+                {(min != null || max != null) && (
+                  <div className="flex items-center gap-1">
+                    <span
+                      className={
+                        " font-semibold leading-[22px] tracking-normal text-sm text-[#EE1E1E] "
+                      }
+                    >
+                      <svg width="5" height="5" viewBox="0 0 8 8">
+                        <circle cx="4" cy="4" r="4" fill="#2BA218" />
+                      </svg>
+                    </span>
+                    <span className=" font-semibold text-[14px] leading-[22px] tracking-[0px] align-middle text-[#2BA218] mr-1">
+                      {[
+                        details?.deliveryOptions?.deliveryType
+                          ?.estimatedDeliveryTimeMin,
+                        details?.deliveryOptions?.deliveryType
+                          ?.estimatedDeliveryTimeMax,
+                      ]
+                        .filter((v) => v !== null && v !== undefined)
+                        .join("-") || "N/A"}{" "}
+                      days
+                    </span>
+                    <span>
+                      <InfoCircleOutlined className="w-[22px] h-[22px]  opacity-100 " />
+                    </span>
+                  </div>
+                )}
               </div>
 
               <span
                 className={
-                  "font-inter font-bold text-xl leading-[22px] tracking-normal align-middle"
+                  " font-bold text-xl leading-[22px] tracking-normal align-middle"
                 }
               >
                 {details?.vendor?.legalName || details?.vendor?.name}
@@ -385,7 +391,7 @@ const VendorCard = ({
                 allowHalf
                 value={details?.currentAverageRating || 5}
               />
-              <div className="font-inter font-semibold text-xs text-gray-600  tracking-normal align-middle">
+              <div className=" font-semibold text-xs text-gray-600  tracking-normal align-middle">
                 {getAddressHandler(details?.vendor?.address)}
               </div>
             </div>
