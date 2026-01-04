@@ -78,5 +78,3 @@ export const PageTitles={
   [PageLinks.auth.loginOtpVerification]: "Login | Hyre",
 };
     
-
-
