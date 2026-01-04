@@ -13,7 +13,8 @@ import { Popover } from "antd";
 import { NavProfileContent } from "components";
 
 function Index({ children }) {
-  const { isAuthenticated } = useAppContext();
+  const { isAuthenticated, userDetails } = useAppContext();
+  const role = userDetails?.userType;
   const {
     size: { height },
   } = useScreenSize();
@@ -28,7 +29,11 @@ function Index({ children }) {
       style={{
         height: `${height}px`,
       }}
-      className={`w-screen overflow-y-scroll hide-scrollbar grid ${showNav ? " sm:grid-cols-[100px_auto] sm:grid-rows-1 grid-rows-[auto_80px] col" : ""}`}
+      className={`w-screen overflow-y-scroll hide-scrollbar grid ${
+        showNav
+          ? " sm:grid-cols-[100px_auto] sm:grid-rows-1 grid-rows-[auto_80px] col"
+          : ""
+      }`}
     >
       {showNav && <NavComponent />}
       <div
@@ -85,7 +90,9 @@ function NavComponent() {
                       className={`flex flex-col gap-1 items-center text-center transition-all`}
                     >
                       <div
-                        className={`p-2 ${isActive ? "bg-ash-200  rounded-xl" : ""} text-gray-500`}
+                        className={`p-2 ${
+                          isActive ? "bg-ash-200  rounded-xl" : ""
+                        } text-gray-500`}
                       >
                         <Icon className={"text-[24px] "} />
                       </div>
