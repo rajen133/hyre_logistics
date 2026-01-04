@@ -2,7 +2,6 @@ import React, { useContext, useEffect } from "react";
 import {
   FilterComponent,
   MyTable,
-  PageHelmet,
   PageTemplate,
   TransactionTableColumn,
 } from "components";
