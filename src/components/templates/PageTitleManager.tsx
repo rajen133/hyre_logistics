@@ -34,16 +34,16 @@ export const PageTitleManager = () => {
     // Dynamic route titles for dashboard based on user role
     if (matchPath({ path: "/dashboard/*" }, pathname)) {
       switch (role) {
+        case UserType.USER:
+          title = "Home | Hyre";
+          break;
+
         case UserType.HYRE:
-          title = "Hyre Dashboard | Hyre";
+          title = "Dashboard | Hyre";
           break;
 
         case UserType.INTERNATIONAL_CARGO_VENDOR:
           title = "Vendor Dashboard | Hyre";
-          break;
-
-        case UserType.USER:
-          title = "Home | Hyre";
           break;
 
         default:
