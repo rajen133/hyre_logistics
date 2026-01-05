@@ -8,7 +8,7 @@ import {
   ViewFile,
 } from "components";
 import { Form, Formik, useFormikContext } from "formik";
-import { OrderFormik } from "../helpers";
+import { getDeliveryDaysLabel, OrderFormik } from "../helpers";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   AppIconType,
@@ -30,6 +30,7 @@ import { Badge, Rate, Skeleton } from "antd";
 import { PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 import { InfoCircleOutlined } from "@ant-design/icons";
+import { max } from "moment";
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -306,6 +307,8 @@ const VendorCard = ({
   const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
   const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
 
+  const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
+
   if (isLoading) {
     return (
       <div>
@@ -350,7 +353,7 @@ const VendorCard = ({
                   {details?.deliveryOptions?.deliveryType?.name}
                 </span>
 
-                {(min != null || max != null) && (
+                {deliveryDaysLabel && (
                   <div className="flex items-center gap-1">
                     <span
                       className={
@@ -362,15 +365,7 @@ const VendorCard = ({
                       </svg>
                     </span>
                     <span className=" font-semibold text-[14px] leading-[22px] tracking-[0px] align-middle text-[#2BA218] mr-1">
-                      {[
-                        details?.deliveryOptions?.deliveryType
-                          ?.estimatedDeliveryTimeMin,
-                        details?.deliveryOptions?.deliveryType
-                          ?.estimatedDeliveryTimeMax,
-                      ]
-                        .filter((v) => v !== null && v !== undefined)
-                        .join("-") || "N/A"}{" "}
-                      days
+                      {deliveryDaysLabel} days
                     </span>
                     <span>
                       <InfoCircleOutlined className="w-[22px] h-[22px]  opacity-100 " />

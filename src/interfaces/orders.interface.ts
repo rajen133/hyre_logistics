@@ -285,3 +285,8 @@ export interface ISupportChat {
   thread: ISupportThread;
   messages: IPaginateData<ISupportMessage>;
 }
+
+export interface IDeliveryDaysLabel{
+  min:number | null;
+  max:number | null;
+}
