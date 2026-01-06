@@ -2,46 +2,36 @@ stages:
   - build
   - deploy
 
-# --------------------------------
-# Build stage: compile frontend
-# --------------------------------
-build:
-  stage: build
+default:
   tags:
-    - aws
-  image: node:18 # Node.js Docker image
+    - staging-frontend
+
+variables:
+  NODE_ENV: staging
+  NODE_OPTIONS: "--max-old-space-size=1500"
+
+cache:
+  paths:
+    - node_modules/
+
+build_staging_frontend:
+  stage: build
   script:
-    - echo "Installing dependencies..."
-    - npm install
-    - echo "Building the React app for production..."
+    - npm ci
     - npm run build
   artifacts:
     paths:
-      - dist/ # Vite outputs production build in dist/
+      - dist/
+    expire_in: 1 hour
   only:
     - staging
 
-# --------------------------------
-# Deploy stage: copy files to EC2
-# --------------------------------
-deploy:
+deploy_staging_frontend:
   stage: deploy
-  tags:
-    - aws
-  before_script:
-    # Ensure ssh client is available
-    - "which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )"
-    - eval $(ssh-agent -s)
-    - ssh-add /home/gitlab-runner/.ssh/id_rsa
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    # Disable strict host key checking for first-time SSH
-    - echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config
   script:
-    - echo "Deploying frontend to EC2..."
-    # Copy the dist folder contents to staging folder on EC2
-    - scp -r dist/* ubuntu@<EC2-IP>:/home/ubuntu/frontend/
-    # Reload nginx to serve updated frontend
-    - ssh ubuntu@ 'sudo systemctl reload nginx'
+    - echo "$ENV_FILE_STAGING" > .env
+    - npm ci --omit=dev
+    - pm2 startOrReload ecosystem.config.js --env staging
+    - pm2 save
   only:
     - staging
