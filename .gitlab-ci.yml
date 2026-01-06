@@ -8,7 +8,7 @@ default:
 
 variables:
   NODE_ENV: staging
-  NODE_OPTIONS: "--max-old-space-size=1500"
+  NODE_OPTIONS: "--max-old-space-size=2048"
 
 cache:
   paths:
