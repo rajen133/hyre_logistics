@@ -1,11 +1,12 @@
 module.exports = {
   apps: [
     {
-      name: 'hyre-frontend-app-3000',
+      name: 'hyre-frontend-app-3001',
       script: 'node',
       args: 'server.js',
       env: {
         NODE_ENV: 'production',
+        PORT: '3001',
       },
       watch: false,             // Do not restart on file changes
       autorestart: true,        // Restart only if the process crashes

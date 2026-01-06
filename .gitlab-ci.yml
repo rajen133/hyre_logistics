@@ -31,7 +31,7 @@ deploy_staging_frontend:
   script:
     - echo "$ENV_FILE_STAGING" > .env
     - npm ci --omit=dev
-    - pm2 startOrReload ecosystem.config.cjs --env staging
+    - pm2 startOrReload ecosystem.config.cjs
     - pm2 save
   only:
     - staging
