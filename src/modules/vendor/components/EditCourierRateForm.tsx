@@ -323,6 +323,29 @@ const InputFormComponent = ({
           isRequired
           placeholder="eg: 200"
         />
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="" className="text-sm font-sans mb-1">
+            Estimated Delivery Time (days)
+            <span className="text-red-500">*</span>
+          </label>
+          <div className="grid grid-cols-2 gap-4 ">
+            <MyInput
+              inputType="number"
+              disabled={viewOnly}
+              name={`${formIndexName}.estimatedDeliveryTimeMin`}
+              isRequired
+              placeholder="Min"
+            />
+            <MyInput
+              inputType="number"
+              disabled={viewOnly}
+              name={`${formIndexName}.estimatedDeliveryTimeMax`}
+              isRequired
+              placeholder="Max"
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
@@ -521,7 +544,9 @@ const DeliveryTypeComponent = ({
           const isSelected = String(key) == selectedDeliveryType;
           return (
             <div
-              className={` flex items-center justify-between  cursor-pointer  ${isSelected ? "text-blue-500" : ""}`}
+              className={` flex items-center justify-between  cursor-pointer  ${
+                isSelected ? "text-blue-500" : ""
+              }`}
               key={key}
               onClick={() => selectDeliveryType(String(key))}
             >

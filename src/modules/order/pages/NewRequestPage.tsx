@@ -1,15 +1,36 @@
-import React, {useContext, useEffect, useState} from "react";
-import {EmptyMessageComponent, MyButton, MyInput, MyModal, PageTemplate, ViewFile,} from "components";
-import {Form, Formik, useFormikContext} from "formik";
-import {OrderFormik} from "../helpers";
-import {useAuthorization, useQueryParams, useScreenSize} from "hooks";
-import {AppIconType, CountryType, IBidding, IUserPackageOrderPayload, QueryNames, UserType,} from "interfaces";
-import {ConsigneeForm, ManageConsigneeDetails, PickupDetailsForm, SourceDestinationCountryForm,} from "../components";
-import {commaSeparator, getAddressHandler} from "utils";
-import {OrderContext, useAppContext} from "context";
-import {Badge, Rate, Skeleton} from "antd";
-import {PageLinks} from "constant";
-import {useSearchParams} from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import {
+  EmptyMessageComponent,
+  MyButton,
+  MyInput,
+  MyModal,
+  PageTemplate,
+  ViewFile,
+} from "components";
+import { Form, Formik, useFormikContext } from "formik";
+import { getDeliveryDaysLabel, OrderFormik } from "../helpers";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import {
+  AppIconType,
+  CountryType,
+  IBidding,
+  IUserPackageOrderPayload,
+  QueryNames,
+  UserType,
+} from "interfaces";
+import {
+  ConsigneeForm,
+  ManageConsigneeDetails,
+  PickupDetailsForm,
+  SourceDestinationCountryForm,
+} from "../components";
+import { commaSeparator, getAddressHandler } from "utils";
+import { OrderContext, useAppContext } from "context";
+import { Badge, Rate, Skeleton } from "antd";
+import { PageLinks } from "constant";
+import { useSearchParams } from "react-router-dom";
+import { InfoCircleOutlined } from "@ant-design/icons";
+import { max } from "moment";
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -125,7 +146,9 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                 NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
               </div>
             </div>
-            <RequestCheckoutModal destinationCountry={values?.destinationCountry} />
+            <RequestCheckoutModal
+              destinationCountry={values?.destinationCountry}
+            />
           </div>
         </div>
       )}
@@ -133,7 +156,11 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   );
 }
 
-function RequestCheckoutModal({destinationCountry}: {destinationCountry: CountryType}) {
+function RequestCheckoutModal({
+  destinationCountry,
+}: {
+  destinationCountry: CountryType;
+}) {
   const { values, handleSubmit, errors } =
     useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
@@ -190,7 +217,7 @@ function RequestCheckoutModal({destinationCountry}: {destinationCountry: Country
       {openReceiver && (
         <MyModal title={"Receiver Details"} onCancel={() => setReceiver(false)}>
           <div className={"flex flex-col gap-2"}>
-            <ConsigneeForm country={destinationCountry??CountryType.NEPAL} />
+            <ConsigneeForm country={destinationCountry ?? CountryType.NEPAL} />
             <MyButton
               disabled={!filledReceiverDetails}
               name={"Continue"}
@@ -277,6 +304,11 @@ const VendorCard = ({
   onClick?: any;
   isLoading?: boolean;
 }) => {
+  const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
+  const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
+
+  const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
+
   if (isLoading) {
     return (
       <div>
@@ -284,6 +316,7 @@ const VendorCard = ({
       </div>
     );
   }
+
   return (
     <Badge.Ribbon
       placement="start"
@@ -293,12 +326,14 @@ const VendorCard = ({
     >
       <div
         onClick={() => onClick()}
-        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${details?.vendor?.isFeatured ? "pt-8" : ""} ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
+        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${
+          details?.vendor?.isFeatured ? "pt-8" : ""
+        } ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
       >
         <div className={"flex flex-col items-start"}>
           <div className={"flex items-start gap-2"}>
             <div
-              className={"flex items-center justify-center h-[40px] w-[40px]"}
+              className={"flex items-center justify-center h-[50px] w-[50px]"}
             >
               <ViewFile
                 canPreview={false}
@@ -309,25 +344,58 @@ const VendorCard = ({
               />
             </div>
             <div className={"flex flex-col"}>
-              <span className={"text-xs text-red-500"}>
-                {details?.deliveryOptions?.deliveryType?.name}
-              </span>
-              <span className={"font-bold text-xl"}>
+              <div className="flex items-center gap-4">
+                <span
+                  className={
+                    " font-semibold leading-[22px] tracking-normal text-[14px] text-[#EE1E1E] "
+                  }
+                >
+                  {details?.deliveryOptions?.deliveryType?.name}
+                </span>
+
+                {deliveryDaysLabel && (
+                  <div className="flex items-center gap-1">
+                    <span
+                      className={
+                        " font-semibold leading-[22px] tracking-normal text-sm text-[#EE1E1E] "
+                      }
+                    >
+                      <svg width="5" height="5" viewBox="0 0 8 8">
+                        <circle cx="4" cy="4" r="4" fill="#2BA218" />
+                      </svg>
+                    </span>
+                    <span className=" font-semibold text-[14px] leading-[22px] tracking-[0px] align-middle text-[#2BA218] mr-1">
+                      {deliveryDaysLabel} days
+                    </span>
+                    <span>
+                      <InfoCircleOutlined className="w-[22px] h-[22px]  opacity-100 " />
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <span
+                className={
+                  " font-bold text-xl leading-[22px] tracking-normal align-middle"
+                }
+              >
                 {details?.vendor?.legalName || details?.vendor?.name}
               </span>
               <Rate
-                className={"text-[12px]"}
+                className={"text-[14px] py-2"}
                 allowHalf
                 value={details?.currentAverageRating || 5}
               />
-              <div className="text-xs text-gray-500 mt-1">
+              <div className=" font-semibold text-xs text-gray-600  tracking-normal align-middle">
                 {getAddressHandler(details?.vendor?.address)}
               </div>
             </div>
           </div>
         </div>
         <div className={"flex flex-col  whitespace-nowrap"}>
-          <span className={"text-ash-500 text-xs"}>Starting from</span>
+          <span className={"text-gray-600 text-xs font-semibold"}>
+            Starting from
+          </span>
           <span className={"font-bold text-xl "}>
             NPR. {commaSeparator(details?.deliveryOptions?.totalCharge)}
           </span>

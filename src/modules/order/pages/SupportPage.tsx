@@ -168,14 +168,18 @@ const ThreadCard = ({
 
   const Name = (() => {
     return !isUser
-      ? `${activity?.customer?.name?.first || ""} ${activity?.customer?.name?.last || ""}`
+      ? `${activity?.customer?.name?.first || ""} ${
+          activity?.customer?.name?.last || ""
+        }`
       : activity?.vendor?.name;
   })();
   //  name
   return (
     <div
       onClick={onClick}
-      className={`flex flex-col py-3 cursor-pointer sm:px-3 px-0 w-full hover:bg-ash-100 rounded-lg ${isActive ? "bg-ash-100 " : ""}`}
+      className={`flex flex-col py-3 cursor-pointer sm:px-3 px-0 w-full hover:bg-ash-100 rounded-lg ${
+        isActive ? "bg-ash-100 " : ""
+      }`}
     >
       <div className={"flex items-start gap-4"}>
         <div>
