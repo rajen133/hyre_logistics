@@ -88,3 +88,5 @@ export interface IActivity {
   isActive: boolean;
   updatedAt: Date;
 }
+
+

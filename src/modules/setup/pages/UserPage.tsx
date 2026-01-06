@@ -1,12 +1,22 @@
 import React, { useContext, useEffect } from "react";
-import { MyTable, PageTemplate, UserProfileCard } from "components";
-import { IAdminUser, ITableColumns } from "interfaces";
+import {
+  MyButton,
+  MyTable,
+  PageTemplate,
+  UserProfileCard,
+  MyMoreOption,
+} from "components";
+import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
 import { UserContext } from "../context";
 import { useQueryParams } from "hooks";
-
+import { useAppContext } from "context";
+import { PageLinks } from "constant";
+import { useNavigate } from "react-router-dom";
 function UserPage() {
-  const { isLoading, lists, getListHandler } = useContext(UserContext);
-  const { isActiveList } = useQueryParams();
+  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
+    useContext(UserContext);
+  const { isActiveList, getResponsiveBackLink } = useQueryParams();
+  const navigate = useNavigate();
 
   const fetchHandler = async () => {
     await getListHandler({
@@ -18,7 +28,6 @@ function UserPage() {
       await fetchHandler();
     })();
   }, [isActiveList]);
-  const { getResponsiveBackLink } = useQueryParams();
 
   const TableColumns: ITableColumns<IAdminUser>[] = [
     {
@@ -39,9 +48,59 @@ function UserPage() {
         return record?.customer?.email;
       },
     },
+
+    {
+      title: "More",
+      render: (_, record) => (
+        <MyMoreOption
+          items={[
+            {
+              label: record?.isActive ? "Inactive" : "Active",
+              onClick: async () => {
+                await toggleVisibility(
+                  record?._id,
+                  record?.isActive ? "off" : "on",
+                  {
+                    onSuccess: fetchHandler,
+                  },
+                );
+              },
+            },
+            {
+              label: "Edit",
+              onClick: () => navigate(PageLinks.setup.edit(record?._id)),
+            },
+            {
+              label: "Delete",
+              onClick: async () => {
+                await deleteHandler(record?._id, {
+                  onSuccess: fetchHandler,
+                });
+              },
+            },
+          ]}
+        />
+      ),
+    },
   ];
+
   return (
-    <PageTemplate backLink={getResponsiveBackLink()} title={"Users"}>
+    <PageTemplate
+      haveActiveInactiveSwitch
+      backLink={getResponsiveBackLink()}
+      title={"Users"}
+      titleRightChildren={
+        <>
+          <MyButton
+            variant={"outlined"}
+            name={"Add"}
+            size={"middle"}
+            onClick={() => navigate(PageLinks.setup.create)}
+            iconType={AppIconType.ADD}
+          />
+        </>
+      }
+    >
       <div>
         <MyTable
           isLoading={isLoading}
