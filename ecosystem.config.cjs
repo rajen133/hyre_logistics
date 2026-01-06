@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'hyre-frontend-app-8002',
+      name: 'hyre-frontend-app-3000',
       script: 'node',
       args: 'server.js',
       env: {
