@@ -7,16 +7,14 @@ import { UserFormik, mapAdminUserToForm } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../context";
 import { useAppContext } from "context";
-import { IAdminUser, IUserFormValues } from "interfaces";
+import { IUserFormValues } from "interfaces";
+
 function EditUserForm() {
   const { editId } = useQueryParams();
   const navigate = useNavigate();
   const { editHandler, details, getDetailsHandler } = useContext(UserContext);
   const { userDetails } = useAppContext();
   const adminRoleId = userDetails?.role?._id;
-  console.log(details);
-  // console.log(userDetails);
-  // console.log(editId);
 
   useEffect(() => {
     (async () => {
@@ -24,7 +22,7 @@ function EditUserForm() {
         await getDetailsHandler(editId);
       }
     })();
-  }, [editId, getDetailsHandler]);
+  }, [editId]);
 
   const onSubmit = async (values: any) => {
     await editHandler(values, {

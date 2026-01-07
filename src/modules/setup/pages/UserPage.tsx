@@ -55,20 +55,9 @@ function UserPage() {
         <MyMoreOption
           items={[
             {
-              label: record?.isActive ? "Inactive" : "Active",
-              onClick: async () => {
-                await toggleVisibility(
-                  record?._id,
-                  record?.isActive ? "off" : "on",
-                  {
-                    onSuccess: fetchHandler,
-                  },
-                );
-              },
-            },
-            {
               label: "Edit",
-              onClick: () => navigate(PageLinks.setup.edit(record?._id)),
+              onClick: () =>
+                navigate(PageLinks.setup.edit(record?.customer?._id)),
             },
             {
               label: "Delete",
