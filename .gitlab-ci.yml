@@ -12,7 +12,7 @@ variables:
 
 cache:
   paths:
-    - node_modules/
+    - ~/.npm
 
 build_staging_frontend:
   stage: build
