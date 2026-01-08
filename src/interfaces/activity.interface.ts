@@ -89,4 +89,8 @@ export interface IActivity {
   updatedAt: Date;
 }
 
+export interface IDeliveryDaysLabel{
+  min:number | null;
+  max:number | null;
+}
 
