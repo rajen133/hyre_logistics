@@ -12,7 +12,7 @@ function EditCommodityPage() {
   const navigate = useNavigate();
   const { editHandler, details, getDetailsHandler } =
     useContext(CommodityContext);
-
+  console.log(details);
   useEffect(() => {
     (async () => {
       if (editId) {

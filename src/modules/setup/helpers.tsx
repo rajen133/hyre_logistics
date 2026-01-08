@@ -1,10 +1,12 @@
 import {
   CouponDiscountTypeEnum,
+  IAdminUser,
   IBadge,
   ICommodity,
   ICoupon,
   IDeliveryType,
   ISetting,
+  IUserFormValues,
   ServiceEnum,
 } from "interfaces";
 import * as yup from "yup";
@@ -150,5 +152,43 @@ export const CouponFormik = {
         .min(0, " ")
         .typeError("Must be a number"),
     }),
+  }),
+};
+
+export const mapAdminUserToForm = (
+  user?: IAdminUser,
+): Partial<IUserFormValues> => {
+  if (!user) return {};
+
+  return {
+    _id: user._id,
+    name: {
+      first: user.name?.first ?? "",
+      last: user.name?.last ?? "",
+    },
+    email: user.email ?? "",
+    role: user.role?._id ?? "",
+  };
+};
+
+export const UserFormik = {
+  initialValue: (values?: Partial<IUserFormValues>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      name: {
+        first: values?.name?.first ?? "",
+        last: values?.name?.last ?? "",
+      },
+      email: values?.email || "",
+      role: values?.role ?? "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.object().shape({
+      first: yup.string().required(" "),
+      last: yup.string().required(" "),
+    }),
+    email: yup.string().required(" "),
+    role: yup.string().required(" "),
   }),
 };

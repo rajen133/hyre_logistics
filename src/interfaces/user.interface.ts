@@ -16,12 +16,26 @@ export interface IUser {
   userType: UserType;
   username: string;
   _id: string;
+
+  role: {
+    _id: string;
+    name: string;
+    slug: string;
+  };
+
   vendor?: IVendor;
   createdAt?:Date
- 
+ ;
 }
+
 export interface IAdminUser {
   _id: string;
+  email: string;
+
+  name: {
+    first: string;
+    last: string;
+  };
   customer: IUser;
   role: {
     _id: string;
@@ -33,7 +47,19 @@ export interface IAdminUser {
   };
   isPrimaryUser: boolean;
   lastLoginAt: number;
+  isActive:boolean;
+
 }
+export interface IUserFormValues {
+  _id?: string;
+  name: {
+    first: string;
+    last: string;
+  };
+  email: string;
+  role: string;
+}
+
 
 export interface IAddress {
   street: string;
