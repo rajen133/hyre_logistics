@@ -81,11 +81,15 @@ function NavComponent() {
     }
   };
 
+  const sidebarClasses =
+    role === UserType.HYRE
+      ? "bg-[#4B5563] sm:rounded-r-lg rounded-t-lg text-[#E5E7EB]"
+      : " bg-ash-100 sm:rounded-r-lg rounded-t-lg";
+
   return (
     <div
-      className={
-        "flex sm:justify-between items-center justify-stretch sm:flex-col flex-row bg-ash-100 sm:rounded-r-lg rounded-t-lg"
-      }
+      className={`flex sm:justify-between items-center justify-stretch sm:flex-col flex-row 
+      sm:rounded-r-lg rounded-t-lg ${sidebarClasses}`}
     >
       <div className={"sm:mt-[25px] mt-0 w-full sm:p-0 px-5"}>
         <div className={"  justify-center sm:flex hidden"}>
@@ -110,14 +114,24 @@ function NavComponent() {
                       className={`flex flex-col gap-1 items-center text-center transition-all`}
                     >
                       <div
-                        className={`p-2 ${
-                          isActive ? "bg-ash-200  rounded-xl" : ""
-                        } text-gray-500`}
+                        className={`p-2 rounded-xl transition-all ${
+                          role === UserType.HYRE
+                            ? isActive
+                              ? "bg-ash-200 text-gray-700"
+                              : "text-white opacity-80 hover:opacity-100"
+                            : isActive
+                              ? "bg-ash-200 text-gray-500"
+                              : "text-gray-500"
+                        }`}
                       >
                         <Icon className={"text-[24px] "} />
                       </div>
                       <span
-                        className={"sm:block hidden text-[12px]  text-gray-500"}
+                        className={`sm:block hidden text-[12px] ${
+                          role === UserType.HYRE
+                            ? "text-[#E5E7EB]"
+                            : "text-gray-500"
+                        }`}
                       >
                         {e?.name}
                       </span>
@@ -144,7 +158,11 @@ function NavComponent() {
               <UserIcon />
             </div>
           </Popover>
-          <span className="text-[12px] text-gray-600 font-bold">
+          <span
+            className={`sm:block hidden text-[12px] ${
+              role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
+            }`}
+          >
             {getRoleLabel()}
           </span>
         </div>
