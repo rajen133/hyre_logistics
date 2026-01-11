@@ -79,6 +79,7 @@ export const CourierRateFormik = {
     ...(values?._id ? { _id: values?._id } : {}),
     baseCharge: values?.baseCharge,
     baseChargeCommission: values?.baseChargeCommission,
+    estimatedDeliveryTime: values?.estimatedDeliveryTime,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
     rateSlab:
@@ -113,6 +114,7 @@ export const CourierRateFormik = {
     delivery: yup.array().of(yup.object().shape({})),
     baseCharge: yup.number().min(0, " ").required(" "),
     baseChargeCommission: yup.number().min(0, " ").required(" "),
+    estimatedDeliveryTime: yup.number().min(0, " ").required(" "),
     deliveryType: yup.string().required(" "),
     rateSlab: yup.array().of(
       yup.object().shape({
@@ -143,6 +145,7 @@ export const mapCourierRatesToPayload = (
         rateSlab: rate?.rateSlab,
         benefits: rate?.benefits,
         baseChargeCommission: rate?.baseChargeCommission,
+        estimatedDeliveryTime: rate?.estimatedDeliveryTime,
       });
     } else {
       // If destination country does not exist, create a new entry
@@ -155,6 +158,7 @@ export const mapCourierRatesToPayload = (
             deliveryType: rate?.deliveryType,
             baseCharge: rate?.baseCharge,
             baseChargeCommission: rate?.baseChargeCommission,
+            estimatedDeliveryTime: rate?.estimatedDeliveryTime,
             rateSlab: rate?.rateSlab,
             benefits: rate?.benefits,
           },
@@ -185,6 +189,7 @@ export const mapPayloadToCourierRates = (
     destinationCountry: selectedCountry?.destinationCountry,
     baseChargeCommission: selectedDelivery?.baseChargeCommission,
     baseCharge: selectedDelivery?.baseCharge,
+    estimatedDeliveryTime: selectedDelivery?.estimatedDeliveryTime,
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
   };

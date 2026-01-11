@@ -1,15 +1,34 @@
-import React, {useContext, useEffect, useState} from "react";
-import {EmptyMessageComponent, MyButton, MyInput, MyModal, PageTemplate, ViewFile,} from "components";
-import {Form, Formik, useFormikContext} from "formik";
-import {OrderFormik} from "../helpers";
-import {useAuthorization, useQueryParams, useScreenSize} from "hooks";
-import {AppIconType, CountryType, IBidding, IUserPackageOrderPayload, QueryNames, UserType,} from "interfaces";
-import {ConsigneeForm, ManageConsigneeDetails, PickupDetailsForm, SourceDestinationCountryForm,} from "../components";
-import {commaSeparator, getAddressHandler} from "utils";
-import {OrderContext, useAppContext} from "context";
-import {Badge, Rate, Skeleton} from "antd";
-import {PageLinks} from "constant";
-import {useSearchParams} from "react-router-dom";
+import React, { useContext, useEffect, useState } from "react";
+import {
+  EmptyMessageComponent,
+  MyButton,
+  MyInput,
+  MyModal,
+  PageTemplate,
+  ViewFile,
+} from "components";
+import { Form, Formik, useFormikContext } from "formik";
+import { OrderFormik } from "../helpers";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import {
+  AppIconType,
+  CountryType,
+  IBidding,
+  IUserPackageOrderPayload,
+  QueryNames,
+  UserType,
+} from "interfaces";
+import {
+  ConsigneeForm,
+  ManageConsigneeDetails,
+  PickupDetailsForm,
+  SourceDestinationCountryForm,
+} from "../components";
+import { commaSeparator, getAddressHandler } from "utils";
+import { OrderContext, useAppContext } from "context";
+import { Badge, Rate, Skeleton } from "antd";
+import { PageLinks } from "constant";
+import { useSearchParams } from "react-router-dom";
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -94,23 +113,29 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
         ) : biddingLists?.length < 1 ? (
           <EmptyMessageComponent message={"No courier company found"} />
         ) : (
-          biddingLists?.map((e, key) => (
-            <VendorCard
-              onClick={async () => {
-                await setFieldValue("vendor", e?.vendor?._id);
-                await setFieldValue(
-                  "deliveryType",
-                  e?.deliveryOptions.deliveryType._id,
-                );
-              }}
-              isSelected={
-                e?.vendor?._id === values?.vendor &&
-                e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
-              }
-              details={e}
-              key={key}
-            />
-          ))
+          biddingLists?.map(
+            (e, key) => (
+              console.log("Bidding List:", e),
+              (
+                <VendorCard
+                  onClick={async () => {
+                    await setFieldValue("vendor", e?.vendor?._id);
+                    await setFieldValue(
+                      "deliveryType",
+                      e?.deliveryOptions.deliveryType._id,
+                    );
+                  }}
+                  isSelected={
+                    e?.vendor?._id === values?.vendor &&
+                    e?.deliveryOptions?.deliveryType?._id ==
+                      values?.deliveryType
+                  }
+                  details={e}
+                  key={key}
+                />
+              )
+            ),
+          )
         )}
       </div>
       {selectedBid && (
@@ -125,7 +150,9 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                 NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
               </div>
             </div>
-            <RequestCheckoutModal destinationCountry={values?.destinationCountry} />
+            <RequestCheckoutModal
+              destinationCountry={values?.destinationCountry}
+            />
           </div>
         </div>
       )}
@@ -133,7 +160,11 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   );
 }
 
-function RequestCheckoutModal({destinationCountry}: {destinationCountry: CountryType}) {
+function RequestCheckoutModal({
+  destinationCountry,
+}: {
+  destinationCountry: CountryType;
+}) {
   const { values, handleSubmit, errors } =
     useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
@@ -190,7 +221,7 @@ function RequestCheckoutModal({destinationCountry}: {destinationCountry: Country
       {openReceiver && (
         <MyModal title={"Receiver Details"} onCancel={() => setReceiver(false)}>
           <div className={"flex flex-col gap-2"}>
-            <ConsigneeForm country={destinationCountry??CountryType.NEPAL} />
+            <ConsigneeForm country={destinationCountry ?? CountryType.NEPAL} />
             <MyButton
               disabled={!filledReceiverDetails}
               name={"Continue"}
@@ -293,7 +324,9 @@ const VendorCard = ({
     >
       <div
         onClick={() => onClick()}
-        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${details?.vendor?.isFeatured ? "pt-8" : ""} ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
+        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${
+          details?.vendor?.isFeatured ? "pt-8" : ""
+        } ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
       >
         <div className={"flex flex-col items-start"}>
           <div className={"flex items-start gap-2"}>
@@ -322,6 +355,12 @@ const VendorCard = ({
               />
               <div className="text-xs text-gray-500 mt-1">
                 {getAddressHandler(details?.vendor?.address)}
+              </div>
+              <div className="text-xs mt-1 font-bold">
+                Estimated Delivery Time:{" "}
+                {details?.deliveryOptions?.deliveryType
+                  ?.estimatedDeliveryTime || "N/A"}{" "}
+                days
               </div>
             </div>
           </div>
