@@ -59,6 +59,10 @@ function MyInput({
     if (val === null) return true;
     return val % 1 === 0 || val % 1 === 0.5;
   };
+  const displayLabel =
+    inputType === "number" && props?.addonAfter
+      ? `${label} (${props.addonAfter})`
+      : label;
 
   const InputComponent = () => {
     switch (inputType) {
@@ -278,7 +282,7 @@ function MyInput({
     <div className="flex flex-col gap-2">
       {shouldShowLabel && (
         <label className="text-sm">
-          {label} {isRequired && <span className="text-red-500">*</span>}
+          {displayLabel} {isRequired && <span className="text-red-500">*</span>}
         </label>
       )}
       <div className="flex flex-col gap-1">
