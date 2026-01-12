@@ -76,7 +76,7 @@ function CouponPage() {
       },
     },
     {
-      title: "Discount Amount",
+      title: "Discount",
       render: (value, record, index) => {
         const discount = record?.discount;
         const type = record?.discountType;

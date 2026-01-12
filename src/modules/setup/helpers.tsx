@@ -132,6 +132,9 @@ export const CouponFormik = {
 
     discount: yup
       .number()
+      .transform((value, originalValue) =>
+        originalValue === "" ? null : value,
+      )
       .typeError("Discount must be a number")
       .required("Discount is required")
       .when("discountType", ([discountType], schema) => {

@@ -41,6 +41,10 @@ function MyInput({
     if (val === null) return true;
     return val % 1 === 0 || val % 1 === 0.5;
   };
+  const displayLabel =
+    inputType === "number" && props?.addonAfter
+      ? `${label} (${props.addonAfter})`
+      : label;
 
   const InputComponent = () => {
     switch (inputType) {
@@ -223,7 +227,13 @@ function MyInput({
           <Input
             {...field}
             {...props}
-            className={` ${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
+            className={` ${
+              inputSize == "small"
+                ? " h-[27px] text-sm"
+                : inputSize == "middle"
+                  ? "h-[32px]"
+                  : ""
+            } rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={variant}
@@ -237,7 +247,7 @@ function MyInput({
     <div className="flex flex-col gap-2">
       {shouldShowLabel && (
         <label className="text-sm">
-          {label} {isRequired && <span className="text-red-500">*</span>}
+          {displayLabel} {isRequired && <span className="text-red-500">*</span>}
         </label>
       )}
       <div className="flex flex-col gap-1">
