@@ -130,7 +130,24 @@ function MyInput({
             status={isError ? "error" : undefined}
             size={inputSize}
             variant="outlined"
-            onChange={(val) => handleChange(val)}
+            onKeyDown={(e) => {
+              const allowedKeys = [
+                "Backspace",
+                "Delete",
+                "ArrowLeft",
+                "ArrowRight",
+                "Tab",
+              ];
+
+              if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
+                e.preventDefault(); // key stroke blocked
+              }
+            }}
+            onChange={(val) => {
+              const numericValue = val.replace(/\D/g, "");
+              const trimmedValue = numericValue.slice(0, props?.otpLength);
+              handleChange(trimmedValue);
+            }}
             style={{ borderRadius: "12px" }}
             className="flex justify-between gap-2" // wrapper layout
           />
@@ -223,7 +240,13 @@ function MyInput({
           <Input
             {...field}
             {...props}
-            className={` ${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
+            className={` ${
+              inputSize == "small"
+                ? " h-[27px] text-sm"
+                : inputSize == "middle"
+                  ? "h-[32px]"
+                  : ""
+            } rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={variant}
