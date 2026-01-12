@@ -308,7 +308,7 @@ const VendorCard = ({
   const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
   const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
 
-  const deliveryDaysLabel = getDeliveryDaysLabel({ min: 2, max: 5 });
+  const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
 
   if (isLoading) {
     return (
