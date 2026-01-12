@@ -1,5 +1,11 @@
 import React, { useContext, useEffect } from "react";
-import { Form, Formik, FormikBag, useFormikContext } from "formik";
+import {
+  Form,
+  Formik,
+  FormikBag,
+  FormikHelpers,
+  useFormikContext,
+} from "formik";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { MyButton, MyInput } from "components";
@@ -7,6 +13,7 @@ import { AuthContext } from "../context";
 import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
 import { QueryNames, UserType } from "interfaces";
+import { OtpFormik } from "../helpers";
 
 function OTPVerificationPage() {
   const { validateOTPHandler } = useContext(AuthContext);
@@ -17,13 +24,7 @@ function OTPVerificationPage() {
   const userType = query.get(QueryNames.USER_TYPE);
   const navigate = useNavigate();
 
-  const onSubmitHandler = async (
-    values: any,
-    helpers?: FormikBag<any, any>,
-  ) => {
-    if (!values?.otp || values.otp.length !== 6 || !/^\d+$/.test(values.otp)) {
-      return;
-    }
+  const onSubmitHandler = async (values: any, helpers?: FormikHelpers<any>) => {
     await validateOTPHandler(values, {
       onSuccess: async (res: any) => {
         // TODO dynamically decide if referral is turned on
@@ -47,7 +48,8 @@ function OTPVerificationPage() {
       {/* Form Section */}
       <div className="mt-10 w-full flex flex-col items-center">
         <Formik
-          initialValues={{ otp: "", hash: token }}
+          initialValues={{ ...OtpFormik.initialValue(), hash: token }}
+          validationSchema={OtpFormik.validationSchema}
           onSubmit={onSubmitHandler}
         >
           <Form className="flex flex-col gap-6 w-full max-w-md bg-white sm:border border-gray-200 rounded-lg p-6">
@@ -109,14 +111,13 @@ function OTPVerificationPage() {
 
 // ✅ Automatically submits OTP when all 6 digits are filled and numeric
 function FormListener() {
-  const { values, submitForm } = useFormikContext<any>();
+  const { values, submitForm, isValid, isSubmitting } = useFormikContext<any>();
 
   useEffect(() => {
-    const isValidOtp = /^\d{6}$/.test(values?.otp || "");
-    if (isValidOtp) {
+    if (values?.otp?.length === 6 && isValid && !isSubmitting) {
       void submitForm();
     }
-  }, [values?.otp]);
+  }, [values?.otp, isValid, isSubmitting, submitForm]);
 
   return null;
 }
