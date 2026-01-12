@@ -169,7 +169,24 @@ function MyInput({
             status={isError ? "error" : undefined}
             size={inputSize}
             variant="outlined"
-            onChange={(val) => handleChange(val)}
+            onKeyDown={(e) => {
+              const allowedKeys = [
+                "Backspace",
+                "Delete",
+                "ArrowLeft",
+                "ArrowRight",
+                "Tab",
+              ];
+
+              if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
+                e.preventDefault(); // key stroke blocked
+              }
+            }}
+            onChange={(val) => {
+              const numericValue = val.replace(/\D/g, "");
+              const trimmedValue = numericValue.slice(0, props?.otpLength);
+              handleChange(trimmedValue);
+            }}
             style={{ borderRadius: "12px" }}
             className="flex justify-between gap-2" // wrapper layout
           />
