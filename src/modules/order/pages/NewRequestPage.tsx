@@ -337,14 +337,14 @@ const VendorCard = ({
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <div className="flex gap-2  opacity-100 brounded-sm  ">
-              <div className=" rounded-sm border py-1 px-2 opacity-100">
+            <div className="flex gap-2  opacity-100 rounded-sm  ">
+              <div className=" rounded-md border border-[#1B1B1B] py-1 px-2 opacity-100">
                 <span className=" text-sm font-semibold leading-4 ">
                   {details?.deliveryOptions?.deliveryType?.name}
                 </span>
               </div>
               {details?.vendor?.isFeatured && (
-                <div className=" bg-brandSecondary border rounded-sm opacity-100 flex items-center gap-[10px] py-1 px-2">
+                <div className=" bg-brandSecondary border rounded-md opacity-100 flex items-center gap-[10px] py-1 px-2">
                   <span className=" text-white text-sm font-semibold">
                     Featured
                   </span>
