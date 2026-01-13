@@ -364,10 +364,10 @@ const VendorCard = ({
                 </p>
               </div>
               <div className=" flex items-baseline gap-1 whitespace-nowrap">
-                <p className="text-xs text-gray-500 font-semibold leading-5">
+                <p className="text-xs text-gray-500 font-semibold leading-4">
                   Starting From
                 </p>
-                <p className="text-xl font-semibold leading-3">
+                <p className="text-xl font-semibold leading-6">
                   NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
                 </p>
               </div>
