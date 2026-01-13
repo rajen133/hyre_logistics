@@ -308,7 +308,7 @@ const VendorCard = ({
   const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
   const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
 
-  const deliveryDaysLabel = getDeliveryDaysLabel({ min: 5, max: 10 });
+  const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
 
   if (isLoading) {
     return (
@@ -367,7 +367,7 @@ const VendorCard = ({
                 <p className="text-xs text-gray-500 font-semibold leading-4">
                   Starting From
                 </p>
-                <p className="text-xl font-semibold leading-6">
+                <p className="text-xl font-semibold leading-3">
                   NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
                 </p>
               </div>
