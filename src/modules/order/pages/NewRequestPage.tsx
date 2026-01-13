@@ -308,7 +308,7 @@ const VendorCard = ({
   const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
   const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
 
-  const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
+  const deliveryDaysLabel = getDeliveryDaysLabel({ min: 5, max: 10 });
 
   if (isLoading) {
     return (
@@ -336,6 +336,8 @@ const VendorCard = ({
               />
             </div>
           </div>
+
+          {/* Current changing  */}
           <div className="flex flex-col gap-2">
             <div className="flex gap-2  opacity-100 rounded-sm  ">
               <div className=" rounded-md border border-[#1B1B1B] py-1 px-2 opacity-100">
@@ -351,7 +353,7 @@ const VendorCard = ({
                 </div>
               )}
             </div>
-            <div className="flex justify-between gap-2">
+            <div className="flex flex-col">
               <div>
                 <h2 className="font-semibold text-lg leading-5 tracking-normal">
                   {details?.vendor?.legalName || details?.vendor?.name}
@@ -361,31 +363,31 @@ const VendorCard = ({
                   {getAddressHandler(details?.vendor?.address)}
                 </p>
               </div>
-            </div>
-            <div className=" flex items-baseline gap-[3px] whitespace-nowrap">
-              <p className="text-xs text-gray-500 font-semibold leading-4">
-                Starting From
-              </p>
-              <p className="text-xl font-semibold leading-6">
-                NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
-              </p>
-            </div>
-            <div className="flex gap-8">
-              <div className="flex items-center gap-2 text-gray-600 font-semibold">
-                <CourierIcon />
-                <span>DHL</span>
+              <div className=" flex items-baseline gap-1 whitespace-nowrap">
+                <p className="text-xs text-gray-500 font-semibold leading-4">
+                  Starting From
+                </p>
+                <p className="text-xl font-semibold leading-6">
+                  NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
+                </p>
               </div>
-              {deliveryDaysLabel && (
-                <div className="flex items-center gap-2 text-green-600 font-semibold">
-                  <TransitTimeIcon />
-                  <span>{deliveryDaysLabel} Days</span>
+              <div className="flex gap-8">
+                <div className="flex items-center gap-2 text-gray-600 font-semibold">
+                  <CourierIcon />
+                  <span>DHL</span>
                 </div>
-              )}
-              <div className="flex items-center gap-2">
-                <StarIcon className="text-yellow-400" />
-                <span className="font-semibold">
-                  {details?.currentAverageRating || 5}
-                </span>
+                {deliveryDaysLabel && (
+                  <div className="flex items-center gap-2 text-green-600 font-semibold">
+                    <TransitTimeIcon />
+                    <span>{deliveryDaysLabel} Days</span>
+                  </div>
+                )}
+                <div className="flex items-center gap-2">
+                  <StarIcon className="text-yellow-400" />
+                  <span className="font-semibold">
+                    {details?.currentAverageRating || 5}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
