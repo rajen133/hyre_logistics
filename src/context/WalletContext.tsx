@@ -88,6 +88,7 @@ export default function ContextProvider({ children }) {
     ) {
       let url: string;
       if (payload?.serviceProvider === LoadWalletServiceProvider.ESEWA) {
+        // removed esewa from api endpoint
         url = ApiUrl.wallet.post_esewaInitial;
       }
 
