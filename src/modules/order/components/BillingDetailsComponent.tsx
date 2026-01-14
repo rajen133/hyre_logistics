@@ -389,7 +389,11 @@ const WalletPayment = ({
                       {commaSeparator(totalPayableAmount)}
                     </span>
                     <div
-                      className={`flex items-center justify-between border-2 cursor-pointer ${canPayThroughWallet ? "cursor-not-allowed" : ""} ${isHyreWallet ? "border-blue-500" : ""} rounded-md p-2`}
+                      className={`flex items-center justify-between border-2 cursor-pointer ${
+                        canPayThroughWallet ? "cursor-not-allowed" : ""
+                      } ${
+                        isHyreWallet ? "border-blue-500" : ""
+                      } rounded-md p-2`}
                       onClick={() => {
                         canPayThroughWallet &&
                           setFieldValue(
@@ -425,7 +429,9 @@ const WalletPayment = ({
                       Use Esewa to pay Rs. {commaSeparator(totalPayableAmount)}
                     </span>
                     <div
-                      className={`flex items-center justify-between border-2 cursor-pointer ${isEsewaWallet ? "border-blue-500" : ""} rounded-md p-2`}
+                      className={`flex items-center justify-between border-2 cursor-pointer ${
+                        isEsewaWallet ? "border-blue-500" : ""
+                      } rounded-md p-2`}
                       onClick={() => {
                         canPayThroughWallet &&
                           setFieldValue("paymentThrough", PaymentThrough.ESEWA);

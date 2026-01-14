@@ -7,6 +7,14 @@ import { getAccessToken, getRefreshToken } from "utils"; // Importing the utilit
  */
 function Api() {
   const handleError = (error) => {
+    // Ignore Vite dev-server ping 
+  const acceptHeader =
+  error?.config?.headers?.Accept ||
+  error?.response?.config?.headers?.Accept;
+
+if (acceptHeader === "text/x-vite-ping") {
+  return Promise.reject(error);
+}
     // Handling 401 - Unauthorized Error (e.g. expired token)
     if (error?.response?.status === 401) {
       throw error?.response?.data?.message

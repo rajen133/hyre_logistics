@@ -18,6 +18,7 @@ export interface IUser {
   _id: string;
   vendor?: IVendor;
   createdAt?:Date
+ 
 }
 export interface IAdminUser {
   _id: string;

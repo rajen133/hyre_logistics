@@ -39,6 +39,7 @@ function EditCourierRatePage() {
           deliveryType: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.deliveryType`,
           baseChargeCommission: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.baseChargeCommission`,
           baseCharge: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.baseCharge`,
+          estimatedDeliveryTime: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTime`,
         };
 
         // Check if the error path is in the map, otherwise handle `rateSlab`

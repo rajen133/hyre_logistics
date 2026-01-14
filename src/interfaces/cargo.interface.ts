@@ -8,6 +8,7 @@ export interface IDeliveryType extends IAuditMetadata {
   description?: string;
   icon?: string;
   benefits?: string[];
+  estimatedDeliveryTime: number;
 }
 export interface IBadge extends IAuditMetadata {
   _id: string;
@@ -87,6 +88,7 @@ export interface ICourierRate extends IAuditMetadata {
   destinationCountry: CountryType;
   baseCharge: number;
   baseChargeCommission: number;
+  estimatedDeliveryTime: number;
   isDox?: boolean;
   rateSlab: ICourierRateCharge[];
   benefits: string[]

@@ -20,6 +20,12 @@ function DashboardPage() {
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
   const { count } = useAppContext();
+
+  const dashboardTitle = isAdmin
+    ? "Admin Dashboard"
+    : isUser
+      ? "User Dashboard"
+      : "Dashboard";
   return (
     <PageTemplate>
       <div className={"flex flex-col gap-5"}>
