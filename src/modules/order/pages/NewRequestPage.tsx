@@ -319,60 +319,44 @@ const VendorCard = ({
   }
 
   return (
-    <Badge.Ribbon>
+    <Badge.Ribbon
+      placement="start"
+      style={{ display: details?.vendor?.isFeatured ? "block" : "none" }}
+      text="★ Featured"
+      color="#FFD700"
+    >
       <div
         onClick={() => onClick()}
-        className={`cursor-pointer border-2 rounded-xl p-3 bg-[#F5F5F5]  ${
-          isSelected ? "border-brandSecondary" : "border-ash-50"
-        } ${details?.vendor?.isFeatured ? "pt-2" : ""}`}
+        className={`flex sm:flex-row gap-3 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${
+          details?.vendor?.isFeatured ? "pt-8" : ""
+        } ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
       >
-        <div className="flex flex-start gap-4 p-3">
-          <div className="flex items-start gap-[10px]">
-            <div className="h-[48px] w-[48px] flex items-center justify-center">
+        <div className={"flex flex-col items-start"}>
+          <div className={"flex items-start gap-2"}>
+            <div
+              className={"flex items-center justify-center h-[40px] w-[40px]"}
+            >
               <ViewFile
                 canPreview={false}
                 name={[details?.vendor?.logo]}
-                className="max-h-[48px] max-w-[48px] rounded-md"
+                className={
+                  "flex items-center justify-center max-h-[40px] max-w-[40px] rounded-md"
+                }
               />
             </div>
-          </div>
+            <div className={"flex flex-col"}>
+              <span className={"text-xs text-red-600 font-semibold"}>
+                {details?.deliveryOptions?.deliveryType?.name}
+              </span>
+              <span className={"font-bold text-xl"}>
+                {details?.vendor?.legalName || details?.vendor?.name}
+              </span>
+              <div className="text-xs text-gray-600 ">
+                {getAddressHandler(details?.vendor?.address)}
+              </div>
 
-          {/* Current changing  */}
-          <div className="flex flex-col gap-2">
-            <div className="flex gap-2  opacity-100 rounded-sm  ">
-              <div className=" rounded-md border border-[#1B1B1B] py-1 px-2 opacity-100">
-                <span className=" text-sm font-semibold leading-4 ">
-                  {details?.deliveryOptions?.deliveryType?.name}
-                </span>
-              </div>
-              {details?.vendor?.isFeatured && (
-                <div className=" bg-brandSecondary border rounded-md opacity-100 flex items-center gap-[10px] py-1 px-2">
-                  <span className=" text-white text-sm font-semibold">
-                    Featured
-                  </span>
-                </div>
-              )}
-            </div>
-            <div className="flex flex-col">
-              <div>
-                <h2 className="font-semibold text-lg leading-5 tracking-normal">
-                  {details?.vendor?.legalName || details?.vendor?.name}
-                </h2>
-
-                <p className="text-sm text-gray-500 font-semibold leading-4">
-                  {getAddressHandler(details?.vendor?.address)}
-                </p>
-              </div>
-              <div className=" flex items-baseline gap-1 whitespace-nowrap">
-                <p className="text-xs text-gray-500 font-semibold leading-4">
-                  Starting From
-                </p>
-                <p className="text-xl font-semibold leading-3">
-                  NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
-                </p>
-              </div>
-              <div className="flex gap-8">
-                <div className="flex items-center gap-2 text-gray-600 font-semibold">
+              <div className="flex gap-8 mt-1">
+                <div className="flex items-center gap-2 text-gray-500 font-semibold">
                   <CourierIcon />
                   <span>DHL</span>
                 </div>
@@ -383,7 +367,7 @@ const VendorCard = ({
                   </div>
                 )}
                 <div className="flex items-center gap-2">
-                  <StarIcon className="text-yellow-400" />
+                  <StarIcon className="text-yellow-600" />
                   <span className="font-semibold">
                     {details?.currentAverageRating || 5}
                   </span>
@@ -391,6 +375,12 @@ const VendorCard = ({
               </div>
             </div>
           </div>
+        </div>
+        <div className={"flex flex-col  whitespace-nowrap"}>
+          <span className={"text-ash-600 text-xs"}>Starting from</span>
+          <span className={"font-bold text-xl "}>
+            NPR. {commaSeparator(details?.deliveryOptions?.totalCharge)}
+          </span>
         </div>
       </div>
     </Badge.Ribbon>
