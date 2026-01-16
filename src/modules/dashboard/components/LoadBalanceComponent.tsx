@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { MyButton, MyFormSubmitButton, MyInput, MyModal } from "components";
+import { MyButton, MyInput, MyModal } from "components";
 import { AppIconType, LoadWalletServiceProvider } from "interfaces";
 import { Form, Formik } from "formik";
 import { WalletContext } from "context";
@@ -11,6 +11,7 @@ function LoadBalanceComponent() {
   const [isOpen, setOpen] = useState(false);
   const { loadPaymentHandler } = useContext(WalletContext);
   const CheckIcon = getIconsHandler(AppIconType.RADIO_ON);
+
   const onSubmitHandler = async (values: any) => {
     await loadPaymentHandler(values, {
       onSuccess: async () => {
@@ -37,7 +38,15 @@ function LoadBalanceComponent() {
               serviceProvider: LoadWalletServiceProvider.ESEWA,
             }}
             validationSchema={yup.object().shape({
-              amount: yup.number().min(10, " ").required(" "),
+              amount: yup
+                .number()
+                .typeError("Amount must be number")
+                .transform((_value, originalValue) =>
+                  originalValue === "" ? NaN : Number(originalValue),
+                )
+                .min(10, " Amount (NPR) must be greater or equal to 10")
+                .max(100000, "Amount (NPR) must be less or equal to 100000")
+                .required(" "),
               serviceProvider: yup.string().required(" "),
             })}
             onSubmit={onSubmitHandler}
@@ -47,16 +56,13 @@ function LoadBalanceComponent() {
               <span className={"text-xl font-bold"}>Load Wallet</span>
               <div>
                 <h2 className="text-sm font-semibold text-gray-700 mb-2">
-                  Amount
+                  Amount (Rs.)
                 </h2>
                 <MyInput
                   name={"amount"}
                   inputType={"number"}
                   placeholder={"00.00"}
                 />
-                <div className={"text-gray-500 text-xs pt-1"}>
-                  Amount should not be less than Rs.10
-                </div>
               </div>
 
               {/* Payment Method Section */}

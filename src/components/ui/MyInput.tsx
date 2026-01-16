@@ -32,6 +32,7 @@ function MyInput({
   const inputSize = props.inputSize ? props?.inputSize : "large";
   const variant = props.variant ? props?.variant : "outlined";
   const { isSmScreen } = useScreenSize();
+
   const handleChange = (value: any) => {
     helpers.setTouched(true);
     helpers.setValue(value);
@@ -84,7 +85,7 @@ function MyInput({
         );
       case "number":
         return (
-          <InputNumber
+          <Input
             {...field}
             step={allowHalfStepOnly ? 0.5 : 1}
             inputMode={props?.inputMode}
@@ -95,9 +96,35 @@ function MyInput({
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full`}
+            onKeyDown={(e) => {
+              const value = field.value || "";
+
+              const allowedKeys = [
+                "Backspace",
+                "Delete",
+                "ArrowLeft",
+                "ArrowRight",
+                "Tab",
+              ];
+
+              if (allowedKeys.includes(e.key)) return;
+
+              if (/^[0-9]$/.test(e.key)) {
+                const next = value + e.key;
+                if (Number(next) > 1000000) {
+                  e.preventDefault();
+                }
+                return;
+              }
+            }}
             onChange={(e) => {
-              if (allowHalfStepOnly && !validateValue(e)) return;
-              handleChange(e);
+              let value = e.target.value;
+
+              value = value.replace(/[^0-9]/g, ""); // allow only digits
+
+              if (Number(value) > 1000000) return; // block if exceeds max
+
+              handleChange(value);
             }}
           />
         );
