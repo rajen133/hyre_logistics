@@ -12,6 +12,7 @@ module.exports = {
       bgSecondary:"#EFEFEF",
       bgPrimary:"#FEFFFE",
       success:"#52C419",
+      brandSecondary:"#F97316",
       ash: {
         50: '#F5F5F5', // eeeeee — Fog Horizon
         100: '#EEEEEE', // eeeeee — Fog Horizon

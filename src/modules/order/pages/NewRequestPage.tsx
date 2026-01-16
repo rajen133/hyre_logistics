@@ -1,5 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
+  TransitTimeIcon,
+  CourierIcon,
+  StarIcon,
   EmptyMessageComponent,
   MyButton,
   MyInput,
@@ -26,11 +29,9 @@ import {
 } from "../components";
 import { commaSeparator, getAddressHandler } from "utils";
 import { OrderContext, useAppContext } from "context";
-import { Badge, Rate, Skeleton } from "antd";
+import { Skeleton } from "antd";
 import { PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
-import { InfoCircleOutlined } from "@ant-design/icons";
-import { max } from "moment";
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -318,90 +319,76 @@ const VendorCard = ({
   }
 
   return (
-    <Badge.Ribbon
-      placement="start"
-      style={{ display: details?.vendor?.isFeatured ? "block" : "none" }}
-      text="★ Featured"
-      color="#FFD700"
+    <div
+      onClick={() => onClick()}
+      className={`flex cursor-pointer flex-col gap-3 rounded-2xl border bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)] transition ${
+        isSelected
+          ? "border-brandSecondary ring-1 ring-brandSecondary/20"
+          : "border-ash-100 hover:border-ash-200"
+      }`}
     >
-      <div
-        onClick={() => onClick()}
-        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${
-          details?.vendor?.isFeatured ? "pt-8" : ""
-        } ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
-      >
-        <div className={"flex flex-col items-start"}>
-          <div className={"flex items-start gap-2"}>
-            <div
-              className={"flex items-center justify-center h-[50px] w-[50px]"}
-            >
-              <ViewFile
-                canPreview={false}
-                name={[details?.vendor?.logo]}
-                className={
-                  "flex items-center justify-center max-h-[40px] max-w-[40px] rounded-md"
-                }
-              />
-            </div>
-            <div className={"flex flex-col"}>
-              <div className="flex items-center gap-4">
-                <span
-                  className={
-                    " font-semibold leading-[22px] tracking-normal text-[14px] text-[#EE1E1E] "
-                  }
-                >
-                  {details?.deliveryOptions?.deliveryType?.name}
-                </span>
-
-                {deliveryDaysLabel && (
-                  <div className="flex items-center gap-1">
-                    <span
-                      className={
-                        " font-semibold leading-[22px] tracking-normal text-sm text-[#EE1E1E] "
-                      }
-                    >
-                      <svg width="5" height="5" viewBox="0 0 8 8">
-                        <circle cx="4" cy="4" r="4" fill="#2BA218" />
-                      </svg>
-                    </span>
-                    <span className=" font-semibold text-[14px] leading-[22px] tracking-[0px] align-middle text-[#2BA218] mr-1">
-                      {deliveryDaysLabel} days
-                    </span>
-                    <span>
-                      <InfoCircleOutlined className="w-[22px] h-[22px]  opacity-100 " />
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <span
-                className={
-                  " font-bold text-xl leading-[22px] tracking-normal align-middle"
-                }
-              >
-                {details?.vendor?.legalName || details?.vendor?.name}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-ash-50">
+            <ViewFile
+              canPreview={false}
+              name={[details?.vendor?.logo]}
+              className={
+                "flex items-center justify-center max-h-[40px] max-w-[40px] rounded-lg"
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-ash-200 bg-ash-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                {details?.deliveryOptions?.deliveryType?.name}
               </span>
-              <Rate
-                className={"text-[14px] py-2"}
-                allowHalf
-                value={details?.currentAverageRating || 5}
-              />
-              <div className=" font-semibold text-xs text-gray-600  tracking-normal align-middle">
-                {getAddressHandler(details?.vendor?.address)}
-              </div>
+              {details?.vendor?.isFeatured && (
+                <span className="rounded-full bg-brandSecondary px-2 py-0.5 text-[10px] font-semibold text-white">
+                  Featured
+                </span>
+              )}
+            </div>
+            <span className="text-[15px] font-semibold text-primary sm:text-lg">
+              {details?.vendor?.legalName || details?.vendor?.name}
+            </span>
+            <div className="text-[11px] text-ash-500">
+              {getAddressHandler(details?.vendor?.address)}
             </div>
           </div>
         </div>
-        <div className={"flex flex-col  whitespace-nowrap"}>
-          <span className={"text-gray-600 text-xs font-semibold"}>
-            Starting from
-          </span>
-          <span className={"font-bold text-xl "}>
-            NPR. {commaSeparator(details?.deliveryOptions?.totalCharge)}
+        <div className="hidden flex-col text-right sm:flex">
+          <span className="text-[11px] text-lightGray">Starting from</span>
+          <span className="text-lg font-semibold text-primary">
+            NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
           </span>
         </div>
       </div>
-    </Badge.Ribbon>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
+          <div className="flex items-center gap-2 text-gray-500">
+            <CourierIcon />
+            <span>DHL</span>
+          </div>
+          {deliveryDaysLabel && (
+            <div className="flex items-center gap-2 text-green-600">
+              <TransitTimeIcon />
+              <span>{deliveryDaysLabel} Days</span>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <StarIcon className="text-yellow-600" />
+            <span>{details?.currentAverageRating || 5}</span>
+          </div>
+        </div>
+        <div className="flex flex-col text-left sm:hidden">
+          <span className="text-[11px] text-lightGray">Starting from</span>
+          <span className="text-lg font-semibold text-primary">
+            NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 };
 
