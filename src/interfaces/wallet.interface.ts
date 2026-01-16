@@ -14,6 +14,7 @@ export enum TransactionTypeEnum {
 }
 export enum LoadWalletServiceProvider {
   "ESEWA" = "ESEWA",
+  "KHALTI"="KHALTI",
 }
 
 export enum PaymentThrough {
