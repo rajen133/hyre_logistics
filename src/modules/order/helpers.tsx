@@ -138,7 +138,7 @@ export const getEditableFields = (status: PackageStatusEnum) => {
     showVerifiedPackage: statusOrder >= 11,
     canEditPackages: statusOrder >= 9 && statusOrder <= 12,
     isConsigneeEditable: statusOrder <= 12 && statusOrder >= 0, // Consignee editable from order 0 to 12
-    isShipperEditable: statusOrder <= 9 && statusOrder >= 0, // Shipper and assigned rider editable from order 0 to 9
+    isShipperEditable: statusOrder <= 12 && statusOrder >= 0, // Shipper and assigned rider editable from order 0 to 12
     isAssignedRiderEditable: statusOrder <= 9,
     canAcceptCashPayment: statusOrder >= 11 && statusOrder <= 14, // Cash payment allowed from order 11 to 14
     showPickupAgentInfo: statusOrder >= 9,
