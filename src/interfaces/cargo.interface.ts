@@ -8,8 +8,6 @@ export interface IDeliveryType extends IAuditMetadata {
   description?: string;
   icon?: string;
   benefits?: string[];
-  estimatedDeliveryTimeMin: number;
-  estimatedDeliveryTimeMax: number;
 }
 export interface IBadge extends IAuditMetadata {
   _id: string;
@@ -73,7 +71,7 @@ export enum CourierRateType {
   "PER_KG" = "PER_KG",
 }
 export interface ICourierRateCharge {
-  freeHandlingCharge: boolean,
+  freeHandlingCharge: boolean;
   minKG: number;
   maxKG: number;
   rateType: CourierRateType;
@@ -94,7 +92,7 @@ export interface ICourierRate extends IAuditMetadata {
   estimatedDeliveryTimeMax: number;
   isDox?: boolean;
   rateSlab: ICourierRateCharge[];
-  benefits: string[]
+  benefits: string[];
 }
 
 export interface ICommodity extends IAuditMetadata {

@@ -100,6 +100,8 @@ export interface IBidding {
   totalRating: number;
   deliveryOptions: IBiddingDeliveryOptions;
   minCharge: number;
+  estimatedDeliveryTimeMin?: number;
+  estimatedDeliveryTimeMax?: number;
 }
 
 export interface IUniversalOrderPayment {
@@ -287,4 +289,3 @@ export interface ISupportChat {
   thread: ISupportThread;
   messages: IPaginateData<ISupportMessage>;
 }
-

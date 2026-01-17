@@ -310,8 +310,8 @@ const VendorCard = ({
       : details?.carrier?.name;
   const carrierLogo =
     typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
-  const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
-  const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
+  const min = details?.estimatedDeliveryTimeMin;
+  const max = details?.estimatedDeliveryTimeMax;
 
   const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
 
@@ -379,7 +379,7 @@ const VendorCard = ({
                   canPreview={false}
                   name={[carrierLogo]}
                   className={
-                    "flex items-center justify-center max-h-[16px] max-w-[16px] rounded-sm"
+                    "flex items-center justify-center max-h-[20px] max-w-[20px] rounded-sm"
                   }
                 />
               )}
@@ -389,7 +389,7 @@ const VendorCard = ({
             ""
           )}
           {deliveryDaysLabel && (
-            <div className="flex items-center gap-2 text-green-600">
+            <div className="flex items-center gap-2 text-gray-500">
               <TransitTimeIcon />
               <span>{deliveryDaysLabel} Days</span>
             </div>
