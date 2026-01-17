@@ -12,6 +12,7 @@ import KYCDetails from "./KYCDetails";
 import TransactionTableColumn from "./TransactionTableColumn";
 import VendorDetails from "./VendorDetails";
 import PwaInstallPrompt from "./PwaInstallPrompt";
+import FormikRadio from "./FormikRadio";
 
 export * from "./Token";
 export {
@@ -29,4 +30,5 @@ export {
   NavProfileContent,
   KYCDetails,
   TransactionTableColumn,
+  FormikRadio,
 };
