@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
   TransitTimeIcon,
-  CourierIcon,
   StarIcon,
   EmptyMessageComponent,
   MyButton,
@@ -305,6 +304,12 @@ const VendorCard = ({
   onClick?: any;
   isLoading?: boolean;
 }) => {
+  const carrierName =
+    typeof details?.carrier === "string"
+      ? details?.carrier
+      : details?.carrier?.name;
+  const carrierLogo =
+    typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
   const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
   const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
 
@@ -343,6 +348,7 @@ const VendorCard = ({
               <span className="rounded-full border border-ash-200 bg-ash-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                 {details?.deliveryOptions?.deliveryType?.name}
               </span>
+
               {details?.vendor?.isFeatured && (
                 <span className="rounded-full bg-brandSecondary px-2 py-0.5 text-[10px] font-semibold text-white">
                   Featured
@@ -366,10 +372,22 @@ const VendorCard = ({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
-          <div className="flex items-center gap-2 text-gray-500">
-            <CourierIcon />
-            <span>DHL</span>
-          </div>
+          {carrierName ? (
+            <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
+              {carrierLogo && (
+                <ViewFile
+                  canPreview={false}
+                  name={[carrierLogo]}
+                  className={
+                    "flex items-center justify-center max-h-[16px] max-w-[16px] rounded-sm"
+                  }
+                />
+              )}
+              <span>{carrierName || "N/A"}</span>
+            </div>
+          ) : (
+            ""
+          )}
           {deliveryDaysLabel && (
             <div className="flex items-center gap-2 text-green-600">
               <TransitTimeIcon />

@@ -8,6 +8,7 @@ import {
   MyMoreOption,
   MyTab,
   MyVirtualizeTable,
+  ViewFile,
 } from "components";
 import {
   ICountryShippingRateForm,
@@ -263,7 +264,7 @@ const InputFormComponent = ({
 }) => {
   const { values } = useFormikContext<ICourierRateForm>();
   const {
-    options: { deliveryTypes },
+    options: { deliveryTypes, carriers },
   } = useContext(OptionContext);
   const selectedCountryDetail = useMemo(() => {
     return values?.country?.[countryIndex] as ICountryShippingRateForm;
@@ -283,15 +284,46 @@ const InputFormComponent = ({
       ] as ICountryShippingRateForm;
 
       const currentDeliveryType = selectedDeliveryDetail.deliveryType;
+      const currentCarrierId = selectedDeliveryDetail.carrierId;
 
       if (currentDeliveryType == e?.value) return true;
+      if (!currentCarrierId) return true;
 
-      return !countryDetails?.delivery?.some((value, formIndex) => {
-        return value?.deliveryType === e?.value;
+      return !countryDetails?.delivery?.some((value) => {
+        return (
+          value?.deliveryType === e?.value &&
+          value?.carrierId === currentCarrierId
+        );
       });
     });
   };
   const formIndexName = `country.${countryIndex}.delivery.${deliveryTypeIndex}`;
+  const carrierOptions = useMemo(() => {
+    return carriers?.map((carrier) => {
+      const name = carrier?.name || "Unknown";
+      const initial = name?.[0]?.toUpperCase() || "?";
+      return {
+        label: (
+          <div className="flex items-center gap-2">
+            {carrier?.logo ? (
+              <ViewFile
+                className={"max-w-[24px] max-h-[24px] rounded-lg"}
+                name={[carrier?.logo]}
+                canPreview={false}
+              />
+            ) : (
+              <span className="h-6 w-6 rounded-full bg-gray-100 text-xs text-gray-600 flex items-center justify-center">
+                {initial}
+              </span>
+            )}
+            <span>{name}</span>
+          </div>
+        ),
+        value: carrier?._id,
+        title: name,
+      };
+    });
+  }, [carriers]);
 
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">
@@ -307,6 +339,15 @@ const InputFormComponent = ({
             placeholder="Select delivery type"
           />
         )}
+        <MyInput
+          inputType="select"
+          options={carrierOptions}
+          name={`${formIndexName}.carrierId`}
+          isRequired
+          disabled={viewOnly}
+          label="Carrier"
+          placeholder="Select carrier"
+        />
         <MyInput
           inputType="number"
           disabled={viewOnly}
@@ -591,7 +632,7 @@ const DeliveryTypeComponent = ({
             </div>
           );
         })}
-        {delivery?.length !== deliveryTypes?.length && !viewOnly && (
+        {!viewOnly && (
           <div
             className={`flex items-center gap-2 pb-2 border-b cursor-pointer text-sm `}
             onClick={() => onAddDelivery()}

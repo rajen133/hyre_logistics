@@ -9,6 +9,7 @@ import { IConsignee, IUser } from "./user.interface";
 import { IAuditMetadata, IPaginateData } from "./utils.interface";
 import { IActivity, IOrder } from "./activity.interface";
 import { ICoupon } from "./coupon.interface";
+import { CarrierInterface } from "./carrier.interface";
 
 export interface IPackageCharge {
   title: string;
@@ -93,6 +94,7 @@ export interface IBiddingDeliveryOptions {
 
 export interface IBidding {
   vendor: IVendor;
+  carrier?: string | CarrierInterface;
   distanceInLabel: number;
   currentAverageRating: number;
   totalRating: number;
