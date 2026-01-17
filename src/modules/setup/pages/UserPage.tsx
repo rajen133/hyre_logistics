@@ -5,6 +5,7 @@ import {
   PageTemplate,
   UserProfileCard,
   MyMoreOption,
+  MyConfirm,
 } from "components";
 import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
 import { UserContext } from "../context";
