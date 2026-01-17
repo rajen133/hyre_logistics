@@ -1,5 +1,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
+  TransitTimeIcon,
+  CourierIcon,
+  StarIcon,
   EmptyMessageComponent,
   MyButton,
   MyInput,
@@ -8,7 +11,7 @@ import {
   ViewFile,
 } from "components";
 import { Form, Formik, useFormikContext } from "formik";
-import { OrderFormik } from "../helpers";
+import { getDeliveryDaysLabel, OrderFormik } from "../helpers";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   AppIconType,
@@ -26,7 +29,7 @@ import {
 } from "../components";
 import { commaSeparator, getAddressHandler } from "utils";
 import { OrderContext, useAppContext } from "context";
-import { Badge, Rate, Skeleton } from "antd";
+import { Skeleton } from "antd";
 import { PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 
@@ -113,29 +116,23 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
         ) : biddingLists?.length < 1 ? (
           <EmptyMessageComponent message={"No courier company found"} />
         ) : (
-          biddingLists?.map(
-            (e, key) => (
-              console.log("Bidding List:", e),
-              (
-                <VendorCard
-                  onClick={async () => {
-                    await setFieldValue("vendor", e?.vendor?._id);
-                    await setFieldValue(
-                      "deliveryType",
-                      e?.deliveryOptions.deliveryType._id,
-                    );
-                  }}
-                  isSelected={
-                    e?.vendor?._id === values?.vendor &&
-                    e?.deliveryOptions?.deliveryType?._id ==
-                      values?.deliveryType
-                  }
-                  details={e}
-                  key={key}
-                />
-              )
-            ),
-          )
+          biddingLists?.map((e, key) => (
+            <VendorCard
+              onClick={async () => {
+                await setFieldValue("vendor", e?.vendor?._id);
+                await setFieldValue(
+                  "deliveryType",
+                  e?.deliveryOptions.deliveryType._id,
+                );
+              }}
+              isSelected={
+                e?.vendor?._id === values?.vendor &&
+                e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
+              }
+              details={e}
+              key={key}
+            />
+          ))
         )}
       </div>
       {selectedBid && (
@@ -308,6 +305,11 @@ const VendorCard = ({
   onClick?: any;
   isLoading?: boolean;
 }) => {
+  const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
+  const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
+
+  const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
+
   if (isLoading) {
     return (
       <div>
@@ -315,64 +317,78 @@ const VendorCard = ({
       </div>
     );
   }
+
   return (
-    <Badge.Ribbon
-      placement="start"
-      style={{ display: details?.vendor?.isFeatured ? "block" : "none" }}
-      text="★ Featured"
-      color="#FFD700"
+    <div
+      onClick={() => onClick()}
+      className={`flex cursor-pointer flex-col gap-3 rounded-2xl border bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)] transition ${
+        isSelected
+          ? "border-brandSecondary ring-1 ring-brandSecondary/20"
+          : "border-ash-100 hover:border-ash-200"
+      }`}
     >
-      <div
-        onClick={() => onClick()}
-        className={`flex sm:flex-row gap-2 flex-col sm:items-end items-start cursor-pointer  justify-between p-4 border-2 ${
-          details?.vendor?.isFeatured ? "pt-8" : ""
-        } ${isSelected ? "  border-black" : "border-ash-50"} rounded-lg`}
-      >
-        <div className={"flex flex-col items-start"}>
-          <div className={"flex items-start gap-2"}>
-            <div
-              className={"flex items-center justify-center h-[40px] w-[40px]"}
-            >
-              <ViewFile
-                canPreview={false}
-                name={[details?.vendor?.logo]}
-                className={
-                  "flex items-center justify-center max-h-[40px] max-w-[40px] rounded-md"
-                }
-              />
-            </div>
-            <div className={"flex flex-col"}>
-              <span className={"text-xs text-red-500"}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-ash-50">
+            <ViewFile
+              canPreview={false}
+              name={[details?.vendor?.logo]}
+              className={
+                "flex items-center justify-center max-h-[40px] max-w-[40px] rounded-lg"
+              }
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-ash-200 bg-ash-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                 {details?.deliveryOptions?.deliveryType?.name}
               </span>
-              <span className={"font-bold text-xl"}>
-                {details?.vendor?.legalName || details?.vendor?.name}
-              </span>
-              <Rate
-                className={"text-[12px]"}
-                allowHalf
-                value={details?.currentAverageRating || 5}
-              />
-              <div className="text-xs text-gray-500 mt-1">
-                {getAddressHandler(details?.vendor?.address)}
-              </div>
-              <div className="text-xs mt-1 font-bold">
-                Estimated Delivery Time:{" "}
-                {details?.deliveryOptions?.deliveryType
-                  ?.estimatedDeliveryTime || "N/A"}{" "}
-                days
-              </div>
+              {details?.vendor?.isFeatured && (
+                <span className="rounded-full bg-brandSecondary px-2 py-0.5 text-[10px] font-semibold text-white">
+                  Featured
+                </span>
+              )}
+            </div>
+            <span className="text-[15px] font-semibold text-primary sm:text-lg">
+              {details?.vendor?.legalName || details?.vendor?.name}
+            </span>
+            <div className="text-[11px] text-ash-500">
+              {getAddressHandler(details?.vendor?.address)}
             </div>
           </div>
         </div>
-        <div className={"flex flex-col  whitespace-nowrap"}>
-          <span className={"text-ash-500 text-xs"}>Starting from</span>
-          <span className={"font-bold text-xl "}>
-            NPR. {commaSeparator(details?.deliveryOptions?.totalCharge)}
+        <div className="hidden flex-col text-right sm:flex">
+          <span className="text-[11px] text-lightGray">Starting from</span>
+          <span className="text-lg font-semibold text-primary">
+            NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
           </span>
         </div>
       </div>
-    </Badge.Ribbon>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
+          <div className="flex items-center gap-2 text-gray-500">
+            <CourierIcon />
+            <span>DHL</span>
+          </div>
+          {deliveryDaysLabel && (
+            <div className="flex items-center gap-2 text-green-600">
+              <TransitTimeIcon />
+              <span>{deliveryDaysLabel} Days</span>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <StarIcon className="text-yellow-600" />
+            <span>{details?.currentAverageRating || 5}</span>
+          </div>
+        </div>
+        <div className="flex flex-col text-left sm:hidden">
+          <span className="text-[11px] text-lightGray">Starting from</span>
+          <span className="text-lg font-semibold text-primary">
+            NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 };
 
