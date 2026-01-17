@@ -62,7 +62,7 @@ function UserPage() {
             {
               label: "Delete",
               onClick: async () => {
-                await deleteHandler(record?._id, {
+                await deleteHandler(record?.customer?._id, {
                   onSuccess: fetchHandler,
                 });
               },
