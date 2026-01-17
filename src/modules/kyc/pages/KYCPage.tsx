@@ -167,37 +167,64 @@ function KYCPage() {
   );
 }
 
+const statusColorMap: Record<KycStatusEnum, string> = {
+  PENDING: "bg-yellow-100 text-yellow-700",
+  VERIFIED: "bg-green-100 text-green-700",
+  REJECTED: "bg-red-100 text-red-700",
+  NOT_SUBMITTED: "bg-yellow-100 text-yellow-700",
+  FAILED: "bg-red-300 text-red-800",
+};
+
 const UserDetails = ({
-  details,
-  onClick,
-  isActive,
-}: {
+                       details,
+                       onClick,
+                       isActive,
+                     }: {
   details: IKyc;
-  onClick: () => any;
+  onClick: () => void;
   isActive?: boolean;
 }) => {
   return (
     <div
-      className={`flex flex-col gap-1 rounded-lg cursor-pointer p-2  ${
-        isActive ? "bg-ash-100 " : ""
-      }`}
       onClick={onClick}
+      className={`flex flex-col gap-2 rounded-lg cursor-pointer p-3 border 
+        ${isActive ? "bg-ash-100 border-primary-300" : "bg-white border-gray-200 hover:bg-gray-50"}`}
     >
-      <div className={"flex items-center justify-between"}>
-        <UserProfileCard
-          name={{ first: capitalizeFirstLetter(details?.legalName) }}
-        />
-      </div>
-      {details?.attemptedKYC > 1 && (
-        <span className={`text-xs `}>
-          Submissions count: {details?.attemptedKYC || 1}
+      {/* Top Row: Email + Status */}
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-medium truncate">
+          {details?.customerEmail || "N/A"}
+        </div>
+
+        <span
+          className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColorMap[details.status]}`}
+        >
+          {details.status}
         </span>
-      )}
-      <span className={`text-xs `}>
-        Updated at: {moment(details?.updatedAt).format("YYYY-MM-DD hh:mm A")}
-      </span>
+      </div>
+
+      {/* Name */}
+      <div className="text-xs text-gray-600">
+        {capitalizeFirstLetter(details?.legalName)}
+      </div>
+
+      {/* Warnings & Meta */}
+      <div className="flex items-center justify-between text-xs text-gray-500">
+        {details?.attemptedCount > 1 ? (
+          <span className="text-red-600 font-medium">
+            {details.attemptedCount} submissions
+          </span>
+        ) : (
+          <span />
+        )}
+
+        <span>
+          Updated {moment(details?.updatedAt).fromNow()}
+        </span>
+      </div>
     </div>
   );
 };
+
 
 export default KYCPage;

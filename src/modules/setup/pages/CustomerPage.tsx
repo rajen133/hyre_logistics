@@ -1,13 +1,19 @@
-import React, {useContext, useEffect} from "react";
-import {MyButton, MyTable, PageTemplate, UserProfileCard} from "components";
-import {AppIconType, ITableColumns, IUser, KycStatusEnum, UserType} from "interfaces";
-import {CustomerContext} from "context";
-import {useQueryParams} from "hooks";
-import {Tag} from "antd";
-import {getSerialNumber} from "utils";
-import {useNavigate} from "react-router-dom";
-import {PageLinks} from "constant";
-import {slugToLabel} from "../../kyc/helpers";
+import React, { useContext, useEffect } from "react";
+import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
+import {
+  AppIconType,
+  ITableColumns,
+  IUser,
+  KycStatusEnum,
+  UserType,
+} from "interfaces";
+import { CustomerContext } from "context";
+import { useQueryParams } from "hooks";
+import { Tag } from "antd";
+import { getSerialNumber } from "utils";
+import { useNavigate } from "react-router-dom";
+import { PageLinks } from "constant";
+import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
 
 function CustomerPage() {
@@ -50,12 +56,17 @@ function CustomerPage() {
       title: "KYC Status",
       render: (value, record) => {
         return (
-          <Tag color={record?.kycStatus === KycStatusEnum.VERIFIED ? "green" : "red"}>
-            {record?.kycStatus ? slugToLabel(record?.kycStatus): "N/A"}
+          <Tag
+            color={
+              record?.kycStatus === KycStatusEnum.VERIFIED ? "green" : "red"
+            }
+          >
+            {record?.kycStatus ? slugToLabel(record?.kycStatus) : "N/A"}
           </Tag>
         );
       },
-    },{
+    },
+    {
       title: "OTP Verified",
       render: (value, record) => {
         return (
@@ -75,7 +86,7 @@ function CustomerPage() {
     {
       title: "Joined On",
       render: (value, record) => {
-        return moment(record?.createdAt).format("YYYY-MM-DD hh:mm A")
+        return moment(record?.createdAt).format("YYYY-MM-DD hh:mm A");
       },
     },
     {

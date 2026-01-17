@@ -45,6 +45,9 @@ function EditKYC() {
   }, [isUser, isAdmin]);
 
   const onSubmit = async (values: any) => {
+    if(editId) {
+      values._id = editId;
+    }
     await editHandler(values, {
       onSuccess: async () => {
         await getCurrentHandler();
