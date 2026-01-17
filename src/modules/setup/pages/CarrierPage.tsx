@@ -6,6 +6,7 @@ import {
   MyMoreOption,
   MyTable,
   PageTemplate,
+  UserProfileCard,
 } from "components";
 import { PageLinks } from "constant";
 import { AppIconType, CarrierInterface, ITableColumns } from "interfaces";
@@ -50,8 +51,16 @@ function CarrierPage() {
     },
     {
       title: "Name",
-      dataIndex: "name",
+      render: (value, record, index) => {
+        return (
+          <UserProfileCard
+            profile={record?.logo}
+            name={{ first: record?.name }}
+          />
+        );
+      },
     },
+
     {
       title: "Description",
       dataIndex: "description",
