@@ -1,4 +1,5 @@
-import { motion, Variants } from "framer-motion";
+import { motion } from "framer-motion";
+import type { Variants } from "framer-motion";
 import { useScreenSize } from "hooks";
 
 const PageTransition = ({
@@ -9,7 +10,7 @@ const PageTransition = ({
   transactionType?: "slideUpFade" | "slideRightFade" | "slideLeftFade";
 }) => {
   const { isSmScreen } = useScreenSize();
-  const variants = (() => {
+  const variants: Variants = (() => {
     switch (transactionType) {
       case "slideLeftFade":
         return {
@@ -21,7 +22,7 @@ const PageTransition = ({
             x: 0,
             opacity: 1,
             transition: {
-              type: "spring", // Spring physics for natural bounce
+              type: "spring" as const, // Spring physics for natural bounce
               damping: 15, // Controls "bounciness" (lower = more bounce)
               stiffness: 100, // Snap intensity
             },
@@ -30,7 +31,7 @@ const PageTransition = ({
             x: "15vw", // Slide slightly to the right on exit
             opacity: 0,
             transition: {
-              type: "tween", // Smooth fade-out
+              type: "tween" as const, // Smooth fade-out
               ease: "easeIn",
               duration: 0.2, // Faster exit
             },
@@ -46,7 +47,7 @@ const PageTransition = ({
             x: 0,
             opacity: 1,
             transition: {
-              type: "spring", // Spring physics for natural bounce
+              type: "spring" as const, // Spring physics for natural bounce
               damping: 15, // Controls "bounciness" (lower = more bounce)
               stiffness: 100, // Snap intensity
             },
@@ -55,7 +56,7 @@ const PageTransition = ({
             x: "15vw", // Slide slightly to the right on exit
             opacity: 0,
             transition: {
-              type: "tween", // Smooth fade-out
+              type: "tween" as const, // Smooth fade-out
               ease: "easeIn",
               duration: 0.2, // Faster exit
             },
@@ -71,7 +72,7 @@ const PageTransition = ({
             y: 0,
             opacity: 1,
             transition: {
-              type: "spring",
+              type: "spring" as const,
               damping: 25,
               stiffness: 250,
               mass: 0.3,
@@ -82,7 +83,7 @@ const PageTransition = ({
             y: "5vh",
             opacity: 0,
             transition: {
-              type: "tween",
+              type: "tween" as const,
               ease: "easeInOut",
               duration: 0.15,
             },
