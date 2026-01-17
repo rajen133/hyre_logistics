@@ -17,11 +17,8 @@ import moment from "moment";
 import { list } from "postcss";
 
 function KYCPage() {
-  const [activeTab, setActiveTab] = useState<KycStatusEnum>(
-    KycStatusEnum.PENDING,
-  );
-  const { getListHandler, lists, isLoading, currentPage } =
-    useContext(KycContext);
+  const [activeTab, setActiveTab] = useState<KycStatusEnum>(KycStatusEnum.PENDING);
+  const { getListHandler, lists, isLoading, currentPage } = useContext(KycContext);
   const { isSmScreen } = useScreenSize();
   useEffect(() => {
     (async () => {
@@ -64,16 +61,8 @@ function KYCPage() {
   }, [lists, selectedId, activeTab]);
 
   return (
-    <div
-      className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
-      }
-    >
-      <PageTemplate
-        transparentPage
-        backLink={isSmScreen && PageLinks.dashboard.list}
-        title={"KYC"}
-      >
+    <div className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"}>
+      <PageTemplate transparentPage backLink={isSmScreen && PageLinks.dashboard.list} title={"KYC"}>
         <div className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
           <div className={"flex items-center justify-center"}>
             <MySegmented
@@ -107,12 +96,17 @@ function KYCPage() {
             <InfiniteScroll
               fetchHandler={async () => {
                 await getListHandler({
+                  ...(activeTab
+                    ? {
+                        status: activeTab,
+                      }
+                    : {}),
                   havePagination: true,
                   page: currentPage + 1,
                   savePrevState: true,
                 });
               }}
-              totalDocs={lists?.totalDocs || 0}
+              totalDocs={lists?.totalDocs ?? (lists as any)?.total ?? 0}
               totalLength={lists?.docs?.length || 0}
             >
               {isLoading ? (
@@ -121,10 +115,7 @@ function KYCPage() {
                     return (
                       <div key={key} className={"flex items-start gap-2"}>
                         <Skeleton.Avatar />
-                        <Skeleton
-                          active
-                          paragraph={{ rows: 1, width: "full" }}
-                        />
+                        <Skeleton active paragraph={{ rows: 1, width: "full" }} />
                       </div>
                     );
                   })}
@@ -176,10 +167,10 @@ const statusColorMap: Record<KycStatusEnum, string> = {
 };
 
 const UserDetails = ({
-                       details,
-                       onClick,
-                       isActive,
-                     }: {
+  details,
+  onClick,
+  isActive,
+}: {
   details: IKyc;
   onClick: () => void;
   isActive?: boolean;
@@ -188,43 +179,38 @@ const UserDetails = ({
     <div
       onClick={onClick}
       className={`flex flex-col gap-2 rounded-lg cursor-pointer p-3 border 
-        ${isActive ? "bg-ash-100 border-primary-300" : "bg-white border-gray-200 hover:bg-gray-50"}`}
+        ${
+          isActive ? "bg-ash-100 border-primary-300" : "bg-white border-gray-200 hover:bg-gray-50"
+        }`}
     >
       {/* Top Row: Email + Status */}
       <div className="flex items-center justify-between">
-        <div className="text-sm font-medium truncate">
-          {details?.customerEmail || "N/A"}
-        </div>
+        <div className="text-sm font-medium truncate">{details?.customerEmail || "N/A"}</div>
 
         <span
-          className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColorMap[details.status]}`}
+          className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+            statusColorMap[details.status]
+          }`}
         >
           {details.status}
         </span>
       </div>
 
       {/* Name */}
-      <div className="text-xs text-gray-600">
-        {capitalizeFirstLetter(details?.legalName)}
-      </div>
+      <div className="text-xs text-gray-600">{capitalizeFirstLetter(details?.legalName)}</div>
 
       {/* Warnings & Meta */}
       <div className="flex items-center justify-between text-xs text-gray-500">
         {details?.attemptedCount > 1 ? (
-          <span className="text-red-600 font-medium">
-            {details.attemptedCount} submissions
-          </span>
+          <span className="text-red-600 font-medium">{details.attemptedCount} submissions</span>
         ) : (
           <span />
         )}
 
-        <span>
-          Updated {moment(details?.updatedAt).fromNow()}
-        </span>
+        <span>Updated {moment(details?.updatedAt).fromNow()}</span>
       </div>
     </div>
   );
 };
-
 
 export default KYCPage;
