@@ -155,9 +155,13 @@ export const CanPay = (order: IOrder) => {
 };
 
 export const getDeliveryDaysLabel = ({ min, max }: IDeliveryDaysLabel) => {
-  if (min == null && max == null) return null;
-  if (min != null && max == null) return `${min}`;
-  if (min == null && max != null) return `${max}`;
-  if (min == max) return `${min}`;
+  const hasMin = Number.isFinite(min);
+  const hasMax = Number.isFinite(max);
+
+  if (!hasMin && !hasMax) return null;
+  if (hasMin && !hasMax) return `${min}`;
+  if (!hasMin && hasMax) return `${max}`;
+  if (min === max) return `${min}`;
+
   return `${min}-${max}`;
 };
