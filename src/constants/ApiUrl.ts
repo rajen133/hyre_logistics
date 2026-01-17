@@ -152,6 +152,7 @@ export default {
     get_transaction: `/api/v1/transaction`,
     get_transactionDetails: (id: string) => `/api/v1/transaction/detail/${id}`,
     post_esewaInitial: "/api/v1/wallet/initiate-payment",
+    post_khaltiInitial:"/api/v1/wallet/initiate-payment",
     put_payThroughWallet: (id: string) =>
       `/api/v1/activity/pay-through-wallet/${id}`,
   },
