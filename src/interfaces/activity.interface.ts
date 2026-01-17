@@ -88,3 +88,8 @@ export interface IActivity {
   isActive: boolean;
   updatedAt: Date;
 }
+
+export interface IDeliveryDaysLabel{
+  min:number | null;
+  max:number | null;
+}

@@ -4,6 +4,7 @@ import {
   IUserPackageOrderPayload,
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
+  IDeliveryDaysLabel,
 } from "interfaces";
 import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
@@ -151,4 +152,12 @@ export const CanPay = (order: IOrder) => {
   const isFreightFinal = order?.isFreightFinal;
   const hasPaid = order?.payment.hasPaid;
   return statusOrder >= 11 && statusOrder <= 14 && !hasPaid && isFreightFinal;
+};
+
+export const getDeliveryDaysLabel = ({ min, max }: IDeliveryDaysLabel) => {
+  if (min == null && max == null) return null;
+  if (min != null && max == null) return `${min}`;
+  if (min == null && max != null) return `${max}`;
+  if (min == max) return `${min}`;
+  return `${min}-${max}`;
 };
