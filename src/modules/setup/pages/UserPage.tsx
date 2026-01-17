@@ -9,11 +9,11 @@ import {
 import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
 import { UserContext } from "../context";
 import { useQueryParams } from "hooks";
-import { useAppContext } from "context";
+
 import { PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
 function UserPage() {
-  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
+  const { isLoading, lists, getListHandler, deleteHandler } =
     useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();

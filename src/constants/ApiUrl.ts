@@ -33,7 +33,7 @@ export default {
     get_lists: "/api/v1/user",
     get_details: (id: string) => `/api/v1/user/detail/${id}`,
     post_save: "/api/v1/user/",
-    put_update: "/api/v1/user//edit-profile",
+    put_update: "/api/v1/user/",
     put_toggleVisibility: (id: string, status: boolean) =>
       `/api/v1/user/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/user/delete/${id}`,
