@@ -308,6 +308,13 @@ const VendorCard = ({
   onClick?: any;
   isLoading?: boolean;
 }) => {
+  const carrierName =
+    typeof details?.carrier === "string"
+      ? details?.carrier
+      : details?.carrier?.name;
+  const carrierLogo =
+    typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
+
   if (isLoading) {
     return (
       <div>
@@ -355,6 +362,18 @@ const VendorCard = ({
               />
               <div className="text-xs text-gray-500 mt-1">
                 {getAddressHandler(details?.vendor?.address)}
+              </div>
+              <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
+                {carrierLogo && (
+                  <ViewFile
+                    canPreview={false}
+                    name={[carrierLogo]}
+                    className={
+                      "flex items-center justify-center max-h-[16px] max-w-[16px] rounded-sm"
+                    }
+                  />
+                )}
+                <span>Carrier: {carrierName || "N/A"}</span>
               </div>
               <div className="text-xs mt-1 font-bold">
                 Estimated Delivery Time:{" "}
