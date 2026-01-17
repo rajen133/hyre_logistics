@@ -323,14 +323,29 @@ const InputFormComponent = ({
           isRequired
           placeholder="eg: 200"
         />
-        <MyInput
-          inputType="number"
-          disabled={viewOnly}
-          name={`${formIndexName}.estimatedDeliveryTime`}
-          label="Estimated Delivery Time (days)"
-          isRequired
-          placeholder="eg: 4"
-        />
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="" className="text-sm font-sans mb-1">
+            Estimated Delivery Time (days)
+            <span className="text-red-500">*</span>
+          </label>
+          <div className="grid grid-cols-2 gap-4 ">
+            <MyInput
+              inputType="number"
+              disabled={viewOnly}
+              name={`${formIndexName}.estimatedDeliveryTimeMin`}
+              isRequired
+              placeholder="Min"
+            />
+            <MyInput
+              inputType="number"
+              disabled={viewOnly}
+              name={`${formIndexName}.estimatedDeliveryTimeMax`}
+              isRequired
+              placeholder="Max"
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
