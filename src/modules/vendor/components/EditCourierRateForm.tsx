@@ -343,7 +343,6 @@ const InputFormComponent = ({
           inputType="select"
           options={carrierOptions}
           name={`${formIndexName}.carrierId`}
-          isRequired
           disabled={viewOnly}
           label="Carrier"
           placeholder="Select carrier"
