@@ -32,6 +32,7 @@ function Init({ children }) {
       getCouponOptions,
       getCommodityOptions,
       getDeliveryPartnerOptions,
+      getCarrierOptions,
     },
   } = useContext(OptionContext);
   const { getListHandler: getConsigneeHandler } = useContext(ConsigneeContext);
@@ -59,10 +60,15 @@ function Init({ children }) {
               getVendorOptions(),
               getDeliveryTypeOptions(),
               getDeliveryPartnerOptions(),
+              getCarrierOptions(),
               getSettingsHandler(),
             ]
           : isCargo
-            ? [getDeliveryPartnerOptions(), getDeliveryTypeOptions()]
+            ? [
+                getDeliveryPartnerOptions(),
+                getDeliveryTypeOptions(),
+                getCarrierOptions(),
+              ]
             : isUser
               ? [getConsigneeHandler()]
               : []),
