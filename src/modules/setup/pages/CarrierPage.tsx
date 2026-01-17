@@ -105,28 +105,6 @@ function CarrierPage() {
       title={"Carrier"}
       titleRightChildren={
         <div className={"flex items-center gap-3"}>
-          <Formik
-            initialValues={{ search: "" }}
-            onSubmit={async (values) => {
-              const normalizedSearch = values?.search?.trim() || "";
-              setSearchValue(normalizedSearch);
-              await fetchHandler(1, normalizedSearch);
-            }}
-          >
-            {({ submitForm }) => {
-              return (
-                <Form>
-                  <MyInput
-                    name={"search"}
-                    inputType={"search"}
-                    placeholder={"Search carrier"}
-                    inputSize={"middle"}
-                    onSearch={submitForm}
-                  />
-                </Form>
-              );
-            }}
-          </Formik>
           <MyButton
             name={"Add"}
             size={"middle"}
