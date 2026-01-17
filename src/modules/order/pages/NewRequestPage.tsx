@@ -8,6 +8,7 @@ import {
   MyModal,
   PageTemplate,
   ViewFile,
+  CourierIcon,
 } from "components";
 import { Form, Formik, useFormikContext } from "formik";
 import { getDeliveryDaysLabel, OrderFormik } from "../helpers";
@@ -82,19 +83,15 @@ function NewRequestPage() {
 }
 
 function BiddingList({ isSearched }: { isSearched?: boolean }) {
-  const { values, setFieldValue } =
-    useFormikContext<IUserPackageOrderPayload>();
-  const { getBiddingHandler, isBiddingLoading, biddingLists } =
-    useContext(OrderContext);
-  const selectedBid = biddingLists?.find(
-    (e) => e?.vendor?._id === values?.vendor,
-  );
+  const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
+  const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
+  const selectedBid = biddingLists?.find((e) => e?.vendor?._id === values?.vendor);
   useEffect(() => {
     if (isSearched) {
       getBiddingHandler(
         values?.sourceCountry,
         values?.destinationCountry,
-        values?.itemsCustomer?.[0]?.weight,
+        values?.itemsCustomer?.[0]?.weight
       );
     }
   }, [
@@ -119,10 +116,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
             <VendorCard
               onClick={async () => {
                 await setFieldValue("vendor", e?.vendor?._id);
-                await setFieldValue(
-                  "deliveryType",
-                  e?.deliveryOptions.deliveryType._id,
-                );
+                await setFieldValue("deliveryType", e?.deliveryOptions.deliveryType._id);
               }}
               isSelected={
                 e?.vendor?._id === values?.vendor &&
@@ -137,8 +131,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
       {selectedBid && (
         <div className="sm:absolute fixed sm:bottom-10 bottom-5 shadow-lg p-5 border border-ash-50 rounded-xl left-5 right-5 bg-white ">
           <span className={"text-xs text-red-500"}>
-            *Displayed price is an estimate. Final price will be confirmed after
-            vendor approval.
+            *Displayed price is an estimate. Final price will be confirmed after vendor approval.
           </span>
           <div className={"flex justify-between  items-center"}>
             <div>
@@ -146,9 +139,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                 NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
               </div>
             </div>
-            <RequestCheckoutModal
-              destinationCountry={values?.destinationCountry}
-            />
+            <RequestCheckoutModal destinationCountry={values?.destinationCountry} />
           </div>
         </div>
       )}
@@ -156,13 +147,8 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   );
 }
 
-function RequestCheckoutModal({
-  destinationCountry,
-}: {
-  destinationCountry: CountryType;
-}) {
-  const { values, handleSubmit, errors } =
-    useFormikContext<IUserPackageOrderPayload>();
+function RequestCheckoutModal({ destinationCountry }: { destinationCountry: CountryType }) {
+  const { values, handleSubmit, errors } = useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
   const filledReceiverDetails =
@@ -170,15 +156,12 @@ function RequestCheckoutModal({
     values?.consignee?.phone &&
     values?.consignee?.address?.street &&
     values?.consignee?.address?.city;
-  const canContinue =
-    !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
+  const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
   return (
     <>
       <MyButton
         disabled={!canContinue}
-        onClick={() =>
-          filledReceiverDetails ? setCheckout(true) : setReceiver(true)
-        }
+        onClick={() => (filledReceiverDetails ? setCheckout(true) : setReceiver(true))}
         name="Continue"
         color="default"
       />
@@ -206,11 +189,7 @@ function RequestCheckoutModal({
               />
               <PickupDetailsForm hidePackageDetails />
             </div>
-            <MyButton
-              name={"Confirm"}
-              onClick={() => handleSubmit()}
-              htmlType={"submit"}
-            />
+            <MyButton name={"Confirm"} onClick={() => handleSubmit()} htmlType={"submit"} />
           </div>
         </MyModal>
       )}
@@ -234,13 +213,7 @@ function RequestCheckoutModal({
   );
 }
 
-function OrderDetails({
-  isSearched,
-  setSearch,
-}: {
-  isSearched?: boolean;
-  setSearch?: any;
-}) {
+function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSearch?: any }) {
   const { getBiddingHandler } = useContext(OrderContext);
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
@@ -249,7 +222,7 @@ function OrderDetails({
     await getBiddingHandler(
       values?.sourceCountry,
       values?.destinationCountry,
-      values?.itemsCustomer?.[0]?.weight,
+      values?.itemsCustomer?.[0]?.weight
     );
   };
   const canSearch =
@@ -305,11 +278,8 @@ const VendorCard = ({
   isLoading?: boolean;
 }) => {
   const carrierName =
-    typeof details?.carrier === "string"
-      ? details?.carrier
-      : details?.carrier?.name;
-  const carrierLogo =
-    typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
+    typeof details?.carrier === "string" ? details?.carrier : details?.carrier?.name;
+  const carrierLogo = typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
   const min = details?.estimatedDeliveryTimeMin;
   const max = details?.estimatedDeliveryTimeMax;
 
@@ -338,9 +308,7 @@ const VendorCard = ({
             <ViewFile
               canPreview={false}
               name={[details?.vendor?.logo]}
-              className={
-                "flex items-center justify-center max-h-[40px] max-w-[40px] rounded-lg"
-              }
+              className={"flex items-center justify-center max-h-[40px] max-w-[40px] rounded-lg"}
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -373,15 +341,17 @@ const VendorCard = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
           {carrierName ? (
-            <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
-              {carrierLogo && (
+            <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+              {carrierLogo ? (
                 <ViewFile
                   canPreview={false}
                   name={[carrierLogo]}
                   className={
-                    "flex items-center justify-center max-h-[20px] max-w-[20px] rounded-sm"
+                    "flex items-center justify-center max-h-[32px] max-w-[32px] rounded-sm"
                   }
                 />
+              ) : (
+                <CourierIcon />
               )}
               <span>{carrierName || "N/A"}</span>
             </div>
