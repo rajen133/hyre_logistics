@@ -157,8 +157,8 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
 }
 
 function RequestCheckoutModal({
-                                destinationCountry,
-                              }: {
+  destinationCountry,
+}: {
   destinationCountry: CountryType;
 }) {
   const { values, handleSubmit, errors } =
@@ -235,9 +235,9 @@ function RequestCheckoutModal({
 }
 
 function OrderDetails({
-                        isSearched,
-                        setSearch,
-                      }: {
+  isSearched,
+  setSearch,
+}: {
   isSearched?: boolean;
   setSearch?: any;
 }) {
@@ -294,11 +294,11 @@ function OrderDetails({
 }
 
 const VendorCard = ({
-                      details,
-                      isSelected,
-                      onClick,
-                      isLoading,
-                    }: {
+  details,
+  isSelected,
+  onClick,
+  isLoading,
+}: {
   details?: Partial<IBidding>;
   isSelected?: boolean;
   onClick?: any;
@@ -372,8 +372,8 @@ const VendorCard = ({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
-          {
-            carrierName ? <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
+          {carrierName ? (
+            <div className="text-xs text-gray-500 mt-1 flex items-center gap-2">
               {carrierLogo && (
                 <ViewFile
                   canPreview={false}
@@ -383,9 +383,11 @@ const VendorCard = ({
                   }
                 />
               )}
-              <span>Carrier: {carrierName || "N/A"}</span>
-            </div> : ""
-          }
+              <span>{carrierName || "N/A"}</span>
+            </div>
+          ) : (
+            ""
+          )}
           {deliveryDaysLabel && (
             <div className="flex items-center gap-2 text-green-600">
               <TransitTimeIcon />

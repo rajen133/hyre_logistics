@@ -1,5 +1,6 @@
 import React, { useContext, useEffect } from "react";
 import {
+  MyFile,
   MyFormSubmitButton,
   MyInput,
   PageTemplate,
@@ -61,11 +62,7 @@ function EditCarrierPage() {
                 isRequired
                 placeholder={"eg: FedEx"}
               />
-              <MyInput
-                label={"Logo"}
-                name={"logo"}
-                placeholder={"Logo file name or URL"}
-              />
+              <MyFile  label={"Logo"} name={"logo"} />
               <MyInput
                 label={"Description"}
                 name={"description"}
