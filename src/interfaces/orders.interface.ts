@@ -285,3 +285,4 @@ export interface ISupportChat {
   thread: ISupportThread;
   messages: IPaginateData<ISupportMessage>;
 }
+

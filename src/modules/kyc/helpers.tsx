@@ -15,7 +15,7 @@ export function slugToLabel(slug: string): string {
 export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>) => {
     return {
-      ...(values?.customer ? { customerID: values?.customer } : {}),
+      ...(values?.customer?._id ? { customerID: values?.customer?._id } : {}),
       legalName: values?.legalName || "",
       displayPicture: values?.displayPicture || "",
       gender: values?.gender || GenderEnum.MALE,

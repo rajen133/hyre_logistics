@@ -4,6 +4,7 @@ import {
   IUserPackageOrderPayload,
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
+  IDeliveryDaysLabel,
 } from "interfaces";
 import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
@@ -137,7 +138,7 @@ export const getEditableFields = (status: PackageStatusEnum) => {
     showVerifiedPackage: statusOrder >= 11,
     canEditPackages: statusOrder >= 9 && statusOrder <= 12,
     isConsigneeEditable: statusOrder <= 12 && statusOrder >= 0, // Consignee editable from order 0 to 12
-    isShipperEditable: statusOrder <= 9 && statusOrder >= 0, // Shipper and assigned rider editable from order 0 to 9
+    isShipperEditable: statusOrder <= 12 && statusOrder >= 0, // Shipper and assigned rider editable from order 0 to 12
     isAssignedRiderEditable: statusOrder <= 9,
     canAcceptCashPayment: statusOrder >= 11 && statusOrder <= 14, // Cash payment allowed from order 11 to 14
     showPickupAgentInfo: statusOrder >= 9,
@@ -151,4 +152,12 @@ export const CanPay = (order: IOrder) => {
   const isFreightFinal = order?.isFreightFinal;
   const hasPaid = order?.payment.hasPaid;
   return statusOrder >= 11 && statusOrder <= 14 && !hasPaid && isFreightFinal;
+};
+
+export const getDeliveryDaysLabel = ({ min, max }: IDeliveryDaysLabel) => {
+  if (min == null && max == null) return null;
+  if (min != null && max == null) return `${min}`;
+  if (min == null && max != null) return `${max}`;
+  if (min == max) return `${min}`;
+  return `${min}-${max}`;
 };

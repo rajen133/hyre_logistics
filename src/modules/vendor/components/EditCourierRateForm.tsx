@@ -323,6 +323,7 @@ const InputFormComponent = ({
           isRequired
           placeholder="eg: 200"
         />
+
         <div className="flex flex-col gap-1">
           <label htmlFor="" className="text-sm font-sans mb-1">
             Estimated Delivery Time (days)

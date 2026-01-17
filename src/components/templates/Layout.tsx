@@ -13,7 +13,8 @@ import { Popover } from "antd";
 import { NavProfileContent } from "components";
 
 function Index({ children }) {
-  const { isAuthenticated } = useAppContext();
+  const { isAuthenticated, userDetails } = useAppContext();
+  const role = userDetails?.userType;
   const {
     size: { height },
   } = useScreenSize();
