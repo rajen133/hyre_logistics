@@ -9,6 +9,7 @@ import {
   IPaginateData,
   ISelectOption,
   IVendor,
+  CarrierInterface,
   KycDocumentTypeEnum,
   KycStatusEnum,
   PackageStatusEnum,
@@ -32,6 +33,16 @@ export const getVendorOptions = (
   });
 };
 export const getBadgeOptions = (options: IBadge[]): ISelectOption[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?._id,
+    };
+  });
+};
+export const getCarrierOptions = (
+  options: CarrierInterface[],
+): ISelectOption[] => {
   return options?.map((e) => {
     return {
       label: e?.name,

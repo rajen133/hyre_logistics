@@ -84,6 +84,7 @@ export interface ICourierRateCharge {
 export interface ICourierRate extends IAuditMetadata {
   _id: string;
   vendor: string;
+  carrierId?: string;
   deliveryType: string;
   sourceCountry: CountryType;
   destinationCountry: CountryType;

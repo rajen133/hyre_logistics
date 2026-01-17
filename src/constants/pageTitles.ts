@@ -17,6 +17,11 @@ export const PageTitles={
     [PageLinks.badge.create]:"Create Badge | Settings | Hyre",
     "/setup/badge/edit/:id": "Edit Badge | Settings | Hyre",
 
+    // Carrier
+    [PageLinks.carrier.list]:"Carriers | Settings | Hyre",
+    [PageLinks.carrier.create]:"Create Carrier | Settings | Hyre",
+    "/setup/carrier/edit/:id": "Edit Carrier | Settings | Hyre",
+
     // Commodity
     [PageLinks.commodity.list]:"Commodities | Settings | Hyre",
     [PageLinks.commodity.create]:"Create Commodity | Settings | Hyre",

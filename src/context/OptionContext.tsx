@@ -18,6 +18,7 @@ export const OptionContext = createContext<IOptionContext>({
     commodity: [],
     coupons: [],
     deliveryPartner: [],
+    carriers: [],
   },
   handlers: {
     async getDeliveryPartnerOptions() {},
@@ -26,6 +27,7 @@ export const OptionContext = createContext<IOptionContext>({
     async getBadgeOptions() {},
     async getVendorOptions() {},
     async getCommodityOptions() {},
+    async getCarrierOptions() {},
   },
 });
 
@@ -36,6 +38,7 @@ export default function OptionContextProvider({ children }) {
   const [deliveryTypes, setDeliveryTypes] = useState([]);
   const [commodity, setCommodity] = useState([]);
   const [coupons, setCoupons] = useState([]);
+  const [carriers, setCarriers] = useState([]);
   const [couponObject, setCouponObject] = useState({});
   const [commodityObject, setCommodityObject] = useState({});
   const [badgeObject, setBadgeObject] = useState({});
@@ -129,6 +132,15 @@ export default function OptionContextProvider({ children }) {
       } finally {
       }
     },
+    async getCarrierOptions() {
+      try {
+        const res = await getApi(ApiUrl.carrier.get_lists);
+        const lists = res?.data?.docs;
+        setCarriers(lists);
+      } catch (err) {
+      } finally {
+      }
+    },
   };
 
   return (
@@ -148,6 +160,7 @@ export default function OptionContextProvider({ children }) {
           commodity,
           coupons,
           deliveryPartner,
+          carriers,
         },
         handlers,
       }}

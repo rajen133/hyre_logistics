@@ -20,6 +20,7 @@ import {
   getCountryOptions,
   getDeliveryTypeOptions,
   getIconsHandler,
+  getCarrierOptions,
   getVendorOptions,
 } from "utils";
 import { CourierRateContext } from "../context";
@@ -263,7 +264,7 @@ const InputFormComponent = ({
 }) => {
   const { values } = useFormikContext<ICourierRateForm>();
   const {
-    options: { deliveryTypes },
+    options: { deliveryTypes, carriers },
   } = useContext(OptionContext);
   const selectedCountryDetail = useMemo(() => {
     return values?.country?.[countryIndex] as ICountryShippingRateForm;
@@ -283,11 +284,16 @@ const InputFormComponent = ({
       ] as ICountryShippingRateForm;
 
       const currentDeliveryType = selectedDeliveryDetail.deliveryType;
+      const currentCarrierId = selectedDeliveryDetail.carrierId;
 
       if (currentDeliveryType == e?.value) return true;
+      if (!currentCarrierId) return true;
 
-      return !countryDetails?.delivery?.some((value, formIndex) => {
-        return value?.deliveryType === e?.value;
+      return !countryDetails?.delivery?.some((value) => {
+        return (
+          value?.deliveryType === e?.value &&
+          value?.carrierId === currentCarrierId
+        );
       });
     });
   };
@@ -307,6 +313,15 @@ const InputFormComponent = ({
             placeholder="Select delivery type"
           />
         )}
+        <MyInput
+          inputType="select"
+          options={getCarrierOptions(carriers)}
+          name={`${formIndexName}.carrierId`}
+          isRequired
+          disabled={viewOnly}
+          label="Carrier"
+          placeholder="Select carrier"
+        />
         <MyInput
           inputType="number"
           disabled={viewOnly}
@@ -591,7 +606,7 @@ const DeliveryTypeComponent = ({
             </div>
           );
         })}
-        {delivery?.length !== deliveryTypes?.length && !viewOnly && (
+        {!viewOnly && (
           <div
             className={`flex items-center gap-2 pb-2 border-b cursor-pointer text-sm `}
             onClick={() => onAddDelivery()}

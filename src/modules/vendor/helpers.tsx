@@ -77,6 +77,7 @@ export const CourierRateFormik = {
   }),
   courierRateValues: (values?: Partial<ICourierDeliveryRateForm>) => ({
     ...(values?._id ? { _id: values?._id } : {}),
+    carrierId: values?.carrierId,
     baseCharge: values?.baseCharge,
     baseChargeCommission: values?.baseChargeCommission,
     estimatedDeliveryTimeMin: values?.estimatedDeliveryTimeMin,
@@ -118,6 +119,7 @@ export const CourierRateFormik = {
     estimatedDeliveryTimeMin: yup.number().min(0, " ").required(" "),
     estimatedDeliveryTimeMax: yup.number().min(0, " ").required(" "),
     deliveryType: yup.string().required(" "),
+    carrierId: yup.string().required(" "),
     rateSlab: yup.array().of(
       yup.object().shape({
         minKG: yup.number().min(0, " ").required(" "),
@@ -143,6 +145,7 @@ export const mapCourierRatesToPayload = (
       shippingRateMap[destination].delivery.push({
         _id: rate?._id,
         deliveryType: rate?.deliveryType,
+        carrierId: rate?.carrierId,
         baseCharge: rate?.baseCharge,
         rateSlab: rate?.rateSlab,
         benefits: rate?.benefits,
@@ -159,6 +162,7 @@ export const mapCourierRatesToPayload = (
           {
             _id: rate?._id,
             deliveryType: rate?.deliveryType,
+            carrierId: rate?.carrierId,
             baseCharge: rate?.baseCharge,
             baseChargeCommission: rate?.baseChargeCommission,
             estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
@@ -189,6 +193,7 @@ export const mapPayloadToCourierRates = (
   return {
     ...(selectedDelivery?._id ? { _id: selectedDelivery?._id } : {}),
     vendor: payload?.vendor,
+    carrierId: selectedDelivery?.carrierId,
     sourceCountry: selectedCountry?.sourceCountry,
     destinationCountry: selectedCountry?.destinationCountry,
     baseChargeCommission: selectedDelivery?.baseChargeCommission,

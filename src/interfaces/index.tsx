@@ -10,3 +10,4 @@ export * from "./wallet.interface";
 export * from "./referral.interface";
 export * from "./notification.interface";
 export * from "./rating.interface";
+export * from "./carrier.interface";
