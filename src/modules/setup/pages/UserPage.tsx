@@ -5,6 +5,7 @@ import {
   PageTemplate,
   UserProfileCard,
   MyMoreOption,
+  MyConfirm,
 } from "components";
 import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
 import { UserContext } from "../context";
@@ -13,8 +14,7 @@ import { useQueryParams } from "hooks";
 import { PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
 function UserPage() {
-  const { isLoading, lists, getListHandler, deleteHandler } =
-    useContext(UserContext);
+  const { isLoading, lists, getListHandler, deleteHandler } = useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
 
@@ -56,14 +56,21 @@ function UserPage() {
           items={[
             {
               label: "Edit",
-              onClick: () =>
-                navigate(PageLinks.setup.edit(record?.customer?._id)),
+              onClick: () => navigate(PageLinks.setup.edit(record?.customer?._id)),
             },
             {
               label: "Delete",
-              onClick: async () => {
-                await deleteHandler(record?._id, {
-                  onSuccess: fetchHandler,
+              onClick: () => {
+                MyConfirm({
+                  title: "Delete user?",
+                  content: "This action cannot be undone.",
+                  okText: "Delete",
+                  cancelText: "Cancel",
+                  onOk: async () => {
+                    await deleteHandler(record?.customer?._id, {
+                      onSuccess: fetchHandler,
+                    });
+                  },
                 });
               },
             },
@@ -91,11 +98,7 @@ function UserPage() {
       }
     >
       <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
+        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
       </div>
     </PageTemplate>
   );
