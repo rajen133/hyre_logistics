@@ -12,14 +12,14 @@ import { IKyc, KycStatusEnum, QueryNames } from "interfaces";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter } from "utils";
-import { Skeleton } from "antd";
+import { Skeleton, Tooltip } from "antd";
 import moment from "moment";
-import { list } from "postcss";
 
 function KYCPage() {
   const [activeTab, setActiveTab] = useState<KycStatusEnum>(KycStatusEnum.PENDING);
   const { getListHandler, lists, isLoading, currentPage } = useContext(KycContext);
   const { isSmScreen } = useScreenSize();
+  const totalDocs = lists?.totalDocs ?? (lists as any)?.total;
   useEffect(() => {
     (async () => {
       await getListHandler({
@@ -60,9 +60,36 @@ function KYCPage() {
     }
   }, [lists, selectedId, activeTab]);
 
+  const showTitleSkeleton = isLoading && typeof totalDocs !== "number";
+  const titleBadge =
+    typeof totalDocs === "number" ? (
+      <Tooltip title={`Total: ${totalDocs}`}>
+        <span className="text-[16px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+          ({totalDocs})
+        </span>
+      </Tooltip>
+    ) : showTitleSkeleton ? (
+      <Skeleton.Button active size="small" shape="round" />
+    ) : (
+      <span className="text-[16px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-400">
+        -
+      </span>
+    );
+
+  const pageTitle = (
+    <div className="flex items-center gap-2">
+      <span>KYC</span>
+      {titleBadge}
+    </div>
+  );
+
   return (
     <div className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"}>
-      <PageTemplate transparentPage backLink={isSmScreen && PageLinks.dashboard.list} title={"KYC"}>
+      <PageTemplate
+        transparentPage
+        backLink={isSmScreen && PageLinks.dashboard.list}
+        title={pageTitle}
+      >
         <div className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
           <div className={"flex items-center justify-center"}>
             <MySegmented
@@ -106,7 +133,7 @@ function KYCPage() {
                   savePrevState: true,
                 });
               }}
-              totalDocs={lists?.totalDocs ?? (lists as any)?.total ?? 0}
+              totalDocs={totalDocs ?? 0}
               totalLength={lists?.docs?.length || 0}
             >
               {isLoading ? (
