@@ -8,12 +8,12 @@ import {
   InputNumber,
   Switch,
 } from "antd";
-import { useField } from "formik";
+import { useField, useFormikContext } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
 import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
-import { CountryType } from "interfaces";
+import { CountryType, LoadWalletServiceProvider } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 
 function MyInput({
@@ -26,6 +26,9 @@ function MyInput({
 }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
+  const { values } = useFormikContext<{
+    serviceProvider: LoadWalletServiceProvider;
+  }>();
 
   const hasMultipleValues = Array.isArray(field?.value);
   const shouldShowLabel = label && inputType !== "checkbox";
@@ -46,6 +49,11 @@ function MyInput({
     inputType === "number" && props?.addonAfter
       ? `${label} (${props.addonAfter})`
       : label;
+
+  const getMaxAmount = (provider: LoadWalletServiceProvider): number => {
+    return provider === LoadWalletServiceProvider.KHALTI ? 250000 : 1000000;
+  };
+  const maxAmount = getMaxAmount(values.serviceProvider);
 
   const InputComponent = () => {
     switch (inputType) {
@@ -111,7 +119,7 @@ function MyInput({
 
               if (/^[0-9]$/.test(e.key)) {
                 const next = value + e.key;
-                if (Number(next) > 1000000) {
+                if (Number(next) > maxAmount) {
                   e.preventDefault();
                 }
                 return;
@@ -122,7 +130,7 @@ function MyInput({
 
               value = value.replace(/[^0-9]/g, ""); // allow only digits
 
-              if (Number(value) > 1000000) return; // block if exceeds max
+              if (Number(value) > maxAmount) return; // block if exceeds max
 
               handleChange(value);
             }}
