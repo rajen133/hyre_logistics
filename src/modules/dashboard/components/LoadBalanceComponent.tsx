@@ -38,6 +38,8 @@ function LoadBalanceComponent() {
               serviceProvider: LoadWalletServiceProvider.ESEWA,
             }}
             validationSchema={yup.object().shape({
+              serviceProvider: yup.string().required(""),
+
               amount: yup
                 .number()
                 .typeError("Amount must be number")
@@ -45,9 +47,21 @@ function LoadBalanceComponent() {
                   originalValue === "" ? NaN : Number(originalValue),
                 )
                 .min(10, " Amount (NPR) must be greater or equal to 10")
-                .max(100000, "Amount (NPR) must be less or equal to 100000")
+                .when("serviceProvider", {
+                  is: LoadWalletServiceProvider.KHALTI,
+                  then: (Schema) =>
+                    Schema.max(
+                      25000,
+                      "Amount (NPR) must be less or equal to 25000",
+                    ),
+                  otherwise: (schema) =>
+                    schema.max(
+                      100000,
+                      "Amount (NPR) must be less or equal to 100000",
+                    ),
+                })
+
                 .required(" "),
-              serviceProvider: yup.string().required(" "),
             })}
             onSubmit={onSubmitHandler}
           >
