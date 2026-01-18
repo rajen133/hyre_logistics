@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { MyButton, MyInput, MyModal, FormikRadio } from "components";
 import { AppIconType, LoadWalletServiceProvider } from "interfaces";
 import { Form, Formik } from "formik";
-import { WalletContext } from "context";
+import { useAppContext, WalletContext } from "context";
 import {} from "../components";
 import * as yup from "yup";
 import EsewaIcon from "assets/esewa.png";
@@ -12,6 +12,9 @@ function LoadBalanceComponent() {
   const [loading, setLoading] = useState(false);
   const [isOpen, setOpen] = useState(false);
   const { loadPaymentHandler } = useContext(WalletContext);
+  const {
+    handler: { setError },
+  } = useAppContext();
   // const CheckIcon = getIconsHandler(AppIconType.RADIO_OFF);
 
   const onSubmitHandler = async (values: any) => {
@@ -19,7 +22,17 @@ function LoadBalanceComponent() {
     await loadPaymentHandler(values, {
       onSuccess: async (res) => {
         if (values.serviceProvider === LoadWalletServiceProvider.KHALTI) {
+          if (res?.success === false) {
+            setLoading(false);
+            setError(res?.message || "Unable to initiate payment.");
+            return;
+          }
           const url = res?.config?.payment_url;
+          if (!url) {
+            setLoading(false);
+            setError("Payment URL not found.");
+            return;
+          }
 
           setLoading(false);
           setOpen(false);
@@ -33,9 +46,9 @@ function LoadBalanceComponent() {
           setOpen(false);
         }
       },
-      onError: async () => {
+      onError: async (error) => {
         setLoading(false);
-        setOpen(false);
+        setError(error?.message || "Unable to initiate payment.");
       },
     });
   };

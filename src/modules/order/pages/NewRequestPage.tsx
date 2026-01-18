@@ -85,7 +85,21 @@ function NewRequestPage() {
 function BiddingList({ isSearched }: { isSearched?: boolean }) {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
-  const selectedBid = biddingLists?.find((e) => e?.vendor?._id === values?.vendor);
+  const [selectedBidKey, setSelectedBidKey] = useState<string | null>(null);
+  const getBidKey = (bid?: Partial<IBidding>) => {
+    if (!bid) return "";
+    const vendorId = bid?.vendor?._id ?? "vendor";
+    const deliveryTypeId = bid?.deliveryOptions?.deliveryType?._id ?? "delivery";
+    const rateSlabId = bid?.deliveryOptions?.rateSlab?._id;
+    if (rateSlabId) {
+      return `${vendorId}-${deliveryTypeId}-${rateSlabId}`;
+    }
+    const minKg = bid?.deliveryOptions?.rateSlab?.minKG ?? "min";
+    const maxKg = bid?.deliveryOptions?.rateSlab?.maxKG ?? "max";
+    const totalCharge = bid?.deliveryOptions?.totalCharge ?? "charge";
+    return `${vendorId}-${deliveryTypeId}-${minKg}-${maxKg}-${totalCharge}`;
+  };
+  const selectedBid = biddingLists?.find((e) => getBidKey(e) === selectedBidKey);
   useEffect(() => {
     if (isSearched) {
       getBiddingHandler(
@@ -100,6 +114,18 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     values?.destinationCountry,
     values?.itemsCustomer?.[0]?.weight,
   ]);
+  useEffect(() => {
+    if (!selectedBidKey && values?.vendor && values?.deliveryType) {
+      const fallbackBid = biddingLists?.find(
+        (bid) =>
+          bid?.vendor?._id === values?.vendor &&
+          bid?.deliveryOptions?.deliveryType?._id === values?.deliveryType
+      );
+      if (fallbackBid) {
+        setSelectedBidKey(getBidKey(fallbackBid));
+      }
+    }
+  }, [biddingLists, selectedBidKey, values?.vendor, values?.deliveryType]);
 
   return (
     <div className="flex flex-col gap-2 relative h-full overflow-y-scroll hide-scrollbar">
@@ -115,13 +141,14 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
           biddingLists?.map((e, key) => (
             <VendorCard
               onClick={async () => {
+                setSelectedBidKey(getBidKey(e));
                 await setFieldValue("vendor", e?.vendor?._id);
-                await setFieldValue("deliveryType", e?.deliveryOptions.deliveryType._id);
+                await setFieldValue(
+                  "deliveryType",
+                  e?.deliveryOptions?.deliveryType?._id
+                );
               }}
-              isSelected={
-                e?.vendor?._id === values?.vendor &&
-                e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
-              }
+              isSelected={getBidKey(e) === selectedBidKey}
               details={e}
               key={key}
             />
