@@ -205,10 +205,19 @@ export const UserFormik = {
   },
   validationSchema: yup.object().shape({
     name: yup.object().shape({
-      first: yup.string().required(" "),
-      last: yup.string().required(" "),
+      first: yup
+        .string()
+        .required(" ")
+        .max(20, "First name must be at most 30 characters"),
+      last: yup
+        .string()
+        .required(" ")
+        .max(20, "Last name must be at most 20 characters"),
     }),
-    email: yup.string().required(" "),
+    email: yup
+      .string()
+      .required(" ")
+      .max(60, "Email must be at most 60 characters"),
     role: yup.string().required(" "),
   }),
 };
