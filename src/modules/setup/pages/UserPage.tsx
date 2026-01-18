@@ -14,7 +14,8 @@ import { useQueryParams } from "hooks";
 import { PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
 function UserPage() {
-  const { isLoading, lists, getListHandler, deleteHandler } = useContext(UserContext);
+  const { isLoading, lists, getListHandler, deleteHandler } =
+    useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
 
@@ -56,7 +57,8 @@ function UserPage() {
           items={[
             {
               label: "Edit",
-              onClick: () => navigate(PageLinks.setup.edit(record?.customer?._id)),
+              onClick: () =>
+                navigate(PageLinks.setup.edit(record?.customer?._id)),
             },
             {
               label: "Delete",
@@ -66,6 +68,8 @@ function UserPage() {
                   content: "This action cannot be undone.",
                   okText: "Delete",
                   cancelText: "Cancel",
+                  okButtonProps: { danger: true },
+                  cancelButtonProps: { type: "default" },
                   onOk: async () => {
                     await deleteHandler(record?.customer?._id, {
                       onSuccess: fetchHandler,
@@ -98,7 +102,11 @@ function UserPage() {
       }
     >
       <div>
-        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
+        <MyTable
+          isLoading={isLoading}
+          columns={TableColumns}
+          data={lists?.docs}
+        />
       </div>
     </PageTemplate>
   );
