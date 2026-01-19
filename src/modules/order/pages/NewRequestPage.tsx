@@ -133,11 +133,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     const rawList = Array.isArray(data)
       ? data
       : data?.groups || data?.docs || data?.data || data?.restrictedItems || data?.items;
-    const list = Array.isArray(rawList)
-      ? rawList
-      : data?.group || data?.items
-        ? [data]
-        : [];
+    const list = Array.isArray(rawList) ? rawList : data?.group || data?.items ? [data] : [];
 
     return list
       .map((entry) => {
@@ -191,9 +187,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
         return;
       }
       try {
-        const res = await getApi(
-          ApiUrl.courierRate.get_restrictedItems(selectedCourierRateId)
-        );
+        const res = await getApi(ApiUrl.courierRate.get_restrictedItems(selectedCourierRateId));
         const data = res?.data ?? res;
         setRestrictedGroups(normalizeRestrictedGroups(data));
       } catch (err) {
@@ -219,10 +213,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
               onClick={async () => {
                 setSelectedBidKey(getBidKey(e));
                 await setFieldValue("vendor", e?.vendor?._id);
-                await setFieldValue(
-                  "deliveryType",
-                  e?.deliveryOptions?.deliveryType?._id
-                );
+                await setFieldValue("deliveryType", e?.deliveryOptions?.deliveryType?._id);
               }}
               isSelected={getBidKey(e) === selectedBidKey}
               details={e}
@@ -255,9 +246,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-sm font-semibold text-gray-800">
-                        {group?.groupName}
-                      </div>
+                      <div className="text-sm font-semibold text-gray-800">{group?.groupName}</div>
                       <div className="text-xs text-gray-500">
                         {group?.groupDescription || "No description"}
                       </div>
@@ -268,23 +257,57 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                   </div>
                   {group?.items?.length ? (
                     <List className="mt-3">
-                      {(group?.items?.length > 20 ? (
-                        <VirtualList
-                          data={group?.items || []}
-                          height={320}
-                          itemHeight={68}
-                          itemKey={(item: IRestrictedItem) => item?._id}
-                        >
-                          {(item) => (
+                      {
+                        (group?.items?.length > 20 ? (
+                          <VirtualList
+                            data={group?.items || []}
+                            height={320}
+                            itemHeight={68}
+                            itemKey={(item: IRestrictedItem) => item?._id}
+                          >
+                            {(item) => (
+                              <List.Item key={item?._id}>
+                                <div className="flex items-start gap-3">
+                                  {item?.image ? (
+                                    <ViewFile
+                                      canPreview={false}
+                                      name={[item?.image]}
+                                      className={"h-10 w-10 rounded-xl object-cover"}
+                                    />
+                                  ) : (
+                                    <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center">
+                                      <InfoIcon className="text-sm" />
+                                    </div>
+                                  )}
+                                  <div className="flex flex-col">
+                                    <div className="text-sm font-semibold text-gray-800">
+                                      {item?.name}
+                                    </div>
+                                    <div
+                                      className="text-xs text-gray-500"
+                                      style={{
+                                        display: "-webkit-box",
+                                        WebkitLineClamp: 2,
+                                        WebkitBoxOrient: "vertical",
+                                        overflow: "hidden",
+                                      }}
+                                    >
+                                      {item?.description || "No description"}
+                                    </div>
+                                  </div>
+                                </div>
+                              </List.Item>
+                            )}
+                          </VirtualList>
+                        ) : (
+                          group?.items?.map((item) => (
                             <List.Item key={item?._id}>
                               <div className="flex items-start gap-3">
                                 {item?.image ? (
                                   <ViewFile
                                     canPreview={false}
                                     name={[item?.image]}
-                                    className={
-                                      "h-10 w-10 rounded-xl object-cover"
-                                    }
+                                    className={"h-10 w-10 rounded-xl object-cover"}
                                   />
                                 ) : (
                                   <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center">
@@ -309,48 +332,12 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                                 </div>
                               </div>
                             </List.Item>
-                          )}
-                        </VirtualList>
-                      ) : (
-                        group?.items?.map((item) => (
-                          <List.Item key={item?._id}>
-                            <div className="flex items-start gap-3">
-                              {item?.image ? (
-                                <ViewFile
-                                  canPreview={false}
-                                  name={[item?.image]}
-                                  className={"h-10 w-10 rounded-xl object-cover"}
-                                />
-                              ) : (
-                                <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center">
-                                  <InfoIcon className="text-sm" />
-                                </div>
-                              )}
-                              <div className="flex flex-col">
-                                <div className="text-sm font-semibold text-gray-800">
-                                  {item?.name}
-                                </div>
-                                <div
-                                  className="text-xs text-gray-500"
-                                  style={{
-                                    display: "-webkit-box",
-                                    WebkitLineClamp: 2,
-                                    WebkitBoxOrient: "vertical",
-                                    overflow: "hidden",
-                                  }}
-                                >
-                                  {item?.description || "No description"}
-                                </div>
-                              </div>
-                            </div>
-                          </List.Item>
-                        ))
-                      )) as React.ReactNode}
+                          ))
+                        )) as React.ReactNode
+                      }
                     </List>
                   ) : (
-                    <div className="mt-3 text-xs text-gray-400">
-                      No restricted items.
-                    </div>
+                    <div className="mt-3 text-xs text-gray-400">No restricted items.</div>
                   )}
                 </div>
               ))}
@@ -506,6 +493,19 @@ const VendorCard = ({
   const carrierLogo = typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
   const min = details?.estimatedDeliveryTimeMin;
   const max = details?.estimatedDeliveryTimeMax;
+  const rawRating = details?.currentAverageRating;
+  const parsedRating =
+    typeof rawRating === "number"
+      ? rawRating
+      : rawRating !== null && rawRating !== undefined
+        ? Number(rawRating)
+        : null;
+  const rating =
+    parsedRating === null || Number.isNaN(parsedRating)
+      ? null
+      : parsedRating === 0
+        ? 5
+        : parsedRating;
 
   const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
 
@@ -526,8 +526,8 @@ const VendorCard = ({
           : "border-ash-100 hover:border-ash-200"
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
           <div className="flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-ash-50">
             <ViewFile
               canPreview={false}
@@ -535,7 +535,7 @@ const VendorCard = ({
               className={"flex items-center justify-center max-h-[40px] max-w-[40px] rounded-lg"}
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-ash-200 bg-ash-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                 {details?.deliveryOptions?.deliveryType?.name}
@@ -547,49 +547,49 @@ const VendorCard = ({
                 </span>
               )}
             </div>
-            <span className="text-[15px] font-semibold text-primary sm:text-lg">
+            <span className="text-[15px] font-semibold text-primary sm:text-lg break-words">
               {details?.vendor?.legalName || details?.vendor?.name}
             </span>
-            <div className="text-[11px] text-ash-500">
+            <div className="text-[11px] text-ash-500 break-words">
               {getAddressHandler(details?.vendor?.address)}
             </div>
           </div>
         </div>
-        <div className="hidden flex-col text-right sm:flex">
+        <div className="hidden flex-col text-right sm:flex shrink-0">
           <span className="text-[11px] text-lightGray">Starting from</span>
           <span className="text-lg font-semibold text-primary">
             NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
           </span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
-          <div className="text-xs text-gray-500 mt-1 flex items-center gap-1 min-w-[120px]">
+      <div className="flex w-full flex-wrap items-start justify-between gap-3">
+        <div className="flex w-full flex-wrap items-center gap-3 pl-[56px] text-xs font-semibold text-gray-600 sm:w-auto min-w-0">
+          <div className="text-xs text-gray-500 mt-1 flex items-center gap-2 min-w-0">
             {carrierLogo ? (
               <ViewFile
                 canPreview={false}
                 name={[carrierLogo]}
-                className={
-                  "flex items-center justify-center max-h-[32px] max-w-[32px] rounded-sm"
-                }
+                className={"flex items-center justify-center max-h-[24px] max-w-[24px] rounded-sm"}
               />
             ) : (
               <CourierIcon />
             )}
-            <span>{carrierName || "Carrier N/A"}</span>
+            <span className="break-words min-w-0">{carrierName || "Carrier N/A"}</span>
           </div>
           {deliveryDaysLabel && (
-            <div className="flex items-center gap-2 text-gray-500">
+            <div className="flex items-center gap-2 text-gray-700">
               <TransitTimeIcon />
-              <span>{deliveryDaysLabel} Days</span>
+              <span>{deliveryDaysLabel} Business Days</span>
             </div>
           )}
-          <div className="flex items-center gap-2">
-            <StarIcon className="text-yellow-600" />
-            <span>{details?.currentAverageRating || 5}</span>
-          </div>
+          {Number.isFinite(rating) && (
+            <div className="flex items-center gap-2">
+              <StarIcon className="text-yellow-600" />
+              <span>{rating.toFixed(1)}</span>
+            </div>
+          )}
         </div>
-        <div className="flex flex-col text-left sm:hidden">
+        <div className="flex w-full flex-col text-right sm:hidden shrink-0 sm:w-auto">
           <span className="text-[11px] text-lightGray">Starting from</span>
           <span className="text-lg font-semibold text-primary">
             NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
@@ -630,8 +630,7 @@ function SelectedBidCard({
   return (
     <div className="sm:absolute fixed sm:bottom-10 bottom-5 shadow-lg p-5 border border-ash-50 rounded-2xl left-5 right-5 bg-white">
       <span className={"text-xs text-red-500"}>
-        *Displayed price is an estimate. Final price will be confirmed after vendor
-        approval.
+        *Displayed price is an estimate. Final price will be confirmed after vendor approval.
       </span>
       {hasRestricted && (
         <div className="mt-3 rounded-xl border border-ash-100 bg-ash-50/40 p-3">
@@ -653,9 +652,7 @@ function SelectedBidCard({
                 className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2"
               >
                 <div className="flex flex-col">
-                  <span className="font-semibold text-gray-700">
-                    {group?.groupName}
-                  </span>
+                  <span className="font-semibold text-gray-700">{group?.groupName}</span>
                   <span className="text-[11px] text-gray-500">
                     {group?.items?.length || 0} items
                   </span>
@@ -668,9 +665,7 @@ function SelectedBidCard({
       )}
       <div className="mt-3 flex items-center justify-between gap-4">
         <div className="flex flex-col">
-          <span className="text-[11px] text-lightGray sm:hidden">
-            Starting from
-          </span>
+          <span className="text-[11px] text-lightGray sm:hidden">Starting from</span>
           <div className="text-xl font-bold text-black mt-1">
             NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
           </div>
