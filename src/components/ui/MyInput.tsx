@@ -16,6 +16,23 @@ import { useScreenSize } from "hooks";
 import { CountryType } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 
+const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
+const MAX_NUMBER_VALUE = 1000000;
+
+const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
+  let value = raw.replace(/[^0-9.]/g, "");
+  const firstDotIndex = value.indexOf(".");
+  if (firstDotIndex !== -1) {
+    const beforeDot = value.slice(0, firstDotIndex + 1);
+    const afterDot = value
+      .slice(firstDotIndex + 1)
+      .replace(/\./g, "")
+      .slice(0, maxDecimals);
+    value = `${beforeDot}${afterDot}`;
+  }
+  return value;
+};
+
 function MyInput({
   isRequired,
   label,
@@ -93,32 +110,23 @@ function MyInput({
             size={inputSize}
             className={` bg-transparent w-full`}
             onKeyDown={(e) => {
-              const value = field.value || "";
+              const value = String(field.value || "");
 
-              const allowedKeys = [
-                "Backspace",
-                "Delete",
-                "ArrowLeft",
-                "ArrowRight",
-                "Tab",
-              ];
+              if (e.ctrlKey || e.metaKey) return;
+              if (ALLOWED_KEYS.includes(e.key)) return;
 
-              if (allowedKeys.includes(e.key)) return;
-
-              if (/^[0-9]$/.test(e.key)) {
-                const next = value + e.key;
-                if (Number(next) > 1000000) {
-                  e.preventDefault();
-                }
+              if (e.key === ".") {
+                if (value.includes(".")) e.preventDefault();
                 return;
               }
+
+              if (e.key >= "0" && e.key <= "9") return;
+
+              e.preventDefault();
             }}
             onChange={(e) => {
-              let value = e.target.value;
-
-              value = value.replace(/[^0-9]/g, ""); // allow only digits
-
-              if (Number(value) > 1000000) return; // block if exceeds max
+              const value = normalizeDecimalInput(e.target.value, 2);
+              if (Number(value) > MAX_NUMBER_VALUE) return; // block if exceeds max
 
               handleChange(value);
             }}

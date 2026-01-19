@@ -10,11 +10,7 @@ import {
   MyVirtualizeTable,
   ViewFile,
 } from "components";
-import {
-  ICountryShippingRateForm,
-  ICourierDeliveryRateForm,
-  ICourierRateForm,
-} from "../interface";
+import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
 import { OptionContext } from "context";
 import {
   capitalizeFirstLetter,
@@ -25,12 +21,7 @@ import {
 } from "utils";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik, mapCourierRatesToPayload } from "../helpers";
-import {
-  AppIconType,
-  CourierRateType,
-  ICourierRateCharge,
-  VendorUserTypeEnum,
-} from "interfaces";
+import { AppIconType, CourierRateType, ICourierRateCharge, VendorUserTypeEnum } from "interfaces";
 import * as yup from "yup";
 import { useAuthorization } from "hooks";
 
@@ -104,9 +95,7 @@ function EditCourierRateForm() {
   const selectableCountry = () => {
     const countries = getCountryOptions();
     return countries?.filter((e) => {
-      const selectedCountry = values?.country?.[
-        selectedCountryIndex
-      ] as ICountryShippingRateForm;
+      const selectedCountry = values?.country?.[selectedCountryIndex] as ICountryShippingRateForm;
       if (selectedCountry?.destinationCountry == e?.value) {
         return true;
       }
@@ -129,10 +118,7 @@ function EditCourierRateForm() {
             inputType={"select"}
             name={"vendor"}
             isRequired
-            options={getVendorOptions(
-              vendors,
-              VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR,
-            )}
+            options={getVendorOptions(vendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
           />
         </div>
       )}
@@ -150,17 +136,9 @@ function EditCourierRateForm() {
                   <div className={"flex items-center gap-2"}>
                     {e?.destinationCountry && e?.sourceCountry ? (
                       <div className={"flex items-center gap-2"}>
-                        <span>
-                          {capitalizeFirstLetter(
-                            e?.sourceCountry,
-                          )?.toUpperCase()}
-                        </span>
+                        <span>{capitalizeFirstLetter(e?.sourceCountry)?.toUpperCase()}</span>
                         <span>to</span>
-                        <span>
-                          {capitalizeFirstLetter(
-                            e?.destinationCountry,
-                          )?.toUpperCase()}
-                        </span>
+                        <span>{capitalizeFirstLetter(e?.destinationCountry)?.toUpperCase()}</span>
                       </div>
                     ) : (
                       <span>{`New ${key + 1}`}</span>
@@ -172,9 +150,7 @@ function EditCourierRateForm() {
                           e?.stopPropagation();
                           await onDeleteCountry(key);
                         }}
-                        className={
-                          "p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"
-                        }
+                        className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
                       >
                         <RemoveIcon className={"text-gray-500"} />
                       </div>
@@ -202,11 +178,7 @@ function EditCourierRateForm() {
           {selectedCountryIndex && (
             <div className={"flex flex-col gap-5 "}>
               {selectedCountryDetails?.isNew && (
-                <div
-                  className={
-                    "grid grid-cols-[auto_10px_auto] items-center gap-10"
-                  }
-                >
+                <div className={"grid grid-cols-[auto_10px_auto] items-center gap-10"}>
                   <MyInput
                     isRequired
                     name={`country.${selectedCountryIndex}.sourceCountry`}
@@ -271,17 +243,13 @@ const InputFormComponent = ({
   }, [values?.country, countryIndex]);
 
   const selectedDeliveryDetail = useMemo(() => {
-    return selectedCountryDetail?.delivery?.[
-      deliveryTypeIndex
-    ] as ICourierDeliveryRateForm;
+    return selectedCountryDetail?.delivery?.[deliveryTypeIndex] as ICourierDeliveryRateForm;
   }, [selectedCountryDetail, deliveryTypeIndex]);
 
   const selectableDeliveryType = () => {
     const deliveryTypeOptions = getDeliveryTypeOptions(deliveryTypes);
     return deliveryTypeOptions?.filter((e) => {
-      const countryDetails = values?.country?.[
-        countryIndex
-      ] as ICountryShippingRateForm;
+      const countryDetails = values?.country?.[countryIndex] as ICountryShippingRateForm;
 
       const currentDeliveryType = selectedDeliveryDetail.deliveryType;
       const currentCarrierId = selectedDeliveryDetail.carrierId;
@@ -290,10 +258,7 @@ const InputFormComponent = ({
       if (!currentCarrierId) return true;
 
       return !countryDetails?.delivery?.some((value) => {
-        return (
-          value?.deliveryType === e?.value &&
-          value?.carrierId === currentCarrierId
-        );
+        return value?.deliveryType === e?.value && value?.carrierId === currentCarrierId;
       });
     });
   };
@@ -505,9 +470,7 @@ const RateTable = ({
                     <div className="flex items-center gap-2">
                       <MyButton
                         variant="outlined"
-                        onClick={() =>
-                          insert(index + 1, CourierRateFormik.rateValues())
-                        }
+                        onClick={() => insert(index + 1, CourierRateFormik.rateValues())}
                         iconType={AppIconType.ADD}
                       />
                       {index !== 0 && (
@@ -551,9 +514,7 @@ const DeliveryTypeComponent = ({
   const AddIcon = getIconsHandler(AppIconType.ADD);
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const [cloneRate, setCloneRate] = useState(undefined);
-  const selectedCountry = values?.country?.[
-    countryIndex
-  ] as ICountryShippingRateForm;
+  const selectedCountry = values?.country?.[countryIndex] as ICountryShippingRateForm;
   const onAddDelivery = async () => {
     const deliveryType = [
       ...values?.country?.[countryIndex]?.delivery,
@@ -576,9 +537,7 @@ const DeliveryTypeComponent = ({
   };
   return (
     <div className={"flex flex-col gap-2 bg-white rounded-md overflow-hidden"}>
-      <div className={"text-sm border-b p-2 bg-black text-white"}>
-        Delivery Type
-      </div>
+      <div className={"text-sm border-b p-2 bg-black text-white"}>Delivery Type</div>
       <div className={"flex flex-col gap-2 px-2"}>
         {delivery?.map((e, key) => {
           const isSelected = String(key) == selectedDeliveryType;
@@ -590,9 +549,7 @@ const DeliveryTypeComponent = ({
               key={key}
               onClick={() => selectDeliveryType(String(key))}
             >
-              {e?.deliveryType
-                ? deliveryTypeObject?.[e?.deliveryType]?.name
-                : `New ${key + 1}`}
+              {e?.deliveryType ? deliveryTypeObject?.[e?.deliveryType]?.name : `New ${key + 1}`}
               {e?.isNew ? (
                 <div
                   onClick={async (e) => {
@@ -643,9 +600,7 @@ const DeliveryTypeComponent = ({
           <CloneRateSlapModal
             destinationCountry={selectedCountry?.destinationCountry}
             sourceCountry={selectedCountry?.sourceCountry}
-            deliveryType={
-              selectedCountry?.delivery?.[selectedDeliveryType]?.deliveryType
-            }
+            deliveryType={selectedCountry?.delivery?.[selectedDeliveryType]?.deliveryType}
             rateSlab={cloneRate}
             vendor={values?.vendor}
             closeHandler={() => setCloneRate(undefined)}
@@ -674,8 +629,7 @@ const CloneRateSlapModal = ({
   const {
     options: { deliveryTypes, vendors },
   } = useContext(OptionContext);
-  const { cloneRateSlapHandler, getListHandler } =
-    useContext(CourierRateContext);
+  const { cloneRateSlapHandler, getListHandler } = useContext(CourierRateContext);
   const onSubmitHandler = async (values: any) => {
     await cloneRateSlapHandler(values, {
       onSuccess: async () => {
