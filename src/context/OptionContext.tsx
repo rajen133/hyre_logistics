@@ -10,6 +10,7 @@ export const OptionContext = createContext<IOptionContext>({
     vendorObject: {},
     commodityObject: {},
     couponObject: {},
+    restrictedGroupObject: {},
   },
   options: {
     badges: [],
@@ -19,6 +20,7 @@ export const OptionContext = createContext<IOptionContext>({
     coupons: [],
     deliveryPartner: [],
     carriers: [],
+    restrictedGroups: [],
   },
   handlers: {
     async getDeliveryPartnerOptions() {},
@@ -28,6 +30,7 @@ export const OptionContext = createContext<IOptionContext>({
     async getVendorOptions() {},
     async getCommodityOptions() {},
     async getCarrierOptions() {},
+    async getRestrictedGroupOptions() {},
   },
 });
 
@@ -44,6 +47,8 @@ export default function OptionContextProvider({ children }) {
   const [badgeObject, setBadgeObject] = useState({});
   const [vendorObject, setVendorObject] = useState({});
   const [deliveryTypeObject, setDeliveryTypeObject] = useState({});
+  const [restrictedGroups, setRestrictedGroups] = useState([]);
+  const [restrictedGroupObject, setRestrictedGroupObject] = useState({});
 
   const { getApi } = Api();
   // Handlers
@@ -141,6 +146,21 @@ export default function OptionContextProvider({ children }) {
       } finally {
       }
     },
+    async getRestrictedGroupOptions() {
+      try {
+        const res = await getApi(ApiUrl.restrictedGroup.get_lists);
+        const lists = res?.data?.docs || res?.data || [];
+        setRestrictedGroups(lists);
+
+        let object = {};
+        lists?.forEach((e) => {
+          object[e?._id] = e;
+        });
+        setRestrictedGroupObject(object);
+      } catch (err) {
+      } finally {
+      }
+    },
   };
 
   return (
@@ -152,6 +172,7 @@ export default function OptionContextProvider({ children }) {
           deliveryTypeObject,
           commodityObject,
           couponObject,
+          restrictedGroupObject,
         },
         options: {
           badges,
@@ -161,6 +182,7 @@ export default function OptionContextProvider({ children }) {
           coupons,
           deliveryPartner,
           carriers,
+          restrictedGroups,
         },
         handlers,
       }}

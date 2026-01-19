@@ -30,6 +30,9 @@ export const PageLinks = {
     create: "/setup/commodity/create",
     edit: (id: string) => `/setup/commodity/edit/${id}`,
   },
+  restrictedGroups: {
+    list: "/setup/restricted-groups",
+  },
   vendor: {
     list: "/vendor",
     create: "/vendor/create",

@@ -241,11 +241,13 @@ function MyInput({
       case "switch":
         return (
           <Switch
-            className={"bg-gray-100"}
-            value={!!field?.value}
+            className={props?.className || "bg-gray-100"}
+            style={{ width: "fit-content", ...(props?.style || {}) }}
+            checked={!!field?.value}
             onChange={(checked) => {
               handleChange(checked);
             }}
+            size={inputSize === "small" ? "small" : "default"}
           />
         );
       case "phone":

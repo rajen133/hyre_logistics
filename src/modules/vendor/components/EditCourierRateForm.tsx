@@ -21,6 +21,7 @@ import {
   getCountryOptions,
   getDeliveryTypeOptions,
   getIconsHandler,
+  getRestrictedGroupOptions,
   getVendorOptions,
 } from "utils";
 import { CourierRateContext } from "../context";
@@ -48,7 +49,8 @@ function EditCourierRateForm() {
   };
 
   const {
-    options: { vendors },
+    options: { vendors, restrictedGroups },
+    handlers: { getRestrictedGroupOptions: fetchRestrictedGroupOptions },
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
 
@@ -58,6 +60,9 @@ function EditCourierRateForm() {
       await getListHandler({ vendor: values?.vendor });
     })();
   }, [values?.vendor]);
+  useEffect(() => {
+    fetchRestrictedGroupOptions();
+  }, []);
   useEffect(() => {
     (async () => {
       if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
@@ -264,7 +269,7 @@ const InputFormComponent = ({
 }) => {
   const { values } = useFormikContext<ICourierRateForm>();
   const {
-    options: { deliveryTypes, carriers },
+    options: { deliveryTypes, carriers, restrictedGroups },
   } = useContext(OptionContext);
   const selectedCountryDetail = useMemo(() => {
     return values?.country?.[countryIndex] as ICountryShippingRateForm;
@@ -324,6 +329,9 @@ const InputFormComponent = ({
       };
     });
   }, [carriers]);
+  const restrictedGroupOptions = useMemo(() => {
+    return getRestrictedGroupOptions(restrictedGroups);
+  }, [restrictedGroups]);
 
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">
@@ -346,6 +354,14 @@ const InputFormComponent = ({
           disabled={viewOnly}
           label="Carrier"
           placeholder="Select carrier"
+        />
+        <MyInput
+          inputType="select"
+          options={restrictedGroupOptions}
+          name={`${formIndexName}.restrictedGroupIds`}
+          disabled={viewOnly}
+          label="Restricted groups"
+          placeholder="Select restricted groups"
         />
         <MyInput
           inputType="number"

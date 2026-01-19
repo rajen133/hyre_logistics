@@ -11,6 +11,7 @@ export interface ICourierDeliveryRateForm {
   isNew?: boolean;
   benefits: string[];
   rateSlab: ICourierRateCharge[];
+  restrictedGroupIds?: string[];
 }
 
 export interface ICountryShippingRateForm {

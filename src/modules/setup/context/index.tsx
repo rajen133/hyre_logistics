@@ -7,6 +7,9 @@ import CouponContextProvider, { CouponContext } from "./CouponContext";
 import ReferralContextProvider, { ReferralContext } from "./ReferralContext";
 import UserContextProvider, { UserContext } from "./UserContext";
 import CommodityContextProvider, { CommodityContext } from "./CommodityContext";
+import RestrictedGroupContextProvider, {
+  RestrictedGroupContext,
+} from "./RestrictedGroupContext";
 import { Outlet } from "react-router-dom";
 
 export default function () {
@@ -18,7 +21,9 @@ export default function () {
             <ReferralContextProvider>
               <UserContextProvider>
                 <CommodityContextProvider>
-                  <Outlet />
+                  <RestrictedGroupContextProvider>
+                    <Outlet />
+                  </RestrictedGroupContextProvider>
                 </CommodityContextProvider>
               </UserContextProvider>
             </ReferralContextProvider>
@@ -37,4 +42,5 @@ export {
   CouponContext,
   ReferralContext,
   UserContext,
+  RestrictedGroupContext,
 };
