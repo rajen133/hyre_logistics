@@ -47,8 +47,18 @@ function MyInput({
   };
 
   const getMaxAmount = (provider: LoadWalletServiceProvider): number => {
-    return provider === LoadWalletServiceProvider.KHALTI ? 250000 : 1000000;
+    switch (provider) {
+      case LoadWalletServiceProvider.ESEWA:
+        return 1000000;
+
+      case LoadWalletServiceProvider.KHALTI:
+        return 1000000;
+
+      default:
+        return 0;
+    }
   };
+
   const maxAmount = getMaxAmount(values.serviceProvider);
 
   const InputComponent = () => {

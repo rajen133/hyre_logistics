@@ -64,20 +64,7 @@ function LoadBalanceComponent() {
                   originalValue === "" ? NaN : Number(originalValue),
                 )
                 .min(10, " Amount (NPR) must be greater or equal to 10")
-                .when("serviceProvider", {
-                  is: LoadWalletServiceProvider.KHALTI,
-                  then: (Schema) =>
-                    Schema.max(
-                      25000,
-                      "Amount (NPR) must be less or equal to 25000",
-                    ),
-                  otherwise: (schema) =>
-                    schema.max(
-                      100000,
-                      "Amount (NPR) must be less or equal to 100000",
-                    ),
-                })
-
+                .max(25000, "Amount (NPR) must be less or equal to 25000")
                 .required(" "),
             })}
             onSubmit={onSubmitHandler}
