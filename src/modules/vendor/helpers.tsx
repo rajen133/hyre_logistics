@@ -133,8 +133,9 @@ export const CourierRateFormik = {
       .min(0, " ")
       .optional()
       .when("estimatedDeliveryTimeMin", (min, schema) => {
-        if (min === undefined || min === null) return schema;
-        return schema.moreThan(min, " ");
+        const minValue = Array.isArray(min) ? min[0] : min;
+        if (minValue === undefined || minValue === null) return schema;
+        return schema.moreThan(minValue, " ");
       }),
     deliveryType: yup.string().required(" "),
     carrierId: yup
