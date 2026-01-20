@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { FieldArray, Form, Formik, useFormikContext } from "formik";
+import { useSearchParams } from "react-router-dom";
 import {
   MyButton,
   MyFormSubmitButton,
@@ -28,6 +29,7 @@ import { useAuthorization } from "hooks";
 function EditCourierRateForm() {
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const { isVendor } = useAuthorization();
+  const [searchParams, setSearchParams] = useSearchParams();
   const selectedCountryIndex = values?.selectedCountryIndex;
   const selectedDeliveryIndex = values?.selectedDeliveryIndex;
 
@@ -42,6 +44,39 @@ function EditCourierRateForm() {
     options: { vendors },
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
+  const viewOnly = isVendor;
+  const [isCountryInitialized, setIsCountryInitialized] = useState(false);
+  const [isDeliveryInitialized, setIsDeliveryInitialized] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const vendorParam = searchParams.get("vendor") || "";
+  const countryParam = searchParams.get("country") || "";
+  const deliveryParam = searchParams.get("delivery") || "";
+
+  const updateSearchParams = (
+    updates: Record<string, string | null | undefined>,
+  ) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      Object.entries(updates).forEach(([key, value]) => {
+        if (!value) {
+          next.delete(key);
+          return;
+        }
+        next.set(key, value);
+      });
+      return next;
+    }, {
+      replace: true,
+    });
+  };
+
+  const parseIndex = (value: string, max: number) => {
+    if (value === "") return null;
+    const parsed = Number(value);
+    if (!Number.isInteger(parsed)) return null;
+    if (parsed < 0 || parsed >= max) return null;
+    return parsed;
+  };
 
   useEffect(() => {
     (async () => {
@@ -49,6 +84,28 @@ function EditCourierRateForm() {
       await getListHandler({ vendor: values?.vendor });
     })();
   }, [values?.vendor]);
+  useEffect(() => {
+    if (viewOnly) return;
+    if (!vendorParam) return;
+    if (!vendors || vendors.length === 0) return;
+    const vendorExists = vendors?.some((vendor) => vendor?._id === vendorParam);
+    if (vendorExists) {
+      if (values?.vendor !== vendorParam) {
+        setFieldValue("vendor", vendorParam);
+      }
+      return;
+    }
+    if (values?.vendor) {
+      setFieldValue("vendor", "");
+    }
+    setCountryIndex("");
+    setDeliveryIndex("");
+    updateSearchParams({
+      vendor: null,
+      country: null,
+      delivery: null,
+    });
+  }, [vendorParam, vendors, viewOnly]);
   useEffect(() => {
     (async () => {
       if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
@@ -59,13 +116,109 @@ function EditCourierRateForm() {
       }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
       await setFieldValue("country", courierRateCountry);
-      await setCountryIndex("0");
+      const parsedCountryIndex = parseIndex(
+        countryParam,
+        courierRateCountry?.length || 0,
+      );
+      if (parsedCountryIndex !== null) {
+        await setCountryIndex(String(parsedCountryIndex));
+        setIsCountryInitialized(true);
+        return;
+      }
+      if (countryParam) {
+        await setCountryIndex("");
+        await setDeliveryIndex("");
+        updateSearchParams({
+          country: null,
+          delivery: null,
+        });
+        setIsCountryInitialized(true);
+        return;
+      }
+      if (courierRateCountry?.length > 0) {
+        await setCountryIndex("0");
+        setIsCountryInitialized(true);
+        return;
+      }
+      setIsCountryInitialized(true);
     })();
-  }, [lists, values?.vendor, isLoading]);
+  }, [lists, values?.vendor, isLoading, countryParam]);
+
+  useEffect(() => {
+    if (!values?.vendor) return;
+    if (!isHydrated) return;
+    const nextCountry =
+      selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
+    const nextDelivery =
+      selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
+    updateSearchParams({
+      vendor: values?.vendor || null,
+      country: nextCountry,
+      delivery: nextDelivery,
+    });
+  }, [
+    values?.vendor,
+    selectedCountryIndex,
+    selectedDeliveryIndex,
+    isHydrated,
+    countryParam,
+    deliveryParam,
+  ]);
 
   const countryList = useMemo(() => {
     return values?.country || [];
   }, [values?.country]);
+
+  useEffect(() => {
+    const parsedCountryIndex = parseIndex(
+      selectedCountryIndex || "",
+      countryList?.length || 0,
+    );
+    if (parsedCountryIndex === null) {
+      if (selectedDeliveryIndex) {
+        setDeliveryIndex("");
+      }
+      return;
+    }
+    const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
+    const parsedDeliveryIndex = parseIndex(
+      deliveryParam,
+      deliveryList?.length || 0,
+    );
+    if (parsedDeliveryIndex !== null) {
+      if (!selectedDeliveryIndex) {
+        setDeliveryIndex(String(parsedDeliveryIndex));
+      }
+      setIsDeliveryInitialized(true);
+      return;
+    }
+    if (deliveryParam) {
+      setDeliveryIndex("");
+      updateSearchParams({
+        delivery: null,
+      });
+      setIsDeliveryInitialized(true);
+      return;
+    }
+    if (!selectedDeliveryIndex && deliveryList?.length > 0) {
+      setDeliveryIndex("0");
+      setIsDeliveryInitialized(true);
+      return;
+    }
+    setIsDeliveryInitialized(true);
+  }, [
+    countryList,
+    selectedCountryIndex,
+    deliveryParam,
+    selectedDeliveryIndex,
+  ]);
+
+  useEffect(() => {
+    if (!values?.vendor) return;
+    if (isCountryInitialized && isDeliveryInitialized) {
+      setIsHydrated(true);
+    }
+  }, [values?.vendor, isCountryInitialized, isDeliveryInitialized]);
 
   const selectedCountryDetails = useMemo(() => {
     return countryList?.[selectedCountryIndex] as ICountryShippingRateForm;
@@ -107,7 +260,6 @@ function EditCourierRateForm() {
   };
   const RemoveIcon = getIconsHandler(AppIconType.DELETE);
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
-  const viewOnly = isVendor;
   return (
     <div className={"flex flex-col gap-5 "}>
       {!viewOnly && (
@@ -332,21 +484,18 @@ const InputFormComponent = ({
         <div className="flex flex-col gap-1">
           <label htmlFor="" className="text-sm font-sans mb-1">
             Estimated Delivery Time (days)
-            <span className="text-red-500">*</span>
           </label>
           <div className="grid grid-cols-2 gap-4 ">
             <MyInput
               inputType="number"
               disabled={viewOnly}
               name={`${formIndexName}.estimatedDeliveryTimeMin`}
-              isRequired
               placeholder="Min"
             />
             <MyInput
               inputType="number"
               disabled={viewOnly}
               name={`${formIndexName}.estimatedDeliveryTimeMax`}
-              isRequired
               placeholder="Max"
             />
           </div>
