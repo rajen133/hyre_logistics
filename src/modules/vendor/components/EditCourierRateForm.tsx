@@ -22,9 +22,23 @@ import {
 } from "utils";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik, mapCourierRatesToPayload } from "../helpers";
-import { AppIconType, CourierRateType, ICourierRateCharge, VendorUserTypeEnum } from "interfaces";
+import {
+  AppIconType,
+  CourierRateType,
+  ICourierRateCharge,
+  IVendor,
+  VendorUserTypeEnum,
+} from "interfaces";
 import * as yup from "yup";
 import { useAuthorization } from "hooks";
+
+const sortVendorsByName = (vendors: IVendor[] = []) => {
+  return [...vendors].sort((a, b) => {
+    const aName = (a?.legalName || a?.name || "").toString();
+    const bName = (b?.legalName || b?.name || "").toString();
+    return aName.localeCompare(bName, undefined, { sensitivity: "base" });
+  });
+};
 
 function EditCourierRateForm() {
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
@@ -168,6 +182,7 @@ function EditCourierRateForm() {
   const countryList = useMemo(() => {
     return values?.country || [];
   }, [values?.country]);
+  const sortedVendors = useMemo(() => sortVendorsByName(vendors), [vendors]);
 
   useEffect(() => {
     const parsedCountryIndex = parseIndex(
@@ -270,7 +285,7 @@ function EditCourierRateForm() {
             inputType={"select"}
             name={"vendor"}
             isRequired
-            options={getVendorOptions(vendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
+            options={getVendorOptions(sortedVendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
           />
         </div>
       )}
@@ -778,6 +793,7 @@ const CloneRateSlapModal = ({
   const {
     options: { deliveryTypes, vendors },
   } = useContext(OptionContext);
+  const sortedVendors = useMemo(() => sortVendorsByName(vendors), [vendors]);
   const { cloneRateSlapHandler, getListHandler } = useContext(CourierRateContext);
   const onSubmitHandler = async (values: any) => {
     await cloneRateSlapHandler(values, {
@@ -811,7 +827,7 @@ const CloneRateSlapModal = ({
             name={"vendor"}
             isRequired
             inputType={"select"}
-            options={getVendorOptions(vendors)}
+            options={getVendorOptions(sortedVendors)}
           />{" "}
           <MyInput
             label={"Source"}
