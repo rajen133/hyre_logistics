@@ -1,0 +1,43 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - echo "Setting up BASH_ENV"
+      - export BASH_ENV=/tmp/bash_env
+      - echo "Setting up Node 20 using NVM"
+      - |
+        export NVM_DIR="$HOME/.nvm"
+        [ -s "$NVM_DIR/nvm.sh" ] || curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.3/install.sh | bash
+        [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+        nvm install 20
+        nvm use 20
+      - node -v
+      - npm -v
+      - echo "Installing pnpm..."
+      - npm install -g pnpm
+      - pnpm -v
+
+      # Persist Node/NVM environment for later phases
+      - echo "export NVM_DIR=\"$HOME/.nvm\"" >> $BASH_ENV
+      - echo '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' >> $BASH_ENV
+      - echo 'nvm use 20' >> $BASH_ENV
+      - echo 'export PATH=$PATH:$(npm bin -g)' >> $BASH_ENV
+
+  pre_build:
+    commands:
+      - echo "Installing dependencies..."
+      - source $BASH_ENV
+      - pnpm install
+
+  build:
+    commands:
+      - echo "Building app..."
+      - source $BASH_ENV
+      - pnpm run build
+
+artifacts:
+  files:
+    - '**/*'
+  discard-paths: no
+  base-directory: dist
