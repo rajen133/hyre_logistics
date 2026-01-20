@@ -182,6 +182,18 @@ function MyInput({
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
             className={"bg-transparent"}
+            optionFilterProp="label"
+            filterOption={(input, option) => {
+              const label =
+                typeof option?.label === "string"
+                  ? option.label
+                  : typeof option?.title === "string"
+                    ? option.title
+                    : typeof option?.value === "string"
+                      ? option.value
+                      : "";
+              return label.toLowerCase().includes(input.toLowerCase());
+            }}
             onChange={(e) => {
               handleChange(e);
             }}
