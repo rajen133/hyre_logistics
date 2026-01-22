@@ -465,7 +465,7 @@ export function InvoiceForm() {
     values?.invoice?.items?.forEach((e) => {
       totalWeight += (e?.unitWeight || 0) * (e?.quantity || 0);
       totalAmount += (e?.unitRate || 0) * (e?.quantity || 0);
-      totalQuantity += e?.quantity || 0;
+      totalQuantity += Number(e?.quantity) || 0;
     });
 
     return {
