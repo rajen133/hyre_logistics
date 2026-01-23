@@ -162,6 +162,10 @@ export default {
     get_transactionDetails: (id: string) => `/api/v1/transaction/detail/${id}`,
     post_esewaInitial: "/api/v1/wallet/initiate-payment",
     post_khaltiInitial:"/api/v1/wallet/initiate-payment",
+    post_connectipsInitial: "/api/v1/wallet/initiate-payment",
+    post_connectipsConfirm: "/api/v1/wallet/connectips/confirm",
+    get_connectipsStatus: (txnId: string) =>
+      `/api/v1/wallet/connectips/status?txnId=${encodeURIComponent(txnId)}`,
     put_payThroughWallet: (id: string) =>
       `/api/v1/activity/pay-through-wallet/${id}`,
   },

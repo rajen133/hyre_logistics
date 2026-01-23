@@ -15,6 +15,7 @@ export enum TransactionTypeEnum {
 export enum LoadWalletServiceProvider {
   "ESEWA" = "ESEWA",
   "KHALTI"="KHALTI",
+  "CONNECT_IPS" = "CONNECT_IPS",
 }
 
 export enum PaymentThrough {
@@ -25,6 +26,7 @@ export enum TransactionCategoryEnum {
   SETTLEMENT = "SETTLEMENT",
   WALLET_LOAD_ESEWA = "WALLET_LOAD_ESEWA",
   WALLET_LOAD_KHALTI = "WALLET_LOAD_KHALTI",
+  WALLET_LOAD_CONNECTIPS = "WALLET_LOAD_CONNECTIPS",
   REFER_EARN = "REFER_EARN",
   REFUND = "REFUND",
   CARGO_FREIGHT_CHARGE = "CARGO_FREIGHT_CHARGE",

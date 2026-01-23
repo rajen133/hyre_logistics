@@ -7,6 +7,7 @@ import {} from "../components";
 import * as yup from "yup";
 import EsewaIcon from "assets/esewa.png";
 import KhaltiIcon from "assets/khalti_icon.png";
+import HyreLogo from "assets/logo.jpg";
 
 function LoadBalanceComponent() {
   const [loading, setLoading] = useState(false);
@@ -108,12 +109,19 @@ function LoadBalanceComponent() {
                     icon={KhaltiIcon}
                     label="Khalti - Digital Wallet"
                   />
+
+                  <FormikRadio
+                    value={LoadWalletServiceProvider.CONNECT_IPS}
+                    icon={HyreLogo}
+                    label="ConnectIPS"
+                  />
                 </div>
               </div>
 
               <MyButton
                 name={loading ? "Processing..." : "Confirm"}
                 htmlType="submit"
+                disabled={loading}
               />
             </Form>
           </Formik>

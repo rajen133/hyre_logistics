@@ -56,10 +56,10 @@ export default function ContextProvider({ children }) {
     saveHandler: loadPaymentHandler,
     editHandler: makeWalletPaymentHandler,
   } = useContextData();
-  const onSuccessInitiateLoadPayment = (esewaUrl: string, params: any) => {
+  const onSuccessInitiateLoadPayment = (paymentUrl: string, params: any) => {
     try {
       const form = document.createElement("form");
-      form.action = esewaUrl;
+      form.action = paymentUrl;
       form.method = "POST";
 
       Object.keys(params || {}).forEach((key) => {
@@ -96,6 +96,9 @@ export default function ContextProvider({ children }) {
         case LoadWalletServiceProvider.KHALTI:
           url = ApiUrl.wallet.post_khaltiInitial;
           break;
+        case LoadWalletServiceProvider.CONNECT_IPS:
+          url = ApiUrl.wallet.post_connectipsInitial;
+          break;
         default:
           throw new Error("Invalid payment provider");
       }
@@ -110,6 +113,15 @@ export default function ContextProvider({ children }) {
             }
             if (payload.serviceProvider === LoadWalletServiceProvider.KHALTI) {
               cb?.onSuccess(res); // just pass data to frontend
+            }
+            if (payload.serviceProvider === LoadWalletServiceProvider.CONNECT_IPS) {
+              if (!res?.redirect?.url || !res?.redirect?.fields) {
+                cb?.onError?.({
+                  message: "ConnectIPS redirect payload missing.",
+                });
+                return;
+              }
+              onSuccessInitiateLoadPayment(res?.redirect?.url, res?.redirect?.fields);
             }
           },
           onError: async (error) => {
