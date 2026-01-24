@@ -738,7 +738,7 @@ const InputFormComponent = ({
     );
     if (selectedDeliveryDetail?.carrierId && !hasSelectedCarrier) {
       options.unshift({
-        label: "Unknown carrier (deleted)",
+        label: <>Unknown carrier (deleted)</>,
         value: selectedDeliveryDetail?.carrierId,
         title: "Unknown carrier (deleted)",
       });
