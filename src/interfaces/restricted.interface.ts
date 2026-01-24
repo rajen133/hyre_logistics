@@ -11,6 +11,6 @@ export interface IRestrictedItem extends IAuditMetadata {
   _id: string;
   name: string;
   description?: string;
-  image?: string;
+  imageFileName?: string;
   group?: string | IRestrictedGroup;
 }

@@ -96,6 +96,7 @@ function EditCourierRateForm() {
 
   useEffect(() => {
     (async () => {
+      await fetchRestrictedGroupOptions();
       if (!values?.vendor) return;
       await getListHandler({ vendor: values?.vendor });
     })();

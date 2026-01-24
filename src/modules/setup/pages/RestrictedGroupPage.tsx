@@ -197,10 +197,10 @@ function RestrictedGroupPage() {
     {
       title: "Image",
       render: (value, record) => {
-        return record?.image ? (
+        return record?.imageFileName ? (
           <ViewFile
             canPreview={false}
-            name={[record?.image]}
+            name={[record?.imageFileName]}
             className={"max-h-[32px] max-w-[32px] rounded-md"}
           />
         ) : (
@@ -271,7 +271,7 @@ function RestrictedGroupPage() {
                         _id: record?._id,
                         name: record?.name,
                         description: record?.description,
-                        image: record?.image,
+                        imageFileName: record?.imageFileName,
                         isActive: !record?.isActive,
                       },
                       {
@@ -523,7 +523,7 @@ function RestrictedGroupPage() {
                 _id: editingItem?._id,
                 name: editingItem?.name || "",
                 description: editingItem?.description || "",
-                image: editingItem?.image || "",
+                imageFileName: editingItem?.imageFileName || "",
                 isActive: editingItem?.isActive ?? true,
               }}
               validationSchema={yup.object().shape({
@@ -550,7 +550,7 @@ function RestrictedGroupPage() {
             >
               <Form className="flex flex-col gap-4">
                 <MyInput label={"Item Name"} name={"name"} isRequired />
-                <MyFile label={"Image"} name={"image"} />
+                <MyFile label={"Image"} name={"imageFileName"} />
                 <MyInput
                   label={"Description"}
                   name={"description"}

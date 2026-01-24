@@ -148,7 +148,7 @@ export default function OptionContextProvider({ children }) {
     },
     async getRestrictedGroupOptions() {
       try {
-        const res = await getApi(ApiUrl.restrictedGroup.get_lists);
+        const res = await getApi(`${ApiUrl.restrictedGroup.get_lists}?toggleStatus=on`);
         const lists = res?.data?.docs || res?.data || [];
         setRestrictedGroups(lists);
 

@@ -268,14 +268,16 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                             {(item) => (
                               <List.Item key={item?._id}>
                                 <div className="flex items-start gap-3">
-                                  {item?.image ? (
-                                    <ViewFile
-                                      canPreview={false}
-                                      name={[item?.image]}
-                                      className={"h-10 w-10 rounded-xl object-cover"}
-                                    />
+                                  {item?.imageFileName ? (
+                                    <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-xl">
+                                      <ViewFile
+                                        canPreview={false}
+                                        name={[item?.imageFileName]}
+                                        className={"h-full w-full object-cover"}
+                                      />
+                                    </div>
                                   ) : (
-                                    <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center">
+                                    <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center flex-shrink-0">
                                       <InfoIcon className="text-sm" />
                                     </div>
                                   )}
@@ -303,14 +305,16 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                           group?.items?.map((item) => (
                             <List.Item key={item?._id}>
                               <div className="flex items-start gap-3">
-                                {item?.image ? (
-                                  <ViewFile
-                                    canPreview={false}
-                                    name={[item?.image]}
-                                    className={"h-10 w-10 rounded-xl object-cover"}
-                                  />
+                                {item?.imageFileName ? (
+                                  <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-xl">
+                                    <ViewFile
+                                      canPreview={false}
+                                      name={[item?.imageFileName]}
+                                      className={"h-full w-full object-cover"}
+                                    />
+                                  </div>
                                 ) : (
-                                  <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center">
+                                  <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center flex-shrink-0">
                                     <InfoIcon className="text-sm" />
                                   </div>
                                 )}
