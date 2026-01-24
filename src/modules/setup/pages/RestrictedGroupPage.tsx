@@ -15,12 +15,7 @@ import {
   PageTemplate,
   ViewFile,
 } from "components";
-import {
-  AppIconType,
-  IRestrictedGroup,
-  IRestrictedItem,
-  ITableColumns,
-} from "interfaces";
+import { AppIconType, IRestrictedGroup, IRestrictedItem, ITableColumns } from "interfaces";
 import { RestrictedGroupContext } from "../context";
 import { PageLinks } from "constant";
 import { useQueryParams } from "hooks";
@@ -42,17 +37,13 @@ function RestrictedGroupPage() {
   const { isActiveList } = useQueryParams();
   const [searchValue, setSearchValue] = useState("");
   const [groupModalOpen, setGroupModalOpen] = useState(false);
-  const [editingGroup, setEditingGroup] = useState<IRestrictedGroup | null>(
-    null,
-  );
+  const [editingGroup, setEditingGroup] = useState<IRestrictedGroup | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<IRestrictedGroup | null>(null);
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<IRestrictedItem | null>(null);
   const [itemSearchValue, setItemSearchValue] = useState("");
-  const [itemStatusFilter, setItemStatusFilter] = useState<"active" | "inactive">(
-    "active",
-  );
+  const [itemStatusFilter, setItemStatusFilter] = useState<"active" | "inactive">("active");
   const [itemPage, setItemPage] = useState(1);
 
   const fetchHandler = async (page = 1, search = searchValue) => {
@@ -131,8 +122,7 @@ function RestrictedGroupPage() {
     {
       title: "Total Items",
       render: (value, record) => {
-        const count =
-          record?.itemsCount ?? (record as any)?.items?.length ?? 0;
+        const count = record?.itemsCount ?? (record as any)?.items?.length ?? 0;
         return <span>{count}</span>;
       },
     },
@@ -163,9 +153,7 @@ function RestrictedGroupPage() {
               label: record?.isActive ? "Archive" : "Activate",
               onClick: () => {
                 MyConfirm({
-                  title: record?.isActive
-                    ? "Archive group?"
-                    : "Activate group?",
+                  title: record?.isActive ? "Archive group?" : "Activate group?",
                   content: record?.isActive
                     ? "This will hide the group from active lists."
                     : "This will make the group active.",
@@ -180,16 +168,16 @@ function RestrictedGroupPage() {
                         isActive: !record?.isActive,
                       },
                       {
-                      onSuccess: async () => {
-                        await fetchHandler(currentPage, searchValue);
-                        if (activeGroup?._id === record?._id) {
-                          setActiveGroup({
-                            ...record,
-                            isActive: !record?.isActive,
-                          });
-                        }
-                      },
-                    },
+                        onSuccess: async () => {
+                          await fetchHandler(currentPage, searchValue);
+                          if (activeGroup?._id === record?._id) {
+                            setActiveGroup({
+                              ...record,
+                              isActive: !record?.isActive,
+                            });
+                          }
+                        },
+                      }
                     );
                   },
                 });
@@ -227,9 +215,7 @@ function RestrictedGroupPage() {
       render: (value, record) => {
         const isInactive = record?.isActive === false;
         return (
-          <span className={isInactive ? "text-gray-400 line-through" : ""}>
-            {record?.name}
-          </span>
+          <span className={isInactive ? "text-gray-400 line-through" : ""}>{record?.name}</span>
         );
       },
     },
@@ -292,7 +278,7 @@ function RestrictedGroupPage() {
                         onSuccess: async () => {
                           await fetchItems(itemPage);
                         },
-                      },
+                      }
                     );
                   },
                 });
@@ -337,89 +323,41 @@ function RestrictedGroupPage() {
         </div>
       }
     >
-      <div>
-        {isLoading || groups?.length ? (
-          <MyTable
-            isLoading={isLoading}
-            columns={groupColumns}
-            data={groups}
-            pagination={
-              lists?.totalDocs
-                ? {
-                    currentPage: currentPage,
-                    onChange: async (page) => {
-                      await fetchHandler(page, searchValue);
-                    },
-                    totalDocs: lists?.totalDocs,
-                  }
-                : undefined
-            }
-          />
-        ) : (
-          <EmptyMessageComponent message={"No restricted groups found"} />
-        )}
-      </div>
-      {groupModalOpen && (
-        <MyModal
-          title={editingGroup ? "Edit Group" : "Create Group"}
-          onCancel={() => setGroupModalOpen(false)}
-        >
-          <Formik
-            enableReinitialize
-            initialValues={{
-              _id: editingGroup?._id,
-              name: editingGroup?.name || "",
-              description: editingGroup?.description || "",
-              isActive: editingGroup?.isActive ?? true,
-            }}
-            validationSchema={yup.object().shape({
-              name: yup.string().required(" "),
-            })}
-            onSubmit={async (values) => {
-              await editHandler(values, {
-                onSuccess: async () => {
-                  await fetchHandler(currentPage, searchValue);
-                  setGroupModalOpen(false);
-                },
-              });
-            }}
+      <>
+        <div>
+          {isLoading || groups?.length ? (
+            <MyTable
+              isLoading={isLoading}
+              columns={groupColumns}
+              data={groups}
+              pagination={
+                lists?.totalDocs
+                  ? {
+                      currentPage: currentPage,
+                      onChange: async (page) => {
+                        await fetchHandler(page, searchValue);
+                      },
+                      totalDocs: lists?.totalDocs,
+                    }
+                  : undefined
+              }
+            />
+          ) : (
+            <EmptyMessageComponent message={"No restricted groups found"} />
+          )}
+        </div>
+        {groupModalOpen && (
+          <MyModal
+            title={editingGroup ? "Edit Group" : "Create Group"}
+            onCancel={() => setGroupModalOpen(false)}
           >
-            <Form className="flex flex-col gap-4">
-              <MyInput label={"Group Name"} name={"name"} isRequired />
-              <MyInput
-                label={"Description"}
-                name={"description"}
-                inputType={"text-area"}
-                placeholder={"Optional"}
-                autoSize={{ minRows: 3, maxRows: 6 }}
-                className={"bg-transparent resize-none"}
-              />
-              <MyInput
-                label={"Active"}
-                name={"isActive"}
-                inputType={"switch"}
-              />
-              <MyFormSubmitButton label={editingGroup ? "Update" : "Create"} />
-            </Form>
-          </Formik>
-        </MyModal>
-      )}
-      <Drawer
-        open={drawerOpen}
-        width={640}
-        title={"Restricted Items"}
-        onClose={closeItemsDrawer}
-      >
-        <div className="flex flex-col gap-5">
-          <div className="rounded-md border border-ash-100 p-4">
-            <div className="text-xs uppercase text-gray-400">Group Details</div>
             <Formik
               enableReinitialize
               initialValues={{
-                _id: activeGroup?._id,
-                name: activeGroup?.name || "",
-                description: activeGroup?.description || "",
-                isActive: activeGroup?.isActive ?? true,
+                _id: editingGroup?._id,
+                name: editingGroup?.name || "",
+                description: editingGroup?.description || "",
+                isActive: editingGroup?.isActive ?? true,
               }}
               validationSchema={yup.object().shape({
                 name: yup.string().required(" "),
@@ -428,177 +366,206 @@ function RestrictedGroupPage() {
                 await editHandler(values, {
                   onSuccess: async () => {
                     await fetchHandler(currentPage, searchValue);
-                    setActiveGroup((prev) => ({
-                      ...(prev || {}),
-                      ...values,
-                    }));
+                    setGroupModalOpen(false);
                   },
                 });
               }}
             >
-              <Form className="mt-3 flex flex-col gap-3">
+              <Form className="flex flex-col gap-4">
                 <MyInput label={"Group Name"} name={"name"} isRequired />
                 <MyInput
                   label={"Description"}
                   name={"description"}
                   inputType={"text-area"}
                   placeholder={"Optional"}
-                  autoSize={{ minRows: 2, maxRows: 4 }}
+                  autoSize={{ minRows: 3, maxRows: 6 }}
                   className={"bg-transparent resize-none"}
                 />
-                <MyInput
-                  label={"Active"}
-                  name={"isActive"}
-                  inputType={"switch"}
-                />
-                <div className="flex justify-end">
-                  <MyButton size={"middle"} name={"Save"} htmlType={"submit"} />
-                </div>
+                <MyInput label={"Active"} name={"isActive"} inputType={"switch"} />
+                <MyFormSubmitButton label={editingGroup ? "Update" : "Create"} />
               </Form>
             </Formik>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">Items</span>
-              <MyButton
-                name={"Add Item"}
-                size={"middle"}
-                variant={"outlined"}
-                onClick={() => openItemModal()}
-                iconType={AppIconType.ADD}
-              />
+          </MyModal>
+        )}
+        <Drawer open={drawerOpen} width={640} title={"Restricted Items"} onClose={closeItemsDrawer}>
+          <div className="flex flex-col gap-5">
+            <div className="rounded-md border border-ash-100 p-4">
+              <div className="text-xs uppercase text-gray-400">Group Details</div>
+              <Formik
+                enableReinitialize
+                initialValues={{
+                  _id: activeGroup?._id,
+                  name: activeGroup?.name || "",
+                  description: activeGroup?.description || "",
+                  isActive: activeGroup?.isActive ?? true,
+                }}
+                validationSchema={yup.object().shape({
+                  name: yup.string().required(" "),
+                })}
+                onSubmit={async (values) => {
+                  await editHandler(values, {
+                    onSuccess: async () => {
+                      await fetchHandler(currentPage, searchValue);
+                      setActiveGroup((prev) => ({
+                        ...(prev || {}),
+                        ...values,
+                      }));
+                    },
+                  });
+                }}
+              >
+                <Form className="mt-3 flex flex-col gap-3">
+                  <MyInput label={"Group Name"} name={"name"} isRequired />
+                  <MyInput
+                    label={"Description"}
+                    name={"description"}
+                    inputType={"text-area"}
+                    placeholder={"Optional"}
+                    autoSize={{ minRows: 2, maxRows: 4 }}
+                    className={"bg-transparent resize-none"}
+                  />
+                  <MyInput label={"Active"} name={"isActive"} inputType={"switch"} />
+                  <div className="flex justify-end">
+                    <MyButton size={"middle"} name={"Save"} htmlType={"submit"} />
+                  </div>
+                </Form>
+              </Formik>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Input.Search
-                value={itemSearchValue}
-                allowClear
-                placeholder="Search items"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setItemSearchValue(value);
-                  if (!value) {
-                    setItemPage(1);
-                    fetchItems(1);
-                  }
-                }}
-                onSearch={async (value) => {
-                  setItemSearchValue(value);
-                  setItemPage(1);
-                  await fetchItems(1);
-                }}
-              />
-              <div className="flex items-center rounded-md bg-ash-50 p-1 text-xs">
-                <button
-                  className={`px-3 py-1 rounded-md ${
-                    itemStatusFilter === "active"
-                      ? "bg-white shadow-sm"
-                      : "text-gray-500"
-                  }`}
-                  onClick={() => {
-                    setItemStatusFilter("active");
-                    setItemPage(1);
+
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold">Items</span>
+                <MyButton
+                  name={"Add Item"}
+                  size={"middle"}
+                  variant={"outlined"}
+                  onClick={() => openItemModal()}
+                  iconType={AppIconType.ADD}
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Input.Search
+                  value={itemSearchValue}
+                  allowClear
+                  placeholder="Search items"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setItemSearchValue(value);
+                    if (!value) {
+                      setItemPage(1);
+                      fetchItems(1);
+                    }
                   }}
-                >
-                  Active
-                </button>
-                <button
-                  className={`px-3 py-1 rounded-md ${
-                    itemStatusFilter === "inactive"
-                      ? "bg-white shadow-sm"
-                      : "text-gray-500"
-                  }`}
-                  onClick={() => {
-                    setItemStatusFilter("inactive");
+                  onSearch={async (value) => {
+                    setItemSearchValue(value);
                     setItemPage(1);
+                    await fetchItems(1);
                   }}
-                >
-                  Inactive
-                </button>
+                />
+                <div className="flex items-center rounded-md bg-ash-50 p-1 text-xs">
+                  <button
+                    className={`px-3 py-1 rounded-md ${
+                      itemStatusFilter === "active" ? "bg-white shadow-sm" : "text-gray-500"
+                    }`}
+                    onClick={() => {
+                      setItemStatusFilter("active");
+                      setItemPage(1);
+                    }}
+                  >
+                    Active
+                  </button>
+                  <button
+                    className={`px-3 py-1 rounded-md ${
+                      itemStatusFilter === "inactive" ? "bg-white shadow-sm" : "text-gray-500"
+                    }`}
+                    onClick={() => {
+                      setItemStatusFilter("inactive");
+                      setItemPage(1);
+                    }}
+                  >
+                    Inactive
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
 
-          {isItemsLoading || items?.length ? (
-            <MyTable
-              isLoading={isItemsLoading}
-              columns={itemColumns}
-              data={items}
-              pagination={
-                itemsMeta && "totalDocs" in itemsMeta
-                  ? {
-                      currentPage: itemPage,
-                      onChange: async (page) => {
-                        setItemPage(page);
-                        await fetchItems(page);
-                      },
-                      totalDocs: itemsMeta?.totalDocs,
-                    }
-                  : undefined
-              }
-            />
-          ) : (
-            <EmptyMessageComponent message={"No restricted items yet"} />
-          )}
-        </div>
-      </Drawer>
-      {itemModalOpen && (
-        <MyModal
-          title={editingItem ? "Edit Item" : "Add Item"}
-          onCancel={() => setItemModalOpen(false)}
-        >
-          <Formik
-            enableReinitialize
-            initialValues={{
-              _id: editingItem?._id,
-              name: editingItem?.name || "",
-              description: editingItem?.description || "",
-              image: editingItem?.image || "",
-              isActive: editingItem?.isActive ?? true,
-            }}
-            validationSchema={yup.object().shape({
-              name: yup.string().required(" "),
-            })}
-            onSubmit={async (values) => {
-              if (!activeGroup?._id) return;
-              if (editingItem?._id) {
-                await editItemHandler(values, {
+            {isItemsLoading || items?.length ? (
+              <MyTable
+                isLoading={isItemsLoading}
+                columns={itemColumns}
+                data={items}
+                pagination={
+                  itemsMeta && "totalDocs" in itemsMeta
+                    ? {
+                        currentPage: itemPage,
+                        onChange: async (page) => {
+                          setItemPage(page);
+                          await fetchItems(page);
+                        },
+                        totalDocs: itemsMeta?.totalDocs,
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <EmptyMessageComponent message={"No restricted items yet"} />
+            )}
+          </div>
+        </Drawer>
+        {itemModalOpen && (
+          <MyModal
+            title={editingItem ? "Edit Item" : "Add Item"}
+            onCancel={() => setItemModalOpen(false)}
+          >
+            <Formik
+              enableReinitialize
+              initialValues={{
+                _id: editingItem?._id,
+                name: editingItem?.name || "",
+                description: editingItem?.description || "",
+                image: editingItem?.image || "",
+                isActive: editingItem?.isActive ?? true,
+              }}
+              validationSchema={yup.object().shape({
+                name: yup.string().required(" "),
+              })}
+              onSubmit={async (values) => {
+                if (!activeGroup?._id) return;
+                if (editingItem?._id) {
+                  await editItemHandler(values, {
+                    onSuccess: async () => {
+                      await fetchItems(itemPage);
+                      setItemModalOpen(false);
+                    },
+                  });
+                  return;
+                }
+                await createItemHandler(activeGroup?._id, values, {
                   onSuccess: async () => {
                     await fetchItems(itemPage);
                     setItemModalOpen(false);
                   },
                 });
-                return;
-              }
-              await createItemHandler(activeGroup?._id, values, {
-                onSuccess: async () => {
-                  await fetchItems(itemPage);
-                  setItemModalOpen(false);
-                },
-              });
-            }}
-          >
-            <Form className="flex flex-col gap-4">
-              <MyInput label={"Item Name"} name={"name"} isRequired />
-              <MyFile label={"Image"} name={"image"} />
-              <MyInput
-                label={"Description"}
-                name={"description"}
-                inputType={"text-area"}
-                placeholder={"Optional"}
-                autoSize={{ minRows: 3, maxRows: 6 }}
-                className={"bg-transparent resize-none"}
-              />
-              <MyInput
-                label={"Active"}
-                name={"isActive"}
-                inputType={"switch"}
-              />
-              <MyFormSubmitButton label={editingItem ? "Update" : "Create"} />
-            </Form>
-          </Formik>
-        </MyModal>
-      )}
+              }}
+            >
+              <Form className="flex flex-col gap-4">
+                <MyInput label={"Item Name"} name={"name"} isRequired />
+                <MyFile label={"Image"} name={"image"} />
+                <MyInput
+                  label={"Description"}
+                  name={"description"}
+                  inputType={"text-area"}
+                  placeholder={"Optional"}
+                  autoSize={{ minRows: 3, maxRows: 6 }}
+                  className={"bg-transparent resize-none"}
+                />
+                <MyInput label={"Active"} name={"isActive"} inputType={"switch"} />
+                <MyFormSubmitButton label={editingItem ? "Update" : "Create"} />
+              </Form>
+            </Formik>
+          </MyModal>
+        )}
+      </>
     </PageTemplate>
   );
 }
