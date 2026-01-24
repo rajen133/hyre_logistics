@@ -83,7 +83,7 @@ export const NavLink: INavigationItem[] = [
   {
     name: "Manage Courier Rate",
     path: PageLinks.vendor.courierRate,
-    canAccessBy: [UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR],
+    canAccessBy: [UserType.HYRE],
     icon: AppIconType.COURIER_RATE,
   },
   {

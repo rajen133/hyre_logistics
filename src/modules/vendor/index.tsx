@@ -35,9 +35,7 @@ function Index() {
       <Route
         path={`courier-rate`}
         element={
-          <AccessComponent
-            accessBy={[UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR]}
-          >
+          <AccessComponent accessBy={[UserType.HYRE]}>
             <EditCourierRatePage />
           </AccessComponent>
         }
