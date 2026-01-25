@@ -27,14 +27,14 @@ import {
   ManageConsigneeDetails,
   PickupDetailsForm,
   SourceDestinationCountryForm,
+  RestrictedItemsDrawer,
 } from "../components";
-import { commaSeparator, getAddressHandler, getIconsHandler } from "utils";
+import { commaSeparator, getAddressHandler } from "utils";
 import { OrderContext, useAppContext } from "context";
-import { Drawer, List, Skeleton } from "antd";
+import { Skeleton } from "antd";
 import { ApiUrl, PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 import { Api } from "services";
-import VirtualList from "rc-virtual-list";
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -99,7 +99,6 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   >([]);
   const [restrictedDrawerOpen, setRestrictedDrawerOpen] = useState(false);
   const { getApi } = Api();
-  const InfoIcon = getIconsHandler(AppIconType.INFO);
 
   const getBidKey = (bid?: Partial<IBidding>) => {
     if (!bid) return "";
@@ -230,127 +229,11 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
           destinationCountry={values?.destinationCountry}
         />
       )}
-      <Drawer
+      <RestrictedItemsDrawer
         open={restrictedDrawerOpen}
-        width={600}
-        title={"Restricted Items"}
         onClose={() => setRestrictedDrawerOpen(false)}
-      >
-        <div className="flex flex-col gap-4">
-          {restrictedGroups?.length ? (
-            <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto">
-              {restrictedGroups.map((group) => (
-                <div
-                  key={group?.groupId || group?.groupName}
-                  className="rounded-xl border border-ash-100 bg-white p-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="text-sm font-semibold text-gray-800">{group?.groupName}</div>
-                      <div className="text-xs text-gray-500">
-                        {group?.groupDescription || "No description"}
-                      </div>
-                    </div>
-                    <span className="rounded-full bg-ash-50 px-2 py-1 text-[11px] font-semibold text-gray-600">
-                      {group?.items?.length || 0} items
-                    </span>
-                  </div>
-                  {group?.items?.length ? (
-                    <List className="mt-3">
-                      {
-                        (group?.items?.length > 20 ? (
-                          <VirtualList
-                            data={group?.items || []}
-                            height={320}
-                            itemHeight={68}
-                            itemKey={(item: IRestrictedItem) => item?._id}
-                          >
-                            {(item) => (
-                              <List.Item key={item?._id}>
-                                <div className="flex items-start gap-3">
-                                  {item?.imageFileName ? (
-                                    <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-xl">
-                                      <ViewFile
-                                        canPreview={false}
-                                        name={[item?.imageFileName]}
-                                        className={"h-full w-full object-cover"}
-                                      />
-                                    </div>
-                                  ) : (
-                                    <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center flex-shrink-0">
-                                      <InfoIcon className="text-sm" />
-                                    </div>
-                                  )}
-                                  <div className="flex flex-col">
-                                    <div className="text-sm font-semibold text-gray-800">
-                                      {item?.name}
-                                    </div>
-                                    <div
-                                      className="text-xs text-gray-500"
-                                      style={{
-                                        display: "-webkit-box",
-                                        WebkitLineClamp: 2,
-                                        WebkitBoxOrient: "vertical",
-                                        overflow: "hidden",
-                                      }}
-                                    >
-                                      {item?.description || "No description"}
-                                    </div>
-                                  </div>
-                                </div>
-                              </List.Item>
-                            )}
-                          </VirtualList>
-                        ) : (
-                          group?.items?.map((item) => (
-                            <List.Item key={item?._id}>
-                              <div className="flex items-start gap-3">
-                                {item?.imageFileName ? (
-                                  <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-xl">
-                                    <ViewFile
-                                      canPreview={false}
-                                      name={[item?.imageFileName]}
-                                      className={"h-full w-full object-cover"}
-                                    />
-                                  </div>
-                                ) : (
-                                  <div className="h-10 w-10 rounded-xl bg-brandSecondary/10 text-brandSecondary flex items-center justify-center flex-shrink-0">
-                                    <InfoIcon className="text-sm" />
-                                  </div>
-                                )}
-                                <div className="flex flex-col">
-                                  <div className="text-sm font-semibold text-gray-800">
-                                    {item?.name}
-                                  </div>
-                                  <div
-                                    className="text-xs text-gray-500"
-                                    style={{
-                                      display: "-webkit-box",
-                                      WebkitLineClamp: 2,
-                                      WebkitBoxOrient: "vertical",
-                                      overflow: "hidden",
-                                    }}
-                                  >
-                                    {item?.description || "No description"}
-                                  </div>
-                                </div>
-                              </div>
-                            </List.Item>
-                          ))
-                        )) as React.ReactNode
-                      }
-                    </List>
-                  ) : (
-                    <div className="mt-3 text-xs text-gray-400">No restricted items.</div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyMessageComponent message={"No restricted items"} />
-          )}
-        </div>
-      </Drawer>
+        restrictedGroups={restrictedGroups}
+      />
     </div>
   );
 }
@@ -479,18 +362,11 @@ const VendorCard = ({
   isSelected,
   onClick,
   isLoading,
-  restrictedGroups,
 }: {
   details?: Partial<IBidding>;
   isSelected?: boolean;
   onClick?: any;
   isLoading?: boolean;
-  restrictedGroups?: {
-    groupId?: string;
-    groupName: string;
-    groupDescription?: string;
-    items: IRestrictedItem[];
-  }[];
 }) => {
   const carrierName =
     typeof details?.carrier === "string" ? details?.carrier : details?.carrier?.name;
@@ -600,16 +476,6 @@ const VendorCard = ({
           </span>
         </div>
       </div>
-      {isSelected && restrictedGroups?.length ? (
-        <div className="border-t border-ash-100 pt-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
-            Restricted Items
-          </div>
-          <div className="pt-2 text-xs text-gray-500">
-            See restricted items in the details card below.
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 };
@@ -640,30 +506,18 @@ function SelectedBidCard({
         <div className="mt-3 rounded-xl border border-ash-100 bg-ash-50/40 p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-              Restricted Items
+              Restricted items apply
             </div>
             <button
               className="text-xs font-semibold text-brandSecondary"
               onClick={onOpenRestricted}
             >
-              View all
+              Review details
             </button>
           </div>
-          <div className="mt-2 flex flex-col gap-2 text-xs text-gray-600">
-            {restrictedGroups.map((group) => (
-              <div
-                key={group?.groupId || group?.groupName}
-                className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-2"
-              >
-                <div className="flex flex-col">
-                  <span className="font-semibold text-gray-700">{group?.groupName}</span>
-                  <span className="text-[11px] text-gray-500">
-                    {group?.items?.length || 0} items
-                  </span>
-                </div>
-                <span className="text-[11px] text-gray-400">Details</span>
-              </div>
-            ))}
+          <div className="mt-2 text-xs text-gray-600">
+            Some items are prohibited for this courier rate. Please review the restricted items
+            before continuing.
           </div>
         </div>
       )}
