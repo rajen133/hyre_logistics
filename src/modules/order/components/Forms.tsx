@@ -40,7 +40,7 @@ import {
   ShipperValidationSchema,
 } from "../formikValues";
 import { ActivityContext } from "../context";
-import { calculatePackageWeight } from "../helpers";
+import { calculatePackageWeight, getSerialNumberByPackage } from "../helpers";
 
 import { BillingAmountDetails } from "./BillingDetailsComponent";
 
@@ -607,7 +607,7 @@ export function InvoiceForm() {
 }
 
 const InvoiceItemTable = ({ remove, insert }) => {
-  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
 
   const Headers = [
     "Package",
@@ -626,6 +626,13 @@ const InvoiceItemTable = ({ remove, insert }) => {
         data={values?.invoice?.items}
         headers={Headers}
         tableRows={(index) => {
+          const item = values?.invoice?.items?.[index];
+
+          const serialNumber = getSerialNumberByPackage({
+            items: values?.invoice.items,
+            currentIndex: index,
+            packageNumber: item?.packageNumber,
+          });
           // const record = values?.invoice?.items?.[index];
           return (
             <>
@@ -647,7 +654,9 @@ const InvoiceItemTable = ({ remove, insert }) => {
                   placeholder={"SR. No."}
                   inputSize={"middle"}
                   name={`invoice.items.${index}.serialNumber`}
+                  value={serialNumber}
                   isRequired
+                  disabled
                 />
               </td>
               <td className={"min-w-[200px] "}>
@@ -727,7 +736,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
         }}
       />
     );
-  }, [values?.invoice?.items?.length]);
+  }, [values?.invoice?.items]);
 };
 
 export function ManageConsigneeDetails() {

@@ -276,3 +276,9 @@ export interface ISupportChat {
   thread: ISupportThread;
   messages: IPaginateData<ISupportMessage>;
 }
+
+export interface ISerialNumber{
+  items:IPackageInvoiceItem[];
+  currentIndex:number;
+  packageNumber:number;
+}
