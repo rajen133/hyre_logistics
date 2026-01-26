@@ -49,9 +49,23 @@ export default function ContextProvider({ children }) {
 
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(ApiUrl.courierRate.put_update, payload, cb);
+        return editHandler(ApiUrl.courierRate.put_update, payload, {
+          onSuccess: async (res: any) => {
+            await cb?.onSuccess?.({ data: res, mode: "update" });
+          },
+          onError: async (error: any) => {
+            await cb?.onError?.(error);
+          },
+        });
       } else {
-        return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
+        return saveHandler(ApiUrl.courierRate.post_save, payload, {
+          onSuccess: async (res: any) => {
+            await cb?.onSuccess?.({ data: res, mode: "create" });
+          },
+          onError: async (error: any) => {
+            await cb?.onError?.(error);
+          },
+        });
       }
     },
     async cloneRateSlapHandler(payload: any, cb: ICallbackFunction) {

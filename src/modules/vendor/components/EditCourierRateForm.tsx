@@ -92,6 +92,42 @@ function EditCourierRateForm() {
     return parsed;
   };
 
+  const getCountryId = (country?: ICountryShippingRateForm) => {
+    return country?.destinationCountry || "";
+  };
+
+  const getDeliveryId = (delivery?: ICourierDeliveryRateForm) => {
+    return delivery?._id || delivery?.deliveryType || "";
+  };
+
+  const resolveCountryIndex = (
+    value: string,
+    countries: ICountryShippingRateForm[],
+  ) => {
+    const parsed = parseIndex(value, countries?.length || 0);
+    if (parsed !== null) return parsed;
+    if (!value) return null;
+    const byDestination = countries?.findIndex(
+      (country) => country?.destinationCountry === value,
+    );
+    return byDestination >= 0 ? byDestination : null;
+  };
+
+  const resolveDeliveryIndex = (
+    value: string,
+    deliveryList: ICourierDeliveryRateForm[],
+  ) => {
+    const parsed = parseIndex(value, deliveryList?.length || 0);
+    if (parsed !== null) return parsed;
+    if (!value) return null;
+    const byId = deliveryList?.findIndex((delivery) => delivery?._id === value);
+    if (byId >= 0) return byId;
+    const byType = deliveryList?.findIndex(
+      (delivery) => delivery?.deliveryType === value,
+    );
+    return byType >= 0 ? byType : null;
+  };
+
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
@@ -128,11 +164,14 @@ function EditCourierRateForm() {
         await setCountryIndex("");
         return;
       }
+      if (values?.country?.some((country) => country?.isNew)) {
+        return;
+      }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
       await setFieldValue("country", courierRateCountry);
-      const parsedCountryIndex = parseIndex(
+      const parsedCountryIndex = resolveCountryIndex(
         countryParam,
-        courierRateCountry?.length || 0,
+        courierRateCountry || [],
       );
       if (parsedCountryIndex !== null) {
         await setCountryIndex(String(parsedCountryIndex));
@@ -167,8 +206,8 @@ function EditCourierRateForm() {
       selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
     updateSearchParams({
       vendor: values?.vendor || null,
-      country: nextCountry,
-      delivery: nextDelivery,
+      country: values?.activeCountryId || nextCountry,
+      delivery: values?.activeDeliveryTypeId || nextDelivery,
     });
   }, [
     values?.vendor,
@@ -177,6 +216,8 @@ function EditCourierRateForm() {
     isHydrated,
     countryParam,
     deliveryParam,
+    values?.activeCountryId,
+    values?.activeDeliveryTypeId,
   ]);
 
   const countryList = useMemo(() => {
@@ -196,9 +237,9 @@ function EditCourierRateForm() {
       return;
     }
     const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
-    const parsedDeliveryIndex = parseIndex(
+    const parsedDeliveryIndex = resolveDeliveryIndex(
       deliveryParam,
-      deliveryList?.length || 0,
+      deliveryList || [],
     );
     if (parsedDeliveryIndex !== null) {
       if (!selectedDeliveryIndex) {
@@ -235,6 +276,28 @@ function EditCourierRateForm() {
     }
   }, [values?.vendor, isCountryInitialized, isDeliveryInitialized]);
 
+  useEffect(() => {
+    if (!values?.vendor) return;
+    const selectedCountry = countryList?.[selectedCountryIndex];
+    const selectedDelivery = selectedCountry?.delivery?.[selectedDeliveryIndex];
+    const nextCountryId = getCountryId(selectedCountry);
+    const nextDeliveryId = getDeliveryId(selectedDelivery);
+
+    if (values?.activeCountryId !== nextCountryId) {
+      setFieldValue("activeCountryId", nextCountryId);
+    }
+    if (values?.activeDeliveryTypeId !== nextDeliveryId) {
+      setFieldValue("activeDeliveryTypeId", nextDeliveryId);
+    }
+  }, [
+    values?.vendor,
+    countryList,
+    selectedCountryIndex,
+    selectedDeliveryIndex,
+    values?.activeCountryId,
+    values?.activeDeliveryTypeId,
+  ]);
+
   const selectedCountryDetails = useMemo(() => {
     return countryList?.[selectedCountryIndex] as ICountryShippingRateForm;
   }, [selectedCountryIndex, countryList]);
@@ -248,6 +311,9 @@ function EditCourierRateForm() {
     ];
 
     await setFieldValue("country", newCountry);
+    const nextIndex = String(newCountry.length - 1);
+    await setCountryIndex(nextIndex);
+    await setDeliveryIndex("");
   };
 
   const onDeleteCountry = async (index: number) => {
@@ -498,7 +564,7 @@ const InputFormComponent = ({
 
         <div className="flex flex-col gap-1">
           <label htmlFor="" className="text-sm font-sans mb-1">
-            Estimated Delivery Time (days)
+            Etd. Delivery Time (Bussiness days)
           </label>
           <div className="grid grid-cols-2 gap-4 ">
             <MyInput

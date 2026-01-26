@@ -7,10 +7,94 @@ import { CourierRateFormik, mapPayloadToCourierRates } from "../helpers";
 import { EditCourierRateForm } from "../components";
 import { ICourierRateForm } from "../interface";
 import { useAuthorization } from "hooks";
+import { ICourierRate } from "interfaces";
 
 function EditCourierRatePage() {
-  const { editHandler, getListHandler } = useContext(CourierRateContext);
+  const { editHandler } = useContext(CourierRateContext);
   const { currentVendorId } = useAuthorization();
+  const applyRateResponse = async (
+    rate: ICourierRate,
+    values: ICourierRateForm,
+    helpers: FormikHelpers<any>,
+    mode: "create" | "update",
+  ) => {
+    const nextCountries = [...(values?.country || [])];
+    const countryIndex = nextCountries.findIndex(
+      (country) => country?.destinationCountry === rate?.destinationCountry,
+    );
+    const nextDelivery = {
+      _id: rate?._id,
+      deliveryType: rate?.deliveryType,
+      carrierId: rate?.carrierId,
+      baseCharge: rate?.baseCharge,
+      baseChargeCommission: rate?.baseChargeCommission,
+      estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
+      estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
+      rateSlab: rate?.rateSlab || [],
+      benefits: rate?.benefits || [],
+      isNew: false,
+    };
+
+    let nextCountryIndex = countryIndex;
+    let nextDeliveryIndex = -1;
+
+    if (countryIndex === -1) {
+      nextCountries.push({
+        destinationCountry: rate?.destinationCountry,
+        sourceCountry: rate?.sourceCountry,
+        isNew: false,
+        delivery: [nextDelivery],
+      });
+      nextCountryIndex = nextCountries.length - 1;
+      nextDeliveryIndex = 0;
+    } else {
+      const existingCountry = nextCountries[countryIndex];
+      const deliveryList = [...(existingCountry?.delivery || [])];
+      const deliveryIndex = deliveryList.findIndex(
+        (delivery) =>
+          delivery?._id === rate?._id ||
+          (delivery?.deliveryType === rate?.deliveryType &&
+            delivery?.carrierId === rate?.carrierId),
+      );
+      if (deliveryIndex === -1) {
+        deliveryList.push(nextDelivery);
+        nextDeliveryIndex = deliveryList.length - 1;
+      } else {
+        deliveryList[deliveryIndex] = {
+          ...deliveryList[deliveryIndex],
+          ...nextDelivery,
+          isNew: false,
+        };
+        nextDeliveryIndex = deliveryIndex;
+      }
+      nextCountries[countryIndex] = {
+        ...existingCountry,
+        destinationCountry: rate?.destinationCountry,
+        sourceCountry: rate?.sourceCountry,
+        isNew: false,
+        delivery: deliveryList,
+      };
+    }
+
+    await helpers.setFieldValue("country", nextCountries);
+    await helpers.setFieldValue("activeCountryId", rate?.destinationCountry || "");
+    await helpers.setFieldValue(
+      "activeDeliveryTypeId",
+      rate?._id || rate?.deliveryType || "",
+    );
+    await helpers.setFieldValue("mode", mode);
+
+    if (mode === "create") {
+      await helpers.setFieldValue(
+        "selectedCountryIndex",
+        String(nextCountryIndex),
+      );
+      await helpers.setFieldValue(
+        "selectedDeliveryIndex",
+        String(nextDeliveryIndex),
+      );
+    }
+  };
   const onSubmit = async (
     values: ICourierRateForm,
     helpers: FormikHelpers<any>,
@@ -54,10 +138,12 @@ function EditCourierRatePage() {
       });
 
       await editHandler(payload, {
-        onSuccess: async () => {
-          await getListHandler({
-            vendor: values?.vendor,
-          });
+        onSuccess: async (res) => {
+          const mode = res?.mode as "create" | "update";
+          const rate = res?.data as ICourierRate;
+          if (rate && mode) {
+            await applyRateResponse(rate, values, helpers, mode);
+          }
         },
       });
     } catch (err) {
