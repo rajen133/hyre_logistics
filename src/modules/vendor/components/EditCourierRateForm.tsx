@@ -40,7 +40,15 @@ const sortVendorsByName = (vendors: IVendor[] = []) => {
   });
 };
 
-function EditCourierRateForm() {
+function EditCourierRateForm({
+  forceView,
+  showEditCta,
+  onEdit,
+}: {
+  forceView?: boolean;
+  showEditCta?: boolean;
+  onEdit?: () => void;
+}) {
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const { isVendor } = useAuthorization();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -58,13 +66,16 @@ function EditCourierRateForm() {
     options: { vendors },
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
-  const viewOnly = isVendor;
+  const viewOnly = forceView ?? isVendor;
+  const isViewMode = Boolean(forceView);
+  const canCreate = !isVendor;
   const [isCountryInitialized, setIsCountryInitialized] = useState(false);
   const [isDeliveryInitialized, setIsDeliveryInitialized] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const vendorParam = searchParams.get("vendor") || "";
   const countryParam = searchParams.get("country") || "";
   const deliveryParam = searchParams.get("delivery") || "";
+  const modeParam = searchParams.get("mode") || "";
 
   const updateSearchParams = (
     updates: Record<string, string | null | undefined>,
@@ -135,7 +146,7 @@ function EditCourierRateForm() {
     })();
   }, [values?.vendor]);
   useEffect(() => {
-    if (viewOnly) return;
+    if (isVendor) return;
     if (!vendorParam) return;
     if (!vendors || vendors.length === 0) return;
     const vendorExists = vendors?.some((vendor) => vendor?._id === vendorParam);
@@ -208,6 +219,7 @@ function EditCourierRateForm() {
       vendor: values?.vendor || null,
       country: values?.activeCountryId || nextCountry,
       delivery: values?.activeDeliveryTypeId || nextDelivery,
+      mode: values?.mode || null,
     });
   }, [
     values?.vendor,
@@ -218,6 +230,7 @@ function EditCourierRateForm() {
     deliveryParam,
     values?.activeCountryId,
     values?.activeDeliveryTypeId,
+    values?.mode,
   ]);
 
   const countryList = useMemo(() => {
@@ -277,6 +290,13 @@ function EditCourierRateForm() {
   }, [values?.vendor, isCountryInitialized, isDeliveryInitialized]);
 
   useEffect(() => {
+    if (!modeParam) return;
+    if (values?.mode) return;
+    const nextMode = ["view", "edit", "create"].includes(modeParam) ? modeParam : "view";
+    setFieldValue("mode", nextMode);
+  }, [modeParam, values?.mode]);
+
+  useEffect(() => {
     if (!values?.vendor) return;
     const selectedCountry = countryList?.[selectedCountryIndex];
     const selectedDelivery = selectedCountry?.delivery?.[selectedDeliveryIndex];
@@ -314,6 +334,7 @@ function EditCourierRateForm() {
     const nextIndex = String(newCountry.length - 1);
     await setCountryIndex(nextIndex);
     await setDeliveryIndex("");
+    await setFieldValue("mode", "create");
   };
 
   const onDeleteCountry = async (index: number) => {
@@ -343,7 +364,7 @@ function EditCourierRateForm() {
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
   return (
     <div className={"flex flex-col gap-5 "}>
-      {!viewOnly && (
+      {!isVendor && (
         <div className={"grid grid-cols-3 gap-5 items-start"}>
           <MyInput
             label={"Vendor"}
@@ -362,6 +383,8 @@ function EditCourierRateForm() {
             setActiveTab={async (active) => {
               await setCountryIndex(active);
               await setDeliveryIndex("");
+              const nextCountry = countryList?.[Number(active)];
+              await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
             }}
             tabs={countryList?.map((e, key) => {
               return {
@@ -394,7 +417,7 @@ function EditCourierRateForm() {
               };
             })}
             tabBarExtraContent={
-              !viewOnly && (
+              canCreate && (
                 <div className={"pb-1"}>
                   <MyButton
                     onClick={() => onCreateNewCountry()}
@@ -435,19 +458,38 @@ function EditCourierRateForm() {
                 <div>
                   <DeliveryTypeComponent
                     viewOnly={viewOnly}
+                    allowCreate={canCreate}
+                    allowManage={!isVendor}
                     delivery={selectedCountryDetails?.delivery}
-                    selectDeliveryType={(index) => setDeliveryIndex(index)}
+                    selectDeliveryType={(index, isNew) => {
+                      setDeliveryIndex(index);
+                      setFieldValue("mode", isNew ? "create" : "view");
+                    }}
                     selectedDeliveryType={selectedDeliveryIndex}
                     countryIndex={selectedCountryIndex}
                   />
                 </div>
 
                 {selectedDeliveryIndex && (
-                  <InputFormComponent
-                    viewOnly={viewOnly}
-                    countryIndex={selectedCountryIndex}
-                    deliveryTypeIndex={selectedDeliveryIndex}
-                  />
+                  <div className="flex flex-col gap-4">
+                    {showEditCta && !isVendor && (
+                      <div className="flex justify-end">
+                        <MyButton name="Edit Rate" onClick={onEdit} />
+                      </div>
+                    )}
+                    {isViewMode ? (
+                      <CourierRateViewDetails
+                        countryIndex={selectedCountryIndex}
+                        deliveryTypeIndex={selectedDeliveryIndex}
+                      />
+                    ) : (
+                      <InputFormComponent
+                        viewOnly={viewOnly}
+                        countryIndex={selectedCountryIndex}
+                        deliveryTypeIndex={selectedDeliveryIndex}
+                      />
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -733,12 +775,16 @@ const DeliveryTypeComponent = ({
   selectedDeliveryType,
   countryIndex,
   viewOnly,
+  allowCreate,
+  allowManage,
 }: {
   delivery: ICourierDeliveryRateForm[];
-  selectDeliveryType: (index: string) => void;
+  selectDeliveryType: (index: string, isNew?: boolean) => void;
   selectedDeliveryType: string;
   countryIndex: string;
   viewOnly?: boolean;
+  allowCreate?: boolean;
+  allowManage?: boolean;
 }) => {
   const {
     options: { deliveryTypes },
@@ -758,6 +804,8 @@ const DeliveryTypeComponent = ({
       }),
     ];
     await setFieldValue(`country.${countryIndex}.delivery`, deliveryType);
+    await setFieldValue("selectedDeliveryIndex", String(deliveryType.length - 1));
+    await setFieldValue("mode", "create");
   };
   const DeleteIcon = getIconsHandler(AppIconType.DELETE);
   const onDeleteCountry = async (index: number) => {
@@ -781,10 +829,10 @@ const DeliveryTypeComponent = ({
                 isSelected ? "text-blue-500" : ""
               }`}
               key={key}
-              onClick={() => selectDeliveryType(String(key))}
+              onClick={() => selectDeliveryType(String(key), e?.isNew)}
             >
               {e?.deliveryType ? deliveryTypeObject?.[e?.deliveryType]?.name : `New ${key + 1}`}
-              {e?.isNew ? (
+              {e?.isNew && allowManage ? (
                 <div
                   onClick={async (e) => {
                     e?.stopPropagation();
@@ -795,7 +843,7 @@ const DeliveryTypeComponent = ({
                   <DeleteIcon className={"text-gray-500"} />
                 </div>
               ) : (
-                !viewOnly && (
+                allowManage && (
                   <MyMoreOption
                     items={[
                       {
@@ -822,7 +870,7 @@ const DeliveryTypeComponent = ({
             </div>
           );
         })}
-        {!viewOnly && (
+        {allowCreate && (
           <div
             className={`flex items-center gap-2 pb-2 border-b cursor-pointer text-sm `}
             onClick={() => onAddDelivery()}
@@ -928,3 +976,102 @@ const CloneRateSlapModal = ({
 };
 
 export default EditCourierRateForm;
+
+const ReadOnlyField = ({ label, value }: { label: string; value?: string | number }) => {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-sm font-sans mb-1">{label}</span>
+      <div className="px-3 py-2 rounded-md border bg-gray-50 text-gray-800">
+        {value ?? "-"}
+      </div>
+    </div>
+  );
+};
+
+const CourierRateViewDetails = ({
+  countryIndex,
+  deliveryTypeIndex,
+}: {
+  countryIndex: string;
+  deliveryTypeIndex: string;
+}) => {
+  const { values } = useFormikContext<ICourierRateForm>();
+  const {
+    options: { carriers },
+    optionObject: { deliveryTypeObject },
+  } = useContext(OptionContext);
+  const selectedCountryDetail = useMemo(() => {
+    return values?.country?.[countryIndex] as ICountryShippingRateForm;
+  }, [values?.country, countryIndex]);
+  const selectedDeliveryDetail = useMemo(() => {
+    return selectedCountryDetail?.delivery?.[deliveryTypeIndex] as ICourierDeliveryRateForm;
+  }, [selectedCountryDetail, deliveryTypeIndex]);
+  const carrierName = useMemo(() => {
+    return carriers?.find((carrier) => carrier?._id === selectedDeliveryDetail?.carrierId)?.name;
+  }, [carriers, selectedDeliveryDetail?.carrierId]);
+  const deliveryTypeName =
+    deliveryTypeObject?.[selectedDeliveryDetail?.deliveryType]?.name || "-";
+  const rateSlab = selectedDeliveryDetail?.rateSlab || [];
+
+  return (
+    <div className="flex flex-col gap-8 h-full overflow-scroll">
+      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <ReadOnlyField label="Delivery type" value={deliveryTypeName} />
+        <ReadOnlyField label="Carrier" value={carrierName || "-"} />
+        <ReadOnlyField
+          label="Handling Charge"
+          value={selectedDeliveryDetail?.baseCharge ?? "-"}
+        />
+        <ReadOnlyField
+          label="Base commission charge"
+          value={selectedDeliveryDetail?.baseChargeCommission ?? "-"}
+        />
+        <ReadOnlyField
+          label="Estimated Delivery Time (days)"
+          value={
+            selectedDeliveryDetail?.estimatedDeliveryTimeMin !== undefined ||
+            selectedDeliveryDetail?.estimatedDeliveryTimeMax !== undefined
+              ? `${selectedDeliveryDetail?.estimatedDeliveryTimeMin ?? "-"} - ${
+                  selectedDeliveryDetail?.estimatedDeliveryTimeMax ?? "-"
+                }`
+              : "-"
+          }
+        />
+      </div>
+
+      <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
+        <span className="text-[1rem] font-bold">Rate Slab</span>
+        <div className="h-[40vh] overflow-scroll">
+          <MyVirtualizeTable
+            data={rateSlab}
+            headers={[
+              "S.N",
+              "Min. KG.",
+              "Max. KG.",
+              "Charge (Rs.)",
+              "Commission (Rs.)",
+              "Rate Type",
+              "Handling Free?",
+            ]}
+            tableRows={(index) => {
+              const row = rateSlab?.[index];
+              return (
+                <>
+                  <td className={"p-2"}>{index + 1}.</td>
+                  <td className={"p-2"}>{row?.minKG ?? "-"}</td>
+                  <td className={"p-2"}>{row?.maxKG ?? "-"}</td>
+                  <td className={"p-2"}>{row?.charge ?? "-"}</td>
+                  <td className={"p-2"}>{row?.commission ?? "-"}</td>
+                  <td className={"p-2"}>
+                    {row?.rateType === CourierRateType.PER_KG ? "Per. KG." : "Flat"}
+                  </td>
+                  <td className={"p-2"}>{row?.freeHandlingCharge ? "Yes" : "No"}</td>
+                </>
+              );
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};

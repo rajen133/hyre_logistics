@@ -25,6 +25,6 @@ export interface ICourierRateForm {
   selectedDeliveryIndex: string;
   activeCountryId?: string;
   activeDeliveryTypeId?: string;
-  mode?: "create" | "update";
+  mode?: "create" | "update" | "view";
   country: ICountryShippingRateForm[];
 }

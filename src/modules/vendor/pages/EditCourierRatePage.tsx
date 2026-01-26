@@ -3,7 +3,7 @@ import { Modal } from "antd";
 import { PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CourierRateContext } from "../context";
-import { Form, Formik, FormikHelpers } from "formik";
+import { Form, Formik, FormikHelpers, useFormikContext } from "formik";
 import { CourierRateFormik, mapPayloadToCourierRates } from "../helpers";
 import { EditCourierRateForm } from "../components";
 import { ICourierRateForm } from "../interface";
@@ -95,7 +95,8 @@ function EditCourierRatePage() {
       "activeDeliveryTypeId",
       rate?._id || rate?.deliveryType || "",
     );
-    await helpers.setFieldValue("mode", mode);
+    const nextMode = "view";
+    await helpers.setFieldValue("mode", nextMode);
 
     if (mode === "create") {
       await helpers.setFieldValue(
@@ -203,11 +204,12 @@ function EditCourierRatePage() {
         enableReinitialize
         initialValues={CourierRateFormik.initialValues({
           vendor: currentVendorId,
+          mode: "view",
         })}
         onSubmit={onSubmit}
       >
         <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-          <EditCourierRateForm />
+          <CourierRateModeContent />
         </Form>
       </Formik>
     </PageTemplate>
@@ -215,3 +217,16 @@ function EditCourierRatePage() {
 }
 
 export default EditCourierRatePage;
+
+const CourierRateModeContent = () => {
+  const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
+  const mode = values?.mode || "view";
+
+  return (
+    <EditCourierRateForm
+      forceView={mode === "view"}
+      showEditCta={mode === "view"}
+      onEdit={() => setFieldValue("mode", "edit")}
+    />
+  );
+};
