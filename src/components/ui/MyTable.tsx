@@ -31,7 +31,7 @@ function MyTable({
     <div className={"flex flex-col gap-2"}>
       <Table
         virtual={virtual}
-        rowHoverable
+        rowHoverable={false}
         onRow={(data, index) => {
           return {
             onClick: () => onRowClick(data, index),
