@@ -467,7 +467,7 @@ const InputFormComponent = ({
   deliveryTypeIndex: string;
   viewOnly?: boolean;
 }) => {
-  const { values } = useFormikContext<ICourierRateForm>();
+  const { values, dirty } = useFormikContext<ICourierRateForm>();
   const {
     options: { deliveryTypes, carriers },
   } = useContext(OptionContext);
@@ -599,7 +599,11 @@ const InputFormComponent = ({
         </FieldArray>
       </div>
 
-      {!viewOnly && <MyFormSubmitButton />}
+      {!viewOnly && (
+        <div className="sticky bottom-0 z-10 bg-white">
+          <MyFormSubmitButton disabled={!dirty} />
+        </div>
+      )}
     </div>
   );
 };

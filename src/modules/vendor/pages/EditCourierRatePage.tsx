@@ -1,4 +1,5 @@
 import React, { useContext } from "react";
+import { Modal } from "antd";
 import { PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CourierRateContext } from "../context";
@@ -12,6 +13,18 @@ import { ICourierRate } from "interfaces";
 function EditCourierRatePage() {
   const { editHandler } = useContext(CourierRateContext);
   const { currentVendorId } = useAuthorization();
+  const confirmUpdate = () =>
+    new Promise<boolean>((resolve) => {
+      Modal.confirm({
+        title: "Confirm update",
+        content: "Are you sure you want to update this courier rate?",
+        centered: true,
+        okText: "Update",
+        cancelText: "Cancel",
+        onOk: () => resolve(true),
+        onCancel: () => resolve(false),
+      });
+    });
   const applyRateResponse = async (
     rate: ICourierRate,
     values: ICourierRateForm,
@@ -133,6 +146,10 @@ function EditCourierRatePage() {
       }
 
       const payload = mapPayloadToCourierRates(values);
+      if (payload?._id) {
+        const shouldUpdate = await confirmUpdate();
+        if (!shouldUpdate) return;
+      }
       await CourierRateFormik.validationSchema.validate(payload, {
         abortEarly: false,
       });
