@@ -57,11 +57,18 @@ export const SettingForm = {
         secretKey: values?.esewa?.secretKey,
       },
       aws: {
-        bucketName: values?.aws?.bucketName,
-        emailQueueUrl: values?.aws?.emailQueueUrl,
         key: values?.aws?.key,
         region: values?.aws?.region,
         secret: values?.aws?.secret,
+        s3: {
+          region: values?.aws?.s3?.region,
+          storageBucket: values?.aws?.s3?.storageBucket,
+        },
+        ses: {
+          otpEmailAddress: values?.aws?.ses?.otpEmailAddress,
+          region: values?.aws?.ses?.region,
+          systemEmailAddress: values?.aws?.ses?.systemEmailAddress,
+        },
       },
       socialMedia: {
         email: {
