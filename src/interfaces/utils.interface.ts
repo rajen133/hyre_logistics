@@ -85,11 +85,18 @@ export interface ISetting {
     referrerPoint: number;
   };
   aws: {
-    bucketName: string;
-    emailQueueUrl: string;
     key: string;
     region: string;
     secret: string;
+    s3: {
+      region: string;
+      storageBucket: string;
+    };
+    ses: {
+      otpEmailAddress: string;
+      region: string;
+      systemEmailAddress: string;
+    };
   };
   socialMedia: {
     email: {
