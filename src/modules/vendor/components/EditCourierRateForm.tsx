@@ -55,6 +55,7 @@ function EditCourierRateForm({
   const [hasHydratedVendor, setHasHydratedVendor] = useState(false);
   const lastHydratedKeyRef = useRef<string>("");
   const prevVendorRef = useRef<string | undefined>(undefined);
+  const hasFetchedRestrictedRef = useRef(false);
   const vendorParam = searchParams.get("vendor") || "";
   const countryParam = searchParams.get("country") || "";
   const deliveryParam = searchParams.get("delivery") || "";
@@ -141,9 +142,14 @@ function EditCourierRateForm({
     prevVendorRef.current = values?.vendor;
   }, [values?.vendor]);
   useEffect(() => {
-    if (restrictedGroups?.length) return;
+    if (restrictedGroups?.length) {
+      hasFetchedRestrictedRef.current = true;
+      return;
+    }
+    if (hasFetchedRestrictedRef.current) return;
+    hasFetchedRestrictedRef.current = true;
     fetchRestrictedGroupOptions();
-  }, [restrictedGroups?.length, fetchRestrictedGroupOptions]);
+  }, [restrictedGroups?.length]);
   useEffect(() => {
     if (isVendor) return;
     if (!vendorParam) return;
