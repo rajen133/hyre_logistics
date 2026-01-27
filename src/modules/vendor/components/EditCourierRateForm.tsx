@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useFormikContext } from "formik";
 import { useSearchParams } from "react-router-dom";
 import { MyButton, MyInput, MyTab } from "components";
@@ -45,12 +45,16 @@ function EditCourierRateForm({
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
   const viewOnly = forceView ?? isVendor;
+  const isEditMode = values?.mode === "update";
   const isViewMode = Boolean(forceView);
-  const canCreate = allowCreate ?? !isVendor;
-  const canManage = allowManage ?? !isVendor;
+  const canCreate = (allowCreate ?? !isVendor) && !isEditMode;
+  const canManage = (allowManage ?? !isVendor) && !isEditMode;
   const [isCountryInitialized, setIsCountryInitialized] = useState(false);
   const [isDeliveryInitialized, setIsDeliveryInitialized] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [hasHydratedVendor, setHasHydratedVendor] = useState(false);
+  const lastHydratedKeyRef = useRef<string>("");
+  const prevVendorRef = useRef<string | undefined>(undefined);
   const vendorParam = searchParams.get("vendor") || "";
   const countryParam = searchParams.get("country") || "";
   const deliveryParam = searchParams.get("delivery") || "";
@@ -67,6 +71,9 @@ function EditCourierRateForm({
           }
           next.set(key, value);
         });
+        if (next.toString() === prev.toString()) {
+          return prev;
+        }
         return next;
       },
       {
@@ -112,8 +119,26 @@ function EditCourierRateForm({
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
+      console.log("[CourierRate] vendor changed -> fetch list", { vendor: values?.vendor });
       await getListHandler({ vendor: values?.vendor });
     })();
+  }, [values?.vendor]);
+  useEffect(() => {
+    setIsCountryInitialized(false);
+    setIsDeliveryInitialized(false);
+    setIsHydrated(false);
+    if (prevVendorRef.current && prevVendorRef.current !== values?.vendor) {
+      lastHydratedKeyRef.current = "";
+      setCountryIndex("");
+      setDeliveryIndex("");
+      setFieldValue("activeCountryId", "");
+      setFieldValue("activeDeliveryTypeId", "");
+      updateSearchParams({
+        country: null,
+        delivery: null,
+      });
+    }
+    prevVendorRef.current = values?.vendor;
   }, [values?.vendor]);
   useEffect(() => {
     if (restrictedGroups?.length) return;
@@ -122,15 +147,22 @@ function EditCourierRateForm({
   useEffect(() => {
     if (isVendor) return;
     if (!vendorParam) return;
+    if (hasHydratedVendor) return;
     if (!vendors || vendors.length === 0) return;
     const vendorExists = vendors?.some((vendor) => vendor?._id === vendorParam);
+    console.log("[CourierRate] hydrate vendor from URL", {
+      vendorParam,
+      vendorExists,
+      currentVendor: values?.vendor,
+    });
     if (vendorExists) {
-      if (values?.vendor !== vendorParam) {
+      if (!values?.vendor) {
         setFieldValue("vendor", vendorParam);
+        setHasHydratedVendor(true);
       }
       return;
     }
-    if (values?.vendor) {
+    if (values?.vendor && values?.vendor === vendorParam) {
       setFieldValue("vendor", "");
     }
     setCountryIndex("");
@@ -140,20 +172,53 @@ function EditCourierRateForm({
       country: null,
       delivery: null,
     });
-  }, [vendorParam, vendors, viewOnly]);
+    setHasHydratedVendor(true);
+  }, [vendorParam, vendors, viewOnly, hasHydratedVendor]);
   useEffect(() => {
     (async () => {
-      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
-        await setFieldValue("country", []);
-        await setDeliveryIndex("");
-        await setCountryIndex("");
-        return;
-      }
       if (values?.country?.some((country) => country?.isNew)) {
+        if (lastHydratedKeyRef.current && lastHydratedKeyRef.current.startsWith(values?.vendor)) {
+          console.log("[CourierRate] skip list hydrate due to new country");
+          return;
+        }
+      }
+      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
+        console.log("[CourierRate] reset country list", {
+          vendor: values?.vendor,
+          isLoading,
+          hasLists: !!lists,
+          listCount: lists?.docs?.length || 0,
+          countryLength: values?.country?.length || 0,
+        });
+        if (values?.country?.some((country) => country?.isNew)) {
+          setIsCountryInitialized(true);
+          return;
+        }
+        lastHydratedKeyRef.current = "";
+        if ((values?.country || []).length > 0) {
+          await setFieldValue("country", []);
+        }
+        if (selectedDeliveryIndex !== "") {
+          await setDeliveryIndex("");
+        }
+        if (selectedCountryIndex !== "") {
+          await setCountryIndex("");
+        }
+        setIsCountryInitialized(true);
         return;
       }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
-      await setFieldValue("country", courierRateCountry);
+      const nextKey = `${values?.vendor}-${lists?.docs?.length || 0}-${
+        lists?.docs?.[0]?._id || ""
+      }`;
+      console.log("[CourierRate] hydrate country list", {
+        vendor: values?.vendor,
+        countryCount: courierRateCountry?.length || 0,
+      });
+      if (lastHydratedKeyRef.current !== nextKey) {
+        lastHydratedKeyRef.current = nextKey;
+        await setFieldValue("country", courierRateCountry);
+      }
       const parsedCountryIndex = resolveCountryIndex(countryParam, courierRateCountry || []);
       if (parsedCountryIndex !== null) {
         await setCountryIndex(String(parsedCountryIndex));
@@ -182,6 +247,14 @@ function EditCourierRateForm({
   useEffect(() => {
     if (!values?.vendor) return;
     if (!isHydrated) return;
+    console.log("[CourierRate] update URL params", {
+      vendor: values?.vendor,
+      selectedCountryIndex,
+      selectedDeliveryIndex,
+      activeCountryId: values?.activeCountryId,
+      activeDeliveryTypeId: values?.activeDeliveryTypeId,
+      mode: values?.mode,
+    });
     const nextCountry = selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
     const nextDelivery =
       selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
@@ -214,6 +287,11 @@ function EditCourierRateForm({
       if (selectedDeliveryIndex) {
         setDeliveryIndex("");
       }
+      console.log("[CourierRate] delivery init (no country)", {
+        selectedCountryIndex,
+        selectedDeliveryIndex,
+      });
+      setIsDeliveryInitialized(true);
       return;
     }
     const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
@@ -222,19 +300,30 @@ function EditCourierRateForm({
       if (!selectedDeliveryIndex) {
         setDeliveryIndex(String(parsedDeliveryIndex));
       }
+      console.log("[CourierRate] delivery init (from URL/index)", {
+        parsedDeliveryIndex,
+        selectedDeliveryIndex,
+      });
       setIsDeliveryInitialized(true);
       return;
     }
     if (deliveryParam) {
-      setDeliveryIndex("");
+      if (!selectedDeliveryIndex) {
+        setDeliveryIndex("");
+      }
       updateSearchParams({
-        delivery: null,
+        delivery: selectedDeliveryIndex || null,
+      });
+      console.log("[CourierRate] clear invalid delivery param", {
+        deliveryParam,
+        selectedDeliveryIndex,
       });
       setIsDeliveryInitialized(true);
       return;
     }
     if (!selectedDeliveryIndex && deliveryList?.length > 0) {
       setDeliveryIndex("0");
+      console.log("[CourierRate] default delivery index to 0");
       setIsDeliveryInitialized(true);
       return;
     }
@@ -251,7 +340,7 @@ function EditCourierRateForm({
   useEffect(() => {
     if (!modeParam) return;
     if (values?.mode) return;
-    const nextMode = ["view", "edit", "create"].includes(modeParam) ? modeParam : "view";
+    const nextMode = ["view", "update", "create"].includes(modeParam) ? modeParam : "view";
     setFieldValue("mode", nextMode);
   }, [modeParam, values?.mode]);
 
@@ -263,9 +352,17 @@ function EditCourierRateForm({
     const nextDeliveryId = getDeliveryId(selectedDelivery);
 
     if (values?.activeCountryId !== nextCountryId) {
+      console.log("[CourierRate] set activeCountryId", {
+        from: values?.activeCountryId,
+        to: nextCountryId,
+      });
       setFieldValue("activeCountryId", nextCountryId);
     }
     if (values?.activeDeliveryTypeId !== nextDeliveryId) {
+      console.log("[CourierRate] set activeDeliveryTypeId", {
+        from: values?.activeDeliveryTypeId,
+        to: nextDeliveryId,
+      });
       setFieldValue("activeDeliveryTypeId", nextDeliveryId);
     }
   }, [
@@ -280,6 +377,14 @@ function EditCourierRateForm({
   const selectedCountryDetails = useMemo(() => {
     return countryList?.[selectedCountryIndex] as ICountryShippingRateForm;
   }, [selectedCountryIndex, countryList]);
+  const hasNewCountry = useMemo(
+    () => values?.country?.some((country) => country?.isNew),
+    [values?.country]
+  );
+  const hasNewDelivery = useMemo(
+    () => selectedCountryDetails?.delivery?.some((delivery) => delivery?.isNew),
+    [selectedCountryDetails?.delivery]
+  );
 
   const onCreateNewCountry = async () => {
     const newCountry = [
@@ -302,7 +407,19 @@ function EditCourierRateForm({
     await setFieldValue("country", tempValues);
 
     if (selectedCountryIndex == String(index)) {
-      await setCountryIndex("");
+      const nextIndex = tempValues.length > 0 ? String(Math.max(0, index - 1)) : "";
+      await setCountryIndex(nextIndex);
+      if (nextIndex !== "") {
+        const nextCountry = tempValues[Number(nextIndex)];
+        await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
+        if (nextCountry?.delivery?.length > 0 && !nextCountry?.isNew) {
+          await setDeliveryIndex("0");
+        } else {
+          await setDeliveryIndex("");
+        }
+      } else {
+        await setDeliveryIndex("");
+      }
     }
   };
 
@@ -331,6 +448,7 @@ function EditCourierRateForm({
             inputType={"select"}
             name={"vendor"}
             isRequired
+            disabled={isEditMode}
             options={getVendorOptions(sortedVendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
           />
         </div>
@@ -352,42 +470,78 @@ function EditCourierRateForm({
           <MyTab
             activeTab={String(selectedCountryIndex)}
             setActiveTab={async (active) => {
+              if (isEditMode) return;
+              if (active === "add-country") {
+                await onCreateNewCountry();
+                return;
+              }
               await setCountryIndex(active);
-              await setDeliveryIndex("");
               const nextCountry = countryList?.[Number(active)];
               await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
+              updateSearchParams({
+                delivery: null,
+              });
+              if (nextCountry?.delivery?.length > 0 && !nextCountry?.isNew) {
+                await setDeliveryIndex("0");
+              } else {
+                await setDeliveryIndex("");
+              }
             }}
-            tabs={countryList?.map((e, key) => {
-              return {
-                label: (
-                  <div className={"flex items-center gap-2"}>
-                    {e?.destinationCountry && e?.sourceCountry ? (
-                      <div className={"flex items-center gap-2"}>
-                        <span>{capitalizeFirstLetter(e?.sourceCountry)?.toUpperCase()}</span>
-                        <span>to</span>
-                        <span>{capitalizeFirstLetter(e?.destinationCountry)?.toUpperCase()}</span>
-                      </div>
-                    ) : (
-                      <span>{`New ${key + 1}`}</span>
-                    )}
+            tabs={
+              countryList?.length
+                ? countryList?.map((e, key) => {
+                    return {
+                      label: (
+                        <div className={"flex items-center gap-2"}>
+                          {e?.destinationCountry && e?.sourceCountry ? (
+                            <div className={"flex items-center gap-2"}>
+                              <span>{capitalizeFirstLetter(e?.sourceCountry)?.toUpperCase()}</span>
+                              <span>to</span>
+                              <span>
+                                {capitalizeFirstLetter(e?.destinationCountry)?.toUpperCase()}
+                              </span>
+                            </div>
+                          ) : (
+                            <span>{`New ${key + 1}`}</span>
+                          )}
 
-                    {e?.isNew && (
-                      <div
-                        onClick={async (e) => {
-                          e?.stopPropagation();
-                          await onDeleteCountry(key);
-                        }}
-                        className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
-                      >
-                        <RemoveIcon className={"text-gray-500"} />
-                      </div>
-                    )}
-                  </div>
-                ),
-                key: String(key),
-              };
-            })}
+                          {e?.isNew && (
+                            <div
+                              onClick={async (e) => {
+                                e?.stopPropagation();
+                                if (isEditMode) return;
+                                await onDeleteCountry(key);
+                              }}
+                              className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
+                            >
+                              <RemoveIcon className={"text-gray-500"} />
+                            </div>
+                          )}
+                        </div>
+                      ),
+                      key: String(key),
+                    };
+                  })
+                : canCreate
+                  ? [
+                      {
+                        label: (
+                          <div className="flex items-center">
+                            <MyButton
+                              size="middle"
+                              name="Country"
+                              variant="outlined"
+                              iconType={AppIconType.ADD}
+                            />
+                          </div>
+                        ),
+                        key: "add-country",
+                      },
+                    ]
+                  : []
+            }
             tabBarExtraContent={
+              countryList?.length > 0 &&
               canCreate && (
                 <div className={"pb-1"}>
                   <MyButton
@@ -396,6 +550,7 @@ function EditCourierRateForm({
                     name={"Country"}
                     variant={"outlined"}
                     iconType={AppIconType.ADD}
+                    disabled={isEditMode || hasNewCountry}
                   />
                 </div>
               )
@@ -428,7 +583,7 @@ function EditCourierRateForm({
               <div className={"grid grid-cols-[250px_auto] gap-10"}>
                 <div>
                   <DeliveryTypeComponent
-                    allowCreate={canCreate}
+                    allowCreate={canCreate && !hasNewDelivery}
                     allowManage={canManage}
                     delivery={selectedCountryDetails?.delivery}
                     selectDeliveryType={(index, isNew) => {

@@ -1,44 +1,89 @@
-import React from "react";
-import { Form, Formik } from "formik";
+import React, { useContext } from "react";
+import { Form, Formik, useFormikContext } from "formik";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Modal } from "antd";
 import { MyButton, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CourierRateFormik } from "../helpers";
 import { useAuthorization } from "hooks";
-import ViewCourierRateForm from "../components/ViewCourierRateForm";
+import { EditCourierRateForm } from "../components";
+import { CourierRateContext } from "../context";
+import { ICourierRateForm, ICountryShippingRateForm } from "../interface";
+import { createCourierRateSubmitHandler } from "./courierRateSubmit";
 
 function ViewCourierRatePage() {
   const { currentVendorId, isVendor } = useAuthorization();
+  const { editHandler } = useContext(CourierRateContext);
   const navigate = useNavigate();
   const location = useLocation();
+  const confirmUpdate = () =>
+    new Promise<boolean>((resolve) => {
+      Modal.confirm({
+        title: "Confirm update",
+        content: "Are you sure you want to update this courier rate?",
+        centered: true,
+        okText: "Update",
+        cancelText: "Cancel",
+        onOk: () => resolve(true),
+        onCancel: () => resolve(false),
+      });
+    });
+  const onSubmit = createCourierRateSubmitHandler({ confirmUpdate, editHandler });
 
   return (
-    <PageTemplate
-      backLink={PageLinks.dashboard.more}
-      title={"Manage Courier Rate"}
-      titleRightChildren={
-        !isVendor ? (
-          <MyButton
-            name="Edit Rate"
-            onClick={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
-          />
-        ) : undefined
-      }
+    <Formik
+      enableReinitialize
+      initialValues={CourierRateFormik.initialValues({
+        vendor: currentVendorId,
+        mode: "view",
+      })}
+      onSubmit={onSubmit}
     >
-      <Formik
-        enableReinitialize
-        initialValues={CourierRateFormik.initialValues({
-          vendor: currentVendorId,
-          mode: "view",
-        })}
-        onSubmit={() => undefined}
+      <PageTemplate
+        backLink={PageLinks.dashboard.more}
+        title={"Manage Courier Rate"}
+        titleRightChildren={
+          !isVendor ? (
+            <CourierRateViewActions
+              onEdit={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
+            />
+          ) : undefined
+        }
       >
         <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-          <ViewCourierRateForm />
+          <CourierRateViewContent />
         </Form>
-      </Formik>
-    </PageTemplate>
+      </PageTemplate>
+    </Formik>
   );
 }
 
 export default ViewCourierRatePage;
+
+const CourierRateViewActions = ({ onEdit }: { onEdit: () => void }) => {
+  const { values } = useFormikContext<ICourierRateForm>();
+  const selectedCountry = values?.country?.[
+    values?.selectedCountryIndex
+  ] as ICountryShippingRateForm;
+  const selectedDelivery = selectedCountry?.delivery?.[values?.selectedDeliveryIndex];
+  const canEdit =
+    values?.mode === "view" && !!selectedCountry && !!selectedDelivery && !selectedDelivery?.isNew;
+
+  if (!canEdit) return null;
+  return <MyButton name="Edit Rate" onClick={onEdit} />;
+};
+
+const CourierRateViewContent = () => {
+  const { values } = useFormikContext<ICourierRateForm>();
+  const mode = values?.mode || "view";
+  const forceView = mode === "view";
+
+  return (
+    <EditCourierRateForm
+      forceView={forceView}
+      showVendorInput
+      allowCreate
+      allowManage={mode !== "update"}
+    />
+  );
+};

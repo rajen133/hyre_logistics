@@ -56,7 +56,14 @@ const DeliveryTypeComponent = ({
     await setFieldValue(`country.${countryIndex}.delivery`, tempValues);
 
     if (selectedDeliveryType == String(index)) {
-      await setFieldValue("selectedDeliveryIndex", "");
+      const nextIndex = tempValues.length > 0 ? String(Math.max(0, index - 1)) : "";
+      await setFieldValue("selectedDeliveryIndex", nextIndex);
+      if (nextIndex !== "") {
+        const nextDelivery = tempValues[Number(nextIndex)];
+        await setFieldValue("mode", nextDelivery?.isNew ? "create" : "view");
+      } else {
+        await setFieldValue("mode", "view");
+      }
     }
   };
 
@@ -70,11 +77,14 @@ const DeliveryTypeComponent = ({
           const carrierName = carrier?.name;
           return (
             <div
-              className={`flex items-center justify-between cursor-pointer py-1.5 ${
-                isSelected ? "text-blue-500" : ""
-              }`}
+              className={`flex items-center justify-between ${
+                allowManage === false ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+              } ${isSelected ? "text-blue-500" : ""}`}
               key={key}
-              onClick={() => selectDeliveryType(String(key), e?.isNew)}
+              onClick={() => {
+                if (allowManage === false) return;
+                selectDeliveryType(String(key), e?.isNew);
+              }}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="truncate">
@@ -136,8 +146,13 @@ const DeliveryTypeComponent = ({
         })}
         {allowCreate && (
           <div
-            className={`flex items-center gap-2 pb-2 border-b cursor-pointer text-sm `}
-            onClick={() => onAddDelivery()}
+            className={`flex items-center gap-2 pb-2 border-b text-sm ${
+              allowManage === false ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+            }`}
+            onClick={() => {
+              if (allowManage === false) return;
+              onAddDelivery();
+            }}
           >
             <AddIcon /> <span>New</span>
           </div>
