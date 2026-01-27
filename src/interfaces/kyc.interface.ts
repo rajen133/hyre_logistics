@@ -24,8 +24,8 @@ export interface IKyc extends IAuditMetadata {
 
   attemptedCount: number;
   customer: Partial<IUser>;
-  customerEmail?: string,
-  customerID?:string;
+  customerEmail?: string;
+  customerID?: string;
 
   gender: GenderEnum;
   dateOfBirth: Date;

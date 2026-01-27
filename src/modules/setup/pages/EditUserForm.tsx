@@ -46,15 +46,10 @@ function EditUserForm() {
   }
 
   return (
-    <PageTemplate
-      backLink={PageLinks.setup.users}
-      title={editId ? "Edit User" : "Create User"}
-    >
+    <PageTemplate backLink={PageLinks.setup.users} title={editId ? "Edit User" : "Create User"}>
       <Formik
         enableReinitialize
-        initialValues={UserFormik.initialValue(
-          editId ? mapAdminUserToForm(details) : {},
-        )}
+        initialValues={UserFormik.initialValue(editId ? mapAdminUserToForm(details) : {})}
         validationSchema={UserFormik.validationSchema}
         onSubmit={onSubmit}
       >
@@ -68,12 +63,7 @@ function EditUserForm() {
                 placeholder={"Eg: Hyre"}
                 isRequired
               />
-              <MyInput
-                name={"name.last"}
-                label={"Last Name"}
-                placeholder={"Eg: last"}
-                isRequired
-              />
+              <MyInput name={"name.last"} label={"Last Name"} placeholder={"Eg: last"} isRequired />
               <MyInput
                 name={"email"}
                 label={"Email"}

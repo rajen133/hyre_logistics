@@ -46,8 +46,7 @@ export interface IAdminUser {
   };
   isPrimaryUser: boolean;
   lastLoginAt: number;
-  isActive:boolean;
- 
+  isActive: boolean;
 }
 export interface IUserFormValues {
   _id?: string;
@@ -56,9 +55,8 @@ export interface IUserFormValues {
     last: string;
   };
   email: string;
-  role: string; 
+  role: string;
 }
-
 
 export interface IAddress {
   street: string;
