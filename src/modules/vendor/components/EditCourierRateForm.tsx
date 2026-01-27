@@ -18,6 +18,7 @@ import {
   getCountryOptions,
   getDeliveryTypeOptions,
   getIconsHandler,
+  getRestrictedGroupOptions,
   getVendorOptions,
 } from "utils";
 import { CourierRateContext } from "../context";
@@ -26,11 +27,16 @@ import {
   AppIconType,
   CourierRateType,
   ICourierRateCharge,
+  IRestrictedGroup,
+  IRestrictedItem,
   IVendor,
   VendorUserTypeEnum,
 } from "interfaces";
 import * as yup from "yup";
 import { useAuthorization } from "hooks";
+import { Api } from "services";
+import { ApiUrl } from "constant";
+import { RestrictedItemsDrawer } from "modules/order/components";
 
 const sortVendorsByName = (vendors: IVendor[] = []) => {
   return [...vendors].sort((a, b) => {
@@ -63,7 +69,8 @@ function EditCourierRateForm({
   };
 
   const {
-    options: { vendors },
+    options: { vendors, restrictedGroups },
+    handlers: { getRestrictedGroupOptions: fetchRestrictedGroupOptions },
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
   const viewOnly = forceView ?? isVendor;
@@ -136,6 +143,10 @@ function EditCourierRateForm({
       await getListHandler({ vendor: values?.vendor });
     })();
   }, [values?.vendor]);
+  useEffect(() => {
+    if (restrictedGroups?.length) return;
+    fetchRestrictedGroupOptions();
+  }, [restrictedGroups?.length, fetchRestrictedGroupOptions]);
   useEffect(() => {
     if (isVendor) return;
     if (!vendorParam) return;
@@ -487,7 +498,8 @@ const InputFormComponent = ({
 }) => {
   const { values, dirty } = useFormikContext<ICourierRateForm>();
   const {
-    options: { deliveryTypes, carriers },
+    options: { deliveryTypes, carriers, restrictedGroups },
+    optionObject: { restrictedGroupObject },
   } = useContext(OptionContext);
   const selectedCountryDetail = useMemo(() => {
     return values?.country?.[countryIndex] as ICountryShippingRateForm;
@@ -540,6 +552,12 @@ const InputFormComponent = ({
       };
     });
   }, [carriers]);
+  const restrictedGroupOptions = useMemo(
+    () => getRestrictedGroupOptions(restrictedGroups),
+    [restrictedGroups]
+  );
+  const restrictedGroupIds =
+    (selectedDeliveryDetail?.restrictedGroupIds || [])?.filter(Boolean) || [];
 
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">
@@ -598,6 +616,22 @@ const InputFormComponent = ({
               placeholder="Max"
             />
           </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm">Restricted Groups</span>
+            <RestrictedItemsDrawerTrigger
+              groupIds={restrictedGroupIds}
+              groupObject={restrictedGroupObject}
+            />
+          </div>
+          <MyInput
+            inputType="select"
+            name={`${formIndexName}.restrictedGroupIds`}
+            disabled={viewOnly}
+            options={restrictedGroupOptions}
+            placeholder="Select restricted groups"
+          />
         </div>
       </div>
 
@@ -962,6 +996,94 @@ const ReadOnlyField = ({ label, value }: { label: string; value?: string | numbe
   );
 };
 
+type RestrictedGroupSummary = {
+  groupId?: string;
+  groupName: string;
+  groupDescription?: string;
+  items: IRestrictedItem[];
+};
+
+const normalizeRestrictedItemsResponse = (
+  groupId: string,
+  groupMeta: IRestrictedGroup | undefined,
+  data: any
+): RestrictedGroupSummary => {
+  const rawItems = Array.isArray(data)
+    ? data
+    : data?.docs || data?.data || data?.items || data?.restrictedItems || [];
+  const group = data?.group || data?.restrictedGroup || data?.groupDetails || groupMeta;
+  return {
+    groupId,
+    groupName: group?.name || groupMeta?.name || "Restricted Items",
+    groupDescription: group?.description || groupMeta?.description,
+    items: Array.isArray(rawItems) ? rawItems : [],
+  };
+};
+
+const RestrictedItemsDrawerTrigger = ({
+  groupIds = [],
+  groupObject,
+  disabled,
+}: {
+  groupIds?: string[];
+  groupObject?: Record<string, IRestrictedGroup>;
+  disabled?: boolean;
+}) => {
+  const { getApi } = Api();
+  const [open, setOpen] = useState(false);
+  const [restrictedGroups, setRestrictedGroups] = useState<RestrictedGroupSummary[]>([]);
+  const groupIdsKey = useMemo(() => (groupIds || []).filter(Boolean).join("|"), [groupIds]);
+  const hasGroups = groupIds?.length > 0;
+
+  useEffect(() => {
+    if (!open) return;
+    const safeGroupIds = (groupIds || []).filter(Boolean);
+    if (!safeGroupIds.length) {
+      setRestrictedGroups([]);
+      return;
+    }
+    let isActive = true;
+    const fetchItems = async () => {
+      const results = await Promise.all(
+        safeGroupIds.map(async (groupId) => {
+          try {
+            const res = await getApi(ApiUrl.restrictedGroup.get_items(groupId));
+            const data = res?.data ?? res;
+            return normalizeRestrictedItemsResponse(groupId, groupObject?.[groupId], data);
+          } catch (err) {
+            return normalizeRestrictedItemsResponse(groupId, groupObject?.[groupId], []);
+          }
+        })
+      );
+      if (isActive) {
+        setRestrictedGroups(results.filter(Boolean));
+      }
+    };
+    fetchItems();
+    return () => {
+      isActive = false;
+    };
+  }, [open, groupIdsKey]);
+
+  return (
+    <>
+      <MyButton
+        size="small"
+        variant="outlined"
+        title="View restricted items"
+        iconType={AppIconType.INFO}
+        disabled={!hasGroups || disabled}
+        onClick={() => setOpen(true)}
+      />
+      <RestrictedItemsDrawer
+        open={open}
+        onClose={() => setOpen(false)}
+        restrictedGroups={restrictedGroups}
+      />
+    </>
+  );
+};
+
 const CourierRateViewDetails = ({
   countryIndex,
   deliveryTypeIndex,
@@ -972,7 +1094,7 @@ const CourierRateViewDetails = ({
   const { values } = useFormikContext<ICourierRateForm>();
   const {
     options: { carriers },
-    optionObject: { deliveryTypeObject },
+    optionObject: { deliveryTypeObject, restrictedGroupObject },
   } = useContext(OptionContext);
   const selectedCountryDetail = useMemo(() => {
     return values?.country?.[countryIndex] as ICountryShippingRateForm;
@@ -985,6 +1107,16 @@ const CourierRateViewDetails = ({
   }, [carriers, selectedDeliveryDetail?.carrierId]);
   const deliveryTypeName = deliveryTypeObject?.[selectedDeliveryDetail?.deliveryType]?.name || "-";
   const rateSlab = selectedDeliveryDetail?.rateSlab || [];
+  const restrictedGroupNames = useMemo(() => {
+    const ids = selectedDeliveryDetail?.restrictedGroupIds || [];
+    if (!ids?.length) return "-";
+    return ids
+      .map((groupId) => restrictedGroupObject?.[groupId]?.name || groupId)
+      .filter(Boolean)
+      .join(", ");
+  }, [restrictedGroupObject, selectedDeliveryDetail?.restrictedGroupIds]);
+  const restrictedGroupIds =
+    (selectedDeliveryDetail?.restrictedGroupIds || [])?.filter(Boolean) || [];
 
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">
@@ -1007,6 +1139,18 @@ const CourierRateViewDetails = ({
               : "-"
           }
         />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-sans mb-1">Restricted Groups</span>
+            <RestrictedItemsDrawerTrigger
+              groupIds={restrictedGroupIds}
+              groupObject={restrictedGroupObject}
+            />
+          </div>
+          <div className="px-3 py-2 rounded-md border bg-gray-50 text-gray-800">
+            {restrictedGroupNames}
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
