@@ -79,6 +79,7 @@ export const CourierRateFormik = {
     baseChargeCommission: values?.baseChargeCommission,
     estimatedDeliveryTimeMin: values?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: values?.estimatedDeliveryTimeMax,
+    perPackageMaxWeight: values?.perPackageMaxWeight,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
     restrictedGroupIds: values?.restrictedGroupIds || [],
@@ -117,6 +118,13 @@ export const CourierRateFormik = {
     delivery: yup.array().of(yup.object().shape({})),
     baseCharge: yup.number().min(0, " ").required(" "),
     baseChargeCommission: yup.number().min(0, " ").required(" "),
+    perPackageMaxWeight: yup
+      .number()
+      .transform((value, originalValue) =>
+        originalValue === "" || originalValue === null ? undefined : value
+      )
+      .min(0, " ")
+      .required(" "),
     estimatedDeliveryTimeMin: yup
       .number()
       .transform((value, originalValue) =>
@@ -138,6 +146,7 @@ export const CourierRateFormik = {
         if (minValue === undefined || minValue === null) return schema;
         return schema.moreThan(minValue, " ");
       }),
+
     deliveryType: yup.string().required(" "),
     carrierId: yup
       .string()
@@ -177,7 +186,7 @@ export const mapCourierRatesToPayload = (
         baseChargeCommission: rate?.baseChargeCommission,
         estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
         estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
-        restrictedGroupIds: rate?.restrictedGroupIds || [],
+        perPackageMaxWeight: rate?.perPackageMaxWeight,
       });
     } else {
       // If destination country does not exist, create a new entry
@@ -193,6 +202,7 @@ export const mapCourierRatesToPayload = (
             baseChargeCommission: rate?.baseChargeCommission,
             estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
             estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
+            perPackageMaxWeight: rate?.perPackageMaxWeight,
             rateSlab: rate?.rateSlab,
             benefits: rate?.benefits,
             restrictedGroupIds: rate?.restrictedGroupIds || [],
@@ -225,6 +235,7 @@ export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICo
     baseCharge: selectedDelivery?.baseCharge,
     estimatedDeliveryTimeMin: selectedDelivery?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: selectedDelivery?.estimatedDeliveryTimeMax,
+    perPackageMaxWeight: Number(selectedDelivery?.perPackageMaxWeight),
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
     restrictedGroupIds: selectedDelivery?.restrictedGroupIds || [],
