@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal } from "antd";
+import { Modal, type ButtonProps } from "antd";
 
 export interface ConfirmOptions {
   title?: ReactNode;
@@ -8,6 +8,8 @@ export interface ConfirmOptions {
   cancelText?: string;
   onOk?: () => void | Promise<void>;
   onCancel?: () => void;
+  okButtonProps?: ButtonProps;
+  cancelButtonProps?: ButtonProps;
 }
 
 function MyConfirm({
@@ -17,6 +19,8 @@ function MyConfirm({
   cancelText,
   onOk,
   onCancel,
+  okButtonProps,
+  cancelButtonProps,
 }: ConfirmOptions) {
   return Modal.confirm({
     title: title ?? "Are you sure?",
@@ -26,6 +30,8 @@ function MyConfirm({
     centered: true,
     onOk,
     onCancel,
+    okButtonProps,
+    cancelButtonProps,
   });
 }
 
