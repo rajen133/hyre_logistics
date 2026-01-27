@@ -1,6 +1,14 @@
 import React, { useContext, useMemo, useState } from "react";
 import { Form, Formik, useFormikContext } from "formik";
-import { MyFormSubmitButton, MyInput, MyModal, MyMoreOption } from "components";
+import { Tooltip } from "antd";
+import {
+  CourierIcon,
+  MyFormSubmitButton,
+  MyInput,
+  MyModal,
+  MyMoreOption,
+  ViewFile,
+} from "components";
 import { OptionContext } from "context";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik } from "../helpers";
@@ -41,6 +49,7 @@ const DeliveryTypeComponent = ({
   allowManage,
 }: DeliveryTypeComponentProps) => {
   const {
+    options: { carriers },
     optionObject: { deliveryTypeObject },
   } = useContext(OptionContext);
   const { deleteHandler, getListHandler } = useContext(CourierRateContext);
@@ -78,6 +87,8 @@ const DeliveryTypeComponent = ({
       <div className={"flex flex-col gap-2 px-2"}>
         {delivery?.map((e, key) => {
           const isSelected = String(key) == selectedDeliveryType;
+          const carrier = carriers?.find((item) => item?._id === e?.carrierId);
+          const carrierName = carrier?.name;
           return (
             <div
               className={` flex items-center justify-between  cursor-pointer  ${
@@ -86,7 +97,26 @@ const DeliveryTypeComponent = ({
               key={key}
               onClick={() => selectDeliveryType(String(key), e?.isNew)}
             >
-              {e?.deliveryType ? deliveryTypeObject?.[e?.deliveryType]?.name : `New ${key + 1}`}
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="truncate">
+                  {e?.deliveryType ? deliveryTypeObject?.[e?.deliveryType]?.name : `New ${key + 1}`}
+                </span>
+                {carrierName && (
+                  <Tooltip title={carrierName} placement="top">
+                    <span className="inline-flex items-center justify-center h-5 w-5 rounded-full border border-gray-200 bg-gray-50 overflow-hidden">
+                      {carrier?.logo ? (
+                        <ViewFile
+                          className="h-full w-full object-cover"
+                          name={[carrier?.logo]}
+                          canPreview={false}
+                        />
+                      ) : (
+                        <CourierIcon />
+                      )}
+                    </span>
+                  </Tooltip>
+                )}
+              </div>
               {e?.isNew && allowManage ? (
                 <div
                   onClick={async (event) => {
