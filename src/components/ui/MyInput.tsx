@@ -129,9 +129,15 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
             }}
             onChange={(e) => {
               const value = normalizeDecimalInput(e.target.value, 2);
-              if (Number(value) > MAX_NUMBER_VALUE) return; // block if exceeds max
+              if (value === "") {
+                handleChange("");
+                return;
+              }
+              const numericValue = Number(value);
+              if (Number.isNaN(numericValue)) return;
+              if (numericValue > MAX_NUMBER_VALUE) return; // block if exceeds max
 
-              handleChange(value);
+              handleChange(numericValue);
             }}
           />
         );
@@ -254,11 +260,13 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
       case "switch":
         return (
           <Switch
-            className={"bg-gray-100"}
-            value={!!field?.value}
+            className={props?.className || "bg-gray-100"}
+            style={{ width: "fit-content", ...(props?.style || {}) }}
+            checked={!!field?.value}
             onChange={(checked) => {
               handleChange(checked);
             }}
+            size={inputSize === "small" ? "small" : "default"}
           />
         );
       case "phone":

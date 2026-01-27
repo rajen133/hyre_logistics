@@ -1,4 +1,5 @@
 import type { FieldConfig } from "formik";
+import type { TextAreaProps } from "antd/es/input";
 import React from "react";
 import { CountryType, ISelectOption } from "interfaces";
 import { boolean } from "yup";
@@ -12,7 +13,7 @@ export interface IInput extends FormikInputType {
   otpLength?: number;
   minDate?: string;
   maxDate?: string;
-  autoSize?: boolean; // text area input to adjust its height.
+  autoSize?: TextAreaProps["autoSize"]; // text area input to adjust its height.
   variant?: "borderless" | "outlined" | "filled" | "underlined";
   inputType?:
     | "text"

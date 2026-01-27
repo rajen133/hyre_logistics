@@ -16,12 +16,14 @@ const CustomerPage = lazy(() => import("./CustomerPage"));
 const CommodityPage = lazy(() => import("./CommodityPage"));
 const EditCommodityPage = lazy(() => import("./EditCommodityPage"));
 const EditSettingPage = lazy(() => import("./EditSettingPage"));
+const RestrictedGroupPage = lazy(() => import("./RestrictedGroupPage"));
 
 export {
   EditSettingPage,
   CommodityPage,
   EditCommodityPage,
   CustomerPage,
+  RestrictedGroupPage,
   UserPage,
   EditUserForm,
   EditCouponPage,

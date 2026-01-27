@@ -9,8 +9,9 @@ export interface ICourierDeliveryRateForm {
   estimatedDeliveryTimeMin: number;
   estimatedDeliveryTimeMax: number;
   isNew?: boolean;
-  benefits: string[];
+  benefits?: string[];
   rateSlab: ICourierRateCharge[];
+  restrictedGroupIds?: string[];
 }
 
 export interface ICountryShippingRateForm {
@@ -21,6 +22,7 @@ export interface ICountryShippingRateForm {
 }
 export interface ICourierRateForm {
   vendor: string;
+  benefits: string[];
   selectedCountryIndex: string;
   selectedDeliveryIndex: string;
   activeCountryId?: string;

@@ -14,6 +14,7 @@ import {
   KycStatusEnum,
   PackageStatusEnum,
   VendorUserTypeEnum,
+  IRestrictedGroup,
 } from "interfaces";
 import { capitalizeFirstLetter } from "./Utils";
 
@@ -41,6 +42,14 @@ export const getBadgeOptions = (options: IBadge[]): ISelectOption[] => {
   });
 };
 export const getCarrierOptions = (options: CarrierInterface[]): ISelectOption[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?._id,
+    };
+  });
+};
+export const getRestrictedGroupOptions = (options: IRestrictedGroup[]): ISelectOption[] => {
   return options?.map((e) => {
     return {
       label: e?.name,

@@ -1,53 +1,30 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
-import { FieldArray, Form, Formik, useFormikContext } from "formik";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useFormikContext } from "formik";
 import { useSearchParams } from "react-router-dom";
-import {
-  MyButton,
-  MyFormSubmitButton,
-  MyInput,
-  MyModal,
-  MyMoreOption,
-  MyTab,
-  MyVirtualizeTable,
-  ViewFile,
-} from "components";
+import { MyButton, MyInput, MyTab } from "components";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
 import { OptionContext } from "context";
-import {
-  capitalizeFirstLetter,
-  getCountryOptions,
-  getDeliveryTypeOptions,
-  getIconsHandler,
-  getVendorOptions,
-} from "utils";
+import { capitalizeFirstLetter, getCountryOptions, getIconsHandler, getVendorOptions } from "utils";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik, mapCourierRatesToPayload } from "../helpers";
-import {
-  AppIconType,
-  CourierRateType,
-  ICourierRateCharge,
-  IVendor,
-  VendorUserTypeEnum,
-} from "interfaces";
-import * as yup from "yup";
+import { AppIconType, VendorUserTypeEnum } from "interfaces";
 import { useAuthorization } from "hooks";
-
-const sortVendorsByName = (vendors: IVendor[] = []) => {
-  return [...vendors].sort((a, b) => {
-    const aName = (a?.legalName || a?.name || "").toString();
-    const bName = (b?.legalName || b?.name || "").toString();
-    return aName.localeCompare(bName, undefined, { sensitivity: "base" });
-  });
-};
+import DeliveryTypeComponent from "./CourierRateDeliveryTypeList";
+import CourierRateInputForm from "./CourierRateInputForm";
+import CourierRateViewDetails from "./CourierRateViewDetails";
+import ReadOnlyField from "./ReadOnlyField";
+import { sortVendorsByName } from "./courierRateFormUtils";
 
 function EditCourierRateForm({
   forceView,
-  showEditCta,
-  onEdit,
+  showVendorInput = true,
+  allowCreate,
+  allowManage,
 }: {
   forceView?: boolean;
-  showEditCta?: boolean;
-  onEdit?: () => void;
+  showVendorInput?: boolean;
+  allowCreate?: boolean;
+  allowManage?: boolean;
 }) {
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const { isVendor } = useAuthorization();
@@ -63,36 +40,46 @@ function EditCourierRateForm({
   };
 
   const {
-    options: { vendors },
+    options: { vendors, restrictedGroups },
+    handlers: { getRestrictedGroupOptions: fetchRestrictedGroupOptions },
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
   const viewOnly = forceView ?? isVendor;
+  const isEditMode = values?.mode === "update";
   const isViewMode = Boolean(forceView);
-  const canCreate = !isVendor;
+  const canCreate = (allowCreate ?? !isVendor) && !isEditMode;
+  const canManage = (allowManage ?? !isVendor) && !isEditMode;
   const [isCountryInitialized, setIsCountryInitialized] = useState(false);
   const [isDeliveryInitialized, setIsDeliveryInitialized] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [hasHydratedVendor, setHasHydratedVendor] = useState(false);
+  const lastHydratedKeyRef = useRef<string>("");
+  const prevVendorRef = useRef<string | undefined>(undefined);
   const vendorParam = searchParams.get("vendor") || "";
   const countryParam = searchParams.get("country") || "";
   const deliveryParam = searchParams.get("delivery") || "";
   const modeParam = searchParams.get("mode") || "";
 
-  const updateSearchParams = (
-    updates: Record<string, string | null | undefined>,
-  ) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      Object.entries(updates).forEach(([key, value]) => {
-        if (!value) {
-          next.delete(key);
-          return;
+  const updateSearchParams = (updates: Record<string, string | null | undefined>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(updates).forEach(([key, value]) => {
+          if (!value) {
+            next.delete(key);
+            return;
+          }
+          next.set(key, value);
+        });
+        if (next.toString() === prev.toString()) {
+          return prev;
         }
-        next.set(key, value);
-      });
-      return next;
-    }, {
-      replace: true,
-    });
+        return next;
+      },
+      {
+        replace: true,
+      }
+    );
   };
 
   const parseIndex = (value: string, max: number) => {
@@ -111,52 +98,71 @@ function EditCourierRateForm({
     return delivery?._id || delivery?.deliveryType || "";
   };
 
-  const resolveCountryIndex = (
-    value: string,
-    countries: ICountryShippingRateForm[],
-  ) => {
+  const resolveCountryIndex = (value: string, countries: ICountryShippingRateForm[]) => {
     const parsed = parseIndex(value, countries?.length || 0);
     if (parsed !== null) return parsed;
     if (!value) return null;
-    const byDestination = countries?.findIndex(
-      (country) => country?.destinationCountry === value,
-    );
+    const byDestination = countries?.findIndex((country) => country?.destinationCountry === value);
     return byDestination >= 0 ? byDestination : null;
   };
 
-  const resolveDeliveryIndex = (
-    value: string,
-    deliveryList: ICourierDeliveryRateForm[],
-  ) => {
+  const resolveDeliveryIndex = (value: string, deliveryList: ICourierDeliveryRateForm[]) => {
     const parsed = parseIndex(value, deliveryList?.length || 0);
     if (parsed !== null) return parsed;
     if (!value) return null;
     const byId = deliveryList?.findIndex((delivery) => delivery?._id === value);
     if (byId >= 0) return byId;
-    const byType = deliveryList?.findIndex(
-      (delivery) => delivery?.deliveryType === value,
-    );
+    const byType = deliveryList?.findIndex((delivery) => delivery?.deliveryType === value);
     return byType >= 0 ? byType : null;
   };
 
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
+      console.log("[CourierRate] vendor changed -> fetch list", { vendor: values?.vendor });
       await getListHandler({ vendor: values?.vendor });
     })();
   }, [values?.vendor]);
   useEffect(() => {
+    setIsCountryInitialized(false);
+    setIsDeliveryInitialized(false);
+    setIsHydrated(false);
+    if (prevVendorRef.current && prevVendorRef.current !== values?.vendor) {
+      lastHydratedKeyRef.current = "";
+      setCountryIndex("");
+      setDeliveryIndex("");
+      setFieldValue("activeCountryId", "");
+      setFieldValue("activeDeliveryTypeId", "");
+      updateSearchParams({
+        country: null,
+        delivery: null,
+      });
+    }
+    prevVendorRef.current = values?.vendor;
+  }, [values?.vendor]);
+  useEffect(() => {
+    if (restrictedGroups?.length) return;
+    fetchRestrictedGroupOptions();
+  }, [restrictedGroups?.length, fetchRestrictedGroupOptions]);
+  useEffect(() => {
     if (isVendor) return;
     if (!vendorParam) return;
+    if (hasHydratedVendor) return;
     if (!vendors || vendors.length === 0) return;
     const vendorExists = vendors?.some((vendor) => vendor?._id === vendorParam);
+    console.log("[CourierRate] hydrate vendor from URL", {
+      vendorParam,
+      vendorExists,
+      currentVendor: values?.vendor,
+    });
     if (vendorExists) {
-      if (values?.vendor !== vendorParam) {
+      if (!values?.vendor) {
         setFieldValue("vendor", vendorParam);
+        setHasHydratedVendor(true);
       }
       return;
     }
-    if (values?.vendor) {
+    if (values?.vendor && values?.vendor === vendorParam) {
       setFieldValue("vendor", "");
     }
     setCountryIndex("");
@@ -166,24 +172,54 @@ function EditCourierRateForm({
       country: null,
       delivery: null,
     });
-  }, [vendorParam, vendors, viewOnly]);
+    setHasHydratedVendor(true);
+  }, [vendorParam, vendors, viewOnly, hasHydratedVendor]);
   useEffect(() => {
     (async () => {
-      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
-        await setFieldValue("country", []);
-        await setDeliveryIndex("");
-        await setCountryIndex("");
-        return;
-      }
       if (values?.country?.some((country) => country?.isNew)) {
+        if (lastHydratedKeyRef.current && lastHydratedKeyRef.current.startsWith(values?.vendor)) {
+          console.log("[CourierRate] skip list hydrate due to new country");
+          return;
+        }
+      }
+      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
+        console.log("[CourierRate] reset country list", {
+          vendor: values?.vendor,
+          isLoading,
+          hasLists: !!lists,
+          listCount: lists?.docs?.length || 0,
+          countryLength: values?.country?.length || 0,
+        });
+        if (values?.country?.some((country) => country?.isNew)) {
+          setIsCountryInitialized(true);
+          return;
+        }
+        lastHydratedKeyRef.current = "";
+        if ((values?.country || []).length > 0) {
+          await setFieldValue("country", []);
+        }
+        if (selectedDeliveryIndex !== "") {
+          await setDeliveryIndex("");
+        }
+        if (selectedCountryIndex !== "") {
+          await setCountryIndex("");
+        }
+        setIsCountryInitialized(true);
         return;
       }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
-      await setFieldValue("country", courierRateCountry);
-      const parsedCountryIndex = resolveCountryIndex(
-        countryParam,
-        courierRateCountry || [],
-      );
+      const nextKey = `${values?.vendor}-${lists?.docs?.length || 0}-${
+        lists?.docs?.[0]?._id || ""
+      }`;
+      console.log("[CourierRate] hydrate country list", {
+        vendor: values?.vendor,
+        countryCount: courierRateCountry?.length || 0,
+      });
+      if (lastHydratedKeyRef.current !== nextKey) {
+        lastHydratedKeyRef.current = nextKey;
+        await setFieldValue("country", courierRateCountry);
+      }
+      const parsedCountryIndex = resolveCountryIndex(countryParam, courierRateCountry || []);
       if (parsedCountryIndex !== null) {
         await setCountryIndex(String(parsedCountryIndex));
         setIsCountryInitialized(true);
@@ -211,8 +247,15 @@ function EditCourierRateForm({
   useEffect(() => {
     if (!values?.vendor) return;
     if (!isHydrated) return;
-    const nextCountry =
-      selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
+    console.log("[CourierRate] update URL params", {
+      vendor: values?.vendor,
+      selectedCountryIndex,
+      selectedDeliveryIndex,
+      activeCountryId: values?.activeCountryId,
+      activeDeliveryTypeId: values?.activeDeliveryTypeId,
+      mode: values?.mode,
+    });
+    const nextCountry = selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
     const nextDelivery =
       selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
     updateSearchParams({
@@ -239,48 +282,53 @@ function EditCourierRateForm({
   const sortedVendors = useMemo(() => sortVendorsByName(vendors), [vendors]);
 
   useEffect(() => {
-    const parsedCountryIndex = parseIndex(
-      selectedCountryIndex || "",
-      countryList?.length || 0,
-    );
+    const parsedCountryIndex = parseIndex(selectedCountryIndex || "", countryList?.length || 0);
     if (parsedCountryIndex === null) {
       if (selectedDeliveryIndex) {
         setDeliveryIndex("");
       }
+      console.log("[CourierRate] delivery init (no country)", {
+        selectedCountryIndex,
+        selectedDeliveryIndex,
+      });
+      setIsDeliveryInitialized(true);
       return;
     }
     const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
-    const parsedDeliveryIndex = resolveDeliveryIndex(
-      deliveryParam,
-      deliveryList || [],
-    );
+    const parsedDeliveryIndex = resolveDeliveryIndex(deliveryParam, deliveryList || []);
     if (parsedDeliveryIndex !== null) {
       if (!selectedDeliveryIndex) {
         setDeliveryIndex(String(parsedDeliveryIndex));
       }
+      console.log("[CourierRate] delivery init (from URL/index)", {
+        parsedDeliveryIndex,
+        selectedDeliveryIndex,
+      });
       setIsDeliveryInitialized(true);
       return;
     }
     if (deliveryParam) {
-      setDeliveryIndex("");
+      if (!selectedDeliveryIndex) {
+        setDeliveryIndex("");
+      }
       updateSearchParams({
-        delivery: null,
+        delivery: selectedDeliveryIndex || null,
+      });
+      console.log("[CourierRate] clear invalid delivery param", {
+        deliveryParam,
+        selectedDeliveryIndex,
       });
       setIsDeliveryInitialized(true);
       return;
     }
     if (!selectedDeliveryIndex && deliveryList?.length > 0) {
       setDeliveryIndex("0");
+      console.log("[CourierRate] default delivery index to 0");
       setIsDeliveryInitialized(true);
       return;
     }
     setIsDeliveryInitialized(true);
-  }, [
-    countryList,
-    selectedCountryIndex,
-    deliveryParam,
-    selectedDeliveryIndex,
-  ]);
+  }, [countryList, selectedCountryIndex, deliveryParam, selectedDeliveryIndex]);
 
   useEffect(() => {
     if (!values?.vendor) return;
@@ -292,7 +340,7 @@ function EditCourierRateForm({
   useEffect(() => {
     if (!modeParam) return;
     if (values?.mode) return;
-    const nextMode = ["view", "edit", "create"].includes(modeParam) ? modeParam : "view";
+    const nextMode = ["view", "update", "create"].includes(modeParam) ? modeParam : "view";
     setFieldValue("mode", nextMode);
   }, [modeParam, values?.mode]);
 
@@ -304,9 +352,17 @@ function EditCourierRateForm({
     const nextDeliveryId = getDeliveryId(selectedDelivery);
 
     if (values?.activeCountryId !== nextCountryId) {
+      console.log("[CourierRate] set activeCountryId", {
+        from: values?.activeCountryId,
+        to: nextCountryId,
+      });
       setFieldValue("activeCountryId", nextCountryId);
     }
     if (values?.activeDeliveryTypeId !== nextDeliveryId) {
+      console.log("[CourierRate] set activeDeliveryTypeId", {
+        from: values?.activeDeliveryTypeId,
+        to: nextDeliveryId,
+      });
       setFieldValue("activeDeliveryTypeId", nextDeliveryId);
     }
   }, [
@@ -321,6 +377,14 @@ function EditCourierRateForm({
   const selectedCountryDetails = useMemo(() => {
     return countryList?.[selectedCountryIndex] as ICountryShippingRateForm;
   }, [selectedCountryIndex, countryList]);
+  const hasNewCountry = useMemo(
+    () => values?.country?.some((country) => country?.isNew),
+    [values?.country]
+  );
+  const hasNewDelivery = useMemo(
+    () => selectedCountryDetails?.delivery?.some((delivery) => delivery?.isNew),
+    [selectedCountryDetails?.delivery]
+  );
 
   const onCreateNewCountry = async () => {
     const newCountry = [
@@ -343,7 +407,19 @@ function EditCourierRateForm({
     await setFieldValue("country", tempValues);
 
     if (selectedCountryIndex == String(index)) {
-      await setCountryIndex("");
+      const nextIndex = tempValues.length > 0 ? String(Math.max(0, index - 1)) : "";
+      await setCountryIndex(nextIndex);
+      if (nextIndex !== "") {
+        const nextCountry = tempValues[Number(nextIndex)];
+        await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
+        if (nextCountry?.delivery?.length > 0 && !nextCountry?.isNew) {
+          await setDeliveryIndex("0");
+        } else {
+          await setDeliveryIndex("");
+        }
+      } else {
+        await setDeliveryIndex("");
+      }
     }
   };
 
@@ -364,7 +440,7 @@ function EditCourierRateForm({
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
   return (
     <div className={"flex flex-col gap-5 "}>
-      {!isVendor && (
+      {!isVendor && showVendorInput && (
         <div className={"grid grid-cols-3 gap-5 items-start"}>
           <MyInput
             label={"Vendor"}
@@ -372,7 +448,20 @@ function EditCourierRateForm({
             inputType={"select"}
             name={"vendor"}
             isRequired
+            disabled={isEditMode}
             options={getVendorOptions(sortedVendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
+          />
+        </div>
+      )}
+      {!isVendor && !showVendorInput && (
+        <div className={"grid grid-cols-3 gap-5 items-start"}>
+          <ReadOnlyField
+            label="Vendor"
+            value={
+              sortedVendors?.find((vendor) => vendor?._id === values?.vendor)?.legalName ||
+              sortedVendors?.find((vendor) => vendor?._id === values?.vendor)?.name ||
+              "-"
+            }
           />
         </div>
       )}
@@ -381,42 +470,78 @@ function EditCourierRateForm({
           <MyTab
             activeTab={String(selectedCountryIndex)}
             setActiveTab={async (active) => {
+              if (isEditMode) return;
+              if (active === "add-country") {
+                await onCreateNewCountry();
+                return;
+              }
               await setCountryIndex(active);
-              await setDeliveryIndex("");
               const nextCountry = countryList?.[Number(active)];
               await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
+              updateSearchParams({
+                delivery: null,
+              });
+              if (nextCountry?.delivery?.length > 0 && !nextCountry?.isNew) {
+                await setDeliveryIndex("0");
+              } else {
+                await setDeliveryIndex("");
+              }
             }}
-            tabs={countryList?.map((e, key) => {
-              return {
-                label: (
-                  <div className={"flex items-center gap-2"}>
-                    {e?.destinationCountry && e?.sourceCountry ? (
-                      <div className={"flex items-center gap-2"}>
-                        <span>{capitalizeFirstLetter(e?.sourceCountry)?.toUpperCase()}</span>
-                        <span>to</span>
-                        <span>{capitalizeFirstLetter(e?.destinationCountry)?.toUpperCase()}</span>
-                      </div>
-                    ) : (
-                      <span>{`New ${key + 1}`}</span>
-                    )}
+            tabs={
+              countryList?.length
+                ? countryList?.map((e, key) => {
+                    return {
+                      label: (
+                        <div className={"flex items-center gap-2"}>
+                          {e?.destinationCountry && e?.sourceCountry ? (
+                            <div className={"flex items-center gap-2"}>
+                              <span>{capitalizeFirstLetter(e?.sourceCountry)?.toUpperCase()}</span>
+                              <span>to</span>
+                              <span>
+                                {capitalizeFirstLetter(e?.destinationCountry)?.toUpperCase()}
+                              </span>
+                            </div>
+                          ) : (
+                            <span>{`New ${key + 1}`}</span>
+                          )}
 
-                    {e?.isNew && (
-                      <div
-                        onClick={async (e) => {
-                          e?.stopPropagation();
-                          await onDeleteCountry(key);
-                        }}
-                        className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
-                      >
-                        <RemoveIcon className={"text-gray-500"} />
-                      </div>
-                    )}
-                  </div>
-                ),
-                key: String(key),
-              };
-            })}
+                          {e?.isNew && (
+                            <div
+                              onClick={async (e) => {
+                                e?.stopPropagation();
+                                if (isEditMode) return;
+                                await onDeleteCountry(key);
+                              }}
+                              className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
+                            >
+                              <RemoveIcon className={"text-gray-500"} />
+                            </div>
+                          )}
+                        </div>
+                      ),
+                      key: String(key),
+                    };
+                  })
+                : canCreate
+                  ? [
+                      {
+                        label: (
+                          <div className="flex items-center">
+                            <MyButton
+                              size="middle"
+                              name="Country"
+                              variant="outlined"
+                              iconType={AppIconType.ADD}
+                            />
+                          </div>
+                        ),
+                        key: "add-country",
+                      },
+                    ]
+                  : []
+            }
             tabBarExtraContent={
+              countryList?.length > 0 &&
               canCreate && (
                 <div className={"pb-1"}>
                   <MyButton
@@ -425,6 +550,7 @@ function EditCourierRateForm({
                     name={"Country"}
                     variant={"outlined"}
                     iconType={AppIconType.ADD}
+                    disabled={isEditMode || hasNewCountry}
                   />
                 </div>
               )
@@ -457,9 +583,8 @@ function EditCourierRateForm({
               <div className={"grid grid-cols-[250px_auto] gap-10"}>
                 <div>
                   <DeliveryTypeComponent
-                    viewOnly={viewOnly}
-                    allowCreate={canCreate}
-                    allowManage={!isVendor}
+                    allowCreate={canCreate && !hasNewDelivery}
+                    allowManage={canManage}
                     delivery={selectedCountryDetails?.delivery}
                     selectDeliveryType={(index, isNew) => {
                       setDeliveryIndex(index);
@@ -472,18 +597,13 @@ function EditCourierRateForm({
 
                 {selectedDeliveryIndex && (
                   <div className="flex flex-col gap-4">
-                    {showEditCta && !isVendor && (
-                      <div className="flex justify-end">
-                        <MyButton name="Edit Rate" onClick={onEdit} />
-                      </div>
-                    )}
                     {isViewMode ? (
                       <CourierRateViewDetails
                         countryIndex={selectedCountryIndex}
                         deliveryTypeIndex={selectedDeliveryIndex}
                       />
                     ) : (
-                      <InputFormComponent
+                      <CourierRateInputForm
                         viewOnly={viewOnly}
                         countryIndex={selectedCountryIndex}
                         deliveryTypeIndex={selectedDeliveryIndex}
@@ -500,578 +620,4 @@ function EditCourierRateForm({
   );
 }
 
-const InputFormComponent = ({
-  countryIndex,
-  deliveryTypeIndex,
-  viewOnly,
-}: {
-  countryIndex: string;
-  deliveryTypeIndex: string;
-  viewOnly?: boolean;
-}) => {
-  const { values, dirty } = useFormikContext<ICourierRateForm>();
-  const {
-    options: { deliveryTypes, carriers },
-  } = useContext(OptionContext);
-  const selectedCountryDetail = useMemo(() => {
-    return values?.country?.[countryIndex] as ICountryShippingRateForm;
-  }, [values?.country, countryIndex]);
-
-  const selectedDeliveryDetail = useMemo(() => {
-    return selectedCountryDetail?.delivery?.[deliveryTypeIndex] as ICourierDeliveryRateForm;
-  }, [selectedCountryDetail, deliveryTypeIndex]);
-
-  const selectableDeliveryType = () => {
-    const deliveryTypeOptions = getDeliveryTypeOptions(deliveryTypes);
-    return deliveryTypeOptions?.filter((e) => {
-      const countryDetails = values?.country?.[countryIndex] as ICountryShippingRateForm;
-
-      const currentDeliveryType = selectedDeliveryDetail.deliveryType;
-      const currentCarrierId = selectedDeliveryDetail.carrierId;
-
-      if (currentDeliveryType == e?.value) return true;
-      if (!currentCarrierId) return true;
-
-      return !countryDetails?.delivery?.some((value) => {
-        return value?.deliveryType === e?.value && value?.carrierId === currentCarrierId;
-      });
-    });
-  };
-  const formIndexName = `country.${countryIndex}.delivery.${deliveryTypeIndex}`;
-  const carrierOptions = useMemo(() => {
-    return carriers?.map((carrier) => {
-      const name = carrier?.name || "Unknown";
-      const initial = name?.[0]?.toUpperCase() || "?";
-      return {
-        label: (
-          <div className="flex items-center gap-2">
-            {carrier?.logo ? (
-              <ViewFile
-                className={"max-w-[24px] max-h-[24px] rounded-lg"}
-                name={[carrier?.logo]}
-                canPreview={false}
-              />
-            ) : (
-              <span className="h-6 w-6 rounded-full bg-gray-100 text-xs text-gray-600 flex items-center justify-center">
-                {initial}
-              </span>
-            )}
-            <span>{name}</span>
-          </div>
-        ),
-        value: carrier?._id,
-        title: name,
-      };
-    });
-  }, [carriers]);
-
-  return (
-    <div className="flex flex-col gap-8 h-full overflow-scroll">
-      {/* Top Inputs */}
-      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {selectedDeliveryDetail?.isNew && (
-          <MyInput
-            inputType="select"
-            options={selectableDeliveryType()}
-            name={`${formIndexName}.deliveryType`}
-            isRequired
-            label="Delivery type"
-            placeholder="Select delivery type"
-          />
-        )}
-        <MyInput
-          inputType="select"
-          options={carrierOptions}
-          name={`${formIndexName}.carrierId`}
-          disabled={viewOnly}
-          label="Carrier"
-          placeholder="Select carrier"
-        />
-        <MyInput
-          inputType="number"
-          disabled={viewOnly}
-          name={`${formIndexName}.baseCharge`}
-          label="Handling Charge"
-          isRequired
-          placeholder="eg: 200"
-        />
-        <MyInput
-          inputType="number"
-          disabled={viewOnly}
-          name={`${formIndexName}.baseChargeCommission`}
-          label="Base commission charge"
-          isRequired
-          placeholder="eg: 200"
-        />
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="" className="text-sm font-sans mb-1">
-            Etd. Delivery Time (Bussiness days)
-          </label>
-          <div className="grid grid-cols-2 gap-4 ">
-            <MyInput
-              inputType="number"
-              disabled={viewOnly}
-              name={`${formIndexName}.estimatedDeliveryTimeMin`}
-              placeholder="Min"
-            />
-            <MyInput
-              inputType="number"
-              disabled={viewOnly}
-              name={`${formIndexName}.estimatedDeliveryTimeMax`}
-              placeholder="Max"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
-        <span className="text-[1rem] font-bold">Rate Slab</span>
-        <FieldArray name={`${formIndexName}.rateSlab`}>
-          {({ insert, remove }) => {
-            return (
-              <RateTable
-                parentFieldName={formIndexName}
-                rateSlab={selectedDeliveryDetail?.rateSlab}
-                insert={insert}
-                remove={remove}
-              />
-            );
-          }}
-        </FieldArray>
-      </div>
-
-      {!viewOnly && (
-        <div className="sticky bottom-0 z-10 bg-white">
-          <MyFormSubmitButton disabled={!dirty} />
-        </div>
-      )}
-    </div>
-  );
-};
-
-const RateTable = ({
-  parentFieldName,
-  viewOnly,
-  rateSlab,
-  insert,
-  remove,
-}: {
-  parentFieldName: string;
-  viewOnly?: boolean;
-  rateSlab: ICourierRateCharge[];
-  insert: (index: number, value: any) => void;
-  remove: (index: number) => void;
-}) => {
-  const formIndexName = parentFieldName;
-  const Headers = [
-    "S.N",
-    "Min. KG.",
-    "Max. KG.",
-    "Charge (Rs.)",
-    "Commission (Rs.)",
-    "Rate Type",
-    "Handling Free?",
-    !viewOnly && "Action",
-  ];
-  return useMemo(() => {
-    return (
-      <div className="h-[40vh] overflow-scroll">
-        <MyVirtualizeTable
-          data={rateSlab}
-          headers={Headers}
-          tableRows={(index) => {
-            return (
-              <>
-                <td className={"p-2"}>
-                  <span>{index + 1}.</span>
-                </td>
-                <td className={"p-2"}>
-                  <MyInput
-                    inputType="number"
-                    disabled={viewOnly}
-                    placeholder="eg: 1"
-                    name={`${formIndexName}.rateSlab.${index}.minKG`}
-                  />
-                </td>
-                <td>
-                  <MyInput
-                    inputType="number"
-                    placeholder="eg: 2"
-                    disabled={viewOnly}
-                    name={`${formIndexName}.rateSlab.${index}.maxKG`}
-                  />
-                </td>
-                <td>
-                  <MyInput
-                    disabled={viewOnly}
-                    inputType="number"
-                    placeholder="eg: 10"
-                    name={`${formIndexName}.rateSlab.${index}.charge`}
-                  />
-                </td>
-                <td>
-                  <MyInput
-                    inputType="number"
-                    disabled={viewOnly}
-                    placeholder="eg: 10"
-                    name={`${formIndexName}.rateSlab.${index}.commission`}
-                  />
-                </td>
-                <td>
-                  <MyInput
-                    disabled={viewOnly}
-                    name={`${formIndexName}.rateSlab.${index}.rateType`}
-                    inputType="select"
-                    options={[
-                      { label: "Flat", value: CourierRateType.FLAT },
-                      {
-                        label: "Per. KG.",
-                        value: CourierRateType.PER_KG,
-                      },
-                    ]}
-                  />
-                </td>
-                <td>
-                  <div className="flex justify-center">
-                    <MyInput
-                      disabled={viewOnly}
-                      name={`${formIndexName}.rateSlab.${index}.freeHandlingCharge`}
-                      inputType="checkbox"
-                    />
-                  </div>
-                </td>
-                {!viewOnly && (
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <MyButton
-                        variant="outlined"
-                        onClick={() => insert(index + 1, CourierRateFormik.rateValues())}
-                        iconType={AppIconType.ADD}
-                      />
-                      {index !== 0 && (
-                        <MyButton
-                          color="danger"
-                          variant="outlined"
-                          onClick={() => remove(index)}
-                          iconType={AppIconType.DELETE}
-                        />
-                      )}
-                    </div>
-                  </td>
-                )}
-              </>
-            );
-          }}
-        />
-      </div>
-    );
-  }, [rateSlab?.length, parentFieldName]);
-};
-
-const DeliveryTypeComponent = ({
-  delivery,
-  selectDeliveryType,
-  selectedDeliveryType,
-  countryIndex,
-  viewOnly,
-  allowCreate,
-  allowManage,
-}: {
-  delivery: ICourierDeliveryRateForm[];
-  selectDeliveryType: (index: string, isNew?: boolean) => void;
-  selectedDeliveryType: string;
-  countryIndex: string;
-  viewOnly?: boolean;
-  allowCreate?: boolean;
-  allowManage?: boolean;
-}) => {
-  const {
-    options: { deliveryTypes },
-    optionObject: { deliveryTypeObject },
-  } = useContext(OptionContext);
-  const { deleteHandler, getListHandler } = useContext(CourierRateContext);
-  const AddIcon = getIconsHandler(AppIconType.ADD);
-  const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
-  const [cloneRate, setCloneRate] = useState(undefined);
-  const selectedCountry = values?.country?.[countryIndex] as ICountryShippingRateForm;
-  const onAddDelivery = async () => {
-    const deliveryType = [
-      ...values?.country?.[countryIndex]?.delivery,
-      CourierRateFormik.courierRateValues({
-        isNew: true,
-        benefits: [],
-      }),
-    ];
-    await setFieldValue(`country.${countryIndex}.delivery`, deliveryType);
-    await setFieldValue("selectedDeliveryIndex", String(deliveryType.length - 1));
-    await setFieldValue("mode", "create");
-  };
-  const DeleteIcon = getIconsHandler(AppIconType.DELETE);
-  const onDeleteCountry = async (index: number) => {
-    let tempValues = [...values?.country?.[countryIndex]?.delivery];
-    tempValues.splice(index, 1);
-    await setFieldValue(`country.${countryIndex}.delivery`, tempValues);
-
-    if (selectedDeliveryType == String(index)) {
-      await setFieldValue("selectedDeliveryIndex", "");
-    }
-  };
-  return (
-    <div className={"flex flex-col gap-2 bg-white rounded-md overflow-hidden"}>
-      <div className={"text-sm border-b p-2 bg-black text-white"}>Delivery Type</div>
-      <div className={"flex flex-col gap-2 px-2"}>
-        {delivery?.map((e, key) => {
-          const isSelected = String(key) == selectedDeliveryType;
-          return (
-            <div
-              className={` flex items-center justify-between  cursor-pointer  ${
-                isSelected ? "text-blue-500" : ""
-              }`}
-              key={key}
-              onClick={() => selectDeliveryType(String(key), e?.isNew)}
-            >
-              {e?.deliveryType ? deliveryTypeObject?.[e?.deliveryType]?.name : `New ${key + 1}`}
-              {e?.isNew && allowManage ? (
-                <div
-                  onClick={async (e) => {
-                    e?.stopPropagation();
-                    await onDeleteCountry(key);
-                  }}
-                  className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
-                >
-                  <DeleteIcon className={"text-gray-500"} />
-                </div>
-              ) : (
-                allowManage && (
-                  <MyMoreOption
-                    items={[
-                      {
-                        label: "Clone",
-                        onClick: () => {
-                          setCloneRate(e?._id);
-                        },
-                      },
-                      {
-                        label: "Delete",
-                        color: "red",
-                        onClick: async () => {
-                          await deleteHandler(e?._id, {
-                            onSuccess: async () => {
-                              await getListHandler({ vendor: values?.vendor });
-                            },
-                          });
-                        },
-                      },
-                    ]}
-                  />
-                )
-              )}
-            </div>
-          );
-        })}
-        {allowCreate && (
-          <div
-            className={`flex items-center gap-2 pb-2 border-b cursor-pointer text-sm `}
-            onClick={() => onAddDelivery()}
-          >
-            <AddIcon /> <span>New</span>
-          </div>
-        )}
-        {cloneRate && (
-          <CloneRateSlapModal
-            destinationCountry={selectedCountry?.destinationCountry}
-            sourceCountry={selectedCountry?.sourceCountry}
-            deliveryType={selectedCountry?.delivery?.[selectedDeliveryType]?.deliveryType}
-            rateSlab={cloneRate}
-            vendor={values?.vendor}
-            closeHandler={() => setCloneRate(undefined)}
-          />
-        )}
-      </div>
-    </div>
-  );
-};
-
-const CloneRateSlapModal = ({
-  rateSlab,
-  vendor,
-  closeHandler,
-  destinationCountry,
-  sourceCountry,
-  deliveryType,
-}: {
-  rateSlab: string;
-  vendor: string;
-  closeHandler(): void;
-  sourceCountry: string;
-  destinationCountry: string;
-  deliveryType: string;
-}) => {
-  const {
-    options: { deliveryTypes, vendors },
-  } = useContext(OptionContext);
-  const sortedVendors = useMemo(() => sortVendorsByName(vendors), [vendors]);
-  const { cloneRateSlapHandler, getListHandler } = useContext(CourierRateContext);
-  const onSubmitHandler = async (values: any) => {
-    await cloneRateSlapHandler(values, {
-      onSuccess: async () => {
-        await getListHandler({ vendor: values?.vendor });
-      },
-    });
-  };
-  return (
-    <MyModal onCancel={closeHandler} title={"Clone Rate Slap"}>
-      <Formik
-        initialValues={{
-          vendor: vendor,
-          deliveryType: deliveryType,
-          sourceCountry: sourceCountry,
-          destinationCountry: destinationCountry,
-          courierRateID: rateSlab,
-        }}
-        validationSchema={yup.object().shape({
-          vendor: yup.string().required(" "),
-          deliveryType: yup.string().required(" "),
-          sourceCountry: yup.string().required(" "),
-          destinationCountry: yup.string().required(" "),
-          courierRateID: yup.string().required(" "),
-        })}
-        onSubmit={onSubmitHandler}
-      >
-        <Form className={"flex flex-col gap-2"}>
-          <MyInput
-            label={"Vendor"}
-            name={"vendor"}
-            isRequired
-            inputType={"select"}
-            options={getVendorOptions(sortedVendors)}
-          />{" "}
-          <MyInput
-            label={"Source"}
-            name={"sourceCountry"}
-            isRequired
-            inputType={"select"}
-            options={getCountryOptions()}
-          />{" "}
-          <MyInput
-            label={"Destination"}
-            name={"destinationCountry"}
-            isRequired
-            inputType={"select"}
-            options={getCountryOptions()}
-          />{" "}
-          <MyInput
-            label={"Delivery Type"}
-            name={"deliveryType"}
-            isRequired
-            inputType={"select"}
-            options={getDeliveryTypeOptions(deliveryTypes)}
-          />
-          <MyFormSubmitButton />
-        </Form>
-      </Formik>
-    </MyModal>
-  );
-};
-
 export default EditCourierRateForm;
-
-const ReadOnlyField = ({ label, value }: { label: string; value?: string | number }) => {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-sm font-sans mb-1">{label}</span>
-      <div className="px-3 py-2 rounded-md border bg-gray-50 text-gray-800">
-        {value ?? "-"}
-      </div>
-    </div>
-  );
-};
-
-const CourierRateViewDetails = ({
-  countryIndex,
-  deliveryTypeIndex,
-}: {
-  countryIndex: string;
-  deliveryTypeIndex: string;
-}) => {
-  const { values } = useFormikContext<ICourierRateForm>();
-  const {
-    options: { carriers },
-    optionObject: { deliveryTypeObject },
-  } = useContext(OptionContext);
-  const selectedCountryDetail = useMemo(() => {
-    return values?.country?.[countryIndex] as ICountryShippingRateForm;
-  }, [values?.country, countryIndex]);
-  const selectedDeliveryDetail = useMemo(() => {
-    return selectedCountryDetail?.delivery?.[deliveryTypeIndex] as ICourierDeliveryRateForm;
-  }, [selectedCountryDetail, deliveryTypeIndex]);
-  const carrierName = useMemo(() => {
-    return carriers?.find((carrier) => carrier?._id === selectedDeliveryDetail?.carrierId)?.name;
-  }, [carriers, selectedDeliveryDetail?.carrierId]);
-  const deliveryTypeName =
-    deliveryTypeObject?.[selectedDeliveryDetail?.deliveryType]?.name || "-";
-  const rateSlab = selectedDeliveryDetail?.rateSlab || [];
-
-  return (
-    <div className="flex flex-col gap-8 h-full overflow-scroll">
-      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <ReadOnlyField label="Delivery type" value={deliveryTypeName} />
-        <ReadOnlyField label="Carrier" value={carrierName || "-"} />
-        <ReadOnlyField
-          label="Handling Charge"
-          value={selectedDeliveryDetail?.baseCharge ?? "-"}
-        />
-        <ReadOnlyField
-          label="Base commission charge"
-          value={selectedDeliveryDetail?.baseChargeCommission ?? "-"}
-        />
-        <ReadOnlyField
-          label="Estimated Delivery Time (days)"
-          value={
-            selectedDeliveryDetail?.estimatedDeliveryTimeMin !== undefined ||
-            selectedDeliveryDetail?.estimatedDeliveryTimeMax !== undefined
-              ? `${selectedDeliveryDetail?.estimatedDeliveryTimeMin ?? "-"} - ${
-                  selectedDeliveryDetail?.estimatedDeliveryTimeMax ?? "-"
-                }`
-              : "-"
-          }
-        />
-      </div>
-
-      <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
-        <span className="text-[1rem] font-bold">Rate Slab</span>
-        <div className="h-[40vh] overflow-scroll">
-          <MyVirtualizeTable
-            data={rateSlab}
-            headers={[
-              "S.N",
-              "Min. KG.",
-              "Max. KG.",
-              "Charge (Rs.)",
-              "Commission (Rs.)",
-              "Rate Type",
-              "Handling Free?",
-            ]}
-            tableRows={(index) => {
-              const row = rateSlab?.[index];
-              return (
-                <>
-                  <td className={"p-2"}>{index + 1}.</td>
-                  <td className={"p-2"}>{row?.minKG ?? "-"}</td>
-                  <td className={"p-2"}>{row?.maxKG ?? "-"}</td>
-                  <td className={"p-2"}>{row?.charge ?? "-"}</td>
-                  <td className={"p-2"}>{row?.commission ?? "-"}</td>
-                  <td className={"p-2"}>
-                    {row?.rateType === CourierRateType.PER_KG ? "Per. KG." : "Flat"}
-                  </td>
-                  <td className={"p-2"}>{row?.freeHandlingCharge ? "Yes" : "No"}</td>
-                </>
-              );
-            }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-};

@@ -81,6 +81,7 @@ export const CourierRateFormik = {
     estimatedDeliveryTimeMax: values?.estimatedDeliveryTimeMax,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
+    restrictedGroupIds: values?.restrictedGroupIds || [],
     rateSlab:
       values?.rateSlab?.length > 0
         ? values?.rateSlab?.map((e) => CourierRateFormik.rateValues(e))
@@ -176,6 +177,7 @@ export const mapCourierRatesToPayload = (
         baseChargeCommission: rate?.baseChargeCommission,
         estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
         estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
+        restrictedGroupIds: rate?.restrictedGroupIds || [],
       });
     } else {
       // If destination country does not exist, create a new entry
@@ -193,6 +195,7 @@ export const mapCourierRatesToPayload = (
             estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
             rateSlab: rate?.rateSlab,
             benefits: rate?.benefits,
+            restrictedGroupIds: rate?.restrictedGroupIds || [],
           },
         ],
       };
@@ -224,5 +227,6 @@ export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICo
     estimatedDeliveryTimeMax: selectedDelivery?.estimatedDeliveryTimeMax,
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
+    restrictedGroupIds: selectedDelivery?.restrictedGroupIds || [],
   };
 };
