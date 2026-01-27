@@ -129,9 +129,15 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
             }}
             onChange={(e) => {
               const value = normalizeDecimalInput(e.target.value, 2);
-              if (Number(value) > MAX_NUMBER_VALUE) return; // block if exceeds max
+              if (value === "") {
+                handleChange("");
+                return;
+              }
+              const numericValue = Number(value);
+              if (Number.isNaN(numericValue)) return;
+              if (numericValue > MAX_NUMBER_VALUE) return; // block if exceeds max
 
-              handleChange(value);
+              handleChange(numericValue);
             }}
           />
         );
