@@ -83,7 +83,7 @@ const CourierRateViewContent = () => {
       forceView={forceView}
       showVendorInput
       allowCreate
-      allowManage={mode !== "edit"}
+      allowManage={mode !== "update"}
     />
   );
 };

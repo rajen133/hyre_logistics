@@ -50,7 +50,7 @@ function EditCourierRatePage() {
         enableReinitialize
         initialValues={CourierRateFormik.initialValues({
           vendor: currentVendorId,
-          mode: "edit",
+          mode: "update",
         })}
         onSubmit={onSubmit}
       >

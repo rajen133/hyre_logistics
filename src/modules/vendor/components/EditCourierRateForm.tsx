@@ -45,7 +45,7 @@ function EditCourierRateForm({
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
   const viewOnly = forceView ?? isVendor;
-  const isEditMode = values?.mode === "edit";
+  const isEditMode = values?.mode === "update";
   const isViewMode = Boolean(forceView);
   const canCreate = (allowCreate ?? !isVendor) && !isEditMode;
   const canManage = (allowManage ?? !isVendor) && !isEditMode;
@@ -340,7 +340,7 @@ function EditCourierRateForm({
   useEffect(() => {
     if (!modeParam) return;
     if (values?.mode) return;
-    const nextMode = ["view", "edit", "create"].includes(modeParam) ? modeParam : "view";
+    const nextMode = ["view", "update", "create"].includes(modeParam) ? modeParam : "view";
     setFieldValue("mode", nextMode);
   }, [modeParam, values?.mode]);
 
@@ -377,6 +377,14 @@ function EditCourierRateForm({
   const selectedCountryDetails = useMemo(() => {
     return countryList?.[selectedCountryIndex] as ICountryShippingRateForm;
   }, [selectedCountryIndex, countryList]);
+  const hasNewCountry = useMemo(
+    () => values?.country?.some((country) => country?.isNew),
+    [values?.country]
+  );
+  const hasNewDelivery = useMemo(
+    () => selectedCountryDetails?.delivery?.some((delivery) => delivery?.isNew),
+    [selectedCountryDetails?.delivery]
+  );
 
   const onCreateNewCountry = async () => {
     const newCountry = [
@@ -503,7 +511,7 @@ function EditCourierRateForm({
                     name={"Country"}
                     variant={"outlined"}
                     iconType={AppIconType.ADD}
-                    disabled={isEditMode}
+                    disabled={isEditMode || hasNewCountry}
                   />
                 </div>
               )
@@ -536,7 +544,7 @@ function EditCourierRateForm({
               <div className={"grid grid-cols-[250px_auto] gap-10"}>
                 <div>
                   <DeliveryTypeComponent
-                    allowCreate={canCreate}
+                    allowCreate={canCreate && !hasNewDelivery}
                     allowManage={canManage}
                     delivery={selectedCountryDetails?.delivery}
                     selectDeliveryType={(index, isNew) => {
