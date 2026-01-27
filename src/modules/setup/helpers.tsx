@@ -1,11 +1,13 @@
 import {
   CouponDiscountTypeEnum,
+  IAdminUser,
   CarrierInterface,
   IBadge,
   ICommodity,
   ICoupon,
   IDeliveryType,
   ISetting,
+  IUserFormValues,
   ServiceEnum,
 } from "interfaces";
 import * as yup from "yup";
@@ -162,5 +164,41 @@ export const CarrierFormik = {
     name: yup.string().required(" "),
     description: yup.string(),
     logo: yup.string(),
+  }),
+};
+
+export const mapAdminUserToForm = (user?: IAdminUser): Partial<IUserFormValues> => {
+  if (!user) return {};
+
+  return {
+    _id: user._id,
+    name: {
+      first: user.name?.first ?? "",
+      last: user.name?.last ?? "",
+    },
+    email: user.email ?? "",
+    role: user.role?._id ?? "",
+  };
+};
+
+export const UserFormik = {
+  initialValue: (values?: Partial<IUserFormValues>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      name: {
+        first: values?.name?.first ?? "",
+        last: values?.name?.last ?? "",
+      },
+      email: values?.email || "",
+      role: values?.role ?? "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.object().shape({
+      first: yup.string().required(" ").max(20, "First name must be at most 30 characters"),
+      last: yup.string().required(" ").max(20, "Last name must be at most 20 characters"),
+    }),
+    email: yup.string().required(" ").max(60, "Email must be at most 60 characters"),
+    role: yup.string().required(" "),
   }),
 };

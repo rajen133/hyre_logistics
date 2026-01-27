@@ -53,15 +53,11 @@ function CommodityPage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler();
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler();
                     },
-                  );
+                  });
                 },
               },
               {
@@ -86,6 +82,7 @@ function CommodityPage() {
       },
     },
   ];
+
   return (
     <PageTemplate
       haveActiveInactiveSwitch
