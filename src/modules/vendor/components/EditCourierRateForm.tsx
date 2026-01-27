@@ -407,7 +407,19 @@ function EditCourierRateForm({
     await setFieldValue("country", tempValues);
 
     if (selectedCountryIndex == String(index)) {
-      await setCountryIndex("");
+      const nextIndex = tempValues.length > 0 ? String(Math.max(0, index - 1)) : "";
+      await setCountryIndex(nextIndex);
+      if (nextIndex !== "") {
+        const nextCountry = tempValues[Number(nextIndex)];
+        await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
+        if (nextCountry?.delivery?.length > 0 && !nextCountry?.isNew) {
+          await setDeliveryIndex("0");
+        } else {
+          await setDeliveryIndex("");
+        }
+      } else {
+        await setDeliveryIndex("");
+      }
     }
   };
 
