@@ -1,13 +1,5 @@
 import React from "react";
-import {
-  Input,
-  DatePicker,
-  Select,
-  Radio,
-  Checkbox,
-  InputNumber,
-  Switch,
-} from "antd";
+import { Input, DatePicker, Select, Radio, Checkbox, InputNumber, Switch } from "antd";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
@@ -16,14 +8,24 @@ import { useScreenSize } from "hooks";
 import { CountryType } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 
-function MyInput({
-  isRequired,
-  label,
-  inputType,
-  onChange,
-  allowHalfStepOnly,
-  ...props
-}: IInput) {
+const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
+const MAX_NUMBER_VALUE = 1000000;
+
+const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
+  let value = raw.replace(/[^0-9.]/g, "");
+  const firstDotIndex = value.indexOf(".");
+  if (firstDotIndex !== -1) {
+    const beforeDot = value.slice(0, firstDotIndex + 1);
+    const afterDot = value
+      .slice(firstDotIndex + 1)
+      .replace(/\./g, "")
+      .slice(0, maxDecimals);
+    value = `${beforeDot}${afterDot}`;
+  }
+  return value;
+};
+
+function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
 
@@ -32,6 +34,7 @@ function MyInput({
   const inputSize = props.inputSize ? props?.inputSize : "large";
   const variant = props.variant ? props?.variant : "outlined";
   const { isSmScreen } = useScreenSize();
+
   const handleChange = (value: any) => {
     helpers.setTouched(true);
     helpers.setValue(value);
@@ -41,6 +44,8 @@ function MyInput({
     if (val === null) return true;
     return val % 1 === 0 || val % 1 === 0.5;
   };
+  const displayLabel =
+    inputType === "number" && props?.addonAfter ? `${label} (${props.addonAfter})` : label;
 
   const InputComponent = () => {
     switch (inputType) {
@@ -80,7 +85,7 @@ function MyInput({
         );
       case "number":
         return (
-          <InputNumber
+          <Input
             {...field}
             step={allowHalfStepOnly ? 0.5 : 1}
             inputMode={props?.inputMode}
@@ -91,9 +96,26 @@ function MyInput({
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full`}
+            onKeyDown={(e) => {
+              const value = String(field.value || "");
+
+              if (e.ctrlKey || e.metaKey) return;
+              if (ALLOWED_KEYS.includes(e.key)) return;
+
+              if (e.key === ".") {
+                if (value.includes(".")) e.preventDefault();
+                return;
+              }
+
+              if (e.key >= "0" && e.key <= "9") return;
+
+              e.preventDefault();
+            }}
             onChange={(e) => {
-              if (allowHalfStepOnly && !validateValue(e)) return;
-              handleChange(e);
+              const value = normalizeDecimalInput(e.target.value, 2);
+              if (Number(value) > MAX_NUMBER_VALUE) return; // block if exceeds max
+
+              handleChange(value);
             }}
           />
         );
@@ -130,7 +152,18 @@ function MyInput({
             status={isError ? "error" : undefined}
             size={inputSize}
             variant="outlined"
-            onChange={(val) => handleChange(val)}
+            onKeyDown={(e) => {
+              const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
+
+              if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
+                e.preventDefault(); // key stroke blocked
+              }
+            }}
+            onChange={(val) => {
+              const numericValue = val.replace(/\D/g, "");
+              const trimmedValue = numericValue.slice(0, props?.otpLength);
+              handleChange(trimmedValue);
+            }}
             style={{ borderRadius: "12px" }}
             className="flex justify-between gap-2" // wrapper layout
           />
@@ -147,6 +180,18 @@ function MyInput({
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
             className={"bg-transparent"}
+            optionFilterProp="label"
+            filterOption={(input, option) => {
+              const label =
+                typeof option?.label === "string"
+                  ? option.label
+                  : typeof option?.title === "string"
+                    ? option.title
+                    : typeof option?.value === "string"
+                      ? option.value
+                      : "";
+              return label.toLowerCase().includes(input.toLowerCase());
+            }}
             onChange={(e) => {
               handleChange(e);
             }}
@@ -207,9 +252,7 @@ function MyInput({
             inputMode={props?.inputMode || "tel"}
             disabled={props?.disabled}
             variant={variant}
-            addonBefore={
-              CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]
-            }
+            addonBefore={CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
@@ -223,7 +266,9 @@ function MyInput({
           <Input
             {...field}
             {...props}
-            className={` ${inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""} rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
+            className={` ${
+              inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""
+            } rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={variant}
@@ -237,14 +282,12 @@ function MyInput({
     <div className="flex flex-col gap-2">
       {shouldShowLabel && (
         <label className="text-sm">
-          {label} {isRequired && <span className="text-red-500">*</span>}
+          {displayLabel} {isRequired && <span className="text-red-500">*</span>}
         </label>
       )}
       <div className="flex flex-col gap-1">
         {InputComponent()}
-        {isError && (
-          <span className="text-red-500 text-[0.8rem]">{meta.error}</span>
-        )}
+        {isError && <span className="text-red-500 text-[0.8rem]">{meta.error}</span>}
       </div>
     </div>
   );

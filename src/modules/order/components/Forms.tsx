@@ -3,13 +3,7 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import moment from "moment";
 import { FieldArray, Form, Formik, useFormikContext } from "formik";
 
-import {
-  MyButton,
-  MyInput,
-  MyModal,
-  MyTable,
-  MyVirtualizeTable,
-} from "components";
+import { MyButton, MyInput, MyModal, MyTable, MyVirtualizeTable } from "components";
 import {
   AppIconType,
   CountryType,
@@ -60,23 +54,11 @@ export function PickupDetailsForm({
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   return (
     <div className={"flex flex-col gap-2"}>
-      <div
-        className={
-          " flex sm:items-center items-start sm:flex-row flex-col gap-2"
-        }
-      >
+      <div className={" flex sm:items-center items-start sm:flex-row flex-col gap-2"}>
         {!hideSelfDropField && (
-          <MyInput
-            label={"Self drop-off at courier"}
-            inputType={"checkbox"}
-            name={`isSelfDrop`}
-          />
+          <MyInput label={"Self drop-off at courier"} inputType={"checkbox"} name={`isSelfDrop`} />
         )}
-        <MyInput
-          label={"Shipment Includes Document?"}
-          inputType={"checkbox"}
-          name={`isDox`}
-        />
+        <MyInput label={"Shipment Includes Document?"} inputType={"checkbox"} name={`isDox`} />
       </div>
       {!values?.isSelfDrop && (
         <MyInput
@@ -122,17 +104,8 @@ export function PickupDetailsForm({
 export function ConsigneeForm({ country }: { country?: CountryType }) {
   return (
     <div className={"flex flex-col gap-2"}>
-      <MyInput
-        name={`consignee.name`}
-        isRequired
-        placeholder={"eg: John Doe"}
-        label={"Name"}
-      />
-      <MyInput
-        name={`consignee.email`}
-        placeholder={"eg: john@gmail.com"}
-        label={"Email"}
-      />
+      <MyInput name={`consignee.name`} isRequired placeholder={"eg: John Doe"} label={"Name"} />
+      <MyInput name={`consignee.email`} placeholder={"eg: john@gmail.com"} label={"Email"} />
       <div className={"grid grid-cols-2 items-start gap-2"}>
         <MyInput
           name={`consignee.phone`}
@@ -166,11 +139,7 @@ export function ConsigneeForm({ country }: { country?: CountryType }) {
             label={"City"}
             isRequired
           />{" "}
-          <MyInput
-            name={`consignee.address.county`}
-            placeholder={"Enter state"}
-            label={"State"}
-          />{" "}
+          <MyInput name={`consignee.address.county`} placeholder={"Enter state"} label={"State"} />{" "}
           <MyInput
             name={`consignee.address.postalCode`}
             placeholder={"Enter postal code"}
@@ -185,17 +154,8 @@ export function ConsigneeForm({ country }: { country?: CountryType }) {
 export function ShipperForm({ country }: { country?: CountryType }) {
   return (
     <div className={" flex flex-col gap-2"}>
-      <MyInput
-        name={`shipper.name`}
-        isRequired
-        placeholder={"eg: John Doe"}
-        label={"Name"}
-      />{" "}
-      <MyInput
-        name={`shipper.email`}
-        placeholder={"eg: shipper@gmail.com"}
-        label={"Email"}
-      />
+      <MyInput name={`shipper.name`} isRequired placeholder={"eg: John Doe"} label={"Name"} />{" "}
+      <MyInput name={`shipper.email`} placeholder={"eg: shipper@gmail.com"} label={"Email"} />
       <MyInput
         name={`shipper.phone`}
         isRequired
@@ -210,11 +170,7 @@ export function ShipperForm({ country }: { country?: CountryType }) {
         placeholder={"Enter address"}
         label={"Address"}
       />
-      <MyInput
-        name={`shipper.landmark`}
-        placeholder={"Enter landmark"}
-        label={"Landmark"}
-      />
+      <MyInput name={`shipper.landmark`} placeholder={"Enter landmark"} label={"Landmark"} />
     </div>
   );
 }
@@ -233,12 +189,7 @@ export function PickupAgentForm() {
         options={getVendorOptions(deliveryPartner)}
         label={"Delivery Partner"}
       />
-      <MyInput
-        name={"name"}
-        isRequired
-        label={"Name"}
-        placeholder={"Enter name"}
-      />
+      <MyInput name={"name"} isRequired label={"Name"} placeholder={"Enter name"} />
       <MyInput name={"email"} label={"Email"} placeholder={"Enter email"} />
       <MyInput
         name={"phone"}
@@ -257,11 +208,7 @@ export function PickupAgentForm() {
   );
 }
 
-export function PackageBulkForm({
-  fieldName = "itemsVendor",
-}: {
-  fieldName: string;
-}) {
+export function PackageBulkForm({ fieldName = "itemsVendor" }: { fieldName: string }) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
   const stats = useMemo(() => {
@@ -269,11 +216,11 @@ export function PackageBulkForm({
       totalWeight = 0,
       totalChargeableWeight = 0;
     values?.[fieldName]?.forEach((e) => {
-      totalWeight += e?.weight;
+      totalWeight += Number(e?.weight);
       totalVolWeight += calcVolumetricWeight(e?.length, e?.breadth, e?.height);
       totalChargeableWeight += Math.max(
         calcVolumetricWeight(e?.length, e?.breadth, e?.height),
-        e?.weight,
+        Number(e?.weight)
       );
     });
 
@@ -292,21 +239,11 @@ export function PackageBulkForm({
           <div className={"flex flex-col gap-4 p-4 bg-white rounded-3xl"}>
             <div className={"flex items-center justify-between"}>
               <span className={"font-semibold text-base"}>Parcels</span>
-              <div
-                className={
-                  "flex sm:items-center items-start  gap-2 justify-between"
-                }
-              >
-                <div
-                  className={
-                    "flex items-center sm:gap-5 gap-x-5 gap-y-2 flex-wrap"
-                  }
-                >
+              <div className={"flex sm:items-center items-start  gap-2 justify-between"}>
+                <div className={"flex items-center sm:gap-5 gap-x-5 gap-y-2 flex-wrap"}>
                   <div className={"flex items-center gap-2 text-xs "}>
                     <span>Total weight:</span>
-                    <span
-                      className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
-                    >
+                    <span className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}>
                       {stats?.totalWeight || 0} kg.
                     </span>
                   </div>
@@ -314,17 +251,13 @@ export function PackageBulkForm({
                   <>
                     <div className={"flex items-center gap-2 text-xs "}>
                       <span>Volumetric weight:</span>
-                      <span
-                        className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
-                      >
+                      <span className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}>
                         {stats?.totalVolWeight || 0} kg.
                       </span>
                     </div>
                     <div className={"flex items-center gap-2 text-xs "}>
                       <span>Total chargeable weight:</span>
-                      <span
-                        className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}
-                      >
+                      <span className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}>
                         {stats?.totalChargeableWeight || 0} kg.
                       </span>
                     </div>
@@ -347,7 +280,7 @@ export function PackageBulkForm({
                     push(
                       PackageItemsValues({
                         serialNumber: 1,
-                      }),
+                      })
                     )
                   }
                 />
@@ -377,6 +310,7 @@ const VendorPackageTable = ({ insert, remove }) => {
     // "Chargeable WT.",
     "Actions",
   ];
+  const commodityOptions = useMemo(() => getCommodityOptions(commodity), [commodity]);
 
   return useMemo(() => {
     return (
@@ -403,7 +337,7 @@ const VendorPackageTable = ({ insert, remove }) => {
                   name={`itemsVendor.${index}.commodity`}
                   inputSize={"middle"}
                   inputType={"select"}
-                  options={getCommodityOptions(commodity)}
+                  options={commodityOptions}
                 />
               </td>
               <td className={"min-w-[100px]"}>
@@ -476,7 +410,7 @@ const VendorPackageTable = ({ insert, remove }) => {
                         index + 1,
                         PackageItemsValues({
                           serialNumber: values?.itemsVendor?.length + 1,
-                        }),
+                        })
                       )
                     }
                   />
@@ -487,12 +421,11 @@ const VendorPackageTable = ({ insert, remove }) => {
         }}
       />
     );
-  }, [values?.itemsVendor?.length]);
+  }, [values?.itemsVendor?.length, commodityOptions]);
 };
 
 export function InvoiceForm() {
-  const { values, setFieldValue } =
-    useFormikContext<IUserPackageOrderPayload>();
+  const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
   const {
     optionObject: { commodityObject },
   } = useContext(OptionContext);
@@ -514,9 +447,7 @@ export function InvoiceForm() {
         return item.commodity.map((commodity) => ({
           ...InvoicePackageValues({
             packageNumber: item?.serialNumber,
-            particular:
-              commodityObject?.[typeof commodity == "string" ? commodity : ""]
-                ?.name,
+            particular: commodityObject?.[typeof commodity == "string" ? commodity : ""]?.name,
             serialNumber: count++,
             quantity: 1,
           }),
@@ -534,7 +465,7 @@ export function InvoiceForm() {
     values?.invoice?.items?.forEach((e) => {
       totalWeight += (e?.unitWeight || 0) * (e?.quantity || 0);
       totalAmount += (e?.unitRate || 0) * (e?.quantity || 0);
-      totalQuantity += e?.quantity || 0;
+      totalQuantity += Number(e?.quantity) || 0;
     });
 
     return {
@@ -812,7 +743,7 @@ export function ManageConsigneeDetails() {
         { consignee: consigneeDetails },
         {
           abortEarly: false,
-        },
+        }
       );
       setOpen(false);
     } catch (err) {}
@@ -825,30 +756,15 @@ export function ManageConsigneeDetails() {
   return (
     <>
       {isFilled ? (
-        <div
-          className={
-            "flex flex-col bg-ash-100 p-2 rounded-md text-sm text-gray-500"
-          }
-        >
+        <div className={"flex flex-col bg-ash-100 p-2 rounded-md text-sm text-gray-500"}>
           <div className={"flex items-center justify-between"}>
-            <span className={"text-black text-[16px]"}>
-              {values?.consignee?.name}
-            </span>
-            <EditIcon
-              className={"cursor-pointer "}
-              onClick={() => setOpen(true)}
-            />
+            <span className={"text-black text-[16px]"}>{values?.consignee?.name}</span>
+            <EditIcon className={"cursor-pointer "} onClick={() => setOpen(true)} />
           </div>
           <span>{consigneeDetails?.email}</span>
           <span>
-            {getPhoneWithCountryCode(
-              consigneeDetails?.phone,
-              values?.destinationCountry,
-            )}
-            {getPhoneWithCountryCode(
-              consigneeDetails?.secondaryPhone,
-              values?.destinationCountry,
-            )}
+            {getPhoneWithCountryCode(consigneeDetails?.phone, values?.destinationCountry)}
+            {getPhoneWithCountryCode(consigneeDetails?.secondaryPhone, values?.destinationCountry)}
           </span>
           <span>{getAddressHandler(consigneeDetails?.address)}</span>
         </div>
@@ -865,11 +781,7 @@ export function ManageConsigneeDetails() {
         <MyModal title={"Receiver Details"} onCancel={() => setOpen(false)}>
           <div className={"flex flex-col gap-4"}>
             <ConsigneeForm country={values?.destinationCountry} />
-            <MyButton
-              disabled={!filledReceiverDetails}
-              name={"Submit"}
-              onClick={onSubmit}
-            />
+            <MyButton disabled={!filledReceiverDetails} name={"Submit"} onClick={onSubmit} />
           </div>
         </MyModal>
       )}
@@ -889,7 +801,7 @@ export function ManageShipperDetails() {
         { shipper: details },
         {
           abortEarly: false,
-        },
+        }
       );
       setOpen(false);
     } catch (err) {}
@@ -897,22 +809,13 @@ export function ManageShipperDetails() {
   return (
     <>
       {isFilled ? (
-        <div
-          className={
-            "flex flex-col bg-ash-100 p-2 rounded-md text-sm text-gray-500"
-          }
-        >
+        <div className={"flex flex-col bg-ash-100 p-2 rounded-md text-sm text-gray-500"}>
           <div className={"flex items-center justify-between "}>
             <span className={"text-black text-[16px]"}>{details?.name}</span>
-            <EditIcon
-              className={"cursor-pointer text-sm"}
-              onClick={() => setOpen(true)}
-            />
+            <EditIcon className={"cursor-pointer text-sm"} onClick={() => setOpen(true)} />
           </div>
           <span>{details?.email}</span>
-          <span>
-            {getPhoneWithCountryCode(details?.phone, values?.sourceCountry)}
-          </span>
+          <span>{getPhoneWithCountryCode(details?.phone, values?.sourceCountry)}</span>
           <span>{details?.address}</span>
         </div>
       ) : (
@@ -981,10 +884,7 @@ export const SourceDestinationCountryForm = ({
   useEffect(() => {
     (async () => {
       if (!(values?.sourceCountry && values?.destinationCountry)) return;
-      await getDeliveryTypeHandler(
-        values?.sourceCountry,
-        values?.destinationCountry,
-      );
+      await getDeliveryTypeHandler(values?.sourceCountry, values?.destinationCountry);
     })();
   }, [values?.sourceCountry, values?.destinationCountry]);
 
@@ -1034,9 +934,7 @@ export const SourceDestinationCountryForm = ({
 
 export const FITReceiptDetails = () => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
-  const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>(
-    {},
-  );
+  const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>({});
   const DownIcon = getIconsHandler(AppIconType.DOWN);
   const [showReceipt, setReceipt] = useState(false);
   const { currentVendorId } = useAuthorization();
@@ -1063,9 +961,7 @@ export const FITReceiptDetails = () => {
   return (
     <>
       <div
-        className={
-          "flex items-center gap-2 cursor-pointer text-black text-sm select-none"
-        }
+        className={"flex items-center gap-2 cursor-pointer text-black text-sm select-none"}
         onClick={() => setReceipt((e) => !e)}
       >
         <DownIcon />
@@ -1074,10 +970,7 @@ export const FITReceiptDetails = () => {
       {showReceipt && (
         <div className={`bg-white rounded-3xl p-4 flex flex-col gap-4`}>
           <div className={"font-semibold text-base"}>Receipt</div>
-          <BillingAmountDetails
-            charge={freightCharge}
-            additionalCharge={values?.charges}
-          />
+          <BillingAmountDetails charge={freightCharge} additionalCharge={values?.charges} />
         </div>
       )}
     </>
@@ -1176,9 +1069,7 @@ export const ExtraChargesForm = () => {
           }
           return (
             <div className={`bg-white rounded-3xl p-4 flex flex-col gap-4`}>
-              <div className={"font-semibold text-base"}>
-                Additional Charges
-              </div>
+              <div className={"font-semibold text-base"}>Additional Charges</div>
               <div className={"flex flex-col gap-2"}>
                 <MyTable columns={TableColumns} data={values?.charges} />
               </div>
@@ -1222,9 +1113,7 @@ export const ApplyCouponForm = ({
   };
   if (details?.payment?.appliedCouponId?.code) {
     return (
-      <div
-        className={"flex items-center justify-between p-4 rounded-3xl bg-white"}
-      >
+      <div className={"flex items-center justify-between p-4 rounded-3xl bg-white"}>
         <div className={"flex items-center gap-1"}>
           <DiscountIcon className={"text-2xl text-success"} />
           <span className={"text-sm"}>Coupon applied</span>
@@ -1243,11 +1132,7 @@ export const ApplyCouponForm = ({
       </div>
     );
   }
-  if (
-    !isUser ||
-    details?.payment?.hasPaid ||
-    details?.status === PackageStatusEnum.CANCELLED
-  ) {
+  if (!isUser || details?.payment?.hasPaid || details?.status === PackageStatusEnum.CANCELLED) {
     return <></>;
   }
 
@@ -1256,7 +1141,7 @@ export const ApplyCouponForm = ({
     (coupon) =>
       coupon?.service === details?.vendor?.service &&
       (coupon?.forAllVendorUnderService ||
-        coupon?.vendor?.some((e) => e?._id === details?.vendor?._id)),
+        coupon?.vendor?.some((e) => e?._id === details?.vendor?._id))
   );
 
   return (
@@ -1267,9 +1152,7 @@ export const ApplyCouponForm = ({
           handleSubmit();
         };
         return (
-          <Form
-            className={"flex flex-col gap-2 bg-white p-4 rounded-3xl w-full"}
-          >
+          <Form className={"flex flex-col gap-2 bg-white p-4 rounded-3xl w-full"}>
             <span className={"text-base font-semibold"}>Apply Promo</span>
             <div className={"bg-white grid grid-cols-[auto_80px] gap-2"}>
               <MyInput name={"coupon"} placeholder={"Coupon code"} />
@@ -1292,21 +1175,14 @@ export const ApplyCouponForm = ({
                     }
                   >
                     <div className={"flex items-center gap-2"}>
-                      <div
-                        className={
-                          "w-3 h-3  border-2 border-gray-500 rounded-full"
-                        }
-                      ></div>
-                      <span className={"uppercase text-sm font-medium"}>
-                        {e?.code}
-                      </span>
+                      <div className={"w-3 h-3  border-2 border-gray-500 rounded-full"}></div>
+                      <span className={"uppercase text-sm font-medium"}>{e?.code}</span>
                     </div>
                     <span className={"text-ash-400"}>
                       {[
                         e?.discountType == CouponDiscountTypeEnum.FLAT && "Rs.",
                         e?.discount,
-                        e?.discountType == CouponDiscountTypeEnum.PERCENTAGE &&
-                          "%",
+                        e?.discountType == CouponDiscountTypeEnum.PERCENTAGE && "%",
                         "discount",
                         e?.condition?.minimumSpendCondition > 0 &&
                           `for minimum order of Rs.${e?.condition?.minimumSpendCondition}`,

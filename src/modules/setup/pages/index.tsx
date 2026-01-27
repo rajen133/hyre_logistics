@@ -3,6 +3,8 @@ import { lazy } from "react";
 const DeliveryTypePage = lazy(() => import("./DeliveryTypePage"));
 const BadgePage = lazy(() => import("./BadgePage"));
 const EditBadgePage = lazy(() => import("./EditBadgePage"));
+const CarrierPage = lazy(() => import("./CarrierPage"));
+const EditCarrierPage = lazy(() => import("./EditCarrierPage"));
 const EditDeliveryTypePage = lazy(() => import("./EditDeliveryTypePage"));
 const EditCouponPage = lazy(() => import("./EditCouponPage"));
 const CouponPage = lazy(() => import("./CouponPage"));
@@ -28,6 +30,8 @@ export {
   EditDeliveryTypePage,
   BadgePage,
   EditBadgePage,
+  CarrierPage,
+  EditCarrierPage,
   ReferralPage,
   ApplyReferralsPage,
 };

@@ -1,23 +1,54 @@
 import React, { useContext, useState } from "react";
-import { MyButton, MyFormSubmitButton, MyInput, MyModal } from "components";
+import { MyButton, MyInput, MyModal, FormikRadio } from "components";
 import { AppIconType, LoadWalletServiceProvider } from "interfaces";
 import { Form, Formik } from "formik";
-import { WalletContext } from "context";
+import { useAppContext, WalletContext } from "context";
+import {} from "../components";
 import * as yup from "yup";
-import { getIconsHandler } from "utils";
 import EsewaIcon from "assets/esewa.png";
+import KhaltiIcon from "assets/khalti_icon.png";
 
 function LoadBalanceComponent() {
+  const [loading, setLoading] = useState(false);
   const [isOpen, setOpen] = useState(false);
   const { loadPaymentHandler } = useContext(WalletContext);
-  const CheckIcon = getIconsHandler(AppIconType.RADIO_ON);
+  const {
+    handler: { setError },
+  } = useAppContext();
+  // const CheckIcon = getIconsHandler(AppIconType.RADIO_OFF);
+
   const onSubmitHandler = async (values: any) => {
+    setLoading(true);
     await loadPaymentHandler(values, {
-      onSuccess: async () => {
-        setOpen(false);
+      onSuccess: async (res) => {
+        if (values.serviceProvider === LoadWalletServiceProvider.KHALTI) {
+          if (res?.success === false) {
+            setLoading(false);
+            setError(res?.message || "Unable to initiate payment.");
+            return;
+          }
+          const url = res?.config?.payment_url;
+          if (!url) {
+            setLoading(false);
+            setError("Payment URL not found.");
+            return;
+          }
+
+          setLoading(false);
+          setOpen(false);
+
+          setTimeout(() => {
+            window.location.href = url;
+          }, 300);
+        } else {
+          //eSewa
+          setLoading(false);
+          setOpen(false);
+        }
       },
-      onError: async () => {
-        setOpen(false);
+      onError: async (error) => {
+        setLoading(false);
+        setError(error?.message || "Unable to initiate payment.");
       },
     });
   };
@@ -37,50 +68,46 @@ function LoadBalanceComponent() {
               serviceProvider: LoadWalletServiceProvider.ESEWA,
             }}
             validationSchema={yup.object().shape({
-              amount: yup.number().min(10, " ").required(" "),
+              amount: yup
+                .number()
+                .typeError("Amount must be number")
+                .transform((_value, originalValue) =>
+                  originalValue === "" ? NaN : Number(originalValue)
+                )
+                .min(10, " Amount (NPR) must be greater or equal to 10")
+                .max(100000, "Amount (NPR) must be less or equal to 100000")
+                .required(" "),
               serviceProvider: yup.string().required(" "),
             })}
             onSubmit={onSubmitHandler}
           >
-            <Form className={"flex flex-col gap-5"}>
-              {/* Amount Section */}
-              <span className={"text-xl font-bold"}>Load Wallet</span>
+            <Form className="flex flex-col gap-5">
+              <span className="text-xl font-bold">Load Wallet</span>
+
               <div>
-                <h2 className="text-sm font-semibold text-gray-700 mb-2">
-                  Amount
-                </h2>
-                <MyInput
-                  name={"amount"}
-                  inputType={"number"}
-                  placeholder={"00.00"}
-                />
-                <div className={"text-gray-500 text-xs pt-1"}>
-                  Amount should not be less than Rs.10
+                <h2 className="text-sm font-semibold text-gray-700 mb-2">Amount (Rs.)</h2>
+                <MyInput name="amount" inputType="number" placeholder="00.00" />
+              </div>
+
+              <div>
+                <h3 className="text-md font-medium text-gray-700 mb-2">Load via</h3>
+
+                <div className="flex flex-col gap-3 p-3 border-blue-500 border rounded-md">
+                  <FormikRadio
+                    value={LoadWalletServiceProvider.ESEWA}
+                    icon={EsewaIcon}
+                    label="eSewa - Mobile Wallet"
+                  />
+
+                  <FormikRadio
+                    value={LoadWalletServiceProvider.KHALTI}
+                    icon={KhaltiIcon}
+                    label="Khalti - Digital Wallet"
+                  />
                 </div>
               </div>
 
-              {/* Payment Method Section */}
-              <div>
-                <h3 className="text-md font-medium text-gray-700 mb-2">
-                  Load via
-                </h3>
-                <div className="flex items-center gap-4 p-3 border-blue-500 border  rounded-md">
-                  <div>
-                    <CheckIcon className={"text-lg text-blue-500"} />
-                  </div>
-                  <div className={"flex items-center gap-2"}>
-                    <img
-                      className={"w-10 rounded-full shadow-sm"}
-                      alt={"esewa"}
-                      src={EsewaIcon}
-                    />
-                    <div className="text-md font-medium text-black">
-                      eSewa - Mobile Wallet
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <MyButton name={"Confirm"} htmlType={"submit"} />
+              <MyButton name={loading ? "Processing..." : "Confirm"} htmlType="submit" />
             </Form>
           </Formik>
         </MyModal>

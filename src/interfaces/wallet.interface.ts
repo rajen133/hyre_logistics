@@ -14,6 +14,7 @@ export enum TransactionTypeEnum {
 }
 export enum LoadWalletServiceProvider {
   "ESEWA" = "ESEWA",
+  "KHALTI" = "KHALTI",
 }
 
 export enum PaymentThrough {
@@ -69,9 +70,9 @@ export interface ITransaction extends IAuditMetadata {
   serialNumber: number;
   ownerType: WalletOwnerTypeEnum;
   owner: {
-    _id: string,
-    name: string,
-    kycStatus?: KycStatusEnum
+    _id: string;
+    name: string;
+    kycStatus?: KycStatusEnum;
   };
   secondParty?: string;
   transactionType: TransactionTypeEnum;

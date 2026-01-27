@@ -11,11 +11,37 @@ import { useAuthorization } from "hooks";
 function EditCourierRatePage() {
   const { editHandler, getListHandler } = useContext(CourierRateContext);
   const { currentVendorId } = useAuthorization();
-  const onSubmit = async (
-    values: ICourierRateForm,
-    helpers: FormikHelpers<any>,
-  ) => {
+  const onSubmit = async (values: ICourierRateForm, helpers: FormikHelpers<any>) => {
     try {
+      const selectedCountry = values?.country?.[values?.selectedCountryIndex];
+      const deliveryList = selectedCountry?.delivery || [];
+      const comboKey = (delivery: any) =>
+        `${delivery?.deliveryType || ""}__${delivery?.carrierId || ""}`;
+      const duplicateMap = new Map<string, number>();
+
+      deliveryList.forEach((delivery) => {
+        const key = comboKey(delivery);
+        duplicateMap.set(key, (duplicateMap.get(key) || 0) + 1);
+      });
+
+      const selectedDelivery = deliveryList?.[values?.selectedDeliveryIndex];
+      const selectedKey = comboKey(selectedDelivery);
+      if (
+        selectedDelivery?.deliveryType &&
+        selectedDelivery?.carrierId &&
+        (duplicateMap.get(selectedKey) || 0) > 1
+      ) {
+        helpers?.setFieldError(
+          `country.${values?.selectedCountryIndex}.delivery.${values?.selectedDeliveryIndex}.carrierId`,
+          "Carrier with same delivery type already exists"
+        );
+        helpers?.setFieldError(
+          `country.${values?.selectedCountryIndex}.delivery.${values?.selectedDeliveryIndex}.deliveryType`,
+          "Delivery type with same carrier already exists"
+        );
+        return;
+      }
+
       const payload = mapPayloadToCourierRates(values);
       await CourierRateFormik.validationSchema.validate(payload, {
         abortEarly: false,
@@ -37,6 +63,7 @@ function EditCourierRatePage() {
           destinationCountry: `country.${selectedCountryIndex}.destinationCountry`,
           sourceCountry: `country.${selectedCountryIndex}.sourceCountry`,
           deliveryType: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.deliveryType`,
+          carrierId: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.carrierId`,
           baseChargeCommission: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.baseChargeCommission`,
           estimatedDeliveryTimeMin: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTimeMin`,
           estimatedDeliveryTimeMax: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTimeMax`,
@@ -59,10 +86,7 @@ function EditCourierRatePage() {
     }
   };
   return (
-    <PageTemplate
-      backLink={PageLinks.dashboard.more}
-      title={"Manage Courier Rate"}
-    >
+    <PageTemplate backLink={PageLinks.dashboard.more} title={"Manage Courier Rate"}>
       <Formik
         enableReinitialize
         initialValues={CourierRateFormik.initialValues({

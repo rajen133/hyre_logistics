@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -15,17 +9,11 @@ import {
   FilterComponent,
 } from "components";
 import { ActivityContext } from "../context";
-import {
-  IOrder,
-  IPaginateData,
-  PackageStatusEnum,
-  QueryNames,
-  UserType,
-} from "interfaces";
+import { IOrder, IPaginateData, PackageStatusEnum, QueryNames, UserType } from "interfaces";
 import { capitalizeFirstLetter, getPackageStatusColor } from "utils";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
-import { Skeleton, Timeline } from "antd";
+import { Skeleton, Timeline, Tooltip } from "antd";
 import moment from "moment";
 import { useAppContext, OrderContext } from "context";
 import { PageLinks } from "constant";
@@ -44,12 +32,8 @@ enum OrderType {
 }
 
 function ActivityPage() {
-  const [activeTab, setActiveTab] = useState<ActivityType>(
-    ActivityType.PENDING,
-  );
-  const [activeOrderType, setActiveOrderType] = useState<OrderType>(
-    OrderType.ALL,
-  );
+  const [activeTab, setActiveTab] = useState<ActivityType>(ActivityType.PENDING);
+  const [activeOrderType, setActiveOrderType] = useState<OrderType>(OrderType.ALL);
   const { currentRole } = useAuthorization();
   const [query] = useSearchParams();
   const selectedId = query.get(QueryNames.ID); // can be activity id or package id
@@ -68,8 +52,7 @@ function ActivityPage() {
     currentPage: orderCurrentPage,
   } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
-  const currentPage =
-    currentRole === UserType.USER ? activityCurrentPage : orderCurrentPage;
+  const currentPage = currentRole === UserType.USER ? activityCurrentPage : orderCurrentPage;
   // Memoized values
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
   const pageType = useMemo(() => (isUser ? "activity" : "package"), [isUser]);
@@ -89,15 +72,10 @@ function ActivityPage() {
     }
     return data;
   })();
+  const totalDocs = orderLists?.totalDocs ?? (orderLists as any)?.total;
   // Fetch data handler
   const getListHandler = useCallback(
-    async ({
-      page,
-      savePrevState,
-    }: {
-      page?: number;
-      savePrevState?: boolean;
-    }) => {
+    async ({ page, savePrevState }: { page?: number; savePrevState?: boolean }) => {
       try {
         const paginateQuery: any = {
           page,
@@ -120,14 +98,14 @@ function ActivityPage() {
           await getPackageHandler(
             activeTab == ActivityType.ALL
               ? { ...paginateQuery }
-              : { category: activeTab, ...paginateQuery },
+              : { category: activeTab, ...paginateQuery }
           );
         }
       } catch (error) {
         console.error("Error fetching data:", error);
       }
     },
-    [activeTab, isUser, getActivityHandler, getPackageHandler, activeOrderType],
+    [activeTab, isUser, getActivityHandler, getPackageHandler, activeOrderType]
   );
 
   useEffect(() => {
@@ -146,12 +124,26 @@ function ActivityPage() {
 
   const isLoading = isActivityLoading || isPackageLoading;
 
+  const showTitleSkeleton = isLoading && typeof totalDocs !== "number";
+  const titleBadge =
+    typeof totalDocs === "number" ? (
+      <Tooltip placement="top" title={`Total: ${totalDocs}`}>
+        <span className="text-[16px] font-medium text-gray-600">({totalDocs})</span>
+      </Tooltip>
+    ) : showTitleSkeleton ? (
+      <Skeleton.Button active size="small" shape="round" />
+    ) : (
+      <span className="text-[16px] font-medium text-gray-400">(-)</span>
+    );
+  const pageTitle = (
+    <div className="flex items-center gap-2">
+      <span>{isUser ? "Activity" : "Orders"}</span>
+      {titleBadge}
+    </div>
+  );
+
   return (
-    <div
-      className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
-      }
-    >
+    <div className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"}>
       <PageTemplate
         backLink={isSmScreen && PageLinks.dashboard.list}
         transparentPage
@@ -186,13 +178,9 @@ function ActivityPage() {
             </>
           )
         }
-        title={isUser ? "Activity" : "Orders"}
+        title={pageTitle}
       >
-        <div
-          className={
-            "flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"
-          }
-        >
+        <div className={"flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"}>
           {!isUser && (
             <div className={"flex justify-center"}>
               <MySegmented
@@ -223,10 +211,7 @@ function ActivityPage() {
               />
             </div>
           )}
-          <div
-            id="scrollableDiv"
-            className={"flex flex-col overflow-y-scroll hide-scrollbar"}
-          >
+          <div id="scrollableDiv" className={"flex flex-col overflow-y-scroll hide-scrollbar"}>
             <InfiniteScroll
               totalDocs={orderLists?.totalDocs}
               totalLength={orderLists?.docs?.length}
@@ -243,10 +228,7 @@ function ActivityPage() {
                     return (
                       <div key={key} className={"flex items-start gap-2"}>
                         <Skeleton.Avatar />
-                        <Skeleton
-                          active
-                          paragraph={{ rows: 1, width: "full" }}
-                        />
+                        <Skeleton active paragraph={{ rows: 1, width: "full" }} />
                       </div>
                     );
                   })}
@@ -257,10 +239,7 @@ function ActivityPage() {
                 </div>
               ) : (
                 orderLists?.docs?.map((order, key) => {
-                  const id =
-                    pageType == "activity"
-                      ? activityList?.docs?.[key]?._id
-                      : order?._id;
+                  const id = pageType == "activity" ? activityList?.docs?.[key]?._id : order?._id;
                   const isActive = id === selectedId;
                   return (
                     <ActivityCard
@@ -359,9 +338,7 @@ const ActivityCard = ({
       </div>
       <UserProfileCard
         // hideProfile={isUser}
-        title={
-          isUser ? details?.deliveryType?.name : details?.vendor?.legalName
-        }
+        title={isUser ? details?.deliveryType?.name : details?.vendor?.legalName}
         name={{
           first: isUser
             ? details?.vendor?.legalName
@@ -370,11 +347,7 @@ const ActivityCard = ({
         }}
       />
       {/*src-dest country*/}
-      <div
-        className={
-          "flex items-start w-full mt-2 ml-1  whitespace-nowrap h-[30px]"
-        }
-      >
+      <div className={"flex items-start w-full mt-2 ml-1  whitespace-nowrap h-[30px]"}>
         <Timeline
           mode={"right"}
           items={[

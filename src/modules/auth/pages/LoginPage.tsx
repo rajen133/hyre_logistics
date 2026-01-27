@@ -39,7 +39,9 @@ function LoginPage() {
         onSuccess: async (res: any) => {
           navigate({
             pathname: PageLinks.auth.loginOtpVerification,
-            search: `?${QueryNames.EMAIL}=${res?.email}&${QueryNames.USER_TYPE}=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(res?.hash)}`,
+            search: `?${QueryNames.EMAIL}=${res?.email}&${
+              QueryNames.USER_TYPE
+            }=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(res?.hash)}`,
           });
         },
       });
@@ -58,10 +60,7 @@ function LoginPage() {
   }, []);
 
   return (
-    <div
-      className="flex flex-col bg-bgPrimary"
-      style={{ minHeight: "calc(var(--vh, 1vh) * 100)" }}
-    >
+    <div className="flex flex-col bg-bgPrimary" style={{ minHeight: "calc(var(--vh, 1vh) * 100)" }}>
       {/* Top Content */}
       <div className="flex-grow p-6 flex flex-col items-center">
         {/* Logo */}
@@ -134,12 +133,8 @@ function LoginPage() {
               <Form className="flex flex-col gap-6 w-full max-w-md bg-white sm:border border-gray-200 rounded-lg p-6">
                 {/* Headings */}
                 <div className="text-center sm:text-left space-y-2">
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    Welcome to Hyre
-                  </h1>
-                  <p className="text-sm text-gray-500 leading-relaxed">
-                    Sign in to continue
-                  </p>
+                  <h1 className="text-2xl font-bold text-gray-900">Welcome to Hyre</h1>
+                  <p className="text-sm text-gray-500 leading-relaxed">Sign in to continue</p>
                 </div>
 
                 {/* Inputs */}

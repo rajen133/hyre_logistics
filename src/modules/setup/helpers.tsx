@@ -1,6 +1,7 @@
 import {
   CouponDiscountTypeEnum,
   IAdminUser,
+  CarrierInterface,
   IBadge,
   ICommodity,
   ICoupon,
@@ -134,30 +135,39 @@ export const CouponFormik = {
 
     discount: yup
       .number()
+      .transform((value, originalValue) => (originalValue === "" ? null : value))
       .typeError("Discount must be a number")
       .required("Discount is required")
       .when("discountType", ([discountType], schema) => {
         if (discountType === CouponDiscountTypeEnum.PERCENTAGE) {
-          return schema
-            .min(1, "Must be at least 1%")
-            .max(100, "Cannot exceed 100%");
+          return schema.min(1, "Must be at least 1%").max(100, "Cannot exceed 100%");
         }
         return schema.min(1, "Minimum discount is 1");
       }),
     perCustomerUsage: yup.number().min(0, " ").required(" "),
     condition: yup.object({
-      minimumSpendCondition: yup
-        .number()
-        .optional()
-        .min(0, " ")
-        .typeError("Must be a number"),
+      minimumSpendCondition: yup.number().optional().min(0, " ").typeError("Must be a number"),
     }),
   }),
 };
 
-export const mapAdminUserToForm = (
-  user?: IAdminUser,
-): Partial<IUserFormValues> => {
+export const CarrierFormik = {
+  initialValue: (values?: Partial<CarrierInterface>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      name: values?.name || "",
+      description: values?.description || "",
+      logo: values?.logo || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required(" "),
+    description: yup.string(),
+    logo: yup.string(),
+  }),
+};
+
+export const mapAdminUserToForm = (user?: IAdminUser): Partial<IUserFormValues> => {
   if (!user) return {};
 
   return {
@@ -185,19 +195,10 @@ export const UserFormik = {
   },
   validationSchema: yup.object().shape({
     name: yup.object().shape({
-      first: yup
-        .string()
-        .required(" ")
-        .max(20, "First name must be at most 30 characters"),
-      last: yup
-        .string()
-        .required(" ")
-        .max(20, "Last name must be at most 20 characters"),
+      first: yup.string().required(" ").max(20, "First name must be at most 30 characters"),
+      last: yup.string().required(" ").max(20, "Last name must be at most 20 characters"),
     }),
-    email: yup
-      .string()
-      .required(" ")
-      .max(60, "Email must be at most 60 characters"),
+    email: yup.string().required(" ").max(60, "Email must be at most 60 characters"),
     role: yup.string().required(" "),
   }),
 };

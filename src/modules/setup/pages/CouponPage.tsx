@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, IBadge, ICoupon, ITableColumns } from "interfaces";
+import { AppIconType, CouponDiscountTypeEnum, IBadge, ICoupon, ITableColumns } from "interfaces";
 import { CouponContext } from "../context";
 import { useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -70,10 +70,14 @@ function CouponPage() {
       },
     },
     {
-      title: "Discount Amount",
+      title: "Discount",
       render: (value, record, index) => {
+        const discount = record?.discount;
+        const type = record?.discountType;
         return (
-          <span className={"whitespace-nowrap"}>Rs. {record?.discount}</span>
+          <span className={"whitespace-nowrap"}>
+            {type === CouponDiscountTypeEnum.PERCENTAGE ? `${discount}%` : `Rs. ${discount}`}
+          </span>
         );
       },
     },
@@ -92,15 +96,11 @@ function CouponPage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler();
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler();
                     },
-                  );
+                  });
                 },
               },
               {
@@ -143,11 +143,7 @@ function CouponPage() {
       }
     >
       <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
+        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
       </div>
     </PageTemplate>
   );
