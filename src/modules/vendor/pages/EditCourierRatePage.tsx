@@ -1,19 +1,22 @@
 import React, { useContext } from "react";
 import { Modal } from "antd";
-import { PageTemplate } from "components";
+import { MyButton, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CourierRateContext } from "../context";
-import { Form, Formik, FormikHelpers, useFormikContext } from "formik";
+import { Form, Formik, FormikHelpers } from "formik";
 import { CourierRateFormik, mapPayloadToCourierRates } from "../helpers";
 import { EditCourierRateForm } from "../components";
 import { ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
 import { useAuthorization } from "hooks";
 import { ICourierRate } from "interfaces";
 import { ValidationError } from "yup";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function EditCourierRatePage() {
   const { editHandler } = useContext(CourierRateContext);
-  const { currentVendorId } = useAuthorization();
+  const { currentVendorId, isVendor } = useAuthorization();
+  const navigate = useNavigate();
+  const location = useLocation();
   const confirmUpdate = () =>
     new Promise<boolean>((resolve) => {
       Modal.confirm({
@@ -184,7 +187,19 @@ function EditCourierRatePage() {
     }
   };
   return (
-    <PageTemplate backLink={PageLinks.dashboard.more} title={"Manage Courier Rate"}>
+    <PageTemplate
+      backLink={PageLinks.vendor.courierRate}
+      title={"Manage Courier Rate"}
+      titleRightChildren={
+        !isVendor ? (
+          <MyButton
+            name="Cancel"
+            variant="outlined"
+            onClick={() => navigate(`${PageLinks.vendor.courierRate}${location.search}`)}
+          />
+        ) : undefined
+      }
+    >
       <Formik
         enableReinitialize
         initialValues={CourierRateFormik.initialValues({
@@ -194,7 +209,7 @@ function EditCourierRatePage() {
         onSubmit={onSubmit}
       >
         <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-          <CourierRateModeContent />
+          <EditCourierRateForm />
         </Form>
       </Formik>
     </PageTemplate>
@@ -202,16 +217,3 @@ function EditCourierRatePage() {
 }
 
 export default EditCourierRatePage;
-
-const CourierRateModeContent = () => {
-  const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
-  const mode = values?.mode || "view";
-
-  return (
-    <EditCourierRateForm
-      forceView={mode === "view"}
-      showEditCta={mode === "view"}
-      onEdit={() => setFieldValue("mode", "edit")}
-    />
-  );
-};

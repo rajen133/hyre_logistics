@@ -10,17 +10,21 @@ import { CourierRateFormik, mapCourierRatesToPayload } from "../helpers";
 import { AppIconType, VendorUserTypeEnum } from "interfaces";
 import { useAuthorization } from "hooks";
 import DeliveryTypeComponent from "./CourierRateDeliveryTypeList";
-import { CourierRateViewDetails, InputFormComponent } from "./CourierRateFormSections";
+import CourierRateInputForm from "./CourierRateInputForm";
+import CourierRateViewDetails from "./CourierRateViewDetails";
+import ReadOnlyField from "./ReadOnlyField";
 import { sortVendorsByName } from "./courierRateFormUtils";
 
 function EditCourierRateForm({
   forceView,
-  showEditCta,
-  onEdit,
+  showVendorInput = true,
+  allowCreate,
+  allowManage,
 }: {
   forceView?: boolean;
-  showEditCta?: boolean;
-  onEdit?: () => void;
+  showVendorInput?: boolean;
+  allowCreate?: boolean;
+  allowManage?: boolean;
 }) {
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const { isVendor } = useAuthorization();
@@ -42,7 +46,8 @@ function EditCourierRateForm({
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
   const viewOnly = forceView ?? isVendor;
   const isViewMode = Boolean(forceView);
-  const canCreate = !isVendor;
+  const canCreate = allowCreate ?? !isVendor;
+  const canManage = allowManage ?? !isVendor;
   const [isCountryInitialized, setIsCountryInitialized] = useState(false);
   const [isDeliveryInitialized, setIsDeliveryInitialized] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -318,7 +323,7 @@ function EditCourierRateForm({
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
   return (
     <div className={"flex flex-col gap-5 "}>
-      {!isVendor && (
+      {!isVendor && showVendorInput && (
         <div className={"grid grid-cols-3 gap-5 items-start"}>
           <MyInput
             label={"Vendor"}
@@ -327,6 +332,18 @@ function EditCourierRateForm({
             name={"vendor"}
             isRequired
             options={getVendorOptions(sortedVendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
+          />
+        </div>
+      )}
+      {!isVendor && !showVendorInput && (
+        <div className={"grid grid-cols-3 gap-5 items-start"}>
+          <ReadOnlyField
+            label="Vendor"
+            value={
+              sortedVendors?.find((vendor) => vendor?._id === values?.vendor)?.legalName ||
+              sortedVendors?.find((vendor) => vendor?._id === values?.vendor)?.name ||
+              "-"
+            }
           />
         </div>
       )}
@@ -412,7 +429,7 @@ function EditCourierRateForm({
                 <div>
                   <DeliveryTypeComponent
                     allowCreate={canCreate}
-                    allowManage={!isVendor}
+                    allowManage={canManage}
                     delivery={selectedCountryDetails?.delivery}
                     selectDeliveryType={(index, isNew) => {
                       setDeliveryIndex(index);
@@ -425,18 +442,13 @@ function EditCourierRateForm({
 
                 {selectedDeliveryIndex && (
                   <div className="flex flex-col gap-4">
-                    {showEditCta && !isVendor && (
-                      <div className="flex justify-end">
-                        <MyButton name="Edit Rate" onClick={onEdit} />
-                      </div>
-                    )}
                     {isViewMode ? (
                       <CourierRateViewDetails
                         countryIndex={selectedCountryIndex}
                         deliveryTypeIndex={selectedDeliveryIndex}
                       />
                     ) : (
-                      <InputFormComponent
+                      <CourierRateInputForm
                         viewOnly={viewOnly}
                         countryIndex={selectedCountryIndex}
                         deliveryTypeIndex={selectedDeliveryIndex}
