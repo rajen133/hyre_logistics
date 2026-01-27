@@ -6,9 +6,10 @@ import { CourierRateContext } from "../context";
 import { Form, Formik, FormikHelpers, useFormikContext } from "formik";
 import { CourierRateFormik, mapPayloadToCourierRates } from "../helpers";
 import { EditCourierRateForm } from "../components";
-import { ICourierRateForm } from "../interface";
+import { ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
 import { useAuthorization } from "hooks";
 import { ICourierRate } from "interfaces";
+import { ValidationError } from "yup";
 
 function EditCourierRatePage() {
   const { editHandler } = useContext(CourierRateContext);
@@ -28,7 +29,7 @@ function EditCourierRatePage() {
   const applyRateResponse = async (
     rate: ICourierRate,
     values: ICourierRateForm,
-    helpers: FormikHelpers<any>,
+    helpers: FormikHelpers<ICourierRateForm>,
     mode: "create" | "update"
   ) => {
     const nextCountries = [...(values?.country || [])];
@@ -99,11 +100,11 @@ function EditCourierRatePage() {
       await helpers.setFieldValue("selectedDeliveryIndex", String(nextDeliveryIndex));
     }
   };
-  const onSubmit = async (values: ICourierRateForm, helpers: FormikHelpers<any>) => {
+  const onSubmit = async (values: ICourierRateForm, helpers: FormikHelpers<ICourierRateForm>) => {
     try {
       const selectedCountry = values?.country?.[values?.selectedCountryIndex];
       const deliveryList = selectedCountry?.delivery || [];
-      const comboKey = (delivery: any) =>
+      const comboKey = (delivery: ICourierDeliveryRateForm | undefined) =>
         `${delivery?.deliveryType || ""}__${delivery?.carrierId || ""}`;
       const duplicateMap = new Map<string, number>();
 
@@ -148,11 +149,14 @@ function EditCourierRatePage() {
           }
         },
       });
-    } catch (err) {
-      err.inner.forEach((e: any) => {
+    } catch (err: unknown) {
+      if (!(err instanceof ValidationError)) {
+        throw err;
+      }
+      err.inner.forEach((e) => {
         const selectedCountryIndex = values?.selectedCountryIndex;
         const selectedDeliveryIndex = values?.selectedDeliveryIndex;
-        const fieldPathMap = {
+        const fieldPathMap: Record<string, string> = {
           vendor: `vendor`,
           destinationCountry: `country.${selectedCountryIndex}.destinationCountry`,
           sourceCountry: `country.${selectedCountryIndex}.sourceCountry`,
@@ -166,8 +170,8 @@ function EditCourierRatePage() {
 
         // Check if the error path is in the map, otherwise handle `rateSlab`
         const fieldPath =
-          fieldPathMap[e?.path] ??
-          (e?.path?.startsWith("rateSlab")
+          (e.path ? fieldPathMap[e.path] : undefined) ??
+          (e.path?.startsWith("rateSlab")
             ? `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.${e?.path}`
             : null);
 
