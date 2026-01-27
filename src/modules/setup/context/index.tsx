@@ -1,6 +1,4 @@
-import DeliveryTypeContextProvider, {
-  DeliveryTypeContext,
-} from "./DeliveryTypeContext";
+import DeliveryTypeContextProvider, { DeliveryTypeContext } from "./DeliveryTypeContext";
 import BadgeContextProvider, { BadgeContext } from "./BadgeContext";
 import CarrierContextProvider, { CarrierContext } from "./CarrierContext";
 import CouponContextProvider, { CouponContext } from "./CouponContext";

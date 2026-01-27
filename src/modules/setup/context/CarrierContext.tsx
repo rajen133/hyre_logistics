@@ -1,10 +1,5 @@
 import { createContext } from "react";
-import {
-  CarrierInterface,
-  ICallbackFunction,
-  IContext,
-  IPaginateData,
-} from "interfaces";
+import { CarrierInterface, ICallbackFunction, IContext, IPaginateData } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 
@@ -66,15 +61,8 @@ export default function ContextProvider({ children }) {
         });
       }
     },
-    async toggleVisibility(
-      id: string,
-      visibilityStatus: boolean,
-      cb: ICallbackFunction,
-    ) {
-      return toggleVisibilityHandler(
-        ApiUrl.carrier.put_toggleVisibility(id, visibilityStatus),
-        cb,
-      );
+    async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
+      return toggleVisibilityHandler(ApiUrl.carrier.put_toggleVisibility(id, visibilityStatus), cb);
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
       return deleteHandler(ApiUrl.carrier.delete_remove(id), {

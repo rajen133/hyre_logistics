@@ -86,6 +86,7 @@ function CommodityPage() {
       },
     },
   ];
+
   return (
     <PageTemplate
       haveActiveInactiveSwitch

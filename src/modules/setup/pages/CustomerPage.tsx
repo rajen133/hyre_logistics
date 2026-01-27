@@ -1,12 +1,6 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
-import {
-  AppIconType,
-  ITableColumns,
-  IUser,
-  KycStatusEnum,
-  UserType,
-} from "interfaces";
+import { AppIconType, ITableColumns, IUser, KycStatusEnum, UserType } from "interfaces";
 import { CustomerContext } from "context";
 import { useQueryParams } from "hooks";
 import { Tag } from "antd";
@@ -17,8 +11,7 @@ import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
 
 function CustomerPage() {
-  const { isLoading, lists, getListHandler, currentPage } =
-    useContext(CustomerContext);
+  const { isLoading, lists, getListHandler, currentPage } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
 
   const fetchHandler = async (page?: number) => {
@@ -44,23 +37,14 @@ function CustomerPage() {
     {
       title: "Name",
       render: (value, record) => {
-        return (
-          <UserProfileCard
-            profile={record?.displayPicture}
-            name={record?.name}
-          />
-        );
+        return <UserProfileCard profile={record?.displayPicture} name={record?.name} />;
       },
     },
     {
       title: "KYC Status",
       render: (value, record) => {
         return (
-          <Tag
-            color={
-              record?.kycStatus === KycStatusEnum.VERIFIED ? "green" : "red"
-            }
-          >
+          <Tag color={record?.kycStatus === KycStatusEnum.VERIFIED ? "green" : "red"}>
             {record?.kycStatus ? slugToLabel(record?.kycStatus) : "N/A"}
           </Tag>
         );
@@ -96,9 +80,7 @@ function CustomerPage() {
           <div>
             <MyButton
               onClick={() =>
-                goToWithReturnUrl(
-                  PageLinks.dashboard.userProfile(UserType.USER, record?._id),
-                )
+                goToWithReturnUrl(PageLinks.dashboard.userProfile(UserType.USER, record?._id))
               }
               name={"View"}
               size={"small"}

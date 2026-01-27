@@ -11,14 +11,9 @@ import { useAuthorization } from "hooks";
 function EditCourierRatePage() {
   const { editHandler, getListHandler } = useContext(CourierRateContext);
   const { currentVendorId } = useAuthorization();
-  const onSubmit = async (
-    values: ICourierRateForm,
-    helpers: FormikHelpers<any>,
-  ) => {
+  const onSubmit = async (values: ICourierRateForm, helpers: FormikHelpers<any>) => {
     try {
-      const selectedCountry = values?.country?.[
-        values?.selectedCountryIndex
-      ];
+      const selectedCountry = values?.country?.[values?.selectedCountryIndex];
       const deliveryList = selectedCountry?.delivery || [];
       const comboKey = (delivery: any) =>
         `${delivery?.deliveryType || ""}__${delivery?.carrierId || ""}`;
@@ -29,8 +24,7 @@ function EditCourierRatePage() {
         duplicateMap.set(key, (duplicateMap.get(key) || 0) + 1);
       });
 
-      const selectedDelivery =
-        deliveryList?.[values?.selectedDeliveryIndex];
+      const selectedDelivery = deliveryList?.[values?.selectedDeliveryIndex];
       const selectedKey = comboKey(selectedDelivery);
       if (
         selectedDelivery?.deliveryType &&
@@ -39,11 +33,11 @@ function EditCourierRatePage() {
       ) {
         helpers?.setFieldError(
           `country.${values?.selectedCountryIndex}.delivery.${values?.selectedDeliveryIndex}.carrierId`,
-          "Carrier with same delivery type already exists",
+          "Carrier with same delivery type already exists"
         );
         helpers?.setFieldError(
           `country.${values?.selectedCountryIndex}.delivery.${values?.selectedDeliveryIndex}.deliveryType`,
-          "Delivery type with same carrier already exists",
+          "Delivery type with same carrier already exists"
         );
         return;
       }
@@ -92,10 +86,7 @@ function EditCourierRatePage() {
     }
   };
   return (
-    <PageTemplate
-      backLink={PageLinks.dashboard.more}
-      title={"Manage Courier Rate"}
-    >
+    <PageTemplate backLink={PageLinks.dashboard.more} title={"Manage Courier Rate"}>
       <Formik
         enableReinitialize
         initialValues={CourierRateFormik.initialValues({

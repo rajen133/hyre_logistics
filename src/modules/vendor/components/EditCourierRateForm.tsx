@@ -66,22 +66,23 @@ function EditCourierRateForm() {
   const countryParam = searchParams.get("country") || "";
   const deliveryParam = searchParams.get("delivery") || "";
 
-  const updateSearchParams = (
-    updates: Record<string, string | null | undefined>,
-  ) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      Object.entries(updates).forEach(([key, value]) => {
-        if (!value) {
-          next.delete(key);
-          return;
-        }
-        next.set(key, value);
-      });
-      return next;
-    }, {
-      replace: true,
-    });
+  const updateSearchParams = (updates: Record<string, string | null | undefined>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(updates).forEach(([key, value]) => {
+          if (!value) {
+            next.delete(key);
+            return;
+          }
+          next.set(key, value);
+        });
+        return next;
+      },
+      {
+        replace: true,
+      }
+    );
   };
 
   const parseIndex = (value: string, max: number) => {
@@ -130,10 +131,7 @@ function EditCourierRateForm() {
       }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
       await setFieldValue("country", courierRateCountry);
-      const parsedCountryIndex = parseIndex(
-        countryParam,
-        courierRateCountry?.length || 0,
-      );
+      const parsedCountryIndex = parseIndex(countryParam, courierRateCountry?.length || 0);
       if (parsedCountryIndex !== null) {
         await setCountryIndex(String(parsedCountryIndex));
         setIsCountryInitialized(true);
@@ -161,8 +159,7 @@ function EditCourierRateForm() {
   useEffect(() => {
     if (!values?.vendor) return;
     if (!isHydrated) return;
-    const nextCountry =
-      selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
+    const nextCountry = selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
     const nextDelivery =
       selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
     updateSearchParams({
@@ -185,10 +182,7 @@ function EditCourierRateForm() {
   const sortedVendors = useMemo(() => sortVendorsByName(vendors), [vendors]);
 
   useEffect(() => {
-    const parsedCountryIndex = parseIndex(
-      selectedCountryIndex || "",
-      countryList?.length || 0,
-    );
+    const parsedCountryIndex = parseIndex(selectedCountryIndex || "", countryList?.length || 0);
     if (parsedCountryIndex === null) {
       if (selectedDeliveryIndex) {
         setDeliveryIndex("");
@@ -196,10 +190,7 @@ function EditCourierRateForm() {
       return;
     }
     const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
-    const parsedDeliveryIndex = parseIndex(
-      deliveryParam,
-      deliveryList?.length || 0,
-    );
+    const parsedDeliveryIndex = parseIndex(deliveryParam, deliveryList?.length || 0);
     if (parsedDeliveryIndex !== null) {
       if (!selectedDeliveryIndex) {
         setDeliveryIndex(String(parsedDeliveryIndex));
@@ -221,12 +212,7 @@ function EditCourierRateForm() {
       return;
     }
     setIsDeliveryInitialized(true);
-  }, [
-    countryList,
-    selectedCountryIndex,
-    deliveryParam,
-    selectedDeliveryIndex,
-  ]);
+  }, [countryList, selectedCountryIndex, deliveryParam, selectedDeliveryIndex]);
 
   useEffect(() => {
     if (!values?.vendor) return;
