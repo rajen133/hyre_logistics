@@ -82,9 +82,8 @@ function LoadBalanceComponent() {
                   then: (Schema) =>
                     Schema.max(25000, "Amount (NPR) must be less or equal to 25000"),
                   otherwise: (schema) =>
-                    schema.max(100000, "Amount (NPR) must be less or equal to 100000"),
+                    schema.max(25000, "Amount (NPR) must be less or equal to 25000"),
                 })
-
                 .required(" "),
             })}
             onSubmit={onSubmitHandler}
