@@ -113,6 +113,20 @@ export default {
     put_toggleVisibility: (id: string, status: boolean) =>
       `/api/v1/courier-rate/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/courier-rate/delete/${id}`,
+    get_restrictedItems: (id: string) => `/api/v1/courier-rate/${id}/restricted-items`,
+  },
+  restrictedGroup: {
+    post_save: "/api/v1/restricted/groups",
+    get_lists: "/api/v1/restricted/groups",
+    get_details: (id: string) => `/api/v1/restricted/groups/${id}`,
+    put_update: (id: string) => `/api/v1/restricted/groups/${id}`,
+    delete_remove: (id: string) => `/api/v1/restricted/groups/${id}`,
+    post_items: (groupId: string) => `/api/v1/restricted/groups/${groupId}/items`,
+    get_items: (groupId: string) => `/api/v1/restricted/groups/${groupId}/items`,
+  },
+  restrictedItem: {
+    put_update: (id: string) => `/api/v1/restricted/items/${id}`,
+    delete_remove: (id: string) => `/api/v1/restricted/items/${id}`,
   },
   kyc: {
     get_lists: `/api/v1/kyc`,

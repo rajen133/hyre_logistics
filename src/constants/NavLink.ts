@@ -137,6 +137,12 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.COMMODITY,
   },
   {
+    name: "Restricted Groups",
+    path: PageLinks.restrictedGroups.list,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.CONFIGURE,
+  },
+  {
     name: "My KYC",
     path: PageLinks.kyc.my,
     icon: AppIconType.KYC,

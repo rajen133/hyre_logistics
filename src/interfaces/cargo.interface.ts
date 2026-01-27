@@ -93,6 +93,7 @@ export interface ICourierRate extends IAuditMetadata {
   isDox?: boolean;
   rateSlab: ICourierRateCharge[];
   benefits: string[];
+  restrictedGroupIds?: string[];
 }
 
 export interface ICommodity extends IAuditMetadata {

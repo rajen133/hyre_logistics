@@ -5,7 +5,7 @@ import { GeneralStatusEnum, ITransaction, TransactionTypeEnum } from "interfaces
 import { TransactionContext } from "context";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, commaSeparator } from "utils";
 
 function TransactionPage() {
@@ -85,9 +85,6 @@ function TransactionPage() {
           </div>
         ) : (
           <MyTable
-            onRowClickHandler={(data, index) => {
-              navigate(PageLinks.wallet.transactionDetails(data?._id));
-            }}
             pagination={{
               currentPage: currentPage,
               totalDocs: lists?.totalDocs,

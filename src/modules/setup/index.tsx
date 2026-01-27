@@ -17,6 +17,7 @@ import {
   CommodityPage,
   EditCommodityPage,
   EditSettingPage,
+  RestrictedGroupPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
@@ -180,6 +181,16 @@ function Index() {
           element={
             <AccessComponent accessBy={[UserType.HYRE]}>
               <EditCommodityPage />
+            </AccessComponent>
+          }
+        />
+      </Route>
+      <Route path="restricted-groups">
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <RestrictedGroupPage />
             </AccessComponent>
           }
         />
