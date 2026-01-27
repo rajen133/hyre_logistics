@@ -56,7 +56,14 @@ const DeliveryTypeComponent = ({
     await setFieldValue(`country.${countryIndex}.delivery`, tempValues);
 
     if (selectedDeliveryType == String(index)) {
-      await setFieldValue("selectedDeliveryIndex", "");
+      const nextIndex = tempValues.length > 0 ? String(Math.max(0, index - 1)) : "";
+      await setFieldValue("selectedDeliveryIndex", nextIndex);
+      if (nextIndex !== "") {
+        const nextDelivery = tempValues[Number(nextIndex)];
+        await setFieldValue("mode", nextDelivery?.isNew ? "create" : "view");
+      } else {
+        await setFieldValue("mode", "view");
+      }
     }
   };
 
