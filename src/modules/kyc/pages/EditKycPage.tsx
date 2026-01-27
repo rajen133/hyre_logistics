@@ -23,9 +23,7 @@ function EditKYC() {
   const navigate = useNavigate();
   const { kycStatus, isUser, isAdmin } = useAuthorization();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
-  const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(
-    kycStatus,
-  );
+  const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
   const [showEdit, setShowEdit] = useState(() => {
     if (fromAdminKycDetails) return false;
 
@@ -45,7 +43,7 @@ function EditKYC() {
   }, [isUser, isAdmin]);
 
   const onSubmit = async (values: any) => {
-    if(editId) {
+    if (editId) {
       values._id = editId;
     }
     await editHandler(values, {
@@ -59,21 +57,12 @@ function EditKYC() {
   if (isAdmin && isSubmitted && !showEdit) {
     <div className="flex flex-col gap-4 border rounded-xl p-4 bg-white">
       <div className="text-gray-800 font-semibold text-lg">KYC Preview</div>
-      <div className="text-sm text-gray-600">
-        Name: {myKyc?.legalName || "-"}
-      </div>
+      <div className="text-sm text-gray-600">Name: {myKyc?.legalName || "-"}</div>
       <div className="text-sm text-gray-600">Phone: {myKyc?.phone || "-"}</div>
+      <div className="text-sm text-gray-600">Gender: {myKyc?.gender || "-"}</div>
+      <div className="text-sm text-gray-600">Document Type: {myKyc?.documentType || "-"}</div>
       <div className="text-sm text-gray-600">
-        Gender: {myKyc?.gender || "-"}
-      </div>
-      <div className="text-sm text-gray-600">
-        Document Type: {myKyc?.documentType || "-"}
-      </div>
-      <div className="text-sm text-gray-600">
-        Date of Birth:{" "}
-        {myKyc?.dateOfBirth
-          ? moment(myKyc?.dateOfBirth).format("YYYY-MM-DD")
-          : "-"}
+        Date of Birth: {myKyc?.dateOfBirth ? moment(myKyc?.dateOfBirth).format("YYYY-MM-DD") : "-"}
       </div>
       {canEdit && (
         <div className="mt-2">
@@ -107,29 +96,18 @@ function EditKYC() {
       >
         <Form className="flex flex-col gap-6 mt-2 border rounded-xl bg-white p-5">
           <div className="flex flex-col items-center gap-4">
-            <MyFile
-              label="Profile Image"
-              name="displayPicture"
-              className="w-full max-w-xs"
-            />
+            <MyFile label="Profile Image" name="displayPicture" className="w-full max-w-xs" />
           </div>
 
           <div className="flex flex-col gap-4">
-            <span className="font-semibold text-base border-b pb-1">
-              Personal Information
-            </span>
+            <span className="font-semibold text-base border-b pb-1">Personal Information</span>
             <MyInput
               name="legalName"
               label="Full Name"
               placeholder="Enter your full name"
               isRequired
             />
-            <MyInput
-              name="phone"
-              label="Phone Number"
-              placeholder="+977-98XXXXXXX"
-              isRequired
-            />
+            <MyInput name="phone" label="Phone Number" placeholder="+977-98XXXXXXX" isRequired />
             <MyInput
               name="gender"
               radioOptions={getGenderOptions()}
@@ -144,15 +122,11 @@ function EditKYC() {
               maxDate={moment().subtract(16, "year").toISOString()}
               isRequired
             />
-            <div className="text-gray-400 text-xs -mt-3">
-              You must be at least 16 years old.
-            </div>
+            <div className="text-gray-400 text-xs -mt-3">You must be at least 16 years old.</div>
           </div>
 
           <div className="flex flex-col gap-4">
-            <span className="font-semibold text-base border-b pb-1">
-              Document Details
-            </span>
+            <span className="font-semibold text-base border-b pb-1">Document Details</span>
             <MyInput
               name="documentType"
               options={getKycDocumentTypeOptions()}
@@ -176,16 +150,8 @@ function EditKYC() {
                   label={"Issued place"}
                   placeholder={"Enter issues place"}
                 />
-                <MyInput
-                  name={"issuedDate"}
-                  label={"Issued Date"}
-                  inputType={"date"}
-                />{" "}
-                <MyInput
-                  name={"expiryDate"}
-                  label={"Expiry Date"}
-                  inputType={"date"}
-                />
+                <MyInput name={"issuedDate"} label={"Issued Date"} inputType={"date"} />{" "}
+                <MyInput name={"expiryDate"} label={"Expiry Date"} inputType={"date"} />
               </div>
             )}
           </div>

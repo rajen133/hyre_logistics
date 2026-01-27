@@ -1,11 +1,11 @@
 import React from "react";
 import { Input, DatePicker, Select, Radio, Checkbox, InputNumber, Switch } from "antd";
-import { useField } from "formik";
+import { useField, useFormikContext } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
 import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
-import { CountryType } from "interfaces";
+import { CountryType, LoadWalletServiceProvider } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 
 const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
@@ -28,6 +28,9 @@ const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
 function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
+  const { values } = useFormikContext<{
+    serviceProvider: LoadWalletServiceProvider;
+  }>();
 
   const hasMultipleValues = Array.isArray(field?.value);
   const shouldShowLabel = label && inputType !== "checkbox";
@@ -46,6 +49,11 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
   };
   const displayLabel =
     inputType === "number" && props?.addonAfter ? `${label} (${props.addonAfter})` : label;
+
+  const getMaxAmount = (provider: LoadWalletServiceProvider): number => {
+    return provider === LoadWalletServiceProvider.KHALTI ? 250000 : 1000000;
+  };
+  const maxAmount = getMaxAmount(values.serviceProvider);
 
   const InputComponent = () => {
     switch (inputType) {

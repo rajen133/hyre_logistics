@@ -10,8 +10,7 @@ import { useNavigate } from "react-router-dom";
 function EditCommodityPage() {
   const { editId, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
-  const { editHandler, details, getDetailsHandler } =
-    useContext(CommodityContext);
+  const { editHandler, details, getDetailsHandler } = useContext(CommodityContext);
   console.log(details);
   useEffect(() => {
     (async () => {
@@ -41,12 +40,7 @@ function EditCommodityPage() {
         {({ values }) => {
           return (
             <Form className={"flex flex-col gap-5"}>
-              <MyInput
-                label={"Name"}
-                name={"name"}
-                isRequired
-                placeholder={"eg: Premium"}
-              />
+              <MyInput label={"Name"} name={"name"} isRequired placeholder={"eg: Premium"} />
               <MyInput
                 label={"Description"}
                 name={"description"}
@@ -54,12 +48,7 @@ function EditCommodityPage() {
                 inputType={"text-area"}
                 placeholder={"Write about delivery type"}
               />{" "}
-              <MyInput
-                label={"Fragile?"}
-                name={"isFragile"}
-                isRequired
-                inputType={"checkbox"}
-              />
+              <MyInput label={"Fragile?"} name={"isFragile"} isRequired inputType={"checkbox"} />
               <MyFormSubmitButton />
             </Form>
           );
