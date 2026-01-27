@@ -99,6 +99,9 @@ export const CourierRateFormik = {
   initialValues: (values?: Partial<ICourierRateForm>) => ({
     vendor: values?.vendor,
     benefits: [],
+    activeCountryId: values?.activeCountryId || "",
+    activeDeliveryTypeId: values?.activeDeliveryTypeId || "",
+    mode: values?.mode,
     country:
       values?.country?.length > 0
         ? values?.country?.map((e) => CourierRateFormik.countryShippingValues(e))

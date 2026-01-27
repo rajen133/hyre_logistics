@@ -1,98 +1,108 @@
 import React, { useContext } from "react";
+import { Modal } from "antd";
 import { PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CourierRateContext } from "../context";
-import { Form, Formik, FormikHelpers } from "formik";
-import { CourierRateFormik, mapCourierRatesToPayload, mapPayloadToCourierRates } from "../helpers";
+import { Form, Formik, FormikHelpers, useFormikContext } from "formik";
+import { CourierRateFormik, mapPayloadToCourierRates } from "../helpers";
 import { EditCourierRateForm } from "../components";
 import { ICourierRateForm } from "../interface";
 import { useAuthorization } from "hooks";
-import { useSearchParams } from "react-router-dom";
+import { ICourierRate } from "interfaces";
 
 function EditCourierRatePage() {
-  const { editHandler, getListHandler, lists } = useContext(CourierRateContext);
+  const { editHandler } = useContext(CourierRateContext);
   const { currentVendorId } = useAuthorization();
-  const [searchParams] = useSearchParams();
-  const modeParam = searchParams.get("mode");
-  const mode = modeParam === "create" ? "create" : "edit";
+  const confirmUpdate = () =>
+    new Promise<boolean>((resolve) => {
+      Modal.confirm({
+        title: "Confirm update",
+        content: "Are you sure you want to update this courier rate?",
+        centered: true,
+        okText: "Update",
+        cancelText: "Cancel",
+        onOk: () => resolve(true),
+        onCancel: () => resolve(false),
+      });
+    });
+  const applyRateResponse = async (
+    rate: ICourierRate,
+    values: ICourierRateForm,
+    helpers: FormikHelpers<any>,
+    mode: "create" | "update"
+  ) => {
+    const nextCountries = [...(values?.country || [])];
+    const countryIndex = nextCountries.findIndex(
+      (country) => country?.destinationCountry === rate?.destinationCountry
+    );
+    const nextDelivery = {
+      _id: rate?._id,
+      deliveryType: rate?.deliveryType,
+      carrierId: rate?.carrierId,
+      baseCharge: rate?.baseCharge,
+      baseChargeCommission: rate?.baseChargeCommission,
+      estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
+      estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
+      rateSlab: rate?.rateSlab || [],
+      benefits: rate?.benefits || [],
+      isNew: false,
+    };
+
+    let nextCountryIndex = countryIndex;
+    let nextDeliveryIndex = -1;
+
+    if (countryIndex === -1) {
+      nextCountries.push({
+        destinationCountry: rate?.destinationCountry,
+        sourceCountry: rate?.sourceCountry,
+        isNew: false,
+        delivery: [nextDelivery],
+      });
+      nextCountryIndex = nextCountries.length - 1;
+      nextDeliveryIndex = 0;
+    } else {
+      const existingCountry = nextCountries[countryIndex];
+      const deliveryList = [...(existingCountry?.delivery || [])];
+      const deliveryIndex = deliveryList.findIndex(
+        (delivery) =>
+          delivery?._id === rate?._id ||
+          (delivery?.deliveryType === rate?.deliveryType && delivery?.carrierId === rate?.carrierId)
+      );
+      if (deliveryIndex === -1) {
+        deliveryList.push(nextDelivery);
+        nextDeliveryIndex = deliveryList.length - 1;
+      } else {
+        deliveryList[deliveryIndex] = {
+          ...deliveryList[deliveryIndex],
+          ...nextDelivery,
+          isNew: false,
+        };
+        nextDeliveryIndex = deliveryIndex;
+      }
+      nextCountries[countryIndex] = {
+        ...existingCountry,
+        destinationCountry: rate?.destinationCountry,
+        sourceCountry: rate?.sourceCountry,
+        isNew: false,
+        delivery: deliveryList,
+      };
+    }
+
+    await helpers.setFieldValue("country", nextCountries);
+    await helpers.setFieldValue("activeCountryId", rate?.destinationCountry || "");
+    await helpers.setFieldValue("activeDeliveryTypeId", rate?._id || rate?.deliveryType || "");
+    const nextMode = "view";
+    await helpers.setFieldValue("mode", nextMode);
+
+    if (mode === "create") {
+      await helpers.setFieldValue("selectedCountryIndex", String(nextCountryIndex));
+      await helpers.setFieldValue("selectedDeliveryIndex", String(nextDeliveryIndex));
+    }
+  };
   const onSubmit = async (values: ICourierRateForm, helpers: FormikHelpers<any>) => {
     try {
       const selectedCountry = values?.country?.[values?.selectedCountryIndex];
-      if (!selectedCountry) {
-        helpers?.setFieldError("vendor", "Select a country to continue");
-        return;
-      }
       const deliveryList = selectedCountry?.delivery || [];
-      const selectedDelivery = deliveryList?.[values?.selectedDeliveryIndex];
-      if (!selectedDelivery) {
-        helpers?.setFieldError(
-          `country.${values?.selectedCountryIndex}.delivery.${values?.selectedDeliveryIndex}.deliveryType`,
-          "Select a delivery type to continue"
-        );
-        return;
-      }
-
-      const duplicateCountry = values?.country?.some(
-        (country, index) =>
-          index !== Number(values?.selectedCountryIndex) &&
-          country?.destinationCountry === selectedCountry?.destinationCountry
-      );
-      if (duplicateCountry) {
-        helpers?.setFieldError(
-          `country.${values?.selectedCountryIndex}.destinationCountry`,
-          "Destination country already exists for this vendor"
-        );
-        return;
-      }
-
-      if (mode === "create" && lists?.docs?.length) {
-        const existingCountries = mapCourierRatesToPayload(lists?.docs);
-        const alreadyExists = existingCountries?.some(
-          (country) => country?.destinationCountry === selectedCountry?.destinationCountry
-        );
-        if (alreadyExists) {
-          helpers?.setFieldError(
-            `country.${values?.selectedCountryIndex}.destinationCountry`,
-            "Destination country already exists for this vendor"
-          );
-          return;
-        }
-      }
-
-      const rateSlabs = selectedDelivery?.rateSlab || [];
-      let hasRateSlabError = false;
-      const normalizedRateSlabs = rateSlabs.map((slab, index) => ({
-        index,
-        min: Number(slab?.minKG),
-        max: Number(slab?.maxKG),
-      }));
-      normalizedRateSlabs.forEach((slab) => {
-        if (Number.isNaN(slab?.min) || Number.isNaN(slab?.max)) return;
-        if (slab?.min > slab?.max) {
-          helpers?.setFieldError(
-            `country.${values?.selectedCountryIndex}.delivery.${values?.selectedDeliveryIndex}.rateSlab.${slab.index}.maxKG`,
-            "Max KG must be greater than or equal to Min KG"
-          );
-          hasRateSlabError = true;
-        }
-      });
-      const sortedSlabs = [...normalizedRateSlabs].sort((a, b) => a.min - b.min);
-      for (let i = 1; i < sortedSlabs.length; i += 1) {
-        const previous = sortedSlabs[i - 1];
-        const current = sortedSlabs[i];
-        if (Number.isNaN(previous?.max) || Number.isNaN(current?.min)) {
-          continue;
-        }
-        if (current.min < previous.max) {
-          helpers?.setFieldError(
-            `country.${values?.selectedCountryIndex}.delivery.${values?.selectedDeliveryIndex}.rateSlab.${current.index}.minKG`,
-            "Rate slabs cannot overlap"
-          );
-          hasRateSlabError = true;
-        }
-      }
-      if (hasRateSlabError) return;
-
       const comboKey = (delivery: any) =>
         `${delivery?.deliveryType || ""}__${delivery?.carrierId || ""}`;
       const duplicateMap = new Map<string, number>();
@@ -102,6 +112,7 @@ function EditCourierRatePage() {
         duplicateMap.set(key, (duplicateMap.get(key) || 0) + 1);
       });
 
+      const selectedDelivery = deliveryList?.[values?.selectedDeliveryIndex];
       const selectedKey = comboKey(selectedDelivery);
       if (
         selectedDelivery?.deliveryType &&
@@ -120,15 +131,21 @@ function EditCourierRatePage() {
       }
 
       const payload = mapPayloadToCourierRates(values);
+      if (payload?._id) {
+        const shouldUpdate = await confirmUpdate();
+        if (!shouldUpdate) return;
+      }
       await CourierRateFormik.validationSchema.validate(payload, {
         abortEarly: false,
       });
 
       await editHandler(payload, {
-        onSuccess: async () => {
-          await getListHandler({
-            vendor: values?.vendor,
-          });
+        onSuccess: async (res) => {
+          const mode = res?.mode as "create" | "update";
+          const rate = res?.data as ICourierRate;
+          if (rate && mode) {
+            await applyRateResponse(rate, values, helpers, mode);
+          }
         },
       });
     } catch (err) {
@@ -168,11 +185,12 @@ function EditCourierRatePage() {
         enableReinitialize
         initialValues={CourierRateFormik.initialValues({
           vendor: currentVendorId,
+          mode: "view",
         })}
         onSubmit={onSubmit}
       >
         <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-          <EditCourierRateForm />
+          <CourierRateModeContent />
         </Form>
       </Formik>
     </PageTemplate>
@@ -180,3 +198,16 @@ function EditCourierRatePage() {
 }
 
 export default EditCourierRatePage;
+
+const CourierRateModeContent = () => {
+  const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
+  const mode = values?.mode || "view";
+
+  return (
+    <EditCourierRateForm
+      forceView={mode === "view"}
+      showEditCta={mode === "view"}
+      onEdit={() => setFieldValue("mode", "edit")}
+    />
+  );
+};
