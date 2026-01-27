@@ -1,25 +1,15 @@
 import React, { useContext, useEffect } from "react";
-import {
-  FilterComponent,
-  MyTable,
-  PageTemplate,
-  TransactionTableColumn,
-} from "components";
+import { FilterComponent, MyTable, PageTemplate, TransactionTableColumn } from "components";
 import { PageLinks } from "constant";
-import {
-  GeneralStatusEnum,
-  ITransaction,
-  TransactionTypeEnum,
-} from "interfaces";
+import { GeneralStatusEnum, ITransaction, TransactionTypeEnum } from "interfaces";
 import { TransactionContext } from "context";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, commaSeparator } from "utils";
 
 function TransactionPage() {
-  const { isLoading, lists, getListHandler, currentPage } =
-    useContext(TransactionContext);
+  const { isLoading, lists, getListHandler, currentPage } = useContext(TransactionContext);
   const navigate = useNavigate();
   const { from, to } = useQueryParams();
 
@@ -44,9 +34,7 @@ function TransactionPage() {
 
   const formatDate = (date: string) => {
     const d = moment(date);
-    return moment().diff(d, "days") < 1
-      ? d.fromNow()
-      : d.format("YYYY-MM-DD hh:mm A");
+    return moment().diff(d, "days") < 1 ? d.fromNow() : d.format("YYYY-MM-DD hh:mm A");
   };
 
   const renderMobileCard = (record: ITransaction) => {
@@ -59,9 +47,7 @@ function TransactionPage() {
 
     return (
       <div
-        onClick={() =>
-          navigate(PageLinks.wallet.transactionDetails(record?._id))
-        }
+        onClick={() => navigate(PageLinks.wallet.transactionDetails(record?._id))}
         style={rippleStyles as React.CSSProperties}
         className="rounded-xl border p-4 bg-white shadow-sm flex flex-col gap-2 cursor-pointer transition-transform hover:scale-[1.01] active:scale-[0.99]"
       >
@@ -73,17 +59,11 @@ function TransactionPage() {
             {formatDate((record?.updatedAt ?? "").toString())}
           </span>
         </div>
-        <div className="font-medium text-base text-gray-800">
-          {record?.description}
-        </div>
+        <div className="font-medium text-base text-gray-800">{record?.description}</div>
         <div className="text-sm text-gray-500">
           Balance: Rs.{commaSeparator(record?.atm?.mainBalance)}
         </div>
-        <div
-          className={`text-lg font-semibold ${
-            isExpenses ? "text-red-500" : "text-green-500"
-          }`}
-        >
+        <div className={`text-lg font-semibold ${isExpenses ? "text-red-500" : "text-green-500"}`}>
           Rs. {commaSeparator(record?.amount)}
         </div>
       </div>
@@ -105,9 +85,6 @@ function TransactionPage() {
           </div>
         ) : (
           <MyTable
-            onRowClickHandler={(data, index) => {
-              navigate(PageLinks.wallet.transactionDetails(data?._id));
-            }}
             pagination={{
               currentPage: currentPage,
               totalDocs: lists?.totalDocs,

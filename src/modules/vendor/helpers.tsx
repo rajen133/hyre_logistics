@@ -6,11 +6,7 @@ import {
   IVendor,
 } from "interfaces";
 import * as yup from "yup";
-import {
-  ICountryShippingRateForm,
-  ICourierDeliveryRateForm,
-  ICourierRateForm,
-} from "./interface";
+import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "./interface";
 
 export const VendorFormik = {
   initialValue: (values?: Partial<IVendor>) => {
@@ -74,6 +70,7 @@ export const CourierRateFormik = {
     rateType: values?.rateType || CourierRateType.FLAT,
     charge: values?.charge,
     commission: values?.commission,
+    freeHandlingCharge: values?.freeHandlingCharge || false,
   }),
   courierRateValues: (values?: Partial<ICourierDeliveryRateForm>) => ({
     ...(values?._id ? { _id: values?._id } : {}),
@@ -106,10 +103,10 @@ export const CourierRateFormik = {
     mode: values?.mode,
     country:
       values?.country?.length > 0
-        ? values?.country?.map((e) =>
-            CourierRateFormik.countryShippingValues(e),
-          )
+        ? values?.country?.map((e) => CourierRateFormik.countryShippingValues(e))
         : [],
+    selectedCountryIndex: values?.selectedCountryIndex || "",
+    selectedDeliveryIndex: values?.selectedDeliveryIndex || "",
   }),
   validationSchema: yup.object().shape({
     vendor: yup.string().required(" "),
@@ -122,7 +119,7 @@ export const CourierRateFormik = {
     estimatedDeliveryTimeMin: yup
       .number()
       .transform((value, originalValue) =>
-        originalValue === "" || originalValue === null ? undefined : value,
+        originalValue === "" || originalValue === null ? undefined : value
       )
       .integer(" ")
       .min(0, " ")
@@ -130,7 +127,7 @@ export const CourierRateFormik = {
     estimatedDeliveryTimeMax: yup
       .number()
       .transform((value, originalValue) =>
-        originalValue === "" || originalValue === null ? undefined : value,
+        originalValue === "" || originalValue === null ? undefined : value
       )
       .integer(" ")
       .min(0, " ")
@@ -144,7 +141,7 @@ export const CourierRateFormik = {
     carrierId: yup
       .string()
       .transform((value, originalValue) =>
-        originalValue === "" || originalValue === null ? undefined : value,
+        originalValue === "" || originalValue === null ? undefined : value
       )
       .optional(),
     rateSlab: yup.array().of(
@@ -154,13 +151,13 @@ export const CourierRateFormik = {
         charge: yup.number().min(0, " ").required(" "),
         commission: yup.number().min(0, " ").required(" "),
         rateType: yup.string().required(" "),
-      }),
+      })
     ),
   }),
 };
 
 export const mapCourierRatesToPayload = (
-  courierRates: ICourierRate[],
+  courierRates: ICourierRate[]
 ): ICountryShippingRateForm[] => {
   let shippingRateMap: Record<string, ICountryShippingRateForm> = {};
 
@@ -206,9 +203,7 @@ export const mapCourierRatesToPayload = (
   return Object.values(shippingRateMap);
 };
 
-export const mapPayloadToCourierRates = (
-  payload: ICourierRateForm,
-): Partial<ICourierRate> => {
+export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICourierRate> => {
   const selectedCountry = payload?.country?.[
     payload?.selectedCountryIndex
   ] as ICountryShippingRateForm;

@@ -2,11 +2,7 @@ import React from "react";
 import { useAppContext } from "context";
 import { useAuthorization, useScreenSize } from "hooks";
 import { NavLink, PageLinks } from "constant";
-import {
-  NavLink as RouterNavLink,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { NavLink as RouterNavLink, useLocation, useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
 import { AppIconType, UserType } from "interfaces";
 import { Popover } from "antd";
@@ -22,8 +18,7 @@ function Index({ children }) {
   const allowedPages = [PageLinks.dashboard.list, PageLinks.dashboard.more];
   const { isSmScreen } = useScreenSize();
   const showNav =
-    (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) &&
-    isAuthenticated;
+    (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) && isAuthenticated;
 
   return (
     <div
@@ -31,9 +26,7 @@ function Index({ children }) {
         height: `${height}px`,
       }}
       className={`w-screen overflow-y-scroll hide-scrollbar grid ${
-        showNav
-          ? " sm:grid-cols-[100px_auto] sm:grid-rows-1 grid-rows-[auto_80px] col"
-          : ""
+        showNav ? " sm:grid-cols-[100px_auto] sm:grid-rows-1 grid-rows-[auto_80px] col" : ""
       }`}
     >
       {showNav && <NavComponent />}
@@ -93,11 +86,7 @@ function NavComponent() {
     >
       <div className={"sm:mt-[25px] mt-0 w-full sm:p-0 px-5"}>
         <div className={"  justify-center sm:flex hidden"}>
-          <img
-            src={"/logo.jpg"}
-            className={"h-[50px] object-contain rounded-2xl"}
-            alt={"logo"}
-          />
+          <img src={"/logo.jpg"} className={"h-[50px] object-contain rounded-2xl"} alt={"logo"} />
         </div>
         <div
           className={
@@ -110,9 +99,7 @@ function NavComponent() {
               <RouterNavLink key={key} to={e?.path}>
                 {({ isActive }) => {
                   return (
-                    <div
-                      className={`flex flex-col gap-1 items-center text-center transition-all`}
-                    >
+                    <div className={`flex flex-col gap-1 items-center text-center transition-all`}>
                       <div
                         className={`p-2 rounded-xl transition-all ${
                           role === UserType.HYRE
@@ -128,9 +115,7 @@ function NavComponent() {
                       </div>
                       <span
                         className={`sm:block hidden text-[12px] ${
-                          role === UserType.HYRE
-                            ? "text-[#E5E7EB]"
-                            : "text-gray-500"
+                          role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
                         }`}
                       >
                         {e?.name}
@@ -143,9 +128,7 @@ function NavComponent() {
           })}
           <div
             onClick={() => navigate(PageLinks.dashboard.more)}
-            className={
-              "bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer sm:hidden block"
-            }
+            className={"bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer sm:hidden block"}
           >
             <UserIcon />
           </div>

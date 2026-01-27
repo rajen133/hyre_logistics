@@ -1,4 +1,5 @@
 import React from "react";
+import { CopyOutlined } from "@ant-design/icons";
 import { useAuthorization, useScreenSize } from "hooks";
 import {
   AppIconType,
@@ -13,17 +14,46 @@ import {
 import moment from "moment/moment";
 import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
 import { UserProfileCard } from "components";
+import { PageLinks } from "constant";
+import { useNavigate } from "react-router-dom";
+import { useAppContext } from "context";
 
 function TransactionTableColumn() {
   const { isSmScreen } = useScreenSize();
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
   const { currentRole } = useAuthorization();
+  const navigate = useNavigate();
+  const {
+    handler: { setSuccess },
+  } = useAppContext();
 
   const TableColumns: ITableColumns<ITransaction>[] = [
     {
       title: "Transaction ID",
       hidden: isSmScreen,
-      render: (value, record) => record?.transactionID,
+      render: (value, record) => (
+        <div className="flex items-center gap-2 group">
+          <span
+            className="text-blue-600 cursor-pointer hover:underline"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(PageLinks.wallet.transactionDetails(record?._id));
+            }}
+          >
+            {record?.transactionID}
+          </span>
+          <span
+            className="text-gray-500 hover:text-gray-600 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigator.clipboard.writeText(record?.transactionID || "");
+              setSuccess("Copied");
+            }}
+          >
+            <CopyOutlined />
+          </span>
+        </div>
+      ),
     },
     ...(currentRole === UserType.HYRE
       ? [
@@ -67,8 +97,7 @@ function TransactionTableColumn() {
     {
       title: "Date",
       hidden: isSmScreen,
-      render: (value, record) =>
-        moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A"),
+      render: (value, record) => moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A"),
     },
     {
       title: "Status",
@@ -107,8 +136,7 @@ function TransactionTableColumn() {
     {
       title: "Balance",
       hidden: isSmScreen,
-      render: (value, record) =>
-        `Rs.${commaSeparator(record?.atm?.mainBalance)}`,
+      render: (value, record) => `Rs.${commaSeparator(record?.atm?.mainBalance)}`,
     },
   ];
   return TableColumns;

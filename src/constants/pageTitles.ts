@@ -1,64 +1,63 @@
 import { PageLinks } from "./PageLinks";
- 
-export const PageTitles={
 
-    // Dashboard
-    [PageLinks.dashboard.list]:"Dashboard | Hyre",
-    [PageLinks.dashboard.more]:"More | Hyre",
-    "/user/profile/:userType/:id": "User Profile | Hyre",    
+export const PageTitles = {
+  // Dashboard
+  [PageLinks.dashboard.list]: "Dashboard | Hyre",
+  [PageLinks.dashboard.more]: "More | Hyre",
+  "/user/profile/:userType/:id": "User Profile | Hyre",
 
-    // Delivery Type
-    [PageLinks.deliveryType.list]:"Delivery Types | Settings | Hyre",
-    [PageLinks.deliveryType.create]:"Create Delivery Type | Settings | Hyre",
-    "/setup/delivery-type/edit/:id": "Edit Delivery Type | Settings | Hyre",
+  // Delivery Type
+  [PageLinks.deliveryType.list]: "Delivery Types | Settings | Hyre",
+  [PageLinks.deliveryType.create]: "Create Delivery Type | Settings | Hyre",
+  "/setup/delivery-type/edit/:id": "Edit Delivery Type | Settings | Hyre",
 
-    // Badge
-    [PageLinks.badge.list]:"Badges | Settings | Hyre",
-    [PageLinks.badge.create]:"Create Badge | Settings | Hyre",
-    "/setup/badge/edit/:id": "Edit Badge | Settings | Hyre",
+  // Badge
+  [PageLinks.badge.list]: "Badges | Settings | Hyre",
+  [PageLinks.badge.create]: "Create Badge | Settings | Hyre",
+  "/setup/badge/edit/:id": "Edit Badge | Settings | Hyre",
 
-    // Carrier
-    [PageLinks.carrier.list]:"Carriers | Settings | Hyre",
-    [PageLinks.carrier.create]:"Create Carrier | Settings | Hyre",
-    "/setup/carrier/edit/:id": "Edit Carrier | Settings | Hyre",
+  // Carrier
+  [PageLinks.carrier.list]: "Carriers | Settings | Hyre",
+  [PageLinks.carrier.create]: "Create Carrier | Settings | Hyre",
+  "/setup/carrier/edit/:id": "Edit Carrier | Settings | Hyre",
 
-    // Commodity
-    [PageLinks.commodity.list]:"Commodities | Settings | Hyre",
-    [PageLinks.commodity.create]:"Create Commodity | Settings | Hyre",
-    "/setup/commodity/edit/:id": "Edit Commodity | Settings | Hyre",
+  // Commodity
+  [PageLinks.commodity.list]: "Commodities | Settings | Hyre",
+  [PageLinks.commodity.create]: "Create Commodity | Settings | Hyre",
+  "/setup/commodity/edit/:id": "Edit Commodity | Settings | Hyre",
 
-     // Vendor
-     [PageLinks.vendor.list]:"Vendors | Hyre",
-     [PageLinks.vendor.create]:"Create Vendor | Vendor | Hyre",
-     [PageLinks.vendor.courierRate]:"Edit Courier Rate | Vendor | Hyre",
-    "/vendor/edit/:id": "Edit Vendor | Settings | Hyre",
+  // Vendor
+  [PageLinks.vendor.list]: "Vendors | Hyre",
+  [PageLinks.vendor.create]: "Create Vendor | Vendor | Hyre",
+  [PageLinks.vendor.courierRate]: "Edit Courier Rate | Vendor | Hyre",
+  "/vendor/edit/:id": "Edit Vendor | Settings | Hyre",
 
-    // Coupon
-    [PageLinks.coupon.list]:"Coupons | Settings | Hyre",
-    [PageLinks.coupon.create]:"Create Coupon | Settings | Hyre",
-    "/setup/coupon/edit/:id": "Edit Coupon | Settings | Hyre",
+  // Coupon
+  [PageLinks.coupon.list]: "Coupons | Settings | Hyre",
+  [PageLinks.coupon.create]: "Create Coupon | Settings | Hyre",
+  "/setup/coupon/edit/:id": "Edit Coupon | Settings | Hyre",
 
-    // Referral
-    [PageLinks.referral.list]:"Refer A Friend | Hyre",
+  // Referral
+  [PageLinks.referral.list]: "Refer A Friend | Hyre",
 
-    // Settings
-    [PageLinks.setup.setting]:"Settings | Hyre",
-    [PageLinks.setup.users]:"Users | Hyre",
-    [PageLinks.setup.customers]:"Customers | Hyre",
-    [PageLinks.setup.notifications]:"Notifications | Hyre",
+  // Settings
+  [PageLinks.setup.setting]: "Settings | Hyre",
+  [PageLinks.setup.users]: "Users | Hyre",
+  [PageLinks.setup.customers]: "Customers | Hyre",
+  [PageLinks.setup.notifications]: "Notifications | Hyre",
 
-    // Order
-    [PageLinks.setup.shipmentRequest]:"Shipment Requests | Order | Hyre",
-    [PageLinks.order.createFit]:"Create FIT | Order | Hyre",
-    "/order/edit-fit/:id": "Edit FIT | Order | Hyre",
-   
-    // Activity
-    [PageLinks.activity.list]:"Activities | Hyre",
-    [PageLinks.activity.waybillDetails]:"Track Order | Hyre",
-    "/order/activity/details/:id": "Activity Details | Hyre",
-    "/order/activity/:id": "Activity Details | Hyre",
-   
-   // Support
+  // Order
+  [PageLinks.setup.shipmentRequest]: "Shipment Requests | Order | Hyre",
+  [PageLinks.order.createFit]: "Create FIT | Order | Hyre",
+  "/order/edit-fit/:id": "Edit FIT | Order | Hyre",
+
+  // Activity
+  [PageLinks.activity.list]: "Activities | Hyre",
+  [PageLinks.activity.waybillDetails]: "Track Order | Hyre",
+  "/order/activity/details/:id": "Activity Details | Hyre",
+  "/order/activity/:id": "Activity Details | Hyre",
+
+  // Support
   [PageLinks.support.list]: "Support | Hyre",
   "/order/support/details": "Support Details | Hyre",
   "/order/support": "Support Details | Hyre", // query param based
@@ -82,4 +81,3 @@ export const PageTitles={
   [PageLinks.auth.login]: "Login | Hyre",
   [PageLinks.auth.loginOtpVerification]: "Login | Hyre",
 };
-    
