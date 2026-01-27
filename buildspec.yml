@@ -28,7 +28,7 @@ phases:
     commands:
       - echo "Installing dependencies..."
       - source $BASH_ENV
-      - pnpm install --frozen-lockfile
+      - pnpm install
 
   build:
     commands:

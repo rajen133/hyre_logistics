@@ -1,10 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import {
-  MyFile,
-  MyFormSubmitButton,
-  MyInput,
-  PageTemplate,
-} from "components";
+import { MyFile, MyFormSubmitButton, MyInput, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CarrierContext } from "../context";
 import { useQueryParams } from "hooks";
@@ -15,8 +10,7 @@ import { useNavigate } from "react-router-dom";
 function EditCarrierPage() {
   const { editId } = useQueryParams();
   const navigate = useNavigate();
-  const { editHandler, details, getDetailsHandler } =
-    useContext(CarrierContext);
+  const { editHandler, details, getDetailsHandler } = useContext(CarrierContext);
 
   useEffect(() => {
     (async () => {
@@ -56,13 +50,8 @@ function EditCarrierPage() {
         {() => {
           return (
             <Form className={"flex flex-col gap-5"}>
-              <MyInput
-                label={"Name"}
-                name={"name"}
-                isRequired
-                placeholder={"eg: FedEx"}
-              />
-              <MyFile  label={"Logo"} name={"logo"} />
+              <MyInput label={"Name"} name={"name"} isRequired placeholder={"eg: FedEx"} />
+              <MyFile label={"Logo"} name={"logo"} />
               <MyInput
                 label={"Description"}
                 name={"description"}
