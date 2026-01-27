@@ -79,6 +79,11 @@ const CourierRateViewContent = () => {
   const forceView = mode === "view";
 
   return (
-    <EditCourierRateForm forceView={forceView} showVendorInput allowCreate allowManage={false} />
+    <EditCourierRateForm
+      forceView={forceView}
+      showVendorInput
+      allowCreate
+      allowManage={mode !== "edit"}
+    />
   );
 };

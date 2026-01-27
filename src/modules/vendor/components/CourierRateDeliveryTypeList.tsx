@@ -70,11 +70,14 @@ const DeliveryTypeComponent = ({
           const carrierName = carrier?.name;
           return (
             <div
-              className={`flex items-center justify-between cursor-pointer py-1.5 ${
-                isSelected ? "text-blue-500" : ""
-              }`}
+              className={`flex items-center justify-between py-1.5 ${
+                allowManage === false ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+              } ${isSelected ? "text-blue-500" : ""}`}
               key={key}
-              onClick={() => selectDeliveryType(String(key), e?.isNew)}
+              onClick={() => {
+                if (allowManage === false) return;
+                selectDeliveryType(String(key), e?.isNew);
+              }}
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="truncate">
@@ -136,8 +139,13 @@ const DeliveryTypeComponent = ({
         })}
         {allowCreate && (
           <div
-            className={`flex items-center gap-2 pb-2 border-b cursor-pointer text-sm `}
-            onClick={() => onAddDelivery()}
+            className={`flex items-center gap-2 pb-2 border-b text-sm ${
+              allowManage === false ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+            }`}
+            onClick={() => {
+              if (allowManage === false) return;
+              onAddDelivery();
+            }}
           >
             <AddIcon /> <span>New</span>
           </div>

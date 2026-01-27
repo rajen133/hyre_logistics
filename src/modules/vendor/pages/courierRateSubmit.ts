@@ -86,9 +86,14 @@ type CourierRateSubmitDeps = {
     payload: Partial<ICourierRate>,
     cb: { onSuccess: (res: { mode?: "create" | "update"; data?: ICourierRate }) => Promise<void> }
   ) => Promise<void>;
+  onAfterSuccess?: () => void;
 };
 
-const createCourierRateSubmitHandler = ({ confirmUpdate, editHandler }: CourierRateSubmitDeps) => {
+const createCourierRateSubmitHandler = ({
+  confirmUpdate,
+  editHandler,
+  onAfterSuccess,
+}: CourierRateSubmitDeps) => {
   return async (values: ICourierRateForm, helpers: FormikHelpers<ICourierRateForm>) => {
     try {
       const selectedCountry = values?.country?.[values?.selectedCountryIndex];
@@ -135,6 +140,9 @@ const createCourierRateSubmitHandler = ({ confirmUpdate, editHandler }: CourierR
           const rate = res?.data as ICourierRate;
           if (rate && mode) {
             await applyRateResponse(rate, values, helpers, mode);
+          }
+          if (onAfterSuccess) {
+            onAfterSuccess();
           }
         },
       });

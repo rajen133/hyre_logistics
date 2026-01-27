@@ -27,10 +27,14 @@ function EditCourierRatePage() {
         onCancel: () => resolve(false),
       });
     });
-  const onSubmit = createCourierRateSubmitHandler({ confirmUpdate, editHandler });
+  const onSubmit = createCourierRateSubmitHandler({
+    confirmUpdate,
+    editHandler,
+    onAfterSuccess: () => navigate(`${PageLinks.vendor.courierRate}${location.search}`),
+  });
   return (
     <PageTemplate
-      backLink={PageLinks.vendor.courierRate}
+      backLink={isVendor ? PageLinks.vendor.courierRate : undefined}
       title={"Manage Courier Rate"}
       titleRightChildren={
         !isVendor ? (
@@ -46,7 +50,7 @@ function EditCourierRatePage() {
         enableReinitialize
         initialValues={CourierRateFormik.initialValues({
           vendor: currentVendorId,
-          mode: "view",
+          mode: "edit",
         })}
         onSubmit={onSubmit}
       >

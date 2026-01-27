@@ -45,9 +45,10 @@ function EditCourierRateForm({
   } = useContext(OptionContext);
   const { getListHandler, lists, isLoading } = useContext(CourierRateContext);
   const viewOnly = forceView ?? isVendor;
+  const isEditMode = values?.mode === "edit";
   const isViewMode = Boolean(forceView);
-  const canCreate = allowCreate ?? !isVendor;
-  const canManage = allowManage ?? !isVendor;
+  const canCreate = (allowCreate ?? !isVendor) && !isEditMode;
+  const canManage = (allowManage ?? !isVendor) && !isEditMode;
   const [isCountryInitialized, setIsCountryInitialized] = useState(false);
   const [isDeliveryInitialized, setIsDeliveryInitialized] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
@@ -427,6 +428,7 @@ function EditCourierRateForm({
             inputType={"select"}
             name={"vendor"}
             isRequired
+            disabled={isEditMode}
             options={getVendorOptions(sortedVendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
           />
         </div>
@@ -448,10 +450,18 @@ function EditCourierRateForm({
           <MyTab
             activeTab={String(selectedCountryIndex)}
             setActiveTab={async (active) => {
+              if (isEditMode) return;
               await setCountryIndex(active);
-              await setDeliveryIndex("");
               const nextCountry = countryList?.[Number(active)];
               await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
+              updateSearchParams({
+                delivery: null,
+              });
+              if (nextCountry?.delivery?.length > 0 && !nextCountry?.isNew) {
+                await setDeliveryIndex("0");
+              } else {
+                await setDeliveryIndex("");
+              }
             }}
             tabs={countryList?.map((e, key) => {
               return {
@@ -471,6 +481,7 @@ function EditCourierRateForm({
                       <div
                         onClick={async (e) => {
                           e?.stopPropagation();
+                          if (isEditMode) return;
                           await onDeleteCountry(key);
                         }}
                         className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
@@ -492,6 +503,7 @@ function EditCourierRateForm({
                     name={"Country"}
                     variant={"outlined"}
                     iconType={AppIconType.ADD}
+                    disabled={isEditMode}
                   />
                 </div>
               )
