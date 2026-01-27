@@ -51,9 +51,17 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
     inputType === "number" && props?.addonAfter ? `${label} (${props.addonAfter})` : label;
 
   const getMaxAmount = (provider: LoadWalletServiceProvider): number => {
-    return provider === LoadWalletServiceProvider.KHALTI ? 250000 : 1000000;
+    switch (provider) {
+      case LoadWalletServiceProvider.ESEWA:
+        return 25000;
+
+      case LoadWalletServiceProvider.KHALTI:
+        return 25000;
+
+      default:
+        return 0;
+    }
   };
-  const maxAmount = getMaxAmount(values.serviceProvider);
 
   const InputComponent = () => {
     switch (inputType) {
