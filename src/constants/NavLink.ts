@@ -34,11 +34,7 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.support.list,
     icon: AppIconType.SUPPORT,
     showInMenu: true,
-    canAccessBy: [
-      UserType.USER,
-      UserType.INTERNATIONAL_CARGO_VENDOR,
-      UserType.HYRE,
-    ],
+    canAccessBy: [UserType.USER, UserType.INTERNATIONAL_CARGO_VENDOR, UserType.HYRE],
   },
 
   {
@@ -140,7 +136,7 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.HYRE,
     icon: AppIconType.COMMODITY,
   },
-  { 
+  {
     name: "My KYC",
     path: PageLinks.kyc.my,
     icon: AppIconType.KYC,

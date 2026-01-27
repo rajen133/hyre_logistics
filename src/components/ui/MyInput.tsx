@@ -1,13 +1,5 @@
 import React from "react";
-import {
-  Input,
-  DatePicker,
-  Select,
-  Radio,
-  Checkbox,
-  InputNumber,
-  Switch,
-} from "antd";
+import { Input, DatePicker, Select, Radio, Checkbox, InputNumber, Switch } from "antd";
 import { useField } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
@@ -33,14 +25,7 @@ const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
   return value;
 };
 
-function MyInput({
-  isRequired,
-  label,
-  inputType,
-  onChange,
-  allowHalfStepOnly,
-  ...props
-}: IInput) {
+function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ...props }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
 
@@ -60,9 +45,7 @@ function MyInput({
     return val % 1 === 0 || val % 1 === 0.5;
   };
   const displayLabel =
-    inputType === "number" && props?.addonAfter
-      ? `${label} (${props.addonAfter})`
-      : label;
+    inputType === "number" && props?.addonAfter ? `${label} (${props.addonAfter})` : label;
 
   const InputComponent = () => {
     switch (inputType) {
@@ -170,13 +153,7 @@ function MyInput({
             size={inputSize}
             variant="outlined"
             onKeyDown={(e) => {
-              const allowedKeys = [
-                "Backspace",
-                "Delete",
-                "ArrowLeft",
-                "ArrowRight",
-                "Tab",
-              ];
+              const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
 
               if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
                 e.preventDefault(); // key stroke blocked
@@ -275,9 +252,7 @@ function MyInput({
             inputMode={props?.inputMode || "tel"}
             disabled={props?.disabled}
             variant={variant}
-            addonBefore={
-              CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]
-            }
+            addonBefore={CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
@@ -292,11 +267,7 @@ function MyInput({
             {...field}
             {...props}
             className={` ${
-              inputSize == "small"
-                ? " h-[27px] text-sm"
-                : inputSize == "middle"
-                  ? "h-[32px]"
-                  : ""
+              inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""
             } rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
@@ -316,9 +287,7 @@ function MyInput({
       )}
       <div className="flex flex-col gap-1">
         {InputComponent()}
-        {isError && (
-          <span className="text-red-500 text-[0.8rem]">{meta.error}</span>
-        )}
+        {isError && <span className="text-red-500 text-[0.8rem]">{meta.error}</span>}
       </div>
     </div>
   );
