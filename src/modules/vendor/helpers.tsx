@@ -70,6 +70,7 @@ export const CourierRateFormik = {
     rateType: values?.rateType || CourierRateType.FLAT,
     charge: values?.charge,
     commission: values?.commission,
+    freeHandlingCharge: values?.freeHandlingCharge || false,
   }),
   courierRateValues: (values?: Partial<ICourierDeliveryRateForm>) => ({
     ...(values?._id ? { _id: values?._id } : {}),
@@ -101,6 +102,8 @@ export const CourierRateFormik = {
       values?.country?.length > 0
         ? values?.country?.map((e) => CourierRateFormik.countryShippingValues(e))
         : [],
+    selectedCountryIndex: values?.selectedCountryIndex || "",
+    selectedDeliveryIndex: values?.selectedDeliveryIndex || "",
   }),
   validationSchema: yup.object().shape({
     vendor: yup.string().required(" "),
