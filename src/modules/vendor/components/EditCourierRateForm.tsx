@@ -72,22 +72,23 @@ function EditCourierRateForm() {
   const countryParam = searchParams.get("country") || "";
   const deliveryParam = searchParams.get("delivery") || "";
 
-  const updateSearchParams = (
-    updates: Record<string, string | null | undefined>,
-  ) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      Object.entries(updates).forEach(([key, value]) => {
-        if (!value) {
-          next.delete(key);
-          return;
-        }
-        next.set(key, value);
-      });
-      return next;
-    }, {
-      replace: true,
-    });
+  const updateSearchParams = (updates: Record<string, string | null | undefined>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(updates).forEach(([key, value]) => {
+          if (!value) {
+            next.delete(key);
+            return;
+          }
+          next.set(key, value);
+        });
+        return next;
+      },
+      {
+        replace: true,
+      }
+    );
   };
 
   const parseIndex = (value: string, max: number) => {
@@ -151,9 +152,7 @@ function EditCourierRateForm() {
       }
       if (lists?.docs?.length < 1) {
         if (isCreateMode) {
-          const nextCountries = [
-            CourierRateFormik.countryShippingValues({ isNew: true }),
-          ];
+          const nextCountries = [CourierRateFormik.countryShippingValues({ isNew: true })];
           await setFieldValue("country", nextCountries);
           await setCountryIndex("0");
           await setDeliveryIndex("");
@@ -180,10 +179,7 @@ function EditCourierRateForm() {
       }
 
       await setFieldValue("country", courierRateCountry);
-      const parsedCountryIndex = parseIndex(
-        countryParam,
-        courierRateCountry?.length || 0,
-      );
+      const parsedCountryIndex = parseIndex(countryParam, courierRateCountry?.length || 0);
       if (parsedCountryIndex !== null) {
         await setCountryIndex(String(parsedCountryIndex));
         setIsCountryInitialized(true);
@@ -214,19 +210,16 @@ function EditCourierRateForm() {
   useEffect(() => {
     if (!values?.vendor) return;
     if (!isHydrated) return;
+    const nextCountry = selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
+    const nextDelivery =
+      selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
     updateSearchParams({
       vendor: values?.vendor || null,
       mode: isCreateMode ? "create" : null,
       country: isCreateMode ? null : selectedCountryIndex || null,
       delivery: isCreateMode ? null : selectedDeliveryIndex || null,
     });
-  }, [
-    values?.vendor,
-    selectedCountryIndex,
-    selectedDeliveryIndex,
-    isHydrated,
-    isCreateMode,
-  ]);
+  }, [values?.vendor, selectedCountryIndex, selectedDeliveryIndex, isHydrated, isCreateMode]);
 
   const countryList = useMemo(() => {
     return values?.country || [];
@@ -234,10 +227,7 @@ function EditCourierRateForm() {
   const sortedVendors = useMemo(() => sortVendorsByName(vendors), [vendors]);
 
   useEffect(() => {
-    const parsedCountryIndex = parseIndex(
-      selectedCountryIndex || "",
-      countryList?.length || 0,
-    );
+    const parsedCountryIndex = parseIndex(selectedCountryIndex || "", countryList?.length || 0);
     if (parsedCountryIndex === null) {
       if (selectedDeliveryIndex) {
         setDeliveryIndex("");
@@ -252,10 +242,7 @@ function EditCourierRateForm() {
       setIsDeliveryInitialized(true);
       return;
     }
-    const parsedDeliveryIndex = parseIndex(
-      deliveryParam,
-      deliveryList?.length || 0,
-    );
+    const parsedDeliveryIndex = parseIndex(deliveryParam, deliveryList?.length || 0);
     if (parsedDeliveryIndex !== null) {
       if (!selectedDeliveryIndex) {
         setDeliveryIndex(String(parsedDeliveryIndex));
@@ -280,13 +267,7 @@ function EditCourierRateForm() {
       return;
     }
     setIsDeliveryInitialized(true);
-  }, [
-    countryList,
-    selectedCountryIndex,
-    deliveryParam,
-    selectedDeliveryIndex,
-    isCreateMode,
-  ]);
+  }, [countryList, selectedCountryIndex, deliveryParam, selectedDeliveryIndex, isCreateMode]);
 
   useEffect(() => {
     if (!values?.vendor) return;
@@ -296,17 +277,12 @@ function EditCourierRateForm() {
   }, [values?.vendor, isCountryInitialized, isDeliveryInitialized]);
 
   const selectedCountryDetails = useMemo(() => {
-    const parsedCountryIndex = parseIndex(
-      selectedCountryIndex || "",
-      countryList?.length || 0,
-    );
+    const parsedCountryIndex = parseIndex(selectedCountryIndex || "", countryList?.length || 0);
     if (parsedCountryIndex === null) return undefined;
     return countryList?.[parsedCountryIndex] as ICountryShippingRateForm;
   }, [selectedCountryIndex, countryList]);
 
-  const normalizeCountriesForCompare = (
-    countries: ICountryShippingRateForm[] = [],
-  ) => {
+  const normalizeCountriesForCompare = (countries: ICountryShippingRateForm[] = []) => {
     return countries.map((country) => ({
       destinationCountry: country?.destinationCountry,
       sourceCountry: country?.sourceCountry,
@@ -353,9 +329,7 @@ function EditCourierRateForm() {
     if (isCreateMode) return;
     const draftIndex = getDraftCountryIndex();
     if (draftIndex === -1) return;
-    const nextCountries = (values?.country || []).filter(
-      (country) => !country?.isNew,
-    );
+    const nextCountries = (values?.country || []).filter((country) => !country?.isNew);
     setFieldValue("country", nextCountries);
     if (selectedCountryIndex === String(draftIndex)) {
       setCountryIndex(nextCountries?.length > 0 ? "0" : "");
@@ -399,40 +373,26 @@ function EditCourierRateForm() {
   const availableCountryOptions = useMemo(() => {
     const options = getCountryOptions();
     return options.filter(
-      (option) =>
-        !values?.country?.some(
-          (value) => value?.destinationCountry === option?.value,
-        ),
+      (option) => !values?.country?.some((value) => value?.destinationCountry === option?.value)
     );
   }, [values?.country]);
 
-  const canCreateCountry =
-    !!values?.vendor && availableCountryOptions.length > 0 && !viewOnly;
+  const canCreateCountry = !!values?.vendor && availableCountryOptions.length > 0 && !viewOnly;
 
   const selectedVendor = useMemo(() => {
     return sortedVendors?.find((vendor) => vendor?._id === values?.vendor);
   }, [sortedVendors, values?.vendor]);
 
-  const deliveryTypeOptions = useMemo(
-    () => getDeliveryTypeOptions(deliveryTypes),
-    [deliveryTypes],
-  );
+  const deliveryTypeOptions = useMemo(() => getDeliveryTypeOptions(deliveryTypes), [deliveryTypes]);
 
   const selectedDeliveryLabel = useMemo(() => {
     if (isCreateMode) return "Delivery";
-    const deliveryType =
-      selectedCountryDetails?.delivery?.[selectedDeliveryIndex]?.deliveryType;
+    const deliveryType = selectedCountryDetails?.delivery?.[selectedDeliveryIndex]?.deliveryType;
     if (!deliveryType) return "Delivery";
     return (
-      deliveryTypeOptions?.find((option) => option?.value === deliveryType)
-        ?.label || "Delivery"
+      deliveryTypeOptions?.find((option) => option?.value === deliveryType)?.label || "Delivery"
     );
-  }, [
-    isCreateMode,
-    selectedCountryDetails?.delivery,
-    selectedDeliveryIndex,
-    deliveryTypeOptions,
-  ]);
+  }, [isCreateMode, selectedCountryDetails?.delivery, selectedDeliveryIndex, deliveryTypeOptions]);
 
   const onCreateNewCountry = () => {
     if (!values?.vendor) return;
@@ -492,9 +452,7 @@ function EditCourierRateForm() {
       {values?.vendor && (
         <div className={""}>
           <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-            <span>
-              {selectedVendor?.legalName || selectedVendor?.name || "Vendor"}
-            </span>
+            <span>{selectedVendor?.legalName || selectedVendor?.name || "Vendor"}</span>
             <span>→</span>
             <span>
               {isCreateMode
@@ -636,20 +594,14 @@ function EditCourierRateForm() {
       {showCreateConfirm && (
         <MyModal title={"Unsaved changes"} onCancel={() => setShowCreateConfirm(false)}>
           <div className="flex flex-col gap-4 text-sm text-gray-700">
-            <p>
-              You have unsaved changes. Creating a new country will discard them.
-              Continue?
-            </p>
+            <p>You have unsaved changes. Creating a new country will discard them. Continue?</p>
             <div className="flex items-center justify-end gap-2">
               <MyButton
                 name={"Cancel"}
                 variant={"outlined"}
                 onClick={() => setShowCreateConfirm(false)}
               />
-              <MyButton
-                name={"Continue"}
-                onClick={confirmCreateCountry}
-              />
+              <MyButton name={"Continue"} onClick={confirmCreateCountry} />
             </div>
           </div>
         </MyModal>
@@ -696,7 +648,7 @@ const InputFormComponent = ({
       });
     });
     const hasSelectedDeliveryType = filteredOptions?.some(
-      (option) => option?.value === selectedDeliveryDetail?.deliveryType,
+      (option) => option?.value === selectedDeliveryDetail?.deliveryType
     );
     if (selectedDeliveryDetail?.deliveryType && !hasSelectedDeliveryType) {
       return [
@@ -710,31 +662,31 @@ const InputFormComponent = ({
   const carrierOptions = useMemo(() => {
     const options =
       carriers?.map((carrier) => {
-      const name = carrier?.name || "Unknown";
-      const initial = name?.[0]?.toUpperCase() || "?";
-      return {
-        label: (
-          <div className="flex items-center gap-2">
-            {carrier?.logo ? (
-              <ViewFile
-                className={"max-w-[24px] max-h-[24px] rounded-lg"}
-                name={[carrier?.logo]}
-                canPreview={false}
-              />
-            ) : (
-              <span className="h-6 w-6 rounded-full bg-gray-100 text-xs text-gray-600 flex items-center justify-center">
-                {initial}
-              </span>
-            )}
-            <span>{name}</span>
-          </div>
-        ),
-        value: carrier?._id,
-        title: name,
-      };
+        const name = carrier?.name || "Unknown";
+        const initial = name?.[0]?.toUpperCase() || "?";
+        return {
+          label: (
+            <div className="flex items-center gap-2">
+              {carrier?.logo ? (
+                <ViewFile
+                  className={"max-w-[24px] max-h-[24px] rounded-lg"}
+                  name={[carrier?.logo]}
+                  canPreview={false}
+                />
+              ) : (
+                <span className="h-6 w-6 rounded-full bg-gray-100 text-xs text-gray-600 flex items-center justify-center">
+                  {initial}
+                </span>
+              )}
+              <span>{name}</span>
+            </div>
+          ),
+          value: carrier?._id,
+          title: name,
+        };
       }) || [];
     const hasSelectedCarrier = options?.some(
-      (option) => option?.value === selectedDeliveryDetail?.carrierId,
+      (option) => option?.value === selectedDeliveryDetail?.carrierId
     );
     if (selectedDeliveryDetail?.carrierId && !hasSelectedCarrier) {
       options.unshift({
@@ -1016,7 +968,8 @@ const DeliveryTypeComponent = ({
                   <DeleteIcon className={"text-gray-500"} />
                 </div>
               ) : (
-                !viewOnly && !isCreateMode && (
+                !viewOnly &&
+                !isCreateMode && (
                   <MyMoreOption
                     items={[
                       {

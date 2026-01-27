@@ -16,14 +16,8 @@ import { useNavigate } from "react-router-dom";
 import { Form, Formik } from "formik";
 
 function CarrierPage() {
-  const {
-    isLoading,
-    lists,
-    getListHandler,
-    toggleVisibility,
-    deleteHandler,
-    currentPage,
-  } = useContext(CarrierContext);
+  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, currentPage } =
+    useContext(CarrierContext);
   const { isActiveList } = useQueryParams();
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
@@ -52,12 +46,7 @@ function CarrierPage() {
     {
       title: "Name",
       render: (value, record, index) => {
-        return (
-          <UserProfileCard
-            profile={record?.logo}
-            name={{ first: record?.name }}
-          />
-        );
+        return <UserProfileCard profile={record?.logo} name={{ first: record?.name }} />;
       },
     },
 
@@ -74,15 +63,11 @@ function CarrierPage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler(currentPage, searchValue);
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler(currentPage, searchValue);
                     },
-                  );
+                  });
                 },
               },
               {

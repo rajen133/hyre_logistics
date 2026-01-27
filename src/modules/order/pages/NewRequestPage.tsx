@@ -143,10 +143,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
               onClick={async () => {
                 setSelectedBidKey(getBidKey(e));
                 await setFieldValue("vendor", e?.vendor?._id);
-                await setFieldValue(
-                  "deliveryType",
-                  e?.deliveryOptions?.deliveryType?._id
-                );
+                await setFieldValue("deliveryType", e?.deliveryOptions?.deliveryType?._id);
               }}
               isSelected={getBidKey(e) === selectedBidKey}
               details={e}
