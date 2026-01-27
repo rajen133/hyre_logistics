@@ -57,6 +57,15 @@ export interface IUserFormValues {
   email: string;
   role: string;
 }
+export interface IUserFormValues {
+  _id?: string;
+  name: {
+    first: string;
+    last: string;
+  };
+  email: string;
+  role: string;
+}
 
 export interface IAddress {
   street: string;

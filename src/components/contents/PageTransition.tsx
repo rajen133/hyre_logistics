@@ -92,14 +92,14 @@ const PageTransition = ({
     }
   })();
 
-  if (!isSmScreen) return children;
+  if (!isSmScreen) return children as React.ReactElement;
   return (
     <motion.div
       initial="initial"
       animate="in"
       key={window.location.pathname} // ← Unique key per route
       exit="out"
-      variants={variants}
+      variants={variants as unknown as Variants}
       transition={{
         type: "spring", // Default spring for all animations
         damping: 15,

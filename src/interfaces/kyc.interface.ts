@@ -26,7 +26,6 @@ export interface IKyc extends IAuditMetadata {
   customer: Partial<IUser>;
   customerEmail?: string;
   customerID?: string;
-
   gender: GenderEnum;
   dateOfBirth: Date;
   documentType: KycDocumentTypeEnum;
