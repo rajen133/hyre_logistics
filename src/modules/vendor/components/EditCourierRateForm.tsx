@@ -471,6 +471,10 @@ function EditCourierRateForm({
             activeTab={String(selectedCountryIndex)}
             setActiveTab={async (active) => {
               if (isEditMode) return;
+              if (active === "add-country") {
+                await onCreateNewCountry();
+                return;
+              }
               await setCountryIndex(active);
               const nextCountry = countryList?.[Number(active)];
               await setFieldValue("mode", nextCountry?.isNew ? "create" : "view");
@@ -483,38 +487,61 @@ function EditCourierRateForm({
                 await setDeliveryIndex("");
               }
             }}
-            tabs={countryList?.map((e, key) => {
-              return {
-                label: (
-                  <div className={"flex items-center gap-2"}>
-                    {e?.destinationCountry && e?.sourceCountry ? (
-                      <div className={"flex items-center gap-2"}>
-                        <span>{capitalizeFirstLetter(e?.sourceCountry)?.toUpperCase()}</span>
-                        <span>to</span>
-                        <span>{capitalizeFirstLetter(e?.destinationCountry)?.toUpperCase()}</span>
-                      </div>
-                    ) : (
-                      <span>{`New ${key + 1}`}</span>
-                    )}
+            tabs={
+              countryList?.length
+                ? countryList?.map((e, key) => {
+                    return {
+                      label: (
+                        <div className={"flex items-center gap-2"}>
+                          {e?.destinationCountry && e?.sourceCountry ? (
+                            <div className={"flex items-center gap-2"}>
+                              <span>{capitalizeFirstLetter(e?.sourceCountry)?.toUpperCase()}</span>
+                              <span>to</span>
+                              <span>
+                                {capitalizeFirstLetter(e?.destinationCountry)?.toUpperCase()}
+                              </span>
+                            </div>
+                          ) : (
+                            <span>{`New ${key + 1}`}</span>
+                          )}
 
-                    {e?.isNew && (
-                      <div
-                        onClick={async (e) => {
-                          e?.stopPropagation();
-                          if (isEditMode) return;
-                          await onDeleteCountry(key);
-                        }}
-                        className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
-                      >
-                        <RemoveIcon className={"text-gray-500"} />
-                      </div>
-                    )}
-                  </div>
-                ),
-                key: String(key),
-              };
-            })}
+                          {e?.isNew && (
+                            <div
+                              onClick={async (e) => {
+                                e?.stopPropagation();
+                                if (isEditMode) return;
+                                await onDeleteCountry(key);
+                              }}
+                              className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
+                            >
+                              <RemoveIcon className={"text-gray-500"} />
+                            </div>
+                          )}
+                        </div>
+                      ),
+                      key: String(key),
+                    };
+                  })
+                : canCreate
+                  ? [
+                      {
+                        label: (
+                          <div className="flex items-center">
+                            <MyButton
+                              size="middle"
+                              name="Country"
+                              variant="outlined"
+                              iconType={AppIconType.ADD}
+                            />
+                          </div>
+                        ),
+                        key: "add-country",
+                      },
+                    ]
+                  : []
+            }
             tabBarExtraContent={
+              countryList?.length > 0 &&
               canCreate && (
                 <div className={"pb-1"}>
                   <MyButton

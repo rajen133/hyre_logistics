@@ -77,7 +77,7 @@ const DeliveryTypeComponent = ({
           const carrierName = carrier?.name;
           return (
             <div
-              className={`flex items-center justify-between py-1.5 ${
+              className={`flex items-center justify-between ${
                 allowManage === false ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
               } ${isSelected ? "text-blue-500" : ""}`}
               key={key}
