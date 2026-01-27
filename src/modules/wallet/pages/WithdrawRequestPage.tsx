@@ -27,11 +27,8 @@ import { Form, Formik } from "formik";
 import * as yup from "yup";
 
 function WithdrawRequestPage() {
-  const { isLoading, lists, getListHandler, currentPage } =
-    useContext(WithdrawContext);
-  const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(
-    GeneralStatusEnum.PENDING,
-  );
+  const { isLoading, lists, getListHandler, currentPage } = useContext(WithdrawContext);
+  const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(GeneralStatusEnum.PENDING);
   const { getResponsiveBackLink } = useQueryParams();
   const fetchHandler = async ({ currentPage }: { currentPage?: number }) => {
     await getListHandler({
@@ -85,9 +82,7 @@ function WithdrawRequestPage() {
         return (
           <div className={"w-full bg-bgSecondary p-3 rounded-md"}>
             <div className={"flex items-center justify-between"}>
-              <span>
-                {moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A")}
-              </span>
+              <span>{moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A")}</span>
               <div
                 style={{ background: StatusColor?.[record?.status] }}
                 className={`text-white rounded-md px-2 py-1 text-xs`}
@@ -103,23 +98,19 @@ function WithdrawRequestPage() {
                 </div>
               ) : (
                 <div className={"text-black"}>
-                  {record?.owner?.name?.first || "N/A"}{" "}
-                  {record?.owner?.name?.last} ({record?.ownerType})
+                  {record?.owner?.name?.first || "N/A"} {record?.owner?.name?.last} (
+                  {record?.ownerType})
                 </div>
               )}
             </div>
             <div className={"flex flex-col  pt-2"}>
               <div className={"text-xs text-gray-500"}>Reasons</div>
-              <div className={"text-black"}>
-                {record?.customerReason || "N/A"}
-              </div>
+              <div className={"text-black"}>{record?.customerReason || "N/A"}</div>
             </div>
             <div className={"grid grid-cols-2 gap-5 border-t mt-2 pt-2"}>
               <div className={"flex flex-col"}>
                 <div className={"text-xs text-gray-500"}>Requested Amt.</div>
-                <div className={"text-black"}>
-                  Rs. {record?.requestedAmount}
-                </div>
+                <div className={"text-black"}>Rs. {record?.requestedAmount}</div>
               </div>
               <div className={"flex flex-col"}>
                 <div className={"text-xs text-gray-500"}>Withdraw Amt.</div>
@@ -131,15 +122,12 @@ function WithdrawRequestPage() {
             </div>
             <div className={"flex flex-col border-t mt-2 pt-2"}>
               <div className={"text-xs text-gray-500"}>Admin Remarks</div>
-              <div className={"text-black"}>
-                {record?.adminRemarks || "N/A"}
-              </div>
+              <div className={"text-black"}>{record?.adminRemarks || "N/A"}</div>
             </div>{" "}
             <div className={"flex flex-col gap-1 border-t mt-2 pt-2"}>
               <div className={"text-xs text-gray-500"}>Proof of payments</div>
               <div className={"text-black"}>
-                {record?.proofOfPayment &&
-                record?.proofOfPayment?.length > 0 ? (
+                {record?.proofOfPayment && record?.proofOfPayment?.length > 0 ? (
                   <ViewFile
                     className={"max-w-[40px] max-h-[40px] rounded-md"}
                     name={record?.proofOfPayment}
@@ -167,9 +155,7 @@ function WithdrawRequestPage() {
             <span>
               {record?.ownerType === WalletOwnerTypeEnum.VENDOR
                 ? record?.owner?.name?.toString()
-                : (record?.owner?.name?.first || "N/A") +
-                  " " +
-                  record?.owner?.name?.last}
+                : (record?.owner?.name?.first || "N/A") + " " + record?.owner?.name?.last}
             </span>
             <span className={"text-xs text-gray-500"}>{record?.ownerType}</span>
           </div>
@@ -230,9 +216,9 @@ function WithdrawRequestPage() {
       hidden: isSmScreen,
       render: (value, record) => {
         return (
-          <span
-            className={`${isAdmin ? "text-red-500" : "text-green-500"}`}
-          >{`Rs. ${commaSeparator(record?.withdrawAmount)}`}</span>
+          <span className={`${isAdmin ? "text-red-500" : "text-green-500"}`}>{`Rs. ${commaSeparator(
+            record?.withdrawAmount
+          )}`}</span>
         );
       },
     },
@@ -263,10 +249,7 @@ function WithdrawRequestPage() {
     },
   ];
   return (
-    <PageTemplate
-      backLink={getResponsiveBackLink()}
-      title={"Withdraw Requests"}
-    >
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Withdraw Requests"}>
       <div className={"flex flex-col gap-5"}>
         <div className={"flex justify-center"}>
           <MySegmented
@@ -329,7 +312,7 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
           await getListHandler();
           setOpen(false);
         },
-      },
+      }
     );
   };
   return (

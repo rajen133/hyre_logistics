@@ -1,7 +1,6 @@
 import React, { useContext, useEffect, useState } from "react";
 import {
   TransitTimeIcon,
-  CourierIcon,
   StarIcon,
   EmptyMessageComponent,
   MyButton,
@@ -9,6 +8,7 @@ import {
   MyModal,
   PageTemplate,
   ViewFile,
+  CourierIcon,
 } from "components";
 import { Form, Formik, useFormikContext } from "formik";
 import { getDeliveryDaysLabel, OrderFormik } from "../helpers";
@@ -29,7 +29,7 @@ import {
 } from "../components";
 import { commaSeparator, getAddressHandler } from "utils";
 import { OrderContext, useAppContext } from "context";
-import { Badge, Rate, Skeleton } from "antd";
+import { Skeleton } from "antd";
 import { PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 
@@ -83,19 +83,29 @@ function NewRequestPage() {
 }
 
 function BiddingList({ isSearched }: { isSearched?: boolean }) {
-  const { values, setFieldValue } =
-    useFormikContext<IUserPackageOrderPayload>();
-  const { getBiddingHandler, isBiddingLoading, biddingLists } =
-    useContext(OrderContext);
-  const selectedBid = biddingLists?.find(
-    (e) => e?.vendor?._id === values?.vendor,
-  );
+  const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
+  const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
+  const [selectedBidKey, setSelectedBidKey] = useState<string | null>(null);
+  const getBidKey = (bid?: Partial<IBidding>) => {
+    if (!bid) return "";
+    const vendorId = bid?.vendor?._id ?? "vendor";
+    const deliveryTypeId = bid?.deliveryOptions?.deliveryType?._id ?? "delivery";
+    const rateSlabId = bid?.deliveryOptions?.rateSlab?._id;
+    if (rateSlabId) {
+      return `${vendorId}-${deliveryTypeId}-${rateSlabId}`;
+    }
+    const minKg = bid?.deliveryOptions?.rateSlab?.minKG ?? "min";
+    const maxKg = bid?.deliveryOptions?.rateSlab?.maxKG ?? "max";
+    const totalCharge = bid?.deliveryOptions?.totalCharge ?? "charge";
+    return `${vendorId}-${deliveryTypeId}-${minKg}-${maxKg}-${totalCharge}`;
+  };
+  const selectedBid = biddingLists?.find((e) => getBidKey(e) === selectedBidKey);
   useEffect(() => {
     if (isSearched) {
       getBiddingHandler(
         values?.sourceCountry,
         values?.destinationCountry,
-        values?.itemsCustomer?.[0]?.weight,
+        values?.itemsCustomer?.[0]?.weight
       );
     }
   }, [
@@ -104,6 +114,18 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     values?.destinationCountry,
     values?.itemsCustomer?.[0]?.weight,
   ]);
+  useEffect(() => {
+    if (!selectedBidKey && values?.vendor && values?.deliveryType) {
+      const fallbackBid = biddingLists?.find(
+        (bid) =>
+          bid?.vendor?._id === values?.vendor &&
+          bid?.deliveryOptions?.deliveryType?._id === values?.deliveryType
+      );
+      if (fallbackBid) {
+        setSelectedBidKey(getBidKey(fallbackBid));
+      }
+    }
+  }, [biddingLists, selectedBidKey, values?.vendor, values?.deliveryType]);
 
   return (
     <div className="flex flex-col gap-2 relative h-full overflow-y-scroll hide-scrollbar">
@@ -119,16 +141,11 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
           biddingLists?.map((e, key) => (
             <VendorCard
               onClick={async () => {
+                setSelectedBidKey(getBidKey(e));
                 await setFieldValue("vendor", e?.vendor?._id);
-                await setFieldValue(
-                  "deliveryType",
-                  e?.deliveryOptions.deliveryType._id,
-                );
+                await setFieldValue("deliveryType", e?.deliveryOptions?.deliveryType?._id);
               }}
-              isSelected={
-                e?.vendor?._id === values?.vendor &&
-                e?.deliveryOptions?.deliveryType?._id == values?.deliveryType
-              }
+              isSelected={getBidKey(e) === selectedBidKey}
               details={e}
               key={key}
             />
@@ -138,8 +155,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
       {selectedBid && (
         <div className="sm:absolute fixed sm:bottom-10 bottom-5 shadow-lg p-5 border border-ash-50 rounded-xl left-5 right-5 bg-white ">
           <span className={"text-xs text-red-500"}>
-            *Displayed price is an estimate. Final price will be confirmed after
-            vendor approval.
+            *Displayed price is an estimate. Final price will be confirmed after vendor approval.
           </span>
           <div className={"flex justify-between  items-center"}>
             <div>
@@ -147,9 +163,7 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
                 NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
               </div>
             </div>
-            <RequestCheckoutModal
-              destinationCountry={values?.destinationCountry}
-            />
+            <RequestCheckoutModal destinationCountry={values?.destinationCountry} />
           </div>
         </div>
       )}
@@ -157,13 +171,8 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   );
 }
 
-function RequestCheckoutModal({
-  destinationCountry,
-}: {
-  destinationCountry: CountryType;
-}) {
-  const { values, handleSubmit, errors } =
-    useFormikContext<IUserPackageOrderPayload>();
+function RequestCheckoutModal({ destinationCountry }: { destinationCountry: CountryType }) {
+  const { values, handleSubmit, errors } = useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
   const filledReceiverDetails =
@@ -171,15 +180,12 @@ function RequestCheckoutModal({
     values?.consignee?.phone &&
     values?.consignee?.address?.street &&
     values?.consignee?.address?.city;
-  const canContinue =
-    !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
+  const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
   return (
     <>
       <MyButton
         disabled={!canContinue}
-        onClick={() =>
-          filledReceiverDetails ? setCheckout(true) : setReceiver(true)
-        }
+        onClick={() => (filledReceiverDetails ? setCheckout(true) : setReceiver(true))}
         name="Continue"
         color="default"
       />
@@ -207,11 +213,7 @@ function RequestCheckoutModal({
               />
               <PickupDetailsForm hidePackageDetails />
             </div>
-            <MyButton
-              name={"Confirm"}
-              onClick={() => handleSubmit()}
-              htmlType={"submit"}
-            />
+            <MyButton name={"Confirm"} onClick={() => handleSubmit()} htmlType={"submit"} />
           </div>
         </MyModal>
       )}
@@ -235,13 +237,7 @@ function RequestCheckoutModal({
   );
 }
 
-function OrderDetails({
-  isSearched,
-  setSearch,
-}: {
-  isSearched?: boolean;
-  setSearch?: any;
-}) {
+function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSearch?: any }) {
   const { getBiddingHandler } = useContext(OrderContext);
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
@@ -250,7 +246,7 @@ function OrderDetails({
     await getBiddingHandler(
       values?.sourceCountry,
       values?.destinationCountry,
-      values?.itemsCustomer?.[0]?.weight,
+      values?.itemsCustomer?.[0]?.weight
     );
   };
   const canSearch =
@@ -305,8 +301,11 @@ const VendorCard = ({
   onClick?: any;
   isLoading?: boolean;
 }) => {
-  const min = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMin;
-  const max = details?.deliveryOptions?.deliveryType?.estimatedDeliveryTimeMax;
+  const carrierName =
+    typeof details?.carrier === "string" ? details?.carrier : details?.carrier?.name;
+  const carrierLogo = typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
+  const min = details?.estimatedDeliveryTimeMin;
+  const max = details?.estimatedDeliveryTimeMax;
 
   const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
 
@@ -319,81 +318,89 @@ const VendorCard = ({
   }
 
   return (
-    <Badge.Ribbon>
-      <div
-        onClick={() => onClick()}
-        className={`cursor-pointer border-2 rounded-xl p-3 bg-[#F5F5F5]  ${
-          isSelected ? "border-brandSecondary" : "border-ash-50"
-        } ${details?.vendor?.isFeatured ? "pt-2" : ""}`}
-      >
-        <div className="flex flex-start gap-4 p-3">
-          <div className="flex items-start gap-[10px]">
-            <div className="h-[48px] w-[48px] flex items-center justify-center">
-              <ViewFile
-                canPreview={false}
-                name={[details?.vendor?.logo]}
-                className="max-h-[48px] max-w-[48px] rounded-md"
-              />
-            </div>
+    <div
+      onClick={() => onClick()}
+      className={`flex cursor-pointer flex-col gap-3 rounded-2xl border bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)] transition ${
+        isSelected
+          ? "border-brandSecondary ring-1 ring-brandSecondary/20"
+          : "border-ash-100 hover:border-ash-200"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-ash-50">
+            <ViewFile
+              canPreview={false}
+              name={[details?.vendor?.logo]}
+              className={"flex items-center justify-center max-h-[40px] max-w-[40px] rounded-lg"}
+            />
           </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-ash-200 bg-ash-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                {details?.deliveryOptions?.deliveryType?.name}
+              </span>
 
-          {/* Current changing  */}
-          <div className="flex flex-col gap-2">
-            <div className="flex gap-2  opacity-100 rounded-sm  ">
-              <div className=" rounded-md border border-[#1B1B1B] py-1 px-2 opacity-100">
-                <span className=" text-sm font-semibold leading-4 ">
-                  {details?.deliveryOptions?.deliveryType?.name}
-                </span>
-              </div>
               {details?.vendor?.isFeatured && (
-                <div className=" bg-brandSecondary border rounded-md opacity-100 flex items-center gap-[10px] py-1 px-2">
-                  <span className=" text-white text-sm font-semibold">
-                    Featured
-                  </span>
-                </div>
+                <span className="rounded-full bg-brandSecondary px-2 py-0.5 text-[10px] font-semibold text-white">
+                  Featured
+                </span>
               )}
             </div>
-            <div className="flex flex-col">
-              <div>
-                <h2 className="font-semibold text-lg leading-5 tracking-normal">
-                  {details?.vendor?.legalName || details?.vendor?.name}
-                </h2>
-
-                <p className="text-sm text-gray-500 font-semibold leading-4">
-                  {getAddressHandler(details?.vendor?.address)}
-                </p>
-              </div>
-              <div className=" flex items-baseline gap-1 whitespace-nowrap">
-                <p className="text-xs text-gray-500 font-semibold leading-4">
-                  Starting From
-                </p>
-                <p className="text-xl font-semibold leading-3">
-                  NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
-                </p>
-              </div>
-              <div className="flex gap-8">
-                <div className="flex items-center gap-2 text-gray-600 font-semibold">
-                  <CourierIcon />
-                  <span>DHL</span>
-                </div>
-                {deliveryDaysLabel && (
-                  <div className="flex items-center gap-2 text-green-600 font-semibold">
-                    <TransitTimeIcon />
-                    <span>{deliveryDaysLabel} Days</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-2">
-                  <StarIcon className="text-yellow-400" />
-                  <span className="font-semibold">
-                    {details?.currentAverageRating || 5}
-                  </span>
-                </div>
-              </div>
+            <span className="text-[15px] font-semibold text-primary sm:text-lg">
+              {details?.vendor?.legalName || details?.vendor?.name}
+            </span>
+            <div className="text-[11px] text-ash-500">
+              {getAddressHandler(details?.vendor?.address)}
             </div>
           </div>
         </div>
+        <div className="hidden flex-col text-right sm:flex">
+          <span className="text-[11px] text-lightGray">Starting from</span>
+          <span className="text-lg font-semibold text-primary">
+            NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
+          </span>
+        </div>
       </div>
-    </Badge.Ribbon>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
+          {carrierName ? (
+            <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+              {carrierLogo ? (
+                <ViewFile
+                  canPreview={false}
+                  name={[carrierLogo]}
+                  className={
+                    "flex items-center justify-center max-h-[32px] max-w-[32px] rounded-sm"
+                  }
+                />
+              ) : (
+                <CourierIcon />
+              )}
+              <span>{carrierName || "N/A"}</span>
+            </div>
+          ) : (
+            ""
+          )}
+          {deliveryDaysLabel && (
+            <div className="flex items-center gap-2 text-gray-500">
+              <TransitTimeIcon />
+              <span>{deliveryDaysLabel} Days</span>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <StarIcon className="text-yellow-600" />
+            <span>{details?.currentAverageRating || 5}</span>
+          </div>
+        </div>
+        <div className="flex flex-col text-left sm:hidden">
+          <span className="text-[11px] text-lightGray">Starting from</span>
+          <span className="text-lg font-semibold text-primary">
+            NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 };
 

@@ -1,5 +1,6 @@
 import {
   CouponDiscountTypeEnum,
+  CarrierInterface,
   IBadge,
   ICommodity,
   ICoupon,
@@ -132,23 +133,34 @@ export const CouponFormik = {
 
     discount: yup
       .number()
+      .transform((value, originalValue) => (originalValue === "" ? null : value))
       .typeError("Discount must be a number")
       .required("Discount is required")
       .when("discountType", ([discountType], schema) => {
         if (discountType === CouponDiscountTypeEnum.PERCENTAGE) {
-          return schema
-            .min(1, "Must be at least 1%")
-            .max(100, "Cannot exceed 100%");
+          return schema.min(1, "Must be at least 1%").max(100, "Cannot exceed 100%");
         }
         return schema.min(1, "Minimum discount is 1");
       }),
     perCustomerUsage: yup.number().min(0, " ").required(" "),
     condition: yup.object({
-      minimumSpendCondition: yup
-        .number()
-        .optional()
-        .min(0, " ")
-        .typeError("Must be a number"),
+      minimumSpendCondition: yup.number().optional().min(0, " ").typeError("Must be a number"),
     }),
+  }),
+};
+
+export const CarrierFormik = {
+  initialValue: (values?: Partial<CarrierInterface>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      name: values?.name || "",
+      description: values?.description || "",
+      logo: values?.logo || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required(" "),
+    description: yup.string(),
+    logo: yup.string(),
   }),
 };

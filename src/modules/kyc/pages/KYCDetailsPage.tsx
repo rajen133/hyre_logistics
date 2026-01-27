@@ -9,20 +9,11 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
-import {
-  AppIconType,
-  KycStatusEnum,
-  ParamsNames,
-  QueryNames,
-} from "interfaces";
+import { AppIconType, KycStatusEnum, ParamsNames, QueryNames } from "interfaces";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useScreenSize } from "hooks";
-import {
-  capitalizeFirstLetter,
-  getIconsHandler,
-  getKycStatusOptions,
-} from "utils";
+import { capitalizeFirstLetter, getIconsHandler, getKycStatusOptions } from "utils";
 import { KYC_MESSAGE } from "../helpers";
 import { Form, Formik } from "formik";
 import moment from "moment";
@@ -30,8 +21,7 @@ import { Skeleton } from "antd";
 import { preview } from "vite";
 
 function KYCDetailsPage() {
-  const { getDetailsHandler, isDetailsLoading, details, updateKYCStatus } =
-    useContext(KycContext);
+  const { getDetailsHandler, isDetailsLoading, details, updateKYCStatus } = useContext(KycContext);
   const { isSmScreen } = useScreenSize();
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
@@ -54,10 +44,7 @@ function KYCDetailsPage() {
   };
 
   return (
-    <PageTemplate
-      title={"KYC Information"}
-      backLink={isSmScreen && PageLinks.kyc.list}
-    >
+    <PageTemplate title={"KYC Information"} backLink={isSmScreen && PageLinks.kyc.list}>
       <div className={" h-full overflow-y-scroll"}>
         {isDetailsLoading ? (
           <Skeleton active round paragraph className={"mt-4"} />
@@ -98,10 +85,7 @@ function KYCDetailsPage() {
               {details?.adminActionAt && (
                 <div className={"flex flex-col gap-1 text-sm"}>
                   <span>
-                    Admin Action at:{" "}
-                    {moment(details?.adminActionAt).format(
-                      "YYYY-MM-DD hh:mm A",
-                    )}
+                    Admin Action at: {moment(details?.adminActionAt).format("YYYY-MM-DD hh:mm A")}
                   </span>{" "}
                   <span>Remarks: {details?.adminRemarks}</span>
                 </div>
@@ -112,7 +96,7 @@ function KYCDetailsPage() {
                   initialValues={{
                     action: KycStatusEnum.VERIFIED,
                     remarks: "",
-                    _id: details?.customer,
+                    _id: details?.customer?._id,
                   }}
                   onSubmit={onUpdateStatusHandler}
                 >

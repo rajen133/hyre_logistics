@@ -23,7 +23,7 @@ interface IWalletContext {
       activityId: string;
       paymentThrough: PaymentThrough;
     },
-    cb: ICallbackFunction,
+    cb: ICallbackFunction
   ): Promise<void>;
   loadPaymentHandler(
     payload: {
@@ -31,7 +31,7 @@ interface IWalletContext {
       activityId?: string;
       serviceProvider?: LoadWalletServiceProvider;
     },
-    cb: ICallbackFunction,
+    cb: ICallbackFunction
   ): Promise<void>;
 }
 export const WalletContext = createContext<IWalletContext>({
@@ -84,11 +84,20 @@ export default function ContextProvider({ children }) {
         activityId?: string;
         serviceProvider: LoadWalletServiceProvider;
       },
-      cb: ICallbackFunction,
+      cb: ICallbackFunction
     ) {
       let url: string;
-      if (payload?.serviceProvider === LoadWalletServiceProvider.ESEWA) {
-        url = ApiUrl.wallet.post_esewaInitial;
+
+      switch (payload?.serviceProvider) {
+        case LoadWalletServiceProvider.ESEWA:
+          url = ApiUrl.wallet.post_esewaInitial;
+          break;
+
+        case LoadWalletServiceProvider.KHALTI:
+          url = ApiUrl.wallet.post_khaltiInitial;
+          break;
+        default:
+          throw new Error("Invalid payment provider");
       }
 
       return loadPaymentHandler(
@@ -96,13 +105,20 @@ export default function ContextProvider({ children }) {
         payload,
         {
           onSuccess: async (res: any) => {
-            onSuccessInitiateLoadPayment(res?.esewaUrl, res?.params);
+            if (payload.serviceProvider === LoadWalletServiceProvider.ESEWA) {
+              onSuccessInitiateLoadPayment(res?.esewaUrl, res?.params);
+            }
+            if (payload.serviceProvider === LoadWalletServiceProvider.KHALTI) {
+              cb?.onSuccess(res); // just pass data to frontend
+            }
           },
-          onError: async (error) => {},
+          onError: async (error) => {
+            cb?.onError(error);
+          },
         },
         {
           hideMessage: true,
-        },
+        }
       );
     },
     async makeActivityPaymentHandler(
@@ -110,7 +126,7 @@ export default function ContextProvider({ children }) {
         activityId: string;
         paymentThrough: PaymentThrough;
       },
-      cb: ICallbackFunction,
+      cb: ICallbackFunction
     ) {
       switch (payload?.paymentThrough) {
         case PaymentThrough.ESEWA:
@@ -124,12 +140,9 @@ export default function ContextProvider({ children }) {
                 await cb?.onError(error);
               },
               onSuccess: async (res) => {
-                await Promise.all([
-                  Handlers?.getMyWalletHandler(),
-                  cb?.onSuccess(res),
-                ]);
+                await Promise.all([Handlers?.getMyWalletHandler(), cb?.onSuccess(res)]);
               },
-            },
+            }
           );
         case PaymentThrough.HYRE_WALLET:
           return makeWalletPaymentHandler(
@@ -140,12 +153,9 @@ export default function ContextProvider({ children }) {
                 await cb?.onError(error);
               },
               onSuccess: async (res) => {
-                await Promise.all([
-                  Handlers?.getMyWalletHandler(),
-                  cb?.onSuccess(res),
-                ]);
+                await Promise.all([Handlers?.getMyWalletHandler(), cb?.onSuccess(res)]);
               },
-            },
+            }
           );
         default:
           return;
