@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useFormikContext } from "formik";
 import { useSearchParams } from "react-router-dom";
 import { MyButton, MyInput, MyTab } from "components";
@@ -51,6 +51,8 @@ function EditCourierRateForm({
   const [isCountryInitialized, setIsCountryInitialized] = useState(false);
   const [isDeliveryInitialized, setIsDeliveryInitialized] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [hasHydratedVendor, setHasHydratedVendor] = useState(false);
+  const lastHydratedKeyRef = useRef<string>("");
   const vendorParam = searchParams.get("vendor") || "";
   const countryParam = searchParams.get("country") || "";
   const deliveryParam = searchParams.get("delivery") || "";
@@ -67,6 +69,9 @@ function EditCourierRateForm({
           }
           next.set(key, value);
         });
+        if (next.toString() === prev.toString()) {
+          return prev;
+        }
         return next;
       },
       {
@@ -112,8 +117,14 @@ function EditCourierRateForm({
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
+      console.log("[CourierRate] vendor changed -> fetch list", { vendor: values?.vendor });
       await getListHandler({ vendor: values?.vendor });
     })();
+  }, [values?.vendor]);
+  useEffect(() => {
+    setIsCountryInitialized(false);
+    setIsDeliveryInitialized(false);
+    setIsHydrated(false);
   }, [values?.vendor]);
   useEffect(() => {
     if (restrictedGroups?.length) return;
@@ -122,15 +133,22 @@ function EditCourierRateForm({
   useEffect(() => {
     if (isVendor) return;
     if (!vendorParam) return;
+    if (hasHydratedVendor) return;
     if (!vendors || vendors.length === 0) return;
     const vendorExists = vendors?.some((vendor) => vendor?._id === vendorParam);
+    console.log("[CourierRate] hydrate vendor from URL", {
+      vendorParam,
+      vendorExists,
+      currentVendor: values?.vendor,
+    });
     if (vendorExists) {
-      if (values?.vendor !== vendorParam) {
+      if (!values?.vendor) {
         setFieldValue("vendor", vendorParam);
+        setHasHydratedVendor(true);
       }
       return;
     }
-    if (values?.vendor) {
+    if (values?.vendor && values?.vendor === vendorParam) {
       setFieldValue("vendor", "");
     }
     setCountryIndex("");
@@ -140,19 +158,47 @@ function EditCourierRateForm({
       country: null,
       delivery: null,
     });
-  }, [vendorParam, vendors, viewOnly]);
+    setHasHydratedVendor(true);
+  }, [vendorParam, vendors, viewOnly, hasHydratedVendor]);
   useEffect(() => {
     (async () => {
-      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
-        await setFieldValue("country", []);
-        await setDeliveryIndex("");
-        await setCountryIndex("");
+      if (values?.country?.some((country) => country?.isNew)) {
+        console.log("[CourierRate] skip list hydrate due to new country");
         return;
       }
-      if (values?.country?.some((country) => country?.isNew)) {
+      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
+        console.log("[CourierRate] reset country list", {
+          vendor: values?.vendor,
+          isLoading,
+          hasLists: !!lists,
+          listCount: lists?.docs?.length || 0,
+          countryLength: values?.country?.length || 0,
+        });
+        lastHydratedKeyRef.current = "";
+        if ((values?.country || []).length > 0) {
+          await setFieldValue("country", []);
+        }
+        if (selectedDeliveryIndex !== "") {
+          await setDeliveryIndex("");
+        }
+        if (selectedCountryIndex !== "") {
+          await setCountryIndex("");
+        }
+        setIsCountryInitialized(true);
         return;
       }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
+      const nextKey = `${values?.vendor}-${lists?.docs?.length || 0}-${
+        lists?.docs?.[0]?._id || ""
+      }`;
+      if (lastHydratedKeyRef.current === nextKey) {
+        return;
+      }
+      lastHydratedKeyRef.current = nextKey;
+      console.log("[CourierRate] hydrate country list", {
+        vendor: values?.vendor,
+        countryCount: courierRateCountry?.length || 0,
+      });
       await setFieldValue("country", courierRateCountry);
       const parsedCountryIndex = resolveCountryIndex(countryParam, courierRateCountry || []);
       if (parsedCountryIndex !== null) {
@@ -182,6 +228,14 @@ function EditCourierRateForm({
   useEffect(() => {
     if (!values?.vendor) return;
     if (!isHydrated) return;
+    console.log("[CourierRate] update URL params", {
+      vendor: values?.vendor,
+      selectedCountryIndex,
+      selectedDeliveryIndex,
+      activeCountryId: values?.activeCountryId,
+      activeDeliveryTypeId: values?.activeDeliveryTypeId,
+      mode: values?.mode,
+    });
     const nextCountry = selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
     const nextDelivery =
       selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
@@ -214,6 +268,11 @@ function EditCourierRateForm({
       if (selectedDeliveryIndex) {
         setDeliveryIndex("");
       }
+      console.log("[CourierRate] delivery init (no country)", {
+        selectedCountryIndex,
+        selectedDeliveryIndex,
+      });
+      setIsDeliveryInitialized(true);
       return;
     }
     const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
@@ -222,6 +281,10 @@ function EditCourierRateForm({
       if (!selectedDeliveryIndex) {
         setDeliveryIndex(String(parsedDeliveryIndex));
       }
+      console.log("[CourierRate] delivery init (from URL/index)", {
+        parsedDeliveryIndex,
+        selectedDeliveryIndex,
+      });
       setIsDeliveryInitialized(true);
       return;
     }
@@ -230,11 +293,13 @@ function EditCourierRateForm({
       updateSearchParams({
         delivery: null,
       });
+      console.log("[CourierRate] clear invalid delivery param", { deliveryParam });
       setIsDeliveryInitialized(true);
       return;
     }
     if (!selectedDeliveryIndex && deliveryList?.length > 0) {
       setDeliveryIndex("0");
+      console.log("[CourierRate] default delivery index to 0");
       setIsDeliveryInitialized(true);
       return;
     }
@@ -263,9 +328,17 @@ function EditCourierRateForm({
     const nextDeliveryId = getDeliveryId(selectedDelivery);
 
     if (values?.activeCountryId !== nextCountryId) {
+      console.log("[CourierRate] set activeCountryId", {
+        from: values?.activeCountryId,
+        to: nextCountryId,
+      });
       setFieldValue("activeCountryId", nextCountryId);
     }
     if (values?.activeDeliveryTypeId !== nextDeliveryId) {
+      console.log("[CourierRate] set activeDeliveryTypeId", {
+        from: values?.activeDeliveryTypeId,
+        to: nextDeliveryId,
+      });
       setFieldValue("activeDeliveryTypeId", nextDeliveryId);
     }
   }, [
