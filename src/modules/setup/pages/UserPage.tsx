@@ -66,6 +66,8 @@ function UserPage() {
                   content: "This action cannot be undone.",
                   okText: "Delete",
                   cancelText: "Cancel",
+                  okButtonProps: { danger: true },
+                  cancelButtonProps: { type: "default" },
                   onOk: async () => {
                     await deleteHandler(record?.customer?._id, {
                       onSuccess: fetchHandler,

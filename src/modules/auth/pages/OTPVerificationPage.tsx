@@ -1,11 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import {
-  Form,
-  Formik,
-  FormikBag,
-  FormikHelpers,
-  useFormikContext,
-} from "formik";
+import { Form, Formik, FormikBag, FormikHelpers, useFormikContext } from "formik";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { MyButton, MyInput } from "components";
@@ -55,9 +49,7 @@ function OTPVerificationPage() {
           <Form className="flex flex-col gap-6 w-full max-w-md bg-white sm:border border-gray-200 rounded-lg p-6">
             {/* Headings */}
             <div className="text-center sm:text-left space-y-3">
-              <h1 className="font-bold text-2xl text-gray-900">
-                Welcome to Hyre 👋
-              </h1>
+              <h1 className="font-bold text-2xl text-gray-900">Welcome to Hyre 👋</h1>
 
               <p className="text-sm text-gray-500 leading-relaxed">
                 Please sign in or signup below
@@ -73,13 +65,7 @@ function OTPVerificationPage() {
 
             {/* OTP Input + Submit */}
             <div className="flex flex-col gap-5">
-              <MyInput
-                autoFocus
-                inputType="otp"
-                otpLength={6}
-                isRequired
-                name="otp"
-              />
+              <MyInput autoFocus inputType="otp" otpLength={6} isRequired name="otp" />
               <MyButton htmlType="submit" name="Verify" />
             </div>
 

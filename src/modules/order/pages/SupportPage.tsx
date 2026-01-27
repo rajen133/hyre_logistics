@@ -7,12 +7,7 @@ import {
   InfiniteScroll,
 } from "components";
 import { PageLinks } from "constant";
-import {
-  ISupportThread,
-  QueryNames,
-  SupportChatStatusEnum,
-  UserType,
-} from "interfaces";
+import { ISupportThread, QueryNames, SupportChatStatusEnum, UserType } from "interfaces";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { SupportContext } from "../context";
@@ -20,11 +15,8 @@ import moment from "moment";
 import { Skeleton } from "antd";
 
 function SupportPage() {
-  const [activeTab, setActiveTab] = useState<SupportChatStatusEnum>(
-    SupportChatStatusEnum.OPEN,
-  );
-  const { getListHandler, lists, isLoading, currentPage } =
-    useContext(SupportContext);
+  const [activeTab, setActiveTab] = useState<SupportChatStatusEnum>(SupportChatStatusEnum.OPEN);
+  const { getListHandler, lists, isLoading, currentPage } = useContext(SupportContext);
   const { goToSupportDetails } = useQueryParams();
 
   useEffect(() => {
@@ -58,11 +50,7 @@ function SupportPage() {
         title={"Support"}
         transparentPage
       >
-        <div
-          className={
-            "flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"
-          }
-        >
+        <div className={"flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"}>
           <div className={"flex justify-center"}>
             <MySegmented
               activeTab={activeTab}
@@ -88,10 +76,7 @@ function SupportPage() {
             />
           </div>
 
-          <div
-            id="scrollableDiv"
-            className={"flex flex-col h-full overflow-y-scroll"}
-          >
+          <div id="scrollableDiv" className={"flex flex-col h-full overflow-y-scroll"}>
             <InfiniteScroll
               fetchHandler={async () => {
                 await getListHandler({
@@ -115,9 +100,7 @@ function SupportPage() {
                 </div>
               ) : (
                 lists?.docs?.map((thread, key) => {
-                  const isActive =
-                    thread?._id === threadId ||
-                    thread?.activity?._id == activityId;
+                  const isActive = thread?._id === threadId || thread?.activity?._id == activityId;
                   return (
                     <ThreadCard
                       isActive={isActive}
@@ -168,9 +151,7 @@ const ThreadCard = ({
 
   const Name = (() => {
     return !isUser
-      ? `${activity?.customer?.name?.first || ""} ${
-          activity?.customer?.name?.last || ""
-        }`
+      ? `${activity?.customer?.name?.first || ""} ${activity?.customer?.name?.last || ""}`
       : activity?.vendor?.name;
   })();
   //  name
@@ -188,18 +169,14 @@ const ThreadCard = ({
         <div className={"flex justify-between gap-2 w-full "}>
           <div className={"flex flex-col gap-1 w-full"}>
             <div className={"flex items-center justify-between text-xs"}>
-              <span className={"text-red-400 "}>
-                {details?.activity?.activityID}
-              </span>
+              <span className={"text-red-400 "}>{details?.activity?.activityID}</span>
               <span className={"text-ash-500"}>
                 {moment(details?.lastMessageAt)?.format("DD MMM yyyy")}
               </span>
             </div>
 
             <span>{Name}</span>
-            <span className={"text-xs text-ash-500 "}>
-              {details?.lastMessage}
-            </span>
+            <span className={"text-xs text-ash-500 "}>{details?.lastMessage}</span>
           </div>
         </div>
       </div>

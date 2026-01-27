@@ -53,13 +53,13 @@ export const PageLinks = {
   support: {
     list: "/order/support",
     details: (ids: { thread?: string; order?: string; activity?: string }) =>
-      `/order/support?${QueryNames.ORDER_ID}=${ids?.order || ""}&${QueryNames.ACTIVITY_ID}=${ids?.activity || ""}&${QueryNames.THREAD_ID}=${ids?.thread || ""}`, // for lg screen
-    details_new: (ids: {
-      thread?: string;
-      order?: string;
-      activity?: string;
-    }) =>
-      `/order/support/details?${QueryNames.ORDER_ID}=${ids?.order || ""}&${QueryNames.ACTIVITY_ID}=${ids?.activity || ""}&${QueryNames.THREAD_ID}=${ids?.thread || ""}`, // for sm screen
+      `/order/support?${QueryNames.ORDER_ID}=${ids?.order || ""}&${QueryNames.ACTIVITY_ID}=${
+        ids?.activity || ""
+      }&${QueryNames.THREAD_ID}=${ids?.thread || ""}`, // for lg screen
+    details_new: (ids: { thread?: string; order?: string; activity?: string }) =>
+      `/order/support/details?${QueryNames.ORDER_ID}=${ids?.order || ""}&${
+        QueryNames.ACTIVITY_ID
+      }=${ids?.activity || ""}&${QueryNames.THREAD_ID}=${ids?.thread || ""}`, // for sm screen
   },
 
   order: {
@@ -68,8 +68,7 @@ export const PageLinks = {
   },
   dashboard: {
     list: "/dashboard",
-    userProfile: (userType: UserType, id: string) =>
-      `/user/profile/${userType}/${id}`,
+    userProfile: (userType: UserType, id: string) => `/user/profile/${userType}/${id}`,
     more: "/more",
   },
   referral: {

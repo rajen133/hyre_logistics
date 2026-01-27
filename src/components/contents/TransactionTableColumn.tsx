@@ -67,8 +67,7 @@ function TransactionTableColumn() {
     {
       title: "Date",
       hidden: isSmScreen,
-      render: (value, record) =>
-        moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A"),
+      render: (value, record) => moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A"),
     },
     {
       title: "Status",
@@ -107,8 +106,7 @@ function TransactionTableColumn() {
     {
       title: "Balance",
       hidden: isSmScreen,
-      render: (value, record) =>
-        `Rs.${commaSeparator(record?.atm?.mainBalance)}`,
+      render: (value, record) => `Rs.${commaSeparator(record?.atm?.mainBalance)}`,
     },
   ];
   return TableColumns;
