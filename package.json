@@ -39,6 +39,7 @@
     "axios-mock-adapter": "^1.21.5",
     "dayjs": "^1.11.13",
     "dot-object": "^2.1.4",
+    "exceljs": "^4.4.0",
     "express": "^4.21.2",
     "flowbite": "^1.7.0",
     "formik": "^2.4.2",
