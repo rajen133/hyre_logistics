@@ -16,11 +16,7 @@ function FormikRadio({ value, icon, label }: any) {
     <div
       onClick={() => setFieldValue("serviceProvider", value)}
       className={`flex items-center gap-4 p-3 cursor-pointer rounded-md 
-      ${
-        isSelected
-          ? "bg-blue-50 border border-blue-500"
-          : "border border-transparent"
-      }`}
+      ${isSelected ? "bg-blue-50 border border-blue-500" : "border border-transparent"}`}
     >
       <Icon className="text-lg text-blue-500" />
 

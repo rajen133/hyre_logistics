@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { MyButton, MyInput, MyModal, FormikRadio } from "components";
 import { AppIconType, LoadWalletServiceProvider } from "interfaces";
 import { Form, Formik } from "formik";
-import { WalletContext } from "context";
+import { useAppContext, WalletContext } from "context";
 import {} from "../components";
 import * as yup from "yup";
 import EsewaIcon from "assets/esewa.png";
@@ -12,6 +12,9 @@ function LoadBalanceComponent() {
   const [loading, setLoading] = useState(false);
   const [isOpen, setOpen] = useState(false);
   const { loadPaymentHandler } = useContext(WalletContext);
+  const {
+    handler: { setError },
+  } = useAppContext();
   // const CheckIcon = getIconsHandler(AppIconType.RADIO_OFF);
 
   const onSubmitHandler = async (values: any) => {
@@ -19,7 +22,17 @@ function LoadBalanceComponent() {
     await loadPaymentHandler(values, {
       onSuccess: async (res) => {
         if (values.serviceProvider === LoadWalletServiceProvider.KHALTI) {
+          if (res?.success === false) {
+            setLoading(false);
+            setError(res?.message || "Unable to initiate payment.");
+            return;
+          }
           const url = res?.config?.payment_url;
+          if (!url) {
+            setLoading(false);
+            setError("Payment URL not found.");
+            return;
+          }
 
           setLoading(false);
           setOpen(false);
@@ -33,9 +46,9 @@ function LoadBalanceComponent() {
           setOpen(false);
         }
       },
-      onError: async () => {
+      onError: async (error) => {
         setLoading(false);
-        setOpen(false);
+        setError(error?.message || "Unable to initiate payment.");
       },
     });
   };
@@ -61,10 +74,16 @@ function LoadBalanceComponent() {
                 .number()
                 .typeError("Amount must be number")
                 .transform((_value, originalValue) =>
-                  originalValue === "" ? NaN : Number(originalValue),
+                  originalValue === "" ? NaN : Number(originalValue)
                 )
                 .min(10, " Amount (NPR) must be greater or equal to 10")
-                .max(25000, "Amount (NPR) must be less or equal to 25000")
+                .when("serviceProvider", {
+                  is: LoadWalletServiceProvider.KHALTI,
+                  then: (Schema) =>
+                    Schema.max(25000, "Amount (NPR) must be less or equal to 25000"),
+                  otherwise: (schema) =>
+                    schema.max(25000, "Amount (NPR) must be less or equal to 25000"),
+                })
                 .required(" "),
             })}
             onSubmit={onSubmitHandler}
@@ -73,16 +92,12 @@ function LoadBalanceComponent() {
               <span className="text-xl font-bold">Load Wallet</span>
 
               <div>
-                <h2 className="text-sm font-semibold text-gray-700 mb-2">
-                  Amount (Rs.)
-                </h2>
+                <h2 className="text-sm font-semibold text-gray-700 mb-2">Amount (Rs.)</h2>
                 <MyInput name="amount" inputType="number" placeholder="00.00" />
               </div>
 
               <div>
-                <h3 className="text-md font-medium text-gray-700 mb-2">
-                  Load via
-                </h3>
+                <h3 className="text-md font-medium text-gray-700 mb-2">Load via</h3>
 
                 <div className="flex flex-col gap-3 p-3 border-blue-500 border rounded-md">
                   <FormikRadio
@@ -99,10 +114,7 @@ function LoadBalanceComponent() {
                 </div>
               </div>
 
-              <MyButton
-                name={loading ? "Processing..." : "Confirm"}
-                htmlType="submit"
-              />
+              <MyButton name={loading ? "Processing..." : "Confirm"} htmlType="submit" />
             </Form>
           </Formik>
         </MyModal>

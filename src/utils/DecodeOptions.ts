@@ -9,6 +9,7 @@ import {
   IPaginateData,
   ISelectOption,
   IVendor,
+  CarrierInterface,
   KycDocumentTypeEnum,
   KycStatusEnum,
   PackageStatusEnum,
@@ -18,7 +19,7 @@ import { capitalizeFirstLetter } from "./Utils";
 
 export const getVendorOptions = (
   options: IVendor[],
-  type?: VendorUserTypeEnum,
+  type?: VendorUserTypeEnum
 ): ISelectOption[] => {
   let tempOptions = [...options];
   if (type) {
@@ -32,6 +33,14 @@ export const getVendorOptions = (
   });
 };
 export const getBadgeOptions = (options: IBadge[]): ISelectOption[] => {
+  return options?.map((e) => {
+    return {
+      label: e?.name,
+      value: e?._id,
+    };
+  });
+};
+export const getCarrierOptions = (options: CarrierInterface[]): ISelectOption[] => {
   return options?.map((e) => {
     return {
       label: e?.name,
@@ -129,9 +138,7 @@ export const getUnitOptions = (): ISelectOption[] => {
     { label: "Carats", value: "CARATS" },
   ];
 };
-export const getDeliveryTypeOptions = (
-  options: IDeliveryType[],
-): ISelectOption[] => {
+export const getDeliveryTypeOptions = (options: IDeliveryType[]): ISelectOption[] => {
   return options?.map((e) => {
     return {
       label: e?.name,
@@ -146,9 +153,7 @@ export const getCountryOptions = (): ISelectOption[] => {
     value: CountryType[key as keyof typeof CountryType],
   }));
 };
-export const getCommodityOptions = (
-  commodity: ICommodity[],
-): ISelectOption[] => {
+export const getCommodityOptions = (commodity: ICommodity[]): ISelectOption[] => {
   return commodity?.map((e) => {
     return {
       label: e?.name,
@@ -156,9 +161,7 @@ export const getCommodityOptions = (
     };
   });
 };
-export const getConsigneeOptions = (
-  data: IPaginateData<IConsignee>,
-): ISelectOption[] => {
+export const getConsigneeOptions = (data: IPaginateData<IConsignee>): ISelectOption[] => {
   return data?.docs?.map((e) => {
     return {
       label: e?.name,

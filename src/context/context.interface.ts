@@ -6,6 +6,7 @@ import {
   ISetting,
   IUser,
   IVendor,
+  CarrierInterface,
   UserType,
 } from "interfaces";
 
@@ -34,6 +35,7 @@ export interface IOptionContext {
     deliveryTypes: IDeliveryType[];
     coupons: ICoupon[];
     deliveryPartner: IVendor[];
+    carriers: CarrierInterface[];
   };
   optionObject: {
     vendorObject: Record<string, IVendor>;
@@ -49,6 +51,7 @@ export interface IOptionContext {
     getCommodityOptions(): Promise<void>;
     getBadgeOptions(): Promise<void>;
     getDeliveryTypeOptions(): Promise<void>;
+    getCarrierOptions(): Promise<void>;
   };
 }
 export interface IAppContext extends IAppState {

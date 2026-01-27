@@ -1,21 +1,16 @@
-import {
-  GenderEnum,
-  IKyc,
-  KycDocumentTypeEnum,
-  KycStatusEnum,
-} from "interfaces";
+import { GenderEnum, IKyc, KycDocumentTypeEnum, KycStatusEnum } from "interfaces";
 import * as yup from "yup";
 
 export function slugToLabel(slug: string): string {
   return slug
-      .replace(/[-_]+/g, ' ')          // Replace hyphens and underscores with spaces
-      .toLowerCase()                   // Convert the whole string to lowercase
-      .replace(/\b\w/g, char => char.toUpperCase());  // Capitalize each word
+    .replace(/[-_]+/g, " ") // Replace hyphens and underscores with spaces
+    .toLowerCase() // Convert the whole string to lowercase
+    .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize each word
 }
 export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>) => {
     return {
-      ...(values?.customer ? { customerID: values?.customer } : {}),
+      ...(values?.customer?._id ? { customerID: values?.customer?._id } : {}),
       legalName: values?.legalName || "",
       displayPicture: values?.displayPicture || "",
       gender: values?.gender || GenderEnum.MALE,
@@ -62,14 +57,12 @@ export const KYC_MESSAGE: Record<
   },
   REJECTED: {
     title: "Rejected",
-    description:
-      "Your KYC submission was rejected. Please review the details and try again.",
+    description: "Your KYC submission was rejected. Please review the details and try again.",
     color: "#F44336",
   },
   FAILED: {
     title: "Failed",
-    description:
-      "There was an error while processing your KYC. Please try submitting it again.",
+    description: "There was an error while processing your KYC. Please try submitting it again.",
     color: "#FF9800",
   },
   PENDING: {

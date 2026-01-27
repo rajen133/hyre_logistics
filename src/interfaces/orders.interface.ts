@@ -1,14 +1,10 @@
 import { CountryType, PackageStatusEnum } from "./enum.interface";
-import {
-  ICommodity,
-  ICourierRateCharge,
-  IDeliveryType,
-  IVendor,
-} from "./cargo.interface";
+import { ICommodity, ICourierRateCharge, IDeliveryType, IVendor } from "./cargo.interface";
 import { IConsignee, IUser } from "./user.interface";
 import { IAuditMetadata, IPaginateData } from "./utils.interface";
 import { IActivity, IOrder } from "./activity.interface";
 import { ICoupon } from "./coupon.interface";
+import { CarrierInterface } from "./carrier.interface";
 
 export interface IPackageCharge {
   title: string;
@@ -70,12 +66,7 @@ export interface IShipper {
 export interface IUserPackageOrderPayload
   extends Omit<
     IOrder,
-    | "vendor"
-    | "pickupAgent"
-    | "customer"
-    | "deliveryType"
-    | "wayBillNumber"
-    | "prefixCode"
+    "vendor" | "pickupAgent" | "customer" | "deliveryType" | "wayBillNumber" | "prefixCode"
   > {
   vendor?: string;
   weight?: number;
@@ -93,11 +84,14 @@ export interface IBiddingDeliveryOptions {
 
 export interface IBidding {
   vendor: IVendor;
+  carrier?: string | CarrierInterface;
   distanceInLabel: number;
   currentAverageRating: number;
   totalRating: number;
   deliveryOptions: IBiddingDeliveryOptions;
   minCharge: number;
+  estimatedDeliveryTimeMin?: number;
+  estimatedDeliveryTimeMax?: number;
 }
 
 export interface IUniversalOrderPayment {
@@ -143,10 +137,7 @@ export interface IFreightCharge extends IUniversalOrderPayment {
   // advanceSettlement: number;
 }
 
-export const VALID_STATUS_TRANSITIONS: Record<
-  PackageStatusEnum,
-  { order: number }
-> = {
+export const VALID_STATUS_TRANSITIONS: Record<PackageStatusEnum, { order: number }> = {
   // Initial Inquiry & Order
   [PackageStatusEnum.SHIPMENT_QUERY]: {
     order: 1,
@@ -285,4 +276,3 @@ export interface ISupportChat {
   thread: ISupportThread;
   messages: IPaginateData<ISupportMessage>;
 }
-

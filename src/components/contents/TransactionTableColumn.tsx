@@ -1,18 +1,23 @@
 import React from "react";
-import { useScreenSize } from "hooks";
+import { useAuthorization, useScreenSize } from "hooks";
 import {
   AppIconType,
   GeneralStatusEnum,
   ITableColumns,
   ITransaction,
+  KycStatusEnum,
   TransactionTypeEnum,
+  UserType,
+  WalletOwnerTypeEnum,
 } from "interfaces";
 import moment from "moment/moment";
 import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
+import { UserProfileCard } from "components";
 
 function TransactionTableColumn() {
   const { isSmScreen } = useScreenSize();
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const { currentRole } = useAuthorization();
 
   const TableColumns: ITableColumns<ITransaction>[] = [
     {
@@ -20,6 +25,40 @@ function TransactionTableColumn() {
       hidden: isSmScreen,
       render: (value, record) => record?.transactionID,
     },
+    ...(currentRole === UserType.HYRE
+      ? [
+          {
+            title: "Owner",
+            hidden: isSmScreen,
+            render: (value, record: ITransaction) => {
+              const userName =
+                (record?.owner?.name as unknown as { first: string })?.first ??
+                record?.owner?.name ??
+                "N/A";
+              const ownerType = record?.ownerType as unknown as UserType;
+              const isHyre = record.ownerType === WalletOwnerTypeEnum.HYRE;
+              return (
+                <UserProfileCard
+                  link={{
+                    userId: record?.owner?._id,
+                    type: ownerType,
+                  }}
+                  name={{
+                    first: isHyre ? "HYRE" : userName,
+                  }}
+                  title={
+                    isHyre
+                      ? ""
+                      : record?.owner?.kycStatus == KycStatusEnum.VERIFIED
+                        ? `KYC verified-${ownerType.toUpperCase()}`
+                        : `KYC unverified-${ownerType.toUpperCase()}`
+                  }
+                />
+              );
+            },
+          },
+        ]
+      : []),
     {
       title: "Description",
       hidden: isSmScreen,
@@ -28,8 +67,7 @@ function TransactionTableColumn() {
     {
       title: "Date",
       hidden: isSmScreen,
-      render: (value, record) =>
-        moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A"),
+      render: (value, record) => moment(record?.updatedAt).format("YYYY-MM-DD hh:mm A"),
     },
     {
       title: "Status",
@@ -68,8 +106,7 @@ function TransactionTableColumn() {
     {
       title: "Balance",
       hidden: isSmScreen,
-      render: (value, record) =>
-        `Rs.${commaSeparator(record?.atm?.mainBalance)}`,
+      render: (value, record) => `Rs.${commaSeparator(record?.atm?.mainBalance)}`,
     },
   ];
   return TableColumns;
