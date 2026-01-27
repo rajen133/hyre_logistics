@@ -25,7 +25,7 @@ import {
 import { capitalizeFirstLetter, getPackageStatusColor } from "utils";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
-import { Skeleton, Timeline } from "antd";
+import { Skeleton, Timeline, Tooltip } from "antd";
 import moment from "moment";
 import { useAppContext, OrderContext } from "context";
 import { PageLinks } from "constant";
@@ -89,6 +89,7 @@ function ActivityPage() {
     }
     return data;
   })();
+  const totalDocs = orderLists?.totalDocs ?? (orderLists as any)?.total;
   // Fetch data handler
   const getListHandler = useCallback(
     async ({
@@ -146,6 +147,24 @@ function ActivityPage() {
 
   const isLoading = isActivityLoading || isPackageLoading;
 
+  const showTitleSkeleton = isLoading && typeof totalDocs !== "number";
+  const titleBadge =
+    typeof totalDocs === "number" ? (
+      <Tooltip placement="top" title={`Total: ${totalDocs}`}>
+        <span className="text-[16px] font-medium text-gray-600">({totalDocs})</span>
+      </Tooltip>
+    ) : showTitleSkeleton ? (
+      <Skeleton.Button active size="small" shape="round" />
+    ) : (
+      <span className="text-[16px] font-medium text-gray-400">(-)</span>
+    );
+  const pageTitle = (
+    <div className="flex items-center gap-2">
+      <span>{isUser ? "Activity" : "Orders"}</span>
+      {titleBadge}
+    </div>
+  );
+
   return (
     <div
       className={
@@ -186,7 +205,7 @@ function ActivityPage() {
             </>
           )
         }
-        title={isUser ? "Activity" : "Orders"}
+        title={pageTitle}
       >
         <div
           className={

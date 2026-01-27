@@ -2,9 +2,11 @@ import React from "react";
 import { Route } from "react-router-dom";
 import {
   BadgePage,
+  CarrierPage,
   CouponPage,
   DeliveryTypePage,
   EditBadgePage,
+  EditCarrierPage,
   EditCouponPage,
   EditDeliveryTypePage,
   ReferralPage,
@@ -104,6 +106,32 @@ function Index() {
           element={
             <AccessComponent accessBy={[UserType.HYRE]}>
               <EditBadgePage />
+            </AccessComponent>
+          }
+        />
+      </Route>
+      <Route path="carrier">
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <CarrierPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={"create"}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditCarrierPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={`edit/:${ParamsNames.ID}`}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditCarrierPage />
             </AccessComponent>
           }
         />

@@ -99,7 +99,8 @@ function WithdrawRequestPage() {
               <div className={"text-xs text-gray-500"}>Requested By</div>
               {record?.ownerType === WalletOwnerTypeEnum.VENDOR ? (
                 <div className={"text-black"}>
-                  {record?.owner?.name?.toString() || "N/A"} ({record?.ownerType})
+                  {record?.owner?.name?.toString() || "N/A"} (
+                  {record?.ownerType})
                 </div>
               ) : (
                 <div className={"text-black"}>

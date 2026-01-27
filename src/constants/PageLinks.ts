@@ -18,6 +18,11 @@ export const PageLinks = {
     create: "/setup/badge/create",
     edit: (id: string) => `/setup/badge/edit/${id}`,
   },
+  carrier: {
+    list: "/setup/carrier",
+    create: "/setup/carrier/create",
+    edit: (id: string) => `/setup/carrier/edit/${id}`,
+  },
   commodity: {
     list: "/setup/commodity",
     create: "/setup/commodity/create",

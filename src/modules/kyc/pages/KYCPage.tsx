@@ -12,17 +12,14 @@ import { IKyc, KycStatusEnum, QueryNames } from "interfaces";
 import { Outlet, useSearchParams } from "react-router-dom";
 import { useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter } from "utils";
-import { Skeleton } from "antd";
+import { Skeleton, Tooltip } from "antd";
 import moment from "moment";
-import { list } from "postcss";
 
 function KYCPage() {
-  const [activeTab, setActiveTab] = useState<KycStatusEnum>(
-    KycStatusEnum.PENDING,
-  );
-  const { getListHandler, lists, isLoading, currentPage } =
-    useContext(KycContext);
+  const [activeTab, setActiveTab] = useState<KycStatusEnum>(KycStatusEnum.PENDING);
+  const { getListHandler, lists, isLoading, currentPage } = useContext(KycContext);
   const { isSmScreen } = useScreenSize();
+  const totalDocs = lists?.totalDocs ?? (lists as any)?.total;
   useEffect(() => {
     (async () => {
       await getListHandler({
@@ -63,16 +60,35 @@ function KYCPage() {
     }
   }, [lists, selectedId, activeTab]);
 
+  const showTitleSkeleton = isLoading && typeof totalDocs !== "number";
+  const titleBadge =
+    typeof totalDocs === "number" ? (
+      <Tooltip title={`Total: ${totalDocs}`}>
+        <span className="text-[16px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+          ({totalDocs})
+        </span>
+      </Tooltip>
+    ) : showTitleSkeleton ? (
+      <Skeleton.Button active size="small" shape="round" />
+    ) : (
+      <span className="text-[16px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-400">
+        -
+      </span>
+    );
+
+  const pageTitle = (
+    <div className="flex items-center gap-2">
+      <span>KYC</span>
+      {titleBadge}
+    </div>
+  );
+
   return (
-    <div
-      className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"
-      }
-    >
+    <div className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"}>
       <PageTemplate
         transparentPage
         backLink={isSmScreen && PageLinks.dashboard.list}
-        title={"KYC"}
+        title={pageTitle}
       >
         <div className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
           <div className={"flex items-center justify-center"}>
@@ -107,12 +123,17 @@ function KYCPage() {
             <InfiniteScroll
               fetchHandler={async () => {
                 await getListHandler({
+                  ...(activeTab
+                    ? {
+                        status: activeTab,
+                      }
+                    : {}),
                   havePagination: true,
                   page: currentPage + 1,
                   savePrevState: true,
                 });
               }}
-              totalDocs={lists?.totalDocs || 0}
+              totalDocs={totalDocs ?? 0}
               totalLength={lists?.docs?.length || 0}
             >
               {isLoading ? (
@@ -121,10 +142,7 @@ function KYCPage() {
                     return (
                       <div key={key} className={"flex items-start gap-2"}>
                         <Skeleton.Avatar />
-                        <Skeleton
-                          active
-                          paragraph={{ rows: 1, width: "full" }}
-                        />
+                        <Skeleton active paragraph={{ rows: 1, width: "full" }} />
                       </div>
                     );
                   })}
@@ -167,35 +185,57 @@ function KYCPage() {
   );
 }
 
+const statusColorMap: Record<KycStatusEnum, string> = {
+  PENDING: "bg-yellow-100 text-yellow-700",
+  VERIFIED: "bg-green-100 text-green-700",
+  REJECTED: "bg-red-100 text-red-700",
+  NOT_SUBMITTED: "bg-yellow-100 text-yellow-700",
+  FAILED: "bg-red-300 text-red-800",
+};
+
 const UserDetails = ({
   details,
   onClick,
   isActive,
 }: {
   details: IKyc;
-  onClick: () => any;
+  onClick: () => void;
   isActive?: boolean;
 }) => {
   return (
     <div
-      className={`flex flex-col gap-1 rounded-lg cursor-pointer p-2  ${
-        isActive ? "bg-ash-100 " : ""
-      }`}
       onClick={onClick}
+      className={`flex flex-col gap-2 rounded-lg cursor-pointer p-3 border 
+        ${
+          isActive ? "bg-ash-100 border-primary-300" : "bg-white border-gray-200 hover:bg-gray-50"
+        }`}
     >
-      <div className={"flex items-center justify-between"}>
-        <UserProfileCard
-          name={{ first: capitalizeFirstLetter(details?.legalName) }}
-        />
-      </div>
-      {details?.attemptedKYC > 1 && (
-        <span className={`text-xs `}>
-          Submissions count: {details?.attemptedKYC || 1}
+      {/* Top Row: Email + Status */}
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-medium truncate">{details?.customerEmail || "N/A"}</div>
+
+        <span
+          className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+            statusColorMap[details.status]
+          }`}
+        >
+          {details.status}
         </span>
-      )}
-      <span className={`text-xs `}>
-        Updated at: {moment(details?.updatedAt).format("YYYY-MM-DD hh:mm A")}
-      </span>
+      </div>
+
+      {/* Name */}
+      <div className="text-xs text-gray-600">{capitalizeFirstLetter(details?.legalName)}</div>
+
+      {/* Warnings & Meta */}
+      <div className="flex items-center justify-between text-xs text-gray-500">
+        {details?.attemptedCount > 1 ? (
+          <span className="text-red-600 font-medium">{details.attemptedCount} submissions</span>
+        ) : (
+          <span />
+        )}
+
+        <span>Updated {moment(details?.updatedAt).fromNow()}</span>
+      </div>
     </div>
   );
 };

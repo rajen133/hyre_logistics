@@ -129,6 +129,12 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.BADGE,
   },
   {
+    name: "Manage Carrier",
+    path: PageLinks.carrier.list,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.LOGISTICS,
+  },
+  {
     name: "Commodity",
     path: PageLinks.commodity.list,
     canAccessBy: UserType.HYRE,

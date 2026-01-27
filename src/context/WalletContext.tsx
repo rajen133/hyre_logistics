@@ -87,8 +87,17 @@ export default function ContextProvider({ children }) {
       cb: ICallbackFunction,
     ) {
       let url: string;
-      if (payload?.serviceProvider === LoadWalletServiceProvider.ESEWA) {
-        url = ApiUrl.wallet.post_esewaInitial;
+
+      switch (payload?.serviceProvider) {
+        case LoadWalletServiceProvider.ESEWA:
+          url = ApiUrl.wallet.post_esewaInitial;
+          break;
+
+        case LoadWalletServiceProvider.KHALTI:
+          url = ApiUrl.wallet.post_khaltiInitial;
+          break;
+        default:
+          throw new Error("Invalid payment provider");
       }
 
       return loadPaymentHandler(
@@ -96,9 +105,16 @@ export default function ContextProvider({ children }) {
         payload,
         {
           onSuccess: async (res: any) => {
-            onSuccessInitiateLoadPayment(res?.esewaUrl, res?.params);
+            if (payload.serviceProvider === LoadWalletServiceProvider.ESEWA) {
+              onSuccessInitiateLoadPayment(res?.esewaUrl, res?.params);
+            }
+            if (payload.serviceProvider === LoadWalletServiceProvider.KHALTI) {
+              cb?.onSuccess(res); // just pass data to frontend
+            }
           },
-          onError: async (error) => {},
+          onError: async (error) => {
+            cb?.onError(error);
+          },
         },
         {
           hideMessage: true,

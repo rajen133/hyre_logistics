@@ -1,5 +1,5 @@
 import { IAuditMetadata } from "./utils.interface";
-import { IUniversalOrderPayment, ServiceEnum } from "interfaces";
+import { IUniversalOrderPayment, KycStatusEnum, ServiceEnum } from "interfaces";
 import { UserType } from "./enum.interface";
 import { IUser } from "./user.interface";
 
@@ -14,6 +14,7 @@ export enum TransactionTypeEnum {
 }
 export enum LoadWalletServiceProvider {
   "ESEWA" = "ESEWA",
+  "KHALTI"="KHALTI",
 }
 
 export enum PaymentThrough {
@@ -68,7 +69,11 @@ export interface ITransaction extends IAuditMetadata {
   prefixCode: string;
   serialNumber: number;
   ownerType: WalletOwnerTypeEnum;
-  owner: string;
+  owner: {
+    _id: string,
+    name: string,
+    kycStatus?: KycStatusEnum
+  };
   secondParty?: string;
   transactionType: TransactionTypeEnum;
 

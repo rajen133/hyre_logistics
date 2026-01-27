@@ -16,6 +16,23 @@ import { useScreenSize } from "hooks";
 import { CountryType } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 
+const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
+const MAX_NUMBER_VALUE = 1000000;
+
+const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
+  let value = raw.replace(/[^0-9.]/g, "");
+  const firstDotIndex = value.indexOf(".");
+  if (firstDotIndex !== -1) {
+    const beforeDot = value.slice(0, firstDotIndex + 1);
+    const afterDot = value
+      .slice(firstDotIndex + 1)
+      .replace(/\./g, "")
+      .slice(0, maxDecimals);
+    value = `${beforeDot}${afterDot}`;
+  }
+  return value;
+};
+
 function MyInput({
   isRequired,
   label,
@@ -32,6 +49,7 @@ function MyInput({
   const inputSize = props.inputSize ? props?.inputSize : "large";
   const variant = props.variant ? props?.variant : "outlined";
   const { isSmScreen } = useScreenSize();
+
   const handleChange = (value: any) => {
     helpers.setTouched(true);
     helpers.setValue(value);
@@ -41,6 +59,10 @@ function MyInput({
     if (val === null) return true;
     return val % 1 === 0 || val % 1 === 0.5;
   };
+  const displayLabel =
+    inputType === "number" && props?.addonAfter
+      ? `${label} (${props.addonAfter})`
+      : label;
 
   const InputComponent = () => {
     switch (inputType) {
@@ -80,7 +102,7 @@ function MyInput({
         );
       case "number":
         return (
-          <InputNumber
+          <Input
             {...field}
             step={allowHalfStepOnly ? 0.5 : 1}
             inputMode={props?.inputMode}
@@ -91,9 +113,26 @@ function MyInput({
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full`}
+            onKeyDown={(e) => {
+              const value = String(field.value || "");
+
+              if (e.ctrlKey || e.metaKey) return;
+              if (ALLOWED_KEYS.includes(e.key)) return;
+
+              if (e.key === ".") {
+                if (value.includes(".")) e.preventDefault();
+                return;
+              }
+
+              if (e.key >= "0" && e.key <= "9") return;
+
+              e.preventDefault();
+            }}
             onChange={(e) => {
-              if (allowHalfStepOnly && !validateValue(e)) return;
-              handleChange(e);
+              const value = normalizeDecimalInput(e.target.value, 2);
+              if (Number(value) > MAX_NUMBER_VALUE) return; // block if exceeds max
+
+              handleChange(value);
             }}
           />
         );
@@ -164,6 +203,18 @@ function MyInput({
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
             className={"bg-transparent"}
+            optionFilterProp="label"
+            filterOption={(input, option) => {
+              const label =
+                typeof option?.label === "string"
+                  ? option.label
+                  : typeof option?.title === "string"
+                    ? option.title
+                    : typeof option?.value === "string"
+                      ? option.value
+                      : "";
+              return label.toLowerCase().includes(input.toLowerCase());
+            }}
             onChange={(e) => {
               handleChange(e);
             }}
@@ -260,7 +311,7 @@ function MyInput({
     <div className="flex flex-col gap-2">
       {shouldShowLabel && (
         <label className="text-sm">
-          {label} {isRequired && <span className="text-red-500">*</span>}
+          {displayLabel} {isRequired && <span className="text-red-500">*</span>}
         </label>
       )}
       <div className="flex flex-col gap-1">

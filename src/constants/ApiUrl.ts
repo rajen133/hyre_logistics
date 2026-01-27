@@ -45,6 +45,15 @@ export default {
       `/api/v1/badge/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/badge/delete/${id}`,
   },
+  carrier: {
+    get_lists: "/api/v1/carrier/",
+    get_details: (id: string) => `/api/v1/carrier/detail/${id}`,
+    post_save: "/api/v1/carrier/",
+    put_update: "/api/v1/carrier/",
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/carrier/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/carrier/delete/${id}`,
+  },
   vendor: {
     get_deliveryPartner: "/api/v1/vendor/delivery-partner",
     get_lists: "/api/v1/vendor/",
@@ -151,7 +160,8 @@ export default {
     get_my: `/api/v1/wallet`,
     get_transaction: `/api/v1/transaction`,
     get_transactionDetails: (id: string) => `/api/v1/transaction/detail/${id}`,
-    post_esewaInitial: "/api/v1/wallet/esewa/initiate-payment",
+    post_esewaInitial: "/api/v1/wallet/initiate-payment",
+    post_khaltiInitial:"/api/v1/wallet/initiate-payment",
     put_payThroughWallet: (id: string) =>
       `/api/v1/activity/pay-through-wallet/${id}`,
   },

@@ -1,5 +1,6 @@
 import {
   CouponDiscountTypeEnum,
+  CarrierInterface,
   IBadge,
   ICommodity,
   ICoupon,
@@ -132,6 +133,9 @@ export const CouponFormik = {
 
     discount: yup
       .number()
+      .transform((value, originalValue) =>
+        originalValue === "" ? null : value,
+      )
       .typeError("Discount must be a number")
       .required("Discount is required")
       .when("discountType", ([discountType], schema) => {
@@ -150,5 +154,21 @@ export const CouponFormik = {
         .min(0, " ")
         .typeError("Must be a number"),
     }),
+  }),
+};
+
+export const CarrierFormik = {
+  initialValue: (values?: Partial<CarrierInterface>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      name: values?.name || "",
+      description: values?.description || "",
+      logo: values?.logo || "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    name: yup.string().required(" "),
+    description: yup.string(),
+    logo: yup.string(),
   }),
 };
