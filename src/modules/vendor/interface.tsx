@@ -3,6 +3,7 @@ import { CountryType, ICourierRateCharge } from "interfaces";
 export interface ICourierDeliveryRateForm {
   _id?: string;
   deliveryType: string;
+  carrierId?: string;
   baseCharge: number;
   baseChargeCommission: number;
   estimatedDeliveryTimeMin: number;

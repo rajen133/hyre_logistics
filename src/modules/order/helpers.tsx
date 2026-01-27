@@ -138,7 +138,7 @@ export const getEditableFields = (status: PackageStatusEnum) => {
     showVerifiedPackage: statusOrder >= 11,
     canEditPackages: statusOrder >= 9 && statusOrder <= 12,
     isConsigneeEditable: statusOrder <= 12 && statusOrder >= 0, // Consignee editable from order 0 to 12
-    isShipperEditable: statusOrder <= 9 && statusOrder >= 0, // Shipper and assigned rider editable from order 0 to 9
+    isShipperEditable: statusOrder <= 12 && statusOrder >= 0, // Shipper and assigned rider editable from order 0 to 12
     isAssignedRiderEditable: statusOrder <= 9,
     canAcceptCashPayment: statusOrder >= 11 && statusOrder <= 14, // Cash payment allowed from order 11 to 14
     showPickupAgentInfo: statusOrder >= 9,
@@ -155,9 +155,13 @@ export const CanPay = (order: IOrder) => {
 };
 
 export const getDeliveryDaysLabel = ({ min, max }: IDeliveryDaysLabel) => {
-  if (min == null && max == null) return null;
-  if (min != null && max == null) return `${min}`;
-  if (min == null && max != null) return `${max}`;
-  if (min == max) return `${min}`;
+  const hasMin = Number.isFinite(min);
+  const hasMax = Number.isFinite(max);
+
+  if (!hasMin && !hasMax) return null;
+  if (hasMin && !hasMax) return `${min}`;
+  if (!hasMin && hasMax) return `${max}`;
+  if (min === max) return `${min}`;
+
   return `${min}-${max}`;
 };

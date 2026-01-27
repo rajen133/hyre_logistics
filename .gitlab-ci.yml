@@ -1,0 +1,37 @@
+stages:
+  - build
+  - deploy
+
+default:
+  tags:
+    - staging-frontend
+
+variables:
+  NODE_ENV: staging
+  NODE_OPTIONS: "--max-old-space-size=2048"
+
+cache:
+  paths:
+    - ~/.npm
+
+build_staging_frontend:
+  stage: build
+  script:
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+  only:
+    - staging
+
+deploy_staging_frontend:
+  stage: deploy
+  script:
+    - echo "$ENV_FILE_STAGING" > .env
+    - npm ci --omit=dev
+    - pm2 startOrReload ecosystem.config.cjs --env staging
+    - pm2 save
+  only:
+    - staging

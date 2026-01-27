@@ -39,7 +39,11 @@ function LoginPage() {
         onSuccess: async (res: any) => {
           navigate({
             pathname: PageLinks.auth.loginOtpVerification,
-            search: `?${QueryNames.EMAIL}=${res?.email}&${QueryNames.USER_TYPE}=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(res?.hash)}`,
+            search: `?${QueryNames.EMAIL}=${res?.email}&${
+              QueryNames.USER_TYPE
+            }=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(
+              res?.hash,
+            )}`,
           });
         },
       });

@@ -77,6 +77,7 @@ export const CourierRateFormik = {
   }),
   courierRateValues: (values?: Partial<ICourierDeliveryRateForm>) => ({
     ...(values?._id ? { _id: values?._id } : {}),
+    carrierId: values?.carrierId,
     baseCharge: values?.baseCharge,
     baseChargeCommission: values?.baseChargeCommission,
     estimatedDeliveryTimeMin: values?.estimatedDeliveryTimeMin,
@@ -115,9 +116,34 @@ export const CourierRateFormik = {
     delivery: yup.array().of(yup.object().shape({})),
     baseCharge: yup.number().min(0, " ").required(" "),
     baseChargeCommission: yup.number().min(0, " ").required(" "),
-    estimatedDeliveryTimeMin: yup.number().min(0, " ").required(" "),
-    estimatedDeliveryTimeMax: yup.number().min(0, " ").required(" "),
+    estimatedDeliveryTimeMin: yup
+      .number()
+      .transform((value, originalValue) =>
+        originalValue === "" || originalValue === null ? undefined : value,
+      )
+      .integer(" ")
+      .min(0, " ")
+      .optional(),
+    estimatedDeliveryTimeMax: yup
+      .number()
+      .transform((value, originalValue) =>
+        originalValue === "" || originalValue === null ? undefined : value,
+      )
+      .integer(" ")
+      .min(0, " ")
+      .optional()
+      .when("estimatedDeliveryTimeMin", (min, schema) => {
+        const minValue = Array.isArray(min) ? min[0] : min;
+        if (minValue === undefined || minValue === null) return schema;
+        return schema.moreThan(minValue, " ");
+      }),
     deliveryType: yup.string().required(" "),
+    carrierId: yup
+      .string()
+      .transform((value, originalValue) =>
+        originalValue === "" || originalValue === null ? undefined : value,
+      )
+      .optional(),
     rateSlab: yup.array().of(
       yup.object().shape({
         minKG: yup.number().min(0, " ").required(" "),
@@ -143,6 +169,7 @@ export const mapCourierRatesToPayload = (
       shippingRateMap[destination].delivery.push({
         _id: rate?._id,
         deliveryType: rate?.deliveryType,
+        carrierId: rate?.carrierId,
         baseCharge: rate?.baseCharge,
         rateSlab: rate?.rateSlab,
         benefits: rate?.benefits,
@@ -159,6 +186,7 @@ export const mapCourierRatesToPayload = (
           {
             _id: rate?._id,
             deliveryType: rate?.deliveryType,
+            carrierId: rate?.carrierId,
             baseCharge: rate?.baseCharge,
             baseChargeCommission: rate?.baseChargeCommission,
             estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
@@ -189,6 +217,7 @@ export const mapPayloadToCourierRates = (
   return {
     ...(selectedDelivery?._id ? { _id: selectedDelivery?._id } : {}),
     vendor: payload?.vendor,
+    carrierId: selectedDelivery?.carrierId,
     sourceCountry: selectedCountry?.sourceCountry,
     destinationCountry: selectedCountry?.destinationCountry,
     baseChargeCommission: selectedDelivery?.baseChargeCommission,
