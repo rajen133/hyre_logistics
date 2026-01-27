@@ -3,7 +3,7 @@ import { MyButton } from "components";
 import { AppIconType, IRestrictedGroup, IRestrictedItem } from "interfaces";
 import { ApiUrl } from "constant";
 import { Api } from "services";
-import { RestrictedItemsDrawer } from "modules/order/components";
+import { RestrictedItemsDrawer } from "../../order/components";
 
 type RestrictedGroupSummary = {
   groupId?: string;
