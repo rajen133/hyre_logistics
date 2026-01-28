@@ -5,6 +5,8 @@ import {
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
   IDeliveryDaysLabel,
+  IPackageInvoiceItem,
+  ISerialNumber,
 } from "interfaces";
 import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
@@ -73,9 +75,7 @@ export const OrderFormik = {
       isDox: values?.isDox || false,
       pickupTimeSlot: values?.pickupTimeSlot,
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
-      itemsCustomer: values?.itemsCustomer?.map((e) =>
-        PackageItemsValues(),
-      ) || [
+      itemsCustomer: values?.itemsCustomer?.map((e) => PackageItemsValues()) || [
         PackageItemsValues({
           weight: 1,
         }),
@@ -92,22 +92,17 @@ export const OrderFormik = {
       deliveryType: yup.string().required(" "),
       sourceCountry: yup.string().required(" "),
       destinationCountry: yup.string().required(" "),
-      pickupTimeSlot: yup
-        .string()
-        .when("isSelfDrop", ([isSelfDrop], schema, options) => {
-          if (isSelfDrop) {
-            return schema;
-          }
-          return schema.required(" ");
-        }),
+      pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema, options) => {
+        if (isSelfDrop) {
+          return schema;
+        }
+        return schema.required(" ");
+      }),
       itemsCustomer: yup.array().of(
         yup.object().shape({
-          description: yup
-            ?.string()
-            .min(3, "Must be longer than 3 character")
-            .required(" "),
+          description: yup?.string().min(3, "Must be longer than 3 character").required(" "),
           weight: yup?.number().min(0, " ").required(" "),
-        }),
+        })
       ),
     })
     .concat(ConsigneeValidationSchema)
@@ -122,10 +117,7 @@ export const calculatePackageWeight = (orderItems: IOrderItems[]) => {
   orderItems?.forEach((e) => {
     totalWeight += e?.weight;
     totalVolWeight += calcVolumetricWeight(e?.length, e?.breadth, e?.height);
-    chargeableWeight += Math.max(
-      e?.weight,
-      calcVolumetricWeight(e?.length, e?.breadth, e?.height),
-    );
+    chargeableWeight += Math.max(e?.weight, calcVolumetricWeight(e?.length, e?.breadth, e?.height));
   });
 
   return { totalVolWeight, totalWeight, chargeableWeight };
@@ -164,4 +156,12 @@ export const getDeliveryDaysLabel = ({ min, max }: IDeliveryDaysLabel) => {
   if (min === max) return `${min}`;
 
   return `${min}-${max}`;
+};
+
+export const getSerialNumberByPackage = ({ items, currentIndex, packageNumber }: ISerialNumber) => {
+  if (!packageNumber) return 0;
+  const count = items?.filter(
+    (item, index) => index < currentIndex && item.packageNumber === packageNumber
+  ).length;
+  return count + 1;
 };

@@ -1,15 +1,9 @@
 import { createContext } from "react";
-import {
-  ICallbackFunction,
-  IContext,
-  ICourierRate,
-  IPaginateData,
-} from "interfaces";
+import { ICallbackFunction, IContext, ICourierRate, IPaginateData } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 
-interface ICourierRateContext
-  extends IContext<IPaginateData<ICourierRate>, ICourierRate> {
+interface ICourierRateContext extends IContext<IPaginateData<ICourierRate>, ICourierRate> {
   cloneRateSlapHandler(payload: any, cb: ICallbackFunction): Promise<void>;
 }
 export const CourierRateContext = createContext<ICourierRateContext>({
@@ -49,22 +43,32 @@ export default function ContextProvider({ children }) {
 
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(ApiUrl.courierRate.put_update, payload, cb);
+        return editHandler(ApiUrl.courierRate.put_update, payload, {
+          onSuccess: async (res: any) => {
+            await cb?.onSuccess?.({ data: res, mode: "update" });
+          },
+          onError: async (error: any) => {
+            await cb?.onError?.(error);
+          },
+        });
       } else {
-        return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
+        return saveHandler(ApiUrl.courierRate.post_save, payload, {
+          onSuccess: async (res: any) => {
+            await cb?.onSuccess?.({ data: res, mode: "create" });
+          },
+          onError: async (error: any) => {
+            await cb?.onError?.(error);
+          },
+        });
       }
     },
     async cloneRateSlapHandler(payload: any, cb: ICallbackFunction) {
       return saveHandler(ApiUrl.courierRate.post_clone, payload, cb);
     },
-    async toggleVisibility(
-      id: string,
-      visibilityStatus: boolean,
-      cb: ICallbackFunction,
-    ) {
+    async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
       return toggleVisibilityHandler(
         ApiUrl.courierRate.put_toggleVisibility(id, visibilityStatus),
-        cb,
+        cb
       );
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {

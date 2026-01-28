@@ -28,7 +28,6 @@ export interface ISelectOption extends SelectOptionType {
 export interface ICallbackFunction {
   onSuccess?: (res: any) => Promise<any>;
   onError?: (error: any) => Promise<any>;
-  
 }
 
 export interface IPaginateData<T> {
@@ -55,11 +54,7 @@ export interface IContext<TList, TDetails> {
   getDetailsHandler?(id: string | Record<string, string>): Promise<void>;
   editHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
   deleteHandler?(id: string, cb?: ICallbackFunction): Promise<void>;
-  toggleVisibility?(
-    id: string,
-    visibilityStatus: any,
-    cb?: ICallbackFunction,
-  ): Promise<void>;
+  toggleVisibility?(id: string, visibilityStatus: any, cb?: ICallbackFunction): Promise<void>;
 }
 
 export interface IAuditMetadata {
@@ -85,11 +80,18 @@ export interface ISetting {
     referrerPoint: number;
   };
   aws: {
-    bucketName: string;
-    emailQueueUrl: string;
     key: string;
     region: string;
     secret: string;
+    s3: {
+      region: string;
+      storageBucket: string;
+    };
+    ses: {
+      otpEmailAddress: string;
+      region: string;
+      systemEmailAddress: string;
+    };
   };
   socialMedia: {
     email: {

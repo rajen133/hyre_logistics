@@ -14,8 +14,7 @@ import { useQueryParams } from "hooks";
 import { PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
 function UserPage() {
-  const { isLoading, lists, getListHandler, deleteHandler } =
-    useContext(UserContext);
+  const { isLoading, lists, getListHandler, deleteHandler } = useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
 
@@ -57,8 +56,7 @@ function UserPage() {
           items={[
             {
               label: "Edit",
-              onClick: () =>
-                navigate(PageLinks.setup.edit(record?.customer?._id)),
+              onClick: () => navigate(PageLinks.setup.edit(record?.customer?._id)),
             },
             {
               label: "Delete",
@@ -102,11 +100,7 @@ function UserPage() {
       }
     >
       <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
+        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
       </div>
     </PageTemplate>
   );

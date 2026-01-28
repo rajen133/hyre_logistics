@@ -24,8 +24,7 @@ export interface IUser {
   };
 
   vendor?: IVendor;
-  createdAt?:Date
- ;
+  createdAt?: Date;
 }
 
 export interface IAdminUser {
@@ -47,8 +46,7 @@ export interface IAdminUser {
   };
   isPrimaryUser: boolean;
   lastLoginAt: number;
-  isActive:boolean;
-
+  isActive: boolean;
 }
 export interface IUserFormValues {
   _id?: string;
@@ -59,7 +57,15 @@ export interface IUserFormValues {
   email: string;
   role: string;
 }
-
+export interface IUserFormValues {
+  _id?: string;
+  name: {
+    first: string;
+    last: string;
+  };
+  email: string;
+  role: string;
+}
 
 export interface IAddress {
   street: string;

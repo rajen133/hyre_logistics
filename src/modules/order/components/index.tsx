@@ -6,6 +6,7 @@ import PackageEditComponent from "./PackageEditComponent";
 import FITOrderForm from "./FITOrderForm";
 import RatingComponent from "./RatingComponent";
 import VendorAndTripDetailsComponent from "./VendorAndTripDetailsComponent";
+import RestrictedItemsDrawer from "./RestrictedItemsDrawer";
 
 export * from "./Forms";
 export {
@@ -16,4 +17,5 @@ export {
   BillingDetailsComponent,
   PackageEditComponent,
   FITOrderForm,
+  RestrictedItemsDrawer,
 };

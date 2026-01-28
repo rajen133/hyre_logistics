@@ -34,11 +34,7 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.support.list,
     icon: AppIconType.SUPPORT,
     showInMenu: true,
-    canAccessBy: [
-      UserType.USER,
-      UserType.INTERNATIONAL_CARGO_VENDOR,
-      UserType.HYRE,
-    ],
+    canAccessBy: [UserType.USER, UserType.INTERNATIONAL_CARGO_VENDOR, UserType.HYRE],
   },
 
   {
@@ -83,7 +79,7 @@ export const NavLink: INavigationItem[] = [
   {
     name: "Manage Courier Rate",
     path: PageLinks.vendor.courierRate,
-    canAccessBy: [UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR],
+    canAccessBy: [UserType.HYRE],
     icon: AppIconType.COURIER_RATE,
   },
   {
@@ -140,7 +136,13 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.HYRE,
     icon: AppIconType.COMMODITY,
   },
-  { 
+  {
+    name: "Restricted Groups",
+    path: PageLinks.restrictedGroups.list,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.CONFIGURE,
+  },
+  {
     name: "My KYC",
     path: PageLinks.kyc.my,
     icon: AppIconType.KYC,

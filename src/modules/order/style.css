@@ -1,4 +1,15 @@
-.report_table  tr, .report_table td {
-    border: 1px solid lightgray;
-    padding: 5px;
+.report_table tr,
+.report_table td {
+  border: 1px solid lightgray;
+  padding: 5px;
+}
+
+.no-print {
+  display: block;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

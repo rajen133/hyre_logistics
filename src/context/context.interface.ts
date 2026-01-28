@@ -8,6 +8,7 @@ import {
   IVendor,
   CarrierInterface,
   UserType,
+  IRestrictedGroup,
 } from "interfaces";
 
 export interface IAppState {
@@ -36,6 +37,7 @@ export interface IOptionContext {
     coupons: ICoupon[];
     deliveryPartner: IVendor[];
     carriers: CarrierInterface[];
+    restrictedGroups: IRestrictedGroup[];
   };
   optionObject: {
     vendorObject: Record<string, IVendor>;
@@ -43,6 +45,7 @@ export interface IOptionContext {
     deliveryTypeObject: Record<string, IDeliveryType>;
     commodityObject: Record<string, ICommodity>;
     couponObject: Record<string, ICoupon>;
+    restrictedGroupObject: Record<string, IRestrictedGroup>;
   };
   handlers: {
     getVendorOptions(): Promise<void>;
@@ -52,6 +55,7 @@ export interface IOptionContext {
     getBadgeOptions(): Promise<void>;
     getDeliveryTypeOptions(): Promise<void>;
     getCarrierOptions(): Promise<void>;
+    getRestrictedGroupOptions(): Promise<void>;
   };
 }
 export interface IAppContext extends IAppState {

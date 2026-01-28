@@ -59,11 +59,18 @@ export const SettingForm = {
         secretKey: values?.esewa?.secretKey,
       },
       aws: {
-        bucketName: values?.aws?.bucketName,
-        emailQueueUrl: values?.aws?.emailQueueUrl,
         key: values?.aws?.key,
         region: values?.aws?.region,
         secret: values?.aws?.secret,
+        s3: {
+          region: values?.aws?.s3?.region,
+          storageBucket: values?.aws?.s3?.storageBucket,
+        },
+        ses: {
+          otpEmailAddress: values?.aws?.ses?.otpEmailAddress,
+          region: values?.aws?.ses?.region,
+          systemEmailAddress: values?.aws?.ses?.systemEmailAddress,
+        },
       },
       socialMedia: {
         email: {
@@ -135,26 +142,18 @@ export const CouponFormik = {
 
     discount: yup
       .number()
-      .transform((value, originalValue) =>
-        originalValue === "" ? null : value,
-      )
+      .transform((value, originalValue) => (originalValue === "" ? null : value))
       .typeError("Discount must be a number")
       .required("Discount is required")
       .when("discountType", ([discountType], schema) => {
         if (discountType === CouponDiscountTypeEnum.PERCENTAGE) {
-          return schema
-            .min(1, "Must be at least 1%")
-            .max(100, "Cannot exceed 100%");
+          return schema.min(1, "Must be at least 1%").max(100, "Cannot exceed 100%");
         }
         return schema.min(1, "Minimum discount is 1");
       }),
     perCustomerUsage: yup.number().min(0, " ").required(" "),
     condition: yup.object({
-      minimumSpendCondition: yup
-        .number()
-        .optional()
-        .min(0, " ")
-        .typeError("Must be a number"),
+      minimumSpendCondition: yup.number().optional().min(0, " ").typeError("Must be a number"),
     }),
   }),
 };
@@ -175,9 +174,7 @@ export const CarrierFormik = {
   }),
 };
 
-export const mapAdminUserToForm = (
-  user?: IAdminUser,
-): Partial<IUserFormValues> => {
+export const mapAdminUserToForm = (user?: IAdminUser): Partial<IUserFormValues> => {
   if (!user) return {};
 
   return {
@@ -205,19 +202,10 @@ export const UserFormik = {
   },
   validationSchema: yup.object().shape({
     name: yup.object().shape({
-      first: yup
-        .string()
-        .required(" ")
-        .max(20, "First name must be at most 30 characters"),
-      last: yup
-        .string()
-        .required(" ")
-        .max(20, "Last name must be at most 20 characters"),
+      first: yup.string().required(" ").max(20, "First name must be at most 30 characters"),
+      last: yup.string().required(" ").max(20, "Last name must be at most 20 characters"),
     }),
-    email: yup
-      .string()
-      .required(" ")
-      .max(60, "Email must be at most 60 characters"),
+    email: yup.string().required(" ").max(60, "Email must be at most 60 characters"),
     role: yup.string().required(" "),
   }),
 };

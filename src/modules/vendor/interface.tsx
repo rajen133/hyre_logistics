@@ -8,9 +8,11 @@ export interface ICourierDeliveryRateForm {
   baseChargeCommission: number;
   estimatedDeliveryTimeMin: number;
   estimatedDeliveryTimeMax: number;
+  perPackageMaxWeight: number;
   isNew?: boolean;
-  benefits: string[];
+  benefits?: string[];
   rateSlab: ICourierRateCharge[];
+  restrictedGroupIds?: string[];
 }
 
 export interface ICountryShippingRateForm {
@@ -21,7 +23,11 @@ export interface ICountryShippingRateForm {
 }
 export interface ICourierRateForm {
   vendor: string;
+  benefits: string[];
   selectedCountryIndex: string;
   selectedDeliveryIndex: string;
+  activeCountryId?: string;
+  activeDeliveryTypeId?: string;
+  mode?: "create" | "update" | "view";
   country: ICountryShippingRateForm[];
 }
