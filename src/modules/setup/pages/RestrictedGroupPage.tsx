@@ -323,7 +323,7 @@ function RestrictedGroupPage() {
     {
       title: "Actions",
       render: (value, record) => (
-        <MyMoreOption
+        <TableActionMenu
           items={[
             {
               label: "Edit",
