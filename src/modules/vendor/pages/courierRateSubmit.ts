@@ -22,6 +22,7 @@ const applyRateResponse = async (
     baseChargeCommission: rate?.baseChargeCommission,
     estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
+    perPackageMaxWeight: rate?.perPackageMaxWeight,
     rateSlab: rate?.rateSlab || [],
     benefits: rate?.benefits || [],
     isNew: false,
