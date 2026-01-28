@@ -88,7 +88,7 @@ function NewRequestPage() {
 function BiddingList({ isSearched }: { isSearched?: boolean }) {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
-  const [selectedBidKey, setSelectedBidKey] = useState<string | null>(null);
+  const [selectedRateId, setSelectedRateId] = useState<string | null>(null);
   const [restrictedGroups, setRestrictedGroups] = useState<
     {
       groupId?: string;
@@ -113,7 +113,6 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     const totalCharge = bid?.deliveryOptions?.totalCharge ?? "charge";
     return `${vendorId}-${deliveryTypeId}-${minKg}-${maxKg}-${totalCharge}`;
   };
-  const selectedBid = biddingLists?.find((e) => getBidKey(e) === selectedBidKey);
   const getCourierRateId = (bid?: Partial<IBidding>) => {
     if (!bid) return "";
     return (
@@ -127,6 +126,12 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
       ""
     );
   };
+  const getRateId = (bid?: Partial<IBidding>) =>
+    getCourierRateId(bid) ||
+    (bid as any)?._id ||
+    `${bid?.vendor?._id || "vendor"}-${bid?.deliveryOptions?.deliveryType?._id || "delivery"}` ||
+    getBidKey(bid);
+  const selectedBid = biddingLists?.find((e) => getRateId(e) === selectedRateId);
   const normalizeRestrictedGroups = (data: any) => {
     if (!data) return [];
     const rawList = Array.isArray(data)
@@ -167,17 +172,17 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     values?.itemsCustomer?.[0]?.weight,
   ]);
   useEffect(() => {
-    if (!selectedBidKey && values?.vendor && values?.deliveryType) {
+    if (!selectedRateId && values?.vendor && values?.deliveryType) {
       const fallbackBid = biddingLists?.find(
         (bid) =>
           bid?.vendor?._id === values?.vendor &&
           bid?.deliveryOptions?.deliveryType?._id === values?.deliveryType
       );
       if (fallbackBid) {
-        setSelectedBidKey(getBidKey(fallbackBid));
+        setSelectedRateId(getRateId(fallbackBid));
       }
     }
-  }, [biddingLists, selectedBidKey, values?.vendor, values?.deliveryType]);
+  }, [biddingLists, selectedRateId, values?.vendor, values?.deliveryType]);
   useEffect(() => {
     const fetchRestrictedItems = async () => {
       if (!selectedCourierRateId) {
@@ -210,11 +215,11 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
           biddingLists?.map((e, key) => (
             <VendorCard
               onClick={async () => {
-                setSelectedBidKey(getBidKey(e));
+                setSelectedRateId(getRateId(e));
                 await setFieldValue("vendor", e?.vendor?._id);
                 await setFieldValue("deliveryType", e?.deliveryOptions?.deliveryType?._id);
               }}
-              isSelected={getBidKey(e) === selectedBidKey}
+              isSelected={getRateId(e) === selectedRateId}
               details={e}
               key={key}
             />
