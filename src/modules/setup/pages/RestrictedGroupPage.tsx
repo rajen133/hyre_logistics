@@ -11,7 +11,7 @@ import {
   MyFormSubmitButton,
   MyInput,
   MyModal,
-  MyMoreOption,
+  TableActionMenu,
   MyTable,
   PageTemplate,
   ViewFile,
@@ -26,6 +26,7 @@ import {
 import { RestrictedGroupContext } from "../context";
 import { PageLinks } from "constant";
 import { useQueryParams } from "hooks";
+import { getIconsHandler } from "utils";
 
 function RestrictedGroupPage() {
   const {
@@ -33,6 +34,7 @@ function RestrictedGroupPage() {
     lists,
     getListHandler,
     editHandler,
+    deleteHandler,
     currentPage,
     getItemsHandler,
     items,
@@ -54,6 +56,11 @@ function RestrictedGroupPage() {
   const [itemSearchValue, setItemSearchValue] = useState("");
   const [itemStatusFilter, setItemStatusFilter] = useState<"active" | "inactive">("active");
   const [itemPage, setItemPage] = useState(1);
+  const ManageIcon = getIconsHandler(AppIconType.CONFIGURE);
+  const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const DeleteIcon = getIconsHandler(AppIconType.DELETE);
+  const ActivateIcon = getIconsHandler(AppIconType.CHECK);
+  const ArchiveIcon = getIconsHandler(AppIconType.CLOSE);
 
   const updateSearchParams = (value: string) => {
     setSearchParams(
@@ -138,6 +145,57 @@ function RestrictedGroupPage() {
     }
   }, [drawerOpen, activeGroup?._id, itemStatusFilter]);
 
+  const toggleGroupStatus = async (record: IRestrictedGroup) => {
+    MyConfirm({
+      title: record?.isActive ? "Archive group?" : "Activate group?",
+      content: record?.isActive
+        ? "This will hide the group from active lists."
+        : "This will make the group active.",
+      okText: record?.isActive ? "Archive" : "Activate",
+      cancelText: "Cancel",
+      onOk: async () => {
+        await editHandler(
+          {
+            _id: record?._id,
+            name: record?.name,
+            description: record?.description,
+            isActive: !record?.isActive,
+          },
+          {
+            onSuccess: async () => {
+              await fetchHandler(currentPage, searchValue);
+              if (activeGroup?._id === record?._id) {
+                setActiveGroup({
+                  ...record,
+                  isActive: !record?.isActive,
+                });
+              }
+            },
+          }
+        );
+      },
+    });
+  };
+
+  const deleteGroup = async (record: IRestrictedGroup) => {
+    MyConfirm({
+      title: "Delete group?",
+      content: "This will permanently delete the group.",
+      okText: "Delete",
+      cancelText: "Cancel",
+      onOk: async () => {
+        await deleteHandler(record?._id, {
+          onSuccess: async () => {
+            await fetchHandler(currentPage, searchValue);
+            if (activeGroup?._id === record?._id) {
+              closeItemsDrawer();
+            }
+          },
+        });
+      },
+    });
+  };
+
   const groupColumns: ITableColumns<IRestrictedGroup>[] = [
     {
       title: "S.N.",
@@ -146,6 +204,14 @@ function RestrictedGroupPage() {
     {
       title: "Group Name",
       dataIndex: "name",
+    },
+    {
+      title: "Description",
+      render: (value, record) => (
+        <span className="block max-w-[240px] truncate">
+          {record?.description || "No description"}
+        </span>
+      ),
     },
     {
       title: "Total Items",
@@ -165,51 +231,31 @@ function RestrictedGroupPage() {
     {
       title: "Actions",
       render: (value, record) => (
-        <MyMoreOption
+        <TableActionMenu
           items={[
             {
               label: "Manage Items",
               onClick: async () => {
                 await openItemsDrawer(record);
               },
+              icon: <ManageIcon />,
+              showOnHover: true,
             },
             {
               label: "Edit",
               onClick: () => openGroupModal(record),
+              icon: <EditIcon />,
+              showOnHover: true,
             },
             {
               label: record?.isActive ? "Archive" : "Activate",
-              onClick: () => {
-                MyConfirm({
-                  title: record?.isActive ? "Archive group?" : "Activate group?",
-                  content: record?.isActive
-                    ? "This will hide the group from active lists."
-                    : "This will make the group active.",
-                  okText: record?.isActive ? "Archive" : "Activate",
-                  cancelText: "Cancel",
-                  onOk: async () => {
-                    await editHandler(
-                      {
-                        _id: record?._id,
-                        name: record?.name,
-                        description: record?.description,
-                        isActive: !record?.isActive,
-                      },
-                      {
-                        onSuccess: async () => {
-                          await fetchHandler(currentPage, searchValue);
-                          if (activeGroup?._id === record?._id) {
-                            setActiveGroup({
-                              ...record,
-                              isActive: !record?.isActive,
-                            });
-                          }
-                        },
-                      }
-                    );
-                  },
-                });
-              },
+              onClick: () => toggleGroupStatus(record),
+            },
+            {
+              label: "Delete",
+              onClick: () => deleteGroup(record),
+              icon: <DeleteIcon />,
+              showOnHover: true,
             },
           ]}
         />
