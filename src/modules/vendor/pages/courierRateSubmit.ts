@@ -175,7 +175,7 @@ const createCourierRateSubmitHandler = ({
         if (fieldPath) {
           helpers?.setFieldError(fieldPath, e?.message);
         } else {
-          console.warn("!Error on courier rate form", e?.path, e?.message);
+          console.warn("Error on courier rate form", e?.path, e?.message);
         }
       });
     }
