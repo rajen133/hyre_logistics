@@ -90,6 +90,7 @@ export interface ICourierRate extends IAuditMetadata {
   baseChargeCommission: number;
   estimatedDeliveryTimeMin: number;
   estimatedDeliveryTimeMax: number;
+  perPackageMaxWeight: number;
   isDox?: boolean;
   rateSlab: ICourierRateCharge[];
   benefits: string[];
