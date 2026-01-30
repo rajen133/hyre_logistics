@@ -14,15 +14,15 @@ function TemplateCreatePage() {
   const submitHandler = async (payload: Record<string, unknown>) => {
     try {
       setIsSubmitting(true);
-      await postApi(ApiUrl.hump.templates, payload);
-      navigate(PageLinks.hump.template);
+      await postApi(ApiUrl.hume.templates, payload);
+      navigate(PageLinks.hume.template);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <PageTemplate title={"Create Template"} backLink={PageLinks.hump.template} transparentPage>
+    <PageTemplate title={"Create Template"} backLink={PageLinks.hume.template} transparentPage>
       <TemplateForm mode="create" onSubmit={submitHandler} isSubmitting={isSubmitting} />
     </PageTemplate>
   );

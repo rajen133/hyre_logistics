@@ -2,7 +2,7 @@ import React from "react";
 import { Navigate, Route } from "react-router-dom";
 import { PageLinks } from "constant";
 import { PageTransition } from "components";
-import HumpLayout from "./components/HumpLayout";
+import HumeLayout from "./components/HumeLayout";
 import CampaignCreatePage from "./pages/CampaignCreatePage";
 import CampaignListPage from "./pages/CampaignListPage";
 import DashboardPage from "./pages/DashboardPage";
@@ -11,11 +11,13 @@ import SenderAddressPage from "./pages/SenderAddressPage";
 import TemplateCreatePage from "./pages/TemplateCreatePage";
 import TemplateEditPage from "./pages/TemplateEditPage";
 import TemplateListPage from "./pages/TemplateListPage";
+import ActionsListPage from "./pages/ActionsListPage";
+import ActionsCreatePage from "./pages/ActionsCreatePage";
 
 function Index() {
   return (
-    <Route path="hump" element={<HumpLayout />}>
-      <Route index element={<Navigate to={PageLinks.hump.dashboard} replace />} />
+    <Route path="apps/hume" element={<HumeLayout />}>
+      <Route index element={<Navigate to={PageLinks.hume.dashboard} replace />} />
       <Route
         path="dashboard"
         element={
@@ -37,6 +39,22 @@ function Index() {
         element={
           <PageTransition transactionType={"slideRightFade"}>
             <CampaignCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="actions"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ActionsListPage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="actions/create"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ActionsCreatePage />
           </PageTransition>
         }
       />

@@ -3,14 +3,19 @@ import { Card, Select, Skeleton } from "antd";
 import { EmptyMessageComponent, MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { AppIconType, HumpTemplate } from "interfaces";
+import { AppIconType, HumeTemplate } from "interfaces";
 import { useNavigate } from "react-router-dom";
+import {
+  HUME_CHANNEL_OPTIONS,
+  HUME_TEMPLATE_APPROVAL_OPTIONS,
+  HUME_TEMPLATE_STATUS_OPTIONS,
+} from "../constants/humeOptions";
 
 const { getApi } = Api();
 
 function TemplateListPage() {
   const navigate = useNavigate();
-  const [templates, setTemplates] = useState<HumpTemplate[]>([]);
+  const [templates, setTemplates] = useState<HumeTemplate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState({
@@ -22,7 +27,7 @@ function TemplateListPage() {
   const fetchTemplates = async () => {
     try {
       setIsLoading(true);
-      const res = await getApi(ApiUrl.hump.templates);
+      const res = await getApi(ApiUrl.hume.templates);
       const data = Array.isArray(res)
         ? res
         : Array.isArray(res?.data)
@@ -53,8 +58,8 @@ function TemplateListPage() {
 
   const columns = [
     {
-      title: "Template Name",
-      dataIndex: "name",
+      title: "Template",
+      dataIndex: "templateCode",
       render: (value: string) => value || "—",
     },
     {
@@ -76,19 +81,19 @@ function TemplateListPage() {
     },
     {
       title: "Actions",
-      render: (_: unknown, record: HumpTemplate) => (
+      render: (_: unknown, record: HumeTemplate) => (
         <MyMoreOption
           items={[
             {
               label: "Edit",
-              onClick: () => navigate(PageLinks.hump.templateEdit(record.id)),
+              onClick: () => navigate(PageLinks.hume.templateEdit(record._id)),
             },
             {
               label: "Archive",
               onClick: () =>
                 setTemplates((prev) =>
                   prev.map((item) =>
-                    item.id === record.id ? { ...item, status: "archived" } : item
+                    item._id === record._id ? { ...item, status: "archived" } : item
                   )
                 ),
             },
@@ -105,7 +110,7 @@ function TemplateListPage() {
         <MyButton
           name={"Create Template"}
           iconType={AppIconType.ADD}
-          onClick={() => navigate(PageLinks.hump.templateCreate)}
+          onClick={() => navigate(PageLinks.hume.templateCreate)}
         />
       }
       transparentPage
@@ -120,33 +125,19 @@ function TemplateListPage() {
               size="large"
               value={filters.channel}
               onChange={(value) => setFilters((prev) => ({ ...prev, channel: value }))}
-              options={[
-                { label: "All Channels", value: "all" },
-                { label: "Email", value: "email" },
-                { label: "SMS", value: "sms" },
-              ]}
+              options={[{ label: "All Channels", value: "all" }, ...HUME_CHANNEL_OPTIONS]}
             />
             <Select
               size="large"
               value={filters.status}
               onChange={(value) => setFilters((prev) => ({ ...prev, status: value }))}
-              options={[
-                { label: "All Status", value: "all" },
-                { label: "Draft", value: "draft" },
-                { label: "Active", value: "active" },
-                { label: "Archived", value: "archived" },
-              ]}
+              options={[{ label: "All Status", value: "all" }, ...HUME_TEMPLATE_STATUS_OPTIONS]}
             />
             <Select
               size="large"
               value={filters.approval}
               onChange={(value) => setFilters((prev) => ({ ...prev, approval: value }))}
-              options={[
-                { label: "All Approval", value: "all" },
-                { label: "Pending", value: "pending" },
-                { label: "Approved", value: "approved" },
-                { label: "Rejected", value: "rejected" },
-              ]}
+              options={[{ label: "All Approval", value: "all" }, ...HUME_TEMPLATE_APPROVAL_OPTIONS]}
             />
           </div>
         </Card>
@@ -156,7 +147,7 @@ function TemplateListPage() {
           ) : filteredTemplates.length === 0 ? (
             <EmptyMessageComponent
               message="No templates found yet."
-              navigateTo={PageLinks.hump.templateCreate}
+              navigateTo={PageLinks.hume.templateCreate}
             />
           ) : (
             <MyTable columns={columns} data={filteredTemplates} />

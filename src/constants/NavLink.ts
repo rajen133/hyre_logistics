@@ -65,12 +65,6 @@ export const NavLink: INavigationItem[] = [
     hideFromMenuInSmScreen: true,
   },
   {
-    name: "Apps",
-    path: PageLinks.apps.root,
-    icon: AppIconType.APPS,
-    showInMenu: true,
-  },
-  {
     name: "Withdraw Requests",
     path: PageLinks.wallet.withdrawRequest,
     icon: AppIconType.WITHDRAW,
@@ -159,5 +153,12 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.referral.list,
     canAccessBy: UserType.USER,
     icon: AppIconType.REFERRAL,
+  },
+  {
+    name: "Apps",
+    path: PageLinks.apps.root,
+    icon: AppIconType.APPS,
+    showInMenu: true,
+    canAccessBy: UserType.HYRE,
   },
 ];

@@ -3,7 +3,7 @@ import { Card, Skeleton } from "antd";
 import { PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { HumpTemplate } from "interfaces";
+import { HumeTemplate } from "interfaces";
 import { useNavigate, useParams } from "react-router-dom";
 import TemplateForm from "../components/TemplateForm";
 
@@ -12,7 +12,7 @@ const { getApi, postApi } = Api();
 function TemplateEditPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [template, setTemplate] = useState<HumpTemplate | null>(null);
+  const [template, setTemplate] = useState<HumeTemplate | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,14 +20,14 @@ function TemplateEditPage() {
   const fetchTemplate = async () => {
     try {
       setIsLoading(true);
-      const res = await getApi(ApiUrl.hump.templates);
+      const res = await getApi(ApiUrl.hume.templates);
       const data = Array.isArray(res)
         ? res
         : Array.isArray(res?.data)
           ? res?.data
           : res?.data?.docs || res?.docs || res?.data || [];
       const found = Array.isArray(data)
-        ? data.find((item) => String(item.id) === String(id))
+        ? data.find((item) => String(item._id) === String(id))
         : null;
       setTemplate(found || null);
       setError(found ? null : "Template not found.");
@@ -45,15 +45,15 @@ function TemplateEditPage() {
   const submitHandler = async (payload: Record<string, unknown>) => {
     try {
       setIsSubmitting(true);
-      await postApi(ApiUrl.hump.templates, payload);
-      navigate(PageLinks.hump.template);
+      await postApi(ApiUrl.hume.templates, payload);
+      navigate(PageLinks.hume.template);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <PageTemplate title={"Edit Template"} backLink={PageLinks.hump.template} transparentPage>
+    <PageTemplate title={"Edit Template"} backLink={PageLinks.hume.template} transparentPage>
       {error && <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm">{error}</div>}
       {isLoading ? (
         <Card className="rounded-2xl">

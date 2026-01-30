@@ -9,7 +9,8 @@ import {
   VendorRoute,
   OrderRoute,
   WalletRoute,
-  HumpRoute,
+  HumeRoute,
+  AppsRoute,
 } from "../modules";
 import { useAppContext } from "context";
 import { PageLinks } from "constant";
@@ -31,7 +32,8 @@ export default function AuthRoute() {
           {OrderRoute()}
           {VendorRoute()}
           {WalletRoute()}
-          {HumpRoute()}
+          {AppsRoute()}
+          {HumeRoute()}
         </Route>
         <Route path={"*"} element={<NotFoundComponent />} />
       </Routes>

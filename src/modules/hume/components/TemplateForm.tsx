@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, Card, Form, Input, Select, Switch, Tag, Upload } from "antd";
-import type { UploadFile } from "antd/es/upload/interface";
-import { MyButton, MyTable } from "components";
-import { HumpTemplate } from "interfaces";
+import { Alert, Card, Form, Input, Select, Switch, Tag } from "antd";
+import { MyButton, MySegmented, MyTable } from "components";
+import { HumeTemplate } from "interfaces";
+import { HUME_CHANNEL_OPTIONS, HUME_TEMPLATE_STATUS_OPTIONS } from "../constants/humeOptions";
 
 interface TemplateFormProps {
   mode: "create" | "edit";
-  initialTemplate?: HumpTemplate | null;
+  initialTemplate?: HumeTemplate | null;
   onSubmit: (payload: Record<string, unknown>) => Promise<void>;
   isSubmitting?: boolean;
 }
@@ -15,22 +15,25 @@ const fieldNamePattern = /^[a-zA-Z0-9_]+$/;
 
 function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: TemplateFormProps) {
   const [form] = Form.useForm();
-  const [dynamicFields, setDynamicFields] = useState<HumpTemplate["dynamicFields"]>([]);
+  const [dynamicFields, setDynamicFields] = useState<HumeTemplate["dynamicFields"]>([]);
   const [fieldName, setFieldName] = useState("");
+  const [fieldType, setFieldType] = useState("string");
   const [fieldRequired, setFieldRequired] = useState(false);
   const [fieldError, setFieldError] = useState("");
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [previewMode, setPreviewMode] = useState("desktop");
 
   const channel = Form.useWatch("channel", form);
+  const htmlContent = Form.useWatch("templateHtml", form);
 
   useEffect(() => {
     if (initialTemplate) {
       form.setFieldsValue({
-        name: initialTemplate.name,
         templateCode: initialTemplate.templateCode,
         channel: initialTemplate.channel,
         status: initialTemplate.status,
+        templateHtml: initialTemplate.templateJson?.html || "",
+        subject: initialTemplate.templateJson?.subject || "",
       });
       setDynamicFields(initialTemplate.dynamicFields || []);
     }
@@ -38,7 +41,8 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
 
   const dynamicFieldColumns = useMemo(
     () => [
-      { title: "Field", dataIndex: "name" },
+      { title: "Field", dataIndex: "key" },
+      { title: "Type", dataIndex: "type" },
       {
         title: "Required",
         dataIndex: "required",
@@ -46,11 +50,11 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
       },
       {
         title: "Action",
-        render: (_: unknown, record: { name: string }) => (
+        render: (_: unknown, record: { key: string }) => (
           <button
             className="text-red-500 text-sm"
             onClick={() =>
-              setDynamicFields((prev) => prev.filter((item) => item.name !== record.name))
+              setDynamicFields((prev) => prev.filter((item) => item.key !== record.key))
             }
           >
             Remove
@@ -64,19 +68,23 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
   const addField = () => {
     const trimmed = fieldName.trim();
     if (!trimmed) {
-      setFieldError("Field name is required.");
+      setFieldError("Field key is required.");
       return;
     }
     if (!fieldNamePattern.test(trimmed)) {
       setFieldError("Use letters, numbers, and underscores only.");
       return;
     }
-    if (dynamicFields.some((field) => field.name === trimmed)) {
-      setFieldError("Field names must be unique.");
+    if (dynamicFields.some((field) => field.key === trimmed)) {
+      setFieldError("Field keys must be unique.");
       return;
     }
-    setDynamicFields((prev) => [...prev, { name: trimmed, required: fieldRequired }]);
+    setDynamicFields((prev) => [
+      ...prev,
+      { key: trimmed, type: fieldType as any, required: fieldRequired },
+    ]);
     setFieldName("");
+    setFieldType("string");
     setFieldRequired(false);
     setFieldError("");
   };
@@ -90,11 +98,15 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
         return;
       }
       const payload: Record<string, unknown> = {
-        name: values.name,
         templateCode: values.templateCode,
         channel: values.channel,
         status: values.status,
+        templateStorageKey: values.templateStorageKey || undefined,
         dynamicFields,
+        templateJson: {
+          html: values.templateHtml || "",
+          subject: values.subject || "",
+        },
       };
       await onSubmit(payload);
     } catch (err: any) {
@@ -108,16 +120,10 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
       {submitError && (
         <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm">{submitError}</div>
       )}
+
       <Card className="rounded-2xl">
         <Form form={form} layout="vertical">
           <div className="grid sm:grid-cols-2 grid-cols-1 gap-4">
-            <Form.Item
-              name="name"
-              label="Template Name"
-              rules={[{ required: true, message: "Template name is required." }]}
-            >
-              <Input size="large" placeholder="Shipment update" />
-            </Form.Item>
             <Form.Item
               name="templateCode"
               label="Template Code"
@@ -130,27 +136,20 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
               label="Channel"
               rules={[{ required: true, message: "Channel is required." }]}
             >
-              <Select
-                size="large"
-                options={[
-                  { label: "Email", value: "email" },
-                  { label: "SMS", value: "sms" },
-                ]}
-              />
+              <Select size="large" options={HUME_CHANNEL_OPTIONS} />
             </Form.Item>
             <Form.Item
               name="status"
               label="Status"
               rules={[{ required: true, message: "Status is required." }]}
             >
-              <Select
-                size="large"
-                options={[
-                  { label: "Draft", value: "draft" },
-                  { label: "Active", value: "active" },
-                  { label: "Archived", value: "archived" },
-                ]}
-              />
+              <Select size="large" options={HUME_TEMPLATE_STATUS_OPTIONS} />
+            </Form.Item>
+            <Form.Item name="templateStorageKey" label="Template Storage Key">
+              <Input size="large" placeholder="storage/templates/hume/abc123.html" />
+            </Form.Item>
+            <Form.Item name="subject" label="Email Subject">
+              <Input size="large" placeholder="Your shipment is on the way" />
             </Form.Item>
           </div>
         </Form>
@@ -164,12 +163,23 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
       <Card className="rounded-2xl">
         <div className="flex flex-col gap-3">
           <div className="font-medium text-gray-800">Dynamic Fields</div>
-          <div className="grid sm:grid-cols-[2fr_1fr_auto] grid-cols-1 gap-3 items-end">
+          <div className="grid sm:grid-cols-[2fr_1fr_1fr_auto] grid-cols-1 gap-3 items-end">
             <Input
               size="large"
-              placeholder="field_name"
+              placeholder="field_key"
               value={fieldName}
               onChange={(event) => setFieldName(event.target.value)}
+            />
+            <Select
+              size="large"
+              value={fieldType}
+              onChange={(value) => setFieldType(value)}
+              options={[
+                { label: "String", value: "string" },
+                { label: "Number", value: "number" },
+                { label: "Boolean", value: "boolean" },
+                { label: "Date", value: "date" },
+              ]}
             />
             <div className="flex items-center gap-2">
               <Switch checked={fieldRequired} onChange={setFieldRequired} />
@@ -184,23 +194,52 @@ function TemplateForm({ mode, initialTemplate, onSubmit, isSubmitting }: Templat
         </div>
       </Card>
 
-      {channel === "email" && (
-        <Card className="rounded-2xl">
-          <div className="flex flex-col gap-2">
-            <div className="font-medium text-gray-800">Attachment Upload</div>
-            <Upload
-              fileList={fileList}
-              onChange={(info) => setFileList(info.fileList)}
-              beforeUpload={() => false}
-            >
-              <MyButton name={"Upload Attachment"} />
-            </Upload>
-            <span className="text-xs text-gray-500">
-              Attachments are staged locally for review before sending.
-            </span>
+      <Card className="rounded-2xl">
+        <div className="flex items-center justify-between mb-3">
+          <div>
+            <div className="text-base font-semibold text-gray-800">Template Editor</div>
+            <div className="text-xs text-gray-400">Paste HTML content and preview the output</div>
           </div>
-        </Card>
-      )}
+          <MySegmented
+            activeTab={previewMode}
+            setActiveTab={(value: string) => setPreviewMode(value)}
+            tabs={[
+              { label: "Desktop", key: "desktop" },
+              { label: "Mobile", key: "mobile" },
+            ]}
+          />
+        </div>
+        <div className="grid lg:grid-cols-[1fr_340px] grid-cols-1 gap-4">
+          <Input.TextArea
+            rows={12}
+            placeholder="<h1>Your HTML here</h1>"
+            value={htmlContent}
+            onChange={(event) => form.setFieldsValue({ templateHtml: event.target.value })}
+          />
+          <div
+            className={`rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden transition-all ${
+              previewMode === "mobile" ? "max-w-[260px]" : "max-w-full"
+            }`}
+          >
+            <div className="bg-ash-50 px-4 py-3 border-b border-gray-200">
+              <div className="text-xs text-gray-500">Preview</div>
+              <div className="text-sm font-semibold text-gray-800">
+                {channel === "sms" ? "SMS" : "Email"} Template
+              </div>
+            </div>
+            <div className="p-4 text-sm text-gray-600">
+              {htmlContent ? (
+                <div
+                  className="prose prose-sm max-w-none"
+                  dangerouslySetInnerHTML={{ __html: htmlContent }}
+                />
+              ) : (
+                <div className="text-gray-400">Paste HTML to preview.</div>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
 
       <div className="flex justify-end">
         <MyButton

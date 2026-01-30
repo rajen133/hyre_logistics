@@ -1,16 +1,21 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Input, Select, Skeleton } from "antd";
+import { Card, Select, Skeleton } from "antd";
 import { EmptyMessageComponent, MyButton, MyTable, PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { AppIconType, HumpCampaign } from "interfaces";
+import { AppIconType, HumeCampaign } from "interfaces";
 import { useNavigate } from "react-router-dom";
+import {
+  HUME_CAMPAIGN_STATUS_OPTIONS,
+  HUME_CHANNEL_OPTIONS,
+  HUME_SERVICE_OPTIONS,
+} from "../constants/humeOptions";
 
 const { getApi } = Api();
 
 function CampaignListPage() {
   const navigate = useNavigate();
-  const [campaigns, setCampaigns] = useState<HumpCampaign[]>([]);
+  const [campaigns, setCampaigns] = useState<HumeCampaign[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionMappings, setActionMappings] = useState<any[]>([]);
@@ -26,8 +31,8 @@ function CampaignListPage() {
     try {
       setIsLoading(true);
       const [campaignRes, actionRes] = await Promise.all([
-        getApi(ApiUrl.hump.campaigns),
-        getApi(ApiUrl.hump.actionMappings),
+        getApi(ApiUrl.hume.campaigns),
+        getApi(ApiUrl.hume.actionMappings),
       ]);
       const campaignData = Array.isArray(campaignRes)
         ? campaignRes
@@ -63,12 +68,6 @@ function CampaignListPage() {
     return Array.from(actions).sort();
   }, [actionMappings, campaigns]);
 
-  const statusOptions = useMemo(() => {
-    const statuses = new Set<string>();
-    campaigns.forEach((item) => item?.status && statuses.add(item.status));
-    return Array.from(statuses).sort();
-  }, [campaigns]);
-
   const filteredCampaigns = useMemo(() => {
     return campaigns.filter((campaign) => {
       const statusMatch =
@@ -76,11 +75,7 @@ function CampaignListPage() {
       const channelMatch = filters.channel === "all" || campaign?.channel === filters.channel;
       const actionMatch = filters.action === "all" || campaign?.action === filters.action;
       const serviceValue = (campaign as Record<string, any>)?.service;
-      const serviceMatch = filters.service
-        ? String(serviceValue || campaign?.action || "")
-            .toLowerCase()
-            .includes(filters.service.toLowerCase())
-        : true;
+      const serviceMatch = filters.service ? serviceValue === filters.service : true;
       return statusMatch && channelMatch && actionMatch && serviceMatch;
     });
   }, [campaigns, filters]);
@@ -88,8 +83,8 @@ function CampaignListPage() {
   const columns = [
     {
       title: "Campaign Name",
-      render: (_: unknown, record: HumpCampaign) =>
-        (record as any)?.name || `Campaign ${record?.id?.slice(0, 6) || "—"}`,
+      render: (_: unknown, record: HumeCampaign) =>
+        record?.templateCode || record?.action || `Campaign ${record?._id?.slice(0, 6) || "—"}`,
     },
     {
       title: "Type",
@@ -113,8 +108,8 @@ function CampaignListPage() {
     },
     {
       title: "Metrics (Sent/Failed)",
-      render: (_: unknown, record: HumpCampaign) =>
-        record?.metrics ? `${record.metrics.sent}/${record.metrics.failed}` : "—",
+      render: (_: unknown, record: HumeCampaign) =>
+        record?.metrics ? `${record.metrics.sent || 0}/${record.metrics.failed || 0}` : "—",
     },
   ];
 
@@ -125,7 +120,7 @@ function CampaignListPage() {
         <MyButton
           name={"Create Campaign"}
           iconType={AppIconType.ADD}
-          onClick={() => navigate(PageLinks.hump.campaignCreate)}
+          onClick={() => navigate(PageLinks.hume.campaignCreate)}
         />
       }
       transparentPage
@@ -141,23 +136,13 @@ function CampaignListPage() {
               size="large"
               value={filters.status}
               onChange={(value) => setFilters((prev) => ({ ...prev, status: value }))}
-              options={[
-                { label: "All Status", value: "all" },
-                ...statusOptions.map((status) => ({
-                  label: status,
-                  value: status.toLowerCase(),
-                })),
-              ]}
+              options={[{ label: "All Status", value: "all" }, ...HUME_CAMPAIGN_STATUS_OPTIONS]}
             />
             <Select
               size="large"
               value={filters.channel}
               onChange={(value) => setFilters((prev) => ({ ...prev, channel: value }))}
-              options={[
-                { label: "All Channels", value: "all" },
-                { label: "Email", value: "email" },
-                { label: "SMS", value: "sms" },
-              ]}
+              options={[{ label: "All Channels", value: "all" }, ...HUME_CHANNEL_OPTIONS]}
             />
             <Select
               size="large"
@@ -171,11 +156,13 @@ function CampaignListPage() {
                 })),
               ]}
             />
-            <Input
+            <Select
               size="large"
-              placeholder="Filter by service"
-              value={filters.service}
-              onChange={(event) => setFilters((prev) => ({ ...prev, service: event.target.value }))}
+              value={filters.service || "all"}
+              onChange={(value) =>
+                setFilters((prev) => ({ ...prev, service: value === "all" ? "" : value }))
+              }
+              options={[{ label: "All Services", value: "all" }, ...HUME_SERVICE_OPTIONS]}
             />
           </div>
         </Card>
@@ -186,7 +173,7 @@ function CampaignListPage() {
           ) : filteredCampaigns.length === 0 ? (
             <EmptyMessageComponent
               message="No campaigns match these filters."
-              navigateTo={PageLinks.hump.campaignCreate}
+              navigateTo={PageLinks.hume.campaignCreate}
             />
           ) : (
             <MyTable columns={columns} data={filteredCampaigns} />

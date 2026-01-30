@@ -1,0 +1,129 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Card, Input, Select, Skeleton } from "antd";
+import { EmptyMessageComponent, MyButton, MyTable, PageTemplate } from "components";
+import { ApiUrl, PageLinks } from "constant";
+import Api from "services/Api";
+import { AppIconType } from "interfaces";
+import { useNavigate } from "react-router-dom";
+import { HUME_CHANNEL_OPTIONS } from "../constants/humeOptions";
+
+const { getApi } = Api();
+
+function ActionsListPage() {
+  const navigate = useNavigate();
+  const [actions, setActions] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filters, setFilters] = useState({
+    channel: "all",
+    search: "",
+  });
+
+  const fetchActions = async () => {
+    try {
+      setIsLoading(true);
+      const res = await getApi(ApiUrl.hume.actionMappings);
+      const data = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.data)
+          ? res?.data
+          : res?.data?.docs || res?.docs || res?.data || [];
+      setActions(Array.isArray(data) ? data : []);
+      setError(null);
+    } catch (err: any) {
+      setError(err?.message || "Failed to load action mappings.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchActions();
+  }, []);
+
+  const rows = useMemo(() => {
+    return actions.map((item) => {
+      if (typeof item === "string") {
+        return { action: item, channel: "—", sendTo: "—", templateCode: "—", service: "—" };
+      }
+      return {
+        action: item?.action || item?.name || "—",
+        channel: item?.channel || "—",
+        sendTo: item?.sendTo || "—",
+        templateCode: item?.templateCode || "—",
+        service: item?.service || "—",
+        entityType: item?.entityType || "—",
+      };
+    });
+  }, [actions]);
+
+  const filteredRows = useMemo(() => {
+    return rows.filter((row) => {
+      const channelMatch = filters.channel === "all" || row.channel === filters.channel;
+      const searchMatch = filters.search
+        ? String(row.action || "")
+            .toLowerCase()
+            .includes(filters.search.toLowerCase())
+        : true;
+      return channelMatch && searchMatch;
+    });
+  }, [rows, filters]);
+
+  const columns = [
+    { title: "Action", dataIndex: "action" },
+    { title: "Service", dataIndex: "service" },
+    { title: "Entity", dataIndex: "entityType" },
+    { title: "Channel", dataIndex: "channel" },
+    { title: "Send To", dataIndex: "sendTo" },
+    { title: "Template", dataIndex: "templateCode" },
+  ];
+
+  return (
+    <PageTemplate
+      title={"Actions"}
+      titleRightChildren={
+        <MyButton
+          name={"Create Action"}
+          iconType={AppIconType.ADD}
+          onClick={() => navigate(PageLinks.hume.actionsCreate)}
+        />
+      }
+      transparentPage
+    >
+      <div className="flex flex-col gap-4">
+        {error && (
+          <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm">{error}</div>
+        )}
+
+        <Card className="rounded-2xl">
+          <div className="grid sm:grid-cols-[1fr_2fr] grid-cols-1 gap-3">
+            <Select
+              size="large"
+              value={filters.channel}
+              onChange={(value) => setFilters((prev) => ({ ...prev, channel: value }))}
+              options={[{ label: "All Channels", value: "all" }, ...HUME_CHANNEL_OPTIONS]}
+            />
+            <Input
+              size="large"
+              placeholder="Search action"
+              value={filters.search}
+              onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))}
+            />
+          </div>
+        </Card>
+
+        <Card className="rounded-2xl">
+          {isLoading ? (
+            <Skeleton active paragraph={{ rows: 6 }} />
+          ) : filteredRows.length === 0 ? (
+            <EmptyMessageComponent message="No action mappings yet." />
+          ) : (
+            <MyTable columns={columns} data={filteredRows} />
+          )}
+        </Card>
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default ActionsListPage;

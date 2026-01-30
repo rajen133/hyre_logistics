@@ -3,7 +3,7 @@ import { Card, Progress, Skeleton } from "antd";
 import { EmptyMessageComponent, MyButton, MyTable, PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { AppIconType, HumpCampaign } from "interfaces";
+import { AppIconType, HumeCampaign } from "interfaces";
 import { useNavigate } from "react-router-dom";
 
 const { getApi } = Api();
@@ -12,12 +12,12 @@ function DashboardPage() {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [campaigns, setCampaigns] = useState<HumpCampaign[]>([]);
+  const [campaigns, setCampaigns] = useState<HumeCampaign[]>([]);
 
   const fetchCampaigns = async () => {
     try {
       setIsLoading(true);
-      const res = await getApi(ApiUrl.hump.campaigns);
+      const res = await getApi(ApiUrl.hume.campaigns);
       const data = Array.isArray(res)
         ? res
         : Array.isArray(res?.data)
@@ -26,7 +26,7 @@ function DashboardPage() {
       setCampaigns(Array.isArray(data) ? data : []);
       setError(null);
     } catch (err: any) {
-      setError(err?.message || "Failed to load HUMP dashboard.");
+      setError(err?.message || "Failed to load HUME dashboard.");
     } finally {
       setIsLoading(false);
     }
@@ -43,7 +43,7 @@ function DashboardPage() {
     }));
     const total = normalized.length;
     const scheduled = normalized.filter((c) => c.status.includes("scheduled")).length;
-    const running = normalized.filter((c) => c.status.includes("running")).length;
+    const running = normalized.filter((c) => c.status.includes("processing")).length;
     const failed = normalized.filter((c) => c.status.includes("failed")).length;
     return { total, scheduled, running, failed };
   }, [campaigns]);
@@ -73,8 +73,8 @@ function DashboardPage() {
   const columns = [
     {
       title: "Campaign",
-      render: (_: unknown, record: HumpCampaign) =>
-        (record as any)?.name || `Campaign ${record?.id?.slice(0, 6) || "—"}`,
+      render: (_: unknown, record: HumeCampaign) =>
+        record?.templateCode || record?.action || `Campaign ${record?._id?.slice(0, 6) || "—"}`,
     },
     {
       title: "Type",
@@ -98,25 +98,25 @@ function DashboardPage() {
     },
     {
       title: "Metrics",
-      render: (_: unknown, record: HumpCampaign) =>
+      render: (_: unknown, record: HumeCampaign) =>
         record?.metrics ? `${record.metrics.sent}/${record.metrics.total}` : "—",
     },
   ];
 
   return (
     <PageTemplate
-      title={"HUMP Dashboard"}
+      title={"HUME Dashboard"}
       titleRightChildren={
         <div className="flex items-center gap-2">
           <MyButton
             name={"Create Campaign"}
             iconType={AppIconType.ADD}
-            onClick={() => navigate(PageLinks.hump.campaignCreate)}
+            onClick={() => navigate(PageLinks.hume.campaignCreate)}
           />
           <MyButton
             name={"Create Template"}
             variant={"outlined"}
-            onClick={() => navigate(PageLinks.hump.templateCreate)}
+            onClick={() => navigate(PageLinks.hume.templateCreate)}
           />
         </div>
       }
@@ -178,7 +178,7 @@ function DashboardPage() {
                 name={"View All"}
                 variant={"text"}
                 size={"middle"}
-                onClick={() => navigate(PageLinks.hump.campaign)}
+                onClick={() => navigate(PageLinks.hume.campaign)}
               />
             </div>
             {isLoading ? (
@@ -186,7 +186,7 @@ function DashboardPage() {
             ) : recentCampaigns.length === 0 ? (
               <EmptyMessageComponent
                 message="No campaigns yet. Start with your first campaign."
-                navigateTo={PageLinks.hump.campaignCreate}
+                navigateTo={PageLinks.hume.campaignCreate}
               />
             ) : (
               <MyTable columns={columns} data={recentCampaigns} />

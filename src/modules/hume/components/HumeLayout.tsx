@@ -1,41 +1,54 @@
 import React from "react";
-import { NavLink as RouterNavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink as RouterNavLink, Outlet, useNavigate, Navigate } from "react-router-dom";
 import { PageLinks } from "constant";
-import { AppIconType } from "interfaces";
+import { AppIconType, UserType } from "interfaces";
 import { getIconsHandler } from "utils";
-import { MyButton } from "components";
+import { MyButton, NavProfileContent } from "components";
+import { useAuthorization } from "hooks";
+import { Popover } from "antd";
 
 const navItems = [
   {
     label: "Dashboard",
-    path: PageLinks.hump.dashboard,
+    path: PageLinks.hume.dashboard,
     icon: AppIconType.NOTIFICATION,
   },
   {
     label: "Campaigns",
-    path: PageLinks.hump.campaign,
+    path: PageLinks.hume.campaign,
     icon: AppIconType.SEND,
   },
   {
+    label: "Actions",
+    path: PageLinks.hume.actions,
+    icon: AppIconType.CONFIGURE,
+  },
+  {
     label: "Templates",
-    path: PageLinks.hump.template,
+    path: PageLinks.hume.template,
     icon: AppIconType.RECEIPT,
   },
   {
     label: "Sender Address",
-    path: PageLinks.hump.senderAddress,
+    path: PageLinks.hume.senderAddress,
     icon: AppIconType.CUSTOMER,
   },
   {
     label: "Reports",
-    path: PageLinks.hump.reports,
+    path: PageLinks.hume.reports,
     icon: AppIconType.WALLET,
   },
 ];
 
-function HumpLayout() {
+function HumeLayout() {
   const navigate = useNavigate();
-  const BackIcon = getIconsHandler(AppIconType.BACK);
+  const UserIcon = getIconsHandler(AppIconType.USER);
+  const { canAccess } = useAuthorization();
+  const canView = canAccess([UserType.HYRE]);
+
+  if (!canView) {
+    return <Navigate to={PageLinks.apps.root} replace />;
+  }
 
   return (
     <div className="h-full w-full">
@@ -43,8 +56,13 @@ function HumpLayout() {
         <div className="grid h-full sm:grid-cols-[220px_minmax(0,1fr)] grid-cols-1 gap-4">
           <aside className="h-full w-full bg-ash-50 rounded-2xl p-3 flex sm:flex-col flex-row sm:justify-between justify-start sm:gap-4 gap-2 overflow-x-auto">
             <div className="flex sm:flex-col flex-row gap-2 w-full">
-              <div className="px-2 py-3 text-[12px] font-semibold text-gray-500 tracking-wide">
-                HUMP
+              <div className="flex items-center gap-3 px-2 py-3">
+                <img
+                  src={"/logo.jpg"}
+                  className={"h-[36px] w-[36px] object-contain rounded-xl"}
+                  alt={"logo"}
+                />
+                <div className="text-[12px] font-semibold text-gray-500 tracking-wide">HUME</div>
               </div>
               {navItems.map((item) => {
                 const Icon = getIconsHandler(item.icon);
@@ -66,23 +84,20 @@ function HumpLayout() {
                 );
               })}
             </div>
-            <div className="sm:flex hidden items-center justify-center">
+            <div className="flex flex-col gap-2 sm:items-stretch items-center">
               <MyButton
                 iconType={AppIconType.BACK}
-                name={"Back to Main App"}
+                name={"Back to Apps"}
                 variant={"text"}
                 size={"middle"}
-                onClick={() => navigate(PageLinks.dashboard.list)}
+                onClick={() => navigate(PageLinks.apps.root)}
               />
-            </div>
-            <div className="sm:hidden flex items-center justify-center">
-              <button
-                onClick={() => navigate(PageLinks.dashboard.list)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white shadow-sm text-gray-700"
-              >
-                <BackIcon className="text-[18px]" />
-                <span className="text-[12px]">Back</span>
-              </button>
+              <Popover placement="rightTop" content={<NavProfileContent />}>
+                <div className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-gray-600 hover:bg-white/80 transition-all cursor-pointer">
+                  <UserIcon className="text-[18px]" />
+                  <span className="text-[12px]">Profile</span>
+                </div>
+              </Popover>
             </div>
           </aside>
           <div className="h-full w-full overflow-hidden">
@@ -94,4 +109,4 @@ function HumpLayout() {
   );
 }
 
-export default HumpLayout;
+export default HumeLayout;

@@ -1,27 +1,84 @@
 export type Channel = "email" | "sms";
+export type HumeScheduleType = "instant" | "scheduled";
+export type HumeCampaignType = "shipment" | "coupon" | "custom";
+export type HumeCampaignStatus =
+  | "draft"
+  | "scheduled"
+  | "processing"
+  | "completed"
+  | "failed"
+  | "paused";
+export type HumeSendTo = "vendor" | "receiver" | "shipper" | "customer" | "custom";
+export type HumeTemplateStatus = "draft" | "active" | "archived";
+export type HumeTemplateApprovalStatus = "pending" | "approved" | "rejected";
+export type HumeTemplateFieldType = "string" | "number" | "boolean" | "date";
 
-export interface HumpTemplate {
-  id: string;
-  templateCode: string;
-  name: string;
-  channel: Channel;
-  dynamicFields: { name: string; required: boolean }[];
-  status: "draft" | "active" | "archived";
-  approvedStatus: "pending" | "approved" | "rejected";
+export interface HumeTemplateField {
+  key: string;
+  label?: string;
+  type: HumeTemplateFieldType;
+  required?: boolean;
+  enum?: string[];
+  maxLen?: number;
 }
 
-export interface HumpCampaign {
-  id: string;
-  campaignType: "shipment" | "coupon" | "custom";
-  action: string;
+export interface HumeTemplateAttachment {
+  name: string;
+  storageKey: string;
+  mime?: string;
+  size?: number;
+}
+
+export interface HumeTemplate {
+  _id: string;
+  templateCode: string;
   channel: Channel;
-  status: string;
+  templateStorageKey?: string;
+  dynamicFields: HumeTemplateField[];
+  attachments?: HumeTemplateAttachment[];
+  approvedStatus: HumeTemplateApprovalStatus;
+  status: HumeTemplateStatus;
+  templateJson?: Record<string, any>;
+  isDefault?: boolean;
+  isClone?: boolean;
+  isArchived?: boolean;
+}
+
+export interface HumeCampaignMetric {
+  total?: number;
+  sent?: number;
+  delivered?: number;
+  failed?: number;
+  opened?: number;
+  clicked?: number;
+}
+
+export interface HumeCampaignRecipient {
+  userId?: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface HumeCampaign {
+  _id: string;
+  campaignType: HumeCampaignType;
+  channel: Channel;
+  templateCode: string;
+  action: string;
+  service?: string;
+  entityType?: string;
+  sourceService?: string;
+  sendTo: HumeSendTo;
+  senderAddress?: string;
+  segmentId?: string;
+  contactListId?: string;
+  explicitTo?: HumeCampaignRecipient[];
+  scheduleType: HumeScheduleType;
   scheduledOn?: string;
-  metrics?: {
-    total: number;
-    sent: number;
-    failed: number;
-  };
+  timezone?: string;
+  status: HumeCampaignStatus;
+  metrics?: HumeCampaignMetric;
+  meta?: Record<string, any>;
 }
 
 export interface SenderAddress {
