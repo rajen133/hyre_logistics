@@ -51,6 +51,8 @@ export enum AppIconType {
   SUPPORT = "SUPPORT",
   REFRESH = "REFRESH",
   COURIER_RATE = "COURIER_RATE",
+  HUME = "HUME",
+  APPS = "APPS",
 }
 
 export enum QueryNames {

@@ -97,4 +97,18 @@ export const PageLinks = {
     loginOtpVerification: `/login/otp`,
     logout: (user: UserType) => `/?${QueryNames.USER_TYPE}=${user}`,
   },
+  apps: {
+    root: "/apps",
+  },
+  hume: {
+    root: "/apps/hume",
+    dashboard: "/apps/hume/dashboard",
+    campaign: "/apps/hume/campaign",
+    campaignCreate: "/apps/hume/campaign/create",
+    template: "/apps/hume/template",
+    templateCreate: "/apps/hume/template/create",
+    templateEdit: (id: string) => `/apps/hume/template/${id}/edit`,
+    senderAddress: "/apps/hume/settings/sender-address",
+    reports: "/apps/hume/reports",
+  },
 };

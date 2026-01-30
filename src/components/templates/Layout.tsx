@@ -45,8 +45,10 @@ function NavComponent() {
   const { userDetails, isAuthenticating } = useAppContext();
   const { canAccess } = useAuthorization();
   const UserIcon = getIconsHandler(AppIconType.USER);
+  const HumpIcon = getIconsHandler(AppIconType.HUMP);
   const navigate = useNavigate();
   const { isSmScreen } = useScreenSize();
+  const { pathname } = useLocation();
   const AccessMenuLink = NavLink?.filter((e) => {
     if (isSmScreen && e?.hideFromMenuInSmScreen) return false;
     if (!e?.showInMenu) return false;
@@ -78,6 +80,7 @@ function NavComponent() {
     role === UserType.HYRE
       ? "bg-[#4B5563] sm:rounded-r-lg rounded-t-lg text-[#E5E7EB]"
       : " bg-ash-100 sm:rounded-r-lg rounded-t-lg";
+  const isHumpActive = pathname?.startsWith(PageLinks.hump.root);
 
   return (
     <div
@@ -127,6 +130,20 @@ function NavComponent() {
             );
           })}
           <div
+            onClick={() => navigate(PageLinks.hump.dashboard)}
+            className={`${
+              role === UserType.HYRE
+                ? isHumpActive
+                  ? "bg-ash-200 text-gray-700"
+                  : "text-white opacity-80 hover:opacity-100"
+                : isHumpActive
+                  ? "bg-ash-200 text-gray-500"
+                  : "text-gray-500"
+            } rounded-xl p-2 transition-all cursor-pointer sm:hidden block`}
+          >
+            <HumpIcon className={"text-[24px]"} />
+          </div>
+          <div
             onClick={() => navigate(PageLinks.dashboard.more)}
             className={"bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer sm:hidden block"}
           >
@@ -135,7 +152,28 @@ function NavComponent() {
         </div>
       </div>
       <div className="pb-[24px] sm:flex hidden justify-center">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-3">
+          <div
+            onClick={() => navigate(PageLinks.hump.dashboard)}
+            className={`p-2 rounded-xl transition-all cursor-pointer ${
+              role === UserType.HYRE
+                ? isHumpActive
+                  ? "bg-ash-200 text-gray-700"
+                  : "text-white opacity-80 hover:opacity-100"
+                : isHumpActive
+                  ? "bg-ash-200 text-gray-500"
+                  : "text-gray-500"
+            }`}
+          >
+            <HumpIcon className={"text-[24px]"} />
+          </div>
+          <span
+            className={`sm:block hidden text-[11px] ${
+              role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
+            }`}
+          >
+            HUMP
+          </span>
           <Popover placement="rightTop" content={<NavProfileContent />}>
             <div className="bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer">
               <UserIcon />

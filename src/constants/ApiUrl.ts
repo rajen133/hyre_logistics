@@ -10,6 +10,14 @@ export default {
     get_googleLogin: (userType: string) => `/api/v1/user/google-login-auth-url/${userType}`,
     put_profile: "/api/v1/user/edit-profile",
   },
+  hume: {
+    templates: "/api/v2/hump/templates",
+    campaigns: "/api/v2/hump/campaigns",
+    segments: "/api/v2/hump/segments",
+    contactLists: "/api/v2/hump/contact-lists",
+    actionMappings: "/api/v2/hump/action-mappings",
+    reports: "/api/v2/hump/reports",
+  },
   deliveryType: {
     get_lists: "/api/v1/delivery-type/",
     get_details: (id: string) => `/api/v1/delivery-type/detail/${id}`,

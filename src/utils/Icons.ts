@@ -4,6 +4,7 @@ import type { IconType } from "react-icons";
 import { LuBox, LuDownload } from "react-icons/lu";
 import {
   RiApps2Fill,
+  RiChat2Line,
   RiCoupon2Line,
   RiDiscountPercentFill,
   RiFlightTakeoffFill,
@@ -50,11 +51,7 @@ import {
 import { GiWeight } from "react-icons/gi";
 import { FaGoogle, FaInfoCircle, FaUser } from "react-icons/fa";
 import { PiCoins, PiHandWithdraw, PiStrategy } from "react-icons/pi";
-import {
-  TbArrowBadgeUp,
-  TbCreditCardRefund,
-  TbMessageCircleUser,
-} from "react-icons/tb";
+import { TbArrowBadgeUp, TbCreditCardRefund, TbMessageCircleUser } from "react-icons/tb";
 
 export function getIconsHandler(iconType: AppIconType): IconType {
   switch (iconType) {
@@ -96,6 +93,10 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return AiTwotoneShop;
     case AppIconType.COURIER_RATE:
       return PiStrategy;
+    case AppIconType.HUME:
+      return RiChat2Line;
+    case AppIconType.APPS:
+      return RiApps2Fill;
     case AppIconType.DELIVERY_TYPE:
       return MdOutlineDeliveryDining;
     case AppIconType.NOTIFICATION:

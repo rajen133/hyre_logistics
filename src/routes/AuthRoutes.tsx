@@ -1,12 +1,5 @@
 import React, { useEffect } from "react";
-import {
-  Navigate,
-  Outlet,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import {
   SetupRoute,
@@ -16,6 +9,7 @@ import {
   VendorRoute,
   OrderRoute,
   WalletRoute,
+  HumpRoute,
 } from "../modules";
 import { useAppContext } from "context";
 import { PageLinks } from "constant";
@@ -37,6 +31,7 @@ export default function AuthRoute() {
           {OrderRoute()}
           {VendorRoute()}
           {WalletRoute()}
+          {HumpRoute()}
         </Route>
         <Route path={"*"} element={<NotFoundComponent />} />
       </Routes>
@@ -51,11 +46,7 @@ function PrivateRouteComponent() {
 
   const canAccess = waybill || isAuthenticated;
   if (isAuthenticating) return <></>;
-  return canAccess ? (
-    <Outlet />
-  ) : (
-    <Navigate to={PageLinks.auth.login} replace />
-  );
+  return canAccess ? <Outlet /> : <Navigate to={PageLinks.auth.login} replace />;
 }
 
 function PublicRouteComponent() {

@@ -80,4 +80,17 @@ export const PageTitles = {
   // Auth
   [PageLinks.auth.login]: "Login | Hyre",
   [PageLinks.auth.loginOtpVerification]: "Login | Hyre",
+
+  // Apps
+  [PageLinks.apps.root]: "Apps | Hyre",
+
+  // HUME
+  [PageLinks.hume.dashboard]: "HUME Dashboard | Hyre",
+  [PageLinks.hume.campaign]: "Campaigns | HUME | Hyre",
+  [PageLinks.hume.campaignCreate]: "Create Campaign | HUME | Hyre",
+  [PageLinks.hume.template]: "Templates | HUME | Hyre",
+  [PageLinks.hume.templateCreate]: "Create Template | HUME | Hyre",
+  "/apps/hume/template/:id/edit": "Edit Template | HUME | Hyre",
+  [PageLinks.hume.senderAddress]: "Sender Addresses | HUME | Hyre",
+  [PageLinks.hume.reports]: "Reports | HUME | Hyre",
 };
