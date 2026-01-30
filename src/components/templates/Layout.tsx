@@ -17,8 +17,11 @@ function Index({ children }) {
   const { pathname } = useLocation();
   const allowedPages = [PageLinks.dashboard.list, PageLinks.dashboard.more];
   const { isSmScreen } = useScreenSize();
+  const isHumeRoute = pathname?.startsWith(PageLinks.hume.root);
   const showNav =
-    (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) && isAuthenticated;
+    !isHumeRoute &&
+    (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) &&
+    isAuthenticated;
 
   return (
     <div
@@ -45,7 +48,6 @@ function NavComponent() {
   const { userDetails, isAuthenticating } = useAppContext();
   const { canAccess } = useAuthorization();
   const UserIcon = getIconsHandler(AppIconType.USER);
-  const HumpIcon = getIconsHandler(AppIconType.HUMP);
   const navigate = useNavigate();
   const { isSmScreen } = useScreenSize();
   const { pathname } = useLocation();
@@ -80,8 +82,6 @@ function NavComponent() {
     role === UserType.HYRE
       ? "bg-[#4B5563] sm:rounded-r-lg rounded-t-lg text-[#E5E7EB]"
       : " bg-ash-100 sm:rounded-r-lg rounded-t-lg";
-  const isHumpActive = pathname?.startsWith(PageLinks.hump.root);
-
   return (
     <div
       className={`flex sm:justify-between items-center justify-stretch sm:flex-col flex-row 
@@ -130,20 +130,6 @@ function NavComponent() {
             );
           })}
           <div
-            onClick={() => navigate(PageLinks.hump.dashboard)}
-            className={`${
-              role === UserType.HYRE
-                ? isHumpActive
-                  ? "bg-ash-200 text-gray-700"
-                  : "text-white opacity-80 hover:opacity-100"
-                : isHumpActive
-                  ? "bg-ash-200 text-gray-500"
-                  : "text-gray-500"
-            } rounded-xl p-2 transition-all cursor-pointer sm:hidden block`}
-          >
-            <HumpIcon className={"text-[24px]"} />
-          </div>
-          <div
             onClick={() => navigate(PageLinks.dashboard.more)}
             className={"bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer sm:hidden block"}
           >
@@ -152,28 +138,7 @@ function NavComponent() {
         </div>
       </div>
       <div className="pb-[24px] sm:flex hidden justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div
-            onClick={() => navigate(PageLinks.hump.dashboard)}
-            className={`p-2 rounded-xl transition-all cursor-pointer ${
-              role === UserType.HYRE
-                ? isHumpActive
-                  ? "bg-ash-200 text-gray-700"
-                  : "text-white opacity-80 hover:opacity-100"
-                : isHumpActive
-                  ? "bg-ash-200 text-gray-500"
-                  : "text-gray-500"
-            }`}
-          >
-            <HumpIcon className={"text-[24px]"} />
-          </div>
-          <span
-            className={`sm:block hidden text-[11px] ${
-              role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
-            }`}
-          >
-            HUMP
-          </span>
+        <div className="flex flex-col items-center gap-1">
           <Popover placement="rightTop" content={<NavProfileContent />}>
             <div className="bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer">
               <UserIcon />
