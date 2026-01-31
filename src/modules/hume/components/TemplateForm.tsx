@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Card, Form, Input, Select, Steps, Tag, Upload } from "antd";
+import { Card, Form, Input, Select, Steps, Tag } from "antd";
 import { MyButton } from "components";
 import { ApiUrl } from "constant";
 import { HumeContentType, HumeTemplate } from "interfaces";
 import Api from "services/Api";
 import { HUME_CHANNEL_OPTIONS, HUME_TEMPLATE_CONTENT_TYPE_OPTIONS } from "../constants/humeOptions";
-import TemplateEditor from "./TemplateEditor";
+import SmsComposer from "./SmsComposer";
+import PlainTextEmailEditor, { PreviewDevice } from "./PlainTextEmailEditor";
+import HtmlTemplateEditor from "./HtmlTemplateEditor";
+import AttachmentsCard from "./AttachmentsCard";
 
 interface TemplateFormProps {
   mode: "create" | "edit";
@@ -30,13 +33,16 @@ function TemplateForm({
   const [attachments, setAttachments] = useState<HumeTemplate["attachments"]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
+  const [textPreviewDevice, setTextPreviewDevice] = useState<PreviewDevice>("desktop");
 
   const defaultChannel = initialTemplate?.channel || initialChannel || "email";
   const defaultContentType = defaultChannel === "sms" ? "plain_text" : "html";
 
   const channel = Form.useWatch("channel", form);
   const effectiveChannel = channel || defaultChannel;
-  const contentType = (Form.useWatch("contentType", form) as HumeContentType) || "html";
+  const contentType = Form.useWatch("contentType", form) as HumeContentType | undefined;
+  const currentContentType =
+    contentType || (effectiveChannel === "sms" ? "plain_text" : defaultContentType);
   const content = Form.useWatch("content", form) || "";
   const isChannelLocked = mode === "edit" || Boolean(initialChannel);
   const isContentTypeLocked = mode === "edit" || effectiveChannel === "sms";
@@ -77,6 +83,13 @@ function TemplateForm({
       form.setFieldsValue({ contentType: effectiveChannel === "sms" ? "plain_text" : "html" });
     }
   }, [effectiveChannel, form]);
+
+  useEffect(() => {
+    // Keep form state aligned with the derived content type so it survives step switches.
+    if (currentContentType && form.getFieldValue("contentType") !== currentContentType) {
+      form.setFieldsValue({ contentType: currentContentType });
+    }
+  }, [currentContentType, form]);
 
   useEffect(() => {
     let isActive = true;
@@ -188,8 +201,13 @@ function TemplateForm({
         setSubmitError("Template content is required.");
         return;
       }
+      const resolvedContentType =
+        values.contentType ||
+        currentContentType ||
+        (values.channel === "sms" ? "plain_text" : "html");
       const finalContentType: HumeContentType =
-        values.channel === "sms" ? "plain_text" : values.contentType;
+        values.channel === "sms" ? "plain_text" : (resolvedContentType as HumeContentType);
+      form.setFieldsValue({ contentType: finalContentType });
       const storageKey = await uploadTemplateContent(content, finalContentType);
       const payload: Record<string, unknown> = {
         _id: mode === "edit" ? initialTemplate?._id : undefined,
@@ -282,6 +300,19 @@ function TemplateForm({
         >
           <Input type="hidden" />
         </Form.Item>
+        {/* Hidden keep-alive fields so values survive step switches */}
+        <Form.Item name="channel" hidden>
+          <Input type="hidden" />
+        </Form.Item>
+        <Form.Item name="contentType" hidden>
+          <Input type="hidden" />
+        </Form.Item>
+        <Form.Item name="name" hidden>
+          <Input type="hidden" />
+        </Form.Item>
+        <Form.Item name="description" hidden>
+          <Input type="hidden" />
+        </Form.Item>
 
         {currentStep === 0 && (
           <Card className="rounded-2xl">
@@ -299,13 +330,10 @@ function TemplateForm({
               </Form.Item>
               {isChannelLocked ? (
                 <>
-                  <Form.Item name="channel" rules={[{ required: true }]} hidden>
-                    <Input type="hidden" />
-                  </Form.Item>
                   <div>
                     <div className="text-sm text-gray-500 mb-2">Channel</div>
                     <Tag color="blue" className="text-sm">
-                      {String(channel || initialChannel || "").toUpperCase()}
+                      {String(effectiveChannel || "").toUpperCase()}
                     </Tag>
                   </div>
                 </>
@@ -313,6 +341,7 @@ function TemplateForm({
                 <Form.Item
                   name="channel"
                   label="Channel"
+                  preserve
                   rules={[{ required: true, message: "Channel is required." }]}
                 >
                   <Select size="large" options={HUME_CHANNEL_OPTIONS} />
@@ -326,6 +355,7 @@ function TemplateForm({
                 <Form.Item
                   name="contentType"
                   label="Content Type"
+                  preserve
                   rules={[{ required: true, message: "Content type is required." }]}
                 >
                   <Select
@@ -346,129 +376,36 @@ function TemplateForm({
 
         {currentStep === 1 && (
           <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-gray-500">Channel:</span>
+              <Tag color="blue">{String(effectiveChannel || "").toUpperCase()}</Tag>
+              <span className="text-gray-500 ml-2">Content Type:</span>
+              <Tag color="geekblue">{String(currentContentType || "").toUpperCase()}</Tag>
+            </div>
+
             {effectiveChannel === "sms" ? (
-              <Card className="rounded-2xl">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <div>
-                    <div className="text-base font-semibold text-gray-800">SMS Composer</div>
-                    <div className="text-xs text-gray-400">
-                      Write plain text and preview it on a mobile view
-                    </div>
-                  </div>
-                </div>
-                <div className="grid lg:grid-cols-2 grid-cols-1 gap-4">
-                  <Input.TextArea
-                    rows={16}
-                    placeholder="Enter SMS content (plain text only)..."
-                    value={content}
-                    onChange={(event) => updateContent(event.target.value)}
-                  />
-                  <div className="flex items-center justify-center">
-                    <div className="w-[360px] h-[640px] bg-gray-50 border border-gray-200 rounded-3xl shadow-inner overflow-hidden flex flex-col">
-                      <div className="bg-gray-200 h-10 flex items-center justify-center text-xs text-gray-600">
-                        Mobile Preview
-                      </div>
-                      <div className="p-4 text-sm text-gray-800 whitespace-pre-wrap overflow-y-auto">
-                        {content ? content : "Your SMS preview will appear here."}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </Card>
+              <SmsComposer value={content} onChange={updateContent} />
+            ) : currentContentType === "plain_text" ? (
+              <PlainTextEmailEditor
+                value={content}
+                onChange={updateContent}
+                device={textPreviewDevice}
+                onDeviceChange={setTextPreviewDevice}
+              />
             ) : (
-              <Card className="rounded-2xl">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <div>
-                    <div className="text-base font-semibold text-gray-800">Template Editor</div>
-                    <div className="text-xs text-gray-400">
-                      Build and preview responsive email layouts
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-gray-200 overflow-hidden">
-                  <TemplateEditor value={content} onChange={updateContent} height={640} />
-                </div>
-              </Card>
+              <HtmlTemplateEditor value={content} onChange={updateContent} />
             )}
 
             {effectiveChannel !== "sms" && (
-              <Card className="rounded-2xl">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="text-base font-semibold text-gray-800">Attachments</div>
-                    <div className="text-xs text-gray-400">
-                      Upload images or PDFs to share with recipients
-                    </div>
-                  </div>
-                  <Upload
-                    multiple
-                    showUploadList={false}
-                    accept="image/*,.pdf"
-                    customRequest={uploadAttachment}
-                  >
-                    <MyButton
-                      name={isUploading ? "Uploading..." : "Add Attachment"}
-                      variant="outlined"
-                    />
-                  </Upload>
-                </div>
-                {attachments && attachments.length > 0 ? (
-                  <div className="grid sm:grid-cols-2 grid-cols-1 gap-4 mt-4 max-h-[240px] overflow-auto">
-                    {attachments.map((attachment) => {
-                      const downloadUrl = attachmentUrls[attachment.storageKey] || "";
-                      const isImage = attachment.mime?.startsWith("image/");
-                      return (
-                        <div
-                          key={attachment.storageKey}
-                          className="border border-gray-200 rounded-2xl p-3 flex gap-3"
-                        >
-                          {isImage && downloadUrl ? (
-                            <img
-                              src={downloadUrl}
-                              alt={attachment.name}
-                              className="rounded-xl max-h-[120px] max-w-[120px] object-cover"
-                            />
-                          ) : (
-                            <div className="h-[120px] w-[120px] rounded-xl bg-gray-50 flex items-center justify-center text-xs text-gray-500">
-                              {isImage ? "LOADING" : "FILE"}
-                            </div>
-                          )}
-                          <div className="flex-1">
-                            <div className="text-sm font-semibold text-gray-800">
-                              {attachment.name}
-                            </div>
-                            <div className="text-xs text-gray-400 mt-1">
-                              {attachment.mime || "file"} {formatBytes(attachment.size)}
-                            </div>
-                            <div className="flex items-center gap-2 mt-3">
-                              <button
-                                className="text-sm text-blue-600"
-                                onClick={async () => {
-                                  const res = await getApi(ApiUrl.file.fetch_hume, {
-                                    key: attachment.storageKey,
-                                  });
-                                  const url = res?.data?.url;
-                                  if (url) window.open(url, "_blank");
-                                }}
-                              >
-                                Download
-                              </button>
-                              <button
-                                className="text-sm text-red-500"
-                                onClick={() => removeAttachment(attachment.storageKey)}
-                              >
-                                Remove
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="text-sm text-gray-400 mt-4">No attachments uploaded yet.</div>
-                )}
-              </Card>
+              <AttachmentsCard
+                attachments={attachments}
+                attachmentUrls={attachmentUrls}
+                isUploading={isUploading}
+                onUpload={uploadAttachment}
+                onRemove={removeAttachment}
+                formatBytes={formatBytes}
+                getApi={getApi}
+              />
             )}
           </div>
         )}
