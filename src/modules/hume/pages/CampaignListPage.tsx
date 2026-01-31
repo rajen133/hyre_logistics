@@ -38,7 +38,7 @@ function CampaignListPage() {
         ? campaignRes
         : Array.isArray(campaignRes?.data)
           ? campaignRes?.data
-          : campaignRes?.data?.docs || campaignRes?.docs || campaignRes?.data || [];
+          : campaignRes?.data?.docs || campaignRes?.data || [];
       const actionData = Array.isArray(actionRes)
         ? actionRes
         : Array.isArray(actionRes?.data)

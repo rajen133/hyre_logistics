@@ -24,7 +24,7 @@ function ActionsCreatePage() {
         ? res
         : Array.isArray(res?.data)
           ? res?.data
-          : res?.data?.docs || res?.docs || res?.data || [];
+          : res?.data?.docs || res?.data || [];
       setTemplates(Array.isArray(data) ? data : []);
     } catch {
       setTemplates([]);

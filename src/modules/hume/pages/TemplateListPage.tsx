@@ -32,7 +32,7 @@ function TemplateListPage() {
         ? res
         : Array.isArray(res?.data)
           ? res?.data
-          : res?.data?.docs || res?.docs || res?.data || [];
+          : res?.data?.docs || res?.data || [];
       setTemplates(Array.isArray(data) ? data : []);
       setError(null);
     } catch (err: any) {

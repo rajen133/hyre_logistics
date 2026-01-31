@@ -25,7 +25,7 @@ function TemplateEditPage() {
         ? res
         : Array.isArray(res?.data)
           ? res?.data
-          : res?.data?.docs || res?.docs || res?.data || [];
+          : res?.data?.docs || res?.data || [];
       const found = Array.isArray(data)
         ? data.find((item) => String(item._id) === String(id))
         : null;

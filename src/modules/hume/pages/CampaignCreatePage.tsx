@@ -102,7 +102,7 @@ function CampaignCreatePage() {
         ? templateRes
         : Array.isArray(templateRes?.data)
           ? templateRes?.data
-          : templateRes?.data?.docs || templateRes?.docs || templateRes?.data || [];
+          : templateRes?.data?.docs || templateRes?.data || [];
       const segmentData = Array.isArray(segmentRes)
         ? segmentRes
         : Array.isArray(segmentRes?.data)
