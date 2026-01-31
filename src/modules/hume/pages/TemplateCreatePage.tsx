@@ -18,8 +18,13 @@ function TemplateCreatePage() {
   const submitHandler = async (payload: Record<string, unknown>) => {
     try {
       setIsSubmitting(true);
-      await postApi(ApiUrl.hume.templates, payload);
-      navigate(PageLinks.hume.template);
+      const res = await postApi(ApiUrl.hume.templates, payload);
+      const createdId = res?.data?._id;
+      if (createdId) {
+        navigate(PageLinks.hume.templateDetail(String(createdId)));
+      } else {
+        navigate(PageLinks.hume.template);
+      }
     } finally {
       setIsSubmitting(false);
     }

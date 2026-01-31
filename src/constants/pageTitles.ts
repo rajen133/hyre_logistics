@@ -94,6 +94,7 @@ export const PageTitles = {
   [PageLinks.hume.templateCreate]: "Create Template | HUME | Hyre",
   "/apps/hume/template/create/email": "Create Email Template | HUME | Hyre",
   "/apps/hume/template/create/sms": "Create SMS Template | HUME | Hyre",
+  "/apps/hume/template/:id": "Template Detail | HUME | Hyre",
   "/apps/hume/template/:id/edit": "Edit Template | HUME | Hyre",
   [PageLinks.hume.senderAddress]: "Sender Addresses | HUME | Hyre",
   [PageLinks.hume.reports]: "Reports | HUME | Hyre",

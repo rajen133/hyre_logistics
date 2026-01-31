@@ -31,11 +31,15 @@ function TemplateForm({
   const [isUploading, setIsUploading] = useState(false);
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({});
 
+  const defaultChannel = initialTemplate?.channel || initialChannel || "email";
+  const defaultContentType = defaultChannel === "sms" ? "plain_text" : "html";
+
   const channel = Form.useWatch("channel", form);
+  const effectiveChannel = channel || defaultChannel;
   const contentType = (Form.useWatch("contentType", form) as HumeContentType) || "html";
   const content = Form.useWatch("content", form) || "";
   const isChannelLocked = mode === "edit" || Boolean(initialChannel);
-  const isContentTypeLocked = mode === "edit" || channel === "sms";
+  const isContentTypeLocked = mode === "edit" || effectiveChannel === "sms";
 
   useEffect(() => {
     if (initialTemplate) {
@@ -56,19 +60,23 @@ function TemplateForm({
   }, [initialTemplate, form]);
 
   useEffect(() => {
-    if (!initialTemplate && initialChannel) {
-      form.setFieldsValue({ channel: initialChannel });
-    }
-  }, [form, initialChannel, initialTemplate]);
+    if (initialTemplate) return;
+    form.setFieldsValue({
+      channel: defaultChannel,
+      contentType: defaultContentType,
+      status: "active",
+    });
+  }, [defaultChannel, defaultContentType, form, initialTemplate]);
 
   useEffect(() => {
     if (!channel) return;
-    if (channel === "sms") {
+    if (effectiveChannel === "sms") {
       form.setFieldsValue({ contentType: "plain_text" });
-    } else if (!form.getFieldValue("contentType")) {
-      form.setFieldsValue({ contentType: "html" });
     }
-  }, [channel, form]);
+    if (!form.getFieldValue("contentType")) {
+      form.setFieldsValue({ contentType: effectiveChannel === "sms" ? "plain_text" : "html" });
+    }
+  }, [effectiveChannel, form]);
 
   useEffect(() => {
     let isActive = true;
@@ -163,18 +171,16 @@ function TemplateForm({
   };
 
   const uploadTemplateContent = async (value: string, type: HumeContentType) => {
-    const blob = new Blob([value], {
-      type: type === "plain_text" ? "text/plain" : "text/html",
-    });
-    const file = new File([blob], `template.${type === "plain_text" ? "txt" : "html"}`, {
-      type: blob.type,
-    });
+    const isHtml = type === "html";
+    const mime = isHtml ? "text/html" : "text/plain";
+    const blob = new Blob([value], { type: mime });
+    const file = new File([blob], isHtml ? "template.html" : "template.txt", { type: mime });
     const presign = await createPresignedUpload(file, "HUME_TEMPLATE");
     await uploadToPresigned(presign, file);
     return presign?.storageKey;
   };
 
-  const handleSubmit = async (status: "draft" | "active") => {
+  const handleSubmit = async () => {
     try {
       setSubmitError(null);
       const values = await form.validateFields();
@@ -182,20 +188,25 @@ function TemplateForm({
         setSubmitError("Template content is required.");
         return;
       }
-      const storageKey = await uploadTemplateContent(content, values.contentType);
+      const finalContentType: HumeContentType =
+        values.channel === "sms" ? "plain_text" : values.contentType;
+      const storageKey = await uploadTemplateContent(content, finalContentType);
       const payload: Record<string, unknown> = {
         _id: mode === "edit" ? initialTemplate?._id : undefined,
         name: values.name,
         description: values.description || undefined,
         channel: values.channel,
-        contentType: values.contentType,
+        contentType: finalContentType,
         content,
-        status,
+        status: "active",
         templateStorageKey: storageKey,
         attachments: attachments?.length ? attachments : undefined,
-        templateJson: {
-          html: values.contentType === "html" ? content : "",
-        },
+        templateJson:
+          finalContentType === "html"
+            ? {
+                html: content,
+              }
+            : undefined,
       };
       await onSubmit(payload);
     } catch (err: any) {
@@ -243,14 +254,8 @@ function TemplateForm({
           <div className="flex items-center gap-3">
             <MyButton name="Back" variant="outlined" onClick={prevStep} />
             <MyButton
-              name={isSubmitting ? "Saving..." : "Save as Draft"}
-              variant="outlined"
-              onClick={() => handleSubmit("draft")}
-              disabled={isSubmitting}
-            />
-            <MyButton
               name={isSubmitting ? "Saving..." : "Save"}
-              onClick={() => handleSubmit("active")}
+              onClick={handleSubmit}
               disabled={isSubmitting}
             />
           </div>
@@ -265,8 +270,9 @@ function TemplateForm({
         form={form}
         layout="vertical"
         initialValues={{
-          contentType: "html",
-          channel: initialTemplate?.channel || "email",
+          contentType: defaultContentType,
+          channel: defaultChannel,
+          status: "active",
         }}
       >
         <Form.Item
@@ -312,23 +318,23 @@ function TemplateForm({
                   <Select size="large" options={HUME_CHANNEL_OPTIONS} />
                 </Form.Item>
               )}
-              <Form.Item
-                name="contentType"
-                label="Content Type"
-                rules={[{ required: true, message: "Content type is required." }]}
-              >
-                <Select
-                  size="large"
-                  options={
-                    channel === "sms"
-                      ? HUME_TEMPLATE_CONTENT_TYPE_OPTIONS.filter(
-                          (option) => option.value === "plain_text"
-                        )
-                      : HUME_TEMPLATE_CONTENT_TYPE_OPTIONS
-                  }
-                  disabled={isContentTypeLocked}
-                />
-              </Form.Item>
+              {effectiveChannel === "sms" ? (
+                <Form.Item name="contentType" label="Content Type" initialValue="plain_text" hidden>
+                  <Input type="hidden" />
+                </Form.Item>
+              ) : (
+                <Form.Item
+                  name="contentType"
+                  label="Content Type"
+                  rules={[{ required: true, message: "Content type is required." }]}
+                >
+                  <Select
+                    size="large"
+                    options={HUME_TEMPLATE_CONTENT_TYPE_OPTIONS}
+                    disabled={isContentTypeLocked}
+                  />
+                </Form.Item>
+              )}
             </div>
             {mode === "edit" && initialTemplate && (
               <div className="mt-2">
@@ -340,107 +346,130 @@ function TemplateForm({
 
         {currentStep === 1 && (
           <div className="flex flex-col gap-4">
-            <Card className="rounded-2xl">
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                <div>
-                  <div className="text-base font-semibold text-gray-800">Template Editor</div>
-                  <div className="text-xs text-gray-400">
-                    Build and preview responsive email layouts
+            {effectiveChannel === "sms" ? (
+              <Card className="rounded-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div>
+                    <div className="text-base font-semibold text-gray-800">SMS Composer</div>
+                    <div className="text-xs text-gray-400">
+                      Write plain text and preview it on a mobile view
+                    </div>
                   </div>
                 </div>
-                {contentType === "plain_text" ? null : null}
-              </div>
-              <div className="rounded-2xl border border-gray-200 overflow-hidden">
-                {contentType === "plain_text" ? (
+                <div className="grid lg:grid-cols-2 grid-cols-1 gap-4">
                   <Input.TextArea
-                    rows={20}
-                    placeholder="Write your message here..."
+                    rows={16}
+                    placeholder="Enter SMS content (plain text only)..."
                     value={content}
                     onChange={(event) => updateContent(event.target.value)}
                   />
-                ) : (
-                  <TemplateEditor value={content} onChange={updateContent} height={640} />
-                )}
-              </div>
-            </Card>
-
-            <Card className="rounded-2xl">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-base font-semibold text-gray-800">Attachments</div>
-                  <div className="text-xs text-gray-400">
-                    Upload images or PDFs to share with recipients
+                  <div className="flex items-center justify-center">
+                    <div className="w-[360px] h-[640px] bg-gray-50 border border-gray-200 rounded-3xl shadow-inner overflow-hidden flex flex-col">
+                      <div className="bg-gray-200 h-10 flex items-center justify-center text-xs text-gray-600">
+                        Mobile Preview
+                      </div>
+                      <div className="p-4 text-sm text-gray-800 whitespace-pre-wrap overflow-y-auto">
+                        {content ? content : "Your SMS preview will appear here."}
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <Upload
-                  multiple
-                  showUploadList={false}
-                  accept="image/*,.pdf"
-                  customRequest={uploadAttachment}
-                >
-                  <MyButton
-                    name={isUploading ? "Uploading..." : "Add Attachment"}
-                    variant="outlined"
-                  />
-                </Upload>
-              </div>
-              {attachments && attachments.length > 0 ? (
-                <div className="grid sm:grid-cols-2 grid-cols-1 gap-4 mt-4 max-h-[240px] overflow-auto">
-                  {attachments.map((attachment) => {
-                    const downloadUrl = attachmentUrls[attachment.storageKey] || "";
-                    const isImage = attachment.mime?.startsWith("image/");
-                    return (
-                      <div
-                        key={attachment.storageKey}
-                        className="border border-gray-200 rounded-2xl p-3 flex gap-3"
-                      >
-                        {isImage && downloadUrl ? (
-                          <img
-                            src={downloadUrl}
-                            alt={attachment.name}
-                            className="rounded-xl max-h-[120px] max-w-[120px] object-cover"
-                          />
-                        ) : (
-                          <div className="h-[120px] w-[120px] rounded-xl bg-gray-50 flex items-center justify-center text-xs text-gray-500">
-                            {isImage ? "LOADING" : "FILE"}
-                          </div>
-                        )}
-                        <div className="flex-1">
-                          <div className="text-sm font-semibold text-gray-800">
-                            {attachment.name}
-                          </div>
-                          <div className="text-xs text-gray-400 mt-1">
-                            {attachment.mime || "file"} {formatBytes(attachment.size)}
-                          </div>
-                          <div className="flex items-center gap-2 mt-3">
-                            <button
-                              className="text-sm text-blue-600"
-                              onClick={async () => {
-                                const res = await getApi(ApiUrl.file.fetch_hume, {
-                                  key: attachment.storageKey,
-                                });
-                                const url = res?.data?.url;
-                                if (url) window.open(url, "_blank");
-                              }}
-                            >
-                              Download
-                            </button>
-                            <button
-                              className="text-sm text-red-500"
-                              onClick={() => removeAttachment(attachment.storageKey)}
-                            >
-                              Remove
-                            </button>
+              </Card>
+            ) : (
+              <Card className="rounded-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div>
+                    <div className="text-base font-semibold text-gray-800">Template Editor</div>
+                    <div className="text-xs text-gray-400">
+                      Build and preview responsive email layouts
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-gray-200 overflow-hidden">
+                  <TemplateEditor value={content} onChange={updateContent} height={640} />
+                </div>
+              </Card>
+            )}
+
+            {effectiveChannel !== "sms" && (
+              <Card className="rounded-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-base font-semibold text-gray-800">Attachments</div>
+                    <div className="text-xs text-gray-400">
+                      Upload images or PDFs to share with recipients
+                    </div>
+                  </div>
+                  <Upload
+                    multiple
+                    showUploadList={false}
+                    accept="image/*,.pdf"
+                    customRequest={uploadAttachment}
+                  >
+                    <MyButton
+                      name={isUploading ? "Uploading..." : "Add Attachment"}
+                      variant="outlined"
+                    />
+                  </Upload>
+                </div>
+                {attachments && attachments.length > 0 ? (
+                  <div className="grid sm:grid-cols-2 grid-cols-1 gap-4 mt-4 max-h-[240px] overflow-auto">
+                    {attachments.map((attachment) => {
+                      const downloadUrl = attachmentUrls[attachment.storageKey] || "";
+                      const isImage = attachment.mime?.startsWith("image/");
+                      return (
+                        <div
+                          key={attachment.storageKey}
+                          className="border border-gray-200 rounded-2xl p-3 flex gap-3"
+                        >
+                          {isImage && downloadUrl ? (
+                            <img
+                              src={downloadUrl}
+                              alt={attachment.name}
+                              className="rounded-xl max-h-[120px] max-w-[120px] object-cover"
+                            />
+                          ) : (
+                            <div className="h-[120px] w-[120px] rounded-xl bg-gray-50 flex items-center justify-center text-xs text-gray-500">
+                              {isImage ? "LOADING" : "FILE"}
+                            </div>
+                          )}
+                          <div className="flex-1">
+                            <div className="text-sm font-semibold text-gray-800">
+                              {attachment.name}
+                            </div>
+                            <div className="text-xs text-gray-400 mt-1">
+                              {attachment.mime || "file"} {formatBytes(attachment.size)}
+                            </div>
+                            <div className="flex items-center gap-2 mt-3">
+                              <button
+                                className="text-sm text-blue-600"
+                                onClick={async () => {
+                                  const res = await getApi(ApiUrl.file.fetch_hume, {
+                                    key: attachment.storageKey,
+                                  });
+                                  const url = res?.data?.url;
+                                  if (url) window.open(url, "_blank");
+                                }}
+                              >
+                                Download
+                              </button>
+                              <button
+                                className="text-sm text-red-500"
+                                onClick={() => removeAttachment(attachment.storageKey)}
+                              >
+                                Remove
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-sm text-gray-400 mt-4">No attachments uploaded yet.</div>
-              )}
-            </Card>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-sm text-gray-400 mt-4">No attachments uploaded yet.</div>
+                )}
+              </Card>
+            )}
           </div>
         )}
       </Form>

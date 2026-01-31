@@ -110,6 +110,7 @@ export const PageLinks = {
     template: "/apps/hume/template",
     templateCreate: "/apps/hume/template/create",
     templateCreateChannel: (channel: "email" | "sms") => `/apps/hume/template/create/${channel}`,
+    templateDetail: (id: string) => `/apps/hume/template/${id}`,
     templateEdit: (id: string) => `/apps/hume/template/${id}/edit`,
     senderAddress: "/apps/hume/settings/sender-address",
     reports: "/apps/hume/reports",

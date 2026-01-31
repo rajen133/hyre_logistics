@@ -45,8 +45,13 @@ function TemplateEditPage() {
   const submitHandler = async (payload: Record<string, unknown>) => {
     try {
       setIsSubmitting(true);
-      await postApi(ApiUrl.hume.templates, payload);
-      navigate(PageLinks.hume.template);
+      const res = await postApi(ApiUrl.hume.templates, payload);
+      const updatedId = payload._id || res?.data?._id || res?._id || res?.id || res;
+      if (updatedId) {
+        navigate(PageLinks.hume.templateDetail(String(updatedId)));
+      } else {
+        navigate(PageLinks.hume.template);
+      }
     } finally {
       setIsSubmitting(false);
     }

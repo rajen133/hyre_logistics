@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Progress, Skeleton } from "antd";
+import { Card, Dropdown, Progress, Skeleton } from "antd";
 import { EmptyMessageComponent, MyButton, MyTable, PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
@@ -113,11 +113,27 @@ function DashboardPage() {
             iconType={AppIconType.ADD}
             onClick={() => navigate(PageLinks.hume.campaignCreate)}
           />
-          <MyButton
-            name={"Create Template"}
-            variant={"outlined"}
-            onClick={() => navigate(PageLinks.hume.templateCreateChannel("email"))}
-          />
+          <Dropdown
+            trigger={["click"]}
+            menu={{
+              items: [
+                {
+                  key: "email",
+                  label: "Email Template",
+                  onClick: () => navigate(PageLinks.hume.templateCreateChannel("email")),
+                },
+                {
+                  key: "sms",
+                  label: "SMS Template",
+                  onClick: () => navigate(PageLinks.hume.templateCreateChannel("sms")),
+                },
+              ],
+            }}
+          >
+            <div>
+              <MyButton name={"Create Template"} variant={"outlined"} />
+            </div>
+          </Dropdown>
         </div>
       }
       transparentPage

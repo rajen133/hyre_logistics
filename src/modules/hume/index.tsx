@@ -11,6 +11,7 @@ import SenderAddressPage from "./pages/SenderAddressPage";
 import TemplateCreatePage from "./pages/TemplateCreatePage";
 import TemplateEditPage from "./pages/TemplateEditPage";
 import TemplateListPage from "./pages/TemplateListPage";
+import TemplateDetailPage from "./pages/TemplateDetailPage";
 import ActionsListPage from "./pages/ActionsListPage";
 import ActionsCreatePage from "./pages/ActionsCreatePage";
 
@@ -87,6 +88,14 @@ function Index() {
         element={
           <PageTransition transactionType={"slideRightFade"}>
             <TemplateEditPage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="template/:id"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <TemplateDetailPage />
           </PageTransition>
         }
       />

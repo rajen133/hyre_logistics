@@ -85,6 +85,10 @@ function TemplateListPage() {
         <MyMoreOption
           items={[
             {
+              label: "View",
+              onClick: () => navigate(PageLinks.hume.templateDetail(record._id)),
+            },
+            {
               label: "Edit",
               onClick: () => navigate(PageLinks.hume.templateEdit(record._id)),
             },
