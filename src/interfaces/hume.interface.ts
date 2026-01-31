@@ -12,6 +12,7 @@ export type HumeSendTo = "vendor" | "receiver" | "shipper" | "customer" | "custo
 export type HumeTemplateStatus = "draft" | "active" | "archived";
 export type HumeTemplateApprovalStatus = "pending" | "approved" | "rejected";
 export type HumeTemplateFieldType = "string" | "number" | "boolean" | "date";
+export type HumeContentType = "plain_text" | "html";
 
 export interface HumeTemplateField {
   key: string;
@@ -31,8 +32,12 @@ export interface HumeTemplateAttachment {
 
 export interface HumeTemplate {
   _id: string;
+  name: string;
+  description?: string;
   templateCode: string;
   channel: Channel;
+  contentType?: HumeContentType;
+  content?: string;
   templateStorageKey?: string;
   dynamicFields: HumeTemplateField[];
   attachments?: HumeTemplateAttachment[];

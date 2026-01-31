@@ -48,8 +48,7 @@ function AppsPage() {
                   </div>
                   <div className="flex flex-col gap-2">
                     <span className="text-lg font-semibold text-gray-800">{app.name}</span>
-                    <span className="text-sm text-gray-500">{app.description}</span>
-                    <div className="text-xs text-gray-400">Click to open</div>
+                    <span className="text-sm text-gray-500">{app.description ?? "N/A"}</span>
                   </div>
                 </div>
               </Card>

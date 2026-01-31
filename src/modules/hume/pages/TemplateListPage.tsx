@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Select, Skeleton } from "antd";
+import { Card, Dropdown, Select, Skeleton } from "antd";
 import { EmptyMessageComponent, MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
@@ -107,11 +107,27 @@ function TemplateListPage() {
     <PageTemplate
       title={"Templates"}
       titleRightChildren={
-        <MyButton
-          name={"Create Template"}
-          iconType={AppIconType.ADD}
-          onClick={() => navigate(PageLinks.hume.templateCreate)}
-        />
+        <Dropdown
+          trigger={["click"]}
+          menu={{
+            items: [
+              {
+                key: "email",
+                label: "Email Template",
+                onClick: () => navigate(PageLinks.hume.templateCreateChannel("email")),
+              },
+              {
+                key: "sms",
+                label: "SMS Template",
+                onClick: () => navigate(PageLinks.hume.templateCreateChannel("sms")),
+              },
+            ],
+          }}
+        >
+          <div>
+            <MyButton name={"Create Template"} iconType={AppIconType.ADD} />
+          </div>
+        </Dropdown>
       }
       transparentPage
     >
@@ -147,7 +163,7 @@ function TemplateListPage() {
           ) : filteredTemplates.length === 0 ? (
             <EmptyMessageComponent
               message="No templates found yet."
-              navigateTo={PageLinks.hume.templateCreate}
+              navigateTo={PageLinks.hume.templateCreateChannel("email")}
             />
           ) : (
             <MyTable columns={columns} data={filteredTemplates} />

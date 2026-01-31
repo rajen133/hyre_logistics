@@ -28,6 +28,11 @@ export const HUME_TEMPLATE_STATUS_OPTIONS = [
   { label: "Archived", value: "archived" },
 ];
 
+export const HUME_TEMPLATE_CONTENT_TYPE_OPTIONS = [
+  { label: "Plain Text", value: "plain_text" },
+  { label: "HTML", value: "html" },
+];
+
 export const HUME_TEMPLATE_APPROVAL_OPTIONS = [
   { label: "Pending", value: "pending" },
   { label: "Approved", value: "approved" },

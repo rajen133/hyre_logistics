@@ -116,7 +116,7 @@ function DashboardPage() {
           <MyButton
             name={"Create Template"}
             variant={"outlined"}
-            onClick={() => navigate(PageLinks.hume.templateCreate)}
+            onClick={() => navigate(PageLinks.hume.templateCreateChannel("email"))}
           />
         </div>
       }

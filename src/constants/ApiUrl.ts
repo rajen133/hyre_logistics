@@ -44,7 +44,9 @@ export default {
   },
   file: {
     post_upload: "/api/v1/file/",
+    presign_upload: "/api/v1/file/upload",
     get_file: (name: string) => `/api/v1/file/detail/${name}`,
+    fetch_hume: "/api/v1/file/fetch/hume",
     delete_file: (name: string) => `/api/v1/file/delete/${name}`,
   },
   referral: {

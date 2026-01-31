@@ -59,6 +59,8 @@ function NavComponent() {
     }
     return canAccess(e?.canAccessBy);
   });
+  const appsLink = AccessMenuLink.find((e) => e?.path === PageLinks.apps.root);
+  const mainMenuLinks = AccessMenuLink.filter((e) => e?.path !== PageLinks.apps.root);
 
   // Role based dashboard label
   const role = userDetails?.userType;
@@ -96,7 +98,7 @@ function NavComponent() {
             "flex sm:flex-col flex-row items-center sm:justify-stretch justify-between gap-2 sm:mt-[25px] mt-0"
           }
         >
-          {AccessMenuLink.map((e, key) => {
+          {mainMenuLinks.map((e, key) => {
             const Icon = getIconsHandler(e?.icon);
             return (
               <RouterNavLink key={key} to={e?.path}>
@@ -138,7 +140,38 @@ function NavComponent() {
         </div>
       </div>
       <div className="pb-[24px] sm:flex hidden justify-center">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-3">
+          {appsLink && (
+            <RouterNavLink to={appsLink.path}>
+              {({ isActive }) => {
+                const Icon = getIconsHandler(appsLink.icon);
+                return (
+                  <div className={`flex flex-col gap-1 items-center text-center transition-all`}>
+                    <div
+                      className={`p-2 rounded-xl transition-all ${
+                        role === UserType.HYRE
+                          ? isActive
+                            ? "bg-ash-200 text-gray-700"
+                            : "text-white opacity-80 hover:opacity-100"
+                          : isActive
+                            ? "bg-ash-200 text-gray-500"
+                            : "text-gray-500"
+                      }`}
+                    >
+                      <Icon className={"text-[24px] "} />
+                    </div>
+                    <span
+                      className={`sm:block hidden text-[12px] ${
+                        role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
+                      }`}
+                    >
+                      {appsLink.name}
+                    </span>
+                  </div>
+                );
+              }}
+            </RouterNavLink>
+          )}
           <Popover placement="rightTop" content={<NavProfileContent />}>
             <div className="bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer">
               <UserIcon />

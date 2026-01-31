@@ -1,15 +1,19 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import TemplateForm from "../components/TemplateForm";
 
 const { postApi } = Api();
 
 function TemplateCreatePage() {
   const navigate = useNavigate();
+  const { channel } = useParams();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const initialChannel = useMemo(() => {
+    return channel === "sms" || channel === "email" ? channel : "email";
+  }, [channel]);
 
   const submitHandler = async (payload: Record<string, unknown>) => {
     try {
@@ -22,8 +26,17 @@ function TemplateCreatePage() {
   };
 
   return (
-    <PageTemplate title={"Create Template"} backLink={PageLinks.hume.template} transparentPage>
-      <TemplateForm mode="create" onSubmit={submitHandler} isSubmitting={isSubmitting} />
+    <PageTemplate
+      title={`Create ${initialChannel === "sms" ? "SMS" : "Email"} Template`}
+      backLink={PageLinks.hume.template}
+      transparentPage
+    >
+      <TemplateForm
+        mode="create"
+        initialChannel={initialChannel}
+        onSubmit={submitHandler}
+        isSubmitting={isSubmitting}
+      />
     </PageTemplate>
   );
 }

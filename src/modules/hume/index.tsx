@@ -75,6 +75,14 @@ function Index() {
         }
       />
       <Route
+        path="template/create/:channel"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <TemplateCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
         path="template/:id/edit"
         element={
           <PageTransition transactionType={"slideRightFade"}>
