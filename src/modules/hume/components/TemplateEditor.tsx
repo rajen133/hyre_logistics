@@ -15,7 +15,6 @@ const DEFAULT_HEIGHT = 640;
 const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height }) => {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const blocksRef = useRef<HTMLDivElement | null>(null);
-  const previewRef = useRef<HTMLIFrameElement | null>(null);
   const editorRef = useRef<ReturnType<typeof grapesjs.init> | null>(null);
   const isSettingValueRef = useRef(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
@@ -40,12 +39,12 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
       },
       plugins: [presetNewsletter, grapesjsMjml],
       pluginsOpts: {
-        [presetNewsletter]: {
+        "grapesjs-preset-newsletter": {
           modalLabelImport: "Paste HTML",
           modalLabelExport: "Export HTML",
           codeViewerTheme: "material",
         },
-        [grapesjsMjml]: {},
+        "grapesjs-mjml": {},
       },
       deviceManager: {
         devices: [
@@ -56,6 +55,20 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
     });
 
     editorRef.current = editor;
+
+    editor.Panels.getPanels().reset([]);
+    editor.on("modal:open", () => {
+      const modal = editor.Modal;
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+          modal.close();
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
+      editor.once("modal:close", () => {
+        window.removeEventListener("keydown", onKeyDown);
+      });
+    });
 
     editor.Commands.add("open-import-html", {
       run: () => {
@@ -131,15 +144,28 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
       },
     });
 
-    editor.on("update", () => {
+    const updatePreview = () => {
       if (isSettingValueRef.current) return;
       const html = editor.getHtml();
       const css = editor.getCss();
       const composed = `<!doctype html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><style>${css}</style></head><body>${html}</body></html>`;
       onChange(composed);
-      if (previewRef.current) {
-        previewRef.current.srcdoc = composed;
+    };
+
+    editor.on("update", updatePreview);
+    editor.on("load", () => {
+      if (blocksRef.current) {
+        const blocksEl = editor.BlockManager.render() as HTMLElement;
+        blocksRef.current.innerHTML = "";
+        blocksRef.current.appendChild(blocksEl);
       }
+      editor.BlockManager.getAll().forEach((block) => {
+        block.set({
+          select: true,
+          activate: true,
+        });
+      });
+      updatePreview();
     });
 
     return () => {
@@ -171,10 +197,8 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
       editor.setComponents(trimmed);
     }
     isSettingValueRef.current = false;
-    if (previewRef.current && trimmed) {
-      previewRef.current.srcdoc = trimmed;
-    }
-  }, [normalizedValue]);
+    // Preview removed; keep editor content in sync only.
+  }, [normalizedValue, device]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -182,18 +206,32 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
     editor.setDevice(device === "mobile" ? "Mobile" : "Desktop");
   }, [device]);
 
-  return (
-    <div className="grid lg:grid-cols-[260px_1fr_360px] grid-cols-1 gap-4">
-      <div className="border border-gray-200 rounded-2xl overflow-hidden bg-white">
-        <div className="px-4 py-3 border-b border-gray-200 text-sm font-semibold text-gray-700">
-          Blocks
-        </div>
-        <div ref={blocksRef} className="h-[640px] overflow-auto p-3 bg-gray-50" />
-      </div>
+  const clearContent = () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    const confirmed = window.confirm("Clear all content and start from scratch?");
+    if (!confirmed) return;
+    isSettingValueRef.current = true;
+    editor.setComponents("");
+    editor.setStyle("");
+    onChange("");
+    isSettingValueRef.current = false;
+  };
 
+  return (
+    <div className="w-full">
+      <style>
+        {`
+          .gjs-one-bg { background-color: #ffffff !important; }
+          .gjs-two-color, .gjs-three-bg, .gjs-four-color { color: #111827 !important; }
+          .gjs-pn-buttons, .gjs-pn-views-container, .gjs-pn-panel { background-color: #ffffff !important; }
+          .gjs-block { background: #ffffff; border: 1px solid #e5e7eb; }
+          .gjs-block:hover { border-color: #d1d5db; }
+        `}
+      </style>
       <div className="border border-gray-200 rounded-2xl overflow-hidden bg-white">
         <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between gap-2">
-          <div className="text-sm font-semibold text-gray-700">Editor</div>
+          <div className="text-sm font-semibold text-gray-700">Template Builder</div>
           <div className="flex items-center gap-2">
             <button
               className="text-xs px-3 py-1 rounded-lg border border-gray-200 hover:bg-gray-50"
@@ -207,15 +245,13 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
             >
               View HTML
             </button>
-          </div>
-        </div>
-        <div ref={canvasRef} className="h-[640px]" />
-      </div>
-
-      <div className="border border-gray-200 rounded-2xl overflow-hidden bg-white">
-        <div className="px-4 py-3 border-b border-gray-200 flex items-center justify-between gap-2">
-          <div className="text-sm font-semibold text-gray-700">Preview</div>
-          <div className="flex items-center gap-2">
+            <button
+              className="text-xs px-3 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50"
+              onClick={clearContent}
+            >
+              Clear
+            </button>
+            <div className="h-5 w-px bg-gray-200" />
             <button
               className={`text-xs px-3 py-1 rounded-lg border ${
                 device === "desktop"
@@ -238,12 +274,15 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
             </button>
           </div>
         </div>
-        <iframe
-          ref={previewRef}
-          title="Email preview"
-          className="w-full h-[640px] bg-white"
-          style={{ border: "none" }}
-        />
+        <div className="grid lg:grid-cols-[260px_1fr] grid-cols-1">
+          <div className="border-r border-gray-200 bg-gray-50">
+            <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Blocks
+            </div>
+            <div ref={blocksRef} className="h-[640px] overflow-auto p-3 gjs-blocks-c" />
+          </div>
+          <div ref={canvasRef} className="h-[640px]" />
+        </div>
       </div>
     </div>
   );
