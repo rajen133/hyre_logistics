@@ -9,6 +9,7 @@ type PlainTextEmailEditorProps = {
   onChange: (val: string) => void;
   device: PreviewDevice;
   onDeviceChange: (device: PreviewDevice) => void;
+  maxLength: number;
 };
 
 function PlainTextEmailEditor({
@@ -16,7 +17,9 @@ function PlainTextEmailEditor({
   onChange,
   device,
   onDeviceChange,
+  maxLength,
 }: PlainTextEmailEditorProps) {
+  const count = Math.min(value?.length || 0, maxLength);
   return (
     <Card className="rounded-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -40,18 +43,25 @@ function PlainTextEmailEditor({
         </div>
       </div>
       <div className="grid lg:grid-cols-2 grid-cols-1 gap-4">
-        <Input.TextArea
-          rows={18}
-          placeholder="Enter email content (plain text only)..."
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
+        <div className="flex flex-col gap-1">
+          <Input.TextArea
+            rows={18}
+            placeholder="Enter email content (plain text only)..."
+            value={value}
+            maxLength={maxLength}
+            onChange={(event) => onChange(event.target.value)}
+            style={{ height: 520, resize: "none" }}
+          />
+          <div className="text-right text-xs text-gray-400">
+            {count}/{maxLength}
+          </div>
+        </div>
         <div className="flex items-center justify-center">
           <div
             className={
               device === "desktop"
-                ? "w-full min-h-[480px] max-w-[720px] bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden"
-                : "w-[360px] h-[640px] bg-gray-50 border border-gray-200 rounded-3xl shadow-inner overflow-hidden"
+                ? "w-full h-[520px] max-w-[720px] bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden"
+                : "w-[360px] h-[520px] bg-gray-50 border border-gray-200 rounded-3xl shadow-inner overflow-hidden"
             }
           >
             <div className="bg-gray-200 h-10 flex items-center justify-center text-xs text-gray-600">

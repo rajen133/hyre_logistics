@@ -5,9 +5,10 @@ import TemplateEditor from "./TemplateEditor";
 type HtmlTemplateEditorProps = {
   value: string;
   onChange: (val: string) => void;
+  height?: number;
 };
 
-function HtmlTemplateEditor({ value, onChange }: HtmlTemplateEditorProps) {
+function HtmlTemplateEditor({ value, onChange, height = 640 }: HtmlTemplateEditorProps) {
   return (
     <Card className="rounded-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -16,8 +17,11 @@ function HtmlTemplateEditor({ value, onChange }: HtmlTemplateEditorProps) {
           <div className="text-xs text-gray-400">Build and preview responsive email layouts</div>
         </div>
       </div>
-      <div className="rounded-2xl border border-gray-200 overflow-hidden">
-        <TemplateEditor value={value} onChange={onChange} height={640} />
+      <div
+        className="rounded-2xl border border-gray-200 overflow-hidden"
+        style={{ height: height }}
+      >
+        <TemplateEditor value={value} onChange={onChange} height={height} />
       </div>
     </Card>
   );

@@ -43,7 +43,7 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
         "grapesjs-preset-newsletter": {
           modalLabelImport: "Paste HTML",
           modalLabelExport: "Export HTML",
-          codeViewerTheme: "material",
+          codeViewerTheme: "hopscotch", // lighter code theme
         },
         "grapesjs-mjml": {},
       },
@@ -136,7 +136,7 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
         content.innerHTML = `
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div style="font-weight:600;">HTML Output</div>
-            <textarea style="width:100%;min-height:260px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;">${composed.replace(
+            <textarea style="width:100%;min-height:260px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#111;">${composed.replace(
               /</g,
               "&lt;"
             )}</textarea>

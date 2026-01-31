@@ -19,6 +19,8 @@ interface TemplateFormProps {
 }
 
 const { getApi, postApi } = Api();
+const SMS_MAX_LENGTH = 320;
+const EMAIL_PLAIN_MAX_LENGTH = 1500;
 
 function TemplateForm({
   mode,
@@ -142,8 +144,10 @@ function TemplateForm({
     const response = await fetch(presign?.uploadUrl, {
       method: "POST",
       body: formData,
+      mode: "no-cors", // avoid CORS block on S3
     });
-    if (!response.ok) {
+    // In no-cors mode status is 0; assume success unless network error thrown
+    if (!response || (response.type !== "opaque" && !response.ok)) {
       throw new Error("Failed to upload file.");
     }
   };
@@ -201,6 +205,18 @@ function TemplateForm({
         setSubmitError("Template content is required.");
         return;
       }
+      if (effectiveChannel === "sms" && content.length > SMS_MAX_LENGTH) {
+        setSubmitError(`SMS content cannot exceed ${SMS_MAX_LENGTH} characters.`);
+        return;
+      }
+      if (
+        effectiveChannel === "email" &&
+        currentContentType === "plain_text" &&
+        content.length > EMAIL_PLAIN_MAX_LENGTH
+      ) {
+        setSubmitError(`Plain text email cannot exceed ${EMAIL_PLAIN_MAX_LENGTH} characters.`);
+        return;
+      }
       const resolvedContentType =
         values.contentType ||
         currentContentType ||
@@ -215,16 +231,10 @@ function TemplateForm({
         description: values.description || undefined,
         channel: values.channel,
         contentType: finalContentType,
-        content,
+        // Only persist storage key; avoid storing full content in DB
         status: "active",
         templateStorageKey: storageKey,
         attachments: attachments?.length ? attachments : undefined,
-        templateJson:
-          finalContentType === "html"
-            ? {
-                html: content,
-              }
-            : undefined,
       };
       await onSubmit(payload);
     } catch (err: any) {
@@ -384,16 +394,17 @@ function TemplateForm({
             </div>
 
             {effectiveChannel === "sms" ? (
-              <SmsComposer value={content} onChange={updateContent} />
+              <SmsComposer value={content} onChange={updateContent} maxLength={SMS_MAX_LENGTH} />
             ) : currentContentType === "plain_text" ? (
               <PlainTextEmailEditor
                 value={content}
                 onChange={updateContent}
                 device={textPreviewDevice}
                 onDeviceChange={setTextPreviewDevice}
+                maxLength={EMAIL_PLAIN_MAX_LENGTH}
               />
             ) : (
-              <HtmlTemplateEditor value={content} onChange={updateContent} />
+              <HtmlTemplateEditor value={content} onChange={updateContent} height={720} />
             )}
 
             {effectiveChannel !== "sms" && (

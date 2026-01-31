@@ -1,39 +1,52 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Dropdown, Select, Skeleton } from "antd";
+import { Card, Dropdown, Input, Modal, Skeleton, Tag } from "antd";
 import { EmptyMessageComponent, MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { ApiUrl, PageLinks } from "constant";
+import { ApiUrl, PageLinks, PAGE_SIZE } from "constant";
 import Api from "services/Api";
 import { AppIconType, HumeTemplate } from "interfaces";
 import { useNavigate } from "react-router-dom";
-import {
-  HUME_CHANNEL_OPTIONS,
-  HUME_TEMPLATE_APPROVAL_OPTIONS,
-  HUME_TEMPLATE_STATUS_OPTIONS,
-} from "../constants/humeOptions";
+import clsx from "clsx";
 
 const { getApi } = Api();
 
 function TemplateListPage() {
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<HumeTemplate[]>([]);
+  const [totalDocs, setTotalDocs] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState({
-    channel: "all",
-    status: "all",
-    approval: "all",
-  });
+  const [channelTab, setChannelTab] = useState<"all" | "email" | "sms">("all");
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewTemplate, setPreviewTemplate] = useState<HumeTemplate | null>(null);
+  const [previewContent, setPreviewContent] = useState<string>("");
+  const [previewUrl, setPreviewUrl] = useState<string>("");
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   const fetchTemplates = async () => {
     try {
       setIsLoading(true);
-      const res = await getApi(ApiUrl.hume.templates);
+      const params: Record<string, unknown> = {
+        page: currentPage,
+        limit: PAGE_SIZE,
+      };
+      if (channelTab !== "all") params.channel = channelTab;
+      if (search.trim()) params.search = search.trim();
+      const res = await getApi(ApiUrl.hume.templates, params);
       const data = Array.isArray(res)
         ? res
-        : Array.isArray(res?.data)
-          ? res?.data
-          : res?.data?.docs || res?.data || [];
+        : Array.isArray(res?.data?.docs)
+          ? res?.data?.docs
+          : Array.isArray(res?.data)
+            ? res?.data
+            : [];
+      const total =
+        res?.data?.totalDocs ?? res?.data?.total ?? res?.totalDocs ?? Array.isArray(data)
+          ? data.length
+          : 0;
       setTemplates(Array.isArray(data) ? data : []);
+      setTotalDocs(typeof total === "number" ? total : Array.isArray(data) ? data.length : 0);
       setError(null);
     } catch (err: any) {
       setError(err?.message || "Failed to load templates.");
@@ -44,27 +57,59 @@ function TemplateListPage() {
 
   useEffect(() => {
     fetchTemplates();
-  }, []);
+  }, [channelTab, currentPage, search]);
 
-  const filteredTemplates = useMemo(() => {
-    return templates.filter((template) => {
-      const channelMatch = filters.channel === "all" || template.channel === filters.channel;
-      const statusMatch = filters.status === "all" || template.status === filters.status;
-      const approvalMatch =
-        filters.approval === "all" || template.approvedStatus === filters.approval;
-      return channelMatch && statusMatch && approvalMatch;
-    });
-  }, [templates, filters]);
+  const filteredTemplates = templates; // already filtered via API
+  const paginatedTemplates = templates;
+
+  const handleOpenPreview = async (template: HumeTemplate) => {
+    setPreviewTemplate(template);
+    setPreviewContent("");
+    setPreviewUrl("");
+    setPreviewLoading(true);
+    setPreviewOpen(true);
+    try {
+      const detail = await getApi(ApiUrl.hume.templateDetails(template._id));
+      const tpl = detail?.data || detail || template;
+      // Prefer fetching from storageKey
+      if (tpl?.templateStorageKey) {
+        const presigned = await getApi(ApiUrl.file.fetch_hume, { key: tpl.templateStorageKey });
+        const url = presigned?.data?.url;
+        if (url) {
+          setPreviewUrl(url);
+          setPreviewContent("");
+          return;
+        }
+      }
+      const fallback = tpl?.templateJson?.html || tpl?.content || "";
+      setPreviewContent(fallback);
+    } catch (err) {
+      setPreviewContent("Unable to load preview.");
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
 
   const columns = [
     {
+      title: "S.N.",
+      render: (_: unknown, _record: HumeTemplate, index: number) =>
+        (currentPage - 1) * PAGE_SIZE + index + 1,
+      width: 70,
+    },
+    {
       title: "Template",
-      dataIndex: "templateCode",
+      dataIndex: "name",
       render: (value: string) => value || "—",
     },
     {
-      title: "Code",
+      title: "Template Code",
       dataIndex: "templateCode",
+      render: (value: string, record: HumeTemplate) => (
+        <button className="text-blue-600 hover:underline" onClick={() => handleOpenPreview(record)}>
+          {value || "—"}
+        </button>
+      ),
     },
     {
       title: "Channel",
@@ -140,24 +185,35 @@ function TemplateListPage() {
           <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm">{error}</div>
         )}
         <Card className="rounded-2xl">
-          <div className="grid sm:grid-cols-3 grid-cols-1 gap-3">
-            <Select
-              size="large"
-              value={filters.channel}
-              onChange={(value) => setFilters((prev) => ({ ...prev, channel: value }))}
-              options={[{ label: "All Channels", value: "all" }, ...HUME_CHANNEL_OPTIONS]}
-            />
-            <Select
-              size="large"
-              value={filters.status}
-              onChange={(value) => setFilters((prev) => ({ ...prev, status: value }))}
-              options={[{ label: "All Status", value: "all" }, ...HUME_TEMPLATE_STATUS_OPTIONS]}
-            />
-            <Select
-              size="large"
-              value={filters.approval}
-              onChange={(value) => setFilters((prev) => ({ ...prev, approval: value }))}
-              options={[{ label: "All Approval", value: "all" }, ...HUME_TEMPLATE_APPROVAL_OPTIONS]}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              {["all", "email", "sms"].map((ch) => (
+                <button
+                  key={ch}
+                  className={clsx(
+                    "px-4 py-2 rounded-full text-sm border",
+                    channelTab === ch
+                      ? "bg-black text-white border-black"
+                      : "bg-white text-gray-700 border-gray-200"
+                  )}
+                  onClick={() => {
+                    setChannelTab(ch as any);
+                    setCurrentPage(1);
+                  }}
+                >
+                  {ch === "all" ? "All" : ch.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <Input.Search
+              allowClear
+              placeholder="Search by template code or name"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              value={search}
+              className="max-w-md"
             />
           </div>
         </Card>
@@ -170,10 +226,53 @@ function TemplateListPage() {
               navigateTo={PageLinks.hume.templateCreateChannel("email")}
             />
           ) : (
-            <MyTable columns={columns} data={filteredTemplates} />
+            <MyTable
+              columns={columns}
+              data={paginatedTemplates}
+              pagination={{
+                currentPage,
+                totalDocs,
+                onChange: (page) => setCurrentPage(page),
+              }}
+            />
           )}
         </Card>
       </div>
+
+      <Modal
+        open={previewOpen}
+        onCancel={() => setPreviewOpen(false)}
+        footer={null}
+        width={960}
+        title={
+          <div className="flex items-center gap-2">
+            <span className="font-semibold">Template Preview</span>
+            {previewTemplate && (
+              <>
+                <Tag>{previewTemplate.templateCode}</Tag>
+                <Tag color="blue">{previewTemplate.channel?.toUpperCase()}</Tag>
+                <Tag color="geekblue">{previewTemplate.contentType?.toUpperCase()}</Tag>
+              </>
+            )}
+          </div>
+        }
+      >
+        <div className="min-h-[520px] max-h-[520px] overflow-auto border border-gray-200 rounded-xl p-3 bg-gray-50">
+          {previewLoading ? (
+            <Skeleton active paragraph={{ rows: 8 }} />
+          ) : previewTemplate?.contentType === "html" || previewUrl ? (
+            <iframe
+              title="template-preview"
+              src={previewUrl || undefined}
+              srcDoc={!previewUrl ? previewContent : undefined}
+              className="w-full h-[480px] bg-white border rounded-lg"
+              style={{ backgroundColor: "#ffffff" }}
+            />
+          ) : (
+            <pre className="whitespace-pre-wrap text-sm text-gray-800">{previewContent}</pre>
+          )}
+        </div>
+      </Modal>
     </PageTemplate>
   );
 }
