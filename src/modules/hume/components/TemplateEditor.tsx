@@ -3,6 +3,7 @@ import grapesjs from "grapesjs";
 import presetNewsletter from "grapesjs-preset-newsletter";
 import grapesjsMjml from "grapesjs-mjml";
 import "grapesjs/dist/css/grapes.min.css";
+import { Modal } from "antd";
 
 interface TemplateEditorProps {
   value: string;
@@ -57,6 +58,9 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
     editorRef.current = editor;
 
     editor.Panels.getPanels().reset([]);
+    editor.Panels.removePanel("devices");
+    editor.Panels.removePanel("options");
+    editor.Panels.removePanel("views");
     editor.on("modal:open", () => {
       const modal = editor.Modal;
       const onKeyDown = (event: KeyboardEvent) => {
@@ -154,17 +158,80 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
 
     editor.on("update", updatePreview);
     editor.on("load", () => {
-      if (blocksRef.current) {
-        const blocksEl = editor.BlockManager.render() as HTMLElement;
-        blocksRef.current.innerHTML = "";
-        blocksRef.current.appendChild(blocksEl);
-      }
-      editor.BlockManager.getAll().forEach((block) => {
-        block.set({
-          select: true,
-          activate: true,
+      if (!editor.BlockManager.get("html-block")) {
+        editor.BlockManager.add("html-block", {
+          label: "HTML",
+          category: "Basic",
+          content: `<div data-gjs-type="text" style="padding:12px;border:1px dashed #e5e7eb;">Custom HTML</div>`,
         });
-      });
+      }
+      if (!editor.BlockManager.get("navbar")) {
+        editor.BlockManager.add("navbar", {
+          label: "Navbar",
+          category: "Basic",
+          content: `
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:720px;margin:0 auto;">
+              <tr>
+                <td style="padding:16px 0;font-family:Arial,Helvetica,sans-serif;">
+                  <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                    <tr>
+                      <td align="left" style="font-size:18px;font-weight:700;color:#111827;">Hyre</td>
+                      <td align="right" style="font-size:12px;">
+                        <a href="#" style="color:#2563eb;text-decoration:none;margin-right:12px;">Home</a>
+                        <a href="#" style="color:#2563eb;text-decoration:none;margin-right:12px;">Track</a>
+                        <a href="#" style="color:#2563eb;text-decoration:none;">Support</a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          `,
+        });
+      }
+      if (editor.BlockManager.getAll().length === 0) {
+        editor.BlockManager.add("text-basic", {
+          label: "Text",
+          category: "Basic",
+          content: `<div data-gjs-type="text">Insert text here</div>`,
+        });
+        editor.BlockManager.add("image-basic", {
+          label: "Image",
+          category: "Basic",
+          content: `<img src="https://via.placeholder.com/600x300" alt="Image" />`,
+        });
+        editor.BlockManager.add("button-basic", {
+          label: "Button",
+          category: "Basic",
+          content: `<a href="#" style="display:inline-block;padding:12px 18px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;">Button</a>`,
+        });
+      }
+      if (blocksRef.current) {
+        const container = blocksRef.current;
+        const blocks = editor.BlockManager.getAll().map((block) => ({
+          id: block.getId(),
+          label: block.get("label"),
+          content: block.get("content"),
+        }));
+        container.innerHTML = "";
+        const list = document.createElement("div");
+        list.style.display = "grid";
+        list.style.gap = "8px";
+        blocks.forEach((block) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "w-full text-left text-xs font-semibold px-3 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50";
+          btn.textContent = block.label || "Block";
+          btn.addEventListener("click", () => {
+            const content =
+              typeof block.content === "function" ? block.content(editor) : block.content;
+            editor.addComponents(content);
+          });
+          list.appendChild(btn);
+        });
+        container.appendChild(list);
+      }
       updatePreview();
     });
 
@@ -177,7 +244,6 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
   useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
-    editor.setDevice(device === "mobile" ? "Mobile" : "Desktop");
     isSettingValueRef.current = true;
     const trimmed = normalizedValue.trim();
     if (trimmed.startsWith("<mjml")) {
@@ -198,24 +264,31 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
     }
     isSettingValueRef.current = false;
     // Preview removed; keep editor content in sync only.
-  }, [normalizedValue, device]);
+  }, [normalizedValue]);
 
   useEffect(() => {
     const editor = editorRef.current;
     if (!editor) return;
-    editor.setDevice(device === "mobile" ? "Mobile" : "Desktop");
+    editor.setDevice(device === "mobile" ? "mobile" : "desktop");
   }, [device]);
 
   const clearContent = () => {
     const editor = editorRef.current;
     if (!editor) return;
-    const confirmed = window.confirm("Clear all content and start from scratch?");
-    if (!confirmed) return;
-    isSettingValueRef.current = true;
-    editor.setComponents("");
-    editor.setStyle("");
-    onChange("");
-    isSettingValueRef.current = false;
+    Modal.confirm({
+      title: "Clear template?",
+      content: "This will remove all content from the editor.",
+      okText: "Clear",
+      okButtonProps: { danger: true },
+      cancelText: "Cancel",
+      onOk: () => {
+        isSettingValueRef.current = true;
+        editor.setComponents("");
+        editor.setStyle("");
+        onChange("");
+        isSettingValueRef.current = false;
+      },
+    });
   };
 
   return (
