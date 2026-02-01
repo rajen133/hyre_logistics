@@ -99,12 +99,13 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
             onChange={(e) => handleChange(e.target.value)}
           />
         );
-      case "number":
+      case "number": {
+        const isIntegerOnly = !!props?.integerOnly;
         return (
           <Input
             {...field}
-            step={allowHalfStepOnly ? 0.5 : 1}
-            inputMode={props?.inputMode}
+            step={isIntegerOnly ? 1 : allowHalfStepOnly ? 0.5 : 0.01}
+            inputMode={props?.inputMode ?? (isIntegerOnly ? "numeric" : "decimal")}
             disabled={props?.disabled}
             variant={variant}
             autoFocus={props?.autoFocus}
@@ -119,6 +120,10 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
               if (ALLOWED_KEYS.includes(e.key)) return;
 
               if (e.key === ".") {
+                if (isIntegerOnly) {
+                  e.preventDefault();
+                  return;
+                }
                 if (value.includes(".")) e.preventDefault();
                 return;
               }
@@ -128,9 +133,15 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
               e.preventDefault();
             }}
             onChange={(e) => {
-              const value = normalizeDecimalInput(e.target.value, 2);
+              const value = isIntegerOnly
+                ? e.target.value.replace(/\D/g, "")
+                : normalizeDecimalInput(e.target.value, 2);
               if (value === "") {
                 handleChange("");
+                return;
+              }
+              if (!isIntegerOnly && value.endsWith(".")) {
+                handleChange(value);
                 return;
               }
               const numericValue = Number(value);
@@ -141,6 +152,7 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
             }}
           />
         );
+      }
       case "search":
         return (
           <Input.Search
