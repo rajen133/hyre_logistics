@@ -6,7 +6,6 @@ import Api from "services/Api";
 import TemplatePreviewModal from "../components/TemplatePreviewModal";
 import { AppIconType, HumeTemplate } from "interfaces";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import clsx from "clsx";
 
 const { getApi } = Api();
 
@@ -212,12 +211,11 @@ function TemplateListPage() {
               {["all", "email", "sms"].map((ch) => (
                 <button
                   key={ch}
-                  className={clsx(
-                    "px-4 py-2 rounded-full text-sm border",
+                  className={`px-4 py-2 rounded-full text-sm border ${
                     channelTab === ch
                       ? "bg-black text-white border-black"
                       : "bg-white text-gray-700 border-gray-200"
-                  )}
+                  }`}
                   onClick={() => {
                     setChannelTab(ch as any);
                     setCurrentPage(1);
