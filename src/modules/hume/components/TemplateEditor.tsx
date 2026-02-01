@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import grapesjs from "grapesjs";
-import presetNewsletter from "grapesjs-preset-newsletter";
 import grapesjsMjml from "grapesjs-mjml";
+import presetNewsletterImport from "grapesjs-preset-newsletter";
 import "grapesjs/dist/css/grapes.min.css";
 import { Modal } from "antd";
 
@@ -24,6 +24,12 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
 
   const normalizedValue = useMemo(() => value || "", [value]);
 
+  const composeHtml = (editor: ReturnType<typeof grapesjs.init>) => {
+    const html = editor.getHtml();
+    const css = editor.getCss();
+    return `<!doctype html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><style>${css}</style></head><body>${html}</body></html>`;
+  };
+
   useEffect(() => {
     if (!canvasRef.current || editorRef.current) return;
 
@@ -34,16 +40,26 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
       storageManager: false,
       selectorManager: { componentFirst: true },
       styleManager: { clearProperties: true },
-      panels: { defaults: [] },
+      panels: {
+        defaults: [
+          { id: "options", buttons: [] },
+          { id: "views", buttons: [] },
+          { id: "devices", buttons: [] },
+        ],
+      },
       blockManager: {
         appendTo: blocksRef.current || undefined,
       },
-      plugins: [presetNewsletter, grapesjsMjml],
+      plugins: [
+        // guard default/named export to avoid ReferenceError at runtime
+        (presetNewsletterImport as any)?.default || (presetNewsletterImport as any),
+        grapesjsMjml,
+      ],
       pluginsOpts: {
         "grapesjs-preset-newsletter": {
           modalLabelImport: "Paste HTML",
           modalLabelExport: "Export HTML",
-          codeViewerTheme: "hopscotch", // lighter code theme
+          codeViewerTheme: "hopscotch",
         },
         "grapesjs-mjml": {},
       },
@@ -56,11 +72,6 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
     });
 
     editorRef.current = editor;
-
-    editor.Panels.getPanels().reset([]);
-    editor.Panels.removePanel("devices");
-    editor.Panels.removePanel("options");
-    editor.Panels.removePanel("views");
     editor.on("modal:open", () => {
       const modal = editor.Modal;
       const onKeyDown = (event: KeyboardEvent) => {
@@ -121,6 +132,7 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
             editor.setComponents(nextValue);
           }
           isSettingValueRef.current = false;
+          onChange(composeHtml(editor));
           modal.close();
         });
       },
@@ -150,10 +162,8 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
 
     const updatePreview = () => {
       if (isSettingValueRef.current) return;
-      const html = editor.getHtml();
-      const css = editor.getCss();
-      const composed = `<!doctype html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><style>${css}</style></head><body>${html}</body></html>`;
-      onChange(composed);
+      const composed = composeHtml(editor);
+      onChange(composed || "");
     };
 
     editor.on("update", updatePreview);
@@ -224,8 +234,7 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
             "w-full text-left text-xs font-semibold px-3 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50";
           btn.textContent = block.label || "Block";
           btn.addEventListener("click", () => {
-            const content =
-              typeof block.content === "function" ? block.content(editor) : block.content;
+            const content = typeof block.content === "function" ? block.content() : block.content;
             editor.addComponents(content);
           });
           list.appendChild(btn);
@@ -233,6 +242,10 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
         container.appendChild(list);
       }
       updatePreview();
+    });
+
+    editor.on("error", (err) => {
+      console.error("[TemplateEditor] error", err);
     });
 
     return () => {

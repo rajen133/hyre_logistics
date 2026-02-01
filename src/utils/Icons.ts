@@ -8,6 +8,7 @@ import {
   RiCoupon2Line,
   RiDiscountPercentFill,
   RiFlightTakeoffFill,
+  RiGridFill,
   RiUserFollowLine,
   RiUserSharedLine,
 } from "react-icons/ri";
@@ -96,7 +97,7 @@ export function getIconsHandler(iconType: AppIconType): IconType {
     case AppIconType.HUME:
       return RiChat2Line;
     case AppIconType.APPS:
-      return RiApps2Fill;
+      return RiGridFill;
     case AppIconType.DELIVERY_TYPE:
       return MdOutlineDeliveryDining;
     case AppIconType.NOTIFICATION:

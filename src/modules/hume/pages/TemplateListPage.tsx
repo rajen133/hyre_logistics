@@ -1,28 +1,28 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Dropdown, Input, Modal, Skeleton, Tag } from "antd";
+import { Card, Dropdown, Input, Skeleton } from "antd";
 import { EmptyMessageComponent, MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { ApiUrl, PageLinks, PAGE_SIZE } from "constant";
 import Api from "services/Api";
+import TemplatePreviewModal from "../components/TemplatePreviewModal";
 import { AppIconType, HumeTemplate } from "interfaces";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import clsx from "clsx";
 
 const { getApi } = Api();
 
 function TemplateListPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [templates, setTemplates] = useState<HumeTemplate[]>([]);
   const [totalDocs, setTotalDocs] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [channelTab, setChannelTab] = useState<"all" | "email" | "sms">("all");
   const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewTemplate, setPreviewTemplate] = useState<HumeTemplate | null>(null);
-  const [previewContent, setPreviewContent] = useState<string>("");
-  const [previewUrl, setPreviewUrl] = useState<string>("");
-  const [previewLoading, setPreviewLoading] = useState(false);
 
   const fetchTemplates = async () => {
     try {
@@ -59,35 +59,66 @@ function TemplateListPage() {
     fetchTemplates();
   }, [channelTab, currentPage, search]);
 
+  useEffect(() => {
+    // keep input in sync when search is cleared programmatically
+    if (!search) setSearchInput("");
+  }, [search]);
+
+  useEffect(() => {
+    const previewId = searchParams.get("preview");
+    if (!previewId) return;
+    const target = templates.find((t) => t._id === previewId);
+    if (target) {
+      setPreviewTemplate(target);
+      setPreviewOpen(true);
+    } else {
+      (async () => {
+        try {
+          const detail = await getApi(ApiUrl.hume.templateDetails(previewId));
+          const tpl = detail?.data || detail;
+          if (tpl) {
+            setPreviewTemplate(tpl as HumeTemplate);
+            setPreviewOpen(true);
+          }
+        } catch (err) {
+          // ignore
+        }
+      })();
+    }
+  }, [searchParams, templates]);
+
+  useEffect(() => {
+    const previewId = searchParams.get("preview");
+    if (!previewId) return;
+    const target = templates.find((t) => t._id === previewId);
+    if (target) {
+      setPreviewTemplate(target);
+      setPreviewOpen(true);
+    } else {
+      (async () => {
+        try {
+          const detail = await getApi(ApiUrl.hume.templateDetails(previewId));
+          const tpl = detail?.data || detail;
+          if (tpl) {
+            setPreviewTemplate(tpl as HumeTemplate);
+            setPreviewOpen(true);
+          }
+        } catch (err) {}
+      })();
+    }
+  }, [searchParams, templates]);
+
   const filteredTemplates = templates; // already filtered via API
   const paginatedTemplates = templates;
 
-  const handleOpenPreview = async (template: HumeTemplate) => {
+  const handleOpenPreview = (template: HumeTemplate) => {
     setPreviewTemplate(template);
-    setPreviewContent("");
-    setPreviewUrl("");
-    setPreviewLoading(true);
     setPreviewOpen(true);
-    try {
-      const detail = await getApi(ApiUrl.hume.templateDetails(template._id));
-      const tpl = detail?.data || detail || template;
-      // Prefer fetching from storageKey
-      if (tpl?.templateStorageKey) {
-        const presigned = await getApi(ApiUrl.file.fetch_hume, { key: tpl.templateStorageKey });
-        const url = presigned?.data?.url;
-        if (url) {
-          setPreviewUrl(url);
-          setPreviewContent("");
-          return;
-        }
-      }
-      const fallback = tpl?.templateJson?.html || tpl?.content || "";
-      setPreviewContent(fallback);
-    } catch (err) {
-      setPreviewContent("Unable to load preview.");
-    } finally {
-      setPreviewLoading(false);
-    }
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev as any);
+      next.set("preview", template._id);
+      return next;
+    });
   };
 
   const columns = [
@@ -208,11 +239,20 @@ function TemplateListPage() {
             <Input.Search
               allowClear
               placeholder="Search by template code or name"
+              value={searchInput}
               onChange={(e) => {
-                setSearch(e.target.value);
+                const next = e.target.value;
+                setSearchInput(next);
+                if (!next) {
+                  // clear should immediately remove filter
+                  setSearch("");
+                  setCurrentPage(1);
+                }
+              }}
+              onSearch={(value) => {
+                setSearch(value || "");
                 setCurrentPage(1);
               }}
-              value={search}
               className="max-w-md"
             />
           </div>
@@ -239,40 +279,20 @@ function TemplateListPage() {
         </Card>
       </div>
 
-      <Modal
+      <TemplatePreviewModal
         open={previewOpen}
-        onCancel={() => setPreviewOpen(false)}
-        footer={null}
-        width={960}
-        title={
-          <div className="flex items-center gap-2">
-            <span className="font-semibold">Template Preview</span>
-            {previewTemplate && (
-              <>
-                <Tag>{previewTemplate.templateCode}</Tag>
-                <Tag color="blue">{previewTemplate.channel?.toUpperCase()}</Tag>
-                <Tag color="geekblue">{previewTemplate.contentType?.toUpperCase()}</Tag>
-              </>
-            )}
-          </div>
-        }
-      >
-        <div className="min-h-[520px] max-h-[520px] overflow-auto border border-gray-200 rounded-xl p-3 bg-gray-50">
-          {previewLoading ? (
-            <Skeleton active paragraph={{ rows: 8 }} />
-          ) : previewTemplate?.contentType === "html" || previewUrl ? (
-            <iframe
-              title="template-preview"
-              src={previewUrl || undefined}
-              srcDoc={!previewUrl ? previewContent : undefined}
-              className="w-full h-[480px] bg-white border rounded-lg"
-              style={{ backgroundColor: "#ffffff" }}
-            />
-          ) : (
-            <pre className="whitespace-pre-wrap text-sm text-gray-800">{previewContent}</pre>
-          )}
-        </div>
-      </Modal>
+        templateId={previewTemplate?._id}
+        templateMeta={previewTemplate}
+        onClose={() => {
+          setPreviewOpen(false);
+          setPreviewTemplate(null);
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev as any);
+            next.delete("preview");
+            return next;
+          });
+        }}
+      />
     </PageTemplate>
   );
 }

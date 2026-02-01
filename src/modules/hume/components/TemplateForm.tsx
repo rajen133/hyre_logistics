@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, Form, Input, Select, Steps, Tag } from "antd";
+import { Card, Form, Input, Modal, Select, Steps, Tag } from "antd";
 import { MyButton } from "components";
 import { ApiUrl } from "constant";
 import { HumeContentType, HumeTemplate } from "interfaces";
@@ -188,19 +188,26 @@ function TemplateForm({
   };
 
   const uploadTemplateContent = async (value: string, type: HumeContentType) => {
-    const isHtml = type === "html";
-    const mime = isHtml ? "text/html" : "text/plain";
-    const blob = new Blob([value], { type: mime });
-    const file = new File([blob], isHtml ? "template.html" : "template.txt", { type: mime });
+    // Use text/plain to comply with S3 presign policy (Content-Type eq text/plain)
+    const blob = new Blob([value], { type: "text/plain" });
+    const file = new File([blob], type === "html" ? "template.html" : "template.txt", {
+      type: "text/plain",
+    });
+    console.log("[TemplateForm] uploadTemplateContent start", { type, size: file.size });
     const presign = await createPresignedUpload(file, "HUME_TEMPLATE");
     await uploadToPresigned(presign, file);
+    console.log("[TemplateForm] uploadTemplateContent success", {
+      storageKey: presign?.storageKey,
+    });
     return presign?.storageKey;
   };
 
   const handleSubmit = async () => {
     try {
       setSubmitError(null);
+      console.log("[TemplateForm] handleSubmit invoked");
       const values = await form.validateFields();
+      console.log("[TemplateForm] validated values", values);
       if (!content || String(content).trim().length === 0) {
         setSubmitError("Template content is required.");
         return;
@@ -225,6 +232,7 @@ function TemplateForm({
         values.channel === "sms" ? "plain_text" : (resolvedContentType as HumeContentType);
       form.setFieldsValue({ contentType: finalContentType });
       const storageKey = await uploadTemplateContent(content, finalContentType);
+      console.log("[TemplateForm] storageKey received", storageKey);
       const payload: Record<string, unknown> = {
         _id: mode === "edit" ? initialTemplate?._id : undefined,
         name: values.name,
@@ -236,10 +244,27 @@ function TemplateForm({
         templateStorageKey: storageKey,
         attachments: attachments?.length ? attachments : undefined,
       };
+      console.log("[TemplateForm] submit payload", payload);
       await onSubmit(payload);
+      console.log("[TemplateForm] onSubmit resolved");
     } catch (err: any) {
+      console.error("[TemplateForm] submit error", err);
       if (err?.errorFields?.length) return;
       setSubmitError(err?.message || "Unable to submit template.");
+    }
+  };
+
+  const handleSave = () => {
+    if (mode === "edit") {
+      Modal.confirm({
+        title: "Update template?",
+        content: "This will overwrite the existing template content.",
+        okText: "Update",
+        cancelText: "Cancel",
+        onOk: () => handleSubmit(),
+      });
+    } else {
+      handleSubmit();
     }
   };
 
@@ -263,7 +288,7 @@ function TemplateForm({
   };
 
   const updateContent = (value: string) => {
-    form.setFieldsValue({ content: value });
+    form.setFieldsValue({ content: value || "" });
   };
 
   return (
@@ -283,7 +308,7 @@ function TemplateForm({
             <MyButton name="Back" variant="outlined" onClick={prevStep} />
             <MyButton
               name={isSubmitting ? "Saving..." : "Save"}
-              onClick={handleSubmit}
+              onClick={handleSave}
               disabled={isSubmitting}
             />
           </div>
@@ -303,11 +328,7 @@ function TemplateForm({
           status: "active",
         }}
       >
-        <Form.Item
-          name="content"
-          rules={[{ required: true, message: "Template content is required." }]}
-          hidden
-        >
+        <Form.Item name="content" hidden>
           <Input type="hidden" />
         </Form.Item>
         {/* Hidden keep-alive fields so values survive step switches */}
