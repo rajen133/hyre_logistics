@@ -174,9 +174,11 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
             status={isError ? "error" : undefined}
             size={inputSize}
             variant="outlined"
+            formatter={(val) => val.replace(/\D/g, "")}
             onKeyDown={(e) => {
               const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
 
+              if (e.ctrlKey || e.metaKey) return; // allow paste/copy/select-all
               if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
                 e.preventDefault(); // key stroke blocked
               }
