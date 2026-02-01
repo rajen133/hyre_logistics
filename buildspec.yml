@@ -36,6 +36,18 @@ phases:
       - source $BASH_ENV
       - pnpm run build
 
+  post_build:
+    commands:
+      - echo "Starting CloudFront invalidation for STAGING..."
+      - |
+        if [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
+          echo "CLOUDFRONT_DISTRIBUTION_ID not set. Skipping invalidation."
+        else
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*"
+        fi
+
 artifacts:
   files:
     - '**/*'
