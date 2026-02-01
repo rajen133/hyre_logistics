@@ -46,7 +46,7 @@ function TemplateEditPage() {
     try {
       setIsSubmitting(true);
       const res = await postApi(ApiUrl.hume.templates, payload);
-      const updatedId = payload._id || res?.data?._id || res?._id || res?.id || res;
+      const updatedId = payload._id || res?.data?._id;
       if (updatedId) {
         navigate(PageLinks.hume.templateDetail(String(updatedId)));
       } else {

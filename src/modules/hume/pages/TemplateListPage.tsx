@@ -34,19 +34,10 @@ function TemplateListPage() {
       if (channelTab !== "all") params.channel = channelTab;
       if (search.trim()) params.search = search.trim();
       const res = await getApi(ApiUrl.hume.templates, params);
-      const data = Array.isArray(res)
-        ? res
-        : Array.isArray(res?.data?.docs)
-          ? res?.data?.docs
-          : Array.isArray(res?.data)
-            ? res?.data
-            : [];
-      const total =
-        res?.data?.totalDocs ?? res?.data?.total ?? res?.totalDocs ?? Array.isArray(data)
-          ? data.length
-          : 0;
+      const data = res?.data?.docs ?? [];
+      const total = (res?.data?.totalDocs ?? [])?.length;
       setTemplates(Array.isArray(data) ? data : []);
-      setTotalDocs(typeof total === "number" ? total : Array.isArray(data) ? data.length : 0);
+      setTotalDocs(total || 0);
       setError(null);
     } catch (err: any) {
       setError(err?.message || "Failed to load templates.");
