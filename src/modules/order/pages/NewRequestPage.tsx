@@ -406,12 +406,12 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
     values?.itemsCustomer?.[0]?.description &&
     values?.itemsCustomer?.[0]?.weight;
 
-  useEffect(() => {
-    updateSearchParams({
-      [QueryNames.SOURCE]: values?.sourceCountry || null,
-      [QueryNames.DESTINATION]: values?.destinationCountry || null,
-    });
-  }, [values?.sourceCountry, values?.destinationCountry]);
+  // useEffect(() => {
+  //   updateSearchParams({
+  //     [QueryNames.SOURCE]: values?.sourceCountry || null,
+  //     [QueryNames.DESTINATION]: values?.destinationCountry || null,
+  //   });
+  // }, [values?.sourceCountry, values?.destinationCountry]);
   return (
     <div className={"flex flex-col gap-4"}>
       {/*  selection of country and weight*/}
