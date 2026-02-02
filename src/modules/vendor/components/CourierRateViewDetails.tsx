@@ -46,7 +46,7 @@ const CourierRateViewDetails = ({
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">
       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <ReadOnlyField label="Delivery type" value={deliveryTypeName} />
+        {/*<ReadOnlyField label="Delivery type" value={deliveryTypeName} />*/}
         <ReadOnlyField label="Carrier" value={carrierName || "-"} />
         <ReadOnlyField label="Handling Charge" value={selectedDeliveryDetail?.baseCharge ?? "-"} />
         <ReadOnlyField
