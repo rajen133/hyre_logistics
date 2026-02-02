@@ -120,7 +120,6 @@ function EditCourierRateForm({
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
-      console.log("[CourierRate] vendor changed -> fetch list", { vendor: values?.vendor });
       await getListHandler({ vendor: values?.vendor });
     })();
   }, [values?.vendor]);
@@ -156,11 +155,6 @@ function EditCourierRateForm({
     if (hasHydratedVendor) return;
     if (!vendors || vendors.length === 0) return;
     const vendorExists = vendors?.some((vendor) => vendor?._id === vendorParam);
-    console.log("[CourierRate] hydrate vendor from URL", {
-      vendorParam,
-      vendorExists,
-      currentVendor: values?.vendor,
-    });
     if (vendorExists) {
       if (!values?.vendor) {
         setFieldValue("vendor", vendorParam);
@@ -184,18 +178,10 @@ function EditCourierRateForm({
     (async () => {
       if (values?.country?.some((country) => country?.isNew)) {
         if (lastHydratedKeyRef.current && lastHydratedKeyRef.current.startsWith(values?.vendor)) {
-          console.log("[CourierRate] skip list hydrate due to new country");
           return;
         }
       }
       if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
-        console.log("[CourierRate] reset country list", {
-          vendor: values?.vendor,
-          isLoading,
-          hasLists: !!lists,
-          listCount: lists?.docs?.length || 0,
-          countryLength: values?.country?.length || 0,
-        });
         if (values?.country?.some((country) => country?.isNew)) {
           setIsCountryInitialized(true);
           return;
@@ -217,10 +203,6 @@ function EditCourierRateForm({
       const nextKey = `${values?.vendor}-${lists?.docs?.length || 0}-${
         lists?.docs?.[0]?._id || ""
       }`;
-      console.log("[CourierRate] hydrate country list", {
-        vendor: values?.vendor,
-        countryCount: courierRateCountry?.length || 0,
-      });
       if (lastHydratedKeyRef.current !== nextKey) {
         lastHydratedKeyRef.current = nextKey;
         await setFieldValue("country", courierRateCountry);
@@ -253,14 +235,6 @@ function EditCourierRateForm({
   useEffect(() => {
     if (!values?.vendor) return;
     if (!isHydrated) return;
-    console.log("[CourierRate] update URL params", {
-      vendor: values?.vendor,
-      selectedCountryIndex,
-      selectedDeliveryIndex,
-      activeCountryId: values?.activeCountryId,
-      activeDeliveryTypeId: values?.activeDeliveryTypeId,
-      mode: values?.mode,
-    });
     const nextCountry = selectedCountryIndex === "" ? countryParam || null : selectedCountryIndex;
     const nextDelivery =
       selectedDeliveryIndex === "" ? deliveryParam || null : selectedDeliveryIndex;
@@ -293,10 +267,6 @@ function EditCourierRateForm({
       if (selectedDeliveryIndex) {
         setDeliveryIndex("");
       }
-      console.log("[CourierRate] delivery init (no country)", {
-        selectedCountryIndex,
-        selectedDeliveryIndex,
-      });
       setIsDeliveryInitialized(true);
       return;
     }
@@ -306,10 +276,6 @@ function EditCourierRateForm({
       if (!selectedDeliveryIndex) {
         setDeliveryIndex(String(parsedDeliveryIndex));
       }
-      console.log("[CourierRate] delivery init (from URL/index)", {
-        parsedDeliveryIndex,
-        selectedDeliveryIndex,
-      });
       setIsDeliveryInitialized(true);
       return;
     }
@@ -320,16 +286,11 @@ function EditCourierRateForm({
       updateSearchParams({
         delivery: selectedDeliveryIndex || null,
       });
-      console.log("[CourierRate] clear invalid delivery param", {
-        deliveryParam,
-        selectedDeliveryIndex,
-      });
       setIsDeliveryInitialized(true);
       return;
     }
     if (!selectedDeliveryIndex && deliveryList?.length > 0) {
       setDeliveryIndex("0");
-      console.log("[CourierRate] default delivery index to 0");
       setIsDeliveryInitialized(true);
       return;
     }
@@ -358,17 +319,9 @@ function EditCourierRateForm({
     const nextDeliveryId = getDeliveryId(selectedDelivery);
 
     if (values?.activeCountryId !== nextCountryId) {
-      console.log("[CourierRate] set activeCountryId", {
-        from: values?.activeCountryId,
-        to: nextCountryId,
-      });
       setFieldValue("activeCountryId", nextCountryId);
     }
     if (values?.activeDeliveryTypeId !== nextDeliveryId) {
-      console.log("[CourierRate] set activeDeliveryTypeId", {
-        from: values?.activeDeliveryTypeId,
-        to: nextDeliveryId,
-      });
       setFieldValue("activeDeliveryTypeId", nextDeliveryId);
     }
   }, [
