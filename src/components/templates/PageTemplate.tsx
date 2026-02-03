@@ -10,7 +10,7 @@ interface IProps {
   backLink?: string;
   titleRightChildren?: React.ReactElement;
   titleExtra?: React.ReactElement;
-  children: React.ReactElement;
+  children: React.ReactNode;
   showNav?: boolean;
   isMobileView?: boolean;
   transparentPage?: boolean;

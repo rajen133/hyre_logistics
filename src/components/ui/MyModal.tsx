@@ -1,17 +1,23 @@
 import React from "react";
-import type { ModalProps } from "antd";
 import { Modal } from "antd";
 
-interface IProps extends ModalProps {}
-function MyModal({ title, children, onCancel, width }: IProps) {
+interface IProps {
+  title?: React.ReactNode;
+  children?: React.ReactNode;
+  onCancel?: (e: any) => void;
+  width?: string | number;
+  [key: string]: any;
+}
+function MyModal({ title, children, onCancel, width, ...rest }: IProps) {
   return (
     <Modal
       open
       width={width}
       closable={typeof onCancel === "function"}
-      footer={<></>}
+      footer={null}
       title={title}
-      onCancel={(e) => onCancel(e)}
+      onCancel={(e) => onCancel?.(e)}
+      {...rest}
     >
       {children}
     </Modal>

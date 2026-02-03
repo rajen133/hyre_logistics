@@ -44,12 +44,17 @@ function NewRequestPage() {
   const isUser = currentRole === UserType.USER;
   const { isSmScreen } = useScreenSize();
   const [isSearched, setSearched] = useState(false);
+  const [selectedRateId, setSelectedRateId] = useState<string | null>(null);
   const [query] = useSearchParams();
   const srcCountry: any = query.get(QueryNames.SOURCE);
   const destCountry: any = query.get(QueryNames.DESTINATION);
 
   const onSubmit = async (values: any) => {
-    await requestOrderHandler(values, {
+    const payload = {
+      ...values,
+      rateID: selectedRateId || undefined,
+    };
+    await requestOrderHandler(payload, {
       onSuccess: async (res) => {
         goToActivityDetails(isUser ? res?.activity : res?._id);
       },
@@ -78,17 +83,30 @@ function NewRequestPage() {
           <div className={""}>
             <OrderDetails isSearched={isSearched} setSearch={setSearched} />
           </div>
-          {isSearched && <BiddingList isSearched={isSearched} />}
+          {isSearched && (
+            <BiddingList
+              isSearched={isSearched}
+              selectedRateId={selectedRateId}
+              setSelectedRateId={setSelectedRateId}
+            />
+          )}
         </Form>
       </Formik>
     </PageTemplate>
   );
 }
 
-function BiddingList({ isSearched }: { isSearched?: boolean }) {
+function BiddingList({
+  isSearched,
+  selectedRateId,
+  setSelectedRateId,
+}: {
+  isSearched?: boolean;
+  selectedRateId: string | null;
+  setSelectedRateId: React.Dispatch<React.SetStateAction<string | null>>;
+}) {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
-  const [selectedRateId, setSelectedRateId] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const rateParam = searchParams.get(QueryNames.RATE) || "";
   const prevCountryRef = useRef<{ source?: string; destination?: string }>({});
@@ -406,12 +424,12 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
     values?.itemsCustomer?.[0]?.description &&
     values?.itemsCustomer?.[0]?.weight;
 
-  useEffect(() => {
-    updateSearchParams({
-      [QueryNames.SOURCE]: values?.sourceCountry || null,
-      [QueryNames.DESTINATION]: values?.destinationCountry || null,
-    });
-  }, [values?.sourceCountry, values?.destinationCountry]);
+  // useEffect(() => {
+  //   updateSearchParams({
+  //     [QueryNames.SOURCE]: values?.sourceCountry || null,
+  //     [QueryNames.DESTINATION]: values?.destinationCountry || null,
+  //   });
+  // }, [values?.sourceCountry, values?.destinationCountry]);
   return (
     <div className={"flex flex-col gap-4"}>
       {/*  selection of country and weight*/}

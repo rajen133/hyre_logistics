@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Drawer, Input } from "antd";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
+import { useSearchParams } from "react-router-dom";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -10,15 +11,22 @@ import {
   MyFormSubmitButton,
   MyInput,
   MyModal,
-  MyMoreOption,
+  TableActionMenu,
   MyTable,
   PageTemplate,
   ViewFile,
 } from "components";
-import { AppIconType, IRestrictedGroup, IRestrictedItem, ITableColumns } from "interfaces";
+import {
+  AppIconType,
+  IRestrictedGroup,
+  IRestrictedItem,
+  ITableColumns,
+  QueryNames,
+} from "interfaces";
 import { RestrictedGroupContext } from "../context";
 import { PageLinks } from "constant";
 import { useQueryParams } from "hooks";
+import { getIconsHandler } from "utils";
 
 function RestrictedGroupPage() {
   const {
@@ -26,6 +34,7 @@ function RestrictedGroupPage() {
     lists,
     getListHandler,
     editHandler,
+    deleteHandler,
     currentPage,
     getItemsHandler,
     items,
@@ -35,7 +44,9 @@ function RestrictedGroupPage() {
     editItemHandler,
   } = useContext(RestrictedGroupContext);
   const { isActiveList } = useQueryParams();
-  const [searchValue, setSearchValue] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchParam = searchParams.get(QueryNames.SEARCH) || "";
+  const [searchValue, setSearchValue] = useState(searchParam);
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState<IRestrictedGroup | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -45,19 +56,43 @@ function RestrictedGroupPage() {
   const [itemSearchValue, setItemSearchValue] = useState("");
   const [itemStatusFilter, setItemStatusFilter] = useState<"active" | "inactive">("active");
   const [itemPage, setItemPage] = useState(1);
+  const ManageIcon = getIconsHandler(AppIconType.CONFIGURE);
+  const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const DeleteIcon = getIconsHandler(AppIconType.DELETE);
+  const ActivateIcon = getIconsHandler(AppIconType.CHECK);
+  const ArchiveIcon = getIconsHandler(AppIconType.CLOSE);
+
+  const updateSearchParams = (value: string) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (!value) {
+          next.delete(QueryNames.SEARCH);
+        } else {
+          next.set(QueryNames.SEARCH, value);
+        }
+        if (next.toString() === prev.toString()) {
+          return prev;
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
 
   const fetchHandler = async (page = 1, search = searchValue) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
-      name: search || undefined,
+      search: search || undefined,
       page,
       havePagination: true,
     });
   };
 
   useEffect(() => {
-    fetchHandler(1, searchValue);
-  }, [isActiveList]);
+    setSearchValue(searchParam);
+    fetchHandler(1, searchParam);
+  }, [isActiveList, searchParam]);
 
   const groups = useMemo(() => lists?.docs || [], [lists]);
 
@@ -110,6 +145,57 @@ function RestrictedGroupPage() {
     }
   }, [drawerOpen, activeGroup?._id, itemStatusFilter]);
 
+  const toggleGroupStatus = async (record: IRestrictedGroup) => {
+    MyConfirm({
+      title: record?.isActive ? "Archive group?" : "Activate group?",
+      content: record?.isActive
+        ? "This will hide the group from active lists."
+        : "This will make the group active.",
+      okText: record?.isActive ? "Archive" : "Activate",
+      cancelText: "Cancel",
+      onOk: async () => {
+        await editHandler(
+          {
+            _id: record?._id,
+            name: record?.name,
+            description: record?.description,
+            isActive: !record?.isActive,
+          },
+          {
+            onSuccess: async () => {
+              await fetchHandler(currentPage, searchValue);
+              if (activeGroup?._id === record?._id) {
+                setActiveGroup({
+                  ...record,
+                  isActive: !record?.isActive,
+                });
+              }
+            },
+          }
+        );
+      },
+    });
+  };
+
+  const deleteGroup = async (record: IRestrictedGroup) => {
+    MyConfirm({
+      title: "Delete group?",
+      content: "This will permanently delete the group.",
+      okText: "Delete",
+      cancelText: "Cancel",
+      onOk: async () => {
+        await deleteHandler(record?._id, {
+          onSuccess: async () => {
+            await fetchHandler(currentPage, searchValue);
+            if (activeGroup?._id === record?._id) {
+              closeItemsDrawer();
+            }
+          },
+        });
+      },
+    });
+  };
+
   const groupColumns: ITableColumns<IRestrictedGroup>[] = [
     {
       title: "S.N.",
@@ -118,6 +204,14 @@ function RestrictedGroupPage() {
     {
       title: "Group Name",
       dataIndex: "name",
+    },
+    {
+      title: "Description",
+      render: (value, record) => (
+        <span className="block max-w-[240px] truncate">
+          {record?.description || "No description"}
+        </span>
+      ),
     },
     {
       title: "Total Items",
@@ -137,51 +231,31 @@ function RestrictedGroupPage() {
     {
       title: "Actions",
       render: (value, record) => (
-        <MyMoreOption
+        <TableActionMenu
           items={[
             {
               label: "Manage Items",
               onClick: async () => {
                 await openItemsDrawer(record);
               },
+              icon: <ManageIcon />,
+              showOnHover: true,
             },
             {
               label: "Edit",
               onClick: () => openGroupModal(record),
+              icon: <EditIcon />,
+              showOnHover: true,
             },
             {
               label: record?.isActive ? "Archive" : "Activate",
-              onClick: () => {
-                MyConfirm({
-                  title: record?.isActive ? "Archive group?" : "Activate group?",
-                  content: record?.isActive
-                    ? "This will hide the group from active lists."
-                    : "This will make the group active.",
-                  okText: record?.isActive ? "Archive" : "Activate",
-                  cancelText: "Cancel",
-                  onOk: async () => {
-                    await editHandler(
-                      {
-                        _id: record?._id,
-                        name: record?.name,
-                        description: record?.description,
-                        isActive: !record?.isActive,
-                      },
-                      {
-                        onSuccess: async () => {
-                          await fetchHandler(currentPage, searchValue);
-                          if (activeGroup?._id === record?._id) {
-                            setActiveGroup({
-                              ...record,
-                              isActive: !record?.isActive,
-                            });
-                          }
-                        },
-                      }
-                    );
-                  },
-                });
-              },
+              onClick: () => toggleGroupStatus(record),
+            },
+            {
+              label: "Delete",
+              onClick: () => deleteGroup(record),
+              icon: <DeleteIcon />,
+              showOnHover: true,
             },
           ]}
         />
@@ -249,7 +323,7 @@ function RestrictedGroupPage() {
     {
       title: "Actions",
       render: (value, record) => (
-        <MyMoreOption
+        <TableActionMenu
           items={[
             {
               label: "Edit",
@@ -305,12 +379,12 @@ function RestrictedGroupPage() {
               const value = e.target.value;
               setSearchValue(value);
               if (!value) {
-                fetchHandler(1, "");
+                updateSearchParams("");
               }
             }}
             onSearch={async (value) => {
               setSearchValue(value);
-              await fetchHandler(1, value);
+              updateSearchParams(value);
             }}
           />
           <MyButton

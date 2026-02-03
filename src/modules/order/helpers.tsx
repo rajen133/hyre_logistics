@@ -5,6 +5,8 @@ import {
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
   IDeliveryDaysLabel,
+  IPackageInvoiceItem,
+  ISerialNumber,
 } from "interfaces";
 import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
@@ -154,4 +156,12 @@ export const getDeliveryDaysLabel = ({ min, max }: IDeliveryDaysLabel) => {
   if (min === max) return `${min}`;
 
   return `${min}-${max}`;
+};
+
+export const getSerialNumberByPackage = ({ items, currentIndex, packageNumber }: ISerialNumber) => {
+  if (!packageNumber) return 0;
+  const count = items?.filter(
+    (item, index) => index < currentIndex && item.packageNumber === packageNumber
+  ).length;
+  return count + 1;
 };

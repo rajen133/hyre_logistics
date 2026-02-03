@@ -1,9 +1,5 @@
 import React, { createContext, useContext, useReducer } from "react";
-import {
-  AppReducerActionEnum,
-  IAppContext,
-  IAppState,
-} from "./context.interface";
+import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
 import { setAccessToken, setRefreshToken } from "utils";
@@ -123,14 +119,14 @@ function AppContextProvider({ children }) {
         Handlers?.setAuthenticating(true);
         const res = await getApi(ApiUrl.auth.get_currentProfile);
         Handlers.setUserDetails(res?.data);
-        Handlers?.setAuthenticated(true);
+        Handlers.setAuthenticated(true);
       } catch (err) {
         // Handlers?.setError(err?.message);
-        Handlers?.setAuthenticated(false);
+        Handlers.setAuthenticated(false);
         setAccessToken();
         setRefreshToken();
       } finally {
-        Handlers?.setAuthenticating(false);
+        Handlers.setAuthenticating(false);
       }
     },
     logoutHandler: async (userRole?: UserType) => {
@@ -164,10 +160,7 @@ function AppContextProvider({ children }) {
   );
 }
 
-const reducer = (
-  state: IAppState,
-  action: { payload?: any; type: AppReducerActionEnum },
-) => {
+const reducer = (state: IAppState, action: { payload?: any; type: AppReducerActionEnum }) => {
   switch (action.type) {
     case AppReducerActionEnum.SET_LOADING:
       return { ...state, isLoading: action.payload };
