@@ -17,8 +17,11 @@ function Index({ children }) {
   const { pathname } = useLocation();
   const allowedPages = [PageLinks.dashboard.list, PageLinks.dashboard.more];
   const { isSmScreen } = useScreenSize();
+  const isHumeRoute = pathname?.startsWith(PageLinks.hume.root);
   const showNav =
-    (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) && isAuthenticated;
+    !isHumeRoute &&
+    (allowedPages.some((e) => e.includes(pathname)) || !isSmScreen) &&
+    isAuthenticated;
 
   return (
     <div
@@ -47,6 +50,7 @@ function NavComponent() {
   const UserIcon = getIconsHandler(AppIconType.USER);
   const navigate = useNavigate();
   const { isSmScreen } = useScreenSize();
+  const { pathname } = useLocation();
   const AccessMenuLink = NavLink?.filter((e) => {
     if (isSmScreen && e?.hideFromMenuInSmScreen) return false;
     if (!e?.showInMenu) return false;
@@ -55,6 +59,8 @@ function NavComponent() {
     }
     return canAccess(e?.canAccessBy);
   });
+  const appsLink = AccessMenuLink.find((e) => e?.path === PageLinks.apps.root);
+  const mainMenuLinks = AccessMenuLink.filter((e) => e?.path !== PageLinks.apps.root);
 
   // Role based dashboard label
   const role = userDetails?.userType;
@@ -78,7 +84,6 @@ function NavComponent() {
     role === UserType.HYRE
       ? "bg-[#4B5563] sm:rounded-r-lg rounded-t-lg text-[#E5E7EB]"
       : " bg-ash-100 sm:rounded-r-lg rounded-t-lg";
-
   return (
     <div
       className={`flex sm:justify-between items-center justify-stretch sm:flex-col flex-row 
@@ -93,7 +98,7 @@ function NavComponent() {
             "flex sm:flex-col flex-row items-center sm:justify-stretch justify-between gap-2 sm:mt-[25px] mt-0"
           }
         >
-          {AccessMenuLink.map((e, key) => {
+          {mainMenuLinks.map((e, key) => {
             const Icon = getIconsHandler(e?.icon);
             return (
               <RouterNavLink key={key} to={e?.path}>
@@ -135,7 +140,38 @@ function NavComponent() {
         </div>
       </div>
       <div className="pb-[24px] sm:flex hidden justify-center">
-        <div className="flex flex-col items-center gap-1">
+        <div className="flex flex-col items-center gap-3">
+          {appsLink && (
+            <RouterNavLink to={appsLink.path}>
+              {({ isActive }) => {
+                const Icon = getIconsHandler(appsLink.icon);
+                return (
+                  <div className={`flex flex-col gap-1 items-center text-center transition-all`}>
+                    <div
+                      className={`p-2 rounded-xl transition-all ${
+                        role === UserType.HYRE
+                          ? isActive
+                            ? "bg-ash-200 text-gray-700"
+                            : "text-white opacity-80 hover:opacity-100"
+                          : isActive
+                            ? "bg-ash-200 text-gray-500"
+                            : "text-gray-500"
+                      }`}
+                    >
+                      <Icon className={"text-[24px] "} />
+                    </div>
+                    <span
+                      className={`sm:block hidden text-[12px] ${
+                        role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
+                      }`}
+                    >
+                      {appsLink.name}
+                    </span>
+                  </div>
+                );
+              }}
+            </RouterNavLink>
+          )}
           <Popover placement="rightTop" content={<NavProfileContent />}>
             <div className="bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer">
               <UserIcon />

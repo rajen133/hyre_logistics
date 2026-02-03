@@ -12,3 +12,4 @@ export * from "./notification.interface";
 export * from "./rating.interface";
 export * from "./carrier.interface";
 export * from "./restricted.interface";
+export * from "./hume.interface";
