@@ -1,13 +1,17 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { AppIconType, IOrder, IPackageInvoiceItem } from "interfaces";
 import { MyButton, MyModal } from "components";
 import moment from "moment";
 import { useReactToPrint } from "react-to-print";
 import { toWords } from "number-to-words";
 import { getAddressHandler, getPhoneWithCountryCode } from "utils";
+import { FloatButton } from "antd";
+import { FileExcelOutlined } from "@ant-design/icons";
+import { handleExcelExport } from "./exportExcelInvoice";
 
 function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const [isExporting, setIsExporting] = useState(false);
   const reactToPrintFn = useReactToPrint({
     contentRef,
   });
@@ -37,9 +41,28 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
     };
   })();
 
+  const handleExportClick = async () => {
+    await handleExcelExport({
+      setIsExporting,
+      invoiceDetails,
+      order,
+      packageInfo,
+    });
+  };
+
+  const excelButton = (
+    <FloatButton
+      className="no-print"
+      tooltip={isExporting ? "Exporting..." : "Download Excel"}
+      icon={<FileExcelOutlined />}
+      onClick={handleExportClick}
+    />
+  );
+
   return (
     <MyModal title={""} width={"700px"} onCancel={() => onClose()}>
       <div>
+        {excelButton}
         <div className={"flex justify-end mt-5"}>
           <MyButton
             size={"small"}
@@ -49,46 +72,29 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
             onClick={() => reactToPrintFn()}
           />
         </div>
-        <div
-          ref={contentRef}
-          className="mt-5 uppercase flex flex-col gap-2 p-10"
-        >
+        <div ref={contentRef} className="mt-5 uppercase flex flex-col gap-2 p-10">
           {/* Header Section */}
           <div className="flex justify-between">
             <div>
               {/* sender Section */}
               <div className="mt-4 flex flex-col gap-2">
                 <span className="font-bold">FROM</span>
-                <span className="text-sm font-semibold">
-                  {order?.vendor?.name}
-                </span>
+                <span className="text-sm font-semibold">{order?.vendor?.name}</span>
                 <span className="text-sm">
                   {order?.vendor?.address?.street}
                   {order?.vendor?.address?.county && ", "}
                   {order?.vendor?.address?.county}
                 </span>
-                <span className="text-sm">
-                  TEL: {order?.vendor?.phone || "N/A"}
-                </span>
-                <span className="text-sm">
-                  Email: {order?.vendor?.primaryEmail || "N/A"}
-                </span>
+                <span className="text-sm">TEL: {order?.vendor?.phone || "N/A"}</span>
+                <span className="text-sm">Email: {order?.vendor?.primaryEmail || "N/A"}</span>
               </div>
               {/* Receiver Section */}
               <div className="mt-4 flex flex-col gap-2">
                 <span className="font-bold">TO</span>
-                <span className="text-sm font-semibold">
-                  {order?.consignee?.name}
-                </span>
+                <span className="text-sm font-semibold">{order?.consignee?.name}</span>
+                <span className="text-sm">{getAddressHandler(order?.consignee?.address)}</span>
                 <span className="text-sm">
-                  {getAddressHandler(order?.consignee?.address)}
-                </span>
-                <span className="text-sm">
-                  TEL:{" "}
-                  {getPhoneWithCountryCode(
-                    order?.consignee?.phone,
-                    order?.destinationCountry,
-                  )}
+                  TEL: {getPhoneWithCountryCode(order?.consignee?.phone, order?.destinationCountry)}
                 </span>
               </div>
             </div>
@@ -107,16 +113,10 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
                 </span>
               </span>
               <span className="text-sm font-semibold uppercase">
-                Total Box:{" "}
-                <span className="font-bold">
-                  {order?.itemsVendor?.length} BOX
-                </span>
+                Total Box: <span className="font-bold">{order?.itemsVendor?.length} BOX</span>
               </span>
               <span className="text-sm font-semibold uppercase">
-                Weight:{" "}
-                <span className="font-bold">
-                  {order?.totalChargeableWeight || 0} KGS
-                </span>
+                Weight: <span className="font-bold">{order?.totalChargeableWeight || 0} KGS</span>
               </span>
               <span className="text-sm font-semibold uppercase">
                 Carrier: <span className="font-bold">COURIER</span>
@@ -133,47 +133,29 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <th className="border p-2">CUSTOM COMMODITY CODE</th>
                   <th className="border p-2">UNIT TYPE</th>
                   <th className="border p-2">QTY</th>
-                  <th className="border p-2">
-                    UNIT VALUE ({invoiceDetails?.currency})
-                  </th>
-                  <th className="border p-2">
-                    SUB TOTAL ({invoiceDetails?.currency})
-                  </th>
+                  <th className="border p-2">UNIT VALUE ({invoiceDetails?.currency})</th>
+                  <th className="border p-2">SUB TOTAL ({invoiceDetails?.currency})</th>
                 </tr>
               </thead>
               <tbody>
                 {Object.keys(packageInfo?.items)?.map((value, index) => {
-                  const details: IPackageInvoiceItem[] =
-                    packageInfo?.items?.[value];
+                  const details: IPackageInvoiceItem[] = packageInfo?.items?.[value];
                   return (
                     <>
                       <tr key={index + "box"} className="">
-                        <td
-                          colSpan={7}
-                          className="border text-center p-2 font-bold"
-                        >
+                        <td colSpan={7} className="border text-center p-2 font-bold">
                           BOX NO {value}
                         </td>
                       </tr>
                       {details?.map((invoiceItem, iKey) => {
                         return (
                           <tr key={iKey}>
-                            <td className="border p-2">
-                              {invoiceItem?.serialNumber}.
-                            </td>{" "}
-                            <td className="border p-2 uppercase">
-                              {invoiceItem?.particular}
-                            </td>{" "}
+                            <td className="border p-2">{invoiceItem?.serialNumber}.</td>{" "}
+                            <td className="border p-2 uppercase">{invoiceItem?.particular}</td>{" "}
                             <td className="border p-2"></td>
-                            <td className="border p-2">
-                              {invoiceItem?.unitType}
-                            </td>{" "}
-                            <td className="border p-2 text-center">
-                              {invoiceItem?.quantity}
-                            </td>{" "}
-                            <td className="border p-2  text-right">
-                              {invoiceItem?.unitRate}
-                            </td>{" "}
+                            <td className="border p-2">{invoiceItem?.unitType}</td>{" "}
+                            <td className="border p-2 text-center">{invoiceItem?.quantity}</td>{" "}
+                            <td className="border p-2  text-right">{invoiceItem?.unitRate}</td>{" "}
                             <td className="border p-2  text-right">
                               {invoiceItem?.unitRate * invoiceItem?.quantity}
                             </td>
@@ -187,9 +169,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <td className="border p-2" colSpan={4}>
                     Total
                   </td>
-                  <td className="border p-2  text-center">
-                    {packageInfo?.totalQty}
-                  </td>
+                  <td className="border p-2  text-center">{packageInfo?.totalQty}</td>
                   <td className="border p-2"></td>
                   <td className="border p-2  text-right">
                     {invoiceDetails?.currency} {packageInfo?.totalPrice}
@@ -200,8 +180,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
           </div>{" "}
           {/* Amount in Words */}
           <p className="mt-2 text-sm font-semibold uppercase">
-            IN WORDS: {invoiceDetails?.currency}{" "}
-            {toWords(packageInfo?.totalPrice)} only
+            IN WORDS: {invoiceDetails?.currency} {toWords(packageInfo?.totalPrice)} only
           </p>
           {/* Notes Section */}
           <div className="mt-4 flex flex-col gap-2 text-sm">

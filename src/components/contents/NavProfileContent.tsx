@@ -33,19 +33,18 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
         {userDetails?.displayPicture && (
           <div
             className={
-              "relative  h-20 w-20 max-h-20 max-w-20 rounded-full bg-ash-100"
+              "relative h-20 w-20 rounded-full bg-ash-100 overflow-hidden flex items-center justify-center"
             }
           >
             <ViewFile
+              canPreview={false}
               name={[userDetails?.displayPicture]}
-              className={
-                "sm:max-w-20 sm:max-h-20 max-h-28 max-w-28 rounded-full object-cover"
-              }
+              className={"h-full w-full object-cover"}
             />
             {isVerified && (
               <div
                 className={
-                  "absolute sm:bottom-[0px] bottom-1 right-1 bg-green-500 shadow-lg text-white rounded-full p-1 border-2 border-white"
+                  "absolute sm:bottom-0 bottom-1 right-1 bg-green-500 shadow-lg text-white rounded-full p-1 border-2 border-white"
                 }
               >
                 <CheckIcon className={"text-xs"} />
@@ -60,9 +59,7 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
           <span className={"text-sm text-gray-500"}>{userDetails?.email}</span>
           <div
             onClick={() => setEditProfile(true)}
-            className={
-              "flex cursor-pointer items-center gap-1 text-sm text-blue-600"
-            }
+            className={"flex cursor-pointer items-center gap-1 text-sm text-blue-600"}
           >
             <EditIcon />
             <span>Edit Profile</span>
@@ -108,9 +105,7 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
           </div>
         )}
       </div>
-      {isEditProfile && (
-        <EditUserProfile onClose={() => setEditProfile(false)} />
-      )}
+      {isEditProfile && <EditUserProfile onClose={() => setEditProfile(false)} />}
     </div>
   );
 }

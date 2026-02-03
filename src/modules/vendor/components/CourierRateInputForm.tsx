@@ -128,12 +128,14 @@ const CourierRateInputForm = ({
               disabled={viewOnly}
               name={`${formIndexName}.estimatedDeliveryTimeMin`}
               placeholder="Min"
+              integerOnly
             />
             <MyInput
               inputType="number"
               disabled={viewOnly}
               name={`${formIndexName}.estimatedDeliveryTimeMax`}
               placeholder="Max"
+              integerOnly
             />
           </div>
         </div>
