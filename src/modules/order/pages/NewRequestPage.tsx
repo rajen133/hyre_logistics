@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   TransitTimeIcon,
   StarIcon,
@@ -88,7 +88,10 @@ function NewRequestPage() {
 function BiddingList({ isSearched }: { isSearched?: boolean }) {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
-  const [selectedBidKey, setSelectedBidKey] = useState<string | null>(null);
+  const [selectedRateId, setSelectedRateId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rateParam = searchParams.get(QueryNames.RATE) || "";
+  const prevCountryRef = useRef<{ source?: string; destination?: string }>({});
   const [restrictedGroups, setRestrictedGroups] = useState<
     {
       groupId?: string;
@@ -113,7 +116,6 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     const totalCharge = bid?.deliveryOptions?.totalCharge ?? "charge";
     return `${vendorId}-${deliveryTypeId}-${minKg}-${maxKg}-${totalCharge}`;
   };
-  const selectedBid = biddingLists?.find((e) => getBidKey(e) === selectedBidKey);
   const getCourierRateId = (bid?: Partial<IBidding>) => {
     if (!bid) return "";
     return (
@@ -127,6 +129,12 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
       ""
     );
   };
+  const getRateId = (bid?: Partial<IBidding>) =>
+    getCourierRateId(bid) ||
+    (bid as any)?._id ||
+    `${bid?.vendor?._id || "vendor"}-${bid?.deliveryOptions?.deliveryType?._id || "delivery"}` ||
+    getBidKey(bid);
+  const selectedBid = biddingLists?.find((e) => getRateId(e) === selectedRateId);
   const normalizeRestrictedGroups = (data: any) => {
     if (!data) return [];
     const rawList = Array.isArray(data)
@@ -152,6 +160,26 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
   };
   const selectedCourierRateId = selectedBid ? getCourierRateId(selectedBid) : "";
 
+  const updateSearchParams = (updates: Record<string, string | null | undefined>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(updates).forEach(([key, value]) => {
+          if (!value) {
+            next.delete(key);
+          } else {
+            next.set(key, value);
+          }
+        });
+        if (next.toString() === prev.toString()) {
+          return prev;
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
   useEffect(() => {
     if (isSearched) {
       getBiddingHandler(
@@ -167,17 +195,53 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     values?.itemsCustomer?.[0]?.weight,
   ]);
   useEffect(() => {
-    if (!selectedBidKey && values?.vendor && values?.deliveryType) {
+    if (!selectedRateId && values?.vendor && values?.deliveryType) {
       const fallbackBid = biddingLists?.find(
         (bid) =>
           bid?.vendor?._id === values?.vendor &&
           bid?.deliveryOptions?.deliveryType?._id === values?.deliveryType
       );
       if (fallbackBid) {
-        setSelectedBidKey(getBidKey(fallbackBid));
+        setSelectedRateId(getRateId(fallbackBid));
       }
     }
-  }, [biddingLists, selectedBidKey, values?.vendor, values?.deliveryType]);
+  }, [biddingLists, selectedRateId, values?.vendor, values?.deliveryType]);
+  useEffect(() => {
+    if (!values?.sourceCountry && !values?.destinationCountry) return;
+    const prev = prevCountryRef.current;
+    const sourceChanged = prev.source && prev.source !== values?.sourceCountry;
+    const destinationChanged = prev.destination && prev.destination !== values?.destinationCountry;
+    if (sourceChanged || destinationChanged) {
+      setSelectedRateId(null);
+      updateSearchParams({
+        [QueryNames.RATE]: null,
+      });
+    }
+    prevCountryRef.current = {
+      source: values?.sourceCountry,
+      destination: values?.destinationCountry,
+    };
+  }, [values?.sourceCountry, values?.destinationCountry]);
+  useEffect(() => {
+    if (!rateParam) return;
+    const matchedBid = biddingLists?.find((bid) => getRateId(bid) === rateParam);
+    if (matchedBid) {
+      setSelectedRateId(getRateId(matchedBid));
+      return;
+    }
+    if (selectedRateId) {
+      setSelectedRateId(null);
+    }
+    updateSearchParams({
+      [QueryNames.RATE]: null,
+    });
+  }, [rateParam, biddingLists]);
+  useEffect(() => {
+    if (!selectedRateId) return;
+    updateSearchParams({
+      [QueryNames.RATE]: selectedRateId,
+    });
+  }, [selectedRateId]);
   useEffect(() => {
     const fetchRestrictedItems = async () => {
       if (!selectedCourierRateId) {
@@ -210,11 +274,11 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
           biddingLists?.map((e, key) => (
             <VendorCard
               onClick={async () => {
-                setSelectedBidKey(getBidKey(e));
+                setSelectedRateId(getRateId(e));
                 await setFieldValue("vendor", e?.vendor?._id);
                 await setFieldValue("deliveryType", e?.deliveryOptions?.deliveryType?._id);
               }}
-              isSelected={getBidKey(e) === selectedBidKey}
+              isSelected={getRateId(e) === selectedRateId}
               details={e}
               key={key}
             />
@@ -307,6 +371,27 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
 function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSearch?: any }) {
   const { getBiddingHandler } = useContext(OrderContext);
   const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const [, setSearchParams] = useSearchParams();
+
+  const updateSearchParams = (updates: Record<string, string | null | undefined>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(updates).forEach(([key, value]) => {
+          if (!value) {
+            next.delete(key);
+          } else {
+            next.set(key, value);
+          }
+        });
+        if (next.toString() === prev.toString()) {
+          return prev;
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
 
   const onSearch = async () => {
     setSearch(true);
@@ -320,6 +405,13 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
     values?.itemsCustomer?.length > 0 &&
     values?.itemsCustomer?.[0]?.description &&
     values?.itemsCustomer?.[0]?.weight;
+
+  // useEffect(() => {
+  //   updateSearchParams({
+  //     [QueryNames.SOURCE]: values?.sourceCountry || null,
+  //     [QueryNames.DESTINATION]: values?.destinationCountry || null,
+  //   });
+  // }, [values?.sourceCountry, values?.destinationCountry]);
   return (
     <div className={"flex flex-col gap-4"}>
       {/*  selection of country and weight*/}

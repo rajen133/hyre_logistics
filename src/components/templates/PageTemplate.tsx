@@ -9,7 +9,7 @@ interface IProps {
   haveActiveInactiveSwitch?: boolean;
   backLink?: string;
   titleRightChildren?: React.ReactElement;
-  children: React.ReactElement;
+  children: React.ReactNode;
   showNav?: boolean;
   isMobileView?: boolean;
   transparentPage?: boolean;
@@ -26,7 +26,9 @@ function PageTemplate({
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
     <div
-      className={`flex flex-col h-full pt-5  px-5 gap-5 overflow-scroll hide-scrollbar ${transparentPage ? "bg-transparent" : "bg-white"} rounded-3xl`}
+      className={`flex flex-col h-full pt-5  px-5 gap-5 overflow-scroll hide-scrollbar ${
+        transparentPage ? "bg-transparent" : "bg-white"
+      } rounded-3xl`}
     >
       {(title || backLink) && (
         <div className={"flex items-center justify-between select-none"}>
@@ -47,9 +49,7 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div className={` h-full overflow-y-scroll sm:pb-0 pb-2 hide-scrollbar`}>
-        {children}
-      </div>
+      <div className={` h-full overflow-y-scroll sm:pb-0 pb-2 hide-scrollbar`}>{children}</div>
     </div>
   );
 }
