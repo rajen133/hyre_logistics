@@ -1,6 +1,6 @@
 export enum FITTab {
-  ORDER = "Order",
-  PARCELS = "Parcel",
-  INVOICE = "Invoice",
-  SOURCE_COUNTRY = "Source Country",
+  ORDER = "ORDER",
+  PARCELS = "PARCELS",
+  INVOICE = "INVOICE",
+  SOURCE_COUNTRY = "SOURCE_COUNTRY",
 }
