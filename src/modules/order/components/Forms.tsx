@@ -327,7 +327,7 @@ const VendorPackageTable = ({ insert, remove }) => {
                   placeholder={
                     "Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
                   }
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`itemsVendor.${index}.description`}
                 />
               </td>
@@ -335,14 +335,14 @@ const VendorPackageTable = ({ insert, remove }) => {
                 <MyInput
                   placeholder={"Select commodities"}
                   name={`itemsVendor.${index}.commodity`}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   inputType={"select"}
                   options={commodityOptions}
                 />
               </td>
               <td className={"min-w-[100px]"}>
                 <MyInput
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   inputType={"number"}
                   name={`itemsVendor.${index}.length`}
                   placeholder={"0.00"}
@@ -350,7 +350,7 @@ const VendorPackageTable = ({ insert, remove }) => {
               </td>
               <td className={"min-w-[100px]"}>
                 <MyInput
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   inputType={"number"}
                   name={`itemsVendor.${index}.breadth`}
                   placeholder={"0.00"}
@@ -358,7 +358,7 @@ const VendorPackageTable = ({ insert, remove }) => {
               </td>
               <td className={"min-w-[100px]"}>
                 <MyInput
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   inputType={"number"}
                   name={`itemsVendor.${index}.height`}
                   placeholder={"0.00"}
@@ -366,7 +366,7 @@ const VendorPackageTable = ({ insert, remove }) => {
               </td>
               <td className={"min-w-[100px]"}>
                 <MyInput
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`itemsVendor.${index}.weight`}
                   inputType={"number"}
                   placeholder={"0.00"}
@@ -499,32 +499,41 @@ export function InvoiceForm() {
       <div className={"flex flex-col gap-2 w-full"}>
         <div className={"grid grid-cols-5 gap-x-5 gap-y-2"}>
           <MyInput
-            inputSize={"middle"}
+            inputSize={"large"}
             name={`invoice.invoiceNumber`}
             placeholder={"Enter invoice number"}
             label={"Invoice Number"}
           />
           <MyInput
-            inputSize={"middle"}
+            inputSize={"large"}
             inputType={"date"}
             name={`invoice.invoiceDate`}
             label={"Invoice Date"}
           />
           <MyInput
-            inputSize={"middle"}
+            inputSize={"large"}
             placeholder={"Enter reference number"}
             name={`invoice.referenceNumber`}
             label={"Reference Number"}
             inputType={"number"}
           />
           <MyInput
-            inputSize={"middle"}
+            inputSize={"large"}
+            placeholder={"Select currency"}
+            options={getCurrencyOptions()}
+            inputType={"select"}
+            name={`invoice.currency`}
+            label={"Currency"}
+          />
+          <MyInput
+            inputSize={"large"}
             name={`invoice.shipmentValue`}
             placeholder={"Enter shipment value"}
             label={"Shipment Value"}
+            inputType={"number"}
           />
           <MyInput
-            inputSize={"middle"}
+            inputSize={"large"}
             inputType={"select"}
             options={[
               {
@@ -540,16 +549,9 @@ export function InvoiceForm() {
             name={`invoice.invoiceType`}
             label={"Invoice Type"}
           />
+
           <MyInput
-            inputSize={"middle"}
-            placeholder={"Select currency"}
-            options={getCurrencyOptions()}
-            inputType={"select"}
-            name={`invoice.currency`}
-            label={"Currency"}
-          />
-          <MyInput
-            inputSize={"middle"}
+            inputSize={"large"}
             inputType={"select"}
             options={getINCOTerms()}
             placeholder={"Enter INCO terms"}
@@ -558,7 +560,7 @@ export function InvoiceForm() {
           />
           <div className={"col-span-3"}>
             <MyInput
-              inputSize={"middle"}
+              inputSize={"large"}
               placeholder={"Enter invoice note"}
               name={`invoice.note`}
               label={"Note"}
@@ -636,7 +638,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
                     label: e?.serialNumber,
                     value: e?.serialNumber,
                   }))}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   inputType={"select"}
                   name={`invoice.items.${index}.packageNumber`}
                   isRequired
@@ -645,7 +647,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
               <td className={"min-w-[100px] "}>
                 <MyInput
                   placeholder={"SR. No."}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`invoice.items.${index}.serialNumber`}
                   isRequired
                 />
@@ -653,14 +655,14 @@ const InvoiceItemTable = ({ remove, insert }) => {
               <td className={"min-w-[200px] "}>
                 <MyInput
                   placeholder={"Description"}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`invoice.items.${index}.particular`}
                 />
               </td>
               <td className={"min-w-[100px] "}>
                 <MyInput
                   placeholder={"Code"}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`invoice.items.${index}.HS_CODE`}
                 />
               </td>
@@ -669,7 +671,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
                   placeholder={"unit"}
                   inputType={"select"}
                   options={getUnitOptions()}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`invoice.items.${index}.unitType`}
                 />
               </td>
@@ -677,7 +679,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
                 <MyInput
                   placeholder={"0"}
                   inputType={"number"}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`invoice.items.${index}.quantity`}
                 />
               </td>
@@ -685,7 +687,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
                 <MyInput
                   placeholder={"0.00"}
                   inputType={"number"}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   name={`invoice.items.${index}.unitWeight`}
                 />
               </td>
@@ -695,7 +697,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
               <td className={"min-w-[100px]"}>
                 <MyInput
                   placeholder={"0.00"}
-                  inputSize={"middle"}
+                  inputSize={"large"}
                   inputType={"number"}
                   name={`invoice.items.${index}.unitRate`}
                 />
@@ -919,7 +921,7 @@ export const SourceDestinationCountryForm = ({
       />
       {!onlyCountry && (
         <MyInput
-          inputSize={"middle"}
+          inputSize={"large"}
           label={!hideLabel && "Delivery type"}
           name={"deliveryType"}
           inputType={"select"}
@@ -990,7 +992,7 @@ export const ExtraChargesForm = () => {
               render: (values, record, index) => {
                 return (
                   <MyInput
-                    inputSize={"middle"}
+                    inputSize={"large"}
                     name={`charges.${index}.title`}
                     isRequired
                     placeholder={"Enter title"}
@@ -1006,7 +1008,7 @@ export const ExtraChargesForm = () => {
                   <div className={""}>
                     <MyInput
                       placeholder={"Enter description"}
-                      inputSize={"middle"}
+                      inputSize={"large"}
                       name={`charges.${index}.description`}
                     />
                   </div>
@@ -1022,7 +1024,7 @@ export const ExtraChargesForm = () => {
                     <MyInput
                       placeholder={"0.00"}
                       inputType={"number"}
-                      inputSize={"middle"}
+                      inputSize={"large"}
                       name={`charges.${index}.amount`}
                     />
                   </div>
