@@ -67,6 +67,7 @@ export enum QueryNames {
   "STATUS" = "status",
   "ID" = "id",
   "MESSAGE" = "message",
+  "SEARCH" = "search",
   "RATE" = "rate",
   ACTIVITY_ID = "activity_id",
   ORDER_ID = "order_id",

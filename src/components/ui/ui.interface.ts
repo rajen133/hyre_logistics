@@ -34,6 +34,7 @@ export interface IInput extends FormikInputType {
   addonAfter?: string;
   disabled?: boolean;
   allowHalfStepOnly?: boolean; // only allow .5 after decimal
+  integerOnly?: boolean; // restrict number input to integers
   radioOptions?: { label: string; value: any }[];
 }
 
