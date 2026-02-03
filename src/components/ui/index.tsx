@@ -9,6 +9,7 @@ import MyConfirm from "./MyConfirm";
 import MyFile from "./MyFile";
 import MySegmented from "./MySegmented";
 import MyVirtualizeTable from "./MyVirtualizeTable";
+import TableActionMenu from "./TableActionMenu";
 
 export {
   MyModal,
@@ -22,4 +23,5 @@ export {
   MyFile,
   MySegmented,
   MyVirtualizeTable,
+  TableActionMenu,
 };

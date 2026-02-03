@@ -128,23 +128,17 @@ const CourierRateInputForm = ({
               disabled={viewOnly}
               name={`${formIndexName}.estimatedDeliveryTimeMin`}
               placeholder="Min"
+              integerOnly
             />
             <MyInput
               inputType="number"
               disabled={viewOnly}
               name={`${formIndexName}.estimatedDeliveryTimeMax`}
               placeholder="Max"
+              integerOnly
             />
           </div>
         </div>
-        <MyInput
-          inputType="number"
-          disabled={viewOnly}
-          name={`${formIndexName}.perPackageMaxWeight`}
-          label="Max. weight per package (KG)"
-          isRequired
-          placeholder="eg: 21"
-        />
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-sm">Restricted Groups</span>

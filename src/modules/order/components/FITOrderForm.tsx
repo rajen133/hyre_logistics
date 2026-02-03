@@ -18,8 +18,9 @@ function FitOrderForm() {
   const isConsigneeValid = !errors?.consignee;
   const isShipperValid = !errors?.shipper;
 
-  let { isConsigneeEditable, isShipperEditable, canEditPackages } =
-    getEditableFields(values?.status);
+  let { isConsigneeEditable, isShipperEditable, canEditPackages } = getEditableFields(
+    values?.status
+  );
   if (!values?._id) {
     canEditPackages = true;
     isShipperEditable = true;
@@ -28,54 +29,46 @@ function FitOrderForm() {
 
   return (
     <div className={"grid grid-cols-3 gap-5 h-full w-full overflow-scroll "}>
-      <div
-        className={
-          "col-span-2 flex flex-col gap-3 w-full h-full  overflow-scroll"
-        }
-      >
+      <div className={"col-span-2 flex flex-col gap-3 w-full h-full  overflow-scroll"}>
         {/*  Order details*/}
         <div className={"bg-white p-4 flex flex-col gap-4 rounded-3xl"}>
           <span className={"text-base font-semibold"}>Order Details</span>
           <div className={"grid grid-cols-3 gap-4"}>
             <MyInput
-              inputSize={"middle"}
+              inputSize={"large"}
               inputType={"date"}
               label={"Booked Date"}
               name={"bookedDate"}
             />
             <MyInput
-              inputSize={"middle"}
+              inputSize={"large"}
               inputType={"text"}
               placeholder={"Enter tracking id"}
               label={"Tracking ID"}
               name={"trackingID"}
             />
             <MyInput
-              inputSize={"middle"}
+              inputSize={"large"}
               inputType={"text"}
               label={"Forwarding No."}
               placeholder={"Enter forwarding no."}
               name={"forwardingNumber"}
             />
             <MyInput
-              inputSize={"middle"}
+              inputSize={"large"}
               inputType={"text"}
               label={"Service Provider"}
               placeholder={"Enter service provider"}
               name={"serviceProvider"}
             />
             <MyInput
-              inputSize={"middle"}
+              inputSize={"large"}
               placeholder={"Enter carrier"}
               label={"Carrier"}
               name={"carrier"}
             />
             <div className={"pt-8"}>
-              <MyInput
-                inputType={"checkbox"}
-                label={"Is DOX?"}
-                name={"isDox"}
-              />
+              <MyInput inputType={"checkbox"} label={"Is DOX?"} name={"isDox"} />
             </div>
           </div>
         </div>
@@ -94,18 +87,14 @@ function FitOrderForm() {
                   <SourceDestinationCountryForm />
                 </div>
                 <div className={"flex flex-col gap-2"}>
-                  <span className={"text-base font-semibold"}>
-                    Shipper/Sender
-                  </span>
+                  <span className={"text-base font-semibold"}>Shipper/Sender</span>
                   <ManageShipperDetails />
                 </div>
               </>
             )}
             {isConsigneeEditable && (
               <div className={"flex flex-col gap-2"}>
-                <span className={"text-base font-semibold"}>
-                  Receiver/Consignee
-                </span>
+                <span className={"text-base font-semibold"}>Receiver/Consignee</span>
                 <ManageConsigneeDetails />
               </div>
             )}
@@ -117,10 +106,7 @@ function FitOrderForm() {
         <FITReceiptDetails />
 
         <div className={"flex flex-col"}>
-          {[
-            !isShipperValid && "Shipper is required",
-            !isConsigneeValid && "Receiver is required",
-          ]
+          {[!isShipperValid && "Shipper is required", !isConsigneeValid && "Receiver is required"]
             ?.filter((e) => e)
             ?.map((e, key) => (
               <span key={key} className={"text-red-500 text-xs"}>
@@ -129,12 +115,7 @@ function FitOrderForm() {
             ))}
         </div>
         <div>
-          <MyButton
-            block
-            className={"rounded-full"}
-            name={"Confirm"}
-            htmlType={"submit"}
-          />
+          <MyButton block className={"rounded-full"} name={"Confirm"} htmlType={"submit"} />
         </div>
       </div>
     </div>

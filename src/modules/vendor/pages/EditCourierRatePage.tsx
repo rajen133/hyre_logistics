@@ -23,9 +23,6 @@ function EditCourierRatePage() {
         centered: true,
         okText: "Update",
         cancelText: "Cancel",
-        okButtonProps: {
-          className: `!bg-[#1677ff] !border-[#1677ff] !text-white hover:!bg-[#4096ff] hover:!border-[#4096ff]`,
-        },
         onOk: () => resolve(true),
         onCancel: () => resolve(false),
       });
