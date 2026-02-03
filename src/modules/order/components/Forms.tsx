@@ -622,6 +622,10 @@ const InvoiceItemTable = ({ remove, insert }) => {
     "Unit Rate",
     "Actions",
   ];
+  const packageNumbersKey =
+    values?.invoice?.items?.map((item) => item?.packageNumber ?? "").join("|") || "";
+  const vendorSerialKey =
+    values?.itemsVendor?.map((item) => item?.serialNumber ?? "").join("|") || "";
   return useMemo(() => {
     return (
       <MyVirtualizeTable
@@ -738,7 +742,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
         }}
       />
     );
-  }, [values?.invoice?.items]);
+  }, [values?.invoice?.items?.length, packageNumbersKey, vendorSerialKey]);
 };
 
 export function ManageConsigneeDetails() {
