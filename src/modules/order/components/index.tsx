@@ -1,12 +1,11 @@
 import TimelineComponent from "./TimelineComponent";
-import BillingDetailsComponent, {
-  BillingAmountDetails,
-} from "./BillingDetailsComponent";
+import BillingDetailsComponent, { BillingAmountDetails } from "./BillingDetailsComponent";
 import PackageEditComponent from "./PackageEditComponent";
-import FITOrderForm from "./FITOrderForm";
+import FITOrderPage from "./FITOrderPage";
 import RatingComponent from "./RatingComponent";
 import VendorAndTripDetailsComponent from "./VendorAndTripDetailsComponent";
 import RestrictedItemsDrawer from "./RestrictedItemsDrawer";
+import FITEditContainer from "./FITEditContainer";
 
 export * from "./Forms";
 export {
@@ -16,6 +15,7 @@ export {
   TimelineComponent,
   BillingDetailsComponent,
   PackageEditComponent,
-  FITOrderForm,
+  FITOrderPage,
+  FITEditContainer,
   RestrictedItemsDrawer,
 };

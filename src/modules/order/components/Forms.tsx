@@ -208,7 +208,13 @@ export function PickupAgentForm() {
   );
 }
 
-export function PackageBulkForm({ fieldName = "itemsVendor" }: { fieldName: string }) {
+export function PackageBulkForm({
+  fieldName = "itemsVendor",
+  isEdit,
+}: {
+  fieldName: string;
+  isEdit?: boolean;
+}) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
   const stats = useMemo(() => {
@@ -265,7 +271,7 @@ export function PackageBulkForm({ fieldName = "itemsVendor" }: { fieldName: stri
                 </div>
               </div>
             </div>
-            <div className={"overflow-x-scroll h-[200px]"}>
+            <div className={`overflow-x-scroll ${isEdit ? "h-[300px]" : "h-[200px]"}`}>
               <VendorPackageTable insert={insert} remove={remove} />
             </div>
             {values?.[fieldName]?.length < 1 && (
@@ -932,7 +938,7 @@ export const SourceDestinationCountryForm = ({
   );
 };
 
-export const FITReceiptDetails = () => {
+export const FITReceiptDetails = ({ isEdit }: { isEdit?: boolean }) => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>({});
   const DownIcon = getIconsHandler(AppIconType.DOWN);
@@ -942,6 +948,8 @@ export const FITReceiptDetails = () => {
   const totalWeight = useMemo(() => {
     return calculatePackageWeight(values?.itemsVendor);
   }, [values?.itemsVendor]);
+
+  const showReceiptForEdit = isEdit ? true : showReceipt;
   useEffect(() => {
     if (!values?.deliveryType) return;
     if (!showReceipt) return;
@@ -960,14 +968,16 @@ export const FITReceiptDetails = () => {
 
   return (
     <>
-      <div
-        className={"flex items-center gap-2 cursor-pointer text-black text-sm select-none"}
-        onClick={() => setReceipt((e) => !e)}
-      >
-        <DownIcon />
-        <span>View receipt</span>
-      </div>
-      {showReceipt && (
+      {!isEdit && (
+        <div
+          className={"flex items-center gap-2 cursor-pointer text-black text-sm select-none"}
+          onClick={() => setReceipt((e) => !e)}
+        >
+          <DownIcon />
+          <span>View receipt</span>
+        </div>
+      )}
+      {showReceiptForEdit && (
         <div className={`bg-white rounded-3xl p-4 flex flex-col gap-4`}>
           <div className={"font-semibold text-base"}>Receipt</div>
           <BillingAmountDetails charge={freightCharge} additionalCharge={values?.charges} />
@@ -1201,5 +1211,47 @@ export const ApplyCouponForm = ({
         );
       }}
     </Formik>
+  );
+};
+
+export const OrderForm = () => {
+  return (
+    <div className="bg-white p-4 flex flex-col gap-4 rounded-3xl">
+      <span className="text-base font-semibold">Order Details</span>
+
+      <div className="grid grid-cols-3 gap-4">
+        <MyInput inputSize="middle" inputType="date" label="Booked Date" name="bookedDate" />
+
+        <MyInput
+          inputSize="middle"
+          inputType="text"
+          placeholder="Enter tracking id"
+          label="Tracking ID"
+          name="trackingID"
+        />
+
+        <MyInput
+          inputSize="middle"
+          inputType="text"
+          label="Forwarding No."
+          placeholder="Enter forwarding no."
+          name="forwardingNumber"
+        />
+
+        <MyInput
+          inputSize="middle"
+          inputType="text"
+          label="Service Provider"
+          placeholder="Enter service provider"
+          name="serviceProvider"
+        />
+
+        <MyInput inputSize="middle" placeholder="Enter carrier" label="Carrier" name="carrier" />
+
+        <div className="pt-8">
+          <MyInput inputType="checkbox" label="Is DOX?" name="isDox" />
+        </div>
+      </div>
+    </div>
   );
 };
