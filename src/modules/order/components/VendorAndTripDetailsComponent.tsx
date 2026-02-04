@@ -23,8 +23,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   const { isUser, isAdmin } = useAuthorization();
   const showUserDetails = !isUser && !details?.isFIT && isAuthenticated;
   const showParcelInfo = !details?.isFIT && isAuthenticated;
-  const showPickupAgentInfo =
-    details?.pickupAgent?.name || details?.pickupAgent?.vendor?.legalName;
+  const showPickupAgentInfo = details?.pickupAgent?.name || details?.pickupAgent?.vendor?.legalName;
   const showOrderDetails = !isUser && isAuthenticated;
   const showInvoiceDetails = !isUser && isAuthenticated;
   return (
@@ -32,9 +31,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div className="flex flex-col items-start gap-1">
-          <span className="text-xs text-gray-400 tracking-wide">
-            WAYBILL NUMBER
-          </span>
+          <span className="text-xs text-gray-400 tracking-wide">WAYBILL NUMBER</span>
           <MyButton
             onClick={() => {
               navigator.clipboard.writeText(details?.wayBillNumber);
@@ -64,10 +61,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         <div className={"flex flex-col gap-1 "}>
           <div className={"flex items-center justify-between"}>
             <span className="text-base font-semibold">Pickup Details</span>
-            <PackageEditComponent
-              editType={"pickupDetails"}
-              details={details}
-            />
+            <PackageEditComponent editType={"pickupDetails"} details={details} />
           </div>
           <div className="grid grid-cols-2 text-sm text-gray-700">
             <div>
@@ -81,10 +75,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
             <div>
               <span className="text-xs text-gray-400">Contact</span>
               <div>
-                {getPhoneWithCountryCode(
-                  details?.shipper?.phone,
-                  details?.sourceCountry,
-                ) || "N/A"}
+                {getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry) || "N/A"}
               </div>
             </div>
             <div>
@@ -98,18 +89,12 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           </div>
           {/* Parcel Info */}
           {showParcelInfo && (
-            <div
-              className={"flex items-center gap-2 border p-2 rounded-md mt-2"}
-            >
+            <div className={"flex items-center gap-2 border p-2 rounded-md mt-2"}>
               <div className={"bg-ash-50 rounded-full p-1 text-red-500"}>
                 <ParcelIcon />
               </div>
               <div className={"flex items-center gap-2"}>
-                <span>
-                  {details?.itemsCustomer
-                    ?.map((e) => e?.description)
-                    .join(", ")}
-                </span>
+                <span>{details?.itemsCustomer?.map((e) => e?.description).join(", ")}</span>
                 <div className="text-xs text-gray-400">
                   Approx. weight: {details?.itemsCustomer?.[0]?.weight} K.G.
                 </div>
@@ -166,7 +151,13 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           name={{
             first: details?.shipper?.name,
           }}
-          title={`${details?.shipper?.address}, ${[details?.shipper?.landmark, getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry), details?.shipper?.email]?.filter((e) => e)?.join(" , ")} `}
+          title={`${details?.shipper?.address}, ${[
+            details?.shipper?.landmark,
+            getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry),
+            details?.shipper?.email,
+          ]
+            ?.filter((e) => e)
+            ?.join(" , ")} `}
         />
       </div>
       {/* Receiver details */}
@@ -179,7 +170,16 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           name={{
             first: details?.consignee?.name,
           }}
-          title={`${getAddressHandler(details?.consignee?.address)}, ${[getPhoneWithCountryCode(details?.consignee?.phone, details?.destinationCountry), getPhoneWithCountryCode(details?.consignee?.secondaryPhone, details?.destinationCountry), details?.consignee?.email]?.filter((e) => e)?.join(" , ")} `}
+          title={`${getAddressHandler(details?.consignee?.address)}, ${[
+            getPhoneWithCountryCode(details?.consignee?.phone, details?.destinationCountry),
+            getPhoneWithCountryCode(
+              details?.consignee?.secondaryPhone,
+              details?.destinationCountry
+            ),
+            details?.consignee?.email,
+          ]
+            ?.filter((e) => e)
+            ?.join(" , ")} `}
         />
       </div>
       {/* Pickup agent details */}
@@ -191,11 +191,16 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           </div>
           <UserProfileCard
             name={{
-              first:
-                details?.pickupAgent?.vendor?.legalName ||
-                details?.pickupAgent?.vendor?.name,
+              first: details?.pickupAgent?.vendor?.legalName || details?.pickupAgent?.vendor?.name,
             }}
-            title={`${[details?.pickupAgent?.name, details?.pickupAgent?.phone, details?.pickupAgent?.email, details?.pickupAgent?.remarks]?.filter((e) => e)?.join(" , ")} `}
+            title={`${[
+              details?.pickupAgent?.name,
+              details?.pickupAgent?.phone,
+              details?.pickupAgent?.email,
+              details?.pickupAgent?.remarks,
+            ]
+              ?.filter((e) => e)
+              ?.join(" , ")} `}
           />
         </div>
       )}
@@ -218,7 +223,20 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
             </div>
             <div>
               <span className="text-xs text-gray-400">Forwarding No.</span>
-              <div>{details?.forwardingNumber || "N/A"}</div>
+              <div>
+                {details?.forwardingLink ? (
+                  <a
+                    href={details.forwardingLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className=" text-blue-600 no-underline hover:underline hover:text-blue-800"
+                  >
+                    {details?.forwardingNumber || "N/A"}
+                  </a>
+                ) : (
+                  <span>{details?.forwardingNumber || "N/A"}</span>
+                )}
+              </div>
             </div>
             <div>
               <span className="text-xs text-gray-400">Service Provider</span>
@@ -285,9 +303,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
       </div>
       {/* Courier Company */}
       <div>
-        <span className="text-base font-semibold mb-2 block">
-          Courier Company
-        </span>
+        <span className="text-base font-semibold mb-2 block">Courier Company</span>
         <div className="flex items-center gap-4">
           <div className="h-10 w-10 flex items-center justify-center rounded-md overflow-hidden">
             <ViewFile
@@ -297,9 +313,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
             />
           </div>
           <div className="flex flex-col">
-            <span className="text-xs text-red-500">
-              {details?.deliveryType?.name}
-            </span>
+            <span className="text-xs text-red-500">{details?.deliveryType?.name}</span>
             <UserProfileCard
               link={
                 isAdmin && {

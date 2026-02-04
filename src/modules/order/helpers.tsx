@@ -32,6 +32,7 @@ export const FITFormik = {
       trackingID: values?.trackingID,
       vendor: values?.vendor?._id,
       forwardingNumber: values?.forwardingNumber,
+      forwardingLink: values?.forwardingLink,
       serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
       carrier: values?.carrier,
       isDox: values?.isDox || false,
