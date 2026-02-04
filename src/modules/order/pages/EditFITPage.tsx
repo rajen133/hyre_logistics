@@ -57,7 +57,7 @@ function EditFITPage() {
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-5 h-full w-full "}>
-          <FITOrderForm />
+          <FITOrderForm ID={ID} />
         </Form>
       </Formik>
     </PageTemplate>
