@@ -954,12 +954,24 @@ export const FITReceiptDetails = () => {
   const [showReceipt, setReceipt] = useState(false);
   const { currentVendorId } = useAuthorization();
   const { getBillDetailsHandler } = useContext(OrderContext);
+
+  const isCreateMode = !values?._id;
   const totalWeight = useMemo(() => {
     return calculatePackageWeight(values?.itemsVendor);
   }, [values?.itemsVendor]);
   useEffect(() => {
-    if (!values?.deliveryType) return;
+    // create FIT & no delivery type with zero rate
+    if (isCreateMode && !values?.deliveryType) {
+      setFreightCharge({
+        baseCharge: 0,
+        freightCharge: 0,
+        orderAmount: 0,
+        appliedCouponId: undefined,
+      });
+    }
     if (!showReceipt) return;
+    if (!values?.deliveryType) return;
+
     (async () => {
       const data = await getBillDetailsHandler({
         vendor: currentVendorId || values?.vendor,
@@ -971,7 +983,7 @@ export const FITReceiptDetails = () => {
       });
       setFreightCharge(data);
     })();
-  }, [values?.deliveryType, totalWeight, showReceipt]);
+  }, [values?.deliveryType, totalWeight, showReceipt, isCreateMode]);
 
   return (
     <>
