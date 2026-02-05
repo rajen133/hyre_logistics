@@ -52,17 +52,18 @@ export const FITFormik = {
       ...InvoiceValues(values?.invoice),
     };
   },
-  validationSchema: yup
-    .object()
-    .shape({
-      sourceCountry: yup.string().required(" "),
-      destinationCountry: yup.string().required(" "),
-      deliveryType: yup.string().required(" "),
-      itemsVendor: yup.array().of(ItemValidationSchema),
-    })
-    .concat(ShipperValidationSchema)
-    .concat(ConsigneeValidationSchema)
-    .concat(ChargesValidationSchema),
+  validationSchema: () =>
+    yup
+      .object()
+      .shape({
+        sourceCountry: yup.string().required(" "),
+        destinationCountry: yup.string().required(" "),
+        deliveryType: yup.string().nullable().notRequired(),
+        itemsVendor: yup.array().of(ItemValidationSchema),
+      })
+      .concat(ShipperValidationSchema)
+      .concat(ConsigneeValidationSchema)
+      .concat(ChargesValidationSchema),
 };
 
 export const OrderFormik = {

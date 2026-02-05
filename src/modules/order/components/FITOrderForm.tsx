@@ -93,7 +93,7 @@ function FitOrderForm({ ID }: { ID?: string }) {
             {isShipperEditable && (
               <>
                 <div className={"flex flex-col gap-2"}>
-                  <SourceDestinationCountryForm />
+                  <SourceDestinationCountryForm isDeliveryTypeOptional isFIT />
                 </div>
                 <div className={"flex flex-col gap-2"}>
                   <span className={"text-base font-semibold"}>Shipper/Sender</span>
