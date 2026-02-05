@@ -19,22 +19,17 @@ function EditFITPage() {
   } = useAppContext();
   const params = useParams<ParamsNames>();
   const ID = params?.ID;
-  const isCreateMode = !ID;
+
   const onSubmit = async (values: Partial<IOrder>) => {
     try {
-      const payload = { ...values };
-      if (!payload.deliveryType) {
-        delete payload.deliveryType;
-      }
-
-      if (payload?._id) {
-        await editHandler(payload, {
+      if (values?._id) {
+        await editHandler(values, {
           onSuccess: async (res) => {
             goToActivityDetails(res?._id);
           },
         });
       } else {
-        await createFITOrderHandler(payload, {
+        await createFITOrderHandler(values, {
           onSuccess: async (res) => {
             goToActivityDetails(res?._id);
           },
@@ -42,6 +37,7 @@ function EditFITPage() {
       }
     } catch (err) {}
   };
+
   useEffect(() => {
     (async () => {
       if (!ID) return;
@@ -59,7 +55,7 @@ function EditFITPage() {
       <Formik
         enableReinitialize
         initialValues={FITFormik.initialValues(ID && details)}
-        validationSchema={FITFormik.validationSchema(isCreateMode)}
+        validationSchema={FITFormik.validationSchema()}
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-5 h-full w-full "}>

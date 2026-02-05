@@ -51,15 +51,13 @@ export const FITFormik = {
       ...InvoiceValues(values?.invoice),
     };
   },
-  validationSchema: (isCreateMode: boolean) =>
+  validationSchema: () =>
     yup
       .object()
       .shape({
         sourceCountry: yup.string().required(" "),
         destinationCountry: yup.string().required(" "),
-        deliveryType: isCreateMode
-          ? yup.string().nullable().notRequired()
-          : yup.string().required(" "),
+        deliveryType: yup.string().nullable().notRequired(),
         itemsVendor: yup.array().of(ItemValidationSchema),
       })
       .concat(ShipperValidationSchema)
