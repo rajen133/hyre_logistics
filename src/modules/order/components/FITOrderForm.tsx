@@ -13,7 +13,7 @@ import { useFormikContext } from "formik";
 import { IOrder } from "interfaces";
 import { getEditableFields } from "../helpers";
 
-function FitOrderForm() {
+function FitOrderForm({ ID }: { ID?: string }) {
   const { errors, values } = useFormikContext<IOrder>();
   const isConsigneeValid = !errors?.consignee;
   const isShipperValid = !errors?.shipper;
@@ -54,6 +54,15 @@ function FitOrderForm() {
               placeholder={"Enter forwarding no."}
               name={"forwardingNumber"}
             />
+            {ID && (
+              <MyInput
+                inputSize={"large"}
+                inputType={"text"}
+                label={"Forwarding Link"}
+                placeholder={"Enter forwarding link"}
+                name={"forwardingLink"}
+              />
+            )}
             <MyInput
               inputSize={"large"}
               inputType={"text"}
@@ -84,7 +93,7 @@ function FitOrderForm() {
             {isShipperEditable && (
               <>
                 <div className={"flex flex-col gap-2"}>
-                  <SourceDestinationCountryForm />
+                  <SourceDestinationCountryForm isDeliveryTypeOptional isFIT />
                 </div>
                 <div className={"flex flex-col gap-2"}>
                   <span className={"text-base font-semibold"}>Shipper/Sender</span>

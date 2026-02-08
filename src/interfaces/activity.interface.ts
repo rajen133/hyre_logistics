@@ -70,6 +70,7 @@ export interface IOrder {
   isDox: boolean;
   trackingID?: string;
   forwardingNumber?: string;
+  forwardingLink?: string;
   serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR
   carrier?: string;
 }

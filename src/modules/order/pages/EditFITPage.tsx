@@ -19,6 +19,7 @@ function EditFITPage() {
   } = useAppContext();
   const params = useParams<ParamsNames>();
   const ID = params?.ID;
+
   const onSubmit = async (values: Partial<IOrder>) => {
     try {
       if (values?._id) {
@@ -36,6 +37,7 @@ function EditFITPage() {
       }
     } catch (err) {}
   };
+
   useEffect(() => {
     (async () => {
       if (!ID) return;
@@ -53,11 +55,11 @@ function EditFITPage() {
       <Formik
         enableReinitialize
         initialValues={FITFormik.initialValues(ID && details)}
-        validationSchema={FITFormik.validationSchema}
+        validationSchema={FITFormik.validationSchema()}
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-5 h-full w-full "}>
-          <FITOrderForm />
+          <FITOrderForm ID={ID} />
         </Form>
       </Formik>
     </PageTemplate>

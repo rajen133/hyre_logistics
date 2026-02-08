@@ -857,9 +857,13 @@ export function ManageShipperDetails() {
 export const SourceDestinationCountryForm = ({
   onlyCountry,
   hideLabel,
+  isDeliveryTypeOptional,
+  isFIT,
 }: {
   onlyCountry?: boolean;
   hideLabel?: boolean;
+  isDeliveryTypeOptional?: boolean;
+  isFIT?: boolean;
 }) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
   const {
@@ -932,13 +936,13 @@ export const SourceDestinationCountryForm = ({
           label: capitalizeFirstLetter(e),
         }))}
       />
-      {!onlyCountry && (
+      {(!onlyCountry || isFIT) && (
         <MyInput
           inputSize={"large"}
           label={!hideLabel && "Delivery type"}
           name={"deliveryType"}
           inputType={"select"}
-          isRequired
+          isRequired={!isDeliveryTypeOptional}
           placeholder={"Delivery type"}
           options={getDeliveryTypeOptions(deliveryTypes?.docs)}
         />
@@ -954,12 +958,22 @@ export const FITReceiptDetails = () => {
   const [showReceipt, setReceipt] = useState(false);
   const { currentVendorId } = useAuthorization();
   const { getBillDetailsHandler } = useContext(OrderContext);
+
   const totalWeight = useMemo(() => {
     return calculatePackageWeight(values?.itemsVendor);
   }, [values?.itemsVendor]);
   useEffect(() => {
-    if (!values?.deliveryType) return;
     if (!showReceipt) return;
+    // create FIT & no delivery type with zero rate
+    if (!values?.deliveryType) {
+      setFreightCharge({
+        baseCharge: 0,
+        freightCharge: 0,
+        orderAmount: 0,
+      });
+      return;
+    }
+
     (async () => {
       const data = await getBillDetailsHandler({
         vendor: currentVendorId || values?.vendor,
