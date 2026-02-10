@@ -100,6 +100,7 @@ const CourierRateInputForm = ({
           disabled={viewOnly}
           label="Carrier"
           placeholder="Select carrier"
+          allowClear
         />
         <MyInput
           inputType="number"
