@@ -882,6 +882,9 @@ export const SourceDestinationCountryForm = ({
   }, [isCourierCountryLoading, courierCountry]);
 
   const DestinationCountry = useMemo(() => {
+    if (isFIT) {
+      return Object.values(CountryType || {});
+    }
     return courierCountry?.[values?.sourceCountry] || [];
   }, [isCourierCountryLoading, courierCountry, values?.sourceCountry]);
 
