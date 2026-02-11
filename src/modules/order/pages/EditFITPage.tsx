@@ -22,14 +22,24 @@ function EditFITPage() {
 
   const onSubmit = async (values: Partial<IOrder>) => {
     try {
+      const normalizedValues: Partial<IOrder> = {
+        ...values,
+        itemsVendor: values?.itemsVendor?.map((item) => ({
+          ...item,
+          commodity:
+            item?.commodity
+              ?.map((commodity) => (typeof commodity === "string" ? commodity : commodity?._id))
+              .filter(Boolean) || [],
+        })),
+      };
       if (values?._id) {
-        await editHandler(values, {
+        await editHandler(normalizedValues, {
           onSuccess: async (res) => {
             goToActivityDetails(res?._id);
           },
         });
       } else {
-        await createFITOrderHandler(values, {
+        await createFITOrderHandler(normalizedValues, {
           onSuccess: async (res) => {
             goToActivityDetails(res?._id);
           },
