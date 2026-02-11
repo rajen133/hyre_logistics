@@ -32,7 +32,7 @@ function MyInput({
   inputType,
   onChange,
   allowHalfStepOnly,
-  allowClear = false,
+  allowClear = true,
   ...props
 }: IInput) {
   const [field, meta, helpers] = useField(props);
@@ -243,6 +243,7 @@ function MyInput({
                 helpers.setTouched(true, true);
                 helpers.setValue(null);
                 typeof onChange == "function" && onChange(null);
+                return;
               }
               handleChange(value);
             }}
