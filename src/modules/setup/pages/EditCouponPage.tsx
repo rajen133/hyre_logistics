@@ -33,10 +33,7 @@ function EditCouponPage() {
   };
 
   return (
-    <PageTemplate
-      backLink={PageLinks.coupon.list}
-      title={editId ? "Edit Coupon" : "Create Coupon"}
-    >
+    <PageTemplate backLink={PageLinks.coupon.list} title={editId ? "Edit Coupon" : "Create Coupon"}>
       <Formik
         enableReinitialize
         initialValues={CouponFormik.initialValue(editId ? details : {})}
@@ -47,12 +44,7 @@ function EditCouponPage() {
           return (
             <Form className={"flex flex-col gap-5"}>
               <div className={"grid grid-cols-2 gap-5"}>
-                <MyInput
-                  label={"Title"}
-                  name={"title"}
-                  isRequired
-                  placeholder={"Enter title"}
-                />
+                <MyInput label={"Title"} name={"title"} isRequired placeholder={"Enter title"} />
                 <MyInput
                   label={"Promo Code"}
                   name={"code"}
@@ -76,6 +68,7 @@ function EditCouponPage() {
                   },
                 ]}
                 placeholder={"Select service"}
+                allowClear={false}
               />
               <div className={"flex items-center gap-5"}>
                 <MyInput
@@ -97,6 +90,7 @@ function EditCouponPage() {
                   options={getVendorOptions(vendors)}
                   inputType={"select"}
                   placeholder={"Select vendor(s)"}
+                  allowClear={false}
                 />
               )}
               <div className={"grid grid-cols-2 gap-5"}>

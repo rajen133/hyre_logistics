@@ -338,7 +338,6 @@ const VendorPackageTable = ({ insert, remove }) => {
                   inputSize={"large"}
                   inputType={"select"}
                   options={commodityOptions}
-                  allowClear
                 />
               </td>
               <td className={"min-w-[100px]"}>
@@ -525,7 +524,6 @@ export function InvoiceForm() {
             inputType={"select"}
             name={`invoice.currency`}
             label={"Currency"}
-            allowClear
           />
           <MyInput
             inputSize={"large"}
@@ -550,7 +548,6 @@ export function InvoiceForm() {
             placeholder={"Enter invoice type"}
             name={`invoice.invoiceType`}
             label={"Invoice Type"}
-            allowClear
           />
 
           <MyInput
@@ -560,7 +557,6 @@ export function InvoiceForm() {
             placeholder={"Enter INCO terms"}
             name={`invoice.INCOTerms`}
             label={"INCO Terms"}
-            allowClear
           />
           <div className={"col-span-3"}>
             <MyInput
@@ -933,6 +929,7 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />{" "}
       <MyInput
         inputSize={onlyCountry ? "large" : "middle"}
@@ -945,6 +942,7 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />
       {(!onlyCountry || isFIT) && (
         <MyInput
@@ -955,7 +953,6 @@ export const SourceDestinationCountryForm = ({
           isRequired={!isDeliveryTypeOptional}
           placeholder={"Delivery type"}
           options={getDeliveryTypeOptions(deliveryTypes?.docs)}
-          allowClear
         />
       )}
     </>
