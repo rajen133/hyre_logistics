@@ -1,9 +1,9 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
-import { AppIconType, ITableColumns, IUser, KycStatusEnum, UserType } from "interfaces";
+import { AppIconType, ITableColumns, IUser, KycStatusEnum, QueryNames, UserType } from "interfaces";
 import { CustomerContext } from "context";
-import { useQueryParams } from "hooks";
-import { Tag } from "antd";
+import { useQueryParams, useSearchQuery } from "hooks";
+import { Input, Tag } from "antd";
 import { getSerialNumber } from "utils";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
@@ -13,18 +13,28 @@ import moment from "moment";
 function CustomerPage() {
   const { isLoading, lists, getListHandler, currentPage } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
+  const { searchParam, setSearch } = useSearchQuery();
+  const [searchValue, setSearchValue] = useState(searchParam);
 
-  const fetchHandler = async (page?: number) => {
+  const fetchHandler = async (page: number = 1, searchInput = searchValue) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
-      page: page,
+      page,
+      search: searchInput || undefined,
+      havePagination: true,
     });
   };
+  // useEffect(() => {
+  //   (async () => {
+  //     await fetchHandler(currentPage || 1, search);
+  //   })();
+  // }, [isActiveList, search]);
+
   useEffect(() => {
-    (async () => {
-      await fetchHandler(1);
-    })();
-  }, [isActiveList]);
+    setSearchValue(searchParam);
+    fetchHandler(1, searchParam);
+  }, [isActiveList, searchParam]);
+
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
   const navigate = useNavigate();
   const TableColumns: ITableColumns<IUser>[] = [
@@ -95,7 +105,29 @@ function CustomerPage() {
     },
   ];
   return (
-    <PageTemplate backLink={getResponsiveBackLink()} title={"Customers"}>
+    <PageTemplate
+      backLink={getResponsiveBackLink()}
+      title={"Customers"}
+      titleRightChildren={
+        <div className="flex items-center gap-3">
+          <Input.Search
+            value={searchValue}
+            allowClear
+            onChange={(e) => {
+              const value = e.target.value;
+              setSearchValue(value);
+              if (!value) {
+                setSearch("");
+              }
+            }}
+            onSearch={async (value) => {
+              setSearchValue(value);
+              setSearch(value);
+            }}
+          />
+        </div>
+      }
+    >
       <MyTable
         isLoading={isLoading}
         columns={TableColumns}
@@ -103,7 +135,7 @@ function CustomerPage() {
         pagination={{
           currentPage: currentPage,
           onChange: async (page) => {
-            await fetchHandler(page);
+            await fetchHandler(page, searchValue);
           },
           totalDocs: lists?.totalDocs,
         }}
