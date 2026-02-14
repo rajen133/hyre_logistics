@@ -22,7 +22,7 @@ interface IPackageRating {
 }
 
 function UseApiManager() {
-  const { postFormApi, getBlobResApi, deleteApi } = Api();
+  const { postFormApi, getBlobResApi, deleteApi, getApi, postApi } = Api();
   const {
     lists: packageNextCTA,
     getListHandler: getPackageCTAHandler,
@@ -63,39 +63,70 @@ function UseApiManager() {
   const getCourierCountryHandler = () => {
     return getCourierCountry(ApiUrl.package.get_courierCountry, {});
   };
-  const uploadFileHandler = async (payload: any) => {
+
+  const uploadToPresigned = async (presign: any, file: File) => {
+    const formData = new FormData();
+    Object.entries(presign?.uploadFields || {}).forEach(([key, value]) => {
+      formData.append(key, value as string);
+    });
+    formData.append("file", file);
+    const response = await fetch(presign?.uploadUrl, {
+      method: "POST",
+      body: formData,
+      mode: "no-cors",
+    });
+    if (!response || (response.type !== "opaque" && !response.ok)) {
+      throw new Error("Failed to upload file.");
+    }
+  };
+
+  const uploadFileHandler = async (file: File, purpose = "GENERAL") => {
     try {
-      const res: any = await postFormApi(ApiUrl.file.post_upload, payload);
-      return res?.name;
+      const presign: any = await postApi(ApiUrl.file.presign_upload, {
+        purpose,
+        mimeType: file?.type || "application/octet-stream",
+        size: file?.size,
+        originalName: file?.name,
+      });
+      await uploadToPresigned(presign?.data, file);
+      return presign?.data?.key || "";
     } catch (err) {
       throw new Error("Error on uploading file");
     }
   };
+
   const deleteFileHandler = async (name: string) => {
     try {
+      if (!name || name.startsWith("s3://") || name.includes("/")) return;
       await deleteApi(ApiUrl.file.delete_file(name));
     } catch (err) {}
   };
-  const getCustomerWalletDetailsHandler = async (
-    ownerId: string,
-    ownerType: any,
-  ) => {
+
+  const getCustomerWalletDetailsHandler = async (ownerId: string, ownerType: any) => {
     return await getCustomerWalletDetails(ApiUrl.wallet.get_my, {
       ownerID: ownerId,
       ownerType: ownerType,
     });
   };
+
   const getFilesHandler = async (path: string[]) => {
     try {
-      let tempPath = path?.filter((e) => e);
+      const tempPath = path?.filter((e) => e);
       const res: any = await Promise.all(
-        tempPath?.map((e) => getBlobResApi(ApiUrl.file.get_file(e))),
+        tempPath?.map(async (e) => {
+          if (e.startsWith("s3://") || e.includes("/")) {
+            const presigned: any = await getApi(ApiUrl.file.fetch_app, { key: e });
+            return presigned?.data?.url || "";
+          }
+          return await getBlobResApi(ApiUrl.file.get_file(e));
+        })
       );
-      return res;
+      return res?.filter((e: any) => Boolean(e));
     } catch (err) {
       throw err;
     }
   };
+
   return {
     isCTALoading,
     packageNextCTA: packageNextCTA as INextCTA[],
