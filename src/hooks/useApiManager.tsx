@@ -22,7 +22,7 @@ interface IPackageRating {
 }
 
 function UseApiManager() {
-  const { postFormApi, getBlobResApi, deleteApi, getApi, postApi } = Api();
+  const { deleteApi, getApi, postApi } = Api();
   const {
     lists: packageNextCTA,
     getListHandler: getPackageCTAHandler,
@@ -114,11 +114,8 @@ function UseApiManager() {
       const tempPath = path?.filter((e) => e);
       const res: any = await Promise.all(
         tempPath?.map(async (e) => {
-          if (e.startsWith("s3://") || e.includes("/")) {
-            const presigned: any = await getApi(ApiUrl.file.fetch_app, { key: e });
-            return presigned?.data?.url || "";
-          }
-          return await getBlobResApi(ApiUrl.file.get_file(e));
+          const presigned: any = await getApi(ApiUrl.file.fetch_app, { key: e });
+          return presigned?.data?.url || "";
         })
       );
       return res?.filter((e: any) => Boolean(e));
