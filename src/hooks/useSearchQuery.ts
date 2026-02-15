@@ -1,31 +1,45 @@
-import { set } from "dot-object";
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-export const useSearchQuery = (key: string = "search") => {
+interface useSearchQueryProps {
+  paramKey: string;
+  onSearchChange?: (value: string) => void;
+}
+
+export const useSearchQuery = ({ paramKey, onSearchChange }: useSearchQueryProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const searchParam = searchParams.get(key) || "";
+  const paramValue = searchParams.get(paramKey) || "";
 
-  const setSearch = useCallback(
-    (value: string) => {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          if (!value) {
-            next.delete(key);
-          } else {
-            next.set(key, value);
-          }
-          if (next.toString() === prev.toString()) {
-            return prev;
-          }
-          return next;
-        },
-        { replace: true }
-      );
-    },
-    [key, setSearchParams]
-  );
+  const [searchValue, setSearchValue] = useState(paramValue);
 
-  return { searchParam, setSearch };
+  // Sync input when URL changes
+  useEffect(() => {
+    setSearchValue(paramValue);
+    onSearchChange?.(paramValue);
+  }, [paramValue]);
+
+  const updateSearch = (value: string) => {
+    setSearchValue(value);
+
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+
+        if (!value) {
+          next.delete(paramKey);
+        } else {
+          next.set(paramKey, value);
+        }
+
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
+  return {
+    searchValue,
+    setSearchValue,
+    updateSearch,
+  };
 };

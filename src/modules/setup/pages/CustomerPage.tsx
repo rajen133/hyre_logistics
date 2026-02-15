@@ -13,27 +13,25 @@ import moment from "moment";
 function CustomerPage() {
   const { isLoading, lists, getListHandler, currentPage } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
-  const { searchParam, setSearch } = useSearchQuery();
-  const [searchValue, setSearchValue] = useState(searchParam);
+  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
+    paramKey: QueryNames.SEARCH,
+    onSearchChange: (value) => {
+      fetchHandler(1, value);
+    },
+  });
 
-  const fetchHandler = async (page: number = 1, searchInput = searchValue) => {
+  const fetchHandler = async (page: number = 1, search = searchValue) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       page,
-      search: searchInput || undefined,
+      search: searchValue || undefined,
       havePagination: true,
     });
   };
-  // useEffect(() => {
-  //   (async () => {
-  //     await fetchHandler(currentPage || 1, search);
-  //   })();
-  // }, [isActiveList, search]);
 
   useEffect(() => {
-    setSearchValue(searchParam);
-    fetchHandler(1, searchParam);
-  }, [isActiveList, searchParam]);
+    fetchHandler(1, searchValue);
+  }, [isActiveList]);
 
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
   const navigate = useNavigate();
@@ -113,16 +111,16 @@ function CustomerPage() {
           <Input.Search
             value={searchValue}
             allowClear
+            placeholder="Search customer"
             onChange={(e) => {
               const value = e.target.value;
               setSearchValue(value);
               if (!value) {
-                setSearch("");
+                updateSearch("");
               }
             }}
             onSearch={async (value) => {
-              setSearchValue(value);
-              setSearch(value);
+              updateSearch(value);
             }}
           />
         </div>
