@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
+import { Tabs } from "antd";
 import { PageTemplate, MyButton, MySegmented } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
@@ -128,13 +129,24 @@ function EditFITPage() {
         isEdit &&
         !isUser && (
           <>
-            <MySegmented<FITTab>
+            <Tabs
+              activeKey={activeTab}
+              onChange={(key) => {
+                setActiveTab(key as FITTab);
+                tabChangeRef.current?.(key as FITTab);
+              }}
+              items={fitTabs.map((tab) => ({
+                key: tab.key,
+                label: tab.label,
+              }))}
+            />
+            {/* <MySegmented<FITTab>
               activeTab={activeTab}
               setActiveTab={(value) => {
                 tabChangeRef.current?.(value as FITTab);
               }}
               tabs={fitTabs}
-            />
+            /> */}
           </>
         )
       }
