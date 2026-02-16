@@ -226,7 +226,6 @@ function TemplateListPage() {
               ))}
             </div>
             <Input.Search
-              allowClear
               placeholder="Search by template code or name"
               value={searchInput}
               onChange={(e) => {

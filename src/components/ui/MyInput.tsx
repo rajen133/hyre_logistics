@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
 import { CountryType, LoadWalletServiceProvider } from "interfaces";
 import { CountryPhoneCodes } from "utils";
+import { t } from "vitest/dist/types-198fd1d9";
 
 const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
 const MAX_NUMBER_VALUE = 1000000;
@@ -25,7 +26,15 @@ const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
   return value;
 };
 
-function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ...props }: IInput) {
+function MyInput({
+  isRequired,
+  label,
+  inputType,
+  onChange,
+  allowHalfStepOnly,
+  allowClear = true,
+  ...props
+}: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = meta.touched && typeof meta?.error === "string";
   const { values } = useFormikContext<{
@@ -217,6 +226,7 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
             options={props?.options}
             className={"bg-transparent"}
             optionFilterProp="label"
+            allowClear={allowClear}
             filterOption={(input, option) => {
               const label =
                 typeof option?.label === "string"
@@ -228,8 +238,14 @@ function MyInput({ isRequired, label, inputType, onChange, allowHalfStepOnly, ..
                       : "";
               return label.toLowerCase().includes(input.toLowerCase());
             }}
-            onChange={(e) => {
-              handleChange(e);
+            onChange={(value) => {
+              if (value === undefined) {
+                helpers.setTouched(true, true);
+                helpers.setValue(null);
+                typeof onChange == "function" && onChange(null);
+                return;
+              }
+              handleChange(value);
             }}
             notFoundContent={<span>No options</span>}
             placeholder={props?.placeholder}

@@ -49,7 +49,9 @@ const PackageDetailsCard = ({ details }: PackageDetailsCardProps) => {
                   </Popover>
                 </div>
                 <span className={"text-xs text-gray-500"}>
-                  {e?.commodity?.map((item) => item?.name)?.join(", ")}
+                  {e?.commodity
+                    ?.map((item) => (typeof item === "string" ? item : item?.name))
+                    ?.join(", ")}
                 </span>
               </div>
             </div>
