@@ -628,6 +628,10 @@ const InvoiceItemTable = ({ remove, insert }) => {
     "Unit Rate",
     "Actions",
   ];
+  const packageNumbersKey =
+    values?.invoice?.items?.map((item) => item?.packageNumber ?? "").join("|") || "";
+  const vendorSerialKey =
+    values?.itemsVendor?.map((item) => item?.serialNumber ?? "").join("|") || "";
   return useMemo(() => {
     return (
       <MyVirtualizeTable
@@ -744,7 +748,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
         }}
       />
     );
-  }, [values?.invoice?.items]);
+  }, [values?.invoice?.items?.length, packageNumbersKey, vendorSerialKey]);
 };
 
 export function ManageConsigneeDetails() {
@@ -859,9 +863,13 @@ export function ManageShipperDetails() {
 export const SourceDestinationCountryForm = ({
   onlyCountry,
   hideLabel,
+  isDeliveryTypeOptional,
+  isFIT,
 }: {
   onlyCountry?: boolean;
   hideLabel?: boolean;
+  isDeliveryTypeOptional?: boolean;
+  isFIT?: boolean;
 }) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
   const {
@@ -934,13 +942,13 @@ export const SourceDestinationCountryForm = ({
           label: capitalizeFirstLetter(e),
         }))}
       />
-      {!onlyCountry && (
+      {(!onlyCountry || isFIT) && (
         <MyInput
           inputSize={"large"}
           label={!hideLabel && "Delivery type"}
           name={"deliveryType"}
           inputType={"select"}
-          isRequired
+          isRequired={!isDeliveryTypeOptional}
           placeholder={"Delivery type"}
           options={getDeliveryTypeOptions(deliveryTypes?.docs)}
         />
@@ -956,14 +964,24 @@ export const FITReceiptDetails = ({ isEdit }: { isEdit?: boolean }) => {
   const [showReceipt, setReceipt] = useState(false);
   const { currentVendorId } = useAuthorization();
   const { getBillDetailsHandler } = useContext(OrderContext);
+
   const totalWeight = useMemo(() => {
     return calculatePackageWeight(values?.itemsVendor);
   }, [values?.itemsVendor]);
 
   const showReceiptForEdit = isEdit ? true : showReceipt;
   useEffect(() => {
-    if (!values?.deliveryType) return;
     if (!showReceipt) return;
+    // create FIT & no delivery type with zero rate
+    if (!values?.deliveryType) {
+      setFreightCharge({
+        baseCharge: 0,
+        freightCharge: 0,
+        orderAmount: 0,
+      });
+      return;
+    }
+
     (async () => {
       const data = await getBillDetailsHandler({
         vendor: currentVendorId || values?.vendor,

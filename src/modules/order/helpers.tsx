@@ -33,6 +33,7 @@ export const FITFormik = {
       trackingID: values?.trackingID,
       vendor: values?.vendor?._id,
       forwardingNumber: values?.forwardingNumber,
+      forwardingLink: values?.forwardingLink,
       serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
       carrier: values?.carrier,
       isDox: values?.isDox || false,
@@ -52,17 +53,18 @@ export const FITFormik = {
       ...InvoiceValues(values?.invoice),
     };
   },
-  validationSchema: yup
-    .object()
-    .shape({
-      sourceCountry: yup.string().required(" "),
-      destinationCountry: yup.string().required(" "),
-      deliveryType: yup.string().required(" "),
-      itemsVendor: yup.array().of(ItemValidationSchema),
-    })
-    .concat(ShipperValidationSchema)
-    .concat(ConsigneeValidationSchema)
-    .concat(ChargesValidationSchema),
+  validationSchema: () =>
+    yup
+      .object()
+      .shape({
+        sourceCountry: yup.string().required(" "),
+        destinationCountry: yup.string().required(" "),
+        deliveryType: yup.string().nullable().notRequired(),
+        itemsVendor: yup.array().of(ItemValidationSchema),
+      })
+      .concat(ShipperValidationSchema)
+      .concat(ConsigneeValidationSchema)
+      .concat(ChargesValidationSchema),
 };
 
 export const OrderFormik = {
