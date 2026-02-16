@@ -4,12 +4,13 @@ import { PageTemplate, MyButton } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
 import { buildTabPayload, FITFormik } from "../helpers";
-import { FITEditContainer, FITOrderPage } from "../components";
+import { FITEditContainer } from "../components";
 import { IOrder, ParamsNames, UserType } from "interfaces";
 import { useQueryParams, useAuthorization } from "hooks";
 import { useParams } from "react-router-dom";
 import { useAppContext, OrderContext } from "context";
 import { FITEditContainerRef } from "../components/FITEditContainer";
+import FitOrderForm from "../components/FITOrderForm";
 
 function EditFITPage() {
   const { createFITOrderHandler, editHandler, getDetailsHandler, details } =
@@ -121,7 +122,7 @@ function EditFITPage() {
                 ref={handleTabChangeRef}
               />
             ) : (
-              <FITOrderPage />
+              <FitOrderForm />
             )}
           </Form>
         </Formik>
