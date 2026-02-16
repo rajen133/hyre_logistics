@@ -98,9 +98,5 @@ export interface IDeliveryDaysLabel {
 export interface FITTabProps {
   activeTab?: FITTab;
   setActiveTab?: (tab: FITTab) => void;
-  registerTabSubmit?: (tab: FITTab, fn: () => void) => void;
   isEdit?: boolean;
-  registerTabChange?: (fn: (tab: FITTab) => void) => void;
-  saveFormikSnapshot?: (tab: FITTab, values: any) => void;
-  tabSnapshotsRef?: React.RefObject<Record<FITTab, any>>;
 }
