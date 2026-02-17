@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
-import { Tabs } from "antd";
-import { PageTemplate, MyButton } from "components";
+import { PageTemplate, MyButton, MySegmented } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
 import { buildTabPayload, FITFormik } from "../helpers";
@@ -77,10 +76,10 @@ function EditFITPage() {
       titleExtra={
         isEdit &&
         !isUser && (
-          <Tabs
-            activeKey={activeTab}
-            onChange={(key) => onTabChange(key as FITTab)}
-            items={fitTabs}
+          <MySegmented
+            activeTab={activeTab}
+            setActiveTab={(value) => onTabChange(value as FITTab)}
+            tabs={fitTabs}
           />
         )
       }
