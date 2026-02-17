@@ -1,13 +1,15 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
+import { Select } from "antd";
 
 import moment from "moment";
-import { FieldArray, Form, Formik, useFormikContext } from "formik";
+import { FieldArray, Form, Formik, useField, useFormikContext } from "formik";
 
 import { MyButton, MyInput, MyModal, MyTable, MyVirtualizeTable } from "components";
 import {
   AppIconType,
   CountryType,
   CouponDiscountTypeEnum,
+  ICommodity,
   IFreightCharge,
   IOrder,
   IPackageInvoiceItem,
@@ -43,6 +45,104 @@ import { ActivityContext } from "../context";
 import { calculatePackageWeight, getSerialNumberByPackage } from "../helpers";
 
 import { BillingAmountDetails } from "./BillingDetailsComponent";
+
+type CommodityOption = {
+  label: string;
+  value: string;
+};
+
+const VendorCommoditySelect = ({
+  index,
+  commodityOptions,
+  commodityOptionValues,
+}: {
+  index: number;
+  commodityOptions: CommodityOption[];
+  commodityOptionValues: Set<string>;
+}) => {
+  const [commodityField, , commodityHelpers] = useField<Array<ICommodity | string>>(
+    `itemsVendor.${index}.commodity`
+  );
+  const [customCommodityField, , customCommodityHelpers] = useField<string[]>(
+    `itemsVendor.${index}.customCommodity`
+  );
+
+  const rowCommodityOptions = useMemo(
+    () =>
+      (commodityField.value || [])
+        .filter((item): item is ICommodity => typeof item !== "string")
+        .map((item) => ({ label: item?.name || item?._id, value: item?._id })),
+    [commodityField.value]
+  );
+
+  const mergedCommodityOptions = useMemo(() => {
+    const optionsMap = new Map<string, CommodityOption>();
+    [...commodityOptions, ...rowCommodityOptions].forEach((option) => {
+      if (!option?.value) return;
+      optionsMap.set(option.value, option);
+    });
+    return Array.from(optionsMap.values());
+  }, [commodityOptions, rowCommodityOptions]);
+
+  const rowCommodityIDSet = useMemo(
+    () =>
+      new Set(
+        (commodityField.value || [])
+          .map((item) => (typeof item === "string" ? item : item?._id))
+          .filter(Boolean)
+      ),
+    [commodityField.value]
+  );
+
+  const selectedValues = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...(commodityField.value || [])
+            .map((item) => (typeof item === "string" ? item : item?._id))
+            .filter(Boolean),
+          ...(customCommodityField.value || []),
+        ])
+      ),
+    [commodityField.value, customCommodityField.value]
+  );
+
+  return (
+    <Select
+      mode={"tags"}
+      showSearch
+      placeholder={"Select or type commodities"}
+      size={"large"}
+      className={"w-full"}
+      options={mergedCommodityOptions}
+      optionFilterProp={"label"}
+      tokenSeparators={[","]}
+      value={selectedValues}
+      filterOption={(input, option) =>
+        String(option?.label || "")
+          .toLowerCase()
+          .includes(input.toLowerCase())
+      }
+      onChange={(values: string[]) => {
+        const commodityIDs: string[] = [];
+        const customCommodity: string[] = [];
+
+        values?.forEach((value) => {
+          const trimmedValue = value?.trim();
+          if (!trimmedValue) return;
+          if (commodityOptionValues.has(trimmedValue) || rowCommodityIDSet.has(trimmedValue)) {
+            commodityIDs.push(trimmedValue);
+          } else {
+            customCommodity.push(trimmedValue);
+          }
+        });
+
+        commodityHelpers.setValue(Array.from(new Set(commodityIDs)));
+        customCommodityHelpers.setValue(Array.from(new Set(customCommodity)));
+      }}
+    />
+  );
+};
 
 export function PickupDetailsForm({
   hideSelfDropField,
@@ -316,7 +416,14 @@ const VendorPackageTable = ({ insert, remove }) => {
     // "Chargeable WT.",
     "Actions",
   ];
-  const commodityOptions = useMemo(() => getCommodityOptions(commodity), [commodity]);
+  const commodityOptions = useMemo(
+    () => getCommodityOptions(commodity) as CommodityOption[],
+    [commodity]
+  );
+  const commodityOptionValues = useMemo(
+    () => new Set(commodityOptions.map((item) => item.value)),
+    [commodityOptions]
+  );
 
   return useMemo(() => {
     return (
@@ -338,12 +445,10 @@ const VendorPackageTable = ({ insert, remove }) => {
                 />
               </td>
               <td className={"min-w-[200px]"}>
-                <MyInput
-                  placeholder={"Select commodities"}
-                  name={`itemsVendor.${index}.commodity`}
-                  inputSize={"large"}
-                  inputType={"select"}
-                  options={commodityOptions}
+                <VendorCommoditySelect
+                  index={index}
+                  commodityOptions={commodityOptions}
+                  commodityOptionValues={commodityOptionValues}
                 />
               </td>
               <td className={"min-w-[100px]"}>
@@ -427,19 +532,23 @@ const VendorPackageTable = ({ insert, remove }) => {
         }}
       />
     );
-  }, [values?.itemsVendor?.length, commodityOptions]);
+  }, [values?.itemsVendor?.length, commodityOptions, commodityOptionValues]);
 };
 
 export function InvoiceForm() {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
-  const {
-    optionObject: { commodityObject },
-  } = useContext(OptionContext);
   const copyPackageItems = async () => {
     let count = 1;
     const newInvoiceItems: IPackageInvoiceItem[] =
       values?.itemsVendor?.flatMap((item) => {
-        if (!item?.commodity?.length) {
+        const mappedCommodityLabels =
+          item?.commodity
+            ?.map((commodityItem) =>
+              typeof commodityItem === "string" ? commodityItem : commodityItem?.name
+            )
+            .filter(Boolean) || [];
+
+        if (!mappedCommodityLabels.length) {
           return {
             ...InvoicePackageValues({
               packageNumber: item?.serialNumber,
@@ -450,10 +559,10 @@ export function InvoiceForm() {
           };
         }
 
-        return item.commodity.map((commodity) => ({
+        return mappedCommodityLabels.map((commodityName) => ({
           ...InvoicePackageValues({
             packageNumber: item?.serialNumber,
-            particular: commodityObject?.[typeof commodity == "string" ? commodity : ""]?.name,
+            particular: commodityName,
             serialNumber: count++,
             quantity: 1,
           }),
@@ -628,6 +737,10 @@ const InvoiceItemTable = ({ remove, insert }) => {
     "Unit Rate",
     "Actions",
   ];
+  const packageNumbersKey =
+    values?.invoice?.items?.map((item) => item?.packageNumber ?? "").join("|") || "";
+  const vendorSerialKey =
+    values?.itemsVendor?.map((item) => item?.serialNumber ?? "").join("|") || "";
   return useMemo(() => {
     return (
       <MyVirtualizeTable
@@ -744,7 +857,7 @@ const InvoiceItemTable = ({ remove, insert }) => {
         }}
       />
     );
-  }, [values?.invoice?.items]);
+  }, [values?.invoice?.items?.length, packageNumbersKey, vendorSerialKey]);
 };
 
 export function ManageConsigneeDetails() {
@@ -859,9 +972,13 @@ export function ManageShipperDetails() {
 export const SourceDestinationCountryForm = ({
   onlyCountry,
   hideLabel,
+  isDeliveryTypeOptional,
+  isFIT,
 }: {
   onlyCountry?: boolean;
   hideLabel?: boolean;
+  isDeliveryTypeOptional?: boolean;
+  isFIT?: boolean;
 }) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
   const {
@@ -876,8 +993,14 @@ export const SourceDestinationCountryForm = ({
   }, [isCourierCountryLoading, courierCountry]);
 
   const DestinationCountry = useMemo(() => {
-    return courierCountry?.[values?.sourceCountry] || [];
-  }, [isCourierCountryLoading, courierCountry, values?.sourceCountry]);
+    const selectedSourceCountry = values?.sourceCountry;
+    if (isFIT) {
+      return Object.values(CountryType || {}).filter((c) => c !== selectedSourceCountry);
+    }
+    return (courierCountry?.[selectedSourceCountry] || []).filter(
+      (c) => c !== selectedSourceCountry
+    );
+  }, [isFIT, isCourierCountryLoading, courierCountry, values?.sourceCountry]);
 
   useEffect(() => {
     (async () => {
@@ -921,6 +1044,7 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />{" "}
       <MyInput
         inputSize={onlyCountry ? "large" : "middle"}
@@ -933,14 +1057,15 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />
-      {!onlyCountry && (
+      {(!onlyCountry || isFIT) && (
         <MyInput
           inputSize={"large"}
           label={!hideLabel && "Delivery type"}
           name={"deliveryType"}
           inputType={"select"}
-          isRequired
+          isRequired={!isDeliveryTypeOptional}
           placeholder={"Delivery type"}
           options={getDeliveryTypeOptions(deliveryTypes?.docs)}
         />
@@ -956,14 +1081,24 @@ export const FITReceiptDetails = ({ isEdit }: { isEdit?: boolean }) => {
   const [showReceipt, setReceipt] = useState(false);
   const { currentVendorId } = useAuthorization();
   const { getBillDetailsHandler } = useContext(OrderContext);
+
   const totalWeight = useMemo(() => {
     return calculatePackageWeight(values?.itemsVendor);
   }, [values?.itemsVendor]);
 
   const showReceiptForEdit = isEdit ? true : showReceipt;
   useEffect(() => {
-    if (!values?.deliveryType) return;
     if (!showReceipt) return;
+    // create FIT & no delivery type with zero rate
+    if (!values?.deliveryType) {
+      setFreightCharge({
+        baseCharge: 0,
+        freightCharge: 0,
+        orderAmount: 0,
+      });
+      return;
+    }
+
     (async () => {
       const data = await getBillDetailsHandler({
         vendor: currentVendorId || values?.vendor,
@@ -1222,47 +1357,5 @@ export const ApplyCouponForm = ({
         );
       }}
     </Formik>
-  );
-};
-
-export const OrderForm = () => {
-  return (
-    <div className="bg-white p-4 flex flex-col gap-4 rounded-3xl">
-      <span className="text-base font-semibold">Order Details</span>
-
-      <div className="grid grid-cols-3 gap-4">
-        <MyInput inputSize="middle" inputType="date" label="Booked Date" name="bookedDate" />
-
-        <MyInput
-          inputSize="middle"
-          inputType="text"
-          placeholder="Enter tracking id"
-          label="Tracking ID"
-          name="trackingID"
-        />
-
-        <MyInput
-          inputSize="middle"
-          inputType="text"
-          label="Forwarding No."
-          placeholder="Enter forwarding no."
-          name="forwardingNumber"
-        />
-
-        <MyInput
-          inputSize="middle"
-          inputType="text"
-          label="Service Provider"
-          placeholder="Enter service provider"
-          name="serviceProvider"
-        />
-
-        <MyInput inputSize="middle" placeholder="Enter carrier" label="Carrier" name="carrier" />
-
-        <div className="pt-8">
-          <MyInput inputType="checkbox" label="Is DOX?" name="isDox" />
-        </div>
-      </div>
-    </div>
   );
 };

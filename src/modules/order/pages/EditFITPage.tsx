@@ -1,24 +1,28 @@
 import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
-import { PageTemplate, MyButton, MySegmented } from "components";
+import { Tabs } from "antd";
+import { PageTemplate, MyButton } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
-import { FITFormik } from "../helpers";
-
-import { FITEditContainer, FITOrderPage } from "../components";
+import { buildTabPayload, FITFormik } from "../helpers";
+import { FITEditContainer } from "../components";
 import { IOrder, ParamsNames, UserType } from "interfaces";
 import { useQueryParams, useAuthorization } from "hooks";
 import { useParams } from "react-router-dom";
 import { useAppContext, OrderContext } from "context";
+import { FITEditContainerRef } from "../components/FITEditContainer";
+import FitOrderForm from "../components/FITOrderForm";
 
 function EditFITPage() {
-  const { createFITOrderHandler, getDetailsHandler, details, editHandler } =
+  const { createFITOrderHandler, editHandler, getDetailsHandler, details } =
     useContext(OrderContext);
+
   const { goToActivityDetails, getActivityPageLink } = useQueryParams();
   const { currentRole } = useAuthorization();
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
-  const [activeTab, setActiveTab] = React.useState<FITTab>(FITTab.ORDER);
+
+  const [activeTab, setActiveTab] = useState<FITTab>(FITTab.ORDER);
   const formikRef = useRef<any>(null);
-  const tabChangeRef = useRef<(tab: FITTab) => void>();
+  const handleTabChangeRef = useRef<FITEditContainerRef>(null);
 
   const params = useParams<ParamsNames>();
   const ID = params?.ID;
@@ -28,40 +32,24 @@ function EditFITPage() {
     handler: { setLoading },
   } = useAppContext();
 
-  // Tabs submit registry
-  const tabSubmitRef = useRef<Record<FITTab, (() => void) | null>>({
-    [FITTab.ORDER]: null,
-    [FITTab.PARCELS]: null,
-    [FITTab.INVOICE]: null,
-    [FITTab.SOURCE_COUNTRY]: null,
-  });
-
-  // Register functions passed to tabs
-  const registerTabSubmit = (tab: FITTab, fn: () => void) => {
-    tabSubmitRef.current[tab] = fn;
-  };
-
-  const registerTabChange = (fn: (tab: FITTab) => void) => {
-    tabChangeRef.current = fn;
-  };
-
-  const onSubmit = async (values: Partial<IOrder>) => {
+  const onSubmit = async (values: IOrder) => {
     try {
-      if (values?._id) {
-        await editHandler(values, {
-          onSuccess: async (res) => {
-            goToActivityDetails(res?._id);
-          },
-        });
-      } else {
+      if (!isEdit) {
         await createFITOrderHandler(values, {
           onSuccess: async (res) => {
             goToActivityDetails(res?._id);
           },
         });
+      } else {
+        await editHandler(buildTabPayload(activeTab, values), {
+          onSuccess: async () => {
+            await getDetailsHandler(values?._id);
+          },
+        });
       }
     } catch (err) {}
   };
+
   useEffect(() => {
     (async () => {
       if (!ID) return;
@@ -71,12 +59,15 @@ function EditFITPage() {
     })();
   }, [ID]);
 
-  const fitTabs: { key: FITTab; label: string }[] = [
+  const fitTabs = [
     { key: FITTab.ORDER, label: "Order Details" },
     { key: FITTab.PARCELS, label: "Parcels" },
     { key: FITTab.INVOICE, label: "Invoice" },
-    { key: FITTab.SOURCE_COUNTRY, label: "Source Country" },
   ];
+
+  const onTabChange = (tab: FITTab) => {
+    handleTabChangeRef.current?.requestTabChange(tab);
+  };
 
   return (
     <PageTemplate
@@ -86,63 +77,56 @@ function EditFITPage() {
       titleExtra={
         isEdit &&
         !isUser && (
-          <>
-            <MySegmented<FITTab>
-              activeTab={activeTab}
-              setActiveTab={(value) => {
-                tabChangeRef.current?.(value as FITTab);
-              }}
-              tabs={fitTabs}
-            />
-          </>
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) => onTabChange(key as FITTab)}
+            items={fitTabs}
+          />
         )
       }
       titleRightChildren={
         isEdit && (
           <div className="flex items-center gap-4 ml-auto pr-8">
             <MyButton
-              className="rounded-md  min-w-[90px]font-semibold !border-gray-400"
               name="Cancel"
-              htmlType="button"
               variant="outlined"
               onClick={() => {
                 formikRef.current?.resetForm();
               }}
             />
+
             <MyButton
-              className="rounded-md  min-w-[90px]"
               name="Save"
               onClick={() => {
-                if (isEdit) {
-                  tabSubmitRef.current[activeTab]?.();
-                }
+                formikRef.current?.submitForm();
               }}
             />
           </div>
         )
       }
     >
-      <Formik
-        enableReinitialize
-        initialValues={FITFormik.initialValues(isEdit && details)}
-        validationSchema={FITFormik.validationSchema}
-        onSubmit={onSubmit}
-        innerRef={formikRef}
-      >
-        <Form className={"flex flex-col gap-5 h-full w-full "}>
-          {isEdit ? (
-            <FITEditContainer
-              activeTab={activeTab}
-              setActiveTab={setActiveTab}
-              registerTabSubmit={registerTabSubmit}
-              registerTabChange={registerTabChange}
-              isEdit={isEdit}
-            />
-          ) : (
-            <FITOrderPage />
-          )}
-        </Form>
-      </Formik>
+      {(!isEdit || details) && (
+        <Formik
+          enableReinitialize
+          initialValues={FITFormik.initialValues(isEdit && details)}
+          validationSchema={FITFormik.validationSchema}
+          onSubmit={onSubmit}
+          innerRef={formikRef}
+        >
+          <Form className="flex flex-col gap-5 h-full w-full">
+            {isEdit ? (
+              <FITEditContainer
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                isEdit={isEdit}
+                ref={handleTabChangeRef}
+              />
+            ) : (
+              <FitOrderForm />
+            )}
+          </Form>
+        </Formik>
+      )}
     </PageTemplate>
   );
 }

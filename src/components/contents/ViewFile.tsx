@@ -9,8 +9,7 @@ interface ViewFileProps {
   onError?: (status?: boolean) => void;
 }
 
-const DEFAULT_CLASSES =
-  "rounded-md max-h-[120px] max-w-[120px] min-h-[120px] min-w-[120px]";
+const DEFAULT_CLASSES = "rounded-md max-h-[120px] max-w-[120px] min-h-[120px] min-w-[120px]";
 
 const ViewFile: React.FC<ViewFileProps> = ({
   name,
@@ -18,7 +17,7 @@ const ViewFile: React.FC<ViewFileProps> = ({
   onError,
   className = DEFAULT_CLASSES,
 }) => {
-  const [files, setFiles] = useState<Blob[]>([]);
+  const [files, setFiles] = useState<Array<Blob | string>>([]);
   const [prevFile, setPrevFile] = useState<string>();
   const { getFilesHandler } = useApiManager();
 
@@ -46,7 +45,11 @@ const ViewFile: React.FC<ViewFileProps> = ({
   // Clean up object URLs to avoid memory leaks
   useEffect(() => {
     return () => {
-      files.forEach((file) => URL.revokeObjectURL(URL.createObjectURL(file)));
+      files.forEach((file) => {
+        if (typeof file !== "string") {
+          URL.revokeObjectURL(URL.createObjectURL(file));
+        }
+      });
     };
   }, [files]);
 
@@ -58,7 +61,7 @@ const ViewFile: React.FC<ViewFileProps> = ({
         <Image
           className={className}
           key={`file-${index}`}
-          src={URL.createObjectURL(file)}
+          src={typeof file === "string" ? file : URL.createObjectURL(file)}
           alt={`file-preview-${index}`}
           preview={canPreview}
         />

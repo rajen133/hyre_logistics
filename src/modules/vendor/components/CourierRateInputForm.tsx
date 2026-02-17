@@ -137,6 +137,14 @@ const CourierRateInputForm = ({
               placeholder="Max"
               integerOnly
             />
+            <MyInput
+              inputType="number"
+              disabled={viewOnly}
+              name={`${formIndexName}.perPackageMaxWeight`}
+              label="Max. weight per package (KG)"
+              isRequired
+              placeholder="eg: 20 KG"
+            />
           </div>
         </div>
         <div className="flex flex-col gap-2">

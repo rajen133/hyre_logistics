@@ -64,6 +64,10 @@ const CourierRateViewDetails = ({
               : "-"
           }
         />
+        <ReadOnlyField
+          label="Max. weight per package (KG)"
+          value={selectedDeliveryDetail?.perPackageMaxWeight ?? "-"}
+        />
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <span className="text-sm font-sans mb-1">Restricted Groups</span>

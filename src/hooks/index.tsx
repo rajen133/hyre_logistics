@@ -4,6 +4,7 @@ import useAuthorization from "./useAuthorization";
 import useApiManager from "./useApiManager";
 import useScreenSize from "./useScreenSize";
 import usePWAInstallPrompt from "./usePWAInstallPrompt";
+import { useSearchQuery } from "./useSearchQuery";
 export {
   useContextData,
   useQueryParams,
@@ -11,4 +12,5 @@ export {
   useApiManager,
   useScreenSize,
   usePWAInstallPrompt,
+  useSearchQuery,
 };

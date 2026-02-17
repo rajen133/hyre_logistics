@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Drawer, Input } from "antd";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
-import { useSearchParams } from "react-router-dom";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -25,7 +24,7 @@ import {
 } from "interfaces";
 import { RestrictedGroupContext } from "../context";
 import { PageLinks } from "constant";
-import { useQueryParams } from "hooks";
+import { useQueryParams, useSearchQuery } from "hooks";
 import { getIconsHandler } from "utils";
 
 function RestrictedGroupPage() {
@@ -44,9 +43,12 @@ function RestrictedGroupPage() {
     editItemHandler,
   } = useContext(RestrictedGroupContext);
   const { isActiveList } = useQueryParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const searchParam = searchParams.get(QueryNames.SEARCH) || "";
-  const [searchValue, setSearchValue] = useState(searchParam);
+  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
+    paramKey: QueryNames.SEARCH,
+    onSearchChange: (value) => {
+      fetchHandler(1, value);
+    },
+  });
   const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState<IRestrictedGroup | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -62,24 +64,6 @@ function RestrictedGroupPage() {
   const ActivateIcon = getIconsHandler(AppIconType.CHECK);
   const ArchiveIcon = getIconsHandler(AppIconType.CLOSE);
 
-  const updateSearchParams = (value: string) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (!value) {
-          next.delete(QueryNames.SEARCH);
-        } else {
-          next.set(QueryNames.SEARCH, value);
-        }
-        if (next.toString() === prev.toString()) {
-          return prev;
-        }
-        return next;
-      },
-      { replace: true }
-    );
-  };
-
   const fetchHandler = async (page = 1, search = searchValue) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
@@ -90,9 +74,8 @@ function RestrictedGroupPage() {
   };
 
   useEffect(() => {
-    setSearchValue(searchParam);
-    fetchHandler(1, searchParam);
-  }, [isActiveList, searchParam]);
+    fetchHandler(1, searchValue);
+  }, [isActiveList]);
 
   const groups = useMemo(() => lists?.docs || [], [lists]);
 
@@ -379,12 +362,11 @@ function RestrictedGroupPage() {
               const value = e.target.value;
               setSearchValue(value);
               if (!value) {
-                updateSearchParams("");
+                updateSearch("");
               }
             }}
             onSearch={async (value) => {
-              setSearchValue(value);
-              updateSearchParams(value);
+              updateSearch(value);
             }}
           />
           <MyButton

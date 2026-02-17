@@ -71,6 +71,7 @@ export interface IOrder {
   isDox: boolean;
   trackingID?: string;
   forwardingNumber?: string;
+  forwardingLink?: string;
   serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR
   carrier?: string;
 }
@@ -96,9 +97,7 @@ export interface IDeliveryDaysLabel {
 }
 
 export interface FITTabProps {
-  activeTab: FITTab;
-  setActiveTab: (tab: FITTab) => void;
-  registerTabSubmit?: (tab: FITTab, fn: () => void) => void;
+  activeTab?: FITTab;
+  setActiveTab?: (tab: FITTab) => void;
   isEdit?: boolean;
-  registerTabChange?: (fn: (tab: FITTab) => void) => void;
 }

@@ -23,11 +23,9 @@ export default function MyFile({ ...props }: IFile) {
   const changeHandler = async (e: any) => {
     try {
       setLoading(true);
-      let file = e?.target?.files[0];
-      const bodyFormData = new FormData();
-      bodyFormData.append("imageTitle", field?.name);
-      bodyFormData.append("file", file);
-      const name = await uploadFileHandler(bodyFormData);
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+      const name = await uploadFileHandler(file);
       helpers?.setValue(name);
       helpers?.setTouched(true);
     } catch (error) {
@@ -50,8 +48,7 @@ export default function MyFile({ ...props }: IFile) {
     <div className="flex flex-col items-start gap-2">
       {shouldShowLabel && (
         <label className="text-sm">
-          {props?.label}{" "}
-          {props?.isRequired && <span className="text-red-500">*</span>}
+          {props?.label} {props?.isRequired && <span className="text-red-500">*</span>}
         </label>
       )}
       <label>
@@ -77,15 +74,12 @@ export default function MyFile({ ...props }: IFile) {
           </div>
         ) : (
           <>
-            <input
-              hidden
-              type={"file"}
-              name={field?.name}
-              onChange={changeHandler}
-            />
+            <input hidden type={"file"} name={field?.name} onChange={changeHandler} />
 
             <div
-              className={`${isError ? "border-red-500 text-red-500" : "text-gray-500"} cursor-pointer flex items-center justify-center w-[120px] h-[120px] border border-dotted bg-gray-50 rounded-md`}
+              className={`${
+                isError ? "border-red-500 text-red-500" : "text-gray-500"
+              } cursor-pointer flex items-center justify-center w-[120px] h-[120px] border border-dotted bg-gray-50 rounded-md`}
             >
               <div className={"flex flex-col items-center"}>
                 <AddIcon className={"text-[2rem] "} />
@@ -95,9 +89,7 @@ export default function MyFile({ ...props }: IFile) {
           </>
         )}
       </label>
-      {isError && (
-        <span className="text-red-500 text-[0.8rem]">{meta.error}</span>
-      )}
+      {isError && <span className="text-red-500 text-[0.8rem]">{meta.error}</span>}
     </div>
   );
 }

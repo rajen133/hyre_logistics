@@ -1,7 +1,6 @@
 import TimelineComponent from "./TimelineComponent";
 import BillingDetailsComponent, { BillingAmountDetails } from "./BillingDetailsComponent";
 import PackageEditComponent from "./PackageEditComponent";
-import FITOrderPage from "./FITOrderPage";
 import RatingComponent from "./RatingComponent";
 import VendorAndTripDetailsComponent from "./VendorAndTripDetailsComponent";
 import RestrictedItemsDrawer from "./RestrictedItemsDrawer";
@@ -15,7 +14,6 @@ export {
   TimelineComponent,
   BillingDetailsComponent,
   PackageEditComponent,
-  FITOrderPage,
   FITEditContainer,
   RestrictedItemsDrawer,
 };
