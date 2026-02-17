@@ -6,7 +6,7 @@ import { boolean } from "yup";
 export type SizeType = "small" | "middle" | "large";
 type FormikInputType = React.InputHTMLAttributes<any> & FieldConfig<any>;
 export interface IInput extends FormikInputType {
-  label?: string;
+  label?: string | React.ReactNode;
   isRequired?: boolean;
   inputSize?: SizeType;
   showTime?: boolean;

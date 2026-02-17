@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { MyFormSubmitButton, MyInput, PageTemplate } from "components";
+import { MyFormSubmitButton, MyInput, MyButton, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CouponContext } from "../context";
 import { useQueryParams } from "hooks";
@@ -8,7 +8,7 @@ import { CouponFormik } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
-import { CouponDiscountTypeEnum, ServiceEnum } from "interfaces";
+import { CouponDiscountTypeEnum, ServiceEnum, AppIconType } from "interfaces";
 
 function EditCouponPage() {
   const { editId } = useQueryParams();
@@ -96,6 +96,84 @@ function EditCouponPage() {
                   allowClear={false}
                 />
               )}
+
+              {/* changes are here */}
+              <hr />
+              <div className="flex flex-col justify-center gap-3">
+                <div className={"flex items-justify justify-between"}>
+                  <span className={"text-sm font-semibold"}>Courier Offer Configuration</span>
+                  <MyButton
+                    size={"middle"}
+                    variant={"outlined"}
+                    // onClick={() => navigate(PageLinks.coupon.create)}
+                    iconType={AppIconType.ADD}
+                    name={"Add Country"}
+                  />
+                </div>
+                <div className={"grid grid-cols-4 gap-4"}>
+                  <MyInput
+                    name={"sourceCountry"}
+                    inputType={"select"}
+                    inputSize={"large"}
+                    label={"Source country"}
+                    isRequired
+                    placeholder={"Select source country"}
+                  />
+                  <MyInput
+                    name={"destinatinCountry"}
+                    inputType={"select"}
+                    inputSize={"large"}
+                    label={"Destination country"}
+                    isRequired
+                    placeholder={"Select destination country"}
+                  />
+                  <MyInput
+                    name={"deliveryType"}
+                    inputType={"select"}
+                    inputSize={"large"}
+                    label={
+                      <div className="flex items-center w-full justify-between">
+                        <span>
+                          Delivery Type <span className="text-red-500">*</span>
+                        </span>
+
+                        <MyInput
+                          name="selectAllDeliveryType"
+                          inputType="checkbox"
+                          label="Select all"
+                        />
+                      </div>
+                    }
+                    // isRequired
+                    placeholder={"Select delivery type"}
+                  />
+
+                  <MyInput
+                    name={"carrier"}
+                    inputType={"select"}
+                    label={
+                      <div className="flex items-center w-full justify-between">
+                        <span>
+                          Carrier <span className="text-red-500">*</span>
+                        </span>
+
+                        <MyInput name="selectAllCarrier" inputType="checkbox" label="Select all" />
+                      </div>
+                    }
+                    inputSize={"large"}
+                    // isRequired
+                    placeholder={"Select carrier"}
+                  />
+                </div>
+                <div>
+                  <MyInput
+                    name={"excludeCharge"}
+                    inputType={"checkbox"}
+                    label={"Exclude Handling Charges"}
+                  />
+                </div>
+              </div>
+              <hr />
               <div className={"grid grid-cols-2 gap-5"}>
                 <MyInput
                   label={"Valid From"}
