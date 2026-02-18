@@ -86,6 +86,7 @@ const EditOrderForm = ({
         <MyInput inputSize="middle" placeholder="Enter carrier" label="Carrier" name="carrier" />
 
         <MyInput
+          allowClear={false}
           name={"sourceCountry"}
           inputType={"select"}
           inputSize={onlyCountry ? "large" : "middle"}
@@ -101,6 +102,7 @@ const EditOrderForm = ({
           }))}
         />
         <MyInput
+          allowClear={false}
           inputSize={onlyCountry ? "large" : "middle"}
           name={"destinationCountry"}
           label={!hideLabel && "Destination country"}
