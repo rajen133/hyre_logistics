@@ -42,6 +42,7 @@ function EditFITPage() {
       } else {
         await editHandler(buildTabPayload(activeTab, values), {
           onSuccess: async () => {
+            // goToActivityDetails(values?._id);
             await getDetailsHandler(values?._id);
           },
         });

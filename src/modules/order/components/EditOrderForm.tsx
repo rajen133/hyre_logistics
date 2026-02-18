@@ -111,7 +111,6 @@ const EditOrderForm = ({
             label={!hideLabel && "Delivery type"}
             name={"deliveryType"}
             inputType={"select"}
-            isRequired
             placeholder={"Delivery type"}
             options={getDeliveryTypeOptions(deliveryTypes?.docs)}
           />

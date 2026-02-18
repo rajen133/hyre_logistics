@@ -223,7 +223,7 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
         forwardingNumber: values?.forwardingNumber,
         serviceProvider: values?.serviceProvider,
         carrier: values?.carrier,
-        deliveryType: values?.deliveryType,
+        deliveryType: values?.deliveryType?._id ?? undefined,
         sourceCountry: values.sourceCountry,
         destinationCountry: values.destinationCountry,
         isDox: values.isDox,
@@ -251,7 +251,10 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
     case FITTab.PARCELS:
       return {
         ...base,
-        itemsVendor: values.itemsVendor,
+        itemsVendor: values?.itemsVendor?.map((item) => ({
+          ...item,
+          commodity: item.commodity?.map((c) => (typeof c === "object" ? c._id : c)) || [],
+        })) || [PackageItemsValues({ serialNumber: 1 })],
       };
 
     case FITTab.INVOICE:
