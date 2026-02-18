@@ -67,6 +67,13 @@ const EditOrderForm = ({
           placeholder="Enter forwarding no."
           name="forwardingNumber"
         />
+        <MyInput
+          inputSize={"middle"}
+          inputType={"text"}
+          label={"Forwarding Link"}
+          placeholder={"Enter forwarding link"}
+          name={"forwardingLink"}
+        />
 
         <MyInput
           inputSize="middle"

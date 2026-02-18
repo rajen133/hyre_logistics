@@ -221,6 +221,7 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
         bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
         trackingID: values?.trackingID,
         forwardingNumber: values?.forwardingNumber,
+        forwardingLink: values?.forwardingLink,
         serviceProvider: values?.serviceProvider,
         carrier: values?.carrier,
         deliveryType: values?.deliveryType?._id ?? undefined,
