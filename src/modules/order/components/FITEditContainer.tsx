@@ -13,13 +13,19 @@ import { FITTabProps, IOrder } from "interfaces";
 import { getEditableFields, buildTabPayload } from "../helpers";
 import { FITTab } from "constant";
 import EditOrderForm from "./EditOrderForm";
+import { MyButton } from "components";
 
 export interface FITEditContainerRef {
   requestTabChange: (tab: FITTab) => void;
 }
 
-const FITEditContainer = forwardRef<FITEditContainerRef, FITTabProps>(
-  ({ activeTab, setActiveTab, isEdit }, ref) => {
+interface FITEditContainerProps extends FITTabProps {
+  onConfirm?: () => void;
+  lastSavedTab?: FITTab | null;
+}
+
+const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
+  ({ activeTab, setActiveTab, isEdit, onConfirm, lastSavedTab }, ref) => {
     const { values, setValues } = useFormikContext<IOrder>();
 
     const [tabSnapshots, setTabSnapshots] = useState<Record<FITTab, any>>({
@@ -128,8 +134,11 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITTabProps>(
       <>
         <div className="grid grid-cols-3 gap-5 h-full w-full overflow-scroll">
           <div className="col-span-2">{renderTabContent()}</div>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-6">
             <FITReceiptDetails isEdit={isEdit} />
+            {lastSavedTab === activeTab && onConfirm && (
+              <MyButton block className="rounded-full" name="Confirm" onClick={onConfirm} />
+            )}
           </div>
         </div>
 
