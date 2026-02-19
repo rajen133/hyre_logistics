@@ -114,6 +114,13 @@ export const CouponFormik = {
       title: values?.title,
       code: values?.code,
       vendor: values?.vendor?.map((each) => each._id) || [],
+      sourceCountry: values?.sourceCountry,
+      destinationCountry: values?.destinationCountry,
+      deliveryType: values?.deliveryType || [],
+      selectAllDeliveryType: values?.selectAllDeliveryType || false,
+      carrier: values?.carrier || [],
+      selectAllCarrier: values?.selectAllCarrier || false,
+      handlingCharge: values?.handlingCharge || false,
       forAllVendorUnderService: values?.forAllVendorUnderService || false,
       discountFromVendor: values?.discountFromVendor || false,
       service: values?.service || ServiceEnum.HYRE_CARGO,
@@ -132,28 +139,39 @@ export const CouponFormik = {
   validationSchema: yup.object().shape({
     title: yup.string().required(" "),
     code: yup.string().required(" "),
+    // sourceCountry: yup.string().required(" "),
+    // destinationCountry: yup.string().required(" "),
+    // deliveryType: yup.mixed().when("selectAllDeliveryType", {
+    //   is: false,
+    //   then: () => yup.array().min(1, "Select at least one delivery type").required(" "),
+    //   otherwise: () => yup.mixed().notRequired(),
+    // }),
+    // carrier: yup.mixed().when("selectAllCarrier", {
+    //   is: false,
+    //   then: () => yup.array().min(1, "Select at least one carrier").required(" "),
+    //   otherwise: () => yup.mixed().notRequired(),
+    // }),
     validFrom: yup.string().required(" "),
     validUntil: yup.string().required(" "),
-    totalQuantity: yup.number().min(0, " ").required(" "),
+    totalQuantity: yup.number().min(0, "").required(" "),
     discountType: yup
       .mixed<CouponDiscountTypeEnum>()
       .oneOf([CouponDiscountTypeEnum.FLAT, CouponDiscountTypeEnum.PERCENTAGE])
-      .required("Discount type is required"),
-
+      .required(" "),
     discount: yup
       .number()
       .transform((value, originalValue) => (originalValue === "" ? null : value))
-      .typeError("Discount must be a number")
-      .required("Discount is required")
+      .typeError(" ")
+      .required(" ")
       .when("discountType", ([discountType], schema) => {
         if (discountType === CouponDiscountTypeEnum.PERCENTAGE) {
           return schema.min(1, "Must be at least 1%").max(100, "Cannot exceed 100%");
         }
         return schema.min(1, "Minimum discount is 1");
       }),
-    perCustomerUsage: yup.number().min(0, " ").required(" "),
+    perCustomerUsage: yup.number().min(0, "").required(" "),
     condition: yup.object({
-      minimumSpendCondition: yup.number().optional().min(0, " ").typeError("Must be a number"),
+      minimumSpendCondition: yup.number().optional().min(0, " ").typeError(" "),
     }),
   }),
 };

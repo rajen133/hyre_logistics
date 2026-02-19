@@ -100,7 +100,7 @@ function EditCouponPage() {
               {/* changes are here */}
               <hr />
               <div className="flex flex-col justify-center gap-3">
-                <div className={"flex items-justify justify-between"}>
+                <div className={"flex items-center justify-between"}>
                   <span className={"text-sm font-semibold"}>Courier Offer Configuration</span>
                   <MyButton
                     size={"middle"}
@@ -120,7 +120,7 @@ function EditCouponPage() {
                     placeholder={"Select source country"}
                   />
                   <MyInput
-                    name={"destinatinCountry"}
+                    name={"destinationCountry"}
                     inputType={"select"}
                     inputSize={"large"}
                     label={"Destination country"}
@@ -167,7 +167,7 @@ function EditCouponPage() {
                 </div>
                 <div>
                   <MyInput
-                    name={"excludeCharge"}
+                    name={"handlingCharge"}
                     inputType={"checkbox"}
                     label={"Exclude Handling Charges"}
                   />
