@@ -2,7 +2,13 @@ import React, { createContext, useContext, useReducer } from "react";
 import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
-import { setAccessToken, setRefreshToken } from "utils";
+import {
+  clearVendorDomainSession,
+  getDomainHostContext,
+  getVendorDomainSession,
+  setAccessToken,
+  setRefreshToken,
+} from "utils";
 import { useNavigate } from "react-router-dom";
 import { UserType } from "interfaces";
 const InitialState: IAppState = {
@@ -118,6 +124,27 @@ function AppContextProvider({ children }) {
       try {
         Handlers?.setAuthenticating(true);
         const res = await getApi(ApiUrl.auth.get_currentProfile);
+        const hostContext = getDomainHostContext();
+        const currentUserType = res?.data?.userType;
+        if (hostContext.mode === "admin" && currentUserType !== UserType.HYRE) {
+          throw new Error("Admin login is only allowed on admin domain.");
+        }
+        if (hostContext.mode === "app" && currentUserType !== UserType.USER) {
+          throw new Error("User login is only allowed on app domain.");
+        }
+        if (hostContext.mode === "vendor") {
+          const vendorSession = getVendorDomainSession();
+          const expectedWorkspaceId = vendorSession?.workspaceID;
+          const workspaceId = res?.data?.workspace?.vendor;
+          if (expectedWorkspaceId && workspaceId && expectedWorkspaceId !== workspaceId) {
+            throw new Error("Session does not belong to this vendor domain.");
+          }
+          if (typeof currentUserType !== "string" || !currentUserType.startsWith("vendor:")) {
+            throw new Error("Only vendor login is allowed on vendor domains.");
+          }
+        } else {
+          clearVendorDomainSession();
+        }
         Handlers.setUserDetails(res?.data);
         Handlers.setAuthenticated(true);
       } catch (err) {

@@ -4,102 +4,111 @@
 @tailwind variants;
 
 @layer utilities {
-    .animate-slide-up {
-        animation: slide-up 0.3s ease-out;
-    }
+  .animate-slide-up {
+    animation: slide-up 0.3s ease-out;
+  }
 
-    @keyframes slide-up {
-        0% {
-            transform: translateY(20px);
-            opacity: 0;
-        }
-        100% {
-            transform: translateY(0);
-            opacity: 1;
-        }
+  @keyframes slide-up {
+    0% {
+      transform: translateY(20px);
+      opacity: 0;
     }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
 }
 
 :root {
-    --vh: 100%;
+  --vh: 100%;
 }
 
-body{
-    @apply font-sans bg-ash-50
+body {
+  @apply font-sans bg-ash-50;
 }
 
 /*loader*/
 .loader {
-    width: 120px;
-    height: 20px;
-    background: linear-gradient(90deg, #000 50%, #ddd 50%);
-    background-size: 200% 100%;
-    animation: l1 1.3s infinite linear;
+  width: 120px;
+  height: 20px;
+  background: linear-gradient(90deg, #000 50%, #ddd 50%);
+  background-size: 200% 100%;
+  animation: l1 1.3s infinite linear;
 }
 
 @keyframes l1 {
-    100% {
-        background-position: -100% 0;
-    }
+  100% {
+    background-position: -100% 0;
+  }
 }
 
 .hide-scrollbar {
-    -ms-overflow-style: none; /* Hide scrollbar for IE and Edge */
-    scrollbar-width: none; /* Hide scrollbar for Firefox */
+  -ms-overflow-style: none; /* Hide scrollbar for IE and Edge */
+  scrollbar-width: none; /* Hide scrollbar for Firefox */
 }
 
 .hide-scrollbar::-webkit-scrollbar {
-    display: none; /* Hide scrollbar for Chrome, Safari and Edge */
+  display: none; /* Hide scrollbar for Chrome, Safari and Edge */
 }
 
-
 /*for ant otp*/
-.ant-otp, input{
-    border-radius: 5px !important;
-    border-color: #D8D8D9;
+.ant-otp,
+input {
+  border-radius: 5px !important;
+  border-color: #d8d8d9;
 }
 
 input[type="search"]:focus {
-    outline: none !important;
-    border: none !important;
-    box-shadow: none !important; /* Removes any shadow */
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important; /* Removes any shadow */
 }
 
-/* global styles FOT OTP*/
-/* Tailwind-like styling for ant-otp-input */
+/* global styles FOR OTP */
+.ant-otp {
+  width: 100%;
+  gap: 0.75rem; /* gap-3 */
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.ant-otp-input-wrapper {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .ant-otp-input {
-    width: 56px;
-    height: 56px;
-    text-align: center;
-    font-size: 1.25rem; /* text-xl */
-    border-radius: 0.5rem; /* rounded-md */
-    border: 1px solid #D8D8D9;
-    transition: all 0.2s;
+  width: 100% !important;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  max-height: 56px;
+  text-align: center;
+  font-size: 1.25rem; /* text-xl */
+  border-radius: 0.5rem; /* rounded-md */
+  border: 1px solid #d8d8d9;
+  transition: all 0.2s;
+  padding-inline: 0 !important;
 }
 
 .ant-otp-input:focus {
-    border-color: #3b82f6; /* Tailwind's blue-500 */
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); /* ring-blue-500 */
+  border-color: #3b82f6; /* Tailwind's blue-500 */
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); /* ring-blue-500 */
 }
-
-.ant-otp {
-    gap: 0.75rem; /* gap-3 */
-    display: flex;
-    justify-content: center;
-}
-
 
 /*Break page*/
 @media print {
-    @page{
-        margin-top: 5mm;
-    }
-    .page-break {
-        page-break-before: always; /* or use page-break-after depending on context */
-        break-before: always; /* modern version */
-    }
+  @page {
+    margin-top: 5mm;
+  }
+  .page-break {
+    page-break-before: always; /* or use page-break-after depending on context */
+    break-before: always; /* modern version */
+  }
 }
 
-.virtualized_table_row , td{
-    padding: 10px;
+.virtualized_table_row,
+td {
+  padding: 10px;
 }

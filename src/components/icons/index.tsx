@@ -1,5 +1,8 @@
 import TransitTimeIcon from "./TransitTimeIcon";
 import CourierIcon from "./CourierIcon";
 import StarIcon from "./StarIcon";
+import VendorIcon from "./VendorLoginIcon";
+import UserLoginIcon from "./UserLoginIcon";
+import AdminLoginIcon from "./AdminLoginIcon";
 
-export { TransitTimeIcon, CourierIcon, StarIcon };
+export { TransitTimeIcon, CourierIcon, StarIcon, VendorIcon, UserLoginIcon, AdminLoginIcon };

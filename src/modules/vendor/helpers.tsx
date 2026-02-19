@@ -13,6 +13,7 @@ export const VendorFormik = {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
       name: values?.name || "",
+      slug: values?.slug || "",
       isFeatured: values?.isFeatured || false,
       vendorID: values?.vendorID,
       service: values?.service || "HYRE_CARGO",
@@ -55,6 +56,13 @@ export const VendorFormik = {
   },
   validationSchema: yup.object().shape({
     name: yup.string().required(" "),
+    slug: yup
+      .string()
+      .matches(
+        /^[a-z][a-z0-9-]{2,9}$/,
+        "Slug must start with a letter and only include lowercase letters, numbers and hyphen (3-10 chars)."
+      )
+      .required(" "),
     legalName: yup.string().required(" "),
     vendorType: yup.string().required(" "),
     primaryEmail: yup.string().email().required(" "),
