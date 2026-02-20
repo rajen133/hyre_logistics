@@ -1,20 +1,53 @@
 import axios from "axios";
 import { BASE_URL } from "configs"; // Importing the API configuration
-import { getAccessToken, getRefreshToken } from "utils"; // Importing the utility function to retrieve the authentication token
+import { getCsrfToken, hasSessionHint } from "utils"; // Importing the utility function to retrieve the authentication token
+import { LocalStorageName } from "interfaces";
 
 /**
  * API Utility Class for managing HTTP requests with Axios.
  */
 function Api() {
-  const handleError = (error) => {
-    // Ignore Vite dev-server ping 
-  const acceptHeader =
-  error?.config?.headers?.Accept ||
-  error?.response?.config?.headers?.Accept;
+  const REFRESH_TOKEN_URL = "/api/v1/user/refresh-access-token";
+  const LOGOUT_URL = "/api/v1/user/logout";
 
-if (acceptHeader === "text/x-vite-ping") {
-  return Promise.reject(error);
-}
+  const refreshAccessToken = async (): Promise<void> => {
+    const csrfToken = getCsrfToken();
+    await axios.get(`${BASE_URL}${REFRESH_TOKEN_URL}`, {
+      withCredentials: true,
+      headers: {
+        Accept: "application/json",
+        ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+      },
+    });
+  };
+
+  const handleError = (error) => {
+    // Ignore Vite dev-server ping
+    const acceptHeader = error?.config?.headers?.Accept || error?.response?.config?.headers?.Accept;
+    if (acceptHeader === "text/x-vite-ping") {
+      return Promise.reject(error);
+    }
+    const errorConfig = error?.config || {};
+    const errorUrl = String(errorConfig?.url || "");
+
+    if (
+      error?.response?.status === 401 &&
+      hasSessionHint() &&
+      !errorConfig?._retry &&
+      !errorUrl.includes(REFRESH_TOKEN_URL) &&
+      !errorUrl.includes(LOGOUT_URL)
+    ) {
+      return (async () => {
+        try {
+          errorConfig._retry = true;
+          await refreshAccessToken();
+          return axios(errorConfig);
+        } catch {
+          localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
+          throw new Error("Login expired");
+        }
+      })();
+    }
     // Handling 401 - Unauthorized Error (e.g. expired token)
     if (error?.response?.status === 401) {
       throw error?.response?.data?.message
@@ -47,13 +80,15 @@ if (acceptHeader === "text/x-vite-ping") {
   };
 
   const apiAxiosInstance = (tokenType: "access" | "refresh" = "access") => {
-    let axiosInstance = axios.create({
+    void tokenType;
+    const csrfToken = getCsrfToken();
+    const axiosInstance = axios.create({
       baseURL: BASE_URL, // Set base URL for API requests
+      withCredentials: true,
       headers: {
-        Authorization:
-          tokenType === "access" ? getAccessToken() : getRefreshToken(), // Add Authorization token in header
         "Content-Type": "application/json", // Set content type as JSON
         Accept: "application/json", // Accept JSON responses
+        ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
       },
     });
 
@@ -106,7 +141,7 @@ if (acceptHeader === "text/x-vite-ping") {
     body?: any,
     config?: {
       tokenType: "access" | "refresh";
-    },
+    }
   ) {
     try {
       return await apiAxiosInstance(config?.tokenType).delete(url, {
