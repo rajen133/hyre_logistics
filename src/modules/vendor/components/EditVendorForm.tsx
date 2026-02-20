@@ -12,11 +12,7 @@ function EditVendorForm() {
   return (
     <div className={"flex flex-col gap-10"}>
       <div className={"grid grid-cols-2 gap-5"}>
-        <MyInput
-          name={"vendorID"}
-          label={"Vendor ID"}
-          placeholder={"Enter vendor id"}
-        />
+        <MyInput name={"vendorID"} label={"Vendor ID"} placeholder={"Enter vendor id"} />
         <MyInput
           name={"vendorType"}
           label={"Vendor Type"}
@@ -33,13 +29,9 @@ function EditVendorForm() {
           ]}
           placeholder={"Eg: Hyre cargo pvt. ltd."}
           isRequired
+          allowClear={false}
         />
-        <MyInput
-          name={"name"}
-          label={"Name"}
-          placeholder={"Eg: Hyre cargo"}
-          isRequired
-        />
+        <MyInput name={"name"} label={"Name"} placeholder={"Eg: Hyre cargo"} isRequired />
         <MyInput
           name={"legalName"}
           label={"Legal name"}
@@ -48,12 +40,7 @@ function EditVendorForm() {
         />{" "}
         <MyFile label={"Display Image"} name={"displayPicture"} />
         <MyFile label={"Logo"} name={"logo"} />
-        <MyInput
-          name={"isFeatured"}
-          label={"Featured"}
-          inputType={"checkbox"}
-          isRequired
-        />{" "}
+        <MyInput name={"isFeatured"} label={"Featured"} inputType={"checkbox"} isRequired />{" "}
         <MyInput
           placeholder={"Select badge"}
           name={"badge"}
@@ -72,11 +59,7 @@ function EditVendorForm() {
             placeholder={"Eg: hyre.cargo@hyre.com.np"}
             isRequired
           />
-          <MyInput
-            name={"website"}
-            label={"Website"}
-            placeholder={"Eg: hyre.cargo.com.np"}
-          />
+          <MyInput name={"website"} label={"Website"} placeholder={"Eg: hyre.cargo.com.np"} />
 
           <div className={"col-span-2 grid grid-cols-2 gap-5 items-start"}>
             <MyInput
@@ -98,49 +81,20 @@ function EditVendorForm() {
       <div className={"flex flex-col gap-5"}>
         <span className={"font-bold text-[1.4rem]"}>Business Details</span>
         <div className={"col-span-2 grid grid-cols-2 gap-5 items-start"}>
-          <MyInput
-            name={"pan.number"}
-            label={"PAN"}
-            placeholder={"Eg: 89782134"}
-          />
-          <MyInput
-            name={"ocr.number"}
-            label={"OCR"}
-            placeholder={"Eg: 9844111111"}
-            isRequired
-          />
-          <MyInput
-            name={"pan.remarks"}
-            label={"PAN remarks"}
-            placeholder={"Eg: 89782134"}
-          />{" "}
-          <MyInput
-            name={"ocr.remarks"}
-            label={"OCR remarks"}
-            placeholder={"Eg: 89782134"}
-          />{" "}
+          <MyInput name={"pan.number"} label={"PAN"} placeholder={"Eg: 89782134"} />
+          <MyInput name={"ocr.number"} label={"OCR"} placeholder={"Eg: 9844111111"} isRequired />
+          <MyInput name={"pan.remarks"} label={"PAN remarks"} placeholder={"Eg: 89782134"} />{" "}
+          <MyInput name={"ocr.remarks"} label={"OCR remarks"} placeholder={"Eg: 89782134"} />{" "}
           <MyFile label={"PAN Image"} name={"pan.image"} />
           <MyFile label={"OCR Image"} name={"ocr.image"} />
-          <MyInput
-            inputType={"checkbox"}
-            name={"pan.isVatRegistered"}
-            label={"VAT registered"}
-          />
+          <MyInput inputType={"checkbox"} name={"pan.isVatRegistered"} label={"VAT registered"} />
         </div>
       </div>
       <div className={"flex flex-col gap-5"}>
         <span className={"font-bold text-[1.4rem]"}>Ward Information</span>
         <div className={"col-span-2 grid grid-cols-2 gap-5 items-start"}>
-          <MyInput
-            name={"ward.number"}
-            label={"Ward"}
-            placeholder={"Eg: Lalitpur 9, Imadol"}
-          />
-          <MyInput
-            name={"ward.remarks"}
-            label={"Ward remarks"}
-            placeholder={"Eg: 89782134"}
-          />
+          <MyInput name={"ward.number"} label={"Ward"} placeholder={"Eg: Lalitpur 9, Imadol"} />
+          <MyInput name={"ward.remarks"} label={"Ward remarks"} placeholder={"Eg: 89782134"} />
           <MyFile label={"Ward Image"} name={"ward.image"} />
         </div>
       </div>
@@ -153,17 +107,8 @@ function EditVendorForm() {
             label={"Street"}
             isRequired
           />{" "}
-          <MyInput
-            name={`address.city`}
-            placeholder={"Enter city"}
-            label={"City"}
-            isRequired
-          />{" "}
-          <MyInput
-            name={`address.county`}
-            placeholder={"Enter county"}
-            label={"County"}
-          />{" "}
+          <MyInput name={`address.city`} placeholder={"Enter city"} label={"City"} isRequired />{" "}
+          <MyInput name={`address.county`} placeholder={"Enter county"} label={"County"} />{" "}
           <MyInput
             name={`address.postalCode`}
             placeholder={"Enter postal code"}
