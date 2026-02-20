@@ -1,10 +1,9 @@
 import React, { createContext } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ICallbackFunction } from "interfaces";
+import { Outlet } from "react-router-dom";
+import { ICallbackFunction, LocalStorageName } from "interfaces";
 import { Api } from "services";
 import { useAppContext } from "context";
 import { ApiUrl } from "constant";
-import { setAccessToken, setRefreshToken } from "utils";
 
 interface AuthContext {
   loginHandler(payload: any, cb: ICallbackFunction): Promise<void>;
@@ -48,8 +47,7 @@ function AuthContextProvider() {
       try {
         setLoading(true);
         const res = await putApi(ApiUrl.auth.put_validateOTP, payload);
-        setAccessToken(res?.data?.accessToken);
-        setRefreshToken(res?.data?.refreshToken);
+        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
         await getCurrentHandler();
         if (typeof cb.onSuccess === "function") {
           await cb.onSuccess(res?.data);
@@ -71,10 +69,7 @@ function AuthContextProvider() {
     async googleSignInHandler(payload: any, cb: ICallbackFunction) {
       try {
         setLoading(true);
-        const res = await getApi(
-          ApiUrl.auth.get_googleLogin(payload?.userType),
-          payload,
-        );
+        const res = await getApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
         window.location.replace(res?.data);
       } catch (err) {
         let message = err?.message;
