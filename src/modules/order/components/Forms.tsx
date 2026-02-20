@@ -929,6 +929,7 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />{" "}
       <MyInput
         inputSize={onlyCountry ? "large" : "middle"}
@@ -941,6 +942,7 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />
       {(!onlyCountry || isFIT) && (
         <MyInput
