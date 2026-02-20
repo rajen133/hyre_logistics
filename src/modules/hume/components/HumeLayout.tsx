@@ -3,8 +3,9 @@ import { NavLink as RouterNavLink, Outlet, useNavigate, Navigate } from "react-r
 import { PageLinks } from "constant";
 import { AppIconType, UserType } from "interfaces";
 import { getIconsHandler } from "utils";
-import { MyButton, NavProfileContent } from "components";
+import { MyButton, NavProfileContent, ViewFile } from "components";
 import { useAuthorization } from "hooks";
+import { useAppContext } from "context";
 import { Popover } from "antd";
 
 const navItems = [
@@ -43,8 +44,10 @@ const navItems = [
 function HumeLayout() {
   const navigate = useNavigate();
   const UserIcon = getIconsHandler(AppIconType.USER);
+  const { userDetails } = useAppContext();
   const { canAccess } = useAuthorization();
   const canView = canAccess([UserType.HYRE]);
+  const sidebarDisplayPicture = userDetails?.displayPicture;
 
   if (!canView) {
     return <Navigate to={PageLinks.apps.root} replace />;
@@ -94,7 +97,17 @@ function HumeLayout() {
               />
               <Popover placement="rightTop" content={<NavProfileContent />}>
                 <div className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-gray-600 hover:bg-white/80 transition-all cursor-pointer">
-                  <UserIcon className="text-[18px]" />
+                  {sidebarDisplayPicture ? (
+                    <div className="h-[18px] w-[18px] rounded-full overflow-hidden">
+                      <ViewFile
+                        canPreview={false}
+                        name={[sidebarDisplayPicture]}
+                        className="h-full w-full min-h-0 min-w-0 max-h-full max-w-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <UserIcon className="text-[18px]" />
+                  )}
                   <span className="text-[12px]">Profile</span>
                 </div>
               </Popover>

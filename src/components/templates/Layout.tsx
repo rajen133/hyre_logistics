@@ -6,7 +6,7 @@ import { NavLink as RouterNavLink, useLocation, useNavigate } from "react-router
 import { getIconsHandler } from "utils";
 import { AppIconType, UserType } from "interfaces";
 import { Popover } from "antd";
-import { NavProfileContent } from "components";
+import { NavProfileContent, ViewFile } from "components";
 
 function Index({ children }) {
   const { isAuthenticated, userDetails } = useAppContext();
@@ -64,6 +64,7 @@ function NavComponent() {
 
   // Role based dashboard label
   const role = userDetails?.userType;
+  const sidebarDisplayPicture = userDetails?.displayPicture;
 
   if (isAuthenticating || !role) return null;
 
@@ -73,12 +74,13 @@ function NavComponent() {
         return "";
 
       case UserType.INTERNATIONAL_CARGO_VENDOR:
-        return "Vendor";
+        return userDetails?.vendor?.name || "Vendor";
 
       default:
         return "Admin";
     }
   };
+  const roleLabel = getRoleLabel();
 
   const sidebarClasses =
     role === UserType.HYRE
@@ -133,9 +135,21 @@ function NavComponent() {
           })}
           <div
             onClick={() => navigate(PageLinks.dashboard.more)}
-            className={"bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer sm:hidden block"}
+            className={`bg-ash-400 text-ash-100 rounded-full cursor-pointer sm:hidden block ${
+              sidebarDisplayPicture
+                ? "h-[40px] w-[40px] p-0 overflow-hidden"
+                : "p-2 flex items-center justify-center"
+            }`}
           >
-            <UserIcon />
+            {sidebarDisplayPicture ? (
+              <ViewFile
+                canPreview={false}
+                name={[sidebarDisplayPicture]}
+                className="h-[40px] w-[40px] min-h-[40px] min-w-[40px] max-h-[40px] max-w-[40px] object-cover"
+              />
+            ) : (
+              <UserIcon />
+            )}
           </div>
         </div>
       </div>
@@ -173,16 +187,31 @@ function NavComponent() {
             </RouterNavLink>
           )}
           <Popover placement="rightTop" content={<NavProfileContent />}>
-            <div className="bg-ash-400 text-ash-100 rounded-full p-2 cursor-pointer">
-              <UserIcon />
+            <div
+              className={`bg-ash-400 text-ash-100 rounded-full cursor-pointer ${
+                sidebarDisplayPicture
+                  ? "h-[40px] w-[40px] p-0 overflow-hidden"
+                  : "p-2 flex items-center justify-center"
+              }`}
+            >
+              {sidebarDisplayPicture ? (
+                <ViewFile
+                  canPreview={false}
+                  name={[sidebarDisplayPicture]}
+                  className="h-[40px] w-[40px] min-h-[40px] min-w-[40px] max-h-[40px] max-w-[40px] object-cover"
+                />
+              ) : (
+                <UserIcon />
+              )}
             </div>
           </Popover>
           <span
+            title={roleLabel}
             className={`sm:block hidden text-[12px] ${
               role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
             }`}
           >
-            {getRoleLabel()}
+            <span className="block max-w-[72px] truncate text-center">{roleLabel}</span>
           </span>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { NavLink as RouterNavLink } from "react-router-dom";
 import { useAuthorization, useScreenSize } from "hooks";
-import { AppIconType, KycStatusEnum } from "interfaces";
+import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { NavLink } from "constant";
 import { useAppContext } from "context";
 import { getIconsHandler } from "utils";
@@ -26,25 +26,32 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
     return canAccess(e?.canAccessBy);
   });
   const isVerified = userDetails?.kycStatus === KycStatusEnum.VERIFIED;
+  const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
+  const isVendor = userDetails?.userType === UserType.INTERNATIONAL_CARGO_VENDOR;
+  const vendorName = userDetails?.vendor?.name?.trim() || "Vendor";
+  const personalName = fullName || "User";
+  const primaryName = isVendor ? vendorName : personalName;
 
   const Profile = (
     <div className={"flex flex-col sm:py-2 py-5 items-center justify-center"}>
       <div className={"flex flex-col items-center gap-4"}>
         {userDetails?.displayPicture && (
-          <div
-            className={
-              "relative h-20 w-20 rounded-full bg-ash-100 overflow-hidden flex items-center justify-center"
-            }
-          >
-            <ViewFile
-              canPreview={false}
-              name={[userDetails?.displayPicture]}
-              className={"h-full w-full object-cover"}
-            />
+          <div className={"relative h-20 w-20"}>
+            <div
+              className={
+                "h-20 w-20 rounded-full bg-ash-100 overflow-hidden flex items-center justify-center"
+              }
+            >
+              <ViewFile
+                canPreview={false}
+                name={[userDetails?.displayPicture]}
+                className={"h-full w-full object-cover"}
+              />
+            </div>
             {isVerified && (
               <div
                 className={
-                  "absolute sm:bottom-0 bottom-1 right-1 bg-green-500 shadow-lg text-white rounded-full p-1 border-2 border-white"
+                  "absolute -bottom-0.5 -right-0.5 bg-green-500 shadow-lg text-white rounded-full p-1 border-2 border-white"
                 }
               >
                 <CheckIcon className={"text-xs"} />
@@ -53,13 +60,24 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
           </div>
         )}
         <div className={"flex flex-col items-center"}>
-          <span className={"text-xl font-medium"}>
-            {userDetails?.name?.first || ""} {userDetails?.name?.last || ""}
+          <span
+            title={primaryName}
+            className={"text-xl font-semibold max-w-[200px] truncate text-center"}
+          >
+            {primaryName}
           </span>
+          {isVendor && (
+            <span
+              title={personalName}
+              className={"text-xs text-gray-500 max-w-[200px] truncate text-center mt-0.5"}
+            >
+              {personalName}
+            </span>
+          )}
           <span className={"text-sm text-gray-500"}>{userDetails?.email}</span>
           <div
             onClick={() => setEditProfile(true)}
-            className={"flex cursor-pointer items-center gap-1 text-sm text-blue-600"}
+            className={"flex cursor-pointer items-center gap-1 text-sm text-blue-600 mt-1"}
           >
             <EditIcon />
             <span>Edit Profile</span>

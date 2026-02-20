@@ -22,9 +22,18 @@ export default function MyFile({ ...props }: IFile) {
   // TODO: Handler multiple case.
   const changeHandler = async (e: any) => {
     try {
-      setLoading(true);
       const file = e?.target?.files?.[0];
       if (!file) return;
+      const fileName = file?.name?.toLowerCase?.() || "";
+      const fileType = file?.type?.toLowerCase?.() || "";
+      const isSvg = fileType === "image/svg+xml" || fileName.endsWith(".svg");
+      if (isSvg) {
+        setError("SVG files are not supported.");
+        e.target.value = "";
+        return;
+      }
+
+      setLoading(true);
       const name = await uploadFileHandler(file);
       helpers?.setValue(name);
       helpers?.setTouched(true);
@@ -74,7 +83,13 @@ export default function MyFile({ ...props }: IFile) {
           </div>
         ) : (
           <>
-            <input hidden type={"file"} name={field?.name} onChange={changeHandler} />
+            <input
+              hidden
+              type={"file"}
+              accept="image/png,image/jpeg,image/jpg,image/webp,image/gif,image/bmp,image/avif"
+              name={field?.name}
+              onChange={changeHandler}
+            />
 
             <div
               className={`${
