@@ -169,6 +169,7 @@ function AppContextProvider({ children }) {
       } finally {
         setAccessToken();
         setRefreshToken();
+        clearVendorDomainSession();
         Handlers?.setLoading(false);
         Handlers?.setAuthenticated(false);
       }

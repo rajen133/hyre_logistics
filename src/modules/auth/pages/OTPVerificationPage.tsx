@@ -9,7 +9,12 @@ import { ApiUrl, PageLinks } from "constant";
 import { QueryNames, UserType } from "interfaces";
 import { OtpFormik } from "../helpers";
 import { Api } from "services";
-import { clearVendorDomainSession, getDomainHostContext, setVendorDomainSession } from "utils";
+import {
+  clearVendorDomainSession,
+  getDomainHostContext,
+  getVendorDomainSession,
+  setVendorDomainSession,
+} from "utils";
 
 type VendorDomainDetail = {
   slug: string;
@@ -22,7 +27,7 @@ const MIN_LOADER_DELAY_MS = 500;
 
 function OTPVerificationPage() {
   const { validateOTPHandler } = useContext(AuthContext);
-  const { getApi } = Api();
+  const { getApi } = useMemo(() => Api(), []);
   const [query] = useSearchParams();
   const navigate = useNavigate();
   const domainContext = useMemo(() => getDomainHostContext(), []);
@@ -73,11 +78,20 @@ function OTPVerificationPage() {
 
       try {
         if (domainContext.mode === "vendor" && domainContext.slug) {
+          const cachedDetail = getVendorDomainSession();
+          if (cachedDetail?.slug === domainContext.slug) {
+            if (!alive) return;
+            setVendorDomainDetail(cachedDetail);
+            setInvalidVendorDomain(false);
+            return;
+          }
+
           const res = await getApi(ApiUrl.vendor.get_validateSlug(domainContext.slug));
           if (!res?.data?.exists) {
             if (!alive) return;
-            setInvalidVendorDomain(true);
             clearVendorDomainSession();
+            navigate("/404", { replace: true });
+            return;
           } else {
             const detail: VendorDomainDetail = {
               slug: domainContext.slug,
@@ -98,8 +112,9 @@ function OTPVerificationPage() {
       } catch {
         if (!alive) return;
         if (domainContext.mode === "vendor") {
-          setInvalidVendorDomain(true);
           clearVendorDomainSession();
+          navigate("/404", { replace: true });
+          return;
         }
       } finally {
         await minDelay;
@@ -114,7 +129,7 @@ function OTPVerificationPage() {
     return () => {
       alive = false;
     };
-  }, [domainContext.mode, domainContext.slug, getApi]);
+  }, [domainContext.mode, domainContext.slug, getApi, navigate]);
 
   const effectiveWorkspaceID = workspaceIDQuery || vendorDomainDetail?.workspaceID || "";
 

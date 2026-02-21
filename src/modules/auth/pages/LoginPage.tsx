@@ -7,7 +7,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiUrl, PageLinks } from "constant";
 import * as yup from "yup";
 import Logo from "assets/logo.jpg";
-import { clearVendorDomainSession, getDomainHostContext, setVendorDomainSession } from "utils";
+import {
+  clearVendorDomainSession,
+  getDomainHostContext,
+  getVendorDomainSession,
+  setVendorDomainSession,
+} from "utils";
 import { Api } from "services";
 
 type VendorDomainDetail = {
@@ -19,7 +24,7 @@ type VendorDomainDetail = {
 
 function LoginPage() {
   const { loginHandler, googleSignInHandler } = useContext(AuthContext);
-  const { getApi } = Api();
+  const { getApi } = useMemo(() => Api(), []);
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const queryEmail = query.get(QueryNames.EMAIL) || "";
@@ -128,16 +133,21 @@ function LoginPage() {
   useEffect(() => {
     if (domainContext.mode === "admin") {
       clearVendorDomainSession();
+      setVendorDomainDetail(null);
       setUserType(UserType.HYRE);
+      setVendorLoading(false);
       return;
     }
     if (domainContext.mode === "app") {
       clearVendorDomainSession();
+      setVendorDomainDetail(null);
       setUserType(UserType.USER);
+      setVendorLoading(false);
       return;
     }
     if (domainContext.mode !== "vendor" || !domainContext.slug) {
       clearVendorDomainSession();
+      setVendorDomainDetail(null);
       setVendorLoading(false);
       return;
     }
@@ -145,10 +155,18 @@ function LoginPage() {
     (async () => {
       try {
         setVendorLoading(true);
+        const cachedDetail = getVendorDomainSession();
+        if (cachedDetail?.slug === domainContext.slug) {
+          setVendorDomainDetail(cachedDetail);
+          setInvalidVendorDomain(false);
+          setUserType(UserType.INTERNATIONAL_CARGO_VENDOR);
+          return;
+        }
+
         const res = await getApi(ApiUrl.vendor.get_validateSlug(domainContext.slug));
         if (!res?.data?.exists) {
-          setInvalidVendorDomain(true);
           clearVendorDomainSession();
+          navigate("/404", { replace: true });
           return;
         }
 
@@ -163,13 +181,13 @@ function LoginPage() {
         setInvalidVendorDomain(false);
         setUserType(UserType.INTERNATIONAL_CARGO_VENDOR);
       } catch {
-        setInvalidVendorDomain(true);
         clearVendorDomainSession();
+        navigate("/404", { replace: true });
       } finally {
         setVendorLoading(false);
       }
     })();
-  }, [domainContext.mode, domainContext.slug]);
+  }, [domainContext.mode, domainContext.slug, getApi, navigate]);
 
   if (isVendorLoading) {
     return (
