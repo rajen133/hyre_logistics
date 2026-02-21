@@ -82,14 +82,11 @@ function NavComponent() {
   };
   const roleLabel = getRoleLabel();
 
-  const sidebarClasses =
-    role === UserType.HYRE
-      ? "bg-[#4B5563] sm:rounded-r-lg rounded-t-lg text-[#E5E7EB]"
-      : " bg-ash-100 sm:rounded-r-lg rounded-t-lg";
+  const sidebarClasses = role === UserType.HYRE ? "bg-[#4B5563] text-[#E5E7EB]" : "bg-ash-100";
   return (
     <div
       className={`flex sm:justify-between items-center justify-stretch sm:flex-col flex-row 
-      sm:rounded-r-lg rounded-t-lg ${sidebarClasses}`}
+      rounded-t-lg sm:rounded-t-none sm:rounded-r-lg ${sidebarClasses}`}
     >
       <div className={"sm:mt-[25px] mt-0 w-full sm:p-0 px-5"}>
         <div className={"  justify-center sm:flex hidden"}>

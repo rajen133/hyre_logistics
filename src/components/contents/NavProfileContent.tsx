@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { NavLink as RouterNavLink } from "react-router-dom";
-import { useAuthorization, useScreenSize } from "hooks";
+import { useAuthorization, usePWAInstallPrompt, useScreenSize } from "hooks";
 import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { NavLink } from "constant";
 import { useAppContext } from "context";
 import { getIconsHandler } from "utils";
-import { ViewFile, EditUserProfile } from "components";
+import { ViewFile, EditUserProfile, PwaInstallModal } from "components";
 
 function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
   const {
@@ -14,9 +14,12 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { userDetails } = useAppContext();
   const LogoutIcon = getIconsHandler(AppIconType.LOGOUT);
+  const InstallIcon = getIconsHandler(AppIconType.DOWNLOAD);
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
+  const { promptInstall, canInstall, isInstalled } = usePWAInstallPrompt();
   const { isSmScreen } = useScreenSize();
   const [isEditProfile, setEditProfile] = useState(false);
+  const [isInstallModalOpen, setInstallModalOpen] = useState(false);
   const MoreLink = NavLink.filter((e) => !e?.showInMenu);
   const { canAccess } = useAuthorization();
   const AccessMoreLink = MoreLink?.filter((e) => {
@@ -31,6 +34,15 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
   const vendorName = userDetails?.vendor?.name?.trim() || "Vendor";
   const personalName = fullName || "User";
   const primaryName = isVendor ? vendorName : personalName;
+  const handleInstallApp = useCallback(async () => {
+    if (!canInstall) return;
+    const result = await promptInstall();
+    if (result?.outcome === "accepted") {
+      localStorage.setItem("pwaPromptNever", "true");
+    } else {
+      localStorage.setItem("pwaPromptLater", Date.now().toString());
+    }
+  }, [canInstall, promptInstall]);
 
   const Profile = (
     <div className={"flex flex-col sm:py-2 py-5 items-center justify-center"}>
@@ -108,6 +120,16 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
                 </RouterNavLink>
               );
             })}
+          {showMoreNavLink && !isInstalled && (
+            <button
+              type="button"
+              onClick={() => setInstallModalOpen(true)}
+              className="flex items-center gap-2 text-left sm:p-4 p-2 rounded-md hover:bg-ash-100 cursor-pointer"
+            >
+              <InstallIcon className={"text-2xl"} />
+              <span className={"text-base"}>Install App</span>
+            </button>
+          )}
         </div>
         {(!showMoreNavLink || isSmScreen) && (
           <div
@@ -124,6 +146,13 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
         )}
       </div>
       {isEditProfile && <EditUserProfile onClose={() => setEditProfile(false)} />}
+      {isInstallModalOpen && (
+        <PwaInstallModal
+          canInstall={canInstall}
+          onInstall={handleInstallApp}
+          onClose={() => setInstallModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
