@@ -117,10 +117,18 @@ function AppContextProvider({ children }) {
       try {
         Handlers?.setAuthenticating(true);
         const res = await getApi(ApiUrl.auth.get_currentProfile);
-        Handlers.setUserDetails(res?.data);
+        const profile = res?.data;
+        const isValidProfile = Boolean(profile?._id && profile?.userType);
+
+        if (!isValidProfile) {
+          throw new Error("Invalid profile response");
+        }
+
+        Handlers.setUserDetails(profile);
         Handlers.setAuthenticated(true);
       } catch (err) {
         // Handlers?.setError(err?.message);
+        Handlers.setUserDetails(null);
         Handlers.setAuthenticated(false);
         localStorage.removeItem(LocalStorageName.ACCESS_TOKEN);
         localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);

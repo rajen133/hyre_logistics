@@ -3,37 +3,34 @@ import { usePWAInstallPrompt } from "hooks";
 import LogoImage from "assets/logo.jpg";
 
 const PROMPT_LATER_TIMEOUT = 24 * 60 * 60 * 1000; // 24 hours
+const PROMPT_DELAY_MS = 2000;
 
 function PwaInstallPrompt() {
   const { promptInstall, canInstall } = usePWAInstallPrompt();
   const [isOpen, setOpen] = useState(false);
+  const [canShowPrompt, setCanShowPrompt] = useState(false);
 
   useEffect(() => {
     const never = localStorage.getItem("pwaPromptNever");
     const later = localStorage.getItem("pwaPromptLater");
 
     if (never) return;
-
     if (later && Date.now() - Number(later) < PROMPT_LATER_TIMEOUT) return;
+    if (!canInstall) return;
 
-    if (canInstall) {
-      const timer = setTimeout(() => {
-        setOpen(true);
-      }, 2000); // delay to feel native
-      return () => clearTimeout(timer);
-    }
+    setCanShowPrompt(true);
+    const timer = window.setTimeout(() => setOpen(true), PROMPT_DELAY_MS);
+    return () => window.clearTimeout(timer);
   }, [canInstall]);
 
   const handleInstall = async () => {
     const result = await promptInstall();
 
     if (result?.outcome === "accepted") {
-      localStorage.setItem("pwaPromptNever", "true"); // User installed → never show again
+      localStorage.setItem("pwaPromptNever", "true");
     } else {
-      // Don't mark as "never" — ask again later
       localStorage.setItem("pwaPromptLater", Date.now().toString());
     }
-
     setOpen(false);
   };
 
@@ -47,21 +44,26 @@ function PwaInstallPrompt() {
     setOpen(false);
   };
 
-  if (!canInstall || !isOpen) return null;
+  if (!canInstall || !canShowPrompt) return null;
+
+  if (!isOpen) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="fixed bottom-5 right-4 sm:right-5 z-50 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-full shadow-lg transition"
+      >
+        Install App
+      </button>
+    );
+  }
 
   return (
-    <div className="fixed bottom-4 right-4 max-w-sm w-full sm:w-auto bg-white shadow-xl rounded-xl p-4 z-50 flex items-start sm:items-center gap-4 border border-gray-200 animate-slide-up transition-all">
+    <div className="fixed bottom-5 right-4 sm:right-5 max-w-sm w-[calc(100vw-1.5rem)] sm:w-auto bg-white shadow-xl rounded-xl p-4 z-50 flex items-start sm:items-center gap-4 border border-gray-200 animate-slide-up transition-all">
       <div className="flex-shrink-0">
-        <img
-          src={LogoImage}
-          alt="Hyre Icon"
-          className="w-10 h-10 rounded-md object-cover"
-        />
+        <img src={LogoImage} alt="Hyre Icon" className="w-10 h-10 rounded-md object-cover" />
       </div>
       <div className="flex-1">
-        <h2 className="font-semibold text-sm text-gray-900">
-          Install Hyre App
-        </h2>
+        <h2 className="font-semibold text-sm text-gray-900">Install Hyre App</h2>
         <p className="text-xs text-gray-600">
           Add Hyre to your home screen for a faster, full-screen experience.
         </p>
@@ -79,10 +81,7 @@ function PwaInstallPrompt() {
         >
           Later
         </button>
-        <button
-          onClick={handleNever}
-          className="text-red-500 text-xs hover:underline"
-        >
+        <button onClick={handleNever} className="text-red-500 text-xs hover:underline">
           Never
         </button>
       </div>
