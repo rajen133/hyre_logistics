@@ -31,6 +31,7 @@ export interface IInput extends FormikInputType {
     | "phone";
   phoneCountry?: CountryType;
   options?: ISelectOption[];
+  addonBefore?: React.ReactNode;
   addonAfter?: string;
   disabled?: boolean;
   allowHalfStepOnly?: boolean; // only allow .5 after decimal
