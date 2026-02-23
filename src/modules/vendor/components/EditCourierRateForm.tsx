@@ -409,6 +409,7 @@ function EditCourierRateForm({
             isRequired
             disabled={isEditMode}
             options={getVendorOptions(sortedVendors, VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR)}
+            allowClear={false}
           />
         </div>
       )}

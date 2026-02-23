@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
+import { Input } from "antd";
 import {
   MyButton,
   MyMoreOption,
@@ -8,9 +9,16 @@ import {
   UserProfileCard,
 } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, ITableColumns, IVendor, UserType, VendorUserTypeEnum } from "interfaces";
+import {
+  AppIconType,
+  ITableColumns,
+  IVendor,
+  QueryNames,
+  UserType,
+  VendorUserTypeEnum,
+} from "interfaces";
 import { VendorContext } from "context";
-import { useQueryParams } from "hooks";
+import { useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
 
@@ -20,6 +28,12 @@ function VendorPage() {
     useContext(VendorContext);
   const navigate = useNavigate();
   const { goToWithReturnUrl, isActiveList } = useQueryParams();
+  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
+    paramKey: QueryNames.SEARCH,
+    onSearchChange: (value) => {
+      fetchHandler(1, value);
+    },
+  });
   const [domainVendor, setDomainVendor] = useState<IVendor | null>(null);
   const [domainSlug, setDomainSlug] = useState("");
 
@@ -32,14 +46,17 @@ function VendorPage() {
     return SLUG_REGEX.test(domainSlug.trim().toLowerCase());
   }, [domainSlug]);
 
-  const fetchHandler = async () => {
+  const fetchHandler = async (page = 1, search = searchValue) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      search: search || undefined,
+      page,
+      havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler();
+      await fetchHandler(1, searchValue);
     })();
   }, [isActiveList]);
 
@@ -170,7 +187,22 @@ function VendorPage() {
       backLink={PageLinks.dashboard.more}
       title={"Vendor"}
       titleRightChildren={
-        <>
+        <div className="flex items-center gap-3">
+          <Input.Search
+            value={searchValue}
+            allowClear
+            placeholder="Search vendor"
+            onChange={(e) => {
+              const value = e.target.value;
+              setSearchValue(value);
+              if (!value) {
+                updateSearch("");
+              }
+            }}
+            onSearch={async (value) => {
+              updateSearch(value);
+            }}
+          />
           <MyButton
             variant={"outlined"}
             name={"Add"}
@@ -178,7 +210,7 @@ function VendorPage() {
             onClick={() => navigate(PageLinks.vendor.create)}
             iconType={AppIconType.ADD}
           />
-        </>
+        </div>
       }
     >
       <div>

@@ -878,8 +878,14 @@ export const SourceDestinationCountryForm = ({
   }, [isCourierCountryLoading, courierCountry]);
 
   const DestinationCountry = useMemo(() => {
-    return courierCountry?.[values?.sourceCountry] || [];
-  }, [isCourierCountryLoading, courierCountry, values?.sourceCountry]);
+    const selectedSourceCountry = values?.sourceCountry;
+    if (isFIT) {
+      return Object.values(CountryType || {}).filter((c) => c !== selectedSourceCountry);
+    }
+    return (courierCountry?.[selectedSourceCountry] || []).filter(
+      (c) => c !== selectedSourceCountry
+    );
+  }, [isFIT, isCourierCountryLoading, courierCountry, values?.sourceCountry]);
 
   useEffect(() => {
     (async () => {
@@ -923,6 +929,7 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />{" "}
       <MyInput
         inputSize={onlyCountry ? "large" : "middle"}
@@ -935,6 +942,7 @@ export const SourceDestinationCountryForm = ({
           value: e,
           label: capitalizeFirstLetter(e),
         }))}
+        allowClear={false}
       />
       {(!onlyCountry || isFIT) && (
         <MyInput

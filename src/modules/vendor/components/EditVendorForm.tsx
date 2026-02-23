@@ -49,6 +49,7 @@ function EditVendorForm() {
             ]}
             placeholder={"Select vendor type"}
             isRequired
+            allowClear={false}
           />
 
           <MyInput name={"name"} label={"Name"} placeholder={"Eg: Hyre cargo"} isRequired />

@@ -9,12 +9,9 @@ import {
   getVendorDomainSession,
   isWorkspaceAllowedForVendor,
   resolveAuthMode,
-  setAccessToken,
-  setRefreshToken,
 } from "utils";
 import { useNavigate } from "react-router-dom";
-import { UserType } from "interfaces";
-
+import { LocalStorageName, UserType } from "interfaces";
 const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
@@ -148,9 +145,10 @@ function AppContextProvider({ children }) {
         Handlers.setAuthenticated(true);
       } catch (err) {
         // Handlers?.setError(err?.message);
+        Handlers.setUserDetails(null);
         Handlers.setAuthenticated(false);
-        setAccessToken();
-        setRefreshToken();
+        localStorage.removeItem(LocalStorageName.ACCESS_TOKEN);
+        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
       } finally {
         Handlers.setAuthenticating(false);
       }
@@ -158,16 +156,14 @@ function AppContextProvider({ children }) {
     logoutHandler: async (userRole?: UserType) => {
       try {
         Handlers?.setLoading(true);
-        await deleteApi(ApiUrl.auth.delete_logout, undefined, {
-          tokenType: "refresh",
-        });
+        await deleteApi(ApiUrl.auth.delete_logout);
         Handlers?.logout();
         navigate(PageLinks.auth.logout(userRole));
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
-        setAccessToken();
-        setRefreshToken();
+        localStorage.removeItem(LocalStorageName.ACCESS_TOKEN);
+        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
         clearVendorDomainSession();
         Handlers?.setLoading(false);
         Handlers?.setAuthenticated(false);

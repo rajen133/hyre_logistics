@@ -1,10 +1,9 @@
 import React, { createContext, useMemo } from "react";
 import { Outlet } from "react-router-dom";
-import { ICallbackFunction } from "interfaces";
+import { ICallbackFunction, LocalStorageName } from "interfaces";
 import { Api } from "services";
 import { useAppContext } from "context";
 import { ApiUrl } from "constant";
-import { setAccessToken, setRefreshToken } from "utils";
 import {
   clearVendorDomainSession,
   getDomainUserTypeValidationError,
@@ -82,8 +81,7 @@ function AuthContextProvider() {
             throw new Error("This account is not allowed on this vendor domain.");
           }
         }
-        setAccessToken(res?.data?.accessToken);
-        setRefreshToken(res?.data?.refreshToken);
+        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
         await getCurrentHandler();
         if (typeof cb.onSuccess === "function") {
           await cb.onSuccess(res?.data);

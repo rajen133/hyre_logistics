@@ -1,11 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import {
-  MyButton,
-  MyFormSubmitButton,
-  MyInput,
-  MyModal,
-  Wallet,
-} from "components";
+import { MyButton, MyFormSubmitButton, MyInput, MyModal, Wallet } from "components";
 import { AppIconType, IWithdrawAccount, WithdrawMethodEnum } from "interfaces";
 import { Form, Formik } from "formik";
 import { WalletContext, WithdrawContext } from "context";
@@ -16,12 +10,8 @@ import { PageLinks } from "constant";
 
 function WithdrawRequestComponent() {
   const [isOpen, setOpen] = useState(false);
-  const {
-    getWithdrawAccountHandler,
-    isWithdrawAccountLoading,
-    withdrawAccount,
-    editHandler,
-  } = useContext(WithdrawContext);
+  const { getWithdrawAccountHandler, isWithdrawAccountLoading, withdrawAccount, editHandler } =
+    useContext(WithdrawContext);
   const { getMyWalletHandler, myWallet } = useContext(WalletContext);
   const navigate = useNavigate();
 
@@ -73,12 +63,10 @@ function WithdrawRequestComponent() {
             <Formik
               enableReinitialize
               initialValues={WithdrawFormik.initialValues(withdrawAccount)}
-              validationSchema={WithdrawFormik.validationSchema(
-                myWallet?.availableBalance,
-              )}
+              validationSchema={WithdrawFormik.validationSchema(myWallet?.availableBalance)}
               onSubmit={onSubmitHandler}
             >
-              {({ values }) => {
+              {({ setFieldValue, values }) => {
                 return (
                   <Form className={"flex flex-col gap-4 mt-2"}>
                     <Wallet type={"summery"} wallet={myWallet} />
@@ -121,19 +109,27 @@ function WithdrawRequestComponent() {
                           label={"Method"}
                           placeholder={"Select method"}
                         />
-                        {(values?.withdrawnTo?.method ===
-                          WithdrawMethodEnum.ESEWA ||
-                          values?.withdrawnTo?.method ===
-                            WithdrawMethodEnum.KHALTI) && (
+                        {(values?.withdrawnTo?.method === WithdrawMethodEnum.ESEWA ||
+                          values?.withdrawnTo?.method === WithdrawMethodEnum.KHALTI) && (
                           <MyInput
                             name={"withdrawnTo.mobileNumber"}
                             isRequired
-                            placeholder={"Enter phone number"}
+                            inputMode={"numeric"}
+                            addonBefore={"+977"}
+                            maxLength={10}
+                            placeholder={"98XXXXXXXX"}
                             label={"Phone Number"}
+                            onChange={(value) => {
+                              const digits = String(value ?? "")
+                                .replace(/\D/g, "")
+                                .slice(0, 10);
+                              const normalized =
+                                digits.length > 0 && digits[0] !== "9" ? "" : digits;
+                              void setFieldValue("withdrawnTo.mobileNumber", normalized);
+                            }}
                           />
                         )}
-                        {values?.withdrawnTo?.method ===
-                          WithdrawMethodEnum.BANK && (
+                        {values?.withdrawnTo?.method === WithdrawMethodEnum.BANK && (
                           <>
                             <MyInput
                               label={"Bank Name"}
@@ -173,6 +169,10 @@ function WithdrawRequestComponent() {
 
 const WithdrawFormik = {
   initialValues: (withdrawAccount?: IWithdrawAccount) => {
+    const normalizedMobileNumber = String(withdrawAccount?.mobileNumber ?? "")
+      .replace(/^\+?977/, "")
+      .replace(/\D/g, "")
+      .slice(0, 10);
     return {
       requestedAmount: "",
       customerReason: "",
@@ -182,7 +182,7 @@ const WithdrawFormik = {
         bankAccountNumber: withdrawAccount?.bankAccountNumber,
         bankName: withdrawAccount?.bankName,
         qrImage: withdrawAccount?.qrImage,
-        mobileNumber: withdrawAccount?.mobileNumber,
+        mobileNumber: normalizedMobileNumber,
       },
     };
   },
@@ -200,7 +200,9 @@ const WithdrawFormik = {
             options?.parent?.method === WithdrawMethodEnum.ESEWA ||
             options?.parent?.method === WithdrawMethodEnum.KHALTI
           ) {
-            return schema?.required(" ");
+            return schema
+              .required(" ")
+              .matches(/^9[678]\d{8}$/, "Enter a valid Nepali mobile number");
           }
           return schema;
         }),
