@@ -18,9 +18,7 @@ export interface AuthModeResolution {
   context: DomainHostContext;
   mode: DomainLoginMode;
   slug?: string;
-  forcedUserType?: SupportedAuthUserType;
   userType: SupportedAuthUserType;
-  isRoleLocked: boolean;
   shouldShowRoleSelector: boolean;
   isVendorMode: boolean;
 }
@@ -49,22 +47,6 @@ const normalizeVendorSlug = (value?: string): string | undefined => {
   return VENDOR_SLUG_REGEX.test(slug) ? slug : undefined;
 };
 
-const normalizeForcedUserType = (value?: string): SupportedAuthUserType | undefined => {
-  const normalized = (value || "").trim().toLowerCase();
-  if (!normalized) return undefined;
-  if (normalized === "hyre" || normalized === "admin") return "hyre";
-  if (normalized === "user" || normalized === "app") return "user";
-  if (
-    normalized === "vendor:international_cargo" ||
-    normalized === "vendor:domestic_logistic" ||
-    normalized === "vendor" ||
-    normalized === "courier"
-  ) {
-    return "vendor:international_cargo";
-  }
-  return undefined;
-};
-
 const normalizeQueryUserType = (value?: string | null): SupportedAuthUserType | undefined => {
   const normalized = (value || "").trim().toLowerCase();
   if (normalized === "hyre") return "hyre";
@@ -73,13 +55,9 @@ const normalizeQueryUserType = (value?: string | null): SupportedAuthUserType | 
   return undefined;
 };
 
-export const getForcedAuthUserType = (): SupportedAuthUserType | undefined =>
-  normalizeForcedUserType(import.meta.env.VITE_AUTH_FORCE_USER_TYPE as string | undefined);
-
 export const getDomainHostContext = (hostname?: string): DomainHostContext => {
-  const forcedMode = normalizeMode(import.meta.env.VITE_AUTH_FORCE_MODE as string | undefined);
-  const forcedSlug = normalizeVendorSlug(import.meta.env.VITE_AUTH_FORCE_VENDOR_SLUG as string);
-  const forcedUserType = getForcedAuthUserType();
+  const forcedMode = normalizeMode(import.meta.env.VITE_AUTH_MODE as string | undefined);
+  const forcedSlug = normalizeVendorSlug(import.meta.env.VITE_AUTH_VENDOR_SLUG as string);
 
   if (forcedMode) {
     return forcedMode === "vendor" ? { mode: "vendor", slug: forcedSlug } : { mode: forcedMode };
@@ -90,9 +68,6 @@ export const getDomainHostContext = (hostname?: string): DomainHostContext => {
   ).toLowerCase();
   if (!host) return { mode: "unknown" };
   if (LOCAL_HOSTS.has(host)) {
-    if (forcedUserType === "hyre") return { mode: "admin" };
-    if (forcedUserType === "user") return { mode: "app" };
-    if (forcedUserType?.startsWith("vendor:")) return { mode: "vendor", slug: forcedSlug };
     // Local development default: allow role selection without host switching.
     return { mode: "unknown" };
   }
@@ -114,11 +89,10 @@ export const resolveAuthMode = (input?: {
   queryUserType?: string | null;
 }): AuthModeResolution => {
   const context = getDomainHostContext(input?.hostname);
-  const forcedUserType = getForcedAuthUserType();
   const queryUserType = normalizeQueryUserType(input?.queryUserType);
+  const forcedMode = normalizeMode(import.meta.env.VITE_AUTH_MODE as string | undefined);
 
   const userType: SupportedAuthUserType = (() => {
-    if (forcedUserType) return forcedUserType;
     if (context.mode === "admin") return "hyre";
     if (context.mode === "app") return "user";
     if (context.mode === "vendor") return "vendor:international_cargo";
@@ -126,15 +100,12 @@ export const resolveAuthMode = (input?: {
     return "user";
   })();
 
-  const isRoleLocked =
-    Boolean(forcedUserType) || context.mode === "admin" || context.mode === "app";
+  const isRoleLocked = Boolean(forcedMode) || context.mode === "admin" || context.mode === "app";
   return {
     context,
     mode: context.mode,
     slug: context.slug,
-    forcedUserType,
     userType,
-    isRoleLocked,
     shouldShowRoleSelector: !isRoleLocked && context.mode !== "vendor",
     isVendorMode: context.mode === "vendor",
   };

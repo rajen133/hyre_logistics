@@ -53,7 +53,6 @@ function LoginPage() {
   const [userType, setUserType] = useState<UserType>(authMode.userType as UserType);
 
   const TermsUrl = import.meta.env.VITE_TERMS_CONDITION_URL || "";
-  const isRoleLocked = authMode.isRoleLocked;
   const shouldShowRoleSelector = authMode.shouldShowRoleSelector;
   const shouldShowVendorLogo = domainContext.mode === "vendor" && !!vendorDomainDetail?.vendorLogo;
 
