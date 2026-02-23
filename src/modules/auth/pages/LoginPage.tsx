@@ -1,5 +1,12 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { AdminLoginIcon, MyButton, MyInput, UserLoginIcon, VendorIcon } from "components";
+import {
+  AdminLoginIcon,
+  MyButton,
+  MyInput,
+  NotFoundComponent,
+  UserLoginIcon,
+  VendorIcon,
+} from "components";
 import { Form, Formik } from "formik";
 import { QueryNames, UserType } from "interfaces";
 import { AuthContext } from "../context";
@@ -7,12 +14,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiUrl, PageLinks } from "constant";
 import * as yup from "yup";
 import Logo from "assets/logo.jpg";
-import {
-  clearVendorDomainSession,
-  getDomainHostContext,
-  getVendorDomainSession,
-  setVendorDomainSession,
-} from "utils";
+import { clearVendorDomainSession, resolveVendorDomainSession, resolveAuthMode } from "utils";
 import { Api } from "services";
 
 type VendorDomainDetail = {
@@ -22,38 +24,37 @@ type VendorDomainDetail = {
   vendorLogo?: string;
 };
 
+interface LoginFormValues {
+  userType: UserType;
+  email: string;
+  signWithGoogle: boolean;
+  workspaceID?: string;
+}
+
+interface RequestOtpResponseData {
+  email?: string;
+  hash?: string;
+}
+
 function LoginPage() {
   const { loginHandler, googleSignInHandler } = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const queryEmail = query.get(QueryNames.EMAIL) || "";
-  const domainContext = useMemo(() => getDomainHostContext(), []);
+  const queryUserType = query.get(QueryNames.USER_TYPE);
+  const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
+  const domainContext = authMode.context;
 
   const [isVendorLoading, setVendorLoading] = useState(domainContext.mode === "vendor");
   const [invalidVendorDomain, setInvalidVendorDomain] = useState(false);
   const [vendorDomainDetail, setVendorDomainDetail] = useState<VendorDomainDetail | null>(null);
 
-  const initialType = (() => {
-    if (domainContext.mode === "admin") return UserType.HYRE;
-    if (domainContext.mode === "vendor") return UserType.INTERNATIONAL_CARGO_VENDOR;
-    if (domainContext.mode === "app") return UserType.USER;
-
-    const t = query.get(QueryNames.USER_TYPE);
-    switch (t) {
-      case UserType.HYRE:
-      case UserType.INTERNATIONAL_CARGO_VENDOR:
-        return t;
-      default:
-        return UserType.USER;
-    }
-  })();
-
-  const [userType, setUserType] = useState<UserType>(initialType);
+  const [userType, setUserType] = useState<UserType>(authMode.userType as UserType);
 
   const TermsUrl = import.meta.env.VITE_TERMS_CONDITION_URL || "";
-  const isRoleLocked = domainContext.mode === "admin" || domainContext.mode === "app";
-  const shouldShowRoleSelector = !isRoleLocked && domainContext.mode !== "vendor";
+  const isRoleLocked = authMode.isRoleLocked;
+  const shouldShowRoleSelector = authMode.shouldShowRoleSelector;
   const shouldShowVendorLogo = domainContext.mode === "vendor" && !!vendorDomainDetail?.vendorLogo;
 
   const getLoginIcon = () => {
@@ -87,7 +88,7 @@ function LoginPage() {
     );
   };
 
-  const onSubmitHandler = async (values: any) => {
+  const onSubmitHandler = async (values: LoginFormValues) => {
     const payload = {
       ...values,
       ...(domainContext.mode === "vendor"
@@ -101,7 +102,7 @@ function LoginPage() {
       await googleSignInHandler(payload, {});
     } else {
       await loginHandler(payload, {
-        onSuccess: async (res: any) => {
+        onSuccess: async (res: RequestOtpResponseData) => {
           const workspaceQuery =
             domainContext.mode === "vendor" && payload.workspaceID
               ? `&${QueryNames.WORKSPACE_ID}=${payload.workspaceID}`
@@ -134,6 +135,7 @@ function LoginPage() {
     if (domainContext.mode === "admin") {
       clearVendorDomainSession();
       setVendorDomainDetail(null);
+      setInvalidVendorDomain(false);
       setUserType(UserType.HYRE);
       setVendorLoading(false);
       return;
@@ -141,6 +143,7 @@ function LoginPage() {
     if (domainContext.mode === "app") {
       clearVendorDomainSession();
       setVendorDomainDetail(null);
+      setInvalidVendorDomain(false);
       setUserType(UserType.USER);
       setVendorLoading(false);
       return;
@@ -148,6 +151,7 @@ function LoginPage() {
     if (domainContext.mode !== "vendor" || !domainContext.slug) {
       clearVendorDomainSession();
       setVendorDomainDetail(null);
+      setInvalidVendorDomain(false);
       setVendorLoading(false);
       return;
     }
@@ -155,39 +159,30 @@ function LoginPage() {
     (async () => {
       try {
         setVendorLoading(true);
-        const cachedDetail = getVendorDomainSession();
-        if (cachedDetail?.slug === domainContext.slug) {
-          setVendorDomainDetail(cachedDetail);
-          setInvalidVendorDomain(false);
+        const resolved = await resolveVendorDomainSession(authMode, async (slug) => {
+          const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
+          return {
+            exists: Boolean(res?.data?.exists),
+            workspaceId: res?.data?.workspaceId,
+            vendorName: res?.data?.vendorName,
+            vendorLogo: res?.data?.vendorLogo,
+          };
+        });
+
+        setVendorDomainDetail(resolved.detail as VendorDomainDetail | null);
+        setInvalidVendorDomain(resolved.invalid);
+        if (resolved.detail) {
           setUserType(UserType.INTERNATIONAL_CARGO_VENDOR);
-          return;
         }
-
-        const res = await getApi(ApiUrl.vendor.get_validateSlug(domainContext.slug));
-        if (!res?.data?.exists) {
-          clearVendorDomainSession();
-          navigate("/404", { replace: true });
-          return;
-        }
-
-        const detail: VendorDomainDetail = {
-          slug: domainContext.slug,
-          workspaceID: res?.data?.workspaceId,
-          vendorName: res?.data?.vendorName,
-          vendorLogo: res?.data?.vendorLogo,
-        };
-        setVendorDomainDetail(detail);
-        setVendorDomainSession(detail);
-        setInvalidVendorDomain(false);
-        setUserType(UserType.INTERNATIONAL_CARGO_VENDOR);
       } catch {
         clearVendorDomainSession();
-        navigate("/404", { replace: true });
+        setVendorDomainDetail(null);
+        setInvalidVendorDomain(true);
       } finally {
         setVendorLoading(false);
       }
     })();
-  }, [domainContext.mode, domainContext.slug, getApi, navigate]);
+  }, [authMode, domainContext.mode, domainContext.slug, getApi]);
 
   if (isVendorLoading) {
     return (
@@ -198,16 +193,7 @@ function LoginPage() {
   }
 
   if (invalidVendorDomain) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-bgPrimary p-6">
-        <div className="max-w-md w-full bg-white border border-gray-200 rounded-lg p-6 text-center">
-          <h1 className="text-xl font-bold text-gray-900">Invalid or inactive vendor domain</h1>
-          <p className="text-sm text-gray-600 mt-2">
-            Please contact support or use the correct vendor login link.
-          </p>
-        </div>
-      </div>
-    );
+    return <NotFoundComponent />;
   }
 
   return (

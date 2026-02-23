@@ -2,19 +2,21 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Form, Formik, FormikHelpers, useFormikContext } from "formik";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-import { AdminLoginIcon, MyButton, MyInput, UserLoginIcon, VendorIcon } from "components";
+import {
+  AdminLoginIcon,
+  MyButton,
+  MyInput,
+  NotFoundComponent,
+  UserLoginIcon,
+  VendorIcon,
+} from "components";
 import { AuthContext } from "../context";
 import Logo from "assets/logo.jpg";
 import { ApiUrl, PageLinks } from "constant";
 import { QueryNames, UserType } from "interfaces";
 import { OtpFormik } from "../helpers";
 import { Api } from "services";
-import {
-  clearVendorDomainSession,
-  getDomainHostContext,
-  getVendorDomainSession,
-  setVendorDomainSession,
-} from "utils";
+import { resolveAuthMode, resolveVendorDomainSession } from "utils";
 
 type VendorDomainDetail = {
   slug: string;
@@ -23,6 +25,11 @@ type VendorDomainDetail = {
   vendorLogo?: string;
 };
 
+interface OtpFormValues {
+  hash: string;
+  otp: string;
+}
+
 const MIN_LOADER_DELAY_MS = 500;
 
 function OTPVerificationPage() {
@@ -30,11 +37,12 @@ function OTPVerificationPage() {
   const { getApi } = useMemo(() => Api(), []);
   const [query] = useSearchParams();
   const navigate = useNavigate();
-  const domainContext = useMemo(() => getDomainHostContext(), []);
+  const queryUserType = query.get(QueryNames.USER_TYPE);
+  const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
+  const domainContext = authMode.context;
 
   const email = query.get(QueryNames.EMAIL) || "";
   const token = decodeURIComponent(query.get(QueryNames.TOKEN) || "");
-  const userTypeQuery = query.get(QueryNames.USER_TYPE);
   const workspaceIDQuery = query.get(QueryNames.WORKSPACE_ID) || "";
 
   const [vendorDomainDetail, setVendorDomainDetail] = useState<VendorDomainDetail | null>(null);
@@ -42,20 +50,7 @@ function OTPVerificationPage() {
   const [isPreparing, setIsPreparing] = useState(true);
   const [loaderProgress, setLoaderProgress] = useState(14);
 
-  const otpUserType = useMemo(() => {
-    if (domainContext.mode === "admin") return UserType.HYRE;
-    if (domainContext.mode === "app") return UserType.USER;
-    if (domainContext.mode === "vendor") return UserType.INTERNATIONAL_CARGO_VENDOR;
-
-    if (
-      userTypeQuery === UserType.HYRE ||
-      userTypeQuery === UserType.USER ||
-      userTypeQuery === UserType.INTERNATIONAL_CARGO_VENDOR
-    ) {
-      return userTypeQuery;
-    }
-    return UserType.USER;
-  }, [domainContext.mode, userTypeQuery]);
+  const otpUserType = authMode.userType as UserType;
 
   useEffect(() => {
     if (!isPreparing) return;
@@ -77,45 +72,27 @@ function OTPVerificationPage() {
       const minDelay = new Promise((resolve) => setTimeout(resolve, MIN_LOADER_DELAY_MS));
 
       try {
-        if (domainContext.mode === "vendor" && domainContext.slug) {
-          const cachedDetail = getVendorDomainSession();
-          if (cachedDetail?.slug === domainContext.slug) {
-            if (!alive) return;
-            setVendorDomainDetail(cachedDetail);
-            setInvalidVendorDomain(false);
-            return;
-          }
+        const resolved = await resolveVendorDomainSession(authMode, async (slug) => {
+          const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
+          return {
+            exists: Boolean(res?.data?.exists),
+            workspaceId: res?.data?.workspaceId,
+            vendorName: res?.data?.vendorName,
+            vendorLogo: res?.data?.vendorLogo,
+          };
+        });
 
-          const res = await getApi(ApiUrl.vendor.get_validateSlug(domainContext.slug));
-          if (!res?.data?.exists) {
-            if (!alive) return;
-            clearVendorDomainSession();
-            navigate("/404", { replace: true });
-            return;
-          } else {
-            const detail: VendorDomainDetail = {
-              slug: domainContext.slug,
-              workspaceID: res?.data?.workspaceId,
-              vendorName: res?.data?.vendorName,
-              vendorLogo: res?.data?.vendorLogo,
-            };
-            if (!alive) return;
-            setVendorDomainDetail(detail);
-            setVendorDomainSession(detail);
-            setInvalidVendorDomain(false);
-          }
-        } else {
-          clearVendorDomainSession();
+        if (!alive) return;
+        setVendorDomainDetail(resolved.detail as VendorDomainDetail | null);
+        setInvalidVendorDomain(resolved.invalid);
+        if (!authMode.isVendorMode) {
           setVendorDomainDetail(null);
           setInvalidVendorDomain(false);
         }
       } catch {
         if (!alive) return;
-        if (domainContext.mode === "vendor") {
-          clearVendorDomainSession();
-          navigate("/404", { replace: true });
-          return;
-        }
+        setVendorDomainDetail(null);
+        setInvalidVendorDomain(domainContext.mode === "vendor");
       } finally {
         await minDelay;
         if (!alive) return;
@@ -129,7 +106,7 @@ function OTPVerificationPage() {
     return () => {
       alive = false;
     };
-  }, [domainContext.mode, domainContext.slug, getApi, navigate]);
+  }, [authMode, domainContext.mode, domainContext.slug, getApi]);
 
   const effectiveWorkspaceID = workspaceIDQuery || vendorDomainDetail?.workspaceID || "";
 
@@ -164,7 +141,7 @@ function OTPVerificationPage() {
     );
   };
 
-  const onSubmitHandler = async (values: any, helpers?: FormikHelpers<any>) => {
+  const onSubmitHandler = async (values: OtpFormValues, helpers?: FormikHelpers<OtpFormValues>) => {
     await validateOTPHandler(
       {
         ...values,
@@ -198,16 +175,7 @@ function OTPVerificationPage() {
   }
 
   if (invalidVendorDomain) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-bgPrimary p-6">
-        <div className="max-w-md w-full bg-white border border-gray-200 rounded-lg p-6 text-center">
-          <h1 className="text-xl font-bold text-gray-900">Invalid or inactive vendor domain</h1>
-          <p className="text-sm text-gray-600 mt-2">
-            Please contact support or use the correct vendor login link.
-          </p>
-        </div>
-      </div>
-    );
+    return <NotFoundComponent />;
   }
 
   return (

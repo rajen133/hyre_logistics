@@ -1,37 +1,19 @@
-import React, { createContext, useContext, useReducer } from "react";
+import React, { createContext, useContext, useMemo, useReducer } from "react";
 import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
 import {
   clearVendorDomainSession,
-  getDomainHostContext,
+  getDomainUserTypeValidationError,
+  getWorkspaceIdFromCurrentProfile,
   getVendorDomainSession,
+  isWorkspaceAllowedForVendor,
+  resolveAuthMode,
   setAccessToken,
   setRefreshToken,
 } from "utils";
 import { useNavigate } from "react-router-dom";
 import { UserType } from "interfaces";
-
-const toIdString = (value: unknown): string | undefined => {
-  if (!value) return undefined;
-  if (typeof value === "string") return value;
-  if (typeof value === "number") return String(value);
-  if (typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    const nested = record._id ?? record.id;
-    if (typeof nested === "string" || typeof nested === "number") return String(nested);
-  }
-  return undefined;
-};
-
-const isVendorUserType = (value: unknown): boolean => {
-  if (typeof value !== "string") return false;
-  return (
-    value.startsWith("vendor:") ||
-    value === "international_cargo_vendor" ||
-    value === "domestic_logistic_vendor"
-  );
-};
 
 const InitialState: IAppState = {
   isLoading: false,
@@ -71,6 +53,7 @@ function AppContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, InitialState);
   const { getApi, deleteApi } = Api();
   const navigate = useNavigate();
+  const authMode = useMemo(() => resolveAuthMode(), []);
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
@@ -146,36 +129,17 @@ function AppContextProvider({ children }) {
       try {
         Handlers?.setAuthenticating(true);
         const res = await getApi(ApiUrl.auth.get_currentProfile);
-        const hostContext = getDomainHostContext();
         const currentUserType = res?.data?.userType;
-        if (hostContext.mode === "admin" && currentUserType !== UserType.HYRE) {
-          throw new Error("Admin login is only allowed on admin domain.");
+        const userTypeError = getDomainUserTypeValidationError(authMode.mode, currentUserType);
+        if (userTypeError) {
+          throw new Error(userTypeError);
         }
-        if (hostContext.mode === "app" && currentUserType !== UserType.USER) {
-          throw new Error("User login is only allowed on app domain.");
-        }
-        if (hostContext.mode === "vendor") {
+        if (authMode.isVendorMode) {
           const vendorSession = getVendorDomainSession();
-          const expectedWorkspaceId = toIdString(vendorSession?.workspaceID);
-          const workspace = res?.data?.workspace;
-          const workspaceCandidates = [
-            toIdString(workspace),
-            toIdString((workspace as Record<string, unknown> | undefined)?._id),
-            toIdString((workspace as Record<string, unknown> | undefined)?.id),
-            toIdString((workspace as Record<string, unknown> | undefined)?.vendor),
-            toIdString(res?.data?.workspaceID),
-            toIdString(res?.data?.workspaceId),
-          ].filter(Boolean) as string[];
-
-          if (
-            expectedWorkspaceId &&
-            workspaceCandidates.length &&
-            !workspaceCandidates.includes(expectedWorkspaceId)
-          ) {
+          const expectedWorkspaceId = vendorSession?.workspaceID;
+          const currentWorkspaceId = getWorkspaceIdFromCurrentProfile(res?.data);
+          if (!isWorkspaceAllowedForVendor(expectedWorkspaceId, currentWorkspaceId)) {
             throw new Error("Session does not belong to this vendor domain.");
-          }
-          if (!isVendorUserType(currentUserType)) {
-            throw new Error("Only vendor login is allowed on vendor domains.");
           }
         } else {
           clearVendorDomainSession();
