@@ -16,7 +16,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   </section>
 );
 
-function EditVendorForm() {
+function EditVendorForm({ isEditMode = false }: { isEditMode?: boolean }) {
   const {
     options: { badges },
   } = useContext(OptionContext);
@@ -66,7 +66,7 @@ function EditVendorForm() {
             </label>
             <div className="mt-1.5 flex items-center gap-2">
               <div className="flex-1">
-                <MyInput name={"slug"} placeholder={"subdomain"} isRequired />
+                <MyInput name={"slug"} placeholder={"subdomain"} isRequired disabled={isEditMode} />
               </div>
               <span className="text-sm text-gray-700 whitespace-nowrap">{APP_DOMAIN_SUFFIX}</span>
               <button
