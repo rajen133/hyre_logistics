@@ -123,8 +123,11 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
           {showMoreNavLink && !isInstalled && (
             <button
               type="button"
-              onClick={() => setInstallModalOpen(true)}
-              className="flex items-center gap-2 text-left sm:p-4 p-2 rounded-md hover:bg-ash-100 cursor-pointer"
+              onClick={() => canInstall && setInstallModalOpen(true)}
+              disabled={!canInstall}
+              className={`flex items-center gap-2 text-left sm:p-4 p-2 rounded-md ${
+                canInstall ? "hover:bg-ash-100 cursor-pointer" : "opacity-50 cursor-not-allowed"
+              }`}
             >
               <InstallIcon className={"text-2xl"} />
               <span className={"text-base"}>Install App</span>
