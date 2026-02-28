@@ -3,7 +3,7 @@ import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interfac
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
-import { LocalStorageName, UserType } from "interfaces";
+import { UserType } from "interfaces";
 const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
@@ -130,8 +130,6 @@ function AppContextProvider({ children }) {
         // Handlers?.setError(err?.message);
         Handlers.setUserDetails(null);
         Handlers.setAuthenticated(false);
-        localStorage.removeItem(LocalStorageName.ACCESS_TOKEN);
-        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
       } finally {
         Handlers.setAuthenticating(false);
       }
@@ -145,8 +143,6 @@ function AppContextProvider({ children }) {
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
-        localStorage.removeItem(LocalStorageName.ACCESS_TOKEN);
-        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
         Handlers?.setLoading(false);
         Handlers?.setAuthenticated(false);
       }

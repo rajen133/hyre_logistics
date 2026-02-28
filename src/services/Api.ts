@@ -1,7 +1,6 @@
 import axios from "axios";
 import { BASE_URL } from "configs"; // Importing the API configuration
 import { getCsrfToken, hasSessionHint } from "utils"; // Importing the utility function to retrieve the authentication token
-import { LocalStorageName } from "interfaces";
 
 /**
  * API Utility Class for managing HTTP requests with Axios.
@@ -10,6 +9,7 @@ function Api() {
   const REFRESH_TOKEN_URL = "/api/v1/user/refresh-access-token";
   const LOGOUT_URL = "/api/v1/user/logout";
   let refreshInFlight: Promise<void> | null = null;
+  let retryInstance: ReturnType<typeof apiAxiosInstance> | null = null;
 
   const refreshAccessToken = async (): Promise<void> => {
     const csrfToken = getCsrfToken();
@@ -51,9 +51,16 @@ function Api() {
         try {
           errorConfig._retry = true;
           await refreshAccessTokenOnce();
-          return axios(errorConfig);
+          const csrfToken = getCsrfToken();
+          if (!errorConfig.headers || typeof errorConfig.headers !== "object") {
+            errorConfig.headers = {};
+          }
+          errorConfig.headers["X-CSRF-Token"] = csrfToken;
+          if (!retryInstance) {
+            retryInstance = apiAxiosInstance();
+          }
+          return retryInstance.request(errorConfig);
         } catch {
-          localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
           throw new Error("Login expired");
         }
       })();

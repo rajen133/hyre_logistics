@@ -1,6 +1,6 @@
 import React, { createContext } from "react";
 import { Outlet } from "react-router-dom";
-import { ICallbackFunction, LocalStorageName } from "interfaces";
+import { ICallbackFunction } from "interfaces";
 import { Api } from "services";
 import { useAppContext } from "context";
 import { ApiUrl } from "constant";
@@ -47,7 +47,6 @@ function AuthContextProvider() {
       try {
         setLoading(true);
         const res = await putApi(ApiUrl.auth.put_validateOTP, payload);
-        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
         await getCurrentHandler();
         if (typeof cb.onSuccess === "function") {
           await cb.onSuccess(res?.data);
