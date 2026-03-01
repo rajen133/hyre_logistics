@@ -9,6 +9,7 @@ import { LocalStorageName } from "interfaces";
 function Api() {
   const REFRESH_TOKEN_URL = "/api/v1/user/refresh-access-token";
   const LOGOUT_URL = "/api/v1/user/logout";
+  let refreshInFlight: Promise<void> | null = null;
 
   const refreshAccessToken = async (): Promise<void> => {
     const csrfToken = getCsrfToken();
@@ -19,6 +20,15 @@ function Api() {
         ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
       },
     });
+  };
+
+  const refreshAccessTokenOnce = async (): Promise<void> => {
+    if (!refreshInFlight) {
+      refreshInFlight = refreshAccessToken().finally(() => {
+        refreshInFlight = null;
+      });
+    }
+    await refreshInFlight;
   };
 
   const handleError = (error) => {
@@ -40,7 +50,7 @@ function Api() {
       return (async () => {
         try {
           errorConfig._retry = true;
-          await refreshAccessToken();
+          await refreshAccessTokenOnce();
           return axios(errorConfig);
         } catch {
           localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);

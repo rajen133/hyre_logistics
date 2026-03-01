@@ -36,12 +36,14 @@ function OTPVerificationPage() {
   const { validateOTPHandler } = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
   const [query] = useSearchParams();
+
+  const email = (query.get(QueryNames.EMAIL) || "").replace(/\s/g, "+");
+  const userType = query.get(QueryNames.USER_TYPE);
   const navigate = useNavigate();
   const queryUserType = query.get(QueryNames.USER_TYPE);
   const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
   const domainContext = authMode.context;
 
-  const email = query.get(QueryNames.EMAIL) || "";
   const token = decodeURIComponent(query.get(QueryNames.TOKEN) || "");
   const workspaceIDQuery = query.get(QueryNames.WORKSPACE_ID) || "";
 
