@@ -20,12 +20,12 @@ function AuthContextProvider() {
   const {
     handler: { setLoading, setError, getCurrentHandler },
   } = useAppContext();
-  const { putApi, getApi } = Api();
+  const { putPublicApi, getPublicApi } = Api();
   const Handlers = {
     async loginHandler(payload: any, cb: ICallbackFunction) {
       try {
         setLoading(true);
-        const res = await putApi(ApiUrl.auth.put_requestOTP, payload);
+        const res = await putPublicApi(ApiUrl.auth.put_requestOTP, payload);
         if (typeof cb.onSuccess === "function") {
           await cb.onSuccess(res?.data);
         }
@@ -46,7 +46,7 @@ function AuthContextProvider() {
     async validateOTPHandler(payload: any, cb: ICallbackFunction) {
       try {
         setLoading(true);
-        const res = await putApi(ApiUrl.auth.put_validateOTP, payload);
+        const res = await putPublicApi(ApiUrl.auth.put_validateOTP, payload);
         await getCurrentHandler();
         if (typeof cb.onSuccess === "function") {
           await cb.onSuccess(res?.data);
@@ -68,7 +68,7 @@ function AuthContextProvider() {
     async googleSignInHandler(payload: any, cb: ICallbackFunction) {
       try {
         setLoading(true);
-        const res = await getApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
+        const res = await getPublicApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
         window.location.replace(res?.data);
       } catch (err) {
         let message = err?.message;
