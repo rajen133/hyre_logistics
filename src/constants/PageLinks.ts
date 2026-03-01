@@ -96,6 +96,7 @@ export const PageLinks = {
     login: "/",
     loginOtpVerification: `/login/otp`,
     logout: (user: UserType) => `/?${QueryNames.USER_TYPE}=${user}`,
+    googleLoginFailed: "/auth/google/failed",
   },
   apps: {
     root: "/apps",

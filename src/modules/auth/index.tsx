@@ -1,6 +1,6 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { GoogleVerifyPage, LoginPage, OTPVerificationPage } from "./pages";
+import { GoogleVerifyPage, LoginPage, OTPVerificationPage, GoogleLoginFailed } from "./pages";
 import { AuthContextProvider } from "./context";
 import { PageTransition } from "components";
 
@@ -24,10 +24,18 @@ function Index() {
         }
       />
       <Route
-        path={`login/otp/`}
+        path={`login/otp`}
         element={
           <PageTransition transactionType={"slideRightFade"}>
             <OTPVerificationPage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path={`auth/google/failed`}
+        element={
+          <PageTransition>
+            <GoogleLoginFailed />
           </PageTransition>
         }
       />
