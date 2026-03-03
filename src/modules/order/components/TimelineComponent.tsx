@@ -199,16 +199,36 @@ const EditTimeLineModal = ({
   const [isOpen, setOpen] = useState(false);
   const [isRollback, setIsRollback] = useState(false);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
-  const { editTimelineHandler } = useContext(ActivityContext);
+  const { editTimelineHandler, rollbackTimelineHandler } = useContext(ActivityContext);
+
+  const nonRollbackStatuses = [
+    PackageStatusEnum.CANCELLED,
+    PackageStatusEnum.SHIPMENT_DELIVERED,
+    PackageStatusEnum.SHIPMENT_ORDERED,
+  ];
+
+  const isRollbackEligible =
+    !nonRollbackStatuses.includes(timelineDetails?.status as PackageStatusEnum) &&
+    !Object.values(PackageStatusEnum)
+      .filter((s) => s.startsWith("REJECTED_"))
+      .includes(timelineDetails?.status as PackageStatusEnum);
+
   const onSubmit = async (values: any) => {
     await editTimelineHandler(orderDetails?._id, timelineDetails?._id, values, {
       onSuccess: async () => {
+        setOpen(false);
         getDetailsHandler();
       },
     });
   };
-  const handleRollback = () => {
-    <p>Button is clicked</p>;
+
+  const handleRollback = async () => {
+    await rollbackTimelineHandler(orderDetails?._id, timelineDetails?._id, {
+      onSuccess: async () => {
+        setIsRollback(false);
+        getDetailsHandler();
+      },
+    });
   };
   return (
     <>
@@ -244,21 +264,25 @@ const EditTimeLineModal = ({
           </Formik>
         </MyModal>
       )}
-      <Tooltip title={"Revert status"}>
-        <RollbackIcon
-          onClick={() => setIsRollback(true)}
-          className={"cursor-pointer text-black/88"}
-        />
-      </Tooltip>
-      {isRollback && (
-        <MyModal
-          onCancel={() => setIsRollback(false)}
-          title="Revert Status"
-          onOk={() => handleRollback()}
-          okButtonProps={{ className: "!bg-blue-600 !text-white hover:!bg-blue-500" }}
-        >
-          Are you sure want to revert to previous status?
-        </MyModal>
+      {isRollbackEligible && (
+        <>
+          <Tooltip title={"Revert status"}>
+            <RollbackIcon
+              onClick={() => setIsRollback(true)}
+              className={"cursor-pointer text-black/88"}
+            />
+          </Tooltip>
+          {isRollback && (
+            <MyModal
+              onCancel={() => setIsRollback(false)}
+              title="Revert Status"
+              onOk={handleRollback}
+              okButtonProps={{ className: "!bg-blue-600 !text-white hover:!bg-blue-500" }}
+            >
+              Are you sure you want to revert to previous status?
+            </MyModal>
+          )}
+        </>
       )}
     </>
   );

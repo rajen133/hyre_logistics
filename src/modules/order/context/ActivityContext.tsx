@@ -1,27 +1,21 @@
 import { createContext } from "react";
-import {
-  ICallbackFunction,
-  IContext,
-  IPaginateData,
-  IActivity,
-  IGetApiQuery,
-} from "interfaces";
+import { ICallbackFunction, IContext, IPaginateData, IActivity, IGetApiQuery } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 
-interface IActivityContext
-  extends IContext<IPaginateData<IActivity>, IActivity> {
-  applyCouponHandler(
-    activityId: string,
-    couponCode: string,
-    cb: ICallbackFunction,
-  ): Promise<void>;
+interface IActivityContext extends IContext<IPaginateData<IActivity>, IActivity> {
+  applyCouponHandler(activityId: string, couponCode: string, cb: ICallbackFunction): Promise<void>;
   revokeCouponHandler(activityId: string, cb: ICallbackFunction): Promise<void>;
   editTimelineHandler(
     activityId: string,
     timelineId: string,
     payload: any,
-    cb: ICallbackFunction,
+    cb: ICallbackFunction
+  ): Promise<void>;
+  rollbackTimelineHandler(
+    activityId: string,
+    timelineId: string,
+    cb: ICallbackFunction
   ): Promise<void>;
 }
 
@@ -39,6 +33,7 @@ export const ActivityContext = createContext<IActivityContext>({
   async applyCouponHandler(activityId, couponCode, cb) {},
   async revokeCouponHandler(activityId, cb) {},
   async editTimelineHandler(activityId, timelineId, payload, cb) {},
+  async rollbackTimelineHandler(activityId, timelineId, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -70,11 +65,10 @@ export default function ContextProvider({ children }) {
           // update the list status
           let tempData: IActivity[] = [...(lists?.docs || [])];
           const detailsIndex = tempData?.findIndex(
-            (e) => e?.courier?.order?._id === res?.courier?.order?._id,
+            (e) => e?.courier?.order?._id === res?.courier?.order?._id
           );
           if (detailsIndex === -1) return;
-          tempData[detailsIndex].courier.order.status =
-            res?.courier?.order?.status;
+          tempData[detailsIndex].courier.order.status = res?.courier?.order?.status;
           setLists((e: any) => {
             e.docs = tempData;
             return e;
@@ -82,16 +76,8 @@ export default function ContextProvider({ children }) {
         },
       });
     },
-    async applyCouponHandler(
-      activityId: string,
-      couponCode: string,
-      cb: ICallbackFunction,
-    ) {
-      return editHandler(
-        ApiUrl.activity.put_applyCoupon(activityId, couponCode),
-        undefined,
-        cb,
-      );
+    async applyCouponHandler(activityId: string, couponCode: string, cb: ICallbackFunction) {
+      return editHandler(ApiUrl.activity.put_applyCoupon(activityId, couponCode), undefined, cb);
     },
     async revokeCouponHandler(activityId: string, cb: ICallbackFunction) {
       return deleteHandler(ApiUrl.activity.delete_revokeCoupon(activityId), cb);
@@ -100,13 +86,12 @@ export default function ContextProvider({ children }) {
       activityId: string,
       timelineId: string,
       payload: any,
-      cb: ICallbackFunction,
+      cb: ICallbackFunction
     ) {
-      return editHandler(
-        ApiUrl.activity.put_timeline(activityId, timelineId),
-        payload,
-        cb,
-      );
+      return editHandler(ApiUrl.activity.put_timeline(activityId, timelineId), payload, cb);
+    },
+    async rollbackTimelineHandler(activityId: string, timelineId: string, cb: ICallbackFunction) {
+      return editHandler(ApiUrl.activity.put_rollback(activityId, timelineId), undefined, cb);
     },
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
