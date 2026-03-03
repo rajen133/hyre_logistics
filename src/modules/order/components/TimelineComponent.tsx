@@ -4,8 +4,8 @@ import * as yup from "yup";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
-import { MyButton, MyFormSubmitButton, MyInput, MyModal } from "components";
-import { Alert, Empty, Timeline } from "antd";
+import { MyButton, MyFormSubmitButton, MyInput, MyModal, RollbackIcon } from "components";
+import { Alert, Empty, Timeline, Tooltip } from "antd";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";
 import moment from "moment/moment";
 import { Form, Formik } from "formik";
@@ -197,6 +197,7 @@ const EditTimeLineModal = ({
   getDetailsHandler?: any;
 }) => {
   const [isOpen, setOpen] = useState(false);
+  const [isRollback, setIsRollback] = useState(false);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { editTimelineHandler } = useContext(ActivityContext);
   const onSubmit = async (values: any) => {
@@ -205,6 +206,9 @@ const EditTimeLineModal = ({
         getDetailsHandler();
       },
     });
+  };
+  const handleRollback = () => {
+    <p>Button is clicked</p>;
   };
   return (
     <>
@@ -238,6 +242,22 @@ const EditTimeLineModal = ({
               <MyFormSubmitButton />
             </Form>
           </Formik>
+        </MyModal>
+      )}
+      <Tooltip title={"Revert status"}>
+        <RollbackIcon
+          onClick={() => setIsRollback(true)}
+          className={"cursor-pointer text-black/88"}
+        />
+      </Tooltip>
+      {isRollback && (
+        <MyModal
+          onCancel={() => setIsRollback(false)}
+          title="Revert Status"
+          onOk={() => handleRollback()}
+          okButtonProps={{ className: "!bg-blue-600 !text-white hover:!bg-blue-500" }}
+        >
+          Are you sure want to revert to previous status?
         </MyModal>
       )}
     </>

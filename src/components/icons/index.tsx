@@ -6,11 +6,12 @@ import UserLoginIcon from "./UserLoginIcon";
 import AdminLoginIcon from "./AdminLoginIcon";
 import PackageIcon from "./PackageIcon";
 import LoginFailedIcon from "./LoginFailedIcon";
+import RollbackIcon from "./RollbackIcon";
 
 export {
   TransitTimeIcon,
   CourierIcon,
-  StarIcon,
+  StarIcon, RollbackIcon,
   VendorIcon,
   UserLoginIcon,
   AdminLoginIcon,
