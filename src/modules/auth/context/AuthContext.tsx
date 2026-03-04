@@ -41,7 +41,7 @@ function AuthContextProvider() {
   const {
     handler: { setLoading, setError, getCurrentHandler },
   } = useAppContext();
-  const { putPublicApi, getPublicApi } = Api();
+  const { putApi, putPublicApi, getPublicApi } = Api();
   const authMode = useMemo(() => resolveAuthMode(), []);
   const Handlers = {
     async loginHandler(payload: any, cb: ICallbackFunction) {
@@ -68,10 +68,7 @@ function AuthContextProvider() {
     async validateOTPHandler(payload: any, cb: ICallbackFunction) {
       try {
         setLoading(true);
-        const res = (await putPublicApi(
-          ApiUrl.auth.put_validateOTP,
-          payload
-        )) as ValidateOtpResponse;
+        const res = (await putApi(ApiUrl.auth.put_validateOTP, payload)) as ValidateOtpResponse;
         const userTypeError = getDomainUserTypeValidationError(authMode.mode, res?.data?.userType);
         if (userTypeError) {
           throw new Error(userTypeError);

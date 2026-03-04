@@ -193,7 +193,7 @@ function OTPVerificationPage() {
             validationSchema={OtpFormik.validationSchema}
             onSubmit={onSubmitHandler}
           >
-            <Form className="relative flex flex-col gap-5 w-full max-w-[420px] bg-white border border-gray-300 rounded-md px-6 py-6">
+            <Form className="relative flex flex-col gap-5 w-full max-w-[450px] bg-white border border-gray-300 rounded-md px-6 py-6">
               {domainContext.mode === "vendor" && (
                 <div className="absolute -top-2 left-3 px-1 bg-bgPrimary text-[10px] tracking-[0.2em] text-gray-500">
                   Hyre x {vendorDomainDetail?.vendorName || "Vendor"}
@@ -277,7 +277,7 @@ function LogisticsLoader({
           : "Role Context";
 
   return (
-    <div className="w-full max-w-[380px] bg-white border border-gray-200 rounded-xl p-5">
+    <div className="w-full max-w-[450px] bg-white border border-gray-200 rounded-xl p-5">
       <p className="text-sm text-gray-500">Preparing your secure login lane...</p>
       <div className="mt-4 relative h-3 rounded-full bg-gray-100 border border-gray-200 overflow-hidden">
         <div

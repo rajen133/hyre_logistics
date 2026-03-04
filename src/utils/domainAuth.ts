@@ -77,7 +77,7 @@ export const getDomainHostContext = (hostname?: string): DomainHostContext => {
   }
   const subdomain = labels[0];
   if (subdomain === "admin") return { mode: "admin" };
-  if (subdomain === "app") return { mode: "app" };
+  if (subdomain === "app") return { mode: "unknown" };
   if (VENDOR_SLUG_REGEX.test(subdomain)) {
     return { mode: "vendor", slug: subdomain };
   }

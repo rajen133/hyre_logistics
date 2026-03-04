@@ -203,7 +203,7 @@ function LoginPage() {
         </div>
 
         {shouldShowRoleSelector && (
-          <div className="w-full max-w-[360px] mb-5 relative">
+          <div className="w-full max-w-[450px] mb-5 relative">
             <div className="flex justify-between items-center gap-2 bg-gray-100 p-2 rounded-full relative overflow-hidden">
               <div
                 className="absolute top-0 left-0 h-full w-1/3 bg-white rounded-full shadow-sm transition-transform duration-300 ease-in-out"
@@ -264,7 +264,7 @@ function LoginPage() {
             onSubmit={onSubmitHandler}
           >
             {({ setFieldValue, handleSubmit }) => (
-              <Form className="relative flex flex-col gap-5 w-full max-w-[360px] bg-white border border-gray-300 rounded-md px-4 py-5">
+              <Form className="relative flex flex-col gap-5 w-full max-w-[450px] bg-white border border-gray-300 rounded-md px-4 py-5">
                 {domainContext.mode === "vendor" && (
                   <div className="absolute -top-2 left-3 px-1 bg-bgPrimary text-[10px] tracking-[0.2em] text-gray-500">
                     Hyre x {vendorDomainDetail?.vendorName || "Vendor"}
