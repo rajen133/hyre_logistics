@@ -113,7 +113,7 @@ export const getCurrentDashboardType = (hostname?: string): DomainHostContext =>
   }
   const subdomain = labels[0];
   if (subdomain === "admin") return { mode: "admin" };
-  if (subdomain === "app") return { mode: "unknown" };
+  if (subdomain === "app") return { mode: "unknown" }; // TODO later only show mode: app when subdomain is app, for now treat it as unknown to allow role selection in local dev without host switching.
   if (VENDOR_SLUG_REGEX.test(subdomain)) {
     return { mode: "vendor", slug: subdomain };
   }
