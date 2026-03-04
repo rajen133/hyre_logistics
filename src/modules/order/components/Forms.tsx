@@ -371,7 +371,7 @@ export function PackageBulkForm({
                 </div>
               </div>
             </div>
-            <div className={`overflow-x-scroll ${isEdit ? "h-[300px]" : "h-[200px]"}`}>
+            <div className={`overflow-x-scroll ${isEdit ? "h-[450px]" : "h-[200px]"}`}>
               <VendorPackageTable insert={insert} remove={remove} />
             </div>
             {values?.[fieldName]?.length < 1 && (
@@ -1088,7 +1088,7 @@ export const FITReceiptDetails = ({ isEdit }: { isEdit?: boolean }) => {
 
   const showReceiptForEdit = isEdit ? true : showReceipt;
   useEffect(() => {
-    if (!showReceipt) return;
+    if (!showReceiptForEdit) return;
     // create FIT & no delivery type with zero rate
     if (!values?.deliveryType) {
       setFreightCharge({
@@ -1110,7 +1110,7 @@ export const FITReceiptDetails = ({ isEdit }: { isEdit?: boolean }) => {
       });
       setFreightCharge(data);
     })();
-  }, [values?.deliveryType, totalWeight, showReceipt]);
+  }, [values?.deliveryType, totalWeight, showReceiptForEdit]);
 
   return (
     <>

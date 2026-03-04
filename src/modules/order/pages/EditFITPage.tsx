@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
-import { Tabs } from "antd";
-import { PageTemplate, MyButton } from "components";
+import { PageTemplate, MyButton, MySegmented } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
 import { buildTabPayload, FITFormik } from "../helpers";
@@ -21,12 +20,19 @@ function EditFITPage() {
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
 
   const [activeTab, setActiveTab] = useState<FITTab>(FITTab.ORDER);
+
   const formikRef = useRef<any>(null);
   const handleTabChangeRef = useRef<FITEditContainerRef>(null);
 
   const params = useParams<ParamsNames>();
   const ID = params?.ID;
   const isEdit = !!ID;
+
+  const [lastSavedTab, setLastSavedTab] = useState<FITTab | null>(() => {
+    if (!ID) return null;
+    const saved = sessionStorage.getItem(`lastSavedTab_${ID}`);
+    return saved as FITTab | null;
+  });
 
   const {
     handler: { setLoading },
@@ -44,9 +50,31 @@ function EditFITPage() {
         await editHandler(buildTabPayload(activeTab, values), {
           onSuccess: async () => {
             await getDetailsHandler(values?._id);
+            setLastSavedTab(activeTab);
+            sessionStorage.setItem(`lastSavedTab_${values?._id}`, activeTab);
           },
         });
       }
+    } catch (err) {}
+  };
+
+  const handleConfirm = async () => {
+    const currentValues = formikRef.current?.values;
+    if (!currentValues) return;
+
+    const mergedPayload = {
+      ...buildTabPayload(FITTab.ORDER, currentValues),
+      ...buildTabPayload(FITTab.PARCELS, currentValues),
+      ...buildTabPayload(FITTab.INVOICE, currentValues),
+    };
+
+    try {
+      await editHandler(mergedPayload, {
+        onSuccess: async () => {
+          sessionStorage.removeItem(`lastSavedTab_${currentValues?._id}`);
+          goToActivityDetails(currentValues?._id);
+        },
+      });
     } catch (err) {}
   };
 
@@ -77,15 +105,16 @@ function EditFITPage() {
       titleExtra={
         isEdit &&
         !isUser && (
-          <Tabs
-            activeKey={activeTab}
-            onChange={(key) => onTabChange(key as FITTab)}
-            items={fitTabs}
+          <MySegmented
+            activeTab={activeTab}
+            setActiveTab={(value) => onTabChange(value as FITTab)}
+            tabs={fitTabs}
           />
         )
       }
       titleRightChildren={
-        isEdit && (
+        isEdit &&
+        lastSavedTab !== activeTab && (
           <div className="flex items-center gap-4 ml-auto pr-8">
             <MyButton
               name="Cancel"
@@ -120,6 +149,8 @@ function EditFITPage() {
                 setActiveTab={setActiveTab}
                 isEdit={isEdit}
                 ref={handleTabChangeRef}
+                onConfirm={handleConfirm}
+                lastSavedTab={lastSavedTab}
               />
             ) : (
               <FitOrderForm />
