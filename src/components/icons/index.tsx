@@ -4,5 +4,14 @@ import StarIcon from "./StarIcon";
 import VendorIcon from "./VendorLoginIcon";
 import UserLoginIcon from "./UserLoginIcon";
 import AdminLoginIcon from "./AdminLoginIcon";
+import PackageIcon from "./PackageIcon";
 
-export { TransitTimeIcon, CourierIcon, StarIcon, VendorIcon, UserLoginIcon, AdminLoginIcon };
+export {
+  TransitTimeIcon,
+  CourierIcon,
+  StarIcon,
+  VendorIcon,
+  UserLoginIcon,
+  AdminLoginIcon,
+  PackageIcon,
+};

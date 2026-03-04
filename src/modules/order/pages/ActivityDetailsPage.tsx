@@ -3,7 +3,7 @@ import { EmptyMessageComponent, MyButton, PageTemplate } from "components";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
 import { AppIconType, ParamsNames, QueryNames, UserType } from "interfaces";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   ApplyCouponForm,
@@ -18,6 +18,13 @@ import { getEditableFields } from "../helpers";
 import ManagePackagesCard from "./activityDetails/ManagePackagesCard";
 import PackageDetailsCard from "./activityDetails/PackageDetailsCard";
 import ReportsCards from "./activityDetails/ReportsCards";
+import { getIconsHandler } from "utils";
+
+type PaneToggleContext = {
+  showPaneToggle: boolean;
+  isListPaneCollapsed: boolean;
+  toggleListPane: () => void;
+};
 
 function ActivityDetailsPage() {
   const params = useParams<ParamsNames>();
@@ -25,6 +32,8 @@ function ActivityDetailsPage() {
   const ID = params?.ID || query?.get(QueryNames.ID);
   const { currentRole, isUser } = useAuthorization();
   const navigate = useNavigate();
+  const paneToggle = useOutletContext<PaneToggleContext | undefined>();
+  const RightArrowIcon = getIconsHandler(AppIconType.RIGHT_ARROW);
 
   const {
     getDetailsHandler: getActivityDetailsHandler,
@@ -70,6 +79,22 @@ function ActivityDetailsPage() {
       backLink={isSmScreen && PageLinks.activity.list}
       title={
         <div className={"flex items-center gap-2"}>
+          {paneToggle?.showPaneToggle && (
+            <button
+              type={"button"}
+              onClick={paneToggle.toggleListPane}
+              className={
+                "rounded-full border border-primary/30 bg-white p-1.5 text-black shadow-sm ring-1 ring-ash-200 transition hover:border-primary/50 hover:bg-ash-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
+              }
+              title={paneToggle?.isListPaneCollapsed ? "Expand list pane" : "Collapse list pane"}
+            >
+              <RightArrowIcon
+                className={`text-sm transition-transform ${
+                  paneToggle?.isListPaneCollapsed ? "" : "rotate-180"
+                }`}
+              />
+            </button>
+          )}
           <span className={"font-bold text-xl"}>Shipping Order</span>
           {!isUser && (
             <div
@@ -98,23 +123,19 @@ function ActivityDetailsPage() {
         />
       }
     >
-      <div className={"flex h-full w-full min-h-0 flex-col overflow-hidden"}>
+      <div className={"flex  h-full w-full  flex-col overflow-scroll"}>
         {isDetailsLoading ? (
           <Skeleton active round paragraph className={"mt-4"} />
         ) : !details ? (
           <EmptyMessageComponent message={"Something went wrong"} />
         ) : (
-          <div
-            className={
-              "grid sm:grid-cols-2 grid-cols-1 gap-4 h-full min-h-0 overflow-y-auto hide-scrollbar"
-            }
-          >
-            <div className={"flex flex-col gap-4 min-h-0"}>
+          <div className={"grid sm:grid-cols-2 grid-cols-1 gap-4  h-full sm:overflow-scroll"}>
+            <div className={"flex flex-col gap-4  sm:overflow-scroll"}>
               {showVerifiedPackage && <PackageDetailsCard details={details} id={ID} />}
               <RatingComponent details={details} />
               <VendorAndTripDetails details={details} />
             </div>
-            <div className={"flex flex-col gap-4 w-full h-full min-h-0"}>
+            <div className={"flex flex-col gap-4 w-full h-full sm:overflow-scroll"}>
               {!isUser && canEditOrdersByVendor && (
                 <ManagePackagesCard
                   onEdit={() => navigate(PageLinks.order.editFIT(details?._id))}
