@@ -130,7 +130,10 @@ export const resolveAuthMode = (input?: {
   const defaultUserType = MODE_DEFAULT_USER_TYPE[context.mode];
   const userType: SupportedAuthUserType = defaultUserType || queryUserType || "user";
 
-  const isRoleLocked = Boolean(forcedMode) || context.mode === "admin" || context.mode === "app";
+  const isRoleLocked =
+    (Boolean(forcedMode) && forcedMode !== "unknown") ||
+    context.mode === "admin" ||
+    context.mode === "app";
   return {
     context,
     mode: context.mode,
