@@ -110,6 +110,7 @@ function MyInput({
         );
       case "number": {
         const isIntegerOnly = !!props?.integerOnly;
+        const effectiveMax = props?.max ?? MAX_NUMBER_VALUE;
         return (
           <Input
             {...field}
@@ -155,7 +156,7 @@ function MyInput({
               }
               const numericValue = Number(value);
               if (Number.isNaN(numericValue)) return;
-              if (numericValue > MAX_NUMBER_VALUE) return; // block if exceeds max
+              if (numericValue > Number(effectiveMax)) return; // block if exceeds max
 
               handleChange(numericValue);
             }}

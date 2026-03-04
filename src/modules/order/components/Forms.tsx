@@ -311,6 +311,8 @@ const VendorPackageTable = ({ insert, remove }) => {
     "Actions",
   ];
   const commodityOptions = useMemo(() => getCommodityOptions(commodity), [commodity]);
+  const MAX_DIMENSION = 400; // in cm
+  const MAX_WEIGHT = 3000; // in kg
 
   return useMemo(() => {
     return (
@@ -346,6 +348,7 @@ const VendorPackageTable = ({ insert, remove }) => {
                   inputType={"number"}
                   name={`itemsVendor.${index}.length`}
                   placeholder={"0.00"}
+                  max={MAX_DIMENSION}
                 />
               </td>
               <td className={"min-w-[100px]"}>
@@ -354,6 +357,7 @@ const VendorPackageTable = ({ insert, remove }) => {
                   inputType={"number"}
                   name={`itemsVendor.${index}.breadth`}
                   placeholder={"0.00"}
+                  max={MAX_DIMENSION}
                 />
               </td>
               <td className={"min-w-[100px]"}>
@@ -362,6 +366,7 @@ const VendorPackageTable = ({ insert, remove }) => {
                   inputType={"number"}
                   name={`itemsVendor.${index}.height`}
                   placeholder={"0.00"}
+                  max={MAX_DIMENSION}
                 />
               </td>
               <td className={"min-w-[100px]"}>
@@ -370,6 +375,7 @@ const VendorPackageTable = ({ insert, remove }) => {
                   name={`itemsVendor.${index}.weight`}
                   inputType={"number"}
                   placeholder={"0.00"}
+                  max={MAX_WEIGHT}
                 />
               </td>
               {/*<td className={"min-w-[100px]"}>*/}
