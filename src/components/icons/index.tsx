@@ -5,6 +5,7 @@ import VendorIcon from "./VendorLoginIcon";
 import UserLoginIcon from "./UserLoginIcon";
 import AdminLoginIcon from "./AdminLoginIcon";
 import PackageIcon from "./PackageIcon";
+import LoginFailedIcon from "./LoginFailedIcon";
 
 export {
   TransitTimeIcon,
@@ -14,4 +15,5 @@ export {
   UserLoginIcon,
   AdminLoginIcon,
   PackageIcon,
+  LoginFailedIcon,
 };

@@ -80,6 +80,7 @@ export const PageTitles = {
   // Auth
   [PageLinks.auth.login]: "Login | Hyre",
   [PageLinks.auth.loginOtpVerification]: "Login | Hyre",
+  [PageLinks.auth.googleLoginFailed]: "Login Failed | Hyre",
 
   // Apps
   [PageLinks.apps.root]: "Apps | Hyre",
