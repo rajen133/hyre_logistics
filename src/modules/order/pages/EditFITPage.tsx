@@ -15,7 +15,7 @@ function EditFITPage() {
     useContext(OrderContext);
   const { goToActivityDetails, getActivityPageLink } = useQueryParams();
   const {
-    handler: { setLoading },
+    handler: { withLoading },
   } = useAppContext();
   const params = useParams<ParamsNames>();
   const ID = params?.ID;
@@ -41,9 +41,9 @@ function EditFITPage() {
   useEffect(() => {
     (async () => {
       if (!ID) return;
-      setLoading(true);
-      await getDetailsHandler(ID);
-      setLoading(false);
+      await withLoading(async () => {
+        await getDetailsHandler(ID);
+      });
     })();
   }, [ID]);
   return (

@@ -6,7 +6,7 @@ import { PAGE_SIZE } from "constant";
 
 function UseContextData() {
   const {
-    handler: { setError, setLoading: setAppLoading, setSuccess },
+    handler: { setError, withLoading, setSuccess },
   } = useAppContext();
   const [isLoading, setLoading] = useState(false);
   const [isDetailsLoading, setDetailsLoading] = useState(false);
@@ -73,56 +73,53 @@ function UseContextData() {
     },
     async toggleVisibilityHandler(url: string, cb?: ICallbackFunction) {
       try {
-        setAppLoading(true);
-        const res = await putApi(url);
-        if (typeof cb?.onSuccess === "function") {
-          await cb.onSuccess(res?.data);
-        }
+        await withLoading(async () => {
+          const res = await putApi(url);
+          if (typeof cb?.onSuccess === "function") {
+            await cb.onSuccess(res?.data);
+          }
+        });
       } catch (err) {
         setError(getErrorMessage(err));
 
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
-      } finally {
-        setAppLoading(false);
       }
     },
     async deleteHandler(url: string, cb?: ICallbackFunction) {
       try {
-        setAppLoading(true);
-        const res = await deleteApi(url);
-        setSuccess("Deleted successfully");
-        if (typeof cb?.onSuccess === "function") {
-          await cb.onSuccess(res?.data);
-        }
+        await withLoading(async () => {
+          const res = await deleteApi(url);
+          setSuccess("Deleted successfully");
+          if (typeof cb?.onSuccess === "function") {
+            await cb.onSuccess(res?.data);
+          }
+        });
       } catch (err) {
         setError(getErrorMessage(err));
 
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
-      } finally {
-        setAppLoading(false);
       }
     },
     async editHandler(url: string, payload: any, cb?: ICallbackFunction) {
       try {
-        setAppLoading(true);
-        const res = await putApi(url, payload);
-        setSuccess("Update successfully");
+        await withLoading(async () => {
+          const res = await putApi(url, payload);
+          setSuccess("Update successfully");
 
-        if (typeof cb?.onSuccess === "function") {
-          await cb?.onSuccess(res?.data);
-        }
+          if (typeof cb?.onSuccess === "function") {
+            await cb?.onSuccess(res?.data);
+          }
+        });
       } catch (err) {
         setError(getErrorMessage(err));
 
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
-      } finally {
-        setAppLoading(false);
       }
     },
     async saveHandler(
@@ -132,22 +129,26 @@ function UseContextData() {
       config?: {
         hideMessage?: boolean;
         hideLoading?: boolean;
-      },
+      }
     ) {
       try {
-        !config?.hideLoading && setAppLoading(true);
-        const res = await postApi(url, payload);
-        !config?.hideMessage && setSuccess("Created successfully");
-        if (typeof cb?.onSuccess === "function") {
-          await cb.onSuccess(res?.data);
+        const saveTask = async () => {
+          const res = await postApi(url, payload);
+          !config?.hideMessage && setSuccess("Created successfully");
+          if (typeof cb?.onSuccess === "function") {
+            await cb.onSuccess(res?.data);
+          }
+        };
+        if (config?.hideLoading) {
+          await saveTask();
+        } else {
+          await withLoading(saveTask);
         }
       } catch (err) {
         !config?.hideMessage && setError(getErrorMessage(err));
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
-      } finally {
-        !config?.hideLoading && setAppLoading(false);
       }
     },
   };

@@ -15,7 +15,7 @@ export default function MyFile({ ...props }: IFile) {
   const shouldShowLabel = props?.label;
   const isError = meta?.error && meta?.touched;
   const {
-    handler: { setLoading, setError },
+    handler: { withLoading, setError },
   } = useAppContext();
   const AddIcon = getIconsHandler(AppIconType.ADD);
   const DeleteIcon = getIconsHandler(AppIconType.DELETE);
@@ -33,14 +33,13 @@ export default function MyFile({ ...props }: IFile) {
         return;
       }
 
-      setLoading(true);
-      const name = await uploadFileHandler(file);
-      helpers?.setValue(name);
-      helpers?.setTouched(true);
+      await withLoading(async () => {
+        const name = await uploadFileHandler(file);
+        helpers?.setValue(name);
+        helpers?.setTouched(true);
+      });
     } catch (error) {
       setError(error?.message || "Something went wrong");
-    } finally {
-      setLoading(false);
     }
   };
 

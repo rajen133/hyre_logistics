@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useReducer } from "react";
+import React, { createContext, useContext, useMemo, useReducer, useRef } from "react";
 import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
@@ -35,6 +35,9 @@ const AppStateContext = createContext<IAppContext>({
     setAuthenticated(state) {},
     setAuthenticating(state) {},
     setLoading(state) {},
+    async withLoading(task) {
+      return await task();
+    },
     setError(message) {},
     setSuccess(message) {},
     async getCurrentHandler() {},
@@ -51,10 +54,28 @@ function AppContextProvider({ children }) {
   const { getApi, deleteApi } = Api();
   const navigate = useNavigate();
   const authMode = useMemo(() => resolveAuthMode(), []);
+  const globalLoadingCountRef = useRef(0);
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
-      dispatch({ type: AppReducerActionEnum.SET_LOADING, payload: isLoading });
+      if (isLoading) {
+        globalLoadingCountRef.current += 1;
+      } else {
+        globalLoadingCountRef.current = Math.max(0, globalLoadingCountRef.current - 1);
+      }
+      dispatch({
+        type: AppReducerActionEnum.SET_LOADING,
+        payload: globalLoadingCountRef.current > 0,
+      });
+    },
+
+    withLoading: async <T,>(task: () => Promise<T>): Promise<T> => {
+      Handlers.setLoading(true);
+      try {
+        return await task();
+      } finally {
+        Handlers.setLoading(false);
+      }
     },
     setShowWalletBalance: (status: boolean) => {
       dispatch({
@@ -153,14 +174,14 @@ function AppContextProvider({ children }) {
     },
     logoutHandler: async (userRole?: UserType) => {
       try {
-        Handlers?.setLoading(true);
-        await deleteApi(ApiUrl.auth.delete_logout);
+        await Handlers.withLoading(async () => {
+          await deleteApi(ApiUrl.auth.delete_logout);
+        });
         Handlers?.logout();
         navigate(PageLinks.auth.logout(userRole));
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
-        Handlers?.setLoading(false);
         Handlers?.setAuthenticated(false);
       }
     },
