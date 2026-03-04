@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { Form, Formik, FormikBag, FormikHelpers, useFormikContext } from "formik";
+import { Form, Formik, FormikHelpers, useFormikContext } from "formik";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { MyButton, MyInput } from "components";
@@ -13,10 +13,16 @@ function OTPVerificationPage() {
   const { validateOTPHandler } = useContext(AuthContext);
   const [query] = useSearchParams();
 
-  const email = query.get(QueryNames.EMAIL);
-  const token = decodeURIComponent(query.get(QueryNames.TOKEN) || "");
+  const email = (query.get(QueryNames.EMAIL) || "").replace(/\s/g, "+");
+  const token = query.get(QueryNames.TOKEN) || "";
   const userType = query.get(QueryNames.USER_TYPE);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!token || !email || !userType) {
+      navigate(PageLinks.auth.login, { replace: true });
+    }
+  }, [token, email, userType, navigate]);
 
   const onSubmitHandler = async (values: any, helpers?: FormikHelpers<any>) => {
     await validateOTPHandler(values, {
@@ -77,7 +83,10 @@ function OTPVerificationPage() {
                 onClick={() =>
                   navigate({
                     pathname: PageLinks.auth.login,
-                    search: `?${QueryNames.EMAIL}=${email}&${QueryNames.USER_TYPE}=${userType}`,
+                    search: `?${new URLSearchParams({
+                      [QueryNames.EMAIL]: email,
+                      [QueryNames.USER_TYPE]: userType || "",
+                    }).toString()}`,
                   })
                 }
               >

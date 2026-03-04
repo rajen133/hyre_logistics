@@ -37,11 +37,14 @@ function LoginPage() {
     } else {
       await loginHandler(values, {
         onSuccess: async (res: any) => {
+          const search = new URLSearchParams({
+            [QueryNames.EMAIL]: res?.email || "",
+            [QueryNames.USER_TYPE]: values?.userType || "",
+            [QueryNames.TOKEN]: res?.hash || "",
+          }).toString();
           navigate({
             pathname: PageLinks.auth.loginOtpVerification,
-            search: `?${QueryNames.EMAIL}=${res?.email}&${
-              QueryNames.USER_TYPE
-            }=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(res?.hash)}`,
+            search: `?${search}`,
           });
         },
       });
