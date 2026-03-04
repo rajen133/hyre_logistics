@@ -26,7 +26,7 @@ function PageTemplate({
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
     <div
-      className={`flex flex-col h-full pt-5  px-5 gap-5 overflow-scroll hide-scrollbar ${
+      className={`flex flex-col h-full min-h-0 pt-5 px-5 gap-5 overflow-hidden ${
         transparentPage ? "bg-transparent" : "bg-white"
       } rounded-3xl`}
     >
@@ -49,7 +49,7 @@ function PageTemplate({
           </div>
         </div>
       )}
-      <div className={` h-full overflow-y-scroll sm:pb-0 pb-2 hide-scrollbar`}>{children}</div>
+      <div className={`h-full min-h-0 overflow-y-auto sm:pb-0 pb-2 hide-scrollbar`}>{children}</div>
     </div>
   );
 }

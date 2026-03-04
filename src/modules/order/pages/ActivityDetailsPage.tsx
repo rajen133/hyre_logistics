@@ -98,19 +98,23 @@ function ActivityDetailsPage() {
         />
       }
     >
-      <div className={"flex  h-full w-full  flex-col overflow-scroll"}>
+      <div className={"flex h-full w-full min-h-0 flex-col overflow-hidden"}>
         {isDetailsLoading ? (
           <Skeleton active round paragraph className={"mt-4"} />
         ) : !details ? (
           <EmptyMessageComponent message={"Something went wrong"} />
         ) : (
-          <div className={"grid sm:grid-cols-2 grid-cols-1 gap-4  h-full sm:overflow-scroll"}>
-            <div className={"flex flex-col gap-4  sm:overflow-scroll"}>
+          <div
+            className={
+              "grid sm:grid-cols-2 grid-cols-1 gap-4 h-full min-h-0 overflow-y-auto hide-scrollbar"
+            }
+          >
+            <div className={"flex flex-col gap-4 min-h-0"}>
               {showVerifiedPackage && <PackageDetailsCard details={details} id={ID} />}
               <RatingComponent details={details} />
               <VendorAndTripDetails details={details} />
             </div>
-            <div className={"flex flex-col gap-4 w-full h-full sm:overflow-scroll"}>
+            <div className={"flex flex-col gap-4 w-full h-full min-h-0"}>
               {!isUser && canEditOrdersByVendor && (
                 <ManagePackagesCard
                   onEdit={() => navigate(PageLinks.order.editFIT(details?._id))}

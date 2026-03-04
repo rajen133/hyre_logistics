@@ -143,7 +143,9 @@ function ActivityPage() {
   );
 
   return (
-    <div className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"}>
+    <div
+      className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full min-h-0 overflow-hidden gap-5"}
+    >
       <PageTemplate
         backLink={isSmScreen && PageLinks.dashboard.list}
         transparentPage
@@ -180,7 +182,7 @@ function ActivityPage() {
         }
         title={pageTitle}
       >
-        <div className={"flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"}>
+        <div className={"flex flex-col gap-2 h-full min-h-0 overflow-hidden"}>
           {!isUser && (
             <div className={"flex justify-center"}>
               <MySegmented
@@ -211,7 +213,10 @@ function ActivityPage() {
               />
             </div>
           )}
-          <div id="scrollableDiv" className={"flex flex-col overflow-y-scroll hide-scrollbar"}>
+          <div
+            id="scrollableDiv"
+            className={"flex flex-col h-full min-h-0 overflow-y-auto hide-scrollbar"}
+          >
             <InfiniteScroll
               totalDocs={orderLists?.totalDocs}
               totalLength={orderLists?.docs?.length}
@@ -255,7 +260,7 @@ function ActivityPage() {
           </div>
         </div>
       </PageTemplate>
-      <div className={"sm:block hidden h-full overflow-y-scroll"}>
+      <div className={"sm:block hidden h-full min-h-0 overflow-y-auto hide-scrollbar"}>
         {selectedId ? (
           <Outlet />
         ) : (
@@ -294,6 +299,7 @@ const ActivityCard = ({
       ? "Order request"
       : capitalizeFirstLetter(details?.status);
   const statusColor = getPackageStatusColor(details?.status);
+  const isCancelled = details?.status === PackageStatusEnum.CANCELLED;
   return (
     <div
       onClick={onClick}
@@ -324,10 +330,12 @@ const ActivityCard = ({
         </div>
         <div className={"flex items-end flex-col"}>
           <span
-            style={{
-              color: statusColor,
-            }}
-            className={"text-xs "}
+            style={isCancelled ? undefined : { color: statusColor }}
+            className={`text-xs ${
+              isCancelled
+                ? "bg-red-100 text-red-700 border border-red-200 px-1.5 py-[1px] rounded-full font-medium"
+                : ""
+            }`}
           >
             {statusLabel}
           </span>
