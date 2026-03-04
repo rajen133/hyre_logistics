@@ -1,7 +1,15 @@
-import React, { createContext, useContext, useReducer } from "react";
+import React, { createContext, useContext, useMemo, useReducer } from "react";
 import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
+import {
+  clearVendorDomainSession,
+  getDomainUserTypeValidationError,
+  getWorkspaceIdFromCurrentProfile,
+  getVendorDomainSession,
+  isWorkspaceAllowedForVendor,
+  resolveAuthMode,
+} from "utils";
 import { useNavigate } from "react-router-dom";
 import { UserType } from "interfaces";
 const InitialState: IAppState = {
@@ -42,6 +50,7 @@ function AppContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, InitialState);
   const { getApi, deleteApi } = Api();
   const navigate = useNavigate();
+  const authMode = useMemo(() => resolveAuthMode(), []);
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
@@ -117,14 +126,22 @@ function AppContextProvider({ children }) {
       try {
         Handlers?.setAuthenticating(true);
         const res = await getApi(ApiUrl.auth.get_currentProfile);
-        const profile = res?.data;
-        const isValidProfile = Boolean(profile?._id && profile?.userType);
-
-        if (!isValidProfile) {
-          throw new Error("Invalid profile response");
+        const currentUserType = res?.data?.userType;
+        const userTypeError = getDomainUserTypeValidationError(authMode.mode, currentUserType);
+        if (userTypeError) {
+          throw new Error(userTypeError);
         }
-
-        Handlers.setUserDetails(profile);
+        if (authMode.isVendorMode) {
+          const vendorSession = getVendorDomainSession();
+          const expectedWorkspaceId = vendorSession?.workspaceID;
+          const currentWorkspaceId = getWorkspaceIdFromCurrentProfile(res?.data);
+          if (!isWorkspaceAllowedForVendor(expectedWorkspaceId, currentWorkspaceId)) {
+            throw new Error("Session does not belong to this vendor domain.");
+          }
+        } else {
+          clearVendorDomainSession();
+        }
+        Handlers.setUserDetails(res?.data);
         Handlers.setAuthenticated(true);
       } catch (err) {
         // Handlers?.setError(err?.message);

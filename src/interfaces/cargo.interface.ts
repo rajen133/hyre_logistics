@@ -28,6 +28,7 @@ export enum VendorUserTypeEnum {
 }
 export interface IVendor extends IAuditMetadata {
   vendorID?: string; //
+  slug?: string;
   pan: {
     number: string;
     image: string;

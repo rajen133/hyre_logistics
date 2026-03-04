@@ -63,6 +63,7 @@ export enum QueryNames {
   "SOURCE" = "source",
   "TOKEN" = "token",
   "USER_TYPE" = "userType",
+  "WORKSPACE_ID" = "workspaceID",
   "INACTIVE" = "inactive",
   "STATUS" = "status",
   "ID" = "id",
