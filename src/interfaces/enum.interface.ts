@@ -80,11 +80,6 @@ export enum ParamsNames {
   "TYPE" = "TYPE",
 }
 
-export enum LocalStorageName {
-  ACCESS_TOKEN = "access_token",
-  REFRESH_TOKEN = "refresh_token",
-}
-
 export enum UserType {
   HYRE = "hyre",
   INTERNATIONAL_CARGO_VENDOR = "vendor:international_cargo",

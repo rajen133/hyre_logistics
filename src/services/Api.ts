@@ -1,15 +1,63 @@
-import axios from "axios";
-import { BASE_URL } from "configs"; // Importing the API configuration
-import { getCsrfToken, hasSessionHint } from "utils"; // Importing the utility function to retrieve the authentication token
-import { LocalStorageName } from "interfaces";
+import axios, {
+  AxiosError,
+  AxiosHeaders,
+  AxiosInstance,
+  AxiosRequestConfig,
+  AxiosResponse,
+} from "axios";
+import { BASE_URL } from "configs";
+import { getCsrfToken, hasSessionHint } from "utils";
 
-/**
- * API Utility Class for managing HTTP requests with Axios.
- */
+type TokenType = "access" | "refresh";
+
+type ApiError = Error | AxiosError | unknown;
+
 function Api() {
   const REFRESH_TOKEN_URL = "/api/v1/user/refresh-access-token";
   const LOGOUT_URL = "/api/v1/user/logout";
+
   let refreshInFlight: Promise<void> | null = null;
+  let authClient: AxiosInstance | null = null;
+  let publicClient: AxiosInstance | null = null;
+
+  const getErrorMessage = (data: unknown): string | null => {
+    if (!data || typeof data !== "object" || !("message" in data)) {
+      return null;
+    }
+    const message = (data as { message?: unknown }).message;
+    return typeof message === "string" && message.trim() ? message : null;
+  };
+
+  const normalizeError = (error: AxiosError): ApiError => {
+    const acceptHeader =
+      (error.config?.headers as Record<string, string> | undefined)?.Accept ||
+      (error.response?.config?.headers as Record<string, string> | undefined)?.Accept;
+
+    if (acceptHeader === "text/x-vite-ping") {
+      return error;
+    }
+
+    if (error.response?.status === 401) {
+      return new Error(getErrorMessage(error.response?.data) ?? "Login expired");
+    }
+
+    if (error.response?.status === 404) {
+      return new Error(getErrorMessage(error.response?.data) ?? "Routes not found");
+    }
+
+    if (error.response?.data) {
+      return error.response.data;
+    }
+
+    return error.response ?? error;
+  };
+
+  const handleSuccess = (response: AxiosResponse) => {
+    if (response?.status === 200) {
+      return response.data;
+    }
+    return response;
+  };
 
   const refreshAccessToken = async (): Promise<void> => {
     const csrfToken = getCsrfToken();
@@ -31,158 +79,153 @@ function Api() {
     await refreshInFlight;
   };
 
-  const handleError = (error) => {
-    // Ignore Vite dev-server ping
-    const acceptHeader = error?.config?.headers?.Accept || error?.response?.config?.headers?.Accept;
-    if (acceptHeader === "text/x-vite-ping") {
-      return Promise.reject(error);
-    }
-    const errorConfig = error?.config || {};
-    const errorUrl = String(errorConfig?.url || "");
+  const handleAuthError = async (error: AxiosError) => {
+    const errorConfig = (error.config ?? {}) as AxiosRequestConfig & { _retry?: boolean };
+    const errorUrl = String(errorConfig.url || "");
 
     if (
-      error?.response?.status === 401 &&
+      error.response?.status === 401 &&
       hasSessionHint() &&
-      !errorConfig?._retry &&
+      errorConfig.withCredentials !== false &&
+      !errorConfig._retry &&
       !errorUrl.includes(REFRESH_TOKEN_URL) &&
       !errorUrl.includes(LOGOUT_URL)
     ) {
-      return (async () => {
-        try {
-          errorConfig._retry = true;
-          await refreshAccessTokenOnce();
-          return axios(errorConfig);
-        } catch {
-          localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
-          throw new Error("Login expired");
+      try {
+        errorConfig._retry = true;
+        await refreshAccessTokenOnce();
+
+        if (!errorConfig.headers || typeof errorConfig.headers !== "object") {
+          errorConfig.headers = {};
         }
-      })();
-    }
-    // Handling 401 - Unauthorized Error (e.g. expired token)
-    if (error?.response?.status === 401) {
-      throw error?.response?.data?.message
-        ? new Error(error?.response?.data?.message)
-        : new Error("Login expired");
-    }
-    // Handling 404 - Not Found Error (e.g. wrong API routes)
-    else if (error?.response?.status === 404) {
-      throw error?.response?.data?.message
-        ? new Error(error?.response?.data?.message)
-        : new Error("Routes not found");
-    }
-    // Handling other types of errors
-    else {
-      if (error?.response?.data) {
-        throw error?.response?.data; // Return specific data error message
-      } else {
-        throw error?.response; // Return a general error response
+
+        const csrfToken = getCsrfToken();
+        if (csrfToken) {
+          const headers = AxiosHeaders.from(errorConfig.headers);
+          headers.set("X-CSRF-Token", csrfToken);
+          errorConfig.headers = headers;
+        }
+
+        return getAuthClient().request(errorConfig);
+      } catch {
+        throw new Error("Login expired");
       }
     }
+
+    throw normalizeError(error);
   };
 
-  const handleSuccess = (response: any) => {
-    // If the response status is 200 (OK), return the response data.
-    if (response?.status === 200) {
-      return response?.data;
-    }
-    // Otherwise, return the entire response object.
-    return response;
+  const handlePublicError = async (error: AxiosError) => {
+    throw normalizeError(error);
   };
 
-  const apiAxiosInstance = (tokenType: "access" | "refresh" = "access") => {
-    void tokenType;
-    const csrfToken = getCsrfToken();
-    const axiosInstance = axios.create({
-      baseURL: BASE_URL, // Set base URL for API requests
-      withCredentials: true,
+  const createClient = (withCredentials: boolean, withCsrfHeader: boolean): AxiosInstance => {
+    const client = axios.create({
+      baseURL: BASE_URL,
+      withCredentials,
       headers: {
-        "Content-Type": "application/json", // Set content type as JSON
-        Accept: "application/json", // Accept JSON responses
-        ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        "Content-Type": "application/json",
+        Accept: "application/json",
       },
     });
 
-    // Add interceptors for handling responses and errors globally
-    axiosInstance.interceptors.response.use(handleSuccess, handleError);
-    return axiosInstance;
+    if (withCsrfHeader) {
+      client.interceptors.request.use((config) => {
+        const csrfToken = getCsrfToken();
+        if (csrfToken) {
+          const headers = AxiosHeaders.from(config.headers);
+          headers.set("X-CSRF-Token", csrfToken);
+          config.headers = headers;
+        }
+        return config;
+      });
+    }
+
+    client.interceptors.response.use(
+      (response) => handleSuccess(response),
+      withCredentials ? handleAuthError : handlePublicError
+    );
+
+    return client;
   };
 
-  async function getApi(url: string, body?: any) {
-    try {
-      return await apiAxiosInstance().get(url, {
-        params: body, // Attach query parameters to the GET request
-      });
-    } catch (err: any) {
-      throw err; // Throw error for further handling
+  const getAuthClient = (): AxiosInstance => {
+    if (!authClient) {
+      authClient = createClient(true, true);
     }
+    return authClient;
+  };
+
+  const getPublicClient = (): AxiosInstance => {
+    if (!publicClient) {
+      publicClient = createClient(false, false);
+    }
+    return publicClient;
+  };
+
+  async function getApi(url: string, body?: unknown) {
+    return await getAuthClient().get(url, { params: body });
   }
 
-  async function getBlobResApi(url: string, body?: any) {
-    try {
-      return await apiAxiosInstance().get(url, {
-        params: body,
-        responseType: "blob", // Expect a blob response type (e.g., files or images)
-      });
-    } catch (err: any) {
-      throw err;
-    }
+  async function getPublicApi(url: string, body?: unknown) {
+    return await getPublicClient().get(url, { params: body });
   }
 
-  async function postApi(url: string, body: any) {
-    try {
-      // Make POST request with body data
-      return await apiAxiosInstance().post(url, body); // Return the response
-    } catch (err: any) {
-      throw err; // Throw error for further handling
-    }
+  async function getBlobResApi(url: string, body?: unknown) {
+    return await getAuthClient().get(url, {
+      params: body,
+      responseType: "blob",
+    });
   }
 
-  async function putApi(url: string, body?: any) {
-    try {
-      // Make PUT request with body data
-      return await apiAxiosInstance().put(url, body);
-    } catch (err: any) {
-      throw err;
-    }
+  async function postApi(url: string, body: unknown) {
+    return await getAuthClient().post(url, body);
+  }
+
+  async function postPublicApi(url: string, body: unknown) {
+    return await getPublicClient().post(url, body);
+  }
+
+  async function putApi(url: string, body?: unknown) {
+    return await getAuthClient().put(url, body);
+  }
+
+  async function putPublicApi(url: string, body?: unknown) {
+    return await getPublicClient().put(url, body);
   }
 
   async function deleteApi(
     url: string,
-    body?: any,
+    body?: unknown,
     config?: {
-      tokenType: "access" | "refresh";
+      tokenType: TokenType;
     }
   ) {
-    try {
-      return await apiAxiosInstance(config?.tokenType).delete(url, {
-        data: body, // Attach data to the DELETE request
-      });
-    } catch (err: any) {
-      throw err;
-    }
+    void config;
+    return await getAuthClient().delete(url, {
+      data: body,
+    });
   }
 
-  async function postFormApi(url: string, body?: any) {
-    try {
-      return await apiAxiosInstance().post(url, body, {
-        headers: {
-          "Content-Type": "multipart/form-data", // Specify multipart/form-data for file uploads
-        },
-      });
-    } catch (err) {
-      throw err;
-    }
+  async function postFormApi(url: string, body?: unknown) {
+    return await getAuthClient().post(url, body, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
   }
 
-  // Return the API methods and utility functions for use in other parts of the app
   return {
     getApi,
+    getPublicApi,
     postApi,
+    postPublicApi,
     putApi,
+    putPublicApi,
     deleteApi,
     postFormApi,
     getBlobResApi,
-    utils: { handleError, handleSuccess }, // Expose error and success handling methods
+    utils: { normalizeError, handleSuccess },
   };
 }
 
