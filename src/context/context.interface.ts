@@ -61,6 +61,7 @@ export interface IOptionContext {
 export interface IAppContext extends IAppState {
   handler: {
     setLoading(state: boolean): void;
+    withLoading<T>(task: () => Promise<T>): Promise<T>;
     setShowWalletBalance(state: boolean): void;
     setAuthenticating(state: boolean): void;
     setAuthenticated(state: boolean): void;

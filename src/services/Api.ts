@@ -13,6 +13,7 @@ type TokenType = "access" | "refresh";
 type ApiError = Error | AxiosError | unknown;
 
 function Api() {
+  const REQUEST_TIMEOUT_MS = 20_000;
   const REFRESH_TOKEN_URL = "/api/v1/user/refresh-access-token";
   const LOGOUT_URL = "/api/v1/user/logout";
 
@@ -64,6 +65,7 @@ function Api() {
     const csrfToken = getCsrfToken();
     await axios.get(`${BASE_URL}${REFRESH_TOKEN_URL}`, {
       withCredentials: true,
+      timeout: REQUEST_TIMEOUT_MS,
       headers: {
         Accept: "application/json",
         ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
@@ -85,6 +87,7 @@ function Api() {
     await axios
       .delete(`${BASE_URL}${LOGOUT_URL}`, {
         withCredentials: true,
+        timeout: REQUEST_TIMEOUT_MS,
         headers: {
           Accept: "application/json",
           ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
@@ -154,6 +157,7 @@ function Api() {
     const client = axios.create({
       baseURL: BASE_URL,
       withCredentials,
+      timeout: REQUEST_TIMEOUT_MS,
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
