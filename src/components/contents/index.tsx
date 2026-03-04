@@ -13,6 +13,7 @@ import TransactionTableColumn from "./TransactionTableColumn";
 import VendorDetails from "./VendorDetails";
 import PwaInstallPrompt from "./PwaInstallPrompt";
 import FormikRadio from "./FormikRadio";
+import PwaInstallModal from "./PwaInstallModal";
 
 export * from "./Token";
 export {
@@ -31,4 +32,5 @@ export {
   KYCDetails,
   TransactionTableColumn,
   FormikRadio,
+  PwaInstallModal,
 };
