@@ -17,6 +17,7 @@ function Api() {
   const LOGOUT_URL = "/api/v1/user/logout";
 
   let refreshInFlight: Promise<void> | null = null;
+  let sessionResetInFlight: Promise<void> | null = null;
   let authClient: AxiosInstance | null = null;
   let publicClient: AxiosInstance | null = null;
 
@@ -79,17 +80,41 @@ function Api() {
     await refreshInFlight;
   };
 
+  const resetSession = async (): Promise<void> => {
+    const csrfToken = getCsrfToken();
+    await axios
+      .delete(`${BASE_URL}${LOGOUT_URL}`, {
+        withCredentials: true,
+        headers: {
+          Accept: "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
+      })
+      .catch(() => {
+        // Best-effort cleanup endpoint; ignore failures to avoid masking original auth error.
+      });
+  };
+
+  const resetSessionOnce = async (): Promise<void> => {
+    if (!sessionResetInFlight) {
+      sessionResetInFlight = resetSession().finally(() => {
+        sessionResetInFlight = null;
+      });
+    }
+    await sessionResetInFlight;
+  };
+
   const handleAuthError = async (error: AxiosError) => {
     const errorConfig = (error.config ?? {}) as AxiosRequestConfig & { _retry?: boolean };
     const errorUrl = String(errorConfig.url || "");
+    const isAuthPath = errorUrl.includes(REFRESH_TOKEN_URL) || errorUrl.includes(LOGOUT_URL);
 
     if (
       error.response?.status === 401 &&
       hasSessionHint() &&
       errorConfig.withCredentials !== false &&
       !errorConfig._retry &&
-      !errorUrl.includes(REFRESH_TOKEN_URL) &&
-      !errorUrl.includes(LOGOUT_URL)
+      !isAuthPath
     ) {
       try {
         errorConfig._retry = true;
@@ -108,8 +133,14 @@ function Api() {
 
         return getAuthClient().request(errorConfig);
       } catch {
+        await resetSessionOnce();
         throw new Error("Login expired");
       }
+    }
+
+    if (error.response?.status === 401 && errorConfig.withCredentials !== false && !isAuthPath) {
+      await resetSessionOnce();
+      throw new Error(getErrorMessage(error.response?.data) ?? "Login expired");
     }
 
     throw normalizeError(error);
