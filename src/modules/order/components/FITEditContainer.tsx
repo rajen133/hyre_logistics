@@ -1,4 +1,12 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
+import React, {
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+  useMemo,
+  useCallback,
+  useRef,
+} from "react";
 import { Modal } from "antd";
 import {
   FITReceiptDetails,
@@ -14,6 +22,7 @@ import { getEditableFields, buildTabPayload } from "../helpers";
 import { FITTab } from "constant";
 import EditOrderForm from "./EditOrderForm";
 import { MyButton } from "components";
+import FitPackageViewForm from "./FitPackageViewForm";
 
 export interface FITEditContainerRef {
   requestTabChange: (tab: FITTab) => void;
@@ -24,71 +33,136 @@ interface FITEditContainerProps extends FITTabProps {
   lastSavedTab?: FITTab | null;
 }
 
+type TabSnapshot = ReturnType<typeof buildTabPayload>;
+type TabSnapshots = Record<FITTab, TabSnapshot | null>;
+
+const createInitialTabSnapshots = (): TabSnapshots => ({
+  [FITTab.ORDER]: null,
+  [FITTab.PARCELS]: null,
+  [FITTab.INVOICE]: null,
+});
+
+const restoreValuesFromSnapshot = (
+  currentValues: IOrder,
+  snapshot: TabSnapshot | null,
+  tab: FITTab
+): IOrder => {
+  if (!snapshot) return currentValues;
+
+  if (tab === FITTab.ORDER) {
+    const orderSnapshot = snapshot as Partial<IOrder> & {
+      consignee?: Partial<IOrder["consignee"]> & {
+        address?: Partial<IOrder["consignee"]["address"]>;
+      };
+      shipper?: Partial<IOrder["shipper"]>;
+    };
+
+    return {
+      ...currentValues,
+      ...orderSnapshot,
+      shipper: {
+        ...currentValues.shipper,
+        ...orderSnapshot.shipper,
+      },
+      consignee: {
+        ...currentValues.consignee,
+        ...orderSnapshot.consignee,
+        address: {
+          ...currentValues.consignee?.address,
+          ...orderSnapshot.consignee?.address,
+        },
+      },
+    } as IOrder;
+  }
+
+  return {
+    ...currentValues,
+    ...(snapshot as Partial<IOrder>),
+  } as IOrder;
+};
+
 const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
   ({ activeTab, setActiveTab, isEdit, onConfirm, lastSavedTab }, ref) => {
     const { values, setValues } = useFormikContext<IOrder>();
+    const currentTab = activeTab || FITTab.ORDER;
+    const valuesRef = useRef(values);
 
-    const [tabSnapshots, setTabSnapshots] = useState<Record<FITTab, any>>({
-      [FITTab.ORDER]: null,
-      [FITTab.PARCELS]: null,
-      [FITTab.INVOICE]: null,
-    });
+    const [tabSnapshots, setTabSnapshots] = useState<TabSnapshots>(createInitialTabSnapshots);
 
     const [nextTab, setNextTab] = useState<FITTab | null>(null);
     const [showUnsavedModal, setShowUnsavedModal] = useState(false);
 
-    // Save clean snapshot when tab opens
+    useEffect(() => {
+      valuesRef.current = values;
+    }, [values]);
+
     useEffect(() => {
       setTabSnapshots((prev) => ({
         ...prev,
-        [activeTab]: buildTabPayload(activeTab, values),
+        [currentTab]: buildTabPayload(currentTab, valuesRef.current),
       }));
-    }, [activeTab]);
+    }, [currentTab]);
 
-    const isTabDirty = (tab: FITTab) => {
-      const snapshot = tabSnapshots[tab];
+    const activeTabDirty = useMemo(() => {
+      const snapshot = tabSnapshots[currentTab];
       if (!snapshot) return false;
-      return JSON.stringify(snapshot) !== JSON.stringify(buildTabPayload(tab, values));
-    };
+      return JSON.stringify(snapshot) !== JSON.stringify(buildTabPayload(currentTab, values));
+    }, [currentTab, tabSnapshots, values]);
 
-    const handleTabChange = (tab: FITTab) => {
-      if (isTabDirty(activeTab)) {
-        setNextTab(tab);
-        setShowUnsavedModal(true);
-      } else {
-        setActiveTab(tab);
-      }
-    };
-
-    const confirmTabChange = () => {
-      const snapshot = tabSnapshots[activeTab];
-      if (snapshot) {
-        setValues((prev) => ({
-          ...prev,
-          ...snapshot,
-        }));
-      }
-      setShowUnsavedModal(false);
-      if (nextTab) setActiveTab(nextTab);
-    };
-
-    // expose handleTabChange for parent
-    useImperativeHandle(ref, () => ({
-      requestTabChange: handleTabChange,
-    }));
-
-    let { isConsigneeEditable, isShipperEditable, canEditPackages } = getEditableFields(
-      values?.status
+    const handleTabChange = useCallback(
+      (tab: FITTab) => {
+        if (tab === currentTab) return;
+        if (activeTabDirty) {
+          setNextTab(tab);
+          setShowUnsavedModal(true);
+          return;
+        }
+        setActiveTab?.(tab);
+      },
+      [activeTabDirty, currentTab, setActiveTab]
     );
 
-    if (!values?._id) {
-      canEditPackages = true;
-      isShipperEditable = true;
-      isConsigneeEditable = true;
-    }
+    const closeUnsavedModal = useCallback(() => {
+      setShowUnsavedModal(false);
+      setNextTab(null);
+    }, []);
+
+    const confirmTabChange = useCallback(() => {
+      const snapshot = tabSnapshots[currentTab];
+      if (snapshot) {
+        const restoredValues = restoreValuesFromSnapshot(valuesRef.current, snapshot, currentTab);
+        void setValues(restoredValues);
+      }
+      setShowUnsavedModal(false);
+      if (nextTab) {
+        setActiveTab?.(nextTab);
+      }
+      setNextTab(null);
+    }, [currentTab, nextTab, setActiveTab, setValues, tabSnapshots]);
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        requestTabChange: handleTabChange,
+      }),
+      [handleTabChange]
+    );
+
+    const { isConsigneeEditable, isShipperEditable, canEditPackages } = useMemo(() => {
+      const editableFields = getEditableFields(values?.status);
+      if (!values?._id) {
+        return {
+          ...editableFields,
+          canEditPackages: true,
+          isShipperEditable: true,
+          isConsigneeEditable: true,
+        };
+      }
+      return editableFields;
+    }, [values?._id, values?.status]);
 
     const renderTabContent = () => {
-      switch (activeTab) {
+      switch (currentTab) {
         case FITTab.ORDER:
           return (
             <div className="flex flex-col gap-4">
@@ -115,7 +189,9 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
         case FITTab.PARCELS:
           return canEditPackages ? (
             <PackageBulkForm fieldName="itemsVendor" isEdit={isEdit} />
-          ) : null;
+          ) : (
+            <FitPackageViewForm />
+          );
 
         case FITTab.INVOICE:
           return (
@@ -136,7 +212,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
           <div className="col-span-2">{renderTabContent()}</div>
           <div className="flex flex-col gap-6">
             <FITReceiptDetails isEdit={isEdit} />
-            {lastSavedTab === activeTab && onConfirm && (
+            {lastSavedTab === currentTab && onConfirm && (
               <MyButton block className="rounded-full" name="Confirm" onClick={onConfirm} />
             )}
           </div>
@@ -146,7 +222,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
           open={showUnsavedModal}
           title="Unsaved Changes"
           onOk={confirmTabChange}
-          onCancel={() => setShowUnsavedModal(false)}
+          onCancel={closeUnsavedModal}
           okButtonProps={{ className: "!bg-blue-600 !text-white hover:!bg-blue-500" }}
         >
           You have unsaved changes. Navigating away will discard them.
@@ -155,5 +231,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
     );
   }
 );
+
+FITEditContainer.displayName = "FITEditContainer";
 
 export default FITEditContainer;

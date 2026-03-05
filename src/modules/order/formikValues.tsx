@@ -26,6 +26,8 @@ export const PackageItemsValues = (values?: Partial<IOrderItems>) => ({
   breadth: values?.breadth || 0,
   height: values?.height || 0,
   weight: values?.weight,
+  volumetricWeight: values?.volumetricWeight,
+  chargeableWeight: values?.chargeableWeight,
   quantityInBox: values?.quantityInBox,
   isHandleWithCare: values?.isHandleWithCare || false,
 });
@@ -155,7 +157,7 @@ export const ItemValidationSchema = yup.object().shape({
 
 export const PickupDetailsValidationSchema = yup.object().shape({
   isSelfDrop: yup.boolean(),
-  pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema, options) => {
+  pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema) => {
     if (isSelfDrop) {
       return schema;
     }

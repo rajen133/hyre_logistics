@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { Select } from "antd";
+import { Popconfirm, Select } from "antd";
 
 import moment from "moment";
 import { FieldArray, Form, Formik, useField, useFormikContext } from "formik";
@@ -608,14 +608,23 @@ export function InvoiceForm() {
         <div className={"flex items-center gap-2  cursor-pointer select-none "}>
           <span className={"font-semibold text-base"}>Invoice</span>
         </div>
-        <MyButton
-          name={"Sync"}
-          onClick={() => copyPackageItems()}
-          size={"small"}
-          variant={"outlined"}
-          color={"blue"}
-          iconType={AppIconType.REFRESH}
-        />
+        <Popconfirm
+          title="Sync invoice items?"
+          description="This will overwrite current invoice item rows from parcels."
+          okText="Sync"
+          cancelText="Cancel"
+          onConfirm={() => {
+            void copyPackageItems();
+          }}
+        >
+          <MyButton
+            name={"Sync"}
+            size={"small"}
+            variant={"outlined"}
+            color={"blue"}
+            iconType={AppIconType.REFRESH}
+          />
+        </Popconfirm>
       </div>
       <div className={"flex flex-col gap-2 w-full"}>
         <div className={"grid grid-cols-5 gap-x-5 gap-y-2"}>
