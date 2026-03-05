@@ -109,7 +109,7 @@ const TimelineComponent = ({
                       </div>
 
                       <div className={"flex min-w-0 flex-col gap-1 text-sm"}>
-                        <span className={"break-all text-sm font-medium text-ash-500"}>
+                        <span className={"break-all text-sm font-semibold text-ash-600"}>
                           {moment(e?.timelineDate || e?.actionAt).format("YYYY-MM-DD")}
                         </span>
                         {e?.location && (

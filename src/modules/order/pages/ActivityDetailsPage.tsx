@@ -86,11 +86,11 @@ function ActivityDetailsPage() {
               className={
                 "rounded-full border border-primary/30 bg-white p-1.5 text-black shadow-sm ring-1 ring-ash-200 transition hover:border-primary/50 hover:bg-ash-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
               }
-              title={paneToggle?.isListPaneCollapsed ? "Expand list pane" : "Collapse list pane"}
+              title={paneToggle.isListPaneCollapsed ? "Expand list pane" : "Collapse list pane"}
             >
               <RightArrowIcon
                 className={`text-sm transition-transform ${
-                  paneToggle?.isListPaneCollapsed ? "" : "rotate-180"
+                  paneToggle.isListPaneCollapsed ? "" : "rotate-180"
                 }`}
               />
             </button>
