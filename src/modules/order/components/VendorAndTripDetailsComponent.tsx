@@ -12,23 +12,13 @@ import { MyButton, UserProfileCard, ViewFile } from "components";
 import moment from "moment/moment";
 import { useAppContext } from "context";
 import { PackageEditComponent } from "./index";
+import OrderDetailItem from "./OrderDetailItem";
 
 const SectionHeader = ({ title, action }: { title: string; action?: React.ReactNode }) => {
   return (
     <div className={"mb-3 flex items-center justify-between gap-2"}>
       <span className={"text-base font-semibold text-primary"}>{title}</span>
       {action}
-    </div>
-  );
-};
-
-const DetailItem = ({ label, value }: { label: string; value: React.ReactNode }) => {
-  return (
-    <div className={"flex flex-col gap-1 rounded-xl border border-ash-100 bg-ash-50/40 p-3"}>
-      <span className={"text-[11px] font-medium uppercase tracking-wide text-ash-500"}>
-        {label}
-      </span>
-      <div className={"text-sm font-medium text-gray-800"}>{value}</div>
     </div>
   );
 };
@@ -93,7 +83,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
               action={<PackageEditComponent editType={"pickupDetails"} details={details} />}
             />
             <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
-              <DetailItem
+              <OrderDetailItem
                 label={"Pickup"}
                 value={
                   details?.isSelfDrop
@@ -101,14 +91,14 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                     : moment(details?.pickupTimeSlot).format("YYYY-MM-DD")
                 }
               />
-              <DetailItem
+              <OrderDetailItem
                 label={"Contact"}
                 value={
                   getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry) || "N/A"
                 }
               />
-              <DetailItem label={"Address"} value={details?.shipper?.address || "N/A"} />
-              <DetailItem
+              <OrderDetailItem label={"Address"} value={details?.shipper?.address || "N/A"} />
+              <OrderDetailItem
                 label={"Special Instruction"}
                 value={details?.specialInstructionByCustomer || "N/A"}
               />
@@ -140,11 +130,11 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           <div className={"pb-5"}>
             <SectionHeader title={"Parcel Details"} />
             <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
-              <DetailItem
+              <OrderDetailItem
                 label={"Chargeable Weight"}
                 value={`${details?.totalChargeableWeight} Kg.`}
               />
-              <DetailItem label={"Total Parcel(s)"} value={details?.itemsVendor?.length} />
+              <OrderDetailItem label={"Total Parcel(s)"} value={details?.itemsVendor?.length} />
             </div>
           </div>
         )}
@@ -235,15 +225,15 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           <div className={"pb-5"}>
             <SectionHeader title={"Order Details"} />
             <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
-              <DetailItem label={"DOX"} value={details?.isDox ? "DOX" : "Non-DOX"} />
-              <DetailItem
+              <OrderDetailItem label={"DOX"} value={details?.isDox ? "DOX" : "Non-DOX"} />
+              <OrderDetailItem
                 label={"Booked Date"}
                 value={
                   details?.bookedDate ? moment(details?.bookedDate).format("YYYY-MM-DD") : "N/A"
                 }
               />
-              <DetailItem label={"Tracking ID"} value={details?.trackingID || "N/A"} />
-              <DetailItem
+              <OrderDetailItem label={"Tracking ID"} value={details?.trackingID || "N/A"} />
+              <OrderDetailItem
                 label={"Forwarding No."}
                 value={
                   details?.forwardingLink ? (
@@ -259,9 +249,13 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                     details?.forwardingNumber || "N/A"
                   )
                 }
+                copyStringValue={false}
               />
-              <DetailItem label={"Service Provider"} value={details?.serviceProvider || "N/A"} />
-              <DetailItem label={"Carrier"} value={details?.carrier || "N/A"} />
+              <OrderDetailItem
+                label={"Service Provider"}
+                value={details?.serviceProvider || "N/A"}
+              />
+              <OrderDetailItem label={"Carrier"} value={details?.carrier || "N/A"} />
             </div>
           </div>
         )}
@@ -270,7 +264,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           <div className={`pb-5 ${showOrderDetails ? "pt-5" : ""}`}>
             <SectionHeader title={"Invoice Details"} />
             <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
-              <DetailItem
+              <OrderDetailItem
                 label={"Invoice Date"}
                 value={
                   details?.invoice?.invoiceDate
@@ -278,17 +272,20 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                     : "N/A"
                 }
               />
-              <DetailItem
+              <OrderDetailItem
                 label={"Invoice Number"}
                 value={details?.invoice?.invoiceNumber || "N/A"}
               />
-              <DetailItem
+              <OrderDetailItem
                 label={"Reference Number"}
                 value={details?.invoice?.referenceNumber || "N/A"}
               />
-              <DetailItem label={"Invoice Type"} value={details?.invoice?.invoiceType || "N/A"} />
-              <DetailItem label={"Currency"} value={details?.invoice?.currency || "N/A"} />
-              <DetailItem label={"INCO Term"} value={details?.invoice?.INCOTerms || "N/A"} />
+              <OrderDetailItem
+                label={"Invoice Type"}
+                value={details?.invoice?.invoiceType || "N/A"}
+              />
+              <OrderDetailItem label={"Currency"} value={details?.invoice?.currency || "N/A"} />
+              <OrderDetailItem label={"INCO Term"} value={details?.invoice?.INCOTerms || "N/A"} />
             </div>
           </div>
         )}
