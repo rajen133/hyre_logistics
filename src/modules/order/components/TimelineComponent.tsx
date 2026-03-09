@@ -90,8 +90,34 @@ const TimelineComponent = ({
               reverse
               mode={"left"}
               className={"order-timeline"}
-              items={timeLine?.map((e) => {
-                return {
+              items={(() => {
+            const reorderedTimeline = [...(timeLine || [])];
+            if (Number(reorderedTimeline) >= 2) {
+              [
+                reorderedTimeline[reorderedTimeline.length - 1],
+                reorderedTimeline[reorderedTimeline.length - 2],
+              ] = [
+                reorderedTimeline[reorderedTimeline.length - 2],
+                reorderedTimeline[reorderedTimeline.length - 1],
+              ];
+            }
+            return reorderedTimeline;
+          })()?.map((e, index) => {
+                const firstEligibleIndex = timeLine?.findLastIndex((item) => {
+              const nonRollbackStatuses = [
+                PackageStatusEnum.CANCELLED,
+                PackageStatusEnum.SHIPMENT_DELIVERED,
+                PackageStatusEnum.SHIPMENT_ORDERED,
+              ];
+
+              return (
+                !nonRollbackStatuses.includes(item?.status as PackageStatusEnum) &&
+                !Object.values(PackageStatusEnum)
+                  .filter((status) => status.startsWith("REJECTED_"))
+                  .includes(item?.status as PackageStatusEnum)
+              );
+            });
+            return {
                   color: "green",
                   children: (
                     <div className={"flex min-w-0 flex-col gap-2 pb-1"}>
@@ -104,7 +130,8 @@ const TimelineComponent = ({
                             orderDetails={details}
                             timelineDetails={e}
                             getDetailsHandler={getDetailsHandler}
-                          />
+                            isFirstEligible={index === firstEligibleIndex}
+                      />
                         )}
                       </div>
 
@@ -191,27 +218,18 @@ const EditTimeLineModal = ({
   timelineDetails,
   orderDetails,
   getDetailsHandler,
+  isFirstEligible,
 }: {
   orderDetails?: Partial<IOrder>;
   timelineDetails: IActivityTimeline;
   getDetailsHandler?: any;
+  isFirstEligible?: boolean;
 }) => {
   const [isOpen, setOpen] = useState(false);
   const [isRollback, setIsRollback] = useState(false);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { editTimelineHandler, rollbackTimelineHandler } = useContext(ActivityContext);
-
-  const nonRollbackStatuses = [
-    PackageStatusEnum.CANCELLED,
-    PackageStatusEnum.SHIPMENT_DELIVERED,
-    PackageStatusEnum.SHIPMENT_ORDERED,
-  ];
-
-  const isRollbackEligible =
-    !nonRollbackStatuses.includes(timelineDetails?.status as PackageStatusEnum) &&
-    !Object.values(PackageStatusEnum)
-      .filter((s) => s.startsWith("REJECTED_"))
-      .includes(timelineDetails?.status as PackageStatusEnum);
+  const isRollbackEligible = isFirstEligible;
 
   const onSubmit = async (values: any) => {
     await editTimelineHandler(orderDetails?._id, timelineDetails?._id, values, {
@@ -231,10 +249,10 @@ const EditTimeLineModal = ({
     });
   };
   return (
-    <>
-      <EditIcon
-        className={"cursor-pointer text-ash-500 transition-colors hover:text-primary"}
-        onClick={() => setOpen(true)}
+    <div
+        className={"flex items-center gap-4 cursor-pointer text-ash-500 transition-colors hover:text-primary"}
+       >
+      <EditIcon onClick={() => setOpen(true)}
       />
       {isOpen && (
         <MyModal title={"Edit Timeline"} onCancel={() => setOpen(false)}>
@@ -269,22 +287,69 @@ const EditTimeLineModal = ({
           <Tooltip title={"Revert status"}>
             <RollbackIcon
               onClick={() => setIsRollback(true)}
-              className={"cursor-pointer text-black/88"}
+              className={"cursor-pointer"}
+              width={15}
+              height={15}
+              fill="currentColor"
             />
           </Tooltip>
           {isRollback && (
             <MyModal
               onCancel={() => setIsRollback(false)}
-              title="Revert Status"
-              onOk={handleRollback}
-              okButtonProps={{ className: "!bg-blue-600 !text-white hover:!bg-blue-500" }}
+              footer={null}
+              width={540}
+              title={
+                <div className="flex items-center gap-[10px]">
+                  <div className="flex items-center justify-center w-[34px] h-[34px] rounded-lg py-1 px-1.5 bg-[#EC5B131A]">
+                    <RollbackIcon width={18} height={18} />
+                  </div>
+                  <span>Revert Shipment Status</span>
+                </div>
+              }
             >
-              Are you sure you want to revert to previous status?
+              <div className="flex flex-col gap-[10px]">
+                {/* Warning Box */}
+                <div className="w-[500px] h-[108px] rounded-2xl p-4 flex flex-col bg-orange-100 border border-orange-200">
+                  <div className="w-[428px] h-[67px] flex flex-col gap-[5px]">
+                    <p className="font-semibold text-orange-800">
+                      Are you sure want to revert to previous status?
+                    </p>
+                    <p className="text-orange-700 text-sm">
+                      This action will update the shipment tracking information for all
+                      stakeholders.
+                    </p>
+                  </div>
+                </div>
+                {/* Status preview */}
+                <div>
+                  <p className="text-sm font-medium mb-3">Status change preview</p>
+
+                  <div className="flex items-center justify-between gap-4">
+                    {/* Current */}
+                    <div className="border rounded-lg p-4 w-full">
+                      <span className="text-xs bg-gray-100 px-2 py-1 rounded">Current</span>
+                      <p className="text-sm text-gray-500 mt-2">Location</p>
+                      <p className="font-semibold">Shipment delivered</p>
+                    </div>
+
+                    {/* Arrow */}
+                    <div className="text-xl">➜</div>
+
+                    {/* Revert */}
+                    <div className="border border-orange-300 rounded-lg p-4 w-full">
+                      <span className="text-xs bg-orange-100 px-2 py-1 rounded">Revert to</span>
+                      <p className="text-sm text-orange-500 mt-2">New Status</p>
+                      <p className="font-semibold">Warehouse facility</p>
+                    </div>
+                  </div>
+                </div>
+                <MyButton onClick={handleRollback} name="Confirm"></MyButton>
+              </div>
             </MyModal>
           )}
         </>
       )}
-    </>
+    </div>
   );
 };
 export default TimelineComponent;

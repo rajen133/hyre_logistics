@@ -1,15 +1,29 @@
 import { SVGProps } from "react";
-const RollbackIcon = (props: SVGProps<SVGSVGElement>) => {
+const RollbackIcon = ({
+  fill = "#EC5B13",
+  ...props
+}: SVGProps<SVGSVGElement> & { fill?: string }) => {
   return (
     <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      height="19px"
-      viewBox="0 -960 960 960"
-      width="19px"
-      fill="currentColor"
       {...props}
     >
-      <path d="M348.87-116.6q-61.14-26.6-106.4-71.87-45.27-45.26-71.87-106.4Q144-356 144-426h72q0 109 77.5 186.5T480-162q109 0 186.5-77.5T744-426q0-109-77.5-186.5T479.61-690H474l51 51-51 51-138-138 138-138 51 51-52 51h7q70 0 131.13 26.6 61.14 26.6 106.4 71.87 45.27 45.26 71.87 106.4Q816-496 816-426t-26.6 131.13q-26.6 61.14-71.87 106.4-45.26 45.27-106.4 71.87Q550-90 480-90t-131.13-26.6Z" />
+      <g clip-path="url(#clip0_1263_969)">
+        <path d="M9 4.5H7.875V10.125H12.375V9H9V4.5Z" fill={fill} />
+        <path
+          d="M9 0C5.625 0 2.7 1.8 1.2375 4.6125L0 3.375V7.875H4.5L2.8125 6.1875C3.9375 3.9375 6.3 2.25 9 2.25C12.7125 2.25 15.75 5.2875 15.75 9C15.75 12.7125 12.7125 15.75 9 15.75C6.975 15.75 5.175 14.85 3.9375 13.3875L2.25 14.85C3.825 16.7625 6.3 18 9 18C13.95 18 18 13.95 18 9C18 4.05 13.95 0 9 0Z"
+          fill={fill}
+        />
+      </g>
+      <defs>
+        <clipPath id="clip0_1263_969">
+          <rect width="18" height="18" fill="white" />
+        </clipPath>
+      </defs>
     </svg>
   );
 };
