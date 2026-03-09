@@ -70,7 +70,10 @@ function AuthContextProvider() {
       try {
         setLoading(true);
         const res = await getApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
-        window.location.replace(res?.data);
+        const authUrl = payload?.forceAccountSelection
+          ? `${res?.data}&prompt=select_account`
+          : res?.data;
+        window.location.replace(authUrl);
       } catch (err) {
         let message = err?.message;
         if (err?.data?.length > 0) {

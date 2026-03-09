@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
@@ -14,8 +14,7 @@ function GoogleLoginFailed() {
 
   const handleRetryLogin = () => {
     if (userType) {
-      localStorage.setItem("pendingGoogleLoginUserType", userType);
-      googleSignInHandler({ userType }, {});
+      googleSignInHandler({ userType, forceAccountSelection: true }, {});
     } else {
       navigate(PageLinks.auth.login);
     }
