@@ -4,7 +4,14 @@ import * as yup from "yup";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
-import { MyButton, MyFormSubmitButton, MyInput, MyModal, RollbackIcon } from "components";
+import {
+  AlertIcon,
+  MyButton,
+  MyFormSubmitButton,
+  MyInput,
+  MyModal,
+  RollbackIcon,
+} from "components";
 import { Alert, Empty, Timeline, Tooltip } from "antd";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";
 import moment from "moment/moment";
@@ -285,39 +292,31 @@ const EditTimeLineModal = ({
       {isRollbackEligible && (
         <>
           <Tooltip title={"Revert status"}>
-            <RollbackIcon
-              onClick={() => setIsRollback(true)}
-              className={"cursor-pointer"}
-              width={15}
-              height={15}
-              fill="currentColor"
-            />
+            <RollbackIcon onClick={() => setIsRollback(true)} />
           </Tooltip>
           {isRollback && (
             <MyModal
               onCancel={() => setIsRollback(false)}
               footer={null}
               width={540}
-              title={
-                <div className="flex items-center gap-[10px]">
-                  <div className="flex items-center justify-center w-[34px] h-[34px] rounded-lg py-1 px-1.5 bg-[#EC5B131A]">
-                    <RollbackIcon width={18} height={18} />
-                  </div>
-                  <span>Revert Shipment Status</span>
-                </div>
-              }
+              title={"Revert Shipment Status"}
             >
               <div className="flex flex-col gap-[10px]">
                 {/* Warning Box */}
                 <div className="w-[500px] h-[108px] rounded-2xl p-4 flex flex-col bg-orange-100 border border-orange-200">
-                  <div className="w-[428px] h-[67px] flex flex-col gap-[5px]">
-                    <p className="font-semibold text-orange-800">
-                      Are you sure want to revert to previous status?
-                    </p>
-                    <p className="text-orange-700 text-sm">
-                      This action will update the shipment tracking information for all
-                      stakeholders.
-                    </p>
+                  <div className="w-[428px] h-[67px] flex gap-4">
+                    <div className="flex-shrink-0 flex items-start">
+                      <AlertIcon />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[16px] font-semibold ">
+                        Are you sure want to revert to previous status?
+                      </span>
+                      <p className="text-orange-700 text-[14px] leading-[20px] font-normal align-middle">
+                        This action will update the shipment tracking information for all
+                        stakeholders.
+                      </p>
+                    </div>
                   </div>
                 </div>
                 {/* Status preview */}
