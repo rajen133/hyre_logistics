@@ -84,13 +84,15 @@ function KYCPage() {
   );
 
   return (
-    <div className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll gap-5"}>
+    <div
+      className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full min-h-0 overflow-hidden gap-5"}
+    >
       <PageTemplate
         transparentPage
         backLink={isSmScreen && PageLinks.dashboard.list}
         title={pageTitle}
       >
-        <div className={"flex flex-col gap-5 h-full overflow-y-scroll"}>
+        <div className={"flex flex-col gap-5 h-full min-h-0 overflow-hidden"}>
           <div className={"flex items-center justify-center"}>
             <MySegmented
               activeTab={activeTab}
@@ -118,7 +120,7 @@ function KYCPage() {
 
           <div
             id="scrollableDiv"
-            className={"flex flex-col h-full overflow-y-scroll hide-scrollbar"}
+            className={"flex flex-col h-full min-h-0 overflow-y-auto hide-scrollbar"}
           >
             <InfiniteScroll
               fetchHandler={async () => {
@@ -168,7 +170,7 @@ function KYCPage() {
           </div>
         </div>
       </PageTemplate>
-      <div className={"sm:block hidden h-full overflow-y-scroll"}>
+      <div className={"sm:block hidden h-full min-h-0 overflow-y-auto hide-scrollbar"}>
         {selectedId ? (
           <Outlet />
         ) : (

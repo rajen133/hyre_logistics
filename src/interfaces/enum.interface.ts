@@ -63,6 +63,7 @@ export enum QueryNames {
   "SOURCE" = "source",
   "TOKEN" = "token",
   "USER_TYPE" = "userType",
+  "WORKSPACE_ID" = "workspaceID",
   "INACTIVE" = "inactive",
   "STATUS" = "status",
   "ID" = "id",
@@ -78,11 +79,6 @@ export enum ParamsNames {
   "HASH" = "HASH",
   "ID" = "ID",
   "TYPE" = "TYPE",
-}
-
-export enum LocalStorageName {
-  ACCESS_TOKEN = "access_token",
-  REFRESH_TOKEN = "refresh_token",
 }
 
 export enum UserType {

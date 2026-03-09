@@ -18,13 +18,16 @@ export const AssignRiderValues = (values?: Partial<IPickupAgent>) => ({
   vendor: values?.vendor?._id,
 });
 export const PackageItemsValues = (values?: Partial<IOrderItems>) => ({
-  commodity: values?.commodity?.map((e) => e?._id) || [],
+  commodity: values?.commodity || [],
+  ...(values?.customCommodity ? { customCommodity: values.customCommodity } : {}),
   description: values?.description,
   serialNumber: values?.serialNumber,
   length: values?.length || 0,
   breadth: values?.breadth || 0,
   height: values?.height || 0,
   weight: values?.weight,
+  volumetricWeight: values?.volumetricWeight,
+  chargeableWeight: values?.chargeableWeight,
   quantityInBox: values?.quantityInBox,
   isHandleWithCare: values?.isHandleWithCare || false,
 });
@@ -34,9 +37,7 @@ export const ChargesValues = (values?: Partial<IPackageCharge>) => ({
   amount: values?.amount,
 });
 
-export const InvoicePackageValues = (
-  values?: Partial<IPackageInvoiceItem>,
-) => ({
+export const InvoicePackageValues = (values?: Partial<IPackageInvoiceItem>) => ({
   packageNumber: values?.packageNumber,
   serialNumber: values?.serialNumber,
   particular: values?.particular,
@@ -75,9 +76,7 @@ export const ShipperValues = (values?: Partial<IShipper>) => ({
   },
 });
 
-export const PickupDetailsValues = (
-  values?: Partial<IUserPackageOrderPayload>,
-) => ({
+export const PickupDetailsValues = (values?: Partial<IUserPackageOrderPayload>) => ({
   isSelfDrop: values?.isSelfDrop || false,
   pickupTimeSlot: values?.pickupTimeSlot,
   specialInstructionByCustomer: values?.specialInstructionByCustomer,
@@ -113,7 +112,7 @@ export const ChargesValidationSchema = yup.object().shape({
       title: yup?.string().required(" "),
       description: yup?.string(),
       amount: yup?.number().min(0, " ").required(" "),
-    }),
+    })
   ),
 });
 
@@ -137,7 +136,18 @@ export const AssignRiderValidationSchema = yup.object().shape({
 });
 
 export const ItemValidationSchema = yup.object().shape({
-  commodity: yup?.array().of(yup.string()),
+  commodity: yup?.array().of(
+    yup.mixed().test("commodity-id-or-object", " ", (value) => {
+      if (!value) return false;
+      if (typeof value === "string") return value.trim().length > 0;
+      if (typeof value === "object") {
+        const commodityID = (value as { _id?: string })._id;
+        return typeof commodityID === "string" && commodityID.trim().length > 0;
+      }
+      return false;
+    })
+  ),
+  customCommodity: yup?.array().of(yup.string()),
   description: yup?.string().required(" "),
   length: yup?.number().min(0, " ").required(" "),
   height: yup?.number().min(0, " ").required(" "),
@@ -147,13 +157,11 @@ export const ItemValidationSchema = yup.object().shape({
 
 export const PickupDetailsValidationSchema = yup.object().shape({
   isSelfDrop: yup.boolean(),
-  pickupTimeSlot: yup
-    .string()
-    .when("isSelfDrop", ([isSelfDrop], schema, options) => {
-      if (isSelfDrop) {
-        return schema;
-      }
-      return schema.required(" ");
-    }),
+  pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema) => {
+    if (isSelfDrop) {
+      return schema;
+    }
+    return schema.required(" ");
+  }),
   itemsCustomer: yup.array().of(ItemValidationSchema),
 });

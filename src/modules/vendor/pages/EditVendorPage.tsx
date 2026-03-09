@@ -28,10 +28,7 @@ function EditVendorPage() {
     });
   };
   return (
-    <PageTemplate
-      backLink={PageLinks.vendor.list}
-      title={editId ? "Edit Vendor" : "Create Vendor"}
-    >
+    <PageTemplate backLink={PageLinks.vendor.list} title={editId ? "Edit Vendor" : "Create Vendor"}>
       <Formik
         enableReinitialize
         initialValues={VendorFormik.initialValue(editId ? details : {})}
@@ -39,7 +36,7 @@ function EditVendorPage() {
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-5"}>
-          <EditVendorForm />
+          <EditVendorForm isEditMode={Boolean(editId)} />
           <MyFormSubmitButton />
         </Form>
       </Formik>

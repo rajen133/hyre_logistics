@@ -1,9 +1,17 @@
-import React, { createContext, useContext, useReducer } from "react";
+import React, { createContext, useContext, useMemo, useReducer, useRef } from "react";
 import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
+import {
+  clearVendorDomainSession,
+  getDomainUserTypeValidationError,
+  getWorkspaceIdFromCurrentProfile,
+  getVendorDomainSession,
+  isWorkspaceAllowedForVendor,
+  resolveAuthMode,
+} from "utils";
 import { useNavigate } from "react-router-dom";
-import { LocalStorageName, UserType } from "interfaces";
+import { UserType } from "interfaces";
 const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
@@ -27,6 +35,9 @@ const AppStateContext = createContext<IAppContext>({
     setAuthenticated(state) {},
     setAuthenticating(state) {},
     setLoading(state) {},
+    async withLoading(task) {
+      return await task();
+    },
     setError(message) {},
     setSuccess(message) {},
     async getCurrentHandler() {},
@@ -42,10 +53,29 @@ function AppContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, InitialState);
   const { getApi, deleteApi } = Api();
   const navigate = useNavigate();
+  const authMode = useMemo(() => resolveAuthMode(), []);
+  const globalLoadingCountRef = useRef(0);
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
-      dispatch({ type: AppReducerActionEnum.SET_LOADING, payload: isLoading });
+      if (isLoading) {
+        globalLoadingCountRef.current += 1;
+      } else {
+        globalLoadingCountRef.current = Math.max(0, globalLoadingCountRef.current - 1);
+      }
+      dispatch({
+        type: AppReducerActionEnum.SET_LOADING,
+        payload: globalLoadingCountRef.current > 0,
+      });
+    },
+
+    withLoading: async <T,>(task: () => Promise<T>): Promise<T> => {
+      Handlers.setLoading(true);
+      try {
+        return await task();
+      } finally {
+        Handlers.setLoading(false);
+      }
     },
     setShowWalletBalance: (status: boolean) => {
       dispatch({
@@ -117,37 +147,41 @@ function AppContextProvider({ children }) {
       try {
         Handlers?.setAuthenticating(true);
         const res = await getApi(ApiUrl.auth.get_currentProfile);
-        const profile = res?.data;
-        const isValidProfile = Boolean(profile?._id && profile?.userType);
-
-        if (!isValidProfile) {
-          throw new Error("Invalid profile response");
+        const currentUserType = res?.data?.userType;
+        const userTypeError = getDomainUserTypeValidationError(authMode.mode, currentUserType);
+        if (userTypeError) {
+          throw new Error(userTypeError);
         }
-
-        Handlers.setUserDetails(profile);
+        if (authMode.isVendorMode) {
+          const vendorSession = getVendorDomainSession();
+          const expectedWorkspaceId = vendorSession?.workspaceID;
+          const currentWorkspaceId = getWorkspaceIdFromCurrentProfile(res?.data);
+          if (!isWorkspaceAllowedForVendor(expectedWorkspaceId, currentWorkspaceId)) {
+            throw new Error("Session does not belong to this vendor domain.");
+          }
+        } else {
+          clearVendorDomainSession();
+        }
+        Handlers.setUserDetails(res?.data);
         Handlers.setAuthenticated(true);
       } catch (err) {
         // Handlers?.setError(err?.message);
         Handlers.setUserDetails(null);
         Handlers.setAuthenticated(false);
-        localStorage.removeItem(LocalStorageName.ACCESS_TOKEN);
-        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
       } finally {
         Handlers.setAuthenticating(false);
       }
     },
     logoutHandler: async (userRole?: UserType) => {
       try {
-        Handlers?.setLoading(true);
-        await deleteApi(ApiUrl.auth.delete_logout);
+        await Handlers.withLoading(async () => {
+          await deleteApi(ApiUrl.auth.delete_logout);
+        });
         Handlers?.logout();
         navigate(PageLinks.auth.logout(userRole));
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
-        localStorage.removeItem(LocalStorageName.ACCESS_TOKEN);
-        localStorage.removeItem(LocalStorageName.REFRESH_TOKEN);
-        Handlers?.setLoading(false);
         Handlers?.setAuthenticated(false);
       }
     },
