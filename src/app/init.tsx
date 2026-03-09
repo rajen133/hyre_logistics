@@ -2,7 +2,6 @@ import React, { useContext, useEffect } from "react";
 import { ConsigneeContext, OptionContext, useAppContext, WalletContext } from "context";
 import { MyLoader } from "components";
 import { message } from "antd";
-import { hasSessionHint } from "utils";
 import { useAuthorization } from "hooks";
 import { UserType } from "interfaces";
 
@@ -29,12 +28,11 @@ function Init({ children }) {
   const { getMyWalletHandler } = useContext(WalletContext);
   useEffect(() => {
     (async () => {
-      if (!hasSessionHint()) {
+      try {
+        await getCurrentHandler();
+      } finally {
         setAuthenticating(false);
-        return;
       }
-      await getCurrentHandler();
-      setAuthenticating(false);
     })();
   }, []);
 

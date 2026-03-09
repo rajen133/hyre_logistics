@@ -1,25 +1,17 @@
-import {
-  AppIconType,
-  IActivityTimeline,
-  IOrder,
-  PackageStatusEnum,
-} from "interfaces";
+import { AppIconType, IActivityTimeline, IOrder, PackageStatusEnum } from "interfaces";
 import { useApiManager, useAuthorization } from "hooks";
 import * as yup from "yup";
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
 import { MyButton, MyFormSubmitButton, MyInput, MyModal } from "components";
-import { Alert, Timeline } from "antd";
+import { Alert, Empty, Timeline } from "antd";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";
 import moment from "moment/moment";
 import { Form, Formik } from "formik";
 import { PickupAgentForm } from "./Forms";
 import { getEditableFields } from "../helpers";
-import {
-  AssignRiderValidationSchema,
-  AssignRiderValues,
-} from "../formikValues";
+import { AssignRiderValidationSchema, AssignRiderValues } from "../formikValues";
 
 const TimelineComponent = ({
   details,
@@ -65,22 +57,25 @@ const TimelineComponent = ({
           await getDetailsHandler();
           setSelectedAction(null);
         },
-      },
+      }
     );
   };
   return (
-    <div className={"flex flex-col gap-2  bg-white w-full rounded-3xl p-4 "}>
-      <span className={"text-base font-semibold text-black"}>Timeline</span>
-      <div className={"w-full flex gap-3 flex-wrap"}>
+    <div
+      className={
+        "flex w-full flex-col gap-5 rounded-3xl border border-ash-200 bg-white p-5 sm:gap-6 sm:p-6"
+      }
+    >
+      <span className={"text-2xl font-bold leading-none text-primary"}>Timeline</span>
+      <div className={"flex w-full gap-3 overflow-x-auto pb-1 hide-scrollbar"}>
         {packageNextCTA?.map((e, key) => {
           const isCancelType =
-            e?.label.toLowerCase().includes("cancel") ||
-            e?.label.toLowerCase().includes("reject");
+            e?.label.toLowerCase().includes("cancel") || e?.label.toLowerCase().includes("reject");
           return (
             <MyButton
               onClick={() => onActionClick(e?.status)}
               key={key}
-              className={"rounded-full"}
+              className={"rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"}
               size={"middle"}
               variant={isCancelType ? "filled" : key == 0 ? "solid" : "filled"}
               name={e?.label}
@@ -88,53 +83,66 @@ const TimelineComponent = ({
           );
         })}
       </div>
-      <div className={" pt-2 px-2"}>
-        <Timeline
-          reverse
-          mode={"left"}
-          items={timeLine?.map((e) => {
-            return {
-              color: "green",
-              children: (
-                <div className={"flex flex-col gap-1"}>
-                  <div className={"flex items-center gap-2"}>
-                    <span className={"text-black"}>
-                      {capitalizeFirstLetter(e?.status)}
-                    </span>
-                    {!isUser && !viewableOnly && (
-                      <EditTimeLineModal
-                        orderDetails={details}
-                        timelineDetails={e}
-                        getDetailsHandler={getDetailsHandler}
-                      />
-                    )}
-                  </div>
-
-                  <div className={"text-sm flex flex-col"}>
-                    <span className={"text-xs"}>
-                      {moment(e?.timelineDate || e?.actionAt).format(
-                        "YYYY-MM-DD",
-                      )}
-                    </span>
-                    {e?.location && (
-                      <div className={"flex items-center text-xs"}>
-                        <LocationIcon />
-                        <span className={"text-xs"}>{e?.location}</span>
+      <div className={"pt-2"}>
+        <div className={"pt-2"}>
+          {timeLine?.length ? (
+            <Timeline
+              reverse
+              mode={"left"}
+              className={"order-timeline"}
+              items={timeLine?.map((e) => {
+                return {
+                  color: "green",
+                  children: (
+                    <div className={"flex min-w-0 flex-col gap-2 pb-1"}>
+                      <div className={"flex min-w-0 items-center gap-2"}>
+                        <span className={"min-w-0 break-words text-base font-bold text-primary"}>
+                          {capitalizeFirstLetter(e?.status)}
+                        </span>
+                        {!isUser && !viewableOnly && (
+                          <EditTimeLineModal
+                            orderDetails={details}
+                            timelineDetails={e}
+                            getDetailsHandler={getDetailsHandler}
+                          />
+                        )}
                       </div>
-                    )}
-                    <span className={"text-sm text-ash-500"}>{e?.remarks}</span>
-                  </div>
-                </div>
-              ),
-            };
-          })}
-        />
+
+                      <div className={"flex min-w-0 flex-col gap-1 text-sm"}>
+                        <span className={"break-all text-sm font-semibold text-ash-600"}>
+                          {moment(e?.timelineDate || e?.actionAt).format("YYYY-MM-DD")}
+                        </span>
+                        {e?.location && (
+                          <div className={"flex min-w-0 items-center gap-1.5"}>
+                            <LocationIcon className={"shrink-0 text-ash-500"} />
+                            <span
+                              className={"min-w-0 break-words text-sm font-medium text-primary"}
+                            >
+                              {e?.location}
+                            </span>
+                          </div>
+                        )}
+                        <span className={"break-words text-sm text-ash-500"}>{e?.remarks}</span>
+                      </div>
+                    </div>
+                  ),
+                };
+              })}
+            />
+          ) : (
+            <div className={"py-6"}>
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description={
+                  <span className={"text-sm text-ash-500"}>No timeline updates yet</span>
+                }
+              />
+            </div>
+          )}
+        </div>
       </div>
       {selectedAction && (
-        <MyModal
-          title={ctaDetails?.label}
-          onCancel={() => setSelectedAction(null)}
-        >
+        <MyModal title={ctaDetails?.label} onCancel={() => setSelectedAction(null)}>
           <Formik
             enableReinitialize
             initialValues={{
@@ -153,21 +161,13 @@ const TimelineComponent = ({
             onSubmit={onConfirm}
           >
             <Form className={"flex flex-col gap-2"}>
-              <Alert
-                showIcon
-                type={"info"}
-                description={ctaDetails?.description}
-              />
+              <Alert showIcon type={"info"} description={ctaDetails?.description} />
               {selectedAction === PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN ? (
                 <PickupAgentForm />
               ) : (
                 <>
                   {takeLocationAsInputInTimeline && (
-                    <MyInput
-                      placeholder={"Enter location"}
-                      name={"location"}
-                      label={"Location"}
-                    />
+                    <MyInput placeholder={"Enter location"} name={"location"} label={"Location"} />
                   )}
                   <MyInput
                     placeholder={"Enter remarks"}
@@ -208,7 +208,10 @@ const EditTimeLineModal = ({
   };
   return (
     <>
-      <EditIcon className={"cursor-pointer"} onClick={() => setOpen(true)} />
+      <EditIcon
+        className={"cursor-pointer text-ash-500 transition-colors hover:text-primary"}
+        onClick={() => setOpen(true)}
+      />
       {isOpen && (
         <MyModal title={"Edit Timeline"} onCancel={() => setOpen(false)}>
           <Formik
@@ -216,9 +219,7 @@ const EditTimeLineModal = ({
               remarks: timelineDetails?.remarks,
               location: timelineDetails?.location,
               timelineDate:
-                timelineDetails?.timelineDate ||
-                timelineDetails?.actionAt ||
-                new Date(),
+                timelineDetails?.timelineDate || timelineDetails?.actionAt || new Date(),
             }}
             validationSchema={yup.object().shape({
               timelineDate: yup.string().required(" "),
@@ -232,16 +233,8 @@ const EditTimeLineModal = ({
                 label={"Timeline Date"}
                 name={"timelineDate"}
               />
-              <MyInput
-                placeholder={"Enter location"}
-                label={"Location"}
-                name={"location"}
-              />{" "}
-              <MyInput
-                placeholder={"Enter remarks"}
-                label={"Remarks"}
-                name={"remarks"}
-              />
+              <MyInput placeholder={"Enter location"} label={"Location"} name={"location"} />{" "}
+              <MyInput placeholder={"Enter remarks"} label={"Remarks"} name={"remarks"} />
               <MyFormSubmitButton />
             </Form>
           </Formik>

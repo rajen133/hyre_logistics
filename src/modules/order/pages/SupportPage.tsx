@@ -42,7 +42,7 @@ function SupportPage() {
   return (
     <div
       className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full overflow-y-scroll hide-scrollbar gap-5"
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 h-full min-h-0 overflow-hidden hide-scrollbar gap-5"
       }
     >
       <PageTemplate
@@ -50,7 +50,7 @@ function SupportPage() {
         title={"Support"}
         transparentPage
       >
-        <div className={"flex flex-col gap-2 h-full overflow-y-scroll hide-scrollbar"}>
+        <div className={"flex flex-col gap-2 h-full min-h-0 overflow-hidden"}>
           <div className={"flex justify-center"}>
             <MySegmented
               activeTab={activeTab}
@@ -76,7 +76,10 @@ function SupportPage() {
             />
           </div>
 
-          <div id="scrollableDiv" className={"flex flex-col h-full overflow-y-scroll"}>
+          <div
+            id="scrollableDiv"
+            className={"flex flex-col h-full min-h-0 overflow-y-auto hide-scrollbar"}
+          >
             <InfiniteScroll
               fetchHandler={async () => {
                 await getListHandler({
@@ -119,7 +122,7 @@ function SupportPage() {
           </div>
         </div>
       </PageTemplate>
-      <div className={"sm:block hidden h-full overflow-y-scroll"}>
+      <div className={"sm:block hidden h-full min-h-0 overflow-y-auto hide-scrollbar"}>
         {showDetails ? (
           <Outlet />
         ) : (

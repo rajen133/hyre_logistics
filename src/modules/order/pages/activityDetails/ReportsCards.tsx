@@ -50,26 +50,29 @@ const ReportsCards = ({ details }: ReportsCardsProps) => {
 
   return (
     <>
-      <div className={"p-4 grid grid-cols-4 rounded-3xl bg-white text-gray-500"}>
-        {labels?.map((entry) => {
-          const Icon = entry?.Icon;
-          return (
-            <div
-              key={entry?.title}
-              onClick={() => entry?.onClick()}
-              className={"flex flex-col items-center gap-1"}
-            >
+      <div className={"rounded-3xl border border-ash-200 bg-white p-5"}>
+        <div className={"mb-4 text-base font-semibold text-primary"}>Reports</div>
+        <div className={"grid grid-cols-2 gap-4 text-gray-500 sm:grid-cols-4"}>
+          {labels?.map((entry) => {
+            const Icon = entry?.Icon;
+            return (
               <div
+                key={entry?.title}
+                onClick={() => entry?.onClick()}
                 className={
-                  "bg-ash-50 hover:bg-ash-100 cursor-pointer rounded-full p-2 text-xl text-blue-500"
+                  "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-ash-100 p-3 transition-colors hover:bg-ash-50"
                 }
               >
-                <Icon />
+                <div className={"rounded-full bg-ash-50 p-2 text-xl text-primary"}>
+                  <Icon />
+                </div>
+                <span className={"text-xs font-medium text-primary sm:text-sm"}>
+                  {entry?.title}
+                </span>
               </div>
-              <span className={"text-xs"}>{entry?.title}</span>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
       {showInvoice && <InvoiceReport order={details} onClose={() => setInvoice(false)} />}
       {showWaybill && <WayBillReport order={details} onClose={() => setWaybill(false)} />}

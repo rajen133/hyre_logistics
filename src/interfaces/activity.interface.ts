@@ -8,6 +8,7 @@ import {
 import { IConsignee, IUser } from "./user.interface";
 import { IDeliveryType, IVendor } from "./cargo.interface";
 import { CountryType, PackageStatusEnum } from "./enum.interface";
+import { FITTab } from "constant";
 
 export interface IActivityTimeline {
   status: PackageStatusEnum;
@@ -93,4 +94,10 @@ export interface IActivity {
 export interface IDeliveryDaysLabel {
   min: number | null;
   max: number | null;
+}
+
+export interface FITTabProps {
+  activeTab?: FITTab;
+  setActiveTab?: (tab: FITTab) => void;
+  isEdit?: boolean;
 }
