@@ -105,13 +105,8 @@ function AuthContextProvider() {
     },
     async googleSignInHandler(payload: any, cb: ICallbackFunction) {
       try {
-        await withLoading(async () => {
-          const res = await getPublicApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
-          const authUrl = payload?.forceAccountSelection
-            ? `${res?.data}&prompt=select_account`
-            : res?.data;
-          window.location.replace(authUrl);
-        });
+        const res = await getPublicApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
+        window.location.replace(res?.data);
       } catch (err) {
         let message = err?.message;
         if (err?.data?.length > 0) {

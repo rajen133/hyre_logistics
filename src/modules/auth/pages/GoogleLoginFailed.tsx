@@ -14,7 +14,8 @@ function GoogleLoginFailed() {
 
   const handleRetryLogin = () => {
     if (userType) {
-      googleSignInHandler({ userType, forceAccountSelection: true }, {});
+      localStorage.setItem("pendingGoogleLoginUserType", userType);
+      googleSignInHandler({ userType }, {});
     } else {
       navigate(PageLinks.auth.login);
     }
