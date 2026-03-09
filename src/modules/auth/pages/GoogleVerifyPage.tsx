@@ -12,6 +12,7 @@ function GoogleVerifyPage() {
   } = useAppContext();
   useEffect(() => {
     (async () => {
+      localStorage.removeItem("pendingGoogleLoginUserType");
       await getCurrentHandler();
       // TODO check if referral is on from system admin then dynamically navigate the user
       // if (isSignup && userType === UserType.USER) {

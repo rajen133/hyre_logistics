@@ -33,6 +33,7 @@ function LoginPage() {
 
   const onSubmitHandler = async (values: any) => {
     if (values?.signWithGoogle) {
+      localStorage.setItem("pendingGoogleLoginUserType", values?.userType);
       await googleSignInHandler(values, {});
     } else {
       await loginHandler(values, {
