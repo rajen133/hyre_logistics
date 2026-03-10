@@ -1240,5 +1240,3 @@ export const ApplyCouponForm = ({
     </Formik>
   );
 };
-
-// just for testing purpose

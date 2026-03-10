@@ -50,6 +50,9 @@ function EditCouponPage() {
                   name={"code"}
                   isRequired
                   placeholder={"Enter promo code"}
+                  onInput={(e: any) => {
+                    e.target.value = e.target.value.toUpperCase();
+                  }}
                 />
               </div>
               <MyInput
