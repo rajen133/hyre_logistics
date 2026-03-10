@@ -33,8 +33,15 @@ export const BillingAmountDetails = ({
     additionalCharge?.forEach((e) => {
       subTotal += e?.amount;
     });
+    const discountValue = charge?.appliedCouponId?.discount;
+    const discountType = charge?.appliedCouponId?.discountType;
 
-    const discountAmount = charge?.couponDiscount;
+    const discountAmount =
+      charge?.couponDiscount !== null || charge?.couponDiscount !== undefined
+        ? charge?.couponDiscount
+        : discountType === CouponDiscountTypeEnum.PERCENTAGE
+          ? subTotal * (discountValue / 100)
+          : discountValue || 0;
 
     return {
       discountAmount: discountAmount || 0,
