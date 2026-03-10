@@ -1,13 +1,15 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
+import { Popconfirm, Select } from "antd";
 
 import moment from "moment";
-import { FieldArray, Form, Formik, useFormikContext } from "formik";
+import { FieldArray, Form, Formik, useField, useFormikContext } from "formik";
 
 import { MyButton, MyInput, MyModal, MyTable, MyVirtualizeTable } from "components";
 import {
   AppIconType,
   CountryType,
   CouponDiscountTypeEnum,
+  ICommodity,
   IFreightCharge,
   IOrder,
   IPackageInvoiceItem,
@@ -43,6 +45,104 @@ import { ActivityContext } from "../context";
 import { calculatePackageWeight, getSerialNumberByPackage } from "../helpers";
 
 import { BillingAmountDetails } from "./BillingDetailsComponent";
+
+type CommodityOption = {
+  label: string;
+  value: string;
+};
+
+const VendorCommoditySelect = ({
+  index,
+  commodityOptions,
+  commodityOptionValues,
+}: {
+  index: number;
+  commodityOptions: CommodityOption[];
+  commodityOptionValues: Set<string>;
+}) => {
+  const [commodityField, , commodityHelpers] = useField<Array<ICommodity | string>>(
+    `itemsVendor.${index}.commodity`
+  );
+  const [customCommodityField, , customCommodityHelpers] = useField<string[]>(
+    `itemsVendor.${index}.customCommodity`
+  );
+
+  const rowCommodityOptions = useMemo(
+    () =>
+      (commodityField.value || [])
+        .filter((item): item is ICommodity => typeof item !== "string")
+        .map((item) => ({ label: item?.name || item?._id, value: item?._id })),
+    [commodityField.value]
+  );
+
+  const mergedCommodityOptions = useMemo(() => {
+    const optionsMap = new Map<string, CommodityOption>();
+    [...commodityOptions, ...rowCommodityOptions].forEach((option) => {
+      if (!option?.value) return;
+      optionsMap.set(option.value, option);
+    });
+    return Array.from(optionsMap.values());
+  }, [commodityOptions, rowCommodityOptions]);
+
+  const rowCommodityIDSet = useMemo(
+    () =>
+      new Set(
+        (commodityField.value || [])
+          .map((item) => (typeof item === "string" ? item : item?._id))
+          .filter(Boolean)
+      ),
+    [commodityField.value]
+  );
+
+  const selectedValues = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...(commodityField.value || [])
+            .map((item) => (typeof item === "string" ? item : item?._id))
+            .filter(Boolean),
+          ...(customCommodityField.value || []),
+        ])
+      ),
+    [commodityField.value, customCommodityField.value]
+  );
+
+  return (
+    <Select
+      mode={"tags"}
+      showSearch
+      placeholder={"Select or type commodities"}
+      size={"large"}
+      className={"w-full"}
+      options={mergedCommodityOptions}
+      optionFilterProp={"label"}
+      tokenSeparators={[","]}
+      value={selectedValues}
+      filterOption={(input, option) =>
+        String(option?.label || "")
+          .toLowerCase()
+          .includes(input.toLowerCase())
+      }
+      onChange={(values: string[]) => {
+        const commodityIDs: string[] = [];
+        const customCommodity: string[] = [];
+
+        values?.forEach((value) => {
+          const trimmedValue = value?.trim();
+          if (!trimmedValue) return;
+          if (commodityOptionValues.has(trimmedValue) || rowCommodityIDSet.has(trimmedValue)) {
+            commodityIDs.push(trimmedValue);
+          } else {
+            customCommodity.push(trimmedValue);
+          }
+        });
+
+        commodityHelpers.setValue(Array.from(new Set(commodityIDs)));
+        customCommodityHelpers.setValue(Array.from(new Set(customCommodity)));
+      }}
+    />
+  );
+};
 
 export function PickupDetailsForm({
   hideSelfDropField,
@@ -208,7 +308,13 @@ export function PickupAgentForm() {
   );
 }
 
-export function PackageBulkForm({ fieldName = "itemsVendor" }: { fieldName: string }) {
+export function PackageBulkForm({
+  fieldName = "itemsVendor",
+  isEdit,
+}: {
+  fieldName: string;
+  isEdit?: boolean;
+}) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
   const stats = useMemo(() => {
@@ -265,7 +371,7 @@ export function PackageBulkForm({ fieldName = "itemsVendor" }: { fieldName: stri
                 </div>
               </div>
             </div>
-            <div className={"overflow-x-scroll h-[200px]"}>
+            <div className={`overflow-x-scroll ${isEdit ? "h-[450px]" : "h-[200px]"}`}>
               <VendorPackageTable insert={insert} remove={remove} />
             </div>
             {values?.[fieldName]?.length < 1 && (
@@ -310,9 +416,16 @@ const VendorPackageTable = ({ insert, remove }) => {
     // "Chargeable WT.",
     "Actions",
   ];
-  const commodityOptions = useMemo(() => getCommodityOptions(commodity), [commodity]);
   const MAX_DIMENSION = 400; // in cm
   const MAX_WEIGHT = 3000; // in kg
+  const commodityOptions = useMemo(
+    () => getCommodityOptions(commodity) as CommodityOption[],
+    [commodity]
+  );
+  const commodityOptionValues = useMemo(
+    () => new Set(commodityOptions.map((item) => item.value)),
+    [commodityOptions]
+  );
 
   return useMemo(() => {
     return (
@@ -334,12 +447,10 @@ const VendorPackageTable = ({ insert, remove }) => {
                 />
               </td>
               <td className={"min-w-[200px]"}>
-                <MyInput
-                  placeholder={"Select commodities"}
-                  name={`itemsVendor.${index}.commodity`}
-                  inputSize={"large"}
-                  inputType={"select"}
-                  options={commodityOptions}
+                <VendorCommoditySelect
+                  index={index}
+                  commodityOptions={commodityOptions}
+                  commodityOptionValues={commodityOptionValues}
                 />
               </td>
               <td className={"min-w-[100px]"}>
@@ -427,19 +538,23 @@ const VendorPackageTable = ({ insert, remove }) => {
         }}
       />
     );
-  }, [values?.itemsVendor?.length, commodityOptions]);
+  }, [values?.itemsVendor?.length, commodityOptions, commodityOptionValues]);
 };
 
 export function InvoiceForm() {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
-  const {
-    optionObject: { commodityObject },
-  } = useContext(OptionContext);
   const copyPackageItems = async () => {
     let count = 1;
     const newInvoiceItems: IPackageInvoiceItem[] =
       values?.itemsVendor?.flatMap((item) => {
-        if (!item?.commodity?.length) {
+        const mappedCommodityLabels =
+          item?.commodity
+            ?.map((commodityItem) =>
+              typeof commodityItem === "string" ? commodityItem : commodityItem?.name
+            )
+            .filter(Boolean) || [];
+
+        if (!mappedCommodityLabels.length) {
           return {
             ...InvoicePackageValues({
               packageNumber: item?.serialNumber,
@@ -450,10 +565,10 @@ export function InvoiceForm() {
           };
         }
 
-        return item.commodity.map((commodity) => ({
+        return mappedCommodityLabels.map((commodityName) => ({
           ...InvoicePackageValues({
             packageNumber: item?.serialNumber,
-            particular: commodityObject?.[typeof commodity == "string" ? commodity : ""]?.name,
+            particular: commodityName,
             serialNumber: count++,
             quantity: 1,
           }),
@@ -493,14 +608,23 @@ export function InvoiceForm() {
         <div className={"flex items-center gap-2  cursor-pointer select-none "}>
           <span className={"font-semibold text-base"}>Invoice</span>
         </div>
-        <MyButton
-          name={"Sync"}
-          onClick={() => copyPackageItems()}
-          size={"small"}
-          variant={"outlined"}
-          color={"blue"}
-          iconType={AppIconType.REFRESH}
-        />
+        <Popconfirm
+          title="Sync invoice items?"
+          description="This will overwrite current invoice item rows from parcels."
+          okText="Sync"
+          cancelText="Cancel"
+          onConfirm={() => {
+            void copyPackageItems();
+          }}
+        >
+          <MyButton
+            name={"Sync"}
+            size={"small"}
+            variant={"outlined"}
+            color={"blue"}
+            iconType={AppIconType.REFRESH}
+          />
+        </Popconfirm>
       </div>
       <div className={"flex flex-col gap-2 w-full"}>
         <div className={"grid grid-cols-5 gap-x-5 gap-y-2"}>
@@ -965,7 +1089,7 @@ export const SourceDestinationCountryForm = ({
   );
 };
 
-export const FITReceiptDetails = () => {
+export const FITReceiptDetails = ({ isEdit }: { isEdit?: boolean }) => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>({});
   const DownIcon = getIconsHandler(AppIconType.DOWN);
@@ -976,8 +1100,10 @@ export const FITReceiptDetails = () => {
   const totalWeight = useMemo(() => {
     return calculatePackageWeight(values?.itemsVendor);
   }, [values?.itemsVendor]);
+
+  const showReceiptForEdit = isEdit ? true : showReceipt;
   useEffect(() => {
-    if (!showReceipt) return;
+    if (!showReceiptForEdit) return;
     // create FIT & no delivery type with zero rate
     if (!values?.deliveryType) {
       setFreightCharge({
@@ -999,18 +1125,20 @@ export const FITReceiptDetails = () => {
       });
       setFreightCharge(data);
     })();
-  }, [values?.deliveryType, totalWeight, showReceipt]);
+  }, [values?.deliveryType, totalWeight, showReceiptForEdit]);
 
   return (
     <>
-      <div
-        className={"flex items-center gap-2 cursor-pointer text-black text-sm select-none"}
-        onClick={() => setReceipt((e) => !e)}
-      >
-        <DownIcon />
-        <span>View receipt</span>
-      </div>
-      {showReceipt && (
+      {!isEdit && (
+        <div
+          className={"flex items-center gap-2 cursor-pointer text-black text-sm select-none"}
+          onClick={() => setReceipt((e) => !e)}
+        >
+          <DownIcon />
+          <span>View receipt</span>
+        </div>
+      )}
+      {showReceiptForEdit && (
         <div className={`bg-white rounded-3xl p-4 flex flex-col gap-4`}>
           <div className={"font-semibold text-base"}>Receipt</div>
           <BillingAmountDetails charge={freightCharge} additionalCharge={values?.charges} />
@@ -1246,5 +1374,3 @@ export const ApplyCouponForm = ({
     </Formik>
   );
 };
-
-// just for testing purpose

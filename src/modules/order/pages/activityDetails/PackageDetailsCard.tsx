@@ -85,6 +85,11 @@ const PackageDetailsCard = ({ details }: PackageDetailsCardProps) => {
                     {e?.commodity?.map((item) => item?.name)?.join(", ")}
                   </span>
                 </div>
+                <span className={"text-xs text-gray-500"}>
+                  {e?.commodity
+                    ?.map((item) => (typeof item === "string" ? item : item?.name))
+                    ?.join(", ")}
+                </span>
               </div>
             );
           })}

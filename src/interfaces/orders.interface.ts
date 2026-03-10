@@ -42,7 +42,8 @@ export interface IPackageInvoice {
 export interface IOrderItems {
   _id: string;
   serialNumber: number; // 2/4 -> 1 , it indicates the item's serial
-  commodity: ICommodity[];
+  commodity: Array<ICommodity | string>;
+  customCommodity?: string[];
   description?: string;
   length: number;
   breadth: number;
@@ -277,8 +278,8 @@ export interface ISupportChat {
   messages: IPaginateData<ISupportMessage>;
 }
 
-export interface ISerialNumber{
-  items:IPackageInvoiceItem[];
-  currentIndex:number;
-  packageNumber:number;
+export interface ISerialNumber {
+  items: IPackageInvoiceItem[];
+  currentIndex: number;
+  packageNumber: number;
 }
