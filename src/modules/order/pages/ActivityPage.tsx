@@ -155,11 +155,11 @@ function ActivityPage() {
   return (
     <div
       className={
-        "grid sm:grid-cols-[auto_minmax(0,1fr)] grid-cols-1 sm:h-full sm:min-h-0 sm:overflow-hidden gap-5"
+        "grid sm:grid-cols-[auto_minmax(0,1fr)] grid-cols-1 h-full min-h-0 overflow-hidden gap-5"
       }
     >
       <div
-        className={`min-w-0 sm:overflow-hidden transition-[width,opacity,transform] duration-300 ease-in-out ${
+        className={`min-w-0 overflow-hidden transition-[width,opacity,transform] duration-300 ease-in-out ${
           isListPaneCollapsed
             ? "sm:w-0 sm:opacity-0 sm:-translate-x-2 sm:pointer-events-none"
             : "sm:w-[400px] sm:opacity-100 sm:translate-x-0"
@@ -201,7 +201,7 @@ function ActivityPage() {
           }
           title={pageTitle}
         >
-          <div className={"flex flex-col gap-2 sm:h-full sm:min-h-0 sm:overflow-hidden"}>
+          <div className={"flex flex-col gap-2 h-full min-h-0 overflow-hidden"}>
             {!isUser && (
               <div className={"flex justify-center"}>
                 <MySegmented
@@ -234,7 +234,7 @@ function ActivityPage() {
             )}
             <div
               id="scrollableDiv"
-              className={"flex flex-col sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"}
+              className={"flex flex-col h-full min-h-0 overflow-y-auto hide-scrollbar"}
             >
               <InfiniteScroll
                 totalDocs={orderLists?.totalDocs}
