@@ -123,21 +123,29 @@ function ActivityDetailsPage() {
         />
       }
     >
-      <div className={"flex h-full w-full min-h-0 flex-col overflow-hidden"}>
+      <div className={"flex w-full flex-col sm:h-full sm:min-h-0 sm:overflow-hidden"}>
         {isDetailsLoading ? (
           <Skeleton active round paragraph className={"mt-4"} />
         ) : !details ? (
           <EmptyMessageComponent message={"Something went wrong"} />
         ) : (
-          <div className={"grid sm:grid-cols-2 grid-cols-1 gap-4 h-full min-h-0 overflow-hidden"}>
-            <div className={"flex flex-col gap-4 h-full min-h-0 sm:overflow-y-auto hide-scrollbar"}>
+          <div
+            className={
+              "grid sm:grid-cols-2 grid-cols-1 gap-4 sm:h-full sm:min-h-0 sm:overflow-hidden"
+            }
+          >
+            <div
+              className={
+                "flex flex-col gap-4 sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"
+              }
+            >
               {showVerifiedPackage && <PackageDetailsCard details={details} id={ID} />}
               <RatingComponent details={details} />
               <VendorAndTripDetails details={details} />
             </div>
             <div
               className={
-                "flex flex-col gap-4 w-full h-full min-h-0 sm:overflow-y-auto hide-scrollbar"
+                "flex flex-col gap-4 w-full sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"
               }
             >
               {!isUser && canEditOrdersByVendor && (

@@ -39,6 +39,9 @@ function KYCPage() {
   const lastTabRef = useRef(activeTab);
 
   useEffect(() => {
+    if (isSmScreen) {
+      return;
+    }
     if (!lists || !Array.isArray(lists.docs)) return;
 
     const ids = lists.docs.map((d) => d._id);
@@ -58,7 +61,7 @@ function KYCPage() {
         goToKYCDetails("");
       }
     }
-  }, [lists, selectedId, activeTab]);
+  }, [lists, selectedId, activeTab, isSmScreen]);
 
   const showTitleSkeleton = isLoading && typeof totalDocs !== "number";
   const titleBadge =

@@ -105,7 +105,7 @@ const PageTransition = ({
         damping: 15,
         stiffness: 100,
       }}
-      className="h-full w-full hide-scrollbar overflow-hidden" // Prevent scroll during transition
+      className="h-full w-full hide-scrollbar sm:overflow-hidden"
     >
       {children}
     </motion.div>
