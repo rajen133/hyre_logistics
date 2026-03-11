@@ -234,7 +234,7 @@ function ActivityPage() {
             )}
             <div
               id="scrollableDiv"
-              className={"flex flex-col sm:h-full sm:min-h-0 overflow-y-auto hide-scrollbar"}
+              className={"flex flex-col sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"}
             >
               <InfiniteScroll
                 totalDocs={orderLists?.totalDocs}
