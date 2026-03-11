@@ -98,7 +98,8 @@ function LoginPage() {
     };
 
     if (values?.signWithGoogle) {
-      await googleSignInHandler(payload, {});
+      localStorage.setItem("pendingGoogleLoginUserType", values?.userType);
+      await googleSignInHandler(values, {});
     } else {
       await loginHandler(payload, {
         onSuccess: async (res: RequestOtpResponseData) => {

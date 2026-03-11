@@ -26,18 +26,13 @@ function CouponComponent() {
           >
             <div className={"flex flex-col gap-2 items-center justify-center"}>
               <span className={"font-bold text-xl text-red-500 uppercase"}>
-                {coupon?.discountType == CouponDiscountTypeEnum.FLAT && "Rs."}{" "}
-                {coupon?.discount}{" "}
-                {coupon?.discountType == CouponDiscountTypeEnum.PERCENTAGE &&
-                  "%"}{" "}
-                off
+                {coupon?.discountType == CouponDiscountTypeEnum.FLAT && "Rs."} {coupon?.discount}{" "}
+                {coupon?.discountType == CouponDiscountTypeEnum.PERCENTAGE && "%"} off
               </span>
               {coupon?.condition?.onlyOnFirstOrder ? (
                 <span>On your first order</span>
               ) : coupon?.condition?.minimumSpendCondition > 0 ? (
-                <span>
-                  Min. spend Rs.{coupon?.condition?.minimumSpendCondition}
-                </span>
+                <span>Min. spend Rs.{coupon?.condition?.minimumSpendCondition}</span>
               ) : (
                 <></>
               )}
@@ -49,9 +44,7 @@ function CouponComponent() {
                   Valid till {moment(coupon?.validUntil)?.format("DD/MM/YYYY")}
                 </span>
                 <div className="flex items-center border border-dashed border-gray-400 rounded-md p-2">
-                  <span className=" font-mono mr-2 text-xs">
-                    {coupon?.code}
-                  </span>
+                  <span className="uppercase font-mono mr-2 text-xs">{coupon?.code}</span>
                   <MyButton
                     onClick={() => handlerCopy(coupon?.code)}
                     color={"red"}

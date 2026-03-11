@@ -1,13 +1,25 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
 import { MyButton, LoginFailedIcon } from "components";
+import { AuthContext } from "../context";
 
 function GoogleLoginFailed() {
   const navigate = useNavigate();
   const [query] = useSearchParams();
+  const { googleSignInHandler } = useContext(AuthContext);
   const errorMessage = query.get("error") || "We couldn't complete your login. Please try again.";
+  const userType = query.get("userType") || localStorage.getItem("pendingGoogleLoginUserType");
+
+  const handleRetryLogin = () => {
+    if (userType) {
+      localStorage.setItem("pendingGoogleLoginUserType", userType);
+      googleSignInHandler({ userType }, {});
+    } else {
+      navigate(PageLinks.auth.login);
+    }
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-bgPrimary">
@@ -33,12 +45,12 @@ function GoogleLoginFailed() {
             </div>
             <div className="flex flex-col w-full max-w-[400px] gap-4">
               <MyButton
-                onClick={() => (window.location.href = "https://hyre.com.np/")}
+                onClick={() => navigate("/")}
                 name="Go to Home"
                 className="w-full h-[40px] rounded-lg px-[15px] gap-[10px] bg-black text-white"
               />
               <MyButton
-                onClick={() => navigate(PageLinks.auth.login)}
+                onClick={handleRetryLogin}
                 name="Retry Login"
                 variant="outlined"
                 className="w-full h-[40px] rounded-lg px-[15px] gap-[10px] border border-[#0000004D] text-[#000000CC] bg-transparent"

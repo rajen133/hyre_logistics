@@ -34,7 +34,7 @@ function CouponPage() {
     {
       title: "Code",
       render: (value, record, index) => {
-        return <span className={"whitespace-nowrap"}>{record?.code}</span>;
+        return <span className={"uppercase whitespace-nowrap"}>{record?.code}</span>;
       },
     },
     {
