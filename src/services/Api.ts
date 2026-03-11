@@ -6,7 +6,7 @@ import axios, {
   AxiosResponse,
 } from "axios";
 import { BASE_URL } from "configs";
-import { getCsrfToken, hasSessionHint } from "utils";
+import { getCsrfToken } from "utils";
 
 type TokenType = "access" | "refresh";
 
@@ -114,7 +114,6 @@ function Api() {
 
     if (
       error.response?.status === 401 &&
-      hasSessionHint() &&
       errorConfig.withCredentials !== false &&
       !errorConfig._retry &&
       !isAuthPath
