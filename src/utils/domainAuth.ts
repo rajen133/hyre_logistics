@@ -17,6 +17,9 @@ export type {
 } from "interfaces";
 
 const VENDOR_SESSION_KEY = "vendor_domain_session";
+const ACCESS_COOKIE_NAME = "hyre_at";
+const REFRESH_COOKIE_NAME = "hyre_rt";
+const CSRF_COOKIE_NAME = "hyre_csrf";
 const VENDOR_SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 const VENDOR_AUTH_USER_TYPE: SupportedAuthUserType = "vendor:international_cargo";
@@ -71,6 +74,13 @@ const normalizeVendorSlug = (value?: string): string | undefined => {
   return VENDOR_SLUG_REGEX.test(slug) ? slug : undefined;
 };
 
+const getAuthSurfaceNamespace = (context: DomainHostContext): string => {
+  if (context.mode === "vendor" && context.slug) {
+    return `vendor_${context.slug}`;
+  }
+  return context.mode;
+};
+
 const normalizeQueryUserType = (value?: string | null): SupportedAuthUserType | undefined => {
   const normalized = (value || "").trim().toLowerCase();
   if (normalized === "hyre") return "hyre";
@@ -113,7 +123,7 @@ export const getCurrentDashboardType = (hostname?: string): DomainHostContext =>
   }
   const subdomain = labels[0];
   if (subdomain === "admin") return { mode: "admin" };
-  if (subdomain === "app") return { mode: "unknown" }; // TODO later only show mode: app when subdomain is app, for now treat it as unknown to allow role selection in local dev without host switching.
+  if (subdomain === "app") return { mode: "app" };
   if (VENDOR_SLUG_REGEX.test(subdomain)) {
     return { mode: "vendor", slug: subdomain };
   }
@@ -141,6 +151,23 @@ export const resolveAuthMode = (input?: {
     userType,
     shouldShowRoleSelector: !isRoleLocked && context.mode !== "vendor",
     isVendorMode: context.mode === "vendor",
+  };
+};
+
+export const getAuthSurfaceHeaderValue = (hostname?: string): string => {
+  const context = getDomainHostContext(hostname);
+  if (context.mode === "vendor" && context.slug) {
+    return `vendor:${context.slug}`;
+  }
+  return context.mode;
+};
+
+export const getAuthCookieNames = (hostname?: string) => {
+  const namespace = getAuthSurfaceNamespace(getDomainHostContext(hostname));
+  return {
+    access: `${ACCESS_COOKIE_NAME}_${namespace}`,
+    refresh: `${REFRESH_COOKIE_NAME}_${namespace}`,
+    csrf: `${CSRF_COOKIE_NAME}_${namespace}`,
   };
 };
 
