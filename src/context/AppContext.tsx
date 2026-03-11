@@ -177,12 +177,12 @@ function AppContextProvider({ children }) {
         await Handlers.withLoading(async () => {
           await deleteApi(ApiUrl.auth.delete_logout);
         });
-        clearVendorDomainSession();
         Handlers?.logout();
         navigate(PageLinks.auth.logout(userRole));
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
+        clearVendorDomainSession();
         Handlers?.setAuthenticated(false);
       }
     },
