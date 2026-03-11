@@ -39,6 +39,9 @@ function KYCPage() {
   const lastTabRef = useRef(activeTab);
 
   useEffect(() => {
+    if (isSmScreen) {
+      return;
+    }
     if (!lists || !Array.isArray(lists.docs)) return;
 
     const ids = lists.docs.map((d) => d._id);
@@ -58,7 +61,7 @@ function KYCPage() {
         goToKYCDetails("");
       }
     }
-  }, [lists, selectedId, activeTab]);
+  }, [lists, selectedId, activeTab, isSmScreen]);
 
   const showTitleSkeleton = isLoading && typeof totalDocs !== "number";
   const titleBadge =
@@ -85,14 +88,16 @@ function KYCPage() {
 
   return (
     <div
-      className={"grid sm:grid-cols-[400px_auto] grid-cols-1 h-full min-h-0 overflow-hidden gap-5"}
+      className={
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full sm:min-h-0 sm:overflow-hidden gap-5"
+      }
     >
       <PageTemplate
         transparentPage
         backLink={isSmScreen && PageLinks.dashboard.list}
         title={pageTitle}
       >
-        <div className={"flex flex-col gap-5 h-full min-h-0 overflow-hidden"}>
+        <div className={"flex flex-col gap-5 sm:h-full sm:min-h-0 sm:overflow-hidden"}>
           <div className={"flex items-center justify-center"}>
             <MySegmented
               activeTab={activeTab}
@@ -120,7 +125,7 @@ function KYCPage() {
 
           <div
             id="scrollableDiv"
-            className={"flex flex-col h-full min-h-0 overflow-y-auto hide-scrollbar"}
+            className={"flex flex-col sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"}
           >
             <InfiniteScroll
               fetchHandler={async () => {
