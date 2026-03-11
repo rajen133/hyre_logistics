@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Popover } from "antd";
 import { getIconsHandler } from "utils";
-import { AppIconType, IOrder } from "interfaces";
+import { AppIconType, ICommodity, IOrder } from "interfaces";
 
 type PackageDetailsCardProps = {
   details: IOrder;

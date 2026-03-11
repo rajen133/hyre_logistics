@@ -37,9 +37,11 @@ export const BillingAmountDetails = ({
     const discountType = charge?.appliedCouponId?.discountType;
 
     const discountAmount =
-      discountType === CouponDiscountTypeEnum.PERCENTAGE
-        ? subTotal * (discountValue / 100)
-        : discountValue || 0;
+      charge?.couponDiscount !== null || charge?.couponDiscount !== undefined
+        ? charge?.couponDiscount
+        : discountType === CouponDiscountTypeEnum.PERCENTAGE
+          ? subTotal * (discountValue / 100)
+          : discountValue || 0;
 
     return {
       discountAmount: discountAmount || 0,
