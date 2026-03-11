@@ -11,6 +11,7 @@ import {
   MyInput,
   MyModal,
   RollbackIcon,
+  DiversionArrow,
 } from "components";
 import { Alert, Empty, Timeline, Tooltip } from "antd";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";
@@ -110,13 +111,13 @@ const TimelineComponent = ({
             }
             return reorderedTimeline;
           })()?.map((e, index) => {
-                const firstEligibleIndex = timeLine?.findLastIndex((item) => {
-              const nonRollbackStatuses = [
-                PackageStatusEnum.CANCELLED,
-                PackageStatusEnum.SHIPMENT_DELIVERED,
-                PackageStatusEnum.SHIPMENT_ORDERED,
-              ];
+            const nonRollbackStatuses = [
+              PackageStatusEnum.CANCELLED,
+              PackageStatusEnum.SHIPMENT_DELIVERED,
+              PackageStatusEnum.SHIPMENT_ORDERED,
+            ];
 
+            const firstEligibleIndex = timeLine?.findLastIndex((item) => {
               return (
                 !nonRollbackStatuses.includes(item?.status as PackageStatusEnum) &&
                 !Object.values(PackageStatusEnum)
@@ -124,6 +125,22 @@ const TimelineComponent = ({
                   .includes(item?.status as PackageStatusEnum)
               );
             });
+
+            const getValidRevertStatus = (currentIndex: number) => {
+              for (let i = currentIndex - 1; i >= 0; i--) {
+                const status = timeLine?.[i]?.status as PackageStatusEnum;
+                if (
+                  !nonRollbackStatuses.includes(status) &&
+                  !Object.values(PackageStatusEnum)
+                    .filter((s) => s.startsWith("REJECTED_"))
+                    .includes(status)
+                ) {
+                  return status;
+                }
+              }
+              return timeLine?.[currentIndex - 1]?.status as PackageStatusEnum;
+            };
+
             return {
                   color: "green",
                   children: (
@@ -138,6 +155,8 @@ const TimelineComponent = ({
                             timelineDetails={e}
                             getDetailsHandler={getDetailsHandler}
                             isFirstEligible={index === firstEligibleIndex}
+                        currentStatus={timeLine?.[index]?.status as PackageStatusEnum}
+                        revertStatus={getValidRevertStatus(index)}
                       />
                         )}
                       </div>
@@ -226,11 +245,15 @@ const EditTimeLineModal = ({
   orderDetails,
   getDetailsHandler,
   isFirstEligible,
+  currentStatus,
+  revertStatus,
 }: {
   orderDetails?: Partial<IOrder>;
   timelineDetails: IActivityTimeline;
   getDetailsHandler?: any;
   isFirstEligible?: boolean;
+  currentStatus: PackageStatusEnum;
+  revertStatus: PackageStatusEnum;
 }) => {
   const [isOpen, setOpen] = useState(false);
   const [isRollback, setIsRollback] = useState(false);
@@ -301,44 +324,52 @@ const EditTimeLineModal = ({
               width={540}
               title={"Revert Shipment Status"}
             >
-              <div className="flex flex-col gap-[10px]">
-                {/* Warning Box */}
-                <div className="w-[500px] h-[108px] rounded-2xl p-4 flex flex-col bg-orange-100 border border-orange-200">
-                  <div className="w-[428px] h-[67px] flex gap-4">
+              <div className="flex flex-col gap-[10px] pt-3">
+                <div className="w-full max-w-[500px] min-h-[108px] bg-[#FFFBEB] rounded-2xl p-4 flex flex-col border border-orange-200">
+                  <div className="flex w-full min-h-[67px] gap-4 pt-1">
                     <div className="flex-shrink-0 flex items-start">
                       <AlertIcon />
                     </div>
-                    <div className="flex flex-col gap-1">
-                      <span className="text-[16px] font-semibold ">
+                    <div className="flex flex-col gap-1 flex-1">
+                      <span className="text-base font-semibold -mt-1">
                         Are you sure want to revert to previous status?
                       </span>
-                      <p className="text-orange-700 text-[14px] leading-[20px] font-normal align-middle">
+                      <span className="text-[#92400ECC] text-sm leading-5 font-normal">
                         This action will update the shipment tracking information for all
                         stakeholders.
-                      </p>
+                      </span>
                     </div>
                   </div>
                 </div>
-                {/* Status preview */}
-                <div>
-                  <p className="text-sm font-medium mb-3">Status change preview</p>
+                <div className="flex flex-col gap-4">
+                  <span className="text-sm font-medium">Status change preview</span>
 
-                  <div className="flex items-center justify-between gap-4">
-                    {/* Current */}
-                    <div className="border rounded-lg p-4 w-full">
-                      <span className="text-xs bg-gray-100 px-2 py-1 rounded">Current</span>
-                      <p className="text-sm text-gray-500 mt-2">Location</p>
-                      <p className="font-semibold">Shipment delivered</p>
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="relative bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-4 w-full pt-5">
+                      <span className="absolute text-xs bg-white border border-[#E2E8F0] px-2 py-1 rounded -top-3">
+                        Current
+                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span className="text-sm text-black/88 mt-1">Location</span>
+                        <span className="text-base font-semibold leading-4">
+                          {capitalizeFirstLetter(currentStatus)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-xl rotate-90 sm:rotate-0">
+                      <DiversionArrow />
                     </div>
 
-                    {/* Arrow */}
-                    <div className="text-xl">➜</div>
-
-                    {/* Revert */}
-                    <div className="border border-orange-300 rounded-lg p-4 w-full">
-                      <span className="text-xs bg-orange-100 px-2 py-1 rounded">Revert to</span>
-                      <p className="text-sm text-orange-500 mt-2">New Status</p>
-                      <p className="font-semibold">Warehouse facility</p>
+                    <div className="relative bg-[#EC5B130D] border border-[#EC5B134D] rounded-lg p-4 w-full pt-6 ">
+                      <span className="absolute text-xs bg-white border border-[#EC5B1366] px-2 py-1 rounded -top-3">
+                        Revert to
+                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span className="text-sm text-[#EC5B13B2] mt-1">New Status</span>
+                        <span className="text-base font-semibold leading-4">
+                          {capitalizeFirstLetter(revertStatus)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
