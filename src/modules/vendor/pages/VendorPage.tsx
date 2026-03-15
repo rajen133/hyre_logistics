@@ -181,6 +181,11 @@ function VendorPage() {
       },
     },
   ];
+
+  const filteredData = lists?.docs?.filter((vendor) =>
+    isActiveList ? vendor.isActive === true : vendor.isActive === false
+  );
+
   return (
     <PageTemplate
       haveActiveInactiveSwitch
@@ -225,7 +230,7 @@ function VendorPage() {
           }}
           isLoading={isLoading}
           columns={TableColumns}
-          data={lists?.docs}
+          data={filteredData}
         />
       </div>
       {domainVendor && (
