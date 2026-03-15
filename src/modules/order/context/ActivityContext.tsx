@@ -12,11 +12,7 @@ interface IActivityContext extends IContext<IPaginateData<IActivity>, IActivity>
     payload: any,
     cb: ICallbackFunction
   ): Promise<void>;
-  rollbackTimelineHandler(
-    activityId: string,
-    timelineId: string,
-    cb: ICallbackFunction
-  ): Promise<void>;
+  rollbackTimelineHandler(packageID: string, cb: ICallbackFunction): Promise<void>;
 }
 
 export const ActivityContext = createContext<IActivityContext>({
@@ -33,7 +29,7 @@ export const ActivityContext = createContext<IActivityContext>({
   async applyCouponHandler(activityId, couponCode, cb) {},
   async revokeCouponHandler(activityId, cb) {},
   async editTimelineHandler(activityId, timelineId, payload, cb) {},
-  async rollbackTimelineHandler(activityId, timelineId, cb) {},
+  async rollbackTimelineHandler(packageID, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -90,8 +86,8 @@ export default function ContextProvider({ children }) {
     ) {
       return editHandler(ApiUrl.activity.put_timeline(activityId, timelineId), payload, cb);
     },
-    async rollbackTimelineHandler(activityId: string, timelineId: string, cb: ICallbackFunction) {
-      return editHandler(ApiUrl.activity.put_rollback(activityId, timelineId), undefined, cb);
+    async rollbackTimelineHandler(packageID: string, cb: ICallbackFunction) {
+      return editHandler(ApiUrl.activity.post_rollback(packageID), undefined, cb);
     },
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {

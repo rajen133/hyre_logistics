@@ -100,7 +100,7 @@ const TimelineComponent = ({
               className={"order-timeline"}
               items={(() => {
             const reorderedTimeline = [...(timeLine || [])];
-            if (Number(reorderedTimeline) >= 2) {
+            if (reorderedTimeline.length >= 2) {
               [
                 reorderedTimeline[reorderedTimeline.length - 1],
                 reorderedTimeline[reorderedTimeline.length - 2],
@@ -111,6 +111,7 @@ const TimelineComponent = ({
             }
             return reorderedTimeline;
           })()?.map((e, index) => {
+            const isReverted = timeLine?.filter((t) => t.status === e?.status).length > 1; // check, is status reverted?
             const nonRollbackStatuses = [
               PackageStatusEnum.CANCELLED,
               PackageStatusEnum.SHIPMENT_DELIVERED,
@@ -142,24 +143,34 @@ const TimelineComponent = ({
             };
 
             return {
-                  color: "green",
-                  children: (
-                    <div className={"flex min-w-0 flex-col gap-2 pb-1"}>
-                      <div className={"flex min-w-0 items-center gap-2"}>
-                        <span className={"min-w-0 break-words text-base font-bold text-primary"}>
-                          {capitalizeFirstLetter(e?.status)}
-                        </span>
-                        {!isUser && !viewableOnly && (
-                          <EditTimeLineModal
-                            orderDetails={details}
-                            timelineDetails={e}
-                            getDetailsHandler={getDetailsHandler}
-                            isFirstEligible={index === firstEligibleIndex}
-                        currentStatus={timeLine?.[index]?.status as PackageStatusEnum}
-                        revertStatus={getValidRevertStatus(index)}
-                      />
-                        )}
-                      </div>
+              color: "green",
+              children: (
+                <div
+                  className={`flex min-w-0 flex-col gap-2 pb-1 ${
+                    isReverted ? "bg-[#FFFBEB80] border-dashed border-[#FBBF24] min-h-[116px]" : ""
+                  }`}
+                >
+                  <div className={"flex items-center justify-between w-full"}>
+                    <div className={"flex items-center gap-2"}>
+                      <span className={"text-black"}>{capitalizeFirstLetter(e?.status)}</span>
+                      {!isUser && !viewableOnly && (
+                        <EditTimeLineModal
+                          orderDetails={details}
+                          timelineDetails={e}
+                          getDetailsHandler={getDetailsHandler}
+                          isFirstEligible={index === firstEligibleIndex}
+                          currentStatus={timeLine?.[index]?.status as PackageStatusEnum}
+                          revertStatus={getValidRevertStatus(index)}
+                        />
+                      )}
+                    </div>
+                    {isReverted && (
+                      <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 border border-amber-500 px-3 py-1 rounded-full">
+                        <RollbackIcon />
+                        REVERTED
+                      </span>
+                    )}
+                  </div>
 
                       <div className={"flex min-w-0 flex-col gap-1 text-sm"}>
                         <span className={"break-all text-sm font-semibold text-ash-600"}>
@@ -271,7 +282,7 @@ const EditTimeLineModal = ({
   };
 
   const handleRollback = async () => {
-    await rollbackTimelineHandler(orderDetails?._id, timelineDetails?._id, {
+    await rollbackTimelineHandler(orderDetails?._id, {
       onSuccess: async () => {
         setIsRollback(false);
         getDetailsHandler();
@@ -322,7 +333,7 @@ const EditTimeLineModal = ({
               onCancel={() => setIsRollback(false)}
               footer={null}
               width={540}
-              title={"Revert Shipment Status"}
+              title={"Revert Shipment Status?"}
             >
               <div className="flex flex-col gap-[10px] pt-3">
                 <div className="w-full max-w-[500px] min-h-[108px] bg-[#FFFBEB] rounded-2xl p-4 flex flex-col border border-orange-200">
