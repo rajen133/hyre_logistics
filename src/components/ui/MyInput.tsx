@@ -26,6 +26,13 @@ const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
   return value;
 };
 
+const normalizeSelectValue = (value: any) => {
+  if (value === undefined || value === "") {
+    return null;
+  }
+  return value;
+};
+
 function MyInput({
   isRequired,
   label,
@@ -222,7 +229,7 @@ function MyInput({
             showSearch={!isSmScreen}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
-            value={field?.value}
+            value={normalizeSelectValue(field?.value)}
             variant={variant}
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
@@ -241,13 +248,7 @@ function MyInput({
               return label.toLowerCase().includes(input.toLowerCase());
             }}
             onChange={(value) => {
-              if (value === undefined) {
-                helpers.setTouched(true, true);
-                helpers.setValue(null);
-                typeof onChange == "function" && onChange(null);
-                return;
-              }
-              handleChange(value);
+              handleChange(normalizeSelectValue(value));
             }}
             notFoundContent={<span>No options</span>}
             placeholder={props?.placeholder}

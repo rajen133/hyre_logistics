@@ -224,7 +224,7 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
         forwardingLink: values?.forwardingLink,
         serviceProvider: values?.serviceProvider,
         carrier: values?.carrier,
-        deliveryType: values?.deliveryType?._id ?? undefined,
+        deliveryType: values?.deliveryType?._id ?? null,
         sourceCountry: values.sourceCountry,
         destinationCountry: values.destinationCountry,
         isDox: values.isDox,
