@@ -46,9 +46,10 @@ function VendorPage() {
     return SLUG_REGEX.test(domainSlug.trim().toLowerCase());
   }, [domainSlug]);
 
-  const fetchHandler = async (page = 1, search = searchValue) => {
+  const fetchHandler = async (page = 1, search = searchValue, status = isActiveList) => {
+    console.log("Fetch status: ", status);
     await getListHandler({
-      toggleStatus: isActiveList ? "on" : "off",
+      toggleStatus: status ? "on" : "off",
       search: search || undefined,
       page,
       havePagination: true,
@@ -56,7 +57,7 @@ function VendorPage() {
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler(1, searchValue);
+      await fetchHandler(1, searchValue, isActiveList);
     })();
   }, [isActiveList]);
 
@@ -147,7 +148,7 @@ function VendorPage() {
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(1, searchValue, isActiveList);
                     },
                   });
                 },
@@ -170,7 +171,7 @@ function VendorPage() {
                 onClick: async () => {
                   await deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(1, searchValue, isActiveList);
                     },
                   });
                 },
@@ -182,9 +183,9 @@ function VendorPage() {
     },
   ];
 
-  const filteredData = lists?.docs?.filter((vendor) =>
-    isActiveList ? vendor.isActive === true : vendor.isActive === false
-  );
+  // const filteredData = lists?.docs?.filter((vendor) =>
+  //   isActiveList ? vendor.isActive === true : vendor.isActive === false
+  // );
 
   return (
     <PageTemplate
@@ -230,7 +231,7 @@ function VendorPage() {
           }}
           isLoading={isLoading}
           columns={TableColumns}
-          data={filteredData}
+          data={lists?.docs}
         />
       </div>
       {domainVendor && (
@@ -299,7 +300,7 @@ function VendorPage() {
                     onSuccess: async () => {
                       setDomainVendor(null);
                       setDomainSlug("");
-                      await fetchHandler();
+                      await fetchHandler(1, searchValue, isActiveList);
                     },
                   });
                 }}
