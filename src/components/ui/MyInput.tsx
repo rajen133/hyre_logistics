@@ -184,6 +184,7 @@ function MyInput({
             autoSize={props?.autoSize}
             variant={variant}
             placeholder={props?.placeholder}
+            maxLength={props?.maxLength || 1000}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -327,6 +328,7 @@ function MyInput({
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={variant}
+            maxLength={props?.maxLength || 200}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
