@@ -87,7 +87,7 @@ export default function ContextProvider({ children }) {
       return editHandler(ApiUrl.activity.put_timeline(activityId, timelineId), payload, cb);
     },
     async rollbackTimelineHandler(packageID: string, cb: ICallbackFunction) {
-      return editHandler(ApiUrl.activity.post_rollback(packageID), undefined, cb);
+      return saveHandler(ApiUrl.activity.post_rollback(packageID), undefined, cb);
     },
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {

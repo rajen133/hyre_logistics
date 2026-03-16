@@ -36,7 +36,7 @@ const TimelineComponent = ({
   const { isUser } = useAuthorization();
   const { processOrderAction } = useContext(OrderContext);
 
-  const [selectedAction, setSelectedAction] = useState<PackageStatusEnum>();
+  const [selectedAction, setSelectedAction] = useState<PackageStatusEnum | undefined>();
   const { takeLocationAsInputInTimeline } = getEditableFields(details?.status);
 
   useEffect(() => {
@@ -62,8 +62,8 @@ const TimelineComponent = ({
       },
       {
         onSuccess: async () => {
-          await getDetailsHandler();
-          setSelectedAction(null);
+          await getDetailsHandler?.();
+          setSelectedAction(undefined);
         },
       }
     );
@@ -110,16 +110,23 @@ const TimelineComponent = ({
               ];
             }
             return reorderedTimeline;
-          })()?.map((e, index) => {
-            const isReverted = timeLine?.filter((t) => t.status === e?.status).length > 1; // check, is status reverted?
+          })()?.map((e, index, reorderedTimeline) => {
+            const isReverted =
+              timeLine?.filter((t) => t.status === e?.status).length > 1 &&
+              reorderedTimeline.findLastIndex((t) => t.status === e?.status) !== index;
             const nonRollbackStatuses = [
               PackageStatusEnum.CANCELLED,
               PackageStatusEnum.SHIPMENT_DELIVERED,
               PackageStatusEnum.SHIPMENT_ORDERED,
             ];
 
-            const firstEligibleIndex = timeLine?.findLastIndex((item) => {
+            const isRevertedEntry = (idx: number) =>
+              (timeLine?.filter((t) => t.status === timeLine?.[idx]?.status).length ?? 0) > 1 &&
+              timeLine?.findLastIndex((t) => t.status === timeLine?.[idx]?.status) !== idx;
+
+            const firstEligibleIndex = timeLine?.findLastIndex((item, idx) => {
               return (
+                !isRevertedEntry(idx) &&
                 !nonRollbackStatuses.includes(item?.status as PackageStatusEnum) &&
                 !Object.values(PackageStatusEnum)
                   .filter((status) => status.startsWith("REJECTED_"))
@@ -131,6 +138,7 @@ const TimelineComponent = ({
               for (let i = currentIndex - 1; i >= 0; i--) {
                 const status = timeLine?.[i]?.status as PackageStatusEnum;
                 if (
+                  !isRevertedEntry(i) &&
                   !nonRollbackStatuses.includes(status) &&
                   !Object.values(PackageStatusEnum)
                     .filter((s) => s.startsWith("REJECTED_"))
@@ -144,10 +152,19 @@ const TimelineComponent = ({
 
             return {
               color: "green",
+              ...(isReverted && {
+                dot: (
+                  <div className="w-2.5 h-2.5 rounded-full border-[3px] border-[#FBBF24] bg-white translate-x-[22px] mt-10" />
+                ),
+                className: "[&_.ant-timeline-item-tail]:hidden",
+                style: { paddingLeft: 0, marginLeft: "-20px" },
+              }),
               children: (
                 <div
                   className={`flex min-w-0 flex-col gap-2 pb-1 ${
-                    isReverted ? "bg-[#FFFBEB80] border-dashed border-[#FBBF24] min-h-[116px]" : ""
+                    isReverted
+                      ? "bg-[#FFFBEB80] border border-dashed border-[#FBBF24] min-h-[116px] rounded-xl p-4"
+                      : ""
                   }`}
                 >
                   <div className={"flex items-center justify-between w-full"}>
@@ -159,13 +176,13 @@ const TimelineComponent = ({
                           timelineDetails={e}
                           getDetailsHandler={getDetailsHandler}
                           isFirstEligible={index === firstEligibleIndex}
-                          currentStatus={timeLine?.[index]?.status as PackageStatusEnum}
-                          revertStatus={getValidRevertStatus(index)}
+                          currentStatus={e?.status as PackageStatusEnum}
+                          revertStatus={getValidRevertStatus(timeLine?.indexOf(e))}
                         />
                       )}
                     </div>
                     {isReverted && (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-amber-500 border border-amber-500 px-3 py-1 rounded-full">
+                      <span className="flex items-center gap-1 text-xs font-semibold text-[#FBBF24] border border-[#FBBF24] px-3 py-1 rounded-full">
                         <RollbackIcon />
                         REVERTED
                       </span>
@@ -206,7 +223,7 @@ const TimelineComponent = ({
         </div>
       </div>
       {selectedAction && (
-        <MyModal title={ctaDetails?.label} onCancel={() => setSelectedAction(null)}>
+        <MyModal title={ctaDetails?.label} onCancel={() => setSelectedAction(undefined)}>
           <Formik
             enableReinitialize
             initialValues={{
