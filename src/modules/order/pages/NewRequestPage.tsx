@@ -416,9 +416,7 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
     await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
   };
   const canSearch =
-    values?.itemsCustomer?.length > 0 &&
-    values?.itemsCustomer?.[0]?.description &&
-    values?.itemsCustomer?.[0]?.weight;
+    values?.itemsCustomer?.length > 0 && values?.itemsCustomer?.[0]?.description && weight;
 
   // useEffect(() => {
   //   updateSearchParams({
