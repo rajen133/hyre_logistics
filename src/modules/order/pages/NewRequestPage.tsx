@@ -199,12 +199,9 @@ function BiddingList({
   };
 
   useEffect(() => {
-    if (isSearched) {
-      getBiddingHandler(
-        values?.sourceCountry,
-        values?.destinationCountry,
-        values?.itemsCustomer?.[0]?.weight
-      );
+    const weight = values?.itemsCustomer?.[0]?.weight;
+    if (isSearched && weight > 0) {
+      getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
     }
   }, [
     isSearched,
@@ -411,13 +408,12 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
     );
   };
 
+  const weight = values?.itemsCustomer?.[0]?.weight;
+
   const onSearch = async () => {
+    if (!weight || weight <= 0) return;
     setSearch(true);
-    await getBiddingHandler(
-      values?.sourceCountry,
-      values?.destinationCountry,
-      values?.itemsCustomer?.[0]?.weight
-    );
+    await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
   };
   const canSearch =
     values?.itemsCustomer?.length > 0 &&
