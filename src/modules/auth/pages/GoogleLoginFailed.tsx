@@ -30,7 +30,7 @@ function GoogleLoginFailed() {
         </div>
 
         {/* Centered Card */}
-        <div className="flex flex-grow justify-center items-center">
+        <div className="flex flex-grow justify-center items-start pt-[60px]">
           <div className="w-full max-w-[448px] min-w-[311px] border border-[#D9D9D9] rounded-lg p-4 gap-5 flex flex-col items-center bg-white">
             <div className="flex flex-col items-center gap-4">
               <LoginFailedIcon />
