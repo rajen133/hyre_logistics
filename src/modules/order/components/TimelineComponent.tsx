@@ -98,96 +98,70 @@ const TimelineComponent = ({
               reverse
               mode={"left"}
               className={"order-timeline"}
-              items={(() => {
-            const reorderedTimeline = [...(timeLine || [])];
-            if (reorderedTimeline.length >= 2) {
-              [
-                reorderedTimeline[reorderedTimeline.length - 1],
-                reorderedTimeline[reorderedTimeline.length - 2],
-              ] = [
-                reorderedTimeline[reorderedTimeline.length - 2],
-                reorderedTimeline[reorderedTimeline.length - 1],
-              ];
-            }
-            return reorderedTimeline;
-          })()?.map((e, index, reorderedTimeline) => {
-            const isReverted =
-              timeLine?.filter((t) => t.status === e?.status).length > 1 &&
-              reorderedTimeline.findLastIndex((t) => t.status === e?.status) !== index;
-            const nonRollbackStatuses = [
-              PackageStatusEnum.CANCELLED,
-              PackageStatusEnum.SHIPMENT_DELIVERED,
-              PackageStatusEnum.SHIPMENT_ORDERED,
-            ];
+              items={timeLine.map((e, index) => {
+                const isReverted =
+                  timeLine?.filter((t) => t.status === e?.status).length > 1 &&
+                  timeLine.findLastIndex((t) => t.status === e?.status) !== index;
 
-            const isRevertedEntry = (idx: number) =>
-              (timeLine?.filter((t) => t.status === timeLine?.[idx]?.status).length ?? 0) > 1 &&
-              timeLine?.findLastIndex((t) => t.status === timeLine?.[idx]?.status) !== idx;
+                const nonRollbackStatuses = [
+                  PackageStatusEnum.CANCELLED,
+                  PackageStatusEnum.SHIPMENT_DELIVERED,
+                  PackageStatusEnum.SHIPMENT_ORDERED,
+                  PackageStatusEnum.SHIPMENT_BOOKED,
+                ];
 
-            const firstEligibleIndex = timeLine?.findLastIndex((item, idx) => {
-              return (
-                !isRevertedEntry(idx) &&
-                !nonRollbackStatuses.includes(item?.status as PackageStatusEnum) &&
-                !Object.values(PackageStatusEnum)
-                  .filter((status) => status.startsWith("REJECTED_"))
-                  .includes(item?.status as PackageStatusEnum)
-              );
-            });
+                const isLastEntry = index === timeLine.length - 1;
+                const isRollbackEligible =
+                  isLastEntry && !nonRollbackStatuses.includes(e?.status as PackageStatusEnum);
 
-            const getValidRevertStatus = (currentIndex: number) => {
-              for (let i = currentIndex - 1; i >= 0; i--) {
-                const status = timeLine?.[i]?.status as PackageStatusEnum;
-                if (
-                  !isRevertedEntry(i) &&
-                  !nonRollbackStatuses.includes(status) &&
-                  !Object.values(PackageStatusEnum)
-                    .filter((s) => s.startsWith("REJECTED_"))
-                    .includes(status)
-                ) {
-                  return status;
-                }
-              }
-              return timeLine?.[currentIndex - 1]?.status as PackageStatusEnum;
-            };
+                const parseRevertStatus = (remarks: string): PackageStatusEnum | undefined => {
+                  const match = remarks?.match(/^Rollback from (.+) to (.+)$/);
+                  return match?.[1] as PackageStatusEnum | undefined;
+                };
 
-            return {
-              color: "green",
-              ...(isReverted && {
-                dot: (
-                  <div className="w-2.5 h-2.5 rounded-full border-[3px] border-[#FBBF24] bg-white translate-x-[22px] mt-10" />
-                ),
-                className: "[&_.ant-timeline-item-tail]:hidden",
-                style: { paddingLeft: 0, marginLeft: "-20px" },
-              }),
-              children: (
-                <div
-                  className={`flex min-w-0 flex-col gap-2 pb-1 ${
-                    isReverted
-                      ? "bg-[#FFFBEB80] border border-dashed border-[#FBBF24] min-h-[116px] rounded-xl p-4"
-                      : ""
-                  }`}
-                >
-                  <div className={"flex items-center justify-between w-full"}>
-                    <div className={"flex items-center gap-2"}>
-                      <span className={"text-black"}>{capitalizeFirstLetter(e?.status)}</span>
-                      {!isUser && !viewableOnly && (
-                        <EditTimeLineModal
-                          orderDetails={details}
-                          timelineDetails={e}
-                          getDetailsHandler={getDetailsHandler}
-                          isFirstEligible={index === firstEligibleIndex}
-                          currentStatus={e?.status as PackageStatusEnum}
-                          revertStatus={getValidRevertStatus(timeLine?.indexOf(e))}
-                        />
-                      )}
-                    </div>
-                    {isReverted && (
-                      <span className="flex items-center gap-1 text-xs font-semibold text-[#FBBF24] border border-[#FBBF24] px-3 py-1 rounded-full">
-                        <RollbackIcon />
-                        REVERTED
-                      </span>
-                    )}
-                  </div>
+                const revertStatus = isRollbackEligible
+                  ? parseRevertStatus(e?.remarks) ??
+                    (timeLine[index - 1]?.status as PackageStatusEnum)
+                  : undefined;
+
+                return {
+                  color: "green",
+                  ...(isReverted && {
+                    dot: (
+                      <div className="w-2.5 h-2.5 rounded-full border-[3px] border-[#FBBF24] bg-white translate-x-[22px] mt-10" />
+                    ),
+                    className: "[&_.ant-timeline-item-tail]:hidden",
+                    style: { paddingLeft: 0, marginLeft: "-20px" },
+                  }),
+                  children: (
+                    <div
+                      className={`flex min-w-0 flex-col gap-2 pb-1 ${
+                        isReverted
+                          ? "bg-[#FFFBEB80] border border-dashed border-[#FBBF24] min-h-[116px] rounded-xl p-4"
+                          : ""
+                      }`}
+                    >
+                      <div className={"flex items-center justify-between w-full"}>
+                        <div className={"flex items-center gap-2"}>
+                          <span className={"text-black"}>{capitalizeFirstLetter(e?.status)}</span>
+                          {!isUser && !viewableOnly && (
+                            <EditTimeLineModal
+                              orderDetails={details}
+                              timelineDetails={e}
+                              getDetailsHandler={getDetailsHandler}
+                              isFirstEligible={isRollbackEligible}
+                              currentStatus={e?.status as PackageStatusEnum}
+                              revertStatus={revertStatus}
+                            />
+                          )}
+                        </div>
+                        {isReverted && (
+                          <span className="flex items-center gap-1 text-xs font-semibold text-[#FBBF24] border border-[#FBBF24] px-3 py-1 rounded-full">
+                            <RollbackIcon />
+                            REVERTED
+                          </span>
+                        )}
+                      </div>
 
                       <div className={"flex min-w-0 flex-col gap-1 text-sm"}>
                         <span className={"break-all text-sm font-semibold text-ash-600"}>
@@ -281,7 +255,7 @@ const EditTimeLineModal = ({
   getDetailsHandler?: any;
   isFirstEligible?: boolean;
   currentStatus: PackageStatusEnum;
-  revertStatus: PackageStatusEnum;
+  revertStatus?: PackageStatusEnum;
 }) => {
   const [isOpen, setOpen] = useState(false);
   const [isRollback, setIsRollback] = useState(false);
@@ -308,10 +282,11 @@ const EditTimeLineModal = ({
   };
   return (
     <div
-        className={"flex items-center gap-4 cursor-pointer text-ash-500 transition-colors hover:text-primary"}
-       >
-      <EditIcon onClick={() => setOpen(true)}
-      />
+      className={
+        "flex items-center gap-4 cursor-pointer text-ash-500 transition-colors hover:text-primary"
+      }
+    >
+      <EditIcon onClick={() => setOpen(true)} />
       {isOpen && (
         <MyModal title={"Edit Timeline"} onCancel={() => setOpen(false)}>
           <Formik
@@ -394,9 +369,11 @@ const EditTimeLineModal = ({
                       </span>
                       <div className="flex flex-col items-start gap-1">
                         <span className="text-sm text-[#EC5B13B2] mt-1">New Status</span>
-                        <span className="text-base font-semibold leading-4">
-                          {capitalizeFirstLetter(revertStatus)}
-                        </span>
+                        {revertStatus && (
+                          <span className="text-base font-semibold leading-4">
+                            {capitalizeFirstLetter(revertStatus)}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
