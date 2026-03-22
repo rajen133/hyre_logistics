@@ -24,6 +24,7 @@ import {
 } from "interfaces";
 import {
   ConsigneeForm,
+  DeliveryDescriptionField,
   ManageConsigneeDetails,
   PickupDetailsForm,
   SourceDestinationCountryForm,
@@ -300,7 +301,11 @@ function BiddingList({
   return (
     <div className="relative flex h-full flex-col gap-2 overflow-y-scroll hide-scrollbar">
       <span className={"font-bold text-2xl"}>Choose Courier Company</span>
-      <div className={`flex h-full flex-col gap-2 overflow-y-scroll ${selectedBid ? "pb-6" : ""}`}>
+      <div
+        className={`flex h-full flex-col gap-2 overflow-y-scroll ${
+          selectedBid ? "pb-[220px] sm:pb-6" : ""
+        }`}
+      >
         {isBiddingLoading ? (
           new Array(5).fill("").map((e, key) => {
             return <VendorCard key={key} isLoading />;
@@ -425,13 +430,12 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
       <span className={"font-bold text-xl"}>Get a delivery</span>
       <div className={"flex flex-col gap-2"}>
         <SourceDestinationCountryForm onlyCountry />
-        <MyInput
-          label={"What to deliver"}
-          name="itemsCustomer.0.description"
-          inputType="text-area"
-          placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
-          isRequired
-        />
+        <div className="flex flex-col gap-2">
+          <span className="font-medium text-sm">
+            What to deliver <span className="text-red-500">*</span>
+          </span>
+          <DeliveryDescriptionField />
+        </div>
         <MyInput
           name="itemsCustomer.0.weight"
           inputType="number"
@@ -632,7 +636,7 @@ function SelectedBidCard({
 }) {
   const hasRestricted = restrictedGroups?.length > 0;
   return (
-    <div className="sticky bottom-0 z-10 mt-2 rounded-2xl border border-ash-50 bg-white/95 p-5 shadow-lg backdrop-blur-sm">
+    <div className="fixed bottom-4 left-4 right-4 z-20 rounded-2xl border border-ash-50 bg-white/95 p-5 shadow-lg backdrop-blur-sm sm:sticky sm:bottom-0 sm:left-auto sm:right-auto sm:mt-2">
       <span className={"text-xs text-red-500"}>
         *Displayed price is an estimate. Final price will be confirmed after vendor approval.
       </span>
