@@ -9,6 +9,7 @@ type CourierRateRateTableProps = {
   rateSlab: ICourierRateCharge[];
   insert: (index: number, value: ICourierRateCharge) => void;
   remove: (index: number) => void;
+  containerClassName?: string;
 };
 
 const CourierRateRateTable = ({
@@ -17,6 +18,7 @@ const CourierRateRateTable = ({
   rateSlab,
   insert,
   remove,
+  containerClassName,
 }: CourierRateRateTableProps) => {
   const formIndexName = parentFieldName;
   const Headers = [
@@ -31,7 +33,7 @@ const CourierRateRateTable = ({
   ];
   return useMemo(() => {
     return (
-      <div className="h-[40vh] overflow-scroll">
+      <div className={containerClassName || "h-[40vh] overflow-scroll"}>
         <MyVirtualizeTable
           data={rateSlab}
           headers={Headers}
@@ -121,7 +123,7 @@ const CourierRateRateTable = ({
         />
       </div>
     );
-  }, [rateSlab?.length, parentFieldName]);
+  }, [containerClassName, parentFieldName, rateSlab?.length, viewOnly]);
 };
 
 export default CourierRateRateTable;

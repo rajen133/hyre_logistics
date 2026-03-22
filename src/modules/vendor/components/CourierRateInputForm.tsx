@@ -6,6 +6,7 @@ import { getDeliveryTypeOptions, getRestrictedGroupOptions } from "utils";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
 import CourierRateRateTable from "./CourierRateRateTable";
 import RestrictedItemsDrawerTrigger from "./RestrictedItemsDrawerTrigger";
+import CourierRateRateSlabModalTrigger from "./CourierRateRateSlabModalTrigger";
 
 type CourierRateInputFormProps = {
   countryIndex: string;
@@ -137,14 +138,6 @@ const CourierRateInputForm = ({
               placeholder="Max"
               integerOnly
             />
-            <MyInput
-              inputType="number"
-              disabled={viewOnly}
-              name={`${formIndexName}.perPackageMaxWeight`}
-              label="Max. weight per package (KG)"
-              isRequired
-              placeholder="eg: 20 KG"
-            />
           </div>
         </div>
         <div className="flex flex-col gap-2">
@@ -164,10 +157,26 @@ const CourierRateInputForm = ({
             placeholder="Select restricted groups"
           />
         </div>
+        <MyInput
+          inputType="number"
+          disabled={viewOnly}
+          name={`${formIndexName}.perPackageMaxWeight`}
+          label="Max. weight per package (KG)"
+          isRequired
+          placeholder="eg: 20 KG"
+        />
       </div>
 
       <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
-        <span className="text-[1rem] font-bold">Rate Slab</span>
+        <div className="flex items-center justify-between gap-3 pr-2">
+          <span className="text-[1rem] font-bold">Rate Slab</span>
+          <CourierRateRateSlabModalTrigger
+            parentFieldName={formIndexName}
+            rateSlab={selectedDeliveryDetail?.rateSlab || []}
+            allowEdit={!viewOnly}
+            title="Rate Slab"
+          />
+        </div>
         <FieldArray name={`${formIndexName}.rateSlab`}>
           {({ insert, remove }) => {
             return (
