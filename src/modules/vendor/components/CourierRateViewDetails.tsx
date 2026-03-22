@@ -40,8 +40,9 @@ const CourierRateViewDetails = ({
       .filter(Boolean)
       .join(", ");
   }, [restrictedGroupObject, selectedDeliveryDetail?.restrictedGroupIds]);
-  const restrictedGroupIds =
-    (selectedDeliveryDetail?.restrictedGroupIds || [])?.filter(Boolean) || [];
+  const restrictedGroupIds = Array.isArray(selectedDeliveryDetail?.restrictedGroupIds)
+    ? selectedDeliveryDetail.restrictedGroupIds.filter(Boolean)
+    : [];
 
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">

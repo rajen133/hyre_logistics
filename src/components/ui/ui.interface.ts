@@ -31,6 +31,7 @@ export interface IInput extends FormikInputType {
     | "phone";
   phoneCountry?: CountryType;
   options?: ISelectOption[];
+  multiple?: boolean;
   addonBefore?: React.ReactNode;
   addonAfter?: string;
   disabled?: boolean;

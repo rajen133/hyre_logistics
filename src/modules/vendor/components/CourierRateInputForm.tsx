@@ -77,8 +77,9 @@ const CourierRateInputForm = ({
     () => getRestrictedGroupOptions(restrictedGroups),
     [restrictedGroups]
   );
-  const restrictedGroupIds =
-    (selectedDeliveryDetail?.restrictedGroupIds || [])?.filter(Boolean) || [];
+  const restrictedGroupIds = Array.isArray(selectedDeliveryDetail?.restrictedGroupIds)
+    ? selectedDeliveryDetail.restrictedGroupIds.filter(Boolean)
+    : [];
 
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">
@@ -159,6 +160,7 @@ const CourierRateInputForm = ({
           <MyInput
             inputType="select"
             name={`${formIndexName}.restrictedGroupIds`}
+            multiple
             disabled={viewOnly}
             options={restrictedGroupOptions}
             placeholder="Select restricted groups"
