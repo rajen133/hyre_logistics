@@ -50,12 +50,14 @@ export const getCarrierOptions = (options: CarrierInterface[]): ISelectOption[] 
   });
 };
 export const getRestrictedGroupOptions = (options: IRestrictedGroup[]): ISelectOption[] => {
-  return options?.map((e) => {
-    return {
-      label: e?.name,
-      value: e?._id,
-    };
-  });
+  return options
+    ?.filter((e) => e?.isActive !== false)
+    ?.map((e) => {
+      return {
+        label: e?.name,
+        value: e?._id,
+      };
+    });
 };
 export const getOrderStatusOptions = (): ISelectOption[] => {
   return Object.values(PackageStatusEnum)?.map((value) => {

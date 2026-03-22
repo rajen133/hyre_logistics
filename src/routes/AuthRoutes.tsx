@@ -14,7 +14,7 @@ import {
 } from "../modules";
 import { useAppContext } from "context";
 import { PageLinks } from "constant";
-import { MyLoader, NotFoundComponent } from "components";
+import { NotFoundComponent } from "components";
 import { AnimatePresence } from "framer-motion";
 
 export default function AuthRoute() {
@@ -47,7 +47,7 @@ function PrivateRouteComponent() {
   const waybill = pathname.includes(PageLinks.activity.waybillDetails);
 
   const canAccess = waybill || isAuthenticated;
-  if (isAuthenticating) return <MyLoader />;
+  if (isAuthenticating) return null;
   return canAccess ? <Outlet /> : <Navigate to={PageLinks.auth.login} replace />;
 }
 
@@ -61,7 +61,7 @@ function PublicRouteComponent() {
       });
     }
   }, [isAuthenticated]);
-  if (isAuthenticating) return <MyLoader />;
+  if (isAuthenticating) return null;
 
-  return !isAuthenticated ? <Outlet /> : <MyLoader />;
+  return !isAuthenticated ? <Outlet /> : null;
 }
