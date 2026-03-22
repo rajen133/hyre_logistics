@@ -10,6 +10,7 @@ export interface ICourierDeliveryRateForm {
   estimatedDeliveryTimeMax: number;
   perPackageMaxWeight: number;
   isNew?: boolean;
+  isActive?: boolean;
   benefits?: string[];
   rateSlab: ICourierRateCharge[];
   restrictedGroupIds?: string[];

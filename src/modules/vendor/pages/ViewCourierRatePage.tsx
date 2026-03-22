@@ -14,8 +14,6 @@ import { createCourierRateSubmitHandler } from "./courierRateSubmit";
 function ViewCourierRatePage() {
   const { currentVendorId, isVendor } = useAuthorization();
   const { editHandler } = useContext(CourierRateContext);
-  const navigate = useNavigate();
-  const location = useLocation();
   const confirmUpdate = () =>
     new Promise<boolean>((resolve) => {
       Modal.confirm({
@@ -39,28 +37,16 @@ function ViewCourierRatePage() {
       })}
       onSubmit={onSubmit}
     >
-      <PageTemplate
-        backLink={PageLinks.dashboard.more}
-        title={"Manage Courier Rate"}
-        titleRightChildren={
-          !isVendor ? (
-            <CourierRateViewActions
-              onEdit={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
-            />
-          ) : undefined
-        }
-      >
-        <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-          <CourierRateViewContent />
-        </Form>
-      </PageTemplate>
+      <CourierRateViewLayout isVendor={isVendor} />
     </Formik>
   );
 }
 
 export default ViewCourierRatePage;
 
-const CourierRateViewActions = ({ onEdit }: { onEdit: () => void }) => {
+const CourierRateViewLayout = ({ isVendor }: { isVendor: boolean }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { values } = useFormikContext<ICourierRateForm>();
   const selectedCountry = values?.country?.[
     values?.selectedCountryIndex
@@ -69,8 +55,24 @@ const CourierRateViewActions = ({ onEdit }: { onEdit: () => void }) => {
   const canEdit =
     values?.mode === "view" && !!selectedCountry && !!selectedDelivery && !selectedDelivery?.isNew;
 
-  if (!canEdit) return null;
-  return <MyButton name="Edit Rate" onClick={onEdit} />;
+  return (
+    <PageTemplate
+      backLink={PageLinks.dashboard.more}
+      title={"Manage Courier Rate"}
+      titleInlineChildren={
+        !isVendor && canEdit ? (
+          <MyButton
+            name="Edit Rate"
+            onClick={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
+          />
+        ) : undefined
+      }
+    >
+      <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
+        <CourierRateViewContent />
+      </Form>
+    </PageTemplate>
+  );
 };
 
 const CourierRateViewContent = () => {

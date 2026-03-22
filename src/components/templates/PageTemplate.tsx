@@ -8,6 +8,7 @@ interface IProps {
   breadcrumb?: { name: string; path?: string }[];
   haveActiveInactiveSwitch?: boolean;
   backLink?: string;
+  titleInlineChildren?: React.ReactNode;
   titleRightChildren?: React.ReactElement;
   titleExtra?: React.ReactElement;
   children: React.ReactNode;
@@ -16,6 +17,7 @@ interface IProps {
   transparentPage?: boolean;
 }
 function PageTemplate({
+  titleInlineChildren,
   titleRightChildren,
   titleExtra,
   title,
@@ -35,16 +37,19 @@ function PageTemplate({
       {(title || backLink) && (
         <div className="flex flex-col gap-3 select-none">
           {/* ROW 1 */}
-          <div className="flex items-center gap-4">
-            {backLink && (
-              <div
-                onClick={() => navigate(backLink)}
-                className="cursor-pointer hover:bg-gray-100 p-1 rounded-full"
-              >
-                <BackIcon className="text-[25px] text-black" />
-              </div>
-            )}
-            <span className="font-bold text-[20px]">{title}</span>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {backLink && (
+                <div
+                  onClick={() => navigate(backLink)}
+                  className="cursor-pointer hover:bg-gray-100 p-1 rounded-full"
+                >
+                  <BackIcon className="text-[25px] text-black" />
+                </div>
+              )}
+              <span className="font-bold text-[20px]">{title}</span>
+            </div>
+            {titleInlineChildren}
           </div>
 
           {/* ROW 2 */}
