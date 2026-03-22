@@ -10,6 +10,7 @@ interface IProps {
   backLink?: string;
   titleInlineChildren?: React.ReactNode;
   titleRightChildren?: React.ReactElement;
+  inlineRightChildren?: React.ReactElement;
   titleExtra?: React.ReactElement;
   children: React.ReactNode;
   showNav?: boolean;
@@ -19,6 +20,7 @@ interface IProps {
 function PageTemplate({
   titleInlineChildren,
   titleRightChildren,
+  inlineRightChildren,
   titleExtra,
   title,
   haveActiveInactiveSwitch,
@@ -49,7 +51,7 @@ function PageTemplate({
               )}
               <span className="font-bold text-[20px]">{title}</span>
             </div>
-            {titleInlineChildren}
+            {inlineRightChildren}
           </div>
 
           {/* ROW 2 */}
