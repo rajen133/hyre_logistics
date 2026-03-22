@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { IoTimeOutline } from "react-icons/io5";
 import { MdOutlineInventory2, MdOutlineLocalShipping } from "react-icons/md";
 import { useQueryParams } from "hooks";
+import { ViewFile } from "components";
 import "./ActiveShipmentMobileCard.css";
 import { IHomeActiveShipment } from "../helpers";
 import {
@@ -25,13 +26,16 @@ function ActiveShipmentMobileCard({ shipment }: { shipment: IHomeActiveShipment 
     : MdOutlineLocalShipping;
   const vendorVisual = shipment.vendor?.logo || shipment.vendor?.displayPicture;
   const [hasVisualError, setHasVisualError] = useState(false);
-  const canRenderVendorImage =
-    !!vendorVisual && /^https?:\/\//i.test(vendorVisual) && !hasVisualError;
+  const canRenderVendorImage = !!vendorVisual && !hasVisualError;
   const isPendingShipment = isPendingActiveShipment(shipment.status);
   const isReviewingShipment = isReviewingActiveShipment(shipment.status);
   const isAcceptedShipment = isAcceptedActiveShipment(shipment.status);
   const showProgress = !isPendingShipment && progress > 0;
   const shouldAnimateProgress = showProgress && !isPendingShipment;
+
+  useEffect(() => {
+    setHasVisualError(false);
+  }, [vendorVisual]);
 
   return (
     <button
@@ -47,11 +51,11 @@ function ActiveShipmentMobileCard({ shipment }: { shipment: IHomeActiveShipment 
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
             {canRenderVendorImage ? (
-              <img
-                src={vendorVisual}
-                alt={shipment.vendor?.name || "vendor"}
-                className="h-10 w-10 rounded-lg object-cover"
+              <ViewFile
+                name={[vendorVisual]}
+                canPreview={false}
                 onError={() => setHasVisualError(true)}
+                className="!h-10 !w-10 !min-h-10 !min-w-10 !max-h-10 !max-w-10 rounded-lg object-cover"
               />
             ) : (
               <DefaultIcon className="text-[22px]" />
