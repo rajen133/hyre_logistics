@@ -105,10 +105,8 @@ function AuthContextProvider() {
     },
     async googleSignInHandler(payload: any, cb: ICallbackFunction) {
       try {
-        await withLoading(async () => {
-          const res = await getPublicApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
-          window.location.replace(res?.data);
-        });
+        const res = await getPublicApi(ApiUrl.auth.get_googleLogin(payload?.userType), payload);
+        window.location.replace(res?.data);
       } catch (err) {
         let message = err?.message;
         if (err?.data?.length > 0) {

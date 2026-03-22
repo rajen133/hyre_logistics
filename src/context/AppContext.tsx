@@ -182,6 +182,7 @@ function AppContextProvider({ children }) {
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
+        clearVendorDomainSession();
         Handlers?.setAuthenticated(false);
       }
     },

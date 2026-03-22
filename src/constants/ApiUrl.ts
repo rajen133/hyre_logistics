@@ -177,6 +177,7 @@ export default {
       `/api/v1/activity/apply-coupon/${activityID}/${couponID}`,
     put_timeline: (activityID: string, timelineId: string) =>
       `/api/v1/package/timeline-remarks/${activityID}/${timelineId}`,
+    post_rollback: (packageID: string) => `/api/v1/package/rollback-status/${packageID}`,
     delete_revokeCoupon: (activityID: string) => `/api/v1/activity/revoke-coupon/${activityID}`,
   },
   notifications: {

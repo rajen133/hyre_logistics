@@ -14,7 +14,7 @@ function MyModal({ title, children, onCancel, width, ...rest }: IProps) {
       open
       width={width}
       closable={typeof onCancel === "function"}
-      footer={null}
+      footer={rest.onOk ? undefined : null}
       title={title}
       onCancel={(e) => onCancel?.(e)}
       {...rest}

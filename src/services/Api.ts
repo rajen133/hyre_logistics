@@ -6,7 +6,7 @@ import axios, {
   AxiosResponse,
 } from "axios";
 import { BASE_URL } from "configs";
-import { getCsrfToken, hasSessionHint } from "utils";
+import { getAuthSurfaceHeaderValue, getCsrfToken } from "utils";
 
 type TokenType = "access" | "refresh";
 
@@ -16,6 +16,7 @@ function Api() {
   const REQUEST_TIMEOUT_MS = 20_000;
   const REFRESH_TOKEN_URL = "/api/v1/user/refresh-access-token";
   const LOGOUT_URL = "/api/v1/user/logout";
+  const AUTH_SURFACE_HEADER_NAME = "X-Auth-Surface";
 
   let refreshInFlight: Promise<void> | null = null;
   let sessionResetInFlight: Promise<void> | null = null;
@@ -63,11 +64,13 @@ function Api() {
 
   const refreshAccessToken = async (): Promise<void> => {
     const csrfToken = getCsrfToken();
+    const authSurface = getAuthSurfaceHeaderValue();
     await axios.get(`${BASE_URL}${REFRESH_TOKEN_URL}`, {
       withCredentials: true,
       timeout: REQUEST_TIMEOUT_MS,
       headers: {
         Accept: "application/json",
+        [AUTH_SURFACE_HEADER_NAME]: authSurface,
         ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
       },
     });
@@ -84,12 +87,14 @@ function Api() {
 
   const resetSession = async (): Promise<void> => {
     const csrfToken = getCsrfToken();
+    const authSurface = getAuthSurfaceHeaderValue();
     await axios
       .delete(`${BASE_URL}${LOGOUT_URL}`, {
         withCredentials: true,
         timeout: REQUEST_TIMEOUT_MS,
         headers: {
           Accept: "application/json",
+          [AUTH_SURFACE_HEADER_NAME]: authSurface,
           ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
         },
       })
@@ -114,7 +119,6 @@ function Api() {
 
     if (
       error.response?.status === 401 &&
-      hasSessionHint() &&
       errorConfig.withCredentials !== false &&
       !errorConfig._retry &&
       !isAuthPath
@@ -166,12 +170,20 @@ function Api() {
 
     if (withCsrfHeader) {
       client.interceptors.request.use((config) => {
+        const headers = AxiosHeaders.from(config.headers);
+        headers.set(AUTH_SURFACE_HEADER_NAME, getAuthSurfaceHeaderValue());
         const csrfToken = getCsrfToken();
         if (csrfToken) {
-          const headers = AxiosHeaders.from(config.headers);
           headers.set("X-CSRF-Token", csrfToken);
-          config.headers = headers;
         }
+        config.headers = headers;
+        return config;
+      });
+    } else {
+      client.interceptors.request.use((config) => {
+        const headers = AxiosHeaders.from(config.headers);
+        headers.set(AUTH_SURFACE_HEADER_NAME, getAuthSurfaceHeaderValue());
+        config.headers = headers;
         return config;
       });
     }
