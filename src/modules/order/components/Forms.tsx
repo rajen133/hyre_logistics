@@ -543,6 +543,10 @@ const VendorPackageTable = ({ insert, remove }) => {
 
 export function InvoiceForm() {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
+  const {
+    options: { commodity },
+  } = useContext(OptionContext);
+  const commodityMap = useMemo(() => new Map(commodity?.map((c) => [c._id, c.name])), [commodity]);
   const copyPackageItems = async () => {
     let count = 1;
     const newInvoiceItems: IPackageInvoiceItem[] =
@@ -550,7 +554,9 @@ export function InvoiceForm() {
         const mappedCommodityLabels =
           item?.commodity
             ?.map((commodityItem) =>
-              typeof commodityItem === "string" ? commodityItem : commodityItem?.name
+              typeof commodityItem === "string"
+                ? commodityMap.get(commodityItem) ?? commodityItem
+                : commodityItem?.name
             )
             .filter(Boolean) || [];
 
