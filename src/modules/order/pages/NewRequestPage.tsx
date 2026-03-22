@@ -36,6 +36,38 @@ import { ApiUrl, PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 import { Api } from "services";
 
+function FormContent({
+  isSearched,
+  setSearched,
+  selectedRateId,
+  setSelectedRateId,
+}: {
+  isSearched: boolean;
+  setSearched: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedRateId: string | null;
+  setSelectedRateId: React.Dispatch<React.SetStateAction<string | null>>;
+}) {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  return (
+    <Form
+      className={
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full overflow-y-scroll hide-scrollbar sm:gap-10 gap-5"
+      }
+    >
+      <div className={""}>
+        <OrderDetails isSearched={isSearched} setSearch={setSearched} />
+      </div>
+      {isSearched && values.itemsCustomer?.[0]?.weight > 0 && (
+        <BiddingList
+          isSearched={isSearched}
+          selectedRateId={selectedRateId}
+          setSelectedRateId={setSelectedRateId}
+        />
+      )}
+    </Form>
+  );
+}
+
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
@@ -60,6 +92,7 @@ function NewRequestPage() {
       },
     });
   };
+
   return (
     <PageTemplate backLink={isSmScreen && PageLinks.dashboard.list}>
       <Formik
@@ -75,22 +108,12 @@ function NewRequestPage() {
         validationSchema={OrderFormik.validationSchema}
         onSubmit={onSubmit}
       >
-        <Form
-          className={
-            "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full overflow-y-scroll hide-scrollbar sm:gap-10 gap-5"
-          }
-        >
-          <div className={""}>
-            <OrderDetails isSearched={isSearched} setSearch={setSearched} />
-          </div>
-          {isSearched && (
-            <BiddingList
-              isSearched={isSearched}
-              selectedRateId={selectedRateId}
-              setSelectedRateId={setSelectedRateId}
-            />
-          )}
-        </Form>
+        <FormContent
+          isSearched={isSearched}
+          setSearched={setSearched}
+          selectedRateId={selectedRateId}
+          setSelectedRateId={setSelectedRateId}
+        />
       </Formik>
     </PageTemplate>
   );
@@ -199,12 +222,9 @@ function BiddingList({
   };
 
   useEffect(() => {
-    if (isSearched) {
-      getBiddingHandler(
-        values?.sourceCountry,
-        values?.destinationCountry,
-        values?.itemsCustomer?.[0]?.weight
-      );
+    const weight = values?.itemsCustomer?.[0]?.weight;
+    if (isSearched && weight > 0) {
+      getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
     }
   }, [
     isSearched,
@@ -389,47 +409,17 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
 function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSearch?: any }) {
   const { getBiddingHandler } = useContext(OrderContext);
   const { values } = useFormikContext<IUserPackageOrderPayload>();
-  const [, setSearchParams] = useSearchParams();
 
-  const updateSearchParams = (updates: Record<string, string | null | undefined>) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        Object.entries(updates).forEach(([key, value]) => {
-          if (!value) {
-            next.delete(key);
-          } else {
-            next.set(key, value);
-          }
-        });
-        if (next.toString() === prev.toString()) {
-          return prev;
-        }
-        return next;
-      },
-      { replace: true }
-    );
-  };
+  const weight = values?.itemsCustomer?.[0]?.weight;
 
   const onSearch = async () => {
+    if (!weight || weight <= 0) return;
     setSearch(true);
-    await getBiddingHandler(
-      values?.sourceCountry,
-      values?.destinationCountry,
-      values?.itemsCustomer?.[0]?.weight
-    );
+    await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
   };
   const canSearch =
-    values?.itemsCustomer?.length > 0 &&
-    values?.itemsCustomer?.[0]?.description &&
-    values?.itemsCustomer?.[0]?.weight;
+    values?.itemsCustomer?.length > 0 && values?.itemsCustomer?.[0]?.description && weight;
 
-  // useEffect(() => {
-  //   updateSearchParams({
-  //     [QueryNames.SOURCE]: values?.sourceCountry || null,
-  //     [QueryNames.DESTINATION]: values?.destinationCountry || null,
-  //   });
-  // }, [values?.sourceCountry, values?.destinationCountry]);
   return (
     <div className={"flex flex-col gap-4"}>
       {/*  selection of country and weight*/}
