@@ -22,6 +22,8 @@ const REFRESH_COOKIE_NAME = "hyre_rt";
 const CSRF_COOKIE_NAME = "hyre_csrf";
 const VENDOR_SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
+// TODO(auth): remove this temporary override once app/admin/vendor auth surfaces are separated again.
+const TEMP_SHARED_APP_LOGIN_HOSTS = new Set(["app.hyre.com.np"]);
 const VENDOR_AUTH_USER_TYPE: SupportedAuthUserType = "vendor:international_cargo";
 
 const MODE_DEFAULT_USER_TYPE: Partial<Record<DomainLoginMode, SupportedAuthUserType>> = {
@@ -45,6 +47,11 @@ const isBrowser = (): boolean => typeof window !== "undefined";
 
 const getRuntimeHostname = (hostname?: string): string =>
   (hostname || (isBrowser() ? window.location.hostname : "")).toLowerCase();
+
+const isTemporarySharedAppLoginHost = (hostname?: string): boolean => {
+  const host = getRuntimeHostname(hostname);
+  return TEMP_SHARED_APP_LOGIN_HOSTS.has(host);
+};
 
 const getSessionValue = (key: string): string | null => {
   if (!isBrowser()) return null;
@@ -136,14 +143,17 @@ export const resolveAuthMode = (input?: {
 }): AuthModeResolution => {
   const context = getDomainHostContext(input?.hostname);
   const queryUserType = normalizeQueryUserType(input?.queryUserType);
+  const allowAllRolesOnAppHost =
+    context.mode === "app" && isTemporarySharedAppLoginHost(input?.hostname);
   const forcedMode = normalizeMode(import.meta.env.VITE_AUTH_MODE as string | undefined);
-  const defaultUserType = MODE_DEFAULT_USER_TYPE[context.mode];
+  const defaultUserType = allowAllRolesOnAppHost ? undefined : MODE_DEFAULT_USER_TYPE[context.mode];
   const userType: SupportedAuthUserType = defaultUserType || queryUserType || "user";
 
   const isRoleLocked =
-    (Boolean(forcedMode) && forcedMode !== "unknown") ||
-    context.mode === "admin" ||
-    context.mode === "app";
+    !allowAllRolesOnAppHost &&
+    ((Boolean(forcedMode) && forcedMode !== "unknown") ||
+      context.mode === "admin" ||
+      context.mode === "app");
   return {
     context,
     mode: context.mode,
@@ -184,6 +194,9 @@ export const getDomainUserTypeValidationError = (
   mode: DomainLoginMode,
   userType: unknown
 ): string | null => {
+  if (mode === "app" && isTemporarySharedAppLoginHost()) {
+    return null;
+  }
   if (mode === "vendor" && !isVendorUserType(userType)) {
     return DOMAIN_USER_TYPE_ERRORS.vendor ?? "Invalid login domain.";
   }
