@@ -40,10 +40,11 @@ function MyInput({
   onChange,
   allowHalfStepOnly,
   allowClear = true,
+  hideErrorState,
   ...props
 }: IInput) {
   const [field, meta, helpers] = useField(props);
-  const isError = meta.touched && typeof meta?.error === "string";
+  const isError = !hideErrorState && meta.touched && typeof meta?.error === "string";
   const { values } = useFormikContext<{
     serviceProvider: LoadWalletServiceProvider;
   }>();
