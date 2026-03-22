@@ -107,7 +107,7 @@ function ActivityDetailsPage() {
           )}
         </div>
       }
-      titleRightChildren={
+      inlineRightChildren={
         <MyButton
           iconType={AppIconType.SUPPORT}
           size={"large"}
