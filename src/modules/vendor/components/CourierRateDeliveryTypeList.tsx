@@ -1,8 +1,9 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useFormikContext } from "formik";
 import { Tooltip } from "antd";
 import { CourierIcon, MyMoreOption, ViewFile } from "components";
 import { OptionContext } from "context";
+import { useAppContext } from "context/AppContext";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik } from "../helpers";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
@@ -31,11 +32,20 @@ const DeliveryTypeComponent = ({
     options: { carriers },
     optionObject: { deliveryTypeObject },
   } = useContext(OptionContext);
-  const { deleteHandler, getListHandler } = useContext(CourierRateContext);
+  const { deleteHandler, getListHandler, toggleVisibility } = useContext(CourierRateContext);
+  const {
+    handler: { setError },
+  } = useAppContext();
   const AddIcon = getIconsHandler(AppIconType.ADD);
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const [cloneRate, setCloneRate] = useState<string | undefined>(undefined);
+  const [pendingRateId, setPendingRateId] = useState<string | undefined>(undefined);
   const selectedCountry = values?.country?.[countryIndex] as ICountryShippingRateForm;
+  const inactiveDelivery = useMemo(
+    () => delivery?.filter((item) => item?.isActive === false),
+    [delivery]
+  );
+  const [isInactiveCollapsed, setIsInactiveCollapsed] = useState(inactiveDelivery.length > 2);
 
   const onAddDelivery = async () => {
     const deliveryType = [
@@ -67,83 +77,165 @@ const DeliveryTypeComponent = ({
     }
   };
 
+  useEffect(() => {
+    if (inactiveDelivery.length === 0) {
+      setIsInactiveCollapsed(false);
+      return;
+    }
+    const selectedItem = delivery?.[Number(selectedDeliveryType)];
+    if (selectedItem?.isActive === false) {
+      setIsInactiveCollapsed(false);
+      return;
+    }
+    setIsInactiveCollapsed(inactiveDelivery.length > 2);
+  }, [inactiveDelivery.length, selectedDeliveryType, delivery]);
+
+  const getDeliveryName = (item: ICourierDeliveryRateForm, index: number) =>
+    item?.deliveryType ? deliveryTypeObject?.[item?.deliveryType]?.name : `New ${index + 1}`;
+
+  const onToggleVisibility = async (item: ICourierDeliveryRateForm) => {
+    if (!item?._id || pendingRateId === item?._id) return;
+    setPendingRateId(item?._id);
+    await toggleVisibility?.(item?._id, item?.isActive === false ? "on" : "off", {
+      onSuccess: async () => {
+        if (item?.isActive !== false) {
+          setIsInactiveCollapsed(false);
+        }
+        await getListHandler({ vendor: values?.vendor });
+      },
+      onError: async (error: any) => {
+        const message =
+          error?.data?.[0] || error?.message || error?.response?.data?.message || undefined;
+        if (!message) {
+          setError("Failed to update visibility");
+        }
+      },
+    });
+    setPendingRateId(undefined);
+  };
+
+  const renderDeliveryItem = (item: ICourierDeliveryRateForm, key: number, muted?: boolean) => {
+    const isSelected = String(key) == selectedDeliveryType;
+    const carrier = carriers?.find((carrierItem) => carrierItem?._id === item?.carrierId);
+    const carrierName = carrier?.name;
+    const isPending = pendingRateId === item?._id;
+
+    return (
+      <div
+        className={`flex items-center justify-between ${
+          muted ? "bg-gray-50 opacity-50 rounded-sm" : ""
+        } ${allowManage === false ? "opacity-60 cursor-not-allowed" : "cursor-pointer"} ${
+          isSelected ? "text-blue-500" : ""
+        }`}
+        key={key}
+        onClick={() => {
+          if (allowManage === false) return;
+          selectDeliveryType(String(key), item?.isNew);
+        }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="truncate">{getDeliveryName(item, key)}</span>
+          {carrierName && (
+            <Tooltip title={carrierName} placement="top">
+              <span className="inline-flex items-center justify-center h-5 w-5 rounded-full border border-gray-200 bg-gray-50 overflow-hidden">
+                {carrier?.logo ? (
+                  <ViewFile
+                    className="h-full w-full object-cover"
+                    name={[carrier?.logo]}
+                    canPreview={false}
+                  />
+                ) : (
+                  <CourierIcon />
+                )}
+              </span>
+            </Tooltip>
+          )}
+          {item?.isActive === false && (
+            <span className="text-[11px] font-medium text-gray-500 border border-gray-200 rounded-full px-2 py-0.5">
+              Inactive
+            </span>
+          )}
+        </div>
+        {item?.isNew && allowManage ? (
+          <div
+            onClick={async (event) => {
+              event?.stopPropagation();
+              await onDeleteCountry(key);
+            }}
+            className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
+          >
+            <DeleteIcon className={"text-gray-500"} />
+          </div>
+        ) : (
+          allowManage && (
+            <MyMoreOption
+              items={[
+                {
+                  label: isPending
+                    ? "Updating..."
+                    : item?.isActive === false
+                      ? "Mark as Active"
+                      : "Mark as Inactive",
+                  onClick: async () => {
+                    if (isPending) return;
+                    await onToggleVisibility(item);
+                  },
+                },
+                {
+                  label: "Clone",
+                  onClick: () => {
+                    if (isPending) return;
+                    setCloneRate(item?._id);
+                  },
+                },
+                {
+                  label: "Delete",
+                  color: "red",
+                  onClick: async () => {
+                    if (isPending) return;
+                    await deleteHandler(item?._id, {
+                      onSuccess: async () => {
+                        await getListHandler({ vendor: values?.vendor });
+                      },
+                    });
+                  },
+                },
+              ]}
+            />
+          )
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className={"flex flex-col gap-2 bg-white rounded-md overflow-hidden"}>
       <div className={"text-sm border-b p-2 bg-black text-white"}>Delivery Type</div>
       <div className={"flex flex-col gap-2 px-2"}>
-        {delivery?.map((e, key) => {
-          const isSelected = String(key) == selectedDeliveryType;
-          const carrier = carriers?.find((item) => item?._id === e?.carrierId);
-          const carrierName = carrier?.name;
-          return (
-            <div
-              className={`flex items-center justify-between ${
-                allowManage === false ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
-              } ${isSelected ? "text-blue-500" : ""}`}
-              key={key}
-              onClick={() => {
-                if (allowManage === false) return;
-                selectDeliveryType(String(key), e?.isNew);
-              }}
+        {delivery?.map((item, key) =>
+          item?.isActive === false ? null : renderDeliveryItem(item, key, false)
+        )}
+        {inactiveDelivery.length > 0 && (
+          <div className="border border-gray-100 rounded-md bg-gray-50/60">
+            <button
+              type="button"
+              className="w-full flex items-center justify-between px-2 py-2 text-sm font-medium text-gray-600"
+              onClick={() => setIsInactiveCollapsed((prev) => !prev)}
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="truncate">
-                  {e?.deliveryType ? deliveryTypeObject?.[e?.deliveryType]?.name : `New ${key + 1}`}
-                </span>
-                {carrierName && (
-                  <Tooltip title={carrierName} placement="top">
-                    <span className="inline-flex items-center justify-center h-5 w-5 rounded-full border border-gray-200 bg-gray-50 overflow-hidden">
-                      {carrier?.logo ? (
-                        <ViewFile
-                          className="h-full w-full object-cover"
-                          name={[carrier?.logo]}
-                          canPreview={false}
-                        />
-                      ) : (
-                        <CourierIcon />
-                      )}
-                    </span>
-                  </Tooltip>
+              <span>Inactive Rates</span>
+              <span className="text-xs text-gray-500">
+                {isInactiveCollapsed ? `Show ${inactiveDelivery.length}` : "Hide"}
+              </span>
+            </button>
+            {!isInactiveCollapsed && (
+              <div className="flex flex-col gap-2 px-2 pb-2">
+                {delivery?.map((item, key) =>
+                  item?.isActive === false ? renderDeliveryItem(item, key, true) : null
                 )}
               </div>
-              {e?.isNew && allowManage ? (
-                <div
-                  onClick={async (event) => {
-                    event?.stopPropagation();
-                    await onDeleteCountry(key);
-                  }}
-                  className={"p-1 bg-gray-50 hover:bg-gray-100 rounded-sm"}
-                >
-                  <DeleteIcon className={"text-gray-500"} />
-                </div>
-              ) : (
-                allowManage && (
-                  <MyMoreOption
-                    items={[
-                      {
-                        label: "Clone",
-                        onClick: () => {
-                          setCloneRate(e?._id);
-                        },
-                      },
-                      {
-                        label: "Delete",
-                        color: "red",
-                        onClick: async () => {
-                          await deleteHandler(e?._id, {
-                            onSuccess: async () => {
-                              await getListHandler({ vendor: values?.vendor });
-                            },
-                          });
-                        },
-                      },
-                    ]}
-                  />
-                )
-              )}
-            </div>
-          );
-        })}
+            )}
+          </div>
+        )}
         {allowCreate && (
           <div
             className={`flex items-center gap-2 pb-2 border-b text-sm ${

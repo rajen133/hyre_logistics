@@ -540,7 +540,7 @@ function EditCourierRateForm({
                   />
                 </div>
               )}
-              <div className={"grid grid-cols-[250px_auto] gap-10"}>
+              <div className={"grid grid-cols-[250px_auto] items-start gap-10"}>
                 <div>
                   <DeliveryTypeComponent
                     allowCreate={canCreate && !hasNewDelivery}

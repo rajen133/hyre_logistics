@@ -1,11 +1,11 @@
 import React, { useContext, useMemo } from "react";
-import { MyVirtualizeTable } from "components";
 import { OptionContext } from "context";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
-import { CourierRateType } from "interfaces";
 import { useFormikContext } from "formik";
 import ReadOnlyField from "./ReadOnlyField";
 import RestrictedItemsDrawerTrigger from "./RestrictedItemsDrawerTrigger";
+import CourierRateRateSlabModalTrigger from "./CourierRateRateSlabModalTrigger";
+import CourierRateRateSlabViewTable from "./CourierRateRateSlabViewTable";
 
 type CourierRateViewDetailsProps = {
   countryIndex: string;
@@ -27,6 +27,7 @@ const CourierRateViewDetails = ({
   const selectedDeliveryDetail = useMemo(() => {
     return selectedCountryDetail?.delivery?.[deliveryTypeIndex] as ICourierDeliveryRateForm;
   }, [selectedCountryDetail, deliveryTypeIndex]);
+  const formIndexName = `country.${countryIndex}.delivery.${deliveryTypeIndex}`;
   const carrierName = useMemo(() => {
     return carriers?.find((carrier) => carrier?._id === selectedDeliveryDetail?.carrierId)?.name;
   }, [carriers, selectedDeliveryDetail?.carrierId]);
@@ -83,37 +84,16 @@ const CourierRateViewDetails = ({
       </div>
 
       <div className="flex flex-col gap-4 h-full overflow-scroll hide-scrollbar">
-        <span className="text-[1rem] font-bold">Rate Slab</span>
-        <div className="h-[40vh] overflow-scroll">
-          <MyVirtualizeTable
-            data={rateSlab}
-            headers={[
-              "S.N",
-              "Min. KG.",
-              "Max. KG.",
-              "Charge (Rs.)",
-              "Commission (Rs.)",
-              "Rate Type",
-              "Handling Free?",
-            ]}
-            tableRows={(index) => {
-              const row = rateSlab?.[index];
-              return (
-                <>
-                  <td className={"p-2"}>{index + 1}.</td>
-                  <td className={"p-2"}>{row?.minKG ?? "-"}</td>
-                  <td className={"p-2"}>{row?.maxKG ?? "-"}</td>
-                  <td className={"p-2"}>{row?.charge ?? "-"}</td>
-                  <td className={"p-2"}>{row?.commission ?? "-"}</td>
-                  <td className={"p-2"}>
-                    {row?.rateType === CourierRateType.PER_KG ? "Per. KG." : "Flat"}
-                  </td>
-                  <td className={"p-2"}>{row?.freeHandlingCharge ? "Yes" : "No"}</td>
-                </>
-              );
-            }}
+        <div className="flex items-center justify-between gap-3 pr-2">
+          <span className="text-[1rem] font-bold">Rate Slab</span>
+          <CourierRateRateSlabModalTrigger
+            parentFieldName={formIndexName}
+            rateSlab={rateSlab}
+            allowEdit={false}
+            title="Rate Slab"
           />
         </div>
+        <CourierRateRateSlabViewTable rateSlab={rateSlab} />
       </div>
     </div>
   );

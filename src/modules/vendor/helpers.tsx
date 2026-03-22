@@ -90,6 +90,7 @@ export const CourierRateFormik = {
     perPackageMaxWeight: values?.perPackageMaxWeight,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
+    isActive: values?.isActive ?? true,
     restrictedGroupIds: values?.restrictedGroupIds || [],
     rateSlab:
       values?.rateSlab?.length > 0
@@ -195,6 +196,7 @@ export const mapCourierRatesToPayload = (
         estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
         estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
         perPackageMaxWeight: rate?.perPackageMaxWeight,
+        isActive: rate?.isActive,
       });
     } else {
       // If destination country does not exist, create a new entry
@@ -211,6 +213,7 @@ export const mapCourierRatesToPayload = (
             estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
             estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
             perPackageMaxWeight: rate?.perPackageMaxWeight,
+            isActive: rate?.isActive,
             rateSlab: rate?.rateSlab,
             benefits: rate?.benefits,
             restrictedGroupIds: rate?.restrictedGroupIds || [],
