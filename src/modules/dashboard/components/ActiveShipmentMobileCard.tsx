@@ -9,7 +9,9 @@ import {
   getActiveShipmentChipLabel,
   getActiveShipmentProgress,
   getActiveShipmentTone,
+  isAcceptedActiveShipment,
   isPendingActiveShipment,
+  isReviewingActiveShipment,
 } from "../helpers";
 
 function ActiveShipmentMobileCard({ shipment }: { shipment: IHomeActiveShipment }) {
@@ -26,6 +28,8 @@ function ActiveShipmentMobileCard({ shipment }: { shipment: IHomeActiveShipment 
   const canRenderVendorImage =
     !!vendorVisual && /^https?:\/\//i.test(vendorVisual) && !hasVisualError;
   const isPendingShipment = isPendingActiveShipment(shipment.status);
+  const isReviewingShipment = isReviewingActiveShipment(shipment.status);
+  const isAcceptedShipment = isAcceptedActiveShipment(shipment.status);
   const showProgress = !isPendingShipment && progress > 0;
   const shouldAnimateProgress = showProgress && !isPendingShipment;
 
@@ -69,7 +73,19 @@ function ActiveShipmentMobileCard({ shipment }: { shipment: IHomeActiveShipment 
           className="shrink-0 rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-tight"
           style={tone.pillStyle}
         >
-          {getActiveShipmentChipLabel(shipment.status)}
+          <div className="flex items-center gap-1.5">
+            {isReviewingShipment && (
+              <span className="shipment-review-pulse flex items-center gap-1">
+                <span className="shipment-review-pulse__dot" />
+              </span>
+            )}
+            {isAcceptedShipment && (
+              <span className="shipment-accepted-check" aria-hidden="true">
+                <span className="shipment-accepted-check__mark" />
+              </span>
+            )}
+            <span>{getActiveShipmentChipLabel(shipment.status)}</span>
+          </div>
         </div>
       </div>
 

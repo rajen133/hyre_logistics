@@ -95,7 +95,7 @@ export function getActiveShipmentChipLabel(status?: PackageStatusEnum) {
   }
 
   if (status === PackageStatusEnum.SHIPMENT_ACCEPTED_VENDOR) {
-    return "Accepted";
+    return "Order accepted";
   }
 
   if (
@@ -143,6 +143,20 @@ export function getActiveShipmentChipLabel(status?: PackageStatusEnum) {
   return getActiveShipmentStatusLabel(status);
 }
 
+export function isReviewingActiveShipment(status?: PackageStatusEnum) {
+  if (!status) return false;
+
+  return [
+    PackageStatusEnum.SHIPMENT_QUERY,
+    PackageStatusEnum.SHIPMENT_ORDERED,
+    PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE,
+  ].includes(status);
+}
+
+export function isAcceptedActiveShipment(status?: PackageStatusEnum) {
+  return status === PackageStatusEnum.SHIPMENT_ACCEPTED_VENDOR;
+}
+
 export function getActiveShipmentWaitingMessage(shipment: IHomeActiveShipment) {
   const remarks = shipment?.latestUpdate?.remarks?.trim();
   if (remarks) return remarks;
@@ -176,6 +190,14 @@ export function isPendingActiveShipment(status: PackageStatusEnum) {
 }
 
 function getActiveShipmentPillStyle(status: PackageStatusEnum) {
+  if (isReviewingActiveShipment(status)) {
+    return {
+      backgroundColor: "#F8FAFC",
+      borderColor: "#CBD5E1",
+      color: "#475569",
+    };
+  }
+
   if (isPendingActiveShipment(status)) {
     return {
       backgroundColor: "#FFFFFF",

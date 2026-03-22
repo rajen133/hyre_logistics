@@ -6,7 +6,7 @@ import { ApiUrl, PageLinks } from "constant";
 import ActiveShipmentMobileCard from "./ActiveShipmentMobileCard";
 import { IHomeActiveShipment } from "../helpers";
 
-const ACTIVE_SHIPMENT_LIMIT = 20;
+const ACTIVE_SHIPMENT_LIMIT = 3;
 
 function ActiveShipmentsSection() {
   const { getApi } = useMemo(() => Api(), []);
@@ -44,12 +44,12 @@ function ActiveShipmentsSection() {
   }
 
   return (
-    <section className="space-y-5">
-      <div className="flex justify-between items-end">
+    <section className="mt-2 mb-4 space-y-5">
+      <div className="flex items-start justify-between gap-3">
         <h2 className="text-xl font-bold text-primary">Active Shipments</h2>
         <Link
           to={PageLinks.activity.list}
-          className="text-blue-600 text-xs font-bold uppercase tracking-wider"
+          className="pt-1 text-xs font-bold uppercase tracking-wider text-blue-600"
         >
           View All
         </Link>
