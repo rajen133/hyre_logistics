@@ -197,6 +197,7 @@ export const mapCourierRatesToPayload = (
         estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
         perPackageMaxWeight: rate?.perPackageMaxWeight,
         isActive: rate?.isActive,
+        restrictedGroupIds: rate?.restrictedGroupIds || [],
       });
     } else {
       // If destination country does not exist, create a new entry
