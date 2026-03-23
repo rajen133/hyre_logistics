@@ -344,7 +344,11 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   const { values, handleSubmit, errors } = useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
-  const filledReceiverDetails = values?.consignee?.name && values?.consignee?.phone;
+  const filledReceiverDetails =
+    values?.consignee?.name &&
+    values?.consignee?.phone &&
+    values?.consignee?.address?.street &&
+    values?.consignee?.address?.city;
   const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
   return (
     <>
