@@ -1,4 +1,5 @@
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { Input } from "antd";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -12,7 +13,7 @@ import { ActivityContext } from "../context";
 import { IOrder, IPaginateData, PackageStatusEnum, QueryNames, UserType } from "interfaces";
 import { capitalizeFirstLetter, getPackageStatusColor } from "utils";
 import { Outlet, useSearchParams } from "react-router-dom";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize, useSearchQuery } from "hooks";
 import { Skeleton, Timeline, Tooltip } from "antd";
 import moment from "moment";
 import { useAppContext, OrderContext } from "context";
@@ -57,6 +58,12 @@ function ActivityPage() {
   // Memoized values
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
   const pageType = useMemo(() => (isUser ? "activity" : "package"), [isUser]);
+  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
+    paramKey: QueryNames.SEARCH,
+    onSearchChange: (value) => {
+      getListHandler({ page: 1, search: value });
+    },
+  });
 
   const orderLists: IPaginateData<IOrder> = (() => {
     let data: IPaginateData<IOrder>;
@@ -76,13 +83,22 @@ function ActivityPage() {
   const totalDocs = orderLists?.totalDocs ?? (orderLists as any)?.total;
   // Fetch data handler
   const getListHandler = useCallback(
-    async ({ page, savePrevState }: { page?: number; savePrevState?: boolean }) => {
+    async ({
+      page,
+      savePrevState,
+      search,
+    }: {
+      page?: number;
+      savePrevState?: boolean;
+      search?: string;
+    }) => {
       try {
         const paginateQuery: any = {
           page,
           savePrevState,
 
           havePagination: true,
+          ...(search ? { search } : {}),
           ...(activeOrderType !== OrderType.ALL
             ? { isFIT: activeOrderType === OrderType.FIT }
             : {}),
@@ -203,33 +219,52 @@ function ActivityPage() {
         >
           <div className={"flex flex-col gap-2 h-full min-h-0 overflow-hidden"}>
             {!isUser && (
-              <div className={"flex justify-center"}>
-                <MySegmented
-                  activeTab={activeTab}
-                  setActiveTab={(value: any) => setActiveTab(value)}
-                  tabs={[
-                    {
-                      key: "",
-                      label: "All",
-                    },
-                    {
-                      key: ActivityType.PENDING,
-                      label: "Pending",
-                    },
-                    {
-                      key: ActivityType.ON_GOING,
-                      label: "On going",
-                    },
-                    {
-                      key: ActivityType.COMPLETED,
-                      label: "Completed",
-                    },
-                    {
-                      key: ActivityType.CANCELLED,
-                      label: "Cancelled",
-                    },
-                  ]}
-                />
+              <div className={"flex flex-col justify-center"}>
+                <div>
+                  <MySegmented
+                    activeTab={activeTab}
+                    setActiveTab={(value: any) => setActiveTab(value)}
+                    tabs={[
+                      {
+                        key: "",
+                        label: "All",
+                      },
+                      {
+                        key: ActivityType.PENDING,
+                        label: "Pending",
+                      },
+                      {
+                        key: ActivityType.ON_GOING,
+                        label: "On going",
+                      },
+                      {
+                        key: ActivityType.COMPLETED,
+                        label: "Completed",
+                      },
+                      {
+                        key: ActivityType.CANCELLED,
+                        label: "Cancelled",
+                      },
+                    ]}
+                  />
+                </div>
+                <div className="mt-3">
+                  <Input.Search
+                    value={searchValue}
+                    allowClear
+                    placeholder="Search by waybill number, sender & consignee"
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setSearchValue(value);
+                      if (!value) {
+                        updateSearch("");
+                      }
+                    }}
+                    onSearch={async (value) => {
+                      updateSearch(value);
+                    }}
+                  />
+                </div>
               </div>
             )}
             <div
