@@ -1,4 +1,4 @@
-export { PickupDetailsForm } from "./PickupDetailsForm";
+export { PickupDetailsForm, DeliveryDescriptionField } from "./PickupDetailsForm";
 export { ConsigneeForm } from "./ConsigneeForm";
 export { ShipperForm } from "./ShipperForm";
 export { PickupAgentForm } from "./PickupAgentForm";

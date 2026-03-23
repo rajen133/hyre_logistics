@@ -1,5 +1,6 @@
 export {
   PickupDetailsForm,
+  DeliveryDescriptionField,
   ConsigneeForm,
   ShipperForm,
   PickupAgentForm,
