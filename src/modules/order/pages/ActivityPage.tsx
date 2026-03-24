@@ -135,6 +135,7 @@ function ActivityPage() {
     (async () => {
       await getListHandler({
         page: 1,
+        search: searchValue,
       });
     })();
   }, [activeTab, activeOrderType, status, from, to]);
