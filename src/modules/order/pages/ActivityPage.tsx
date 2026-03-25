@@ -12,7 +12,7 @@ import {
 import { ActivityContext } from "../context";
 import { IOrder, IPaginateData, PackageStatusEnum, QueryNames, UserType } from "interfaces";
 import { capitalizeFirstLetter, getPackageStatusColor } from "utils";
-import { Outlet, useSearchParams } from "react-router-dom";
+import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize, useSearchQuery } from "hooks";
 import { Skeleton, Timeline, Tooltip } from "antd";
 import moment from "moment";
@@ -53,7 +53,17 @@ function ActivityPage() {
     lists: packageList,
     currentPage: orderCurrentPage,
   } = useContext(OrderContext);
-  const { goToActivityDetails } = useQueryParams();
+  const navigate = useNavigate();
+  const { getActivityPageLink } = useQueryParams();
+  const goToActivityDetails = (id: string) => {
+    if (isSmScreen) {
+      navigate(getActivityPageLink(id));
+    } else {
+      const next = new URLSearchParams(query);
+      next.set(QueryNames.ID, id);
+      navigate({ search: next.toString() });
+    }
+  };
   const currentPage = currentRole === UserType.USER ? activityCurrentPage : orderCurrentPage;
   // Memoized values
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
