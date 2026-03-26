@@ -48,18 +48,25 @@ const CourierRateViewLayout = ({ isVendor }: { isVendor: boolean }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { values } = useFormikContext<ICourierRateForm>();
+  const hasSelectedCountry = values?.selectedCountryIndex !== "";
+  const hasSelectedDelivery = values?.selectedDeliveryIndex !== "";
   const selectedCountry = values?.country?.[
     values?.selectedCountryIndex
   ] as ICountryShippingRateForm;
   const selectedDelivery = selectedCountry?.delivery?.[values?.selectedDeliveryIndex];
   const canEdit =
-    values?.mode === "view" && !!selectedCountry && !!selectedDelivery && !selectedDelivery?.isNew;
+    values?.mode === "view" &&
+    hasSelectedCountry &&
+    hasSelectedDelivery &&
+    !!selectedCountry &&
+    !!selectedDelivery &&
+    !selectedDelivery?.isNew;
 
   return (
     <PageTemplate
       backLink={PageLinks.dashboard.more}
       title={"Manage Courier Rate"}
-      titleInlineChildren={
+      titleRightChildren={
         !isVendor && canEdit ? (
           <MyButton
             name="Edit Rate"
