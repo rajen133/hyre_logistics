@@ -1,4 +1,5 @@
 import {
+  CountryType,
   IOrder,
   IOrderItems,
   IUserPackageOrderPayload,
@@ -12,6 +13,7 @@ import { FITTab } from "constant";
 import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
 import moment from "moment";
+import { SAMPLE_ADDRESS_BY_COUNTRY } from "./constants";
 import {
   ChargesValues,
   ConsigneeValues,
@@ -167,6 +169,22 @@ export const getSerialNumberByPackage = ({ items, currentIndex, packageNumber }:
     (item, index) => index < currentIndex && item.packageNumber === packageNumber
   ).length;
   return count + 1;
+};
+
+const formatCountryLabel = (country?: CountryType) =>
+  String(country || "destination")
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+
+export const getSampleAddressPlaceholder = (country?: CountryType) => {
+  const samples = country ? SAMPLE_ADDRESS_BY_COUNTRY[country] : undefined;
+  if (samples?.length) {
+    return samples[Math.floor(Math.random() * samples.length)];
+  }
+
+  return `e.g. 14 Main Street, City Center, ${formatCountryLabel(country)}`;
 };
 
 // For Edit order validation schema
