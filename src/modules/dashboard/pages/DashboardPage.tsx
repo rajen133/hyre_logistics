@@ -5,7 +5,12 @@ import { useAuthorization } from "hooks";
 import { AppIconType, KycStatusEnum } from "interfaces";
 import { Progress } from "antd";
 import { PageLinks } from "constant";
-import { FindRateComponent, LoadBalanceComponent, WithdrawRequestComponent } from "../components";
+import {
+  ActiveShipmentsSection,
+  FindRateComponent,
+  LoadBalanceComponent,
+  WithdrawRequestComponent,
+} from "../components";
 import { useAppContext, WalletContext } from "context";
 import { getIconsHandler } from "utils";
 
@@ -17,7 +22,6 @@ function DashboardPage() {
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
   const { count } = useAppContext();
 
-  const dashboardTitle = isAdmin ? "Admin Dashboard" : isUser ? "User Dashboard" : "Dashboard";
   return (
     <PageTemplate>
       <div className={"flex flex-col gap-5"}>
@@ -56,6 +60,7 @@ function DashboardPage() {
 
           {!isVerified && isUser && <VerifyAccountCard />}
           {isUser && <FindRateComponent />}
+          {isUser && <ActiveShipmentsSection />}
         </div>
       </div>
     </PageTemplate>

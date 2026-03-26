@@ -218,6 +218,7 @@ export default {
   },
   package: {
     get_list: `/api/v1/package/`,
+    get_homeActive: `/api/v1/package/home-active`,
     get_wayBillDetails: (id: string) => `/api/v1/package/track/${id}`,
     get_deliveryType: `/api/v1/delivery-type`,
     get_courierCountry: `/api/v1/courier-rate/countries`,
