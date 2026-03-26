@@ -105,7 +105,7 @@ export const OrderFormik = {
       }),
       itemsCustomer: yup.array().of(
         yup.object().shape({
-          description: yup?.string().min(3, "Must be longer than 3 character").required(" "),
+          description: yup?.string().required(" "),
           weight: yup?.number().positive("").required(" "),
         })
       ),
@@ -170,7 +170,6 @@ export const getSerialNumberByPackage = ({ items, currentIndex, packageNumber }:
   ).length;
   return count + 1;
 };
-
 const formatCountryLabel = (country?: CountryType) =>
   String(country || "destination")
     .toLowerCase()
@@ -185,6 +184,43 @@ export const getSampleAddressPlaceholder = (country?: CountryType) => {
   }
 
   return `e.g. 14 Main Street, City Center, ${formatCountryLabel(country)}`;
+};
+
+const DELIVERY_SUGGESTION_PREFIX = ["Foods", "Clothes"];
+const DELIVERY_SUGGESTION_POOL = [
+  "Dry meat",
+  "Achaar",
+  "Snacks",
+  "Spices",
+  "Tea",
+  "Pickles",
+  "Instant noodles",
+  "Biscuits",
+  "Traditional sweets",
+  "Jackets",
+  "Shoes",
+  "Winter wear",
+];
+
+export const getDeliveryDescriptionSuggestions = () => {
+  const shuffledPool = [...DELIVERY_SUGGESTION_POOL].sort(() => Math.random() - 0.5);
+  return [...DELIVERY_SUGGESTION_PREFIX, ...shuffledPool.slice(0, 3)];
+};
+
+export const getAvailableDeliveryDescriptionSuggestions = (selectedValues: string[] = []) => {
+  const normalizedSelected = new Set(
+    selectedValues.map((value) => value.trim().toLowerCase()).filter(Boolean)
+  );
+
+  const prefixSuggestions = DELIVERY_SUGGESTION_PREFIX.filter(
+    (value) => !normalizedSelected.has(value.toLowerCase())
+  );
+
+  const shuffledPool = [...DELIVERY_SUGGESTION_POOL]
+    .filter((value) => !normalizedSelected.has(value.toLowerCase()))
+    .sort(() => Math.random() - 0.5);
+
+  return [...prefixSuggestions, ...shuffledPool].slice(0, 5);
 };
 
 // For Edit order validation schema

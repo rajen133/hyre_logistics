@@ -24,6 +24,7 @@ import {
 } from "interfaces";
 import {
   ConsigneeForm,
+  DeliveryDescriptionField,
   ManageConsigneeDetails,
   PickupDetailsForm,
   SourceDestinationCountryForm,
@@ -31,7 +32,6 @@ import {
 } from "../components";
 import { commaSeparator, getAddressHandler } from "utils";
 import { OrderContext, useAppContext } from "context";
-import { Skeleton } from "antd";
 import { ApiUrl, PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 import { Api } from "services";
@@ -299,9 +299,13 @@ function BiddingList({
   }, [selectedCourierRateId]);
 
   return (
-    <div className="flex flex-col gap-2 relative h-full overflow-y-scroll hide-scrollbar">
+    <div className="relative flex h-full flex-col gap-2 overflow-y-scroll hide-scrollbar">
       <span className={"font-bold text-2xl"}>Choose Courier Company</span>
-      <div className={"flex flex-col gap-2 h-full overflow-y-scroll pb-40"}>
+      <div
+        className={`flex h-full flex-col gap-2 overflow-y-scroll ${
+          selectedBid ? "pb-[220px] sm:pb-6" : ""
+        }`}
+      >
         {isBiddingLoading ? (
           new Array(5).fill("").map((e, key) => {
             return <VendorCard key={key} isLoading />;
@@ -422,13 +426,12 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
       <span className={"font-bold text-xl"}>Get a delivery</span>
       <div className={"flex flex-col gap-2"}>
         <SourceDestinationCountryForm onlyCountry />
-        <MyInput
-          label={"What to deliver"}
-          name="itemsCustomer.0.description"
-          inputType="text-area"
-          placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
-          isRequired
-        />
+        <div className="flex flex-col gap-2">
+          <span className="font-medium text-sm">
+            What to deliver <span className="text-red-500">*</span>
+          </span>
+          <DeliveryDescriptionField />
+        </div>
         <MyInput
           name="itemsCustomer.0.weight"
           inputType="number"
@@ -452,6 +455,41 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
     </div>
   );
 }
+
+const VendorCardSkeleton = () => {
+  return (
+    <div className="flex min-h-[138px] flex-col gap-3 rounded-2xl border border-ash-100 bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="h-[44px] w-[44px] shrink-0 animate-pulse rounded-xl bg-ash-100" />
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="h-5 w-16 animate-pulse rounded-full bg-ash-100" />
+            <div className="h-6 w-36 animate-pulse rounded-md bg-ash-100" />
+            <div className="h-3 w-40 animate-pulse rounded-md bg-ash-100" />
+          </div>
+        </div>
+        <div className="hidden shrink-0 flex-col gap-2 text-right sm:flex">
+          <div className="h-3 w-20 animate-pulse rounded-md bg-ash-100" />
+          <div className="h-7 w-24 animate-pulse rounded-md bg-ash-100" />
+        </div>
+      </div>
+      <div className="flex w-full flex-wrap items-start justify-between gap-3">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-3 pl-[56px] sm:w-auto">
+          <div className="mt-1 flex min-w-0 items-center gap-2">
+            <div className="h-6 w-6 shrink-0 animate-pulse rounded-sm bg-ash-100" />
+            <div className="h-4 w-16 animate-pulse rounded-md bg-ash-100" />
+          </div>
+          <div className="h-4 w-28 animate-pulse rounded-md bg-ash-100" />
+          <div className="h-4 w-12 animate-pulse rounded-md bg-ash-100" />
+        </div>
+        <div className="flex w-full shrink-0 flex-col gap-2 text-right sm:hidden sm:w-auto">
+          <div className="ml-auto h-3 w-20 animate-pulse rounded-md bg-ash-100" />
+          <div className="ml-auto h-7 w-24 animate-pulse rounded-md bg-ash-100" />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const VendorCard = ({
   details,
@@ -486,17 +524,13 @@ const VendorCard = ({
   const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
 
   if (isLoading) {
-    return (
-      <div>
-        <Skeleton active avatar round />
-      </div>
-    );
+    return <VendorCardSkeleton />;
   }
 
   return (
     <div
       onClick={() => onClick()}
-      className={`flex cursor-pointer flex-col gap-3 rounded-2xl border bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)] transition ${
+      className={`flex min-h-[138px] cursor-pointer flex-col gap-3 rounded-2xl border bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)] transition ${
         isSelected
           ? "border-brandSecondary ring-1 ring-brandSecondary/20"
           : "border-ash-100 hover:border-ash-200"
@@ -541,15 +575,19 @@ const VendorCard = ({
       <div className="flex w-full flex-wrap items-start justify-between gap-3">
         <div className="flex w-full flex-wrap items-center gap-3 pl-[56px] text-xs font-semibold text-gray-600 sm:w-auto min-w-0">
           <div className="text-xs text-gray-500 mt-1 flex items-center gap-2 min-w-0">
-            {carrierLogo ? (
-              <ViewFile
-                canPreview={false}
-                name={[carrierLogo]}
-                className={"flex items-center justify-center max-h-[24px] max-w-[24px] rounded-sm"}
-              />
-            ) : (
-              <CourierIcon />
-            )}
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center">
+              {carrierLogo ? (
+                <ViewFile
+                  canPreview={false}
+                  name={[carrierLogo]}
+                  className={
+                    "flex h-6 w-6 items-center justify-center !max-h-6 !max-w-6 !min-h-6 !min-w-6 rounded-sm object-contain"
+                  }
+                />
+              ) : (
+                <CourierIcon />
+              )}
+            </div>
             <span className="break-words min-w-0">{carrierName || "Carrier N/A"}</span>
           </div>
           {deliveryDaysLabel && (
@@ -594,7 +632,7 @@ function SelectedBidCard({
 }) {
   const hasRestricted = restrictedGroups?.length > 0;
   return (
-    <div className="sm:absolute fixed sm:bottom-10 bottom-5 shadow-lg p-5 border border-ash-50 rounded-2xl left-5 right-5 bg-white">
+    <div className="fixed bottom-4 left-4 right-4 z-20 rounded-2xl border border-ash-50 bg-white/95 p-5 shadow-lg backdrop-blur-sm sm:sticky sm:bottom-0 sm:left-auto sm:right-auto sm:mt-2">
       <span className={"text-xs text-red-500"}>
         *Displayed price is an estimate. Final price will be confirmed after vendor approval.
       </span>
