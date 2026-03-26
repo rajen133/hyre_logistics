@@ -55,6 +55,28 @@ function LoginPage() {
   const TermsUrl = import.meta.env.VITE_TERMS_CONDITION_URL || "";
   const shouldShowRoleSelector = authMode.shouldShowRoleSelector;
   const shouldShowVendorLogo = domainContext.mode === "vendor" && !!vendorDomainDetail?.vendorLogo;
+  const roleOptions = useMemo(() => {
+    if (domainContext.mode === "app") {
+      return [
+        { type: UserType.USER, label: "User", icon: "👤" },
+        {
+          type: UserType.INTERNATIONAL_CARGO_VENDOR,
+          label: "Courier",
+          icon: "🚚",
+        },
+      ];
+    }
+
+    return [
+      { type: UserType.USER, label: "User", icon: "👤" },
+      {
+        type: UserType.INTERNATIONAL_CARGO_VENDOR,
+        label: "Courier",
+        icon: "🚚",
+      },
+      { type: UserType.HYRE, label: "Admin", icon: "🛠" },
+    ];
+  }, [domainContext.mode]);
 
   const getLoginIcon = () => {
     if (userType === UserType.HYRE) {
@@ -207,26 +229,18 @@ function LoginPage() {
           <div className="w-full max-w-[450px] mb-5 relative">
             <div className="flex justify-between items-center gap-2 bg-gray-100 p-2 rounded-full relative overflow-hidden">
               <div
-                className="absolute top-0 left-0 h-full w-1/3 bg-white rounded-full shadow-sm transition-transform duration-300 ease-in-out"
+                className="absolute top-0 left-0 h-full rounded-full bg-white shadow-sm transition-transform duration-300 ease-in-out"
                 style={{
+                  width: `${100 / roleOptions.length}%`,
                   transform: `translateX(${
-                    userType === UserType.USER
-                      ? "0%"
-                      : userType === UserType.INTERNATIONAL_CARGO_VENDOR
-                        ? "100%"
-                        : "200%"
-                  })`,
+                    Math.max(
+                      roleOptions.findIndex((role) => role.type === userType),
+                      0
+                    ) * 100
+                  }%)`,
                 }}
               />
-              {[
-                { type: UserType.USER, label: "User", icon: "👤" },
-                {
-                  type: UserType.INTERNATIONAL_CARGO_VENDOR,
-                  label: "Courier",
-                  icon: "🚚",
-                },
-                { type: UserType.HYRE, label: "Admin", icon: "🛠" },
-              ].map((role) => {
+              {roleOptions.map((role) => {
                 const isActive = userType === role.type;
                 return (
                   <div
