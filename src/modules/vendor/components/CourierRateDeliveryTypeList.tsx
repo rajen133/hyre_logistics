@@ -151,7 +151,7 @@ const DeliveryTypeComponent = ({
             </Tooltip>
           )}
           {item?.isActive === false && (
-            <span className="text-[11px] font-medium text-gray-500 border border-gray-200 rounded-full px-2 py-0.5">
+            <span className="text-[11px] bg-red-200 font-medium text-red-900 border border-gray-200 rounded-full px-2 py-0.5">
               Inactive
             </span>
           )}
