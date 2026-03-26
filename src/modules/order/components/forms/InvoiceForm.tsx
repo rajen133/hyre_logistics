@@ -29,10 +29,6 @@ const InvoiceItemTable = ({ remove, insert }: InvoiceTableActions) => {
     "Unit Rate",
     "Actions",
   ];
-  const packageNumbersKey =
-    values?.invoice?.items?.map((item) => item?.packageNumber ?? "").join("|") || "";
-  const vendorSerialKey =
-    values?.itemsVendor?.map((item) => item?.serialNumber ?? "").join("|") || "";
 
   return (
     <MyVirtualizeTable
@@ -139,7 +135,6 @@ const InvoiceItemTable = ({ remove, insert }: InvoiceTableActions) => {
           </>
         );
       }}
-      key={`${packageNumbersKey}-${vendorSerialKey}`}
     />
   );
 };
