@@ -121,6 +121,9 @@ export const CouponFormik = {
       carrier: values?.carrier || [],
       selectAllCarrier: values?.selectAllCarrier || false,
       handlingCharge: values?.handlingCharge || false,
+      courierOffer: {
+        courierRateIds: values?.courierOffer?.courierRateIds || [],
+      },
       forAllVendorUnderService: values?.forAllVendorUnderService || false,
       discountFromVendor: values?.discountFromVendor || false,
       service: values?.service || ServiceEnum.HYRE_CARGO,

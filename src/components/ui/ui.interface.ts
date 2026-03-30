@@ -40,6 +40,7 @@ export interface IInput extends FormikInputType {
   radioOptions?: { label: string; value: any }[];
   allowClear?: boolean; // for select input, allow clearing the selection
   hideErrorState?: boolean;
+  onChange?: (value: any) => void;
 }
 
 export interface IFile extends FormikInputType {

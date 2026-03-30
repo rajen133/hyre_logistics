@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
 import { CouponDiscountTypeEnum, ServiceEnum, AppIconType } from "interfaces";
+import { CopyOutlined } from "@ant-design/icons";
 
 function EditCouponPage() {
   const { editId } = useQueryParams();
@@ -196,61 +197,50 @@ function EditCouponPage() {
                       label={"Exclude Handling Charge"}
                     />
                   </div>
-                  <CouponDestinationSelector />
-                  <MyFormSubmitButton />
+                  {!values?.forAllVendorUnderService &&
+                    Array.isArray(values?.vendor) &&
+                    values?.vendor?.length === 1 && <CouponDestinationSelector />}
                 </div>
                 {/* Right Container */}
-                <div className="w-full max-w-[363px] min-h-[452px] rounded-2xl bg-white p-4">
-                  <h2 className="text-center text-sm font-medium text-gray-600 mb-3">
+                <div className="w-full max-w-[363px] min-h-[430px] rounded-2xl bg-white py-4 px-8">
+                  <span className="flex justify-center text-[16px] font-medium text-gray-600 mb-3">
                     Coupon Summary
-                  </h2>
+                  </span>
 
                   {/* Coupon Card */}
-                  <div className="relative bg-white rounded-xl p-4 border border-[#41414180] shadow-md">
-                    <div className="text-center pb-4 border-b border-dashed border-gray-300">
-                      <h3 className="text-xl font-semibold text-gray-800">Rs. 200 off</h3>
-                      <p className="text-sm text-gray-500 mt-1">Summer Cargo Offer</p>
-
-                      <div className="flex items-center justify-center gap-1 text-xs text-gray-500 mt-1">
-                        Code: NVF89SS26X
-                        <span className="cursor-pointer">📋</span>
+                  <div className="relative rounded-xl border border-[#41414180] shadow-[0px_4px_4px_0px_#00000040] overflow-hidden">
+                    <div className="flex flex-col items-center justify-center gap-1 p-4">
+                      <span className="text-2xl font-semibold text-gray-700">Rs. 200 off</span>
+                      <span className="text-sm font-medium text-gray-600">Summer Cargo Offer</span>
+                      <div className="flex items-center justify-center gap-1 text-sm">
+                        <span className="text-sm font-medium text-gray-600"> Code: NVF89SS26X</span>
+                        <CopyOutlined className="cursor-pointer" />
                       </div>
                     </div>
-                    <div className="absolute left-[-8px] top-[45%] w-4 h-4 bg-[#F3F4F6] rounded-full"></div>
-                    <div className="absolute right-[-8px] top-[45%] w-4 h-4 bg-[#F3F4F6] rounded-full"></div>
+                    <div className="relative flex flex-col px-4 pb-4 pt-4 text-sm text-gray-600 border-t border-[#41414180] gap-2">
+                      {/* Left notch */}
+                      <div className="absolute -left-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div>
+                      {/* Right notch */}
+                      <div className="absolute -right-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div>
 
-                    <div className="pt-4 text-sm text-gray-600 space-y-2">
-                      <div className="flex justify-between">
-                        <span>Min Spend</span>
-                        <span className="font-medium">NPR 1000</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Total Coupons</span>
-                        <span className="font-medium">100</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Usage</span>
-                        <span className="font-medium">2 per customer</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Applies To</span>
-                        <span className="font-medium">Standard • Express</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Validity</span>
-                        <span className="font-medium">12 Mar - 30 Mar</span>
-                      </div>
+                      {[
+                        { label: "Min Spend", value: "NPR 1000" },
+                        { label: "Total Coupons", value: "100" },
+                        { label: "Usage", value: "2 per customer" },
+                        { label: "Applies To", value: "Standard • Express" },
+                        { label: "Validity", value: "12 Mar - 30 Mar" },
+                      ].map(({ label, value }) => (
+                        <div key={label} className="grid grid-cols-[45%_60%]">
+                          <span className="font-medium tracking-normal">{label}</span>
+                          <span className="font-medium tracking-normal">{value}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
 
                   {/* Buttons */}
-                  <div className="flex justify-between gap-3 mt-6">
-                    <button className="w-full border border-gray-300 rounded-lg py-2 text-sm font-medium text-gray-700">
-                      Save as Draft
-                    </button>
-                    <button className="w-full bg-black text-white rounded-lg py-2 text-sm font-medium">
-                      Create Coupon
-                    </button>
+                  <div className="flex mt-2">
+                    <MyFormSubmitButton label={"Create Coupon"} className="w-full" />
                   </div>
                 </div>
               </div>

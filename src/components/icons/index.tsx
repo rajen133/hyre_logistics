@@ -10,6 +10,7 @@ import RollbackIcon from "./RollbackIcon";
 import AlertIcon from "./AlertIcon";
 import DiversionArrow from "./DiversionArrow";
 import LocationIcon from "./LocationIcon";
+import PackageBox from "./PackageBox";
 
 export {
   TransitTimeIcon,
@@ -21,4 +22,5 @@ export {
   PackageIcon,
   LoginFailedIcon,
   LocationIcon,
+  PackageBox,
 };
