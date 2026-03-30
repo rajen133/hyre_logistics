@@ -517,7 +517,7 @@ function EditCourierRateForm({
             }
           />
 
-          {selectedCountryIndex && (
+          {selectedCountryIndex !== "" && (
             <div className={"flex flex-col gap-5 "}>
               {selectedCountryDetails?.isNew && (
                 <div className={"grid grid-cols-[auto_10px_auto] items-center gap-10"}>
@@ -555,7 +555,7 @@ function EditCourierRateForm({
                   />
                 </div>
 
-                {selectedDeliveryIndex && (
+                {selectedDeliveryIndex !== "" && (
                   <div className="flex flex-col gap-4">
                     {isViewMode ? (
                       <CourierRateViewDetails
