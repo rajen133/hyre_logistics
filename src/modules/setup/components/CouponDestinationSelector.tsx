@@ -1,0 +1,378 @@
+import React, { useState, useEffect, useContext, useMemo } from "react";
+import { Select, Tag } from "antd";
+import { DownOutlined, InfoCircleOutlined, RightOutlined } from "@ant-design/icons";
+import { LocationIcon, MyInput, PackageBox } from "components";
+import { useFormikContext } from "formik";
+import { CourierRateContext } from "modules/vendor/context";
+
+type Carrier = { id: string; name: string; price: string; courierRateId: string };
+type DeliveryTypeCarriers = Record<string, Carrier[]>;
+
+function CouponDestinationSelector() {
+  const { values } = useFormikContext<any>();
+
+  const { getListHandler, lists } = useContext(CourierRateContext);
+
+  const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
+  const [selectedDeliveryTypes, setSelectedDeliveryTypes] = useState<Record<string, string[]>>({});
+  const [selectedCarriers, setSelectedCarriers] = useState<Record<string, string[]>>({});
+  const [selectedCourierRateIds, setSelectedCourierRateIds] = useState<Record<string, string[]>>(
+    {}
+  );
+  const { setFieldValue } = useFormikContext<any>();
+  console.log("list values", lists);
+
+  useEffect(() => {
+    if (Array.isArray(values?.vendor) && values.vendor.length === 1) {
+      console.log("Calling getListHandler with vendor:", values.vendor[0]);
+      getListHandler({ vendor: values.vendor[0] });
+    }
+  }, [values?.vendor]);
+
+  useEffect(() => {
+    setSelectedDeliveryTypes({});
+    setSelectedCarriers({});
+    setExpandedKeys([]);
+  }, [values?.vendor]);
+
+  useEffect(() => {
+    const ids = Object.values(selectedCourierRateIds).flat().filter(Boolean);
+
+    setFieldValue("courierOffer.courierRateIds", Array.from(new Set(ids)));
+  }, [selectedCourierRateIds, setFieldValue]);
+
+  const countries = useMemo(() => {
+    if (!lists?.docs) return [];
+
+    return lists.docs.map((item: any) => ({
+      name: item.destinationCountry,
+      sourceCountry: item.sourceCountry,
+      deliveryTypes: item.delivery?.map((d: any) => d.deliveryType) || [],
+      deliveryCount: item.delivery?.length || 0,
+      carriers: (item.delivery || []).reduce((acc: DeliveryTypeCarriers, d: any) => {
+        acc[d.deliveryType] =
+          d.carriers?.map((c: any) => ({
+            id: c._id,
+            name: c.name,
+            price: c.price || "",
+            courierRateId: c.courierRateId || c._id,
+          })) || [];
+        return acc;
+      }, {}),
+    }));
+  }, [lists]);
+  console.log("lists full:", lists);
+  console.log("lists.docs:", lists?.docs);
+
+  const sourceCountry = countries?.[0]?.sourceCountry;
+
+  const toggleExpand = (name: string) => {
+    setExpandedKeys((prev) =>
+      prev.includes(name) ? prev.filter((k) => k !== name) : [...prev, name]
+    );
+  };
+
+  const toggleDeliveryType = (country: string, type: string) => {
+    setSelectedDeliveryTypes((prev) => {
+      const current = prev[country] || [];
+      return {
+        ...prev,
+        [country]: current.includes(type) ? current.filter((t) => t !== type) : [...current, type],
+      };
+    });
+  };
+
+  const toggleCarrier = (country: string, carrier: Carrier) => {
+    setSelectedCarriers((prev) => {
+      const current = prev[country] || [];
+      const next = current.includes(carrier.id)
+        ? current.filter((id) => id !== carrier.id)
+        : [...current, carrier.id];
+
+      return {
+        ...prev,
+        [country]: next,
+      };
+    });
+
+    setSelectedCourierRateIds((prev) => {
+      const current = prev[country] || [];
+      const hasRate = current.includes(carrier.courierRateId);
+      const next = hasRate
+        ? current.filter((id) => id !== carrier.courierRateId)
+        : [...current, carrier.courierRateId];
+
+      return {
+        ...prev,
+        [country]: next,
+      };
+    });
+  };
+
+  const selectAllCarriers = (country: string, carriers: Carrier[]) => {
+    const allIds = carriers.map((c) => c.id);
+    const allRateIds = carriers.map((c) => c.courierRateId);
+
+    setSelectedCarriers((prev) => {
+      const current = prev[country] || [];
+      const allSelected = allIds.every((id) => current.includes(id));
+
+      return {
+        ...prev,
+        [country]: allSelected
+          ? current.filter((id) => !allIds.includes(id))
+          : [...new Set([...current, ...allIds])],
+      };
+    });
+
+    setSelectedCourierRateIds((prev) => {
+      const current = prev[country] || [];
+      const allSelected = allRateIds.every((id) => current.includes(id));
+
+      return {
+        ...prev,
+        [country]: allSelected
+          ? current.filter((id) => !allRateIds.includes(id))
+          : [...new Set([...current, ...allRateIds])],
+      };
+    });
+  };
+
+  const getAppliedCount = (country: string) => (selectedCarriers[country] || []).length;
+
+  if (!countries.length) {
+    return <div className="p-4 text-sm text-gray-500">No courier rates available</div>;
+  }
+
+  return (
+    <div className="border border-gray-200 rounded-xl overflow-hidden">
+      {/* Source Country */}
+      <div className="flex items-center bg-[#4B5563] px-4 py-4 gap-4">
+        <div className="flex items-center gap-2 text-white min-w-[140px]">
+          <LocationIcon className="ml-3" />
+          <span className="text-sm font-medium">Source Country</span>
+        </div>
+
+        <Select
+          value={sourceCountry}
+          size="large"
+          className="flex-1"
+          disabled
+          options={[
+            {
+              label: sourceCountry,
+              value: sourceCountry,
+            },
+          ]}
+        />
+      </div>
+
+      {/* Select All */}
+      <div className="flex justify-end px-2 py-4 ">
+        <MyInput
+          name="selectAllCarrier"
+          inputType="checkbox"
+          label="Apply to all courier rates"
+          checked={countries.every((country) => {
+            const selectedTypes = selectedDeliveryTypes[country.name] || [];
+            const selectedCarriersList = selectedCarriers[country.name] || [];
+
+            const allTypesSelected = selectedTypes.length === country.deliveryTypes.length;
+
+            const allCarrierIds = (Object.values(country.carriers) as Carrier[][])
+              .flat()
+              .map((c) => c.id);
+
+            const allCarriersSelected = selectedCarriersList.length === allCarrierIds.length;
+
+            return allTypesSelected && allCarriersSelected;
+          })}
+          onChange={(isChecked) => {
+            if (isChecked) {
+              const allDeliveryTypes = countries.reduce(
+                (acc, country) => {
+                  acc[country.name] = [...country.deliveryTypes];
+                  return acc;
+                },
+                {} as Record<string, string[]>
+              );
+
+              const allCarriers = countries.reduce(
+                (acc, country) => {
+                  const allCarrierIds = (Object.values(country.carriers) as Carrier[][])
+                    .flat()
+                    .map((carrier) => carrier.id);
+
+                  acc[country.name] = allCarrierIds;
+                  return acc;
+                },
+                {} as Record<string, string[]>
+              );
+
+              const allCourierRates = countries.reduce(
+                (acc, country) => {
+                  const allCourierRateIds = (Object.values(country.carriers) as Carrier[][])
+                    .flat()
+                    .map((carrier) => carrier.courierRateId);
+
+                  acc[country.name] = allCourierRateIds;
+                  return acc;
+                },
+                {} as Record<string, string[]>
+              );
+
+              setSelectedDeliveryTypes(allDeliveryTypes);
+              setSelectedCarriers(allCarriers);
+              setSelectedCourierRateIds(allCourierRates);
+            } else {
+              setSelectedDeliveryTypes({});
+              setSelectedCarriers({});
+              setSelectedCourierRateIds({});
+            }
+          }}
+        />
+      </div>
+
+      {/* Countries */}
+      <div className="bg-white divide-y divide-gray-100">
+        {countries.map((country) => {
+          const isExpanded = expandedKeys.includes(country.name);
+          const selected = selectedDeliveryTypes[country.name] || [];
+
+          return (
+            <div key={country.name} className="px-4 py-3">
+              {/* Country Row */}
+              <div className="flex items-center gap-4 justify-between">
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(country.name)}
+                    className="text-gray-500 w-4"
+                  >
+                    {isExpanded ? <DownOutlined /> : <RightOutlined />}
+                  </button>
+
+                  <MyInput
+                    inputType="checkbox"
+                    name={`destination_${country.name}`}
+                    checked={selected.length === country.deliveryTypes.length}
+                    onChange={(isChecked) => {
+                      setSelectedDeliveryTypes((prev) => ({
+                        ...prev,
+                        [country.name]: isChecked ? [...country.deliveryTypes] : [],
+                      }));
+
+                      const carrierList = (Object.values(country.carriers) as Carrier[][]).flat();
+                      const allCarrierIds = carrierList.map((c) => c.id);
+                      const allCourierRateIds = carrierList.map((c) => c.courierRateId);
+
+                      setSelectedCarriers((prev) => ({
+                        ...prev,
+                        [country.name]: isChecked ? allCarrierIds : [],
+                      }));
+
+                      setSelectedCourierRateIds((prev) => ({
+                        ...prev,
+                        [country.name]: isChecked ? allCourierRateIds : [],
+                      }));
+                    }}
+                  />
+
+                  <div className="flex flex-col">
+                    <span className="text-md">{country.name}</span>
+                    <span className="text-xs text-gray-400">
+                      {country.deliveryCount} delivery types available
+                    </span>
+                  </div>
+                </div>
+
+                {getAppliedCount(country.name) > 0 && (
+                  <span className="text-xs font-semibold bg-black text-white rounded-md px-3 py-1">
+                    {getAppliedCount(country.name)} APPLIED
+                  </span>
+                )}
+              </div>
+
+              {/* Expanded */}
+              {isExpanded && (
+                <div className="ml-16 mt-3 space-y-3">
+                  <span className="text-xs font-semibold text-gray-400 uppercase">
+                    Delivery Types
+                  </span>
+
+                  <div className="flex flex-wrap gap-2">
+                    {country.deliveryTypes.map((type) => (
+                      <Tag
+                        key={type}
+                        onClick={() => toggleDeliveryType(country.name, type)}
+                        className={`cursor-pointer ${
+                          selected.includes(type) ? "bg-black text-white" : "bg-gray-100"
+                        }`}
+                      >
+                        {type}
+                      </Tag>
+                    ))}
+                  </div>
+
+                  {selected.map((type) => {
+                    const carriers = country.carriers[type] || [];
+                    if (!carriers.length) return null;
+
+                    const selectedCarrierIds = selectedCarriers[country.name] || [];
+
+                    return (
+                      <div key={type} className="ml-3">
+                        <div className="flex justify-between mb-2">
+                          <span className="text-xs text-gray-400 uppercase">{type}</span>
+
+                          <button
+                            onClick={() => selectAllCarriers(country.name, carriers)}
+                            className="text-xs"
+                          >
+                            Select All
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          {carriers.map((carrier) => {
+                            const isChecked = selectedCarrierIds.includes(carrier.id);
+
+                            return (
+                              <div
+                                key={carrier.id}
+                                className="flex items-center gap-2 border p-2 cursor-pointer"
+                                onClick={() => toggleCarrier(country.name, carrier)}
+                              >
+                                <MyInput
+                                  name=""
+                                  inputType="checkbox"
+                                  checked={isChecked}
+                                  readOnly
+                                />
+
+                                <div>
+                                  <div>{carrier.name}</div>
+                                  <div className="text-xs text-gray-400 flex gap-1">
+                                    <PackageBox />
+                                    {carrier.price}
+                                    <InfoCircleOutlined />
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export default CouponDestinationSelector;

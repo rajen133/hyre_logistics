@@ -1,5 +1,6 @@
 import { IAuditMetadata } from "./utils.interface";
-import { IVendor, ServiceEnum } from "./cargo.interface";
+import { IVendor, ServiceEnum, IDeliveryType } from "./cargo.interface";
+import { CountryType } from "./enum.interface";
 
 export enum CouponDiscountTypeEnum {
   FLAT = "FLAT",
@@ -10,6 +11,14 @@ export interface ICoupon extends IAuditMetadata {
   title: string;
   code: string;
   vendor: IVendor[];
+  sourceCountry: CountryType;
+  destinationCountry: CountryType;
+  deliveryType: IDeliveryType;
+  selectAllDeliveryType: boolean;
+  carrier: string;
+  selectAllCarrier: boolean;
+  handlingCharge: boolean;
+  courierOffer: { courierRateIds: string[] };
   forAllVendorUnderService: boolean;
   service: ServiceEnum;
   validFrom: Date;
