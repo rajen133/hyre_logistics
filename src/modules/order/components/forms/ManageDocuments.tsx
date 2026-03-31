@@ -9,29 +9,29 @@ import { getIconsHandler } from "utils";
 import { FITDocuments } from "./FITDocuments";
 
 export function ManageDocuments() {
-  const { values } = useFormikContext<IUserPackageOrderPayload>();
-  const isFilled = values?.documents?.length > 0;
-  const [isOpen, setOpen] = useState(false);
-  const EditIcon = getIconsHandler(AppIconType.EDIT);
-  const documents = values?.documents;
+  // const { values } = useFormikContext<IUserPackageOrderPayload>();
+  // const isFilled = values?.documents?.length > 0;
+  // const [isOpen, setOpen] = useState(false);
+  // const EditIcon = getIconsHandler(AppIconType.EDIT);
+  // const documents = values?.documents;
 
-  const onSubmit = async () => {
-    try {
-      await DocumentsValidationSchema.validate(
-        { documents },
-        {
-          abortEarly: false,
-        }
-      );
-      setOpen(false);
-    } catch {
-      return;
-    }
-  };
+  // const onSubmit = async () => {
+  //   try {
+  //     await DocumentsValidationSchema.validate(
+  //       { documents },
+  //       {
+  //         abortEarly: false,
+  //       }
+  //     );
+  //     setOpen(false);
+  //   } catch {
+  //     return;
+  //   }
+  // };
 
   return (
     <>
-      {isFilled ? (
+      {/* {isFilled ? (
         <div className={"flex flex-col bg-ash-100 p-2 rounded-md text-sm text-gray-500"}>
           <div className={"flex items-center justify-between"}>
             <span className={"text-black text-[16px]"}>Documents Uploaded</span>
@@ -57,7 +57,7 @@ export function ManageDocuments() {
             <MyButton name={"Submit"} color={"default"} onClick={() => void onSubmit()} />
           </div>
         </MyModal>
-      )}
+      )} */}
     </>
   );
 }
