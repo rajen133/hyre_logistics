@@ -18,7 +18,7 @@ export interface ICoupon extends IAuditMetadata {
   carrier: string;
   selectAllCarrier: boolean;
   handlingCharge: boolean;
-  courierOffer: { courierRateIds: string[] };
+  courierOffer: { courierRateIds: string[]; excludeHandlingCharge: boolean };
   forAllVendorUnderService: boolean;
   service: ServiceEnum;
   validFrom: Date;
