@@ -120,9 +120,9 @@ export const CouponFormik = {
       selectAllDeliveryType: values?.selectAllDeliveryType || false,
       carrier: values?.carrier || [],
       selectAllCarrier: values?.selectAllCarrier || false,
-      handlingCharge: values?.handlingCharge || false,
       courierOffer: {
         courierRateIds: values?.courierOffer?.courierRateIds || [],
+        excludeHandlingCharge: values?.courierOffer?.excludeHandlingCharge,
       },
       forAllVendorUnderService: values?.forAllVendorUnderService || false,
       discountFromVendor: values?.discountFromVendor || false,
@@ -142,18 +142,6 @@ export const CouponFormik = {
   validationSchema: yup.object().shape({
     title: yup.string().required(" "),
     code: yup.string().required(" "),
-    // sourceCountry: yup.string().required(" "),
-    // destinationCountry: yup.string().required(" "),
-    // deliveryType: yup.mixed().when("selectAllDeliveryType", {
-    //   is: false,
-    //   then: () => yup.array().min(1, "Select at least one delivery type").required(" "),
-    //   otherwise: () => yup.mixed().notRequired(),
-    // }),
-    // carrier: yup.mixed().when("selectAllCarrier", {
-    //   is: false,
-    //   then: () => yup.array().min(1, "Select at least one carrier").required(" "),
-    //   otherwise: () => yup.mixed().notRequired(),
-    // }),
     validFrom: yup.string().required(" "),
     validUntil: yup.string().required(" "),
     totalQuantity: yup.number().min(0, "").required(" "),

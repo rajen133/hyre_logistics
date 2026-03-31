@@ -11,6 +11,8 @@ import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
 import { CouponDiscountTypeEnum, ServiceEnum, AppIconType } from "interfaces";
 import { CopyOutlined } from "@ant-design/icons";
+import CourierRateContextProvider from "../../vendor/context/CourierRateContext";
+import { useAppContext } from "context/AppContext";
 
 function EditCouponPage() {
   const { editId } = useQueryParams();
@@ -19,6 +21,10 @@ function EditCouponPage() {
   const {
     options: { vendors },
   } = useContext(OptionContext);
+  const {
+    handler: { setSuccess },
+  } = useAppContext();
+
   useEffect(() => {
     (async () => {
       if (editId) {
@@ -46,13 +52,13 @@ function EditCouponPage() {
         validationSchema={CouponFormik.validationSchema}
         onSubmit={onSubmit}
       >
-        {({ values }) => {
+        {({ values, setFieldValue }) => {
           return (
             <Form>
               <div className="flex gap-8 items-start">
                 {/* Left Container */}
-                <div className="flex flex-col gap-4 w-full bg-white rounded-2xl p-4">
-                  <div className={"grid grid-cols-2 gap-5"}>
+                <div className="flex flex-col gap-4 w-full max-h-[90vh] overflow-y-auto rounded-2xl">
+                  <div className={"grid grid-cols-2 gap-5  bg-white p-4 rounded-2xl"}>
                     <MyInput
                       label={"Title"}
                       name={"title"}
@@ -64,67 +70,64 @@ function EditCouponPage() {
                       name={"code"}
                       isRequired
                       placeholder={"Enter promo code"}
-                  onInput={(e: any) => {
-                    e.target.value = e.target.value.toUpperCase();
-                  }}
+                      onInput={(e: any) => {
+                        e.target.value = e.target.value.toUpperCase();
+                      }}
                     />
+                    <div className="col-span-2 grid grid-cols-1 gap-5">
+                      <MyInput
+                        label={"Service"}
+                        name={"service"}
+                        isRequired
+                        inputType={"select"}
+                        options={[
+                          {
+                            label: "Hyre-cargo",
+                            value: ServiceEnum.HYRE_CARGO,
+                          },
+                          {
+                            label: "Hyre",
+                            value: ServiceEnum.HYRE,
+                          },
+                        ]}
+                        placeholder={"Select service"}
+                        allowClear={false}
+                        className={"w-full"}
+                      />
+                      <div className={"flex items-center gap-5"}>
+                        <MyInput
+                          label={"Apply to all vendors under this service"}
+                          name={"forAllVendorUnderService"}
+                          inputType={"checkbox"}
+                        />{" "}
+                        <MyInput
+                          label={"Vendor is liable to burn the cash"}
+                          name={"discountFromVendor"}
+                          inputType={"checkbox"}
+                        />
+                      </div>
+                    </div>
+                    <div className={"col-span-2 grid grid-cols-2 gap-5"}>
+                      <MyInput
+                        label={"Valid From"}
+                        name={"validFrom"}
+                        isRequired
+                        minDate={new Date().toDateString()}
+                        inputType={"date"}
+                        placeholder={"Select start date"}
+                      />{" "}
+                      <MyInput
+                        label={"Valid Until"}
+                        name={"validUntil"}
+                        minDate={new Date().toDateString()}
+                        isRequired
+                        inputType={"date"}
+                        placeholder={"Select end date"}
+                      />{" "}
+                    </div>
                   </div>
-                  <MyInput
-                    label={"Service"}
-                    name={"service"}
-                    isRequired
-                    inputType={"select"}
-                    options={[
-                      {
-                        label: "Hyre-cargo",
-                        value: ServiceEnum.HYRE_CARGO,
-                      },
-                      {
-                        label: "Hyre",
-                        value: ServiceEnum.HYRE,
-                      },
-                    ]}
-                    placeholder={"Select service"}
-                    allowClear={false}
-                  />
-                  <div className={"flex items-center gap-5"}>
-                    <MyInput
-                      label={"Apply to all vendors under this service"}
-                      name={"forAllVendorUnderService"}
-                      inputType={"checkbox"}
-                    />{" "}
-                    <MyInput
-                      label={"Vendor is liable to burn the cash"}
-                      name={"discountFromVendor"}
-                      inputType={"checkbox"}
-                    />
-                  </div>
-                  <div className={"grid grid-cols-2 gap-5"}>
-                    <MyInput
-                      label={"Valid From"}
-                      name={"validFrom"}
-                      isRequired
-                      minDate={new Date().toDateString()}
-                      inputType={"date"}
-                      placeholder={"Select start date"}
-                    />{" "}
-                    <MyInput
-                      label={"Valid Until"}
-                      name={"validUntil"}
-                      minDate={new Date().toDateString()}
-                      isRequired
-                      inputType={"date"}
-                      placeholder={"Select end date"}
-                    />{" "}
-                  </div>
-                  <div className={"grid grid-cols-4 gap-5"}>
-                    <MyInput
-                      label={"Total Quantity"}
-                      name={"totalQuantity"}
-                      isRequired
-                      inputType={"number"}
-                      placeholder={"Enter total available quantity"}
-                    />
+
+                  <div className="col-span-2 grid grid-cols-2 gap-5  bg-white p-4 rounded-2xl">
                     <MyInput
                       label={"Discount Type"}
                       name={"discountType"}
@@ -156,7 +159,6 @@ function EditCouponPage() {
                             : ""
                       }
                     />
-
                     <MyInput
                       label={"Per Customer Usage Limit"}
                       name={"perCustomerUsage"}
@@ -164,13 +166,6 @@ function EditCouponPage() {
                       inputType={"number"}
                       placeholder={"Enter usage limit per customer"}
                     />
-                  </div>
-                  <MyInput
-                    label={"Applicable to first order only"}
-                    name={"condition.onlyOnFirstOrder"}
-                    inputType={"checkbox"}
-                  />
-                  <div className={"grid grid-cols-2 gap-5"}>
                     <MyInput
                       name={"condition.minimumSpendCondition"}
                       label={"Minimum Spend Condition"}
@@ -178,28 +173,53 @@ function EditCouponPage() {
                       isRequired
                       inputType={"number"}
                     />
-                  </div>
-                  {!values?.forAllVendorUnderService && (
                     <MyInput
-                      label={"Vendor"}
-                      name={"vendor"}
+                      label={"Total Quantity"}
+                      name={"totalQuantity"}
                       isRequired
-                      options={getVendorOptions(vendors)}
-                      inputType={"select"}
-                      placeholder={"Select vendor(s)"}
-                      allowClear={false}
+                      inputType={"number"}
+                      placeholder={"Enter total available quantity"}
                     />
-                  )}
-                  <div>
-                    <MyInput
-                      name={"handlingCharge"}
-                      inputType={"checkbox"}
-                      label={"Exclude Handling Charge"}
-                    />
+                    <div className={"mt-12"}>
+                      <MyInput
+                        label={"Applicable to first order only"}
+                        name={"condition.onlyOnFirstOrder"}
+                        inputType={"checkbox"}
+                      />
+                    </div>
+                    {!values?.forAllVendorUnderService && (
+                      <div className={"col-span-2"}>
+                        <MyInput
+                          label={"Vendor"}
+                          name={"vendor"}
+                          isRequired
+                          options={getVendorOptions(vendors)}
+                          inputType={"select"}
+                          placeholder={"Select vendor(s)"}
+                          allowClear={false}
+                        />
+                      </div>
+                    )}
+                    <div className={"col-span-2"}>
+                      <MyInput
+                        name={"courierOffer.excludeHandlingCharge"}
+                        inputType={"checkbox"}
+                        label={"Exclude Handling Charge"}
+                        checked={values.courierOffer?.excludeHandlingCharge || false}
+                        onChange={(checked: boolean) =>
+                          setFieldValue("courierOffer.excludeHandlingCharge", checked)
+                        }
+                      />
+                    </div>
                   </div>
-                  {!values?.forAllVendorUnderService &&
-                    Array.isArray(values?.vendor) &&
-                    values?.vendor?.length === 1 && <CouponDestinationSelector />}
+
+                  <div className={"col-span-2 rounded-2xl"}>
+                    <CourierRateContextProvider>
+                      {!values?.forAllVendorUnderService &&
+                        Array.isArray(values?.vendor) &&
+                        values?.vendor?.length === 1 && <CouponDestinationSelector />}
+                    </CourierRateContextProvider>
+                  </div>
                 </div>
                 {/* Right Container */}
                 <div className="w-full max-w-[363px] min-h-[430px] rounded-2xl bg-white py-4 px-8">
@@ -210,11 +230,32 @@ function EditCouponPage() {
                   {/* Coupon Card */}
                   <div className="relative rounded-xl border border-[#41414180] shadow-[0px_4px_4px_0px_#00000040] overflow-hidden">
                     <div className="flex flex-col items-center justify-center gap-1 p-4">
-                      <span className="text-2xl font-semibold text-gray-700">Rs. 200 off</span>
-                      <span className="text-sm font-medium text-gray-600">Summer Cargo Offer</span>
+                      <span className="text-2xl font-semibold text-gray-700">
+                        {" "}
+                        {!values?.discountType || !values?.discount
+                          ? "-"
+                          : values.discountType === CouponDiscountTypeEnum.PERCENTAGE
+                            ? `${values.discount}% off`
+                            : `Rs. ${values.discount} off`}
+                      </span>
+                      <span className="text-sm font-medium text-gray-600">
+                        {" "}
+                        {values?.title || ""}
+                      </span>
                       <div className="flex items-center justify-center gap-1 text-sm">
-                        <span className="text-sm font-medium text-gray-600"> Code: NVF89SS26X</span>
-                        <CopyOutlined className="cursor-pointer" />
+                        <span className="text-sm font-medium text-gray-600">
+                          {" "}
+                          Code: {values?.code || ""}
+                        </span>
+                        <CopyOutlined
+                          className="cursor-pointer"
+                          onClick={() => {
+                            if (values?.code) {
+                              navigator.clipboard.writeText(values.code);
+                              setSuccess("Copied");
+                            }
+                          }}
+                        />
                       </div>
                     </div>
                     <div className="relative flex flex-col px-4 pb-4 pt-4 text-sm text-gray-600 border-t border-[#41414180] gap-2">
@@ -224,11 +265,42 @@ function EditCouponPage() {
                       <div className="absolute -right-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div>
 
                       {[
-                        { label: "Min Spend", value: "NPR 1000" },
-                        { label: "Total Coupons", value: "100" },
-                        { label: "Usage", value: "2 per customer" },
-                        { label: "Applies To", value: "Standard • Express" },
-                        { label: "Validity", value: "12 Mar - 30 Mar" },
+                        {
+                          label: "Min Spend",
+                          value: values?.condition?.minimumSpendCondition
+                            ? ` ${values.condition.minimumSpendCondition}`
+                            : "-",
+                        },
+                        {
+                          label: "Total Coupons",
+                          value: values?.totalQuantity || "-",
+                        },
+                        {
+                          label: "Usage",
+                          value: values?.perCustomerUsage
+                            ? `${values.perCustomerUsage} per customer`
+                            : "-",
+                        },
+                        {
+                          label: "Applies To",
+                          value: values?.forAllVendorUnderService
+                            ? "All Vendors"
+                            : Array.isArray(values?.vendor) && values.vendor.length
+                              ? getVendorOptions(vendors)
+                                  .filter((v) => values.vendor.includes(v.value))
+                                  .map((v) => v.label)
+                                  .join(" • ")
+                              : "-",
+                        },
+                        {
+                          label: "Validity",
+                          value:
+                            values?.validFrom && values?.validUntil
+                              ? `${new Date(values.validFrom).toLocaleDateString()} - ${new Date(
+                                  values.validUntil
+                                ).toLocaleDateString()}`
+                              : "-",
+                        },
                       ].map(({ label, value }) => (
                         <div key={label} className="grid grid-cols-[45%_60%]">
                           <span className="font-medium tracking-normal">{label}</span>
@@ -238,7 +310,6 @@ function EditCouponPage() {
                     </div>
                   </div>
 
-                  {/* Buttons */}
                   <div className="flex mt-2">
                     <MyFormSubmitButton label={"Create Coupon"} className="w-full" />
                   </div>

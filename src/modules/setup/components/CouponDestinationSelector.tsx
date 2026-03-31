@@ -4,6 +4,7 @@ import { DownOutlined, InfoCircleOutlined, RightOutlined } from "@ant-design/ico
 import { LocationIcon, MyInput, PackageBox } from "components";
 import { useFormikContext } from "formik";
 import { CourierRateContext } from "modules/vendor/context";
+import { capitalizeFirstLetter } from "utils";
 
 type Carrier = { id: string; name: string; price: string; courierRateId: string };
 type DeliveryTypeCarriers = Record<string, Carrier[]>;
@@ -20,7 +21,7 @@ function CouponDestinationSelector() {
     {}
   );
   const { setFieldValue } = useFormikContext<any>();
-  console.log("list values", lists);
+  const excludeHandlingCharge = values?.courierOffer?.excludeHandlingCharge || false;
 
   useEffect(() => {
     if (Array.isArray(values?.vendor) && values.vendor.length === 1) {
@@ -42,27 +43,49 @@ function CouponDestinationSelector() {
   }, [selectedCourierRateIds, setFieldValue]);
 
   const countries = useMemo(() => {
-    if (!lists?.docs) return [];
+    if (!lists?.docs || !Array.isArray(lists.docs)) return [];
 
-    return lists.docs.map((item: any) => ({
-      name: item.destinationCountry,
-      sourceCountry: item.sourceCountry,
-      deliveryTypes: item.delivery?.map((d: any) => d.deliveryType) || [],
-      deliveryCount: item.delivery?.length || 0,
-      carriers: (item.delivery || []).reduce((acc: DeliveryTypeCarriers, d: any) => {
-        acc[d.deliveryType] =
-          d.carriers?.map((c: any) => ({
-            id: c._id,
-            name: c.name,
-            price: c.price || "",
-            courierRateId: c.courierRateId || c._id,
-          })) || [];
-        return acc;
-      }, {}),
+    const grouped: Record<string, any> = {};
+
+    lists.docs.forEach((item: any) => {
+      const countryName = item.destinationCountry || "UNKNOWN";
+
+      // Create country if not exists
+      if (!grouped[countryName]) {
+        grouped[countryName] = {
+          name: countryName,
+          sourceCountry: item.sourceCountry,
+          deliveryTypes: [],
+          carriers: {},
+        };
+      }
+
+      const deliveryType = item.deliveryType;
+
+      // Add delivery type
+      if (deliveryType && !grouped[countryName].deliveryTypes.includes(deliveryType)) {
+        grouped[countryName].deliveryTypes.push(deliveryType);
+      }
+
+      if (!grouped[countryName].carriers[deliveryType]) {
+        grouped[countryName].carriers[deliveryType] = [];
+      }
+
+      if (item.carrierId) {
+        grouped[countryName].carriers[deliveryType].push({
+          id: item.carrierId,
+          name: item.carrierName || "Carrier",
+          price: item.price || "",
+          courierRateId: item._id,
+        });
+      }
+    });
+
+    return Object.values(grouped).map((country: any) => ({
+      ...country,
+      deliveryCount: country.deliveryTypes.length,
     }));
   }, [lists]);
-  console.log("lists full:", lists);
-  console.log("lists.docs:", lists?.docs);
 
   const sourceCountry = countries?.[0]?.sourceCountry;
 
@@ -154,10 +177,10 @@ function CouponDestinationSelector() {
         </div>
 
         <Select
-          value={sourceCountry}
+          value={capitalizeFirstLetter(sourceCountry)}
           size="large"
-          className="flex-1"
-          disabled
+          className="flex-1 !bg-white !rounded-md !text-black"
+          popupClassName="!bg-white !text-black"
           options={[
             {
               label: sourceCountry,
@@ -168,7 +191,7 @@ function CouponDestinationSelector() {
       </div>
 
       {/* Select All */}
-      <div className="flex justify-end px-2 py-4 ">
+      <div className="flex justify-end px-2 py-4 bg-white ">
         <MyInput
           name="selectAllCarrier"
           inputType="checkbox"
@@ -279,7 +302,9 @@ function CouponDestinationSelector() {
                   />
 
                   <div className="flex flex-col">
-                    <span className="text-md">{country.name}</span>
+                    <span className="text-sm font-medium">
+                      {capitalizeFirstLetter(country.name)}
+                    </span>
                     <span className="text-xs text-gray-400">
                       {country.deliveryCount} delivery types available
                     </span>
@@ -305,7 +330,7 @@ function CouponDestinationSelector() {
                       <Tag
                         key={type}
                         onClick={() => toggleDeliveryType(country.name, type)}
-                        className={`cursor-pointer ${
+                        className={`cursor-pointer rounded-2xl ${
                           selected.includes(type) ? "bg-black text-white" : "bg-gray-100"
                         }`}
                       >
@@ -319,17 +344,22 @@ function CouponDestinationSelector() {
                     if (!carriers.length) return null;
 
                     const selectedCarrierIds = selectedCarriers[country.name] || [];
+                    const carrierIds = carriers.map((c) => c.id);
+
+                    const isAllSelected = carrierIds.every((id) => selectedCarrierIds.includes(id));
 
                     return (
                       <div key={type} className="ml-3">
                         <div className="flex justify-between mb-2">
-                          <span className="text-xs text-gray-400 uppercase">{type}</span>
+                          <span className="text-xs text-gray-400 uppercase">
+                            {type} Delivery Types
+                          </span>
 
                           <button
                             onClick={() => selectAllCarriers(country.name, carriers)}
-                            className="text-xs"
+                            className="text-xs uppercase"
                           >
-                            Select All
+                            {isAllSelected ? "Clear All" : "Select All"}
                           </button>
                         </div>
 
@@ -340,7 +370,9 @@ function CouponDestinationSelector() {
                             return (
                               <div
                                 key={carrier.id}
-                                className="flex items-center gap-2 border p-2 cursor-pointer"
+                                className={`flex items-center gap-2 border p-2 cursor-pointer rounded-md ${
+                                  isChecked ? "bg-[#F3F3F3]" : ""
+                                }`}
                                 onClick={() => toggleCarrier(country.name, carrier)}
                               >
                                 <MyInput
@@ -350,12 +382,19 @@ function CouponDestinationSelector() {
                                   readOnly
                                 />
 
-                                <div>
-                                  <div>{carrier.name}</div>
-                                  <div className="text-xs text-gray-400 flex gap-1">
+                                <div className="flex flex-col">
+                                  <span className="text-sm">{carrier.name}</span>
+                                  <div className="text-xs text-gray-400 flex gap-1 ">
                                     <PackageBox />
                                     {carrier.price}
-                                    <InfoCircleOutlined />
+                                    <div className="flex items-center gap-1 bg-[#EAEAEA] rounded-2xl px-[6px] py-[0.5px]">
+                                      <InfoCircleOutlined />
+                                      {excludeHandlingCharge && (
+                                        <span className="text-xs text-gray-600">
+                                          Handling Charge
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
