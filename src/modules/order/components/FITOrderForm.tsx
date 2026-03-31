@@ -7,6 +7,8 @@ import {
   SourceDestinationCountryForm,
   PackageBulkForm,
   ExtraChargesForm,
+  FITDocuments,
+  ManageDocuments,
 } from "./Forms";
 import { MyButton, MyInput } from "components";
 import { useFormikContext } from "formik";
@@ -107,6 +109,10 @@ function FitOrderForm() {
                 <ManageConsigneeDetails />
               </div>
             )}
+            <div className={"flex flex-col gap-2"}>
+              <span className={"text-base font-semibold"}>Documents/Attachments</span>
+              <ManageDocuments />
+            </div>
           </div>
         )}
         {/*Extra charge form*/}
