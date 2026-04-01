@@ -1,5 +1,6 @@
 import { IAuditMetadata } from "./utils.interface";
-import { IVendor, ServiceEnum } from "./cargo.interface";
+import { IVendor, ServiceEnum, IDeliveryType } from "./cargo.interface";
+import { CountryType } from "./enum.interface";
 
 export enum CouponDiscountTypeEnum {
   FLAT = "FLAT",
@@ -10,6 +11,14 @@ export interface ICoupon extends IAuditMetadata {
   title: string;
   code: string;
   vendor: IVendor[];
+  sourceCountry: CountryType;
+  destinationCountry: CountryType;
+  deliveryType: IDeliveryType;
+  selectAllDeliveryType: boolean;
+  carrier: string;
+  selectAllCarrier: boolean;
+  handlingCharge: boolean;
+  courierOffer: { courierRateIds: string[]; excludeHandlingCharge: boolean };
   forAllVendorUnderService: boolean;
   service: ServiceEnum;
   validFrom: Date;
@@ -25,3 +34,11 @@ export interface ICoupon extends IAuditMetadata {
     onlyOnFirstOrder: boolean; // only applicable if the customer applied for the first order
   };
 }
+
+export type ICarrier = {
+  id: string;
+  name: string;
+  price: string;
+  courierRateId: string;
+  baseCharge: number;
+};

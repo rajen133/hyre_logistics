@@ -21,6 +21,8 @@ export interface IActivityTimeline {
   images: string[];
   _id: string;
   timelineDate: Date;
+  isActive: boolean;
+  hasRolledBack: boolean;
 }
 export interface IPickupAgent {
   vendor?: IVendor;
@@ -53,6 +55,7 @@ export interface IOrder {
   specialInstructionByCustomer: string;
   status: PackageStatusEnum;
   timeline: IActivityTimeline[];
+  timelineLog: IActivityTimeline[];
   invoice: IPackageInvoice;
   isFIT: boolean;
   isDelivered: boolean;
