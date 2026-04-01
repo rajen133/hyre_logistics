@@ -122,7 +122,7 @@ export const CouponFormik = {
       selectAllCarrier: values?.selectAllCarrier || false,
       courierOffer: {
         courierRateIds: values?.courierOffer?.courierRateIds || [],
-        excludeHandlingCharge: values?.courierOffer?.excludeHandlingCharge,
+        excludeHandlingCharge: values?.courierOffer?.excludeHandlingCharge ?? false,
       },
       forAllVendorUnderService: values?.forAllVendorUnderService || false,
       discountFromVendor: values?.discountFromVendor || false,

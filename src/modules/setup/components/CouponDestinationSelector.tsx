@@ -1,18 +1,21 @@
-import React, { useState, useEffect, useContext, useMemo } from "react";
+import React, { useState, useEffect, useContext, useMemo, useRef } from "react";
 import { Select, Tag } from "antd";
 import { DownOutlined, InfoCircleOutlined, RightOutlined } from "@ant-design/icons";
 import { LocationIcon, MyInput, PackageBox } from "components";
+import { ICarrier } from "interfaces";
 import { useFormikContext } from "formik";
 import { CourierRateContext } from "modules/vendor/context";
 import { capitalizeFirstLetter } from "utils";
-
-type Carrier = { id: string; name: string; price: string; courierRateId: string };
-type DeliveryTypeCarriers = Record<string, Carrier[]>;
+import { OptionContext } from "context";
 
 function CouponDestinationSelector() {
   const { values } = useFormikContext<any>();
 
   const { getListHandler, lists } = useContext(CourierRateContext);
+  const {
+    optionObject: { deliveryTypeObject },
+    options: { carriers: carrierOptions },
+  } = useContext(OptionContext);
 
   const [expandedKeys, setExpandedKeys] = useState<string[]>([]);
   const [selectedDeliveryTypes, setSelectedDeliveryTypes] = useState<Record<string, string[]>>({});
@@ -22,19 +25,58 @@ function CouponDestinationSelector() {
   );
   const { setFieldValue } = useFormikContext<any>();
   const excludeHandlingCharge = values?.courierOffer?.excludeHandlingCharge || false;
+  const initializedRef = useRef(false);
+
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
     if (Array.isArray(values?.vendor) && values.vendor.length === 1) {
-      console.log("Calling getListHandler with vendor:", values.vendor[0]);
       getListHandler({ vendor: values.vendor[0] });
     }
   }, [values?.vendor]);
 
   useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    initializedRef.current = false;
     setSelectedDeliveryTypes({});
     setSelectedCarriers({});
     setExpandedKeys([]);
   }, [values?.vendor]);
+
+  // Initialize selections from existing courierRateIds
+  const existingCourierRateIds: string[] = values?.courierOffer?.courierRateIds || [];
+  useEffect(() => {
+    if (initializedRef.current) return;
+    if (!lists?.docs?.length || !existingCourierRateIds.length) return;
+
+    const newDeliveryTypes: Record<string, string[]> = {};
+    const newCarriers: Record<string, string[]> = {};
+    const newCourierRateIds: Record<string, string[]> = {};
+
+    lists.docs.forEach((item: any) => {
+      if (!existingCourierRateIds.includes(item._id)) return;
+      const country = item.destinationCountry || "UNKNOWN";
+      const deliveryTypeId = item.deliveryType;
+
+      if (!newDeliveryTypes[country]) newDeliveryTypes[country] = [];
+      if (!newCarriers[country]) newCarriers[country] = [];
+      if (!newCourierRateIds[country]) newCourierRateIds[country] = [];
+
+      if (!newDeliveryTypes[country].includes(deliveryTypeId))
+        newDeliveryTypes[country].push(deliveryTypeId);
+      if (item.carrierId && !newCarriers[country].includes(item.carrierId))
+        newCarriers[country].push(item.carrierId);
+      if (!newCourierRateIds[country].includes(item._id)) newCourierRateIds[country].push(item._id);
+    });
+
+    setSelectedDeliveryTypes(newDeliveryTypes);
+    setSelectedCarriers(newCarriers);
+    setSelectedCourierRateIds(newCourierRateIds);
+    initializedRef.current = true;
+  }, [lists, existingCourierRateIds.length]);
 
   useEffect(() => {
     const ids = Object.values(selectedCourierRateIds).flat().filter(Boolean);
@@ -60,23 +102,25 @@ function CouponDestinationSelector() {
         };
       }
 
-      const deliveryType = item.deliveryType;
+      const deliveryTypeId = item.deliveryType;
 
       // Add delivery type
-      if (deliveryType && !grouped[countryName].deliveryTypes.includes(deliveryType)) {
-        grouped[countryName].deliveryTypes.push(deliveryType);
+      if (deliveryTypeId && !grouped[countryName].deliveryTypes.includes(deliveryTypeId)) {
+        grouped[countryName].deliveryTypes.push(deliveryTypeId);
       }
 
-      if (!grouped[countryName].carriers[deliveryType]) {
-        grouped[countryName].carriers[deliveryType] = [];
+      if (!grouped[countryName].carriers[deliveryTypeId]) {
+        grouped[countryName].carriers[deliveryTypeId] = [];
       }
 
       if (item.carrierId) {
-        grouped[countryName].carriers[deliveryType].push({
+        const carrierName =
+          carrierOptions.find((c) => c._id === item.carrierId)?.name || item.carrierId;
+        grouped[countryName].carriers[deliveryTypeId].push({
           id: item.carrierId,
-          name: item.carrierName || "Carrier",
-          price: item.price || "",
+          name: carrierName,
           courierRateId: item._id,
+          baseCharge: item.baseCharge ?? 0,
         });
       }
     });
@@ -105,7 +149,7 @@ function CouponDestinationSelector() {
     });
   };
 
-  const toggleCarrier = (country: string, carrier: Carrier) => {
+  const toggleCarrier = (country: string, carrier: ICarrier) => {
     setSelectedCarriers((prev) => {
       const current = prev[country] || [];
       const next = current.includes(carrier.id)
@@ -132,7 +176,7 @@ function CouponDestinationSelector() {
     });
   };
 
-  const selectAllCarriers = (country: string, carriers: Carrier[]) => {
+  const selectAllCarriers = (country: string, carriers: ICarrier[]) => {
     const allIds = carriers.map((c) => c.id);
     const allRateIds = carriers.map((c) => c.courierRateId);
 
@@ -168,7 +212,7 @@ function CouponDestinationSelector() {
   }
 
   return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden">
+    <div className="rounded-xl overflow-hidden">
       {/* Source Country */}
       <div className="flex items-center bg-[#4B5563] px-4 py-4 gap-4">
         <div className="flex items-center gap-2 text-white min-w-[140px]">
@@ -202,7 +246,7 @@ function CouponDestinationSelector() {
 
             const allTypesSelected = selectedTypes.length === country.deliveryTypes.length;
 
-            const allCarrierIds = (Object.values(country.carriers) as Carrier[][])
+            const allCarrierIds = (Object.values(country.carriers) as ICarrier[][])
               .flat()
               .map((c) => c.id);
 
@@ -222,7 +266,7 @@ function CouponDestinationSelector() {
 
               const allCarriers = countries.reduce(
                 (acc, country) => {
-                  const allCarrierIds = (Object.values(country.carriers) as Carrier[][])
+                  const allCarrierIds = (Object.values(country.carriers) as ICarrier[][])
                     .flat()
                     .map((carrier) => carrier.id);
 
@@ -234,7 +278,7 @@ function CouponDestinationSelector() {
 
               const allCourierRates = countries.reduce(
                 (acc, country) => {
-                  const allCourierRateIds = (Object.values(country.carriers) as Carrier[][])
+                  const allCourierRateIds = (Object.values(country.carriers) as ICarrier[][])
                     .flat()
                     .map((carrier) => carrier.courierRateId);
 
@@ -247,6 +291,7 @@ function CouponDestinationSelector() {
               setSelectedDeliveryTypes(allDeliveryTypes);
               setSelectedCarriers(allCarriers);
               setSelectedCourierRateIds(allCourierRates);
+              setExpandedKeys(countries.map((c) => c.name));
             } else {
               setSelectedDeliveryTypes({});
               setSelectedCarriers({});
@@ -257,7 +302,7 @@ function CouponDestinationSelector() {
       </div>
 
       {/* Countries */}
-      <div className="bg-white divide-y divide-gray-100">
+      <div className="bg-white">
         {countries.map((country) => {
           const isExpanded = expandedKeys.includes(country.name);
           const selected = selectedDeliveryTypes[country.name] || [];
@@ -285,7 +330,7 @@ function CouponDestinationSelector() {
                         [country.name]: isChecked ? [...country.deliveryTypes] : [],
                       }));
 
-                      const carrierList = (Object.values(country.carriers) as Carrier[][]).flat();
+                      const carrierList = (Object.values(country.carriers) as ICarrier[][]).flat();
                       const allCarrierIds = carrierList.map((c) => c.id);
                       const allCourierRateIds = carrierList.map((c) => c.courierRateId);
 
@@ -298,6 +343,10 @@ function CouponDestinationSelector() {
                         ...prev,
                         [country.name]: isChecked ? allCourierRateIds : [],
                       }));
+
+                      if (isChecked && !expandedKeys.includes(country.name)) {
+                        toggleExpand(country.name);
+                      }
                     }}
                   />
 
@@ -326,21 +375,21 @@ function CouponDestinationSelector() {
                   </span>
 
                   <div className="flex flex-wrap gap-2">
-                    {country.deliveryTypes.map((type) => (
+                    {country.deliveryTypes.map((typeId) => (
                       <Tag
-                        key={type}
-                        onClick={() => toggleDeliveryType(country.name, type)}
+                        key={typeId}
+                        onClick={() => toggleDeliveryType(country.name, typeId)}
                         className={`cursor-pointer rounded-2xl ${
-                          selected.includes(type) ? "bg-black text-white" : "bg-gray-100"
+                          selected.includes(typeId) ? "bg-black text-white" : "bg-gray-100"
                         }`}
                       >
-                        {type}
+                        {deliveryTypeObject[typeId]?.name || typeId}
                       </Tag>
                     ))}
                   </div>
 
-                  {selected.map((type) => {
-                    const carriers = country.carriers[type] || [];
+                  {selected.map((typeId) => {
+                    const carriers = country.carriers[typeId] || [];
                     if (!carriers.length) return null;
 
                     const selectedCarrierIds = selectedCarriers[country.name] || [];
@@ -349,10 +398,10 @@ function CouponDestinationSelector() {
                     const isAllSelected = carrierIds.every((id) => selectedCarrierIds.includes(id));
 
                     return (
-                      <div key={type} className="ml-3">
+                      <div key={typeId} className="ml-3">
                         <div className="flex justify-between mb-2">
                           <span className="text-xs text-gray-400 uppercase">
-                            {type} Delivery Types
+                            {deliveryTypeObject[typeId]?.name || typeId} Delivery Types
                           </span>
 
                           <button
@@ -386,7 +435,9 @@ function CouponDestinationSelector() {
                                   <span className="text-sm">{carrier.name}</span>
                                   <div className="text-xs text-gray-400 flex gap-1 ">
                                     <PackageBox />
-                                    {carrier.price}
+                                    <span className="text-xs text-gray-500">
+                                      Rs.{carrier.baseCharge}
+                                    </span>
                                     <div className="flex items-center gap-1 bg-[#EAEAEA] rounded-2xl px-[6px] py-[0.5px]">
                                       <InfoCircleOutlined />
                                       {excludeHandlingCharge && (

@@ -9,7 +9,7 @@ import { CouponFormik } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
-import { CouponDiscountTypeEnum, ServiceEnum, AppIconType } from "interfaces";
+import { CouponDiscountTypeEnum, ServiceEnum } from "interfaces";
 import { CopyOutlined } from "@ant-design/icons";
 import CourierRateContextProvider from "../../vendor/context/CourierRateContext";
 import { useAppContext } from "context/AppContext";
@@ -57,7 +57,7 @@ function EditCouponPage() {
             <Form>
               <div className="flex gap-8 items-start">
                 {/* Left Container */}
-                <div className="flex flex-col gap-4 w-full max-h-[90vh] overflow-y-auto rounded-2xl">
+                <div className="flex flex-col gap-4 w-full max-h-[80vh] overflow-y-auto rounded-2xl">
                   <div className={"grid grid-cols-2 gap-5  bg-white p-4 rounded-2xl"}>
                     <MyInput
                       label={"Title"}
@@ -222,7 +222,7 @@ function EditCouponPage() {
                   </div>
                 </div>
                 {/* Right Container */}
-                <div className="w-full max-w-[363px] min-h-[430px] rounded-2xl bg-white py-4 px-8">
+                <div className="w-full max-w-[363px] min-w-[363px] min-h-[370px] rounded-2xl bg-white py-4 px-8 shrink-0">
                   <span className="flex justify-center text-[16px] font-medium text-gray-600 mb-3">
                     Coupon Summary
                   </span>
@@ -233,7 +233,7 @@ function EditCouponPage() {
                       <span className="text-2xl font-semibold text-gray-700">
                         {" "}
                         {!values?.discountType || !values?.discount
-                          ? "-"
+                          ? ""
                           : values.discountType === CouponDiscountTypeEnum.PERCENTAGE
                             ? `${values.discount}% off`
                             : `Rs. ${values.discount} off`}
@@ -244,7 +244,6 @@ function EditCouponPage() {
                       </span>
                       <div className="flex items-center justify-center gap-1 text-sm">
                         <span className="text-sm font-medium text-gray-600">
-                          {" "}
                           Code: {values?.code || ""}
                         </span>
                         <CopyOutlined
@@ -269,17 +268,17 @@ function EditCouponPage() {
                           label: "Min Spend",
                           value: values?.condition?.minimumSpendCondition
                             ? ` ${values.condition.minimumSpendCondition}`
-                            : "-",
+                            : "N/A",
                         },
                         {
                           label: "Total Coupons",
-                          value: values?.totalQuantity || "-",
+                          value: values?.totalQuantity || "N/A",
                         },
                         {
                           label: "Usage",
                           value: values?.perCustomerUsage
                             ? `${values.perCustomerUsage} per customer`
-                            : "-",
+                            : "N/A",
                         },
                         {
                           label: "Applies To",
@@ -290,7 +289,7 @@ function EditCouponPage() {
                                   .filter((v) => values.vendor.includes(v.value))
                                   .map((v) => v.label)
                                   .join(" • ")
-                              : "-",
+                              : "N/A",
                         },
                         {
                           label: "Validity",
@@ -299,7 +298,7 @@ function EditCouponPage() {
                               ? `${new Date(values.validFrom).toLocaleDateString()} - ${new Date(
                                   values.validUntil
                                 ).toLocaleDateString()}`
-                              : "-",
+                              : "N/A",
                         },
                       ].map(({ label, value }) => (
                         <div key={label} className="grid grid-cols-[45%_60%]">
@@ -309,7 +308,6 @@ function EditCouponPage() {
                       ))}
                     </div>
                   </div>
-
                   <div className="flex mt-2">
                     <MyFormSubmitButton label={"Create Coupon"} className="w-full" />
                   </div>
