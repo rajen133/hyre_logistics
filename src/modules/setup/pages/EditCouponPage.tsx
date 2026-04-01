@@ -9,7 +9,7 @@ import { CouponFormik } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
-import { CouponDiscountTypeEnum, ServiceEnum, AppIconType } from "interfaces";
+import { CouponDiscountTypeEnum, ServiceEnum } from "interfaces";
 import { CopyOutlined } from "@ant-design/icons";
 import CourierRateContextProvider from "../../vendor/context/CourierRateContext";
 import { useAppContext } from "context/AppContext";
@@ -57,7 +57,7 @@ function EditCouponPage() {
             <Form>
               <div className="flex gap-8 items-start">
                 {/* Left Container */}
-                <div className="flex flex-col gap-4 w-full max-h-[90vh] overflow-y-auto rounded-2xl">
+                <div className="flex flex-col gap-4 w-full max-h-[80vh] overflow-y-auto rounded-2xl">
                   <div className={"grid grid-cols-2 gap-5  bg-white p-4 rounded-2xl"}>
                     <MyInput
                       label={"Title"}
@@ -222,18 +222,18 @@ function EditCouponPage() {
                   </div>
                 </div>
                 {/* Right Container */}
-                <div className="w-full max-w-[363px] min-h-[430px] rounded-2xl bg-white py-4 px-8">
+                <div className="w-full max-w-[363px] min-w-[363px] min-h-[370px] rounded-2xl bg-white py-4 px-8 shrink-0">
                   <span className="flex justify-center text-[16px] font-medium text-gray-600 mb-3">
                     Coupon Summary
                   </span>
 
                   {/* Coupon Card */}
-                  <div className="relative rounded-xl border border-[#41414180] shadow-[0px_4px_4px_0px_#00000040] overflow-hidden">
+                  <div className="relative rounded-xl border border-[#41414180] shadow-[0px_4px_4px_0px_#00000040] ">
                     <div className="flex flex-col items-center justify-center gap-1 p-4">
                       <span className="text-2xl font-semibold text-gray-700">
                         {" "}
                         {!values?.discountType || !values?.discount
-                          ? "-"
+                          ? ""
                           : values.discountType === CouponDiscountTypeEnum.PERCENTAGE
                             ? `${values.discount}% off`
                             : `Rs. ${values.discount} off`}
@@ -244,7 +244,6 @@ function EditCouponPage() {
                       </span>
                       <div className="flex items-center justify-center gap-1 text-sm">
                         <span className="text-sm font-medium text-gray-600">
-                          {" "}
                           Code: {values?.code || ""}
                         </span>
                         <CopyOutlined
@@ -258,28 +257,31 @@ function EditCouponPage() {
                         />
                       </div>
                     </div>
-                    <div className="relative flex flex-col px-4 pb-4 pt-4 text-sm text-gray-600 border-t border-[#41414180] gap-2">
+                    <div className="relative flex flex-col px-4 pb-4 pt-4 text-sm text-gray-600 gap-2">
+                      <div className="absolute top-0 left-4 right-4 border-t border-[#41414180]"></div>
                       {/* Left notch */}
-                      <div className="absolute -left-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div>
+                      {/* <div className="absolute -left-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div> */}
                       {/* Right notch */}
-                      <div className="absolute -right-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div>
+                      {/* <div className="absolute -right-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div> */}
+                      <div className="absolute -left-3 top-0 translate-y-[-50%] w-5 h-5 bg-white rounded-full shadow-[3px_0px_5px_0px_#41414180] border-[#41414180]"></div>
+                      <div className="absolute -right-3 top-0 translate-y-[-50%] w-5 h-5 bg-white rounded-full shadow-[-3px_0px_5px_0px_#41414180] border-[#41414180]"></div>
 
                       {[
                         {
                           label: "Min Spend",
                           value: values?.condition?.minimumSpendCondition
                             ? ` ${values.condition.minimumSpendCondition}`
-                            : "-",
+                            : "N/A",
                         },
                         {
                           label: "Total Coupons",
-                          value: values?.totalQuantity || "-",
+                          value: values?.totalQuantity || "N/A",
                         },
                         {
                           label: "Usage",
                           value: values?.perCustomerUsage
                             ? `${values.perCustomerUsage} per customer`
-                            : "-",
+                            : "N/A",
                         },
                         {
                           label: "Applies To",
@@ -290,7 +292,7 @@ function EditCouponPage() {
                                   .filter((v) => values.vendor.includes(v.value))
                                   .map((v) => v.label)
                                   .join(" • ")
-                              : "-",
+                              : "N/A",
                         },
                         {
                           label: "Validity",
@@ -299,7 +301,7 @@ function EditCouponPage() {
                               ? `${new Date(values.validFrom).toLocaleDateString()} - ${new Date(
                                   values.validUntil
                                 ).toLocaleDateString()}`
-                              : "-",
+                              : "N/A",
                         },
                       ].map(({ label, value }) => (
                         <div key={label} className="grid grid-cols-[45%_60%]">
@@ -309,7 +311,6 @@ function EditCouponPage() {
                       ))}
                     </div>
                   </div>
-
                   <div className="flex mt-2">
                     <MyFormSubmitButton label={"Create Coupon"} className="w-full" />
                   </div>

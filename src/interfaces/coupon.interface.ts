@@ -34,3 +34,11 @@ export interface ICoupon extends IAuditMetadata {
     onlyOnFirstOrder: boolean; // only applicable if the customer applied for the first order
   };
 }
+
+export type ICarrier = {
+  id: string;
+  name: string;
+  price: string;
+  courierRateId: string;
+  baseCharge: number;
+};

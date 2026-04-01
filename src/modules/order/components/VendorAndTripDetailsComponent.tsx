@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { AppIconType, IOrder, KycStatusEnum, UserType } from "interfaces";
 import {
   capitalizeFirstLetter,
@@ -10,7 +10,7 @@ import {
 import { useAuthorization } from "hooks";
 import { MyButton, UserProfileCard, ViewFile } from "components";
 import moment from "moment/moment";
-import { useAppContext } from "context";
+import { useAppContext, OptionContext } from "context";
 import { PackageEditComponent } from "./index";
 import OrderDetailItem from "./OrderDetailItem";
 
@@ -30,6 +30,20 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
     handler: { setSuccess },
   } = useAppContext();
   const { isUser, isAdmin } = useAuthorization();
+  const {
+    optionObject: { deliveryTypeObject },
+    options: { carriers },
+  } = useContext(OptionContext);
+
+  const deliveryTypeName =
+    typeof details?.deliveryType === "string"
+      ? deliveryTypeObject[details.deliveryType]?.name
+      : details?.deliveryType?.name;
+
+  const carrierName =
+    typeof details?.carrier === "string"
+      ? carriers.find((c) => c._id === details.carrier)?.name ?? details.carrier
+      : details?.carrier;
 
   const showUserDetails = !isUser && !details?.isFIT && isAuthenticated;
   const showParcelInfo = !details?.isFIT && isAuthenticated;
@@ -255,7 +269,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                 label={"Service Provider"}
                 value={details?.serviceProvider || "N/A"}
               />
-              <OrderDetailItem label={"Carrier"} value={details?.carrier || "N/A"} />
+              <OrderDetailItem label={"Carrier"} value={carrierName || "N/A"} />
             </div>
           </div>
         )}
@@ -322,9 +336,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                 />
               </div>
               <div className={"flex min-w-0 flex-col gap-1"}>
-                <span className={"text-xs font-medium text-red-500"}>
-                  {details?.deliveryType?.name}
-                </span>
+                <span className={"text-xs font-medium text-red-500"}>{deliveryTypeName}</span>
                 <UserProfileCard
                   link={
                     isAdmin && {
