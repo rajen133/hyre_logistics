@@ -228,7 +228,7 @@ function EditCouponPage() {
                   </span>
 
                   {/* Coupon Card */}
-                  <div className="relative rounded-xl border border-[#41414180] shadow-[0px_4px_4px_0px_#00000040] overflow-hidden">
+                  <div className="relative rounded-xl border border-[#41414180] shadow-[0px_4px_4px_0px_#00000040] ">
                     <div className="flex flex-col items-center justify-center gap-1 p-4">
                       <span className="text-2xl font-semibold text-gray-700">
                         {" "}
@@ -257,11 +257,14 @@ function EditCouponPage() {
                         />
                       </div>
                     </div>
-                    <div className="relative flex flex-col px-4 pb-4 pt-4 text-sm text-gray-600 border-t border-[#41414180] gap-2">
+                    <div className="relative flex flex-col px-4 pb-4 pt-4 text-sm text-gray-600 gap-2">
+                      <div className="absolute top-0 left-4 right-4 border-t border-[#41414180]"></div>
                       {/* Left notch */}
-                      <div className="absolute -left-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div>
+                      {/* <div className="absolute -left-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div> */}
                       {/* Right notch */}
-                      <div className="absolute -right-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div>
+                      {/* <div className="absolute -right-3 -top-3 w-6 h-6 bg-white rounded-full border border-[#41414180]"></div> */}
+                      <div className="absolute -left-3 top-0 translate-y-[-50%] w-5 h-5 bg-white rounded-full shadow-[3px_0px_5px_0px_#41414180] border-[#41414180]"></div>
+                      <div className="absolute -right-3 top-0 translate-y-[-50%] w-5 h-5 bg-white rounded-full shadow-[-3px_0px_5px_0px_#41414180] border-[#41414180]"></div>
 
                       {[
                         {
