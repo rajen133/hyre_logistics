@@ -231,7 +231,7 @@ function EditCouponPage() {
                   </div>
                 </div>
                 {/* Right Container */}
-                <div className="w-full max-w-[363px] self-center rounded-[28px] bg-white px-4 pb-5 pt-6 shrink-0 sm:px-6 xl:sticky xl:top-6 xl:self-start">
+                <div className="w-full max-w-[363px] self-start rounded-3xl bg-white px-4 pb-5 pt-6 shrink-0 sm:px-6">
                   <span className="mb-6 flex justify-center text-center text-[clamp(15px,1.5vw,16px)] font-semibold leading-none tracking-[-0.01em] text-[#4A5568]">
                     Coupon Summary
                   </span>
