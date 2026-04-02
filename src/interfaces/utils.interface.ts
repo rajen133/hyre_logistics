@@ -1,4 +1,4 @@
-import { AppIconType, IDeliveryType, UserType } from "interfaces";
+import { AppIconType, UserType } from "interfaces";
 import type { TableColumnProps } from "antd";
 import * as React from "react";
 
@@ -11,13 +11,13 @@ export interface INavigationItem {
   canAccessBy?: UserType[] | UserType; // User role required for access
 }
 
-export interface ITableColumns<Type> extends TableColumnProps<Type> {}
+export type ITableColumns<Type> = TableColumnProps<Type>;
 
 interface SelectOptionType {
   disabled?: boolean;
   className?: string;
   title?: string;
-  [name: string]: any;
+  [name: string]: unknown;
 }
 export interface ISelectOption extends SelectOptionType {
   label?: string | React.ReactNode;
@@ -26,8 +26,8 @@ export interface ISelectOption extends SelectOptionType {
 }
 
 export interface ICallbackFunction {
-  onSuccess?: (res: any) => Promise<any>;
-  onError?: (error: any) => Promise<any>;
+  onSuccess?: (res: unknown) => Promise<void>;
+  onError?: (error: unknown) => Promise<void>;
 }
 
 export interface IPaginateData<T> {
@@ -52,9 +52,9 @@ export interface IContext<TList, TDetails> {
   isDetailsLoading?: boolean;
   getListHandler?(query?: IGetApiQuery): Promise<void>;
   getDetailsHandler?(id: string | Record<string, string>): Promise<void>;
-  editHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
+  editHandler?(payload: unknown, cb?: ICallbackFunction): Promise<void>;
   deleteHandler?(id: string, cb?: ICallbackFunction): Promise<void>;
-  toggleVisibility?(id: string, visibilityStatus: any, cb?: ICallbackFunction): Promise<void>;
+  toggleVisibility?(id: string, visibilityStatus: unknown, cb?: ICallbackFunction): Promise<void>;
 }
 
 export interface IAuditMetadata {
@@ -68,11 +68,15 @@ export interface IGetApiQuery {
   pageSize?: number;
   page?: number;
   savePrevState?: boolean;
-  [Key: string]: any;
+  [Key: string]: unknown;
 }
 
 export interface ISetting {
   systemOn: boolean;
+  packageAlertNotification: {
+    enabled: boolean;
+    slackWebhookUrl: string;
+  };
   referral: {
     isActivated: boolean;
     isUnlimited: boolean;

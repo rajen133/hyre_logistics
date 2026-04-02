@@ -48,6 +48,10 @@ export const SettingForm = {
   initialValue: (values?: Partial<ISetting>) => {
     return {
       systemOn: values?.systemOn,
+      packageAlertNotification: {
+        enabled: values?.packageAlertNotification?.enabled,
+        slackWebhookUrl: values?.packageAlertNotification?.slackWebhookUrl,
+      },
       referral: {
         isActivated: values?.referral?.isActivated,
         isUnlimited: values?.referral?.isUnlimited,
@@ -142,14 +146,28 @@ export const CouponFormik = {
 
     discount: yup
       .number()
-      .transform((value, originalValue) => (originalValue === "" ? null : value))
+      .transform((value: number | null | undefined, originalValue: unknown) =>
+        originalValue === "" ? null : value
+      )
       .typeError("Discount must be a number")
       .required("Discount is required")
-      .when("discountType", ([discountType], schema) => {
+      .test("discount-range", function validateDiscountRange(value) {
+        const parent = this.parent as { discountType?: CouponDiscountTypeEnum };
+        const discountType = parent.discountType;
+        if (value == null) return true;
         if (discountType === CouponDiscountTypeEnum.PERCENTAGE) {
-          return schema.min(1, "Must be at least 1%").max(100, "Cannot exceed 100%");
+          if (value < 1) {
+            return this.createError({ message: "Must be at least 1%" });
+          }
+          if (value > 100) {
+            return this.createError({ message: "Cannot exceed 100%" });
+          }
+          return true;
         }
-        return schema.min(1, "Minimum discount is 1");
+        if (value < 1) {
+          return this.createError({ message: "Minimum discount is 1" });
+        }
+        return true;
       }),
     perCustomerUsage: yup.number().min(0, " ").required(" "),
     condition: yup.object({
