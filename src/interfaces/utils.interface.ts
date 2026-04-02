@@ -1,4 +1,4 @@
-import { AppIconType, UserType } from "interfaces";
+import { AppIconType, PackageStatusEnum, UserType } from "interfaces";
 import type { TableColumnProps } from "antd";
 import * as React from "react";
 
@@ -26,8 +26,42 @@ export interface ISelectOption extends SelectOptionType {
 }
 
 export interface ICallbackFunction {
-  onSuccess?: (res: unknown) => Promise<void>;
-  onError?: (error: unknown) => Promise<void>;
+  onSuccess?(res: ICallbackResponse): Promise<void>;
+  onError?(error: ICallbackError): Promise<void>;
+}
+
+export interface ICallbackResponse {
+  _id?: string;
+  accessToken?: string;
+  activity?: string;
+  data?: unknown;
+  email?: string;
+  hash?: string;
+  message?: string;
+  mode?: "create" | "update";
+  refreshToken?: string;
+  success?: boolean;
+  userType?: string;
+  workspace?: string | { _id?: string };
+  workspaceID?: string;
+  workspaceId?: string;
+  config?: {
+    payment_url?: string;
+  };
+  transaction?: {
+    _id?: string;
+  };
+  courier?: {
+    order?: {
+      _id?: string;
+      status?: PackageStatusEnum;
+    };
+  };
+}
+
+export interface ICallbackError {
+  message?: string;
+  data?: string[];
 }
 
 export interface IPaginateData<T> {
