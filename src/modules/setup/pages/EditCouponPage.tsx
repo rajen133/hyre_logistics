@@ -374,9 +374,7 @@ function EditCouponPage() {
                           key={label}
                           className="grid grid-cols-[minmax(104px,45%)_minmax(0,1fr)] gap-x-[14px] gap-y-0 py-[5px] text-[clamp(12px,1.3vw,14px)] leading-[1.28] sm:grid-cols-[minmax(112px,45%)_minmax(0,1fr)]"
                         >
-                          <span className="font-semibold tracking-[-0.01em] text-[#4A5568]">
-                            {label}
-                          </span>
+                          <span className="tracking-[-0.01em] text-[#4A5568]">{label}</span>
                           <span className="font-semibold tracking-[-0.01em] text-[#4A4A4A] break-words">
                             {value}
                           </span>
