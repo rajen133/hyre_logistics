@@ -1,2 +1,4 @@
 import CouponDestinationSelector from "./CouponDestinationSelector";
-export { CouponDestinationSelector };
+import CouponDestinationSelectorSkeleton from "./CouponDestinationSelectorSkeleton";
+
+export { CouponDestinationSelector, CouponDestinationSelectorSkeleton };
