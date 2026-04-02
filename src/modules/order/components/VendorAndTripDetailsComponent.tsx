@@ -249,7 +249,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                     details?.forwardingNumber || "N/A"
                   )
                 }
-                copyStringValue={false}
+                copyableValue={details?.forwardingNumber || "N/A"}
               />
               <OrderDetailItem
                 label={"Service Provider"}
