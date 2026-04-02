@@ -66,7 +66,7 @@ function EditCouponPage() {
             <Form>
               <div className="flex flex-col items-start gap-8 xl:flex-row">
                 {/* Left Container */}
-                <div className="flex flex-col gap-4 w-full max-h-[80vh] overflow-y-auto rounded-2xl">
+                <div className="flex w-full flex-col gap-4 rounded-2xl xl:min-h-0 xl:max-h-[80vh] xl:overflow-y-auto xl:hide-scrollbar xl:overscroll-y-contain">
                   <div className={"grid grid-cols-2 gap-5  bg-white p-4 rounded-2xl"}>
                     <MyInput
                       label={"Title"}
@@ -236,7 +236,7 @@ function EditCouponPage() {
                     Coupon Summary
                   </span>
 
-                  <div className="relative mx-auto aspect-[299/303] w-full max-w-[299px]">
+                  <div className="relative mx-auto aspect-[299/332] w-full max-w-[299px]">
                     <svg
                       className="absolute inset-0 h-full w-full"
                       viewBox="0 0 299 303"
