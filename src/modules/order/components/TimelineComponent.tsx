@@ -1,7 +1,7 @@
 import { AppIconType, IActivityTimeline, IOrder, PackageStatusEnum } from "interfaces";
 import { useApiManager, useAuthorization } from "hooks";
 import * as yup from "yup";
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
 import {
@@ -114,28 +114,27 @@ const TimelineComponent = ({
             e?.label.toLowerCase().includes("cancel") || e?.label.toLowerCase().includes("reject");
 
           return (
-            <React.Fragment key={key}>
-              <MyButton
-                onClick={() => onActionClick(e?.status)}
-                className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
-                size="middle"
-                variant={isCancelType ? "filled" : key == 0 ? "solid" : "filled"}
-                name={e?.label}
-              />
-
-              {/*Timeline Log Button */}
-              {isCancelType && details?.timelineLog?.length ? (
-                <MyButton
-                  onClick={() => setShowTimelineLog((prev) => !prev)}
-                  className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
-                  size="middle"
-                  variant={showTimelineLog ? "solid" : "filled"}
-                  name={showTimelineLog ? "Timeline" : "Timeline Log"}
-                />
-              ) : null}
-            </React.Fragment>
+            <MyButton
+              key={key}
+              onClick={() => onActionClick(e?.status)}
+              className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
+              size="middle"
+              variant={isCancelType ? "filled" : key == 0 ? "solid" : "filled"}
+              name={e?.label}
+            />
           );
         })}
+
+        {/*Timeline Log Button */}
+        {!isUser && details?.timelineLog?.length ? (
+          <MyButton
+            onClick={() => setShowTimelineLog((prev) => !prev)}
+            className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
+            size="middle"
+            variant={showTimelineLog ? "solid" : "filled"}
+            name={showTimelineLog ? "Timeline" : "Timeline Log"}
+          />
+        ) : null}
       </div>
 
       {/* Timeline */}
@@ -149,11 +148,13 @@ const TimelineComponent = ({
 
               const nonRollbackStatuses = [
                 PackageStatusEnum.CANCELLED,
-                PackageStatusEnum.SHIPMENT_DELIVERED,
                 PackageStatusEnum.SHIPMENT_ORDERED,
-                PackageStatusEnum.SHIPMENT_BOOKED,
                 PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE,
                 PackageStatusEnum.SHIPMENT_ACCEPTED_VENDOR,
+                PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN,
+                PackageStatusEnum.SHIPMENT_DROPPED,
+                PackageStatusEnum.SHIPMENT_BOOKED,
+                PackageStatusEnum.SHIPMENT_DELIVERED,
               ];
 
               const activeTimelineIndex = activeTimeline.findIndex((item) => item?._id === e?._id);
@@ -312,6 +313,7 @@ const EditTimeLineModal = ({
   const [isRollback, setIsRollback] = useState(false);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { editTimelineHandler, rollbackTimelineHandler } = useContext(ActivityContext);
+  const { isAdmin } = useAuthorization();
 
   const onSubmit = async (values: any) => {
     await editTimelineHandler(orderDetails?._id, timelineDetails?._id, values, {
@@ -359,7 +361,7 @@ const EditTimeLineModal = ({
         </MyModal>
       )}
 
-      {isFirstEligible && (
+      {isAdmin && isFirstEligible && (
         <>
           <Tooltip title="Revert status">
             <RollbackIcon onClick={() => setIsRollback(true)} />
