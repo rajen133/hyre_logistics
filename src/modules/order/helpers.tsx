@@ -170,6 +170,21 @@ export const getSerialNumberByPackage = ({ items, currentIndex, packageNumber }:
   ).length;
   return count + 1;
 };
+const formatCountryLabel = (country?: CountryType) =>
+  String(country || "destination")
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+
+export const getSampleAddressPlaceholder = (country?: CountryType) => {
+  const samples = country ? SAMPLE_ADDRESS_BY_COUNTRY[country] : undefined;
+  if (samples?.length) {
+    return samples[Math.floor(Math.random() * samples.length)];
+  }
+
+  return `e.g. 14 Main Street, City Center, ${formatCountryLabel(country)}`;
+};
 
 const DELIVERY_SUGGESTION_PREFIX = ["Foods", "Clothes"];
 const DELIVERY_SUGGESTION_POOL = [
@@ -206,22 +221,6 @@ export const getAvailableDeliveryDescriptionSuggestions = (selectedValues: strin
     .sort(() => Math.random() - 0.5);
 
   return [...prefixSuggestions, ...shuffledPool].slice(0, 5);
-};
-
-const formatCountryLabel = (country?: CountryType) =>
-  String(country || "destination")
-    .toLowerCase()
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-
-export const getSampleAddressPlaceholder = (country?: CountryType) => {
-  const samples = country ? SAMPLE_ADDRESS_BY_COUNTRY[country] : undefined;
-  if (samples?.length) {
-    return samples[Math.floor(Math.random() * samples.length)];
-  }
-
-  return `e.g. 14 Main Street, City Center, ${formatCountryLabel(country)}`;
 };
 
 // For Edit order validation schema
