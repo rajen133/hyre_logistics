@@ -306,7 +306,7 @@ function EditCouponPage() {
                               ? `${values.discount}% off`
                               : `Rs. ${values.discount} off`}
                         </span>
-                        <span className="mt-2 text-[clamp(12px,1.7vw,14px)] font-medium leading-[1.28] tracking-[-0.01em] text-[#4A4A4A]">
+                        <span className="mt-2 text-[clamp(12px,1.7vw,14px)] font-medium leading-[1.28] tracking-[-0.01em] text-[#4A4A4A] break-words line-clamp-2">
                           {values?.title || ""}
                         </span>
                       </div>
@@ -314,7 +314,7 @@ function EditCouponPage() {
                         <span className="shrink-0 text-[clamp(13px,1.45vw,14px)] font-medium leading-none tracking-[-0.01em] text-[#4A4A4A]">
                           Code:
                         </span>
-                        <span className="max-w-[150px] truncate text-[clamp(13px,1.45vw,14px)] font-medium leading-none tracking-[-0.01em] text-[#4A4A4A]">
+                        <span className="max-w-[150px] truncate text-[clamp(13px,1.45vw,14px)] font-medium leading-none tracking-[-0.01em] text-[#4A4A4A] uppercase">
                           {values?.code || ""}
                         </span>
                         <button
@@ -331,7 +331,7 @@ function EditCouponPage() {
                         </button>
                       </div>
                     </div>
-                    <div className="absolute left-[11.5%] right-[10.5%] top-[51.5%] bottom-[8.5%] overflow-hidden">
+                    <div className="absolute left-[11.5%] right-[10.5%] top-[51.5%]">
                       {[
                         {
                           label: "Min Spend",
