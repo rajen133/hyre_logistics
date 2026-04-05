@@ -7,7 +7,6 @@ import {
   SourceDestinationCountryForm,
   PackageBulkForm,
   ExtraChargesForm,
-  FITDocuments,
   ManageDocuments,
 } from "./Forms";
 import { MyButton, MyInput } from "components";

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { Upload } from "antd";
-import { DocumentIcon, MyButton, PreviewIcon, ViewFile } from "components";
+import { DocumentIcon, MyButton, PreviewIcon, ViewFile, TickIcon } from "components";
 import { AppIconType, IOrder } from "interfaces";
 import { useFormikContext } from "formik";
 import { useApiManager } from "hooks";
@@ -8,6 +8,7 @@ import { useAppContext } from "context";
 import { getIconsHandler } from "utils";
 import { Api } from "services";
 import { ApiUrl } from "constant";
+import { CloseOutlined } from "@ant-design/icons";
 
 type UploadToastState = "uploading" | "completed" | null;
 
@@ -228,7 +229,7 @@ export function ManageDocuments() {
                       </div>
                     </Upload>
                   </div>
-                  <div className="flex items-center gap-2 self-center">
+                  <div className="flex items-center gap-14 self-center">
                     <MyButton
                       name="Cancel"
                       variant="outlined"
@@ -242,7 +243,7 @@ export function ManageDocuments() {
                       variant="filled"
                       color="blue"
                       onClick={handleUploadOrEdit}
-                      className="!bg-blue-600 hover:!bg-blue-700"
+                      className="!bg-blue-600 hover:!bg-blue-700 !text-white"
                     />
                   </div>
                 </>
@@ -314,7 +315,7 @@ export function ManageDocuments() {
               variant="filled"
               color="blue"
               onClick={handleUpload}
-              className="!bg-blue-600 hover:!bg-blue-700"
+              className="!bg-blue-600 hover:!bg-blue-700 !text-white"
             />
           </div>
         </div>
@@ -322,7 +323,7 @@ export function ManageDocuments() {
 
       {/* Upload Toast */}
       {uploadToast && (
-        <div className="fixed right-24 top-1/2 -translate-y-1/2 z-50 w-full max-w-[397px] min-h-[112px] rounded-lg p-2 flex flex-col gap-3 border-l-[8px] border-green-700 bg-white overflow-hidden shadow-[3px_4px_5.6px_0px_#00000026,0px_-4px_5.6px_0px_#00000026]">
+        <div className="fixed right-24 top-1/2 -translate-y-1/2 z-50 w-full max-w-[397px] min-h-[112px] rounded-lg p-2 flex flex-col gap-3 border-l-[8px] border-[#51AD5C] bg-white overflow-hidden shadow-[3px_4px_5.6px_0px_#00000026,0px_-4px_5.6px_0px_#00000026]">
           {uploadToast === "uploading" && (
             <div className="bg-white">
               <div className="bg-blue-100 px-4 py-2">
@@ -340,9 +341,9 @@ export function ManageDocuments() {
                         clearInterval(progressRef.current!);
                         setUploadToast(null);
                       }}
-                      className="text-gray-400 hover:text-gray-600 text-base leading-none"
+                      className="w-8 h-8 top-5 left-[349px]bg-[#EEEEEE] shadow-[0px_1px_4px_0px_#00000040] rounded-full"
                     >
-                      ✕
+                      <CloseOutlined />
                     </button>
                   </div>
                 </div>
@@ -360,9 +361,9 @@ export function ManageDocuments() {
             </div>
           )}
           {uploadToast === "completed" && (
-            <div className="bg-white px-4 py-4 flex flex-col gap-1 border-l-4 border-green-500">
+            <div className="bg-white px-4 py-4 flex flex-col gap-1">
               <div className="flex items-center gap-2">
-                <span className="text-green-500 text-lg">✔</span>
+                <TickIcon />
                 <span className="text-green-600 font-semibold text-sm">Upload Completed</span>
               </div>
               <span className="text-gray-500 text-sm">The file has been uploaded!</span>
