@@ -1,10 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useField, useFormikContext } from "formik";
 import moment from "moment";
-
 import { MyInput } from "components";
 import { IUserPackageOrderPayload } from "interfaces";
-
 import { getAvailableDeliveryDescriptionSuggestions } from "../../helpers";
 
 export function PickupDetailsForm({
