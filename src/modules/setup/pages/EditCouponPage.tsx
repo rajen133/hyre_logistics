@@ -346,7 +346,7 @@ function EditCouponPage() {
                         {
                           label: "Usage",
                           value: values?.perCustomerUsage
-                            ? `${values.perCustomerUsage}/customer`
+                            ? `${values.perCustomerUsage} per customer`
                             : "N/A",
                         },
                         {
