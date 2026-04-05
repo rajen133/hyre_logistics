@@ -160,7 +160,7 @@ export const CouponFormik = {
         }
         return schema.min(1, "Minimum discount is 1");
       }),
-    perCustomerUsage: yup.number().min(0, "").required(" "),
+    perCustomerUsage: yup.number().min(1, "").required(" "),
     condition: yup.object({
       minimumSpendCondition: yup.number().optional().min(0, " ").typeError(" "),
     }),

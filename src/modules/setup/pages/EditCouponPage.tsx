@@ -231,7 +231,7 @@ function EditCouponPage() {
                   </div>
                 </div>
                 {/* Right Container */}
-                <div className="w-full max-w-[363px] self-center rounded-[28px] bg-white px-4 pb-5 pt-6 shrink-0 sm:px-6 xl:sticky xl:top-6 xl:self-start">
+                <div className="w-full max-w-[363px] self-start rounded-3xl bg-white px-4 pb-5 pt-6 shrink-0 sm:px-6">
                   <span className="mb-6 flex justify-center text-center text-[clamp(15px,1.5vw,16px)] font-semibold leading-none tracking-[-0.01em] text-[#4A5568]">
                     Coupon Summary
                   </span>
@@ -306,7 +306,7 @@ function EditCouponPage() {
                               ? `${values.discount}% off`
                               : `Rs. ${values.discount} off`}
                         </span>
-                        <span className="mt-2 text-[clamp(12px,1.7vw,14px)] font-medium leading-[1.28] tracking-[-0.01em] text-[#4A4A4A]">
+                        <span className="mt-2 text-[clamp(12px,1.7vw,14px)] font-medium leading-[1.28] tracking-[-0.01em] text-[#4A4A4A] break-words line-clamp-2">
                           {values?.title || ""}
                         </span>
                       </div>
@@ -314,7 +314,7 @@ function EditCouponPage() {
                         <span className="shrink-0 text-[clamp(13px,1.45vw,14px)] font-medium leading-none tracking-[-0.01em] text-[#4A4A4A]">
                           Code:
                         </span>
-                        <span className="max-w-[150px] truncate text-[clamp(13px,1.45vw,14px)] font-medium leading-none tracking-[-0.01em] text-[#4A4A4A]">
+                        <span className="max-w-[150px] truncate text-[clamp(13px,1.45vw,14px)] font-medium leading-none tracking-[-0.01em] text-[#4A4A4A] uppercase">
                           {values?.code || ""}
                         </span>
                         <button
@@ -331,7 +331,7 @@ function EditCouponPage() {
                         </button>
                       </div>
                     </div>
-                    <div className="absolute left-[11.5%] right-[10.5%] top-[51.5%] bottom-[8.5%] overflow-hidden">
+                    <div className="absolute left-[11.5%] right-[10.5%] top-[51.5%]">
                       {[
                         {
                           label: "Min Spend",
@@ -374,10 +374,11 @@ function EditCouponPage() {
                           key={label}
                           className="grid grid-cols-[minmax(104px,45%)_minmax(0,1fr)] gap-x-[14px] gap-y-0 py-[5px] text-[clamp(12px,1.3vw,14px)] leading-[1.28] sm:grid-cols-[minmax(112px,45%)_minmax(0,1fr)]"
                         >
-                          <span className="font-semibold tracking-[-0.01em] text-[#4A5568]">
-                            {label}
-                          </span>
-                          <span className="font-semibold tracking-[-0.01em] text-[#4A4A4A] break-words">
+                          <span className="tracking-[-0.01em] text-[#4A5568]">{label}</span>
+                          <span
+                            className="font-semibold tracking-[-0.01em] text-[#4A4A4A] truncate"
+                            title={label === "Applies To" ? String(value) : undefined}
+                          >
                             {value}
                           </span>
                         </div>
@@ -385,12 +386,12 @@ function EditCouponPage() {
                     </div>
                   </div>
                   <div className="mt-8 flex gap-4 sm:mt-9">
-                    <button
+                    {/* <button
                       type="button"
                       className="flex-1 rounded-[10px] border border-[#C9C9C9] bg-[#F8F8F8] px-3 py-[13px] text-[15px] font-medium leading-none tracking-[-0.01em] text-black"
                     >
                       Save as Draft
-                    </button>
+                    </button> */}
                     <MyButton
                       htmlType="submit"
                       name={editId ? "Update Coupon" : "Create Coupon"}
