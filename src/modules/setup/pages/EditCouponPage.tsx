@@ -383,12 +383,12 @@ function EditCouponPage() {
                     </div>
                   </div>
                   <div className="mt-8 flex gap-4 sm:mt-9">
-                    <button
+                    {/* <button
                       type="button"
                       className="flex-1 rounded-[10px] border border-[#C9C9C9] bg-[#F8F8F8] px-3 py-[13px] text-[15px] font-medium leading-none tracking-[-0.01em] text-black"
                     >
                       Save as Draft
-                    </button>
+                    </button> */}
                     <MyButton
                       htmlType="submit"
                       name={editId ? "Update Coupon" : "Create Coupon"}
