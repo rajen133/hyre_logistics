@@ -12,6 +12,7 @@ import {
   MyModal,
   RollbackIcon,
   DiversionArrow,
+  CircleIcon,
 } from "components";
 import { Alert, Empty, Timeline, Tooltip } from "antd";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";
@@ -177,11 +178,9 @@ const TimelineComponent = ({
                 color: "green",
 
                 ...(isReverted && {
-                  dot: (
-                    <div className="w-2.5 h-2.5 rounded-full border-[3px] border-[#FBBF24] bg-white translate-x-[22px] mt-10" />
-                  ),
+                  dot: <CircleIcon className="translate-x-[22px] mt-10" />,
                   className: "[&_.ant-timeline-item-tail]:hidden",
-                  style: { paddingLeft: 0, marginLeft: "-20px" },
+                  style: { paddingLeft: 0, marginLeft: "-25px" },
                 }),
 
                 children: (
@@ -372,7 +371,7 @@ const EditTimeLineModal = ({
               onCancel={() => setIsRollback(false)}
               footer={null}
               width={540}
-              title="Revert Shipment Status?"
+              title="Revert Shipment Status"
             >
               <div className="flex flex-col gap-[10px] pt-3">
                 <div className="w-full max-w-[500px] min-h-[108px] bg-[#FFFBEB] rounded-2xl p-4 flex flex-col border border-orange-200">
@@ -381,7 +380,7 @@ const EditTimeLineModal = ({
                       <AlertIcon />
                     </div>
                     <div className="flex flex-col gap-1 flex-1">
-                      <span className="text-base font-semibold -mt-1">
+                      <span className="text-base font-semibold -mt-1 text-[#78350F]">
                         Are you sure want to revert to previous status?
                       </span>
                       <span className="text-[#92400ECC] text-sm leading-5 font-normal">
@@ -401,7 +400,7 @@ const EditTimeLineModal = ({
                         Current
                       </span>
                       <div className="flex flex-col items-start gap-1">
-                        <span className="text-sm text-black/88 mt-1">Current Status</span>
+                        <span className="text-sm text-black/88 mt-1">Location</span>
                         <span className="text-base font-semibold leading-4">
                           {capitalizeFirstLetter(currentStatus)}
                         </span>
@@ -417,7 +416,9 @@ const EditTimeLineModal = ({
                         Revert to
                       </span>
                       <div className="flex flex-col items-start gap-1">
-                        <span className="text-sm text-[#EC5B13B2] mt-1">New Status</span>
+                        <span className="text-sm text-[#EC5B13B2]/70 mt-1 font-medium leading-5 tracking-normal align-middle">
+                          New Status
+                        </span>
                         {revertStatus && (
                           <span className="text-base font-semibold leading-4">
                             {capitalizeFirstLetter(revertStatus)}
