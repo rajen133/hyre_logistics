@@ -1,85 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useField, useFormikContext } from "formik";
 import moment from "moment";
-
 import { MyInput } from "components";
 import { IUserPackageOrderPayload } from "interfaces";
-
 import { getAvailableDeliveryDescriptionSuggestions } from "../../helpers";
-
-export function DeliveryDescriptionField() {
-  const [field, meta, helpers] = useField<string>("itemsCustomer.0.description");
-  const getSelectedItems = () =>
-    (field.value || "")
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
-  const [suggestions, setSuggestions] = useState<string[]>(() =>
-    getAvailableDeliveryDescriptionSuggestions(getSelectedItems())
-  );
-  const [isRefreshingSuggestions, setIsRefreshingSuggestions] = useState(false);
-  const descriptionLength = (field.value || "").trim().length;
-  const isFieldError = meta.touched && typeof meta?.error === "string";
-  const shouldWarnLength = descriptionLength > 0 && descriptionLength < 3;
-
-  const appendSuggestion = (suggestion: string) => {
-    const parts = getSelectedItems();
-    const normalizedParts = new Set(parts.map((item) => item.toLowerCase()));
-
-    if (normalizedParts.has(suggestion.toLowerCase())) return;
-
-    const nextValue = [...parts, suggestion].join(", ");
-    if (nextValue.length > 100) return;
-
-    void helpers.setTouched(true);
-    void helpers.setValue(nextValue);
-    setIsRefreshingSuggestions(true);
-    window.setTimeout(() => {
-      setSuggestions(getAvailableDeliveryDescriptionSuggestions([...parts, suggestion]));
-      setIsRefreshingSuggestions(false);
-    }, 140);
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="relative">
-        <MyInput
-          name="itemsCustomer.0.description"
-          inputType="text-area"
-          placeholder="Type items and use quick picks below"
-          autoSize={{ minRows: 2, maxRows: 2 }}
-          isRequired
-          maxLength={100}
-          hideErrorState
-          className="bg-transparent !pr-14 !pb-6"
-        />
-        <div
-          className={`pointer-events-none absolute bottom-1.5 right-2.5 text-[10px] leading-none ${
-            shouldWarnLength || isFieldError ? "text-red-500" : "text-ash-500"
-          }`}
-        >
-          {descriptionLength}/100
-        </div>
-      </div>
-      <div
-        className={`flex gap-1.5 overflow-x-auto whitespace-nowrap pb-1 hide-scrollbar transition-all duration-200 ${
-          isRefreshingSuggestions ? "translate-y-0.5 opacity-50" : "translate-y-0 opacity-100"
-        }`}
-      >
-        {suggestions.map((suggestion) => (
-          <button
-            key={suggestion}
-            type="button"
-            onClick={() => appendSuggestion(suggestion)}
-            className="shrink-0 rounded-full border border-ash-200 bg-ash-50 px-2.5 py-0.5 text-[11px] font-medium text-primary transition hover:bg-ash-100"
-          >
-            {suggestion}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function PickupDetailsForm({
   hideSelfDropField,
@@ -163,6 +87,79 @@ export function PickupDetailsForm({
           />
         </div>
       )}
+    </div>
+  );
+}
+
+export function DeliveryDescriptionField() {
+  const [field, meta, helpers] = useField<string>("itemsCustomer.0.description");
+  const getSelectedItems = () =>
+    (field.value || "")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  const [suggestions, setSuggestions] = useState<string[]>(() =>
+    getAvailableDeliveryDescriptionSuggestions(getSelectedItems())
+  );
+  const [isRefreshingSuggestions, setIsRefreshingSuggestions] = useState(false);
+  const descriptionLength = (field.value || "").trim().length;
+  const isFieldError = meta.touched && typeof meta?.error === "string";
+  const shouldWarnLength = descriptionLength > 0 && descriptionLength < 3;
+
+  const appendSuggestion = (suggestion: string) => {
+    const parts = getSelectedItems();
+    const normalizedParts = new Set(parts.map((item) => item.toLowerCase()));
+
+    if (normalizedParts.has(suggestion.toLowerCase())) return;
+
+    const nextValue = [...parts, suggestion].join(", ");
+    if (nextValue.length > 100) return;
+    void helpers.setTouched(true);
+    void helpers.setValue(nextValue);
+    setIsRefreshingSuggestions(true);
+    window.setTimeout(() => {
+      setSuggestions(getAvailableDeliveryDescriptionSuggestions([...parts, suggestion]));
+      setIsRefreshingSuggestions(false);
+    }, 140);
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="relative">
+        <MyInput
+          name="itemsCustomer.0.description"
+          inputType="text-area"
+          placeholder="Type items and use quick picks below"
+          autoSize={{ minRows: 2, maxRows: 2 }}
+          isRequired
+          maxLength={100}
+          hideErrorState
+          className="bg-transparent !pr-14 !pb-6"
+        />
+        <div
+          className={`pointer-events-none absolute bottom-1.5 right-2.5 text-[10px] leading-none ${
+            shouldWarnLength || isFieldError ? "text-red-500" : "text-ash-500"
+          }`}
+        >
+          {descriptionLength}/100
+        </div>
+      </div>
+      <div
+        className={`flex gap-1.5 overflow-x-auto whitespace-nowrap pb-1 hide-scrollbar transition-all duration-200 ${
+          isRefreshingSuggestions ? "translate-y-0.5 opacity-50" : "translate-y-0 opacity-100"
+        }`}
+      >
+        {suggestions.map((suggestion) => (
+          <button
+            key={suggestion}
+            type="button"
+            onClick={() => appendSuggestion(suggestion)}
+            className="shrink-0 rounded-full border border-ash-200 bg-ash-50 px-2.5 py-0.5 text-[11px] font-medium text-primary transition hover:bg-ash-100"
+          >
+            {suggestion}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -25,10 +25,43 @@ function OrderDetailItem({
     return () => clearTimeout(timeout);
   }, [copied]);
 
-  const copyValue = () => {
+  const copyWithFallback = async (text: string) => {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall back to execCommand for mobile webviews and older browsers.
+      }
+    }
+
+    if (typeof document === "undefined") return false;
+
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.setAttribute("readonly", "");
+    textArea.style.position = "fixed";
+    textArea.style.opacity = "0";
+    textArea.style.pointerEvents = "none";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+
+    let copiedText = false;
+
+    try {
+      copiedText = document.execCommand("copy");
+    } finally {
+      document.body.removeChild(textArea);
+    }
+
+    return copiedText;
+  };
+
+  const copyValue = async () => {
     if (!effectiveCopyValue) return;
-    void navigator.clipboard.writeText(effectiveCopyValue);
-    setCopied(true);
+    const didCopy = await copyWithFallback(effectiveCopyValue);
+    if (didCopy) setCopied(true);
   };
 
   return (
@@ -44,20 +77,16 @@ function OrderDetailItem({
       {isCopyable && (
         <button
           type={"button"}
-          onClick={copyValue}
+          onClick={() => void copyValue()}
           title={copied ? "Copied" : "Copy"}
           className={
-            "absolute right-2 top-2 rounded-md p-1 text-xs transition-all duration-200 ease-out hover:bg-ash-100"
+            "absolute right-2 top-2 rounded-md p-1 text-xs text-ash-400 opacity-100 transition-all duration-200 ease-out hover:bg-ash-100 sm:opacity-0 sm:group-hover:opacity-100"
           }
         >
           {copied ? (
             <CheckOutlined className={"scale-110 text-green-600 transition-all duration-200"} />
           ) : (
-            <CopyOutlined
-              className={
-                "text-ash-400 opacity-0 transition-all duration-200 group-hover:opacity-100"
-              }
-            />
+            <CopyOutlined className={"transition-all duration-200"} />
           )}
         </button>
       )}
