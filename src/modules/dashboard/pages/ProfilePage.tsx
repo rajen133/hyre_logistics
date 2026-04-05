@@ -9,6 +9,7 @@ import {
   TransactionTableColumn,
   Wallet,
   VendorDetails,
+  UserProfileCard,
 } from "components";
 import { PageLinks } from "constant";
 
@@ -209,8 +210,14 @@ const OrderTab = ({ isUser, id }) => {
       render: (value, record) => record?.wayBillNumber,
     },
     {
-      title: "User Name",
-      render: (value, record) => record?.shipper.name,
+      title: "Customer Name",
+      render: (value, record) => (
+        <UserProfileCard
+          profile={record?.customer?.displayPicture}
+          name={{ first: record?.shipper.name }}
+          link={{ userId: record?.customer?._id, type: UserType.USER }}
+        />
+      ),
     },
     {
       title: "Status",
