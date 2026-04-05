@@ -346,7 +346,7 @@ function EditCouponPage() {
                         {
                           label: "Usage",
                           value: values?.perCustomerUsage
-                            ? `${values.perCustomerUsage} per customer`
+                            ? `${values.perCustomerUsage}/customer`
                             : "N/A",
                         },
                         {
@@ -375,7 +375,10 @@ function EditCouponPage() {
                           className="grid grid-cols-[minmax(104px,45%)_minmax(0,1fr)] gap-x-[14px] gap-y-0 py-[5px] text-[clamp(12px,1.3vw,14px)] leading-[1.28] sm:grid-cols-[minmax(112px,45%)_minmax(0,1fr)]"
                         >
                           <span className="tracking-[-0.01em] text-[#4A5568]">{label}</span>
-                          <span className="font-semibold tracking-[-0.01em] text-[#4A4A4A] break-words">
+                          <span
+                            className="font-semibold tracking-[-0.01em] text-[#4A4A4A] truncate"
+                            title={label === "Applies To" ? String(value) : undefined}
+                          >
                             {value}
                           </span>
                         </div>
