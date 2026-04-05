@@ -58,6 +58,7 @@ export interface IOrder {
   timelineLog: IActivityTimeline[];
   invoice: IPackageInvoice;
   isFIT: boolean;
+  media: string[];
   isDelivered: boolean;
   isReturned: boolean;
   isCancelled: boolean;
