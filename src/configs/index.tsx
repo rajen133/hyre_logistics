@@ -1,3 +1,3 @@
-import { BASE_URL } from "./ApiConfig";
+import { APP_DOMAIN, APP_DOMAIN_SUFFIX, BASE_URL } from "./ApiConfig";
 
-export { BASE_URL };
+export { APP_DOMAIN, APP_DOMAIN_SUFFIX, BASE_URL };

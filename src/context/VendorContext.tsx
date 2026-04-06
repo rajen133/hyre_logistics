@@ -1,16 +1,13 @@
 import { createContext, useContext } from "react";
-import {
-  ICallbackFunction,
-  IContext,
-  IPaginateData,
-  IVendor,
-} from "interfaces";
+import { ICallbackFunction, IContext, IPaginateData, IVendor } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { OptionContext } from "./OptionContext";
 
 export const VendorContext = createContext<
-  IContext<IPaginateData<IVendor>, IVendor>
+  IContext<IPaginateData<IVendor>, IVendor> & {
+    updateDomainHandler: (id: string, slug: string, cb: ICallbackFunction) => Promise<void>;
+  }
 >({
   isLoading: false,
   lists: undefined,
@@ -22,6 +19,7 @@ export const VendorContext = createContext<
   async getListHandler(query) {},
   async toggleVisibility(id, visibilityStatus, cb) {},
   async deleteHandler(id, cb) {},
+  async updateDomainHandler(id, slug, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -67,15 +65,8 @@ export default function ContextProvider({ children }) {
         });
       }
     },
-    async toggleVisibility(
-      id: string,
-      visibilityStatus: boolean,
-      cb: ICallbackFunction,
-    ) {
-      return toggleVisibilityHandler(
-        ApiUrl.vendor.put_toggleVisibility(id, visibilityStatus),
-        cb,
-      );
+    async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
+      return toggleVisibilityHandler(ApiUrl.vendor.put_toggleVisibility(id, visibilityStatus), cb);
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
       return deleteHandler(ApiUrl.vendor.delete_remove(id), {
@@ -85,6 +76,9 @@ export default function ContextProvider({ children }) {
           typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
         },
       });
+    },
+    async updateDomainHandler(id: string, slug: string, cb: ICallbackFunction) {
+      return editHandler(ApiUrl.vendor.put_updateDomain(id), { slug }, cb);
     },
   };
   return (

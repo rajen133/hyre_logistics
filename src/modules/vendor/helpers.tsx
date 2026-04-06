@@ -6,17 +6,14 @@ import {
   IVendor,
 } from "interfaces";
 import * as yup from "yup";
-import {
-  ICountryShippingRateForm,
-  ICourierDeliveryRateForm,
-  ICourierRateForm,
-} from "./interface";
+import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "./interface";
 
 export const VendorFormik = {
   initialValue: (values?: Partial<IVendor>) => {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
       name: values?.name || "",
+      slug: values?.slug || "",
       isFeatured: values?.isFeatured || false,
       vendorID: values?.vendorID,
       service: values?.service || "HYRE_CARGO",
@@ -59,6 +56,13 @@ export const VendorFormik = {
   },
   validationSchema: yup.object().shape({
     name: yup.string().required(" "),
+    slug: yup
+      .string()
+      .matches(
+        /^[a-z][a-z0-9-]{2,9}$/,
+        "Slug must start with a letter and only include lowercase letters, numbers and hyphen (3-10 chars)."
+      )
+      .required(" "),
     legalName: yup.string().required(" "),
     vendorType: yup.string().required(" "),
     primaryEmail: yup.string().email().required(" "),
@@ -74,6 +78,7 @@ export const CourierRateFormik = {
     rateType: values?.rateType || CourierRateType.FLAT,
     charge: values?.charge,
     commission: values?.commission,
+    freeHandlingCharge: values?.freeHandlingCharge || false,
   }),
   courierRateValues: (values?: Partial<ICourierDeliveryRateForm>) => ({
     ...(values?._id ? { _id: values?._id } : {}),
@@ -82,8 +87,11 @@ export const CourierRateFormik = {
     baseChargeCommission: values?.baseChargeCommission,
     estimatedDeliveryTimeMin: values?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: values?.estimatedDeliveryTimeMax,
+    perPackageMaxWeight: values?.perPackageMaxWeight,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
+    isActive: values?.isActive ?? true,
+    restrictedGroupIds: values?.restrictedGroupIds || [],
     rateSlab:
       values?.rateSlab?.length > 0
         ? values?.rateSlab?.map((e) => CourierRateFormik.rateValues(e))
@@ -101,12 +109,15 @@ export const CourierRateFormik = {
   initialValues: (values?: Partial<ICourierRateForm>) => ({
     vendor: values?.vendor,
     benefits: [],
+    activeCountryId: values?.activeCountryId || "",
+    activeDeliveryTypeId: values?.activeDeliveryTypeId || "",
+    mode: values?.mode,
     country:
       values?.country?.length > 0
-        ? values?.country?.map((e) =>
-            CourierRateFormik.countryShippingValues(e),
-          )
+        ? values?.country?.map((e) => CourierRateFormik.countryShippingValues(e))
         : [],
+    selectedCountryIndex: values?.selectedCountryIndex || "",
+    selectedDeliveryIndex: values?.selectedDeliveryIndex || "",
   }),
   validationSchema: yup.object().shape({
     vendor: yup.string().required(" "),
@@ -116,10 +127,17 @@ export const CourierRateFormik = {
     delivery: yup.array().of(yup.object().shape({})),
     baseCharge: yup.number().min(0, " ").required(" "),
     baseChargeCommission: yup.number().min(0, " ").required(" "),
+    perPackageMaxWeight: yup
+      .number()
+      .transform((value, originalValue) =>
+        originalValue === "" || originalValue === null ? undefined : value
+      )
+      .min(0, " ")
+      .required(" "),
     estimatedDeliveryTimeMin: yup
       .number()
       .transform((value, originalValue) =>
-        originalValue === "" || originalValue === null ? undefined : value,
+        originalValue === "" || originalValue === null ? undefined : value
       )
       .integer(" ")
       .min(0, " ")
@@ -127,7 +145,7 @@ export const CourierRateFormik = {
     estimatedDeliveryTimeMax: yup
       .number()
       .transform((value, originalValue) =>
-        originalValue === "" || originalValue === null ? undefined : value,
+        originalValue === "" || originalValue === null ? undefined : value
       )
       .integer(" ")
       .min(0, " ")
@@ -137,11 +155,12 @@ export const CourierRateFormik = {
         if (minValue === undefined || minValue === null) return schema;
         return schema.moreThan(minValue, " ");
       }),
+
     deliveryType: yup.string().required(" "),
     carrierId: yup
       .string()
       .transform((value, originalValue) =>
-        originalValue === "" || originalValue === null ? undefined : value,
+        originalValue === "" || originalValue === null ? undefined : value
       )
       .optional(),
     rateSlab: yup.array().of(
@@ -151,13 +170,13 @@ export const CourierRateFormik = {
         charge: yup.number().min(0, " ").required(" "),
         commission: yup.number().min(0, " ").required(" "),
         rateType: yup.string().required(" "),
-      }),
+      })
     ),
   }),
 };
 
 export const mapCourierRatesToPayload = (
-  courierRates: ICourierRate[],
+  courierRates: ICourierRate[]
 ): ICountryShippingRateForm[] => {
   let shippingRateMap: Record<string, ICountryShippingRateForm> = {};
 
@@ -176,6 +195,9 @@ export const mapCourierRatesToPayload = (
         baseChargeCommission: rate?.baseChargeCommission,
         estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
         estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
+        perPackageMaxWeight: rate?.perPackageMaxWeight,
+        isActive: rate?.isActive,
+        restrictedGroupIds: rate?.restrictedGroupIds || [],
       });
     } else {
       // If destination country does not exist, create a new entry
@@ -191,8 +213,11 @@ export const mapCourierRatesToPayload = (
             baseChargeCommission: rate?.baseChargeCommission,
             estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
             estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
+            perPackageMaxWeight: rate?.perPackageMaxWeight,
+            isActive: rate?.isActive,
             rateSlab: rate?.rateSlab,
             benefits: rate?.benefits,
+            restrictedGroupIds: rate?.restrictedGroupIds || [],
           },
         ],
       };
@@ -203,9 +228,7 @@ export const mapCourierRatesToPayload = (
   return Object.values(shippingRateMap);
 };
 
-export const mapPayloadToCourierRates = (
-  payload: ICourierRateForm,
-): Partial<ICourierRate> => {
+export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICourierRate> => {
   const selectedCountry = payload?.country?.[
     payload?.selectedCountryIndex
   ] as ICountryShippingRateForm;
@@ -224,7 +247,9 @@ export const mapPayloadToCourierRates = (
     baseCharge: selectedDelivery?.baseCharge,
     estimatedDeliveryTimeMin: selectedDelivery?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: selectedDelivery?.estimatedDeliveryTimeMax,
+    perPackageMaxWeight: Number(selectedDelivery?.perPackageMaxWeight),
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
+    restrictedGroupIds: selectedDelivery?.restrictedGroupIds || [],
   };
 };

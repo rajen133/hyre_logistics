@@ -1,15 +1,9 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
-import {
-  AppIconType,
-  ITableColumns,
-  IUser,
-  KycStatusEnum,
-  UserType,
-} from "interfaces";
+import { AppIconType, ITableColumns, IUser, KycStatusEnum, QueryNames, UserType } from "interfaces";
 import { CustomerContext } from "context";
-import { useQueryParams } from "hooks";
-import { Tag } from "antd";
+import { useQueryParams, useSearchQuery } from "hooks";
+import { Input, Tag } from "antd";
 import { getSerialNumber } from "utils";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
@@ -17,21 +11,28 @@ import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
 
 function CustomerPage() {
-  const { isLoading, lists, getListHandler, currentPage } =
-    useContext(CustomerContext);
+  const { isLoading, lists, getListHandler, currentPage } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
+  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
+    paramKey: QueryNames.SEARCH,
+    onSearchChange: (value) => {
+      fetchHandler(1, value);
+    },
+  });
 
-  const fetchHandler = async (page?: number) => {
+  const fetchHandler = async (page: number = 1, search = searchValue) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
-      page: page,
+      page,
+      search: searchValue || undefined,
+      havePagination: true,
     });
   };
+
   useEffect(() => {
-    (async () => {
-      await fetchHandler(1);
-    })();
+    fetchHandler(1, searchValue);
   }, [isActiveList]);
+
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
   const navigate = useNavigate();
   const TableColumns: ITableColumns<IUser>[] = [
@@ -44,23 +45,14 @@ function CustomerPage() {
     {
       title: "Name",
       render: (value, record) => {
-        return (
-          <UserProfileCard
-            profile={record?.displayPicture}
-            name={record?.name}
-          />
-        );
+        return <UserProfileCard profile={record?.displayPicture} name={record?.name} />;
       },
     },
     {
       title: "KYC Status",
       render: (value, record) => {
         return (
-          <Tag
-            color={
-              record?.kycStatus === KycStatusEnum.VERIFIED ? "green" : "red"
-            }
-          >
+          <Tag color={record?.kycStatus === KycStatusEnum.VERIFIED ? "green" : "red"}>
             {record?.kycStatus ? slugToLabel(record?.kycStatus) : "N/A"}
           </Tag>
         );
@@ -96,9 +88,7 @@ function CustomerPage() {
           <div>
             <MyButton
               onClick={() =>
-                goToWithReturnUrl(
-                  PageLinks.dashboard.userProfile(UserType.USER, record?._id),
-                )
+                goToWithReturnUrl(PageLinks.dashboard.userProfile(UserType.USER, record?._id))
               }
               name={"View"}
               size={"small"}
@@ -113,7 +103,29 @@ function CustomerPage() {
     },
   ];
   return (
-    <PageTemplate backLink={getResponsiveBackLink()} title={"Customers"}>
+    <PageTemplate
+      backLink={getResponsiveBackLink()}
+      title={"Customers"}
+      titleRightChildren={
+        <div className="flex items-center gap-3">
+          <Input.Search
+            value={searchValue}
+            allowClear
+            placeholder="Search customer"
+            onChange={(e) => {
+              const value = e.target.value;
+              setSearchValue(value);
+              if (!value) {
+                updateSearch("");
+              }
+            }}
+            onSearch={async (value) => {
+              updateSearch(value);
+            }}
+          />
+        </div>
+      }
+    >
       <MyTable
         isLoading={isLoading}
         columns={TableColumns}
@@ -121,7 +133,7 @@ function CustomerPage() {
         pagination={{
           currentPage: currentPage,
           onChange: async (page) => {
-            await fetchHandler(page);
+            await fetchHandler(page, searchValue);
           },
           totalDocs: lists?.totalDocs,
         }}

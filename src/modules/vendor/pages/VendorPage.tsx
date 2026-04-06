@@ -1,7 +1,9 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { Input } from "antd";
 import {
   MyButton,
   MyMoreOption,
+  MyModal,
   MyTable,
   PageTemplate,
   UserProfileCard,
@@ -11,27 +13,51 @@ import {
   AppIconType,
   ITableColumns,
   IVendor,
+  QueryNames,
   UserType,
   VendorUserTypeEnum,
 } from "interfaces";
 import { VendorContext } from "context";
-import { useQueryParams } from "hooks";
+import { useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
+import { APP_DOMAIN_SUFFIX } from "configs";
 
 function VendorPage() {
-  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
+  const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
+  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
   const { goToWithReturnUrl, isActiveList } = useQueryParams();
+  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
+    paramKey: QueryNames.SEARCH,
+    onSearchChange: (value) => {
+      fetchHandler(1, value);
+    },
+  });
+  const [domainVendor, setDomainVendor] = useState<IVendor | null>(null);
+  const [domainSlug, setDomainSlug] = useState("");
 
-  const fetchHandler = async () => {
+  const loginLinkPreview = useMemo(() => {
+    const slug = domainSlug.trim().toLowerCase();
+    return SLUG_REGEX.test(slug) ? `https://${slug}${APP_DOMAIN_SUFFIX}` : "";
+  }, [domainSlug]);
+
+  const isDomainSlugValid = useMemo(() => {
+    return SLUG_REGEX.test(domainSlug.trim().toLowerCase());
+  }, [domainSlug]);
+
+  const fetchHandler = async (page = 1, search = searchValue, status = isActiveList) => {
+    console.log("Fetch status: ", status);
     await getListHandler({
-      toggleStatus: isActiveList ? "on" : "off",
+      toggleStatus: status ? "on" : "off",
+      search: search || undefined,
+      page,
+      havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler();
+      await fetchHandler(1, searchValue, isActiveList);
     })();
   }, [isActiveList]);
 
@@ -68,10 +94,30 @@ function VendorPage() {
       title: "Type",
       dataIndex: "vendorType",
       render: (value, record) => {
-        return record?.vendorType ===
-          VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR
+        return record?.vendorType === VendorUserTypeEnum.INTERNATIONAL_CARGO_VENDOR
           ? "International Vendor"
           : "Domestic Vendor";
+      },
+    },
+    {
+      title: "Domain",
+      dataIndex: "slug",
+      render: (value, record) => {
+        if (!record?.slug) return "N/A";
+        const link = `https://${record.slug}${APP_DOMAIN_SUFFIX}`;
+        return (
+          <div className="flex items-center gap-1.5">
+            <span>{record.slug}</span>
+            <button
+              type="button"
+              title="Open vendor login"
+              onClick={() => window.open(link, "_blank", "noopener,noreferrer")}
+              className="text-blue-600 hover:text-blue-700 font-semibold text-sm"
+            >
+              ↗
+            </button>
+          </div>
+        );
       },
     },
     {
@@ -92,23 +138,19 @@ function VendorPage() {
                   goToWithReturnUrl(
                     PageLinks.dashboard.userProfile(
                       UserType.INTERNATIONAL_CARGO_VENDOR,
-                      record?._id,
-                    ),
+                      record?._id
+                    )
                   );
                 },
               },
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler();
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler(1, searchValue, isActiveList);
                     },
-                  );
+                  });
                 },
               },
               {
@@ -118,11 +160,18 @@ function VendorPage() {
                 },
               },
               {
+                label: "Manage Domain",
+                onClick: () => {
+                  setDomainVendor(record);
+                  setDomainSlug(record?.slug || "");
+                },
+              },
+              {
                 label: "Delete",
                 onClick: async () => {
                   await deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(1, searchValue, isActiveList);
                     },
                   });
                 },
@@ -133,13 +182,33 @@ function VendorPage() {
       },
     },
   ];
+
+  // const filteredData = lists?.docs?.filter((vendor) =>
+  //   isActiveList ? vendor.isActive === true : vendor.isActive === false
+  // );
+
   return (
     <PageTemplate
       haveActiveInactiveSwitch
       backLink={PageLinks.dashboard.more}
       title={"Vendor"}
       titleRightChildren={
-        <>
+        <div className="flex items-center gap-3">
+          <Input.Search
+            value={searchValue}
+            allowClear
+            placeholder="Search vendor"
+            onChange={(e) => {
+              const value = e.target.value;
+              setSearchValue(value);
+              if (!value) {
+                updateSearch("");
+              }
+            }}
+            onSearch={async (value) => {
+              updateSearch(value);
+            }}
+          />
           <MyButton
             variant={"outlined"}
             name={"Add"}
@@ -147,7 +216,7 @@ function VendorPage() {
             onClick={() => navigate(PageLinks.vendor.create)}
             iconType={AppIconType.ADD}
           />
-        </>
+        </div>
       }
     >
       <div>
@@ -165,6 +234,81 @@ function VendorPage() {
           data={lists?.docs}
         />
       </div>
+      {domainVendor && (
+        <MyModal
+          width={560}
+          onCancel={() => {
+            setDomainVendor(null);
+            setDomainSlug("");
+          }}
+          title={
+            <div className="text-lg font-semibold text-gray-900">
+              Manage Domain · {domainVendor?.name}
+            </div>
+          }
+        >
+          <div className="flex flex-col gap-4 py-1">
+            <div className="text-sm text-gray-600">
+              Update the vendor subdomain and share the link with your team.
+            </div>
+            <div className="flex flex-col gap-2">
+              <div className="text-sm font-medium text-gray-700">
+                Record name <span className="text-red-500">*</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  value={domainSlug}
+                  onChange={(event) => setDomainSlug(event.target.value.toLowerCase())}
+                  placeholder="subdomain"
+                  className="w-full h-[40px] rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-blue-500"
+                />
+                <span className="text-sm text-gray-700 whitespace-nowrap">{APP_DOMAIN_SUFFIX}</span>
+              </div>
+              <div className="text-xs text-gray-500">
+                Must start with a letter and may include lowercase letters, numbers, and hyphen
+                (3-10 chars).
+              </div>
+            </div>
+            <div className="flex items-center justify-between rounded-md border border-gray-200 bg-gray-50 px-3 py-2">
+              <span className="text-sm text-gray-700 truncate">{loginLinkPreview || "—"}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!loginLinkPreview) return;
+                  window.open(loginLinkPreview, "_blank", "noopener,noreferrer");
+                }}
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap"
+                disabled={!isDomainSlugValid}
+              >
+                Open ↗
+              </button>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <MyButton
+                variant="outlined"
+                name="Cancel"
+                onClick={() => {
+                  setDomainVendor(null);
+                  setDomainSlug("");
+                }}
+              />
+              <MyButton
+                name="Save Domain"
+                disabled={!isDomainSlugValid}
+                onClick={async () => {
+                  await updateDomainHandler(domainVendor._id, domainSlug, {
+                    onSuccess: async () => {
+                      setDomainVendor(null);
+                      setDomainSlug("");
+                      await fetchHandler(1, searchValue, isActiveList);
+                    },
+                  });
+                }}
+              />
+            </div>
+          </div>
+        </MyModal>
+      )}
     </PageTemplate>
   );
 }

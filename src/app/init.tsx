@@ -1,13 +1,7 @@
 import React, { useContext, useEffect } from "react";
-import {
-  ConsigneeContext,
-  OptionContext,
-  useAppContext,
-  WalletContext,
-} from "context";
+import { ConsigneeContext, OptionContext, useAppContext, WalletContext } from "context";
 import { MyLoader } from "components";
 import { message } from "antd";
-import { getAccessToken, getRefreshToken } from "utils";
 import { useAuthorization } from "hooks";
 import { UserType } from "interfaces";
 
@@ -16,12 +10,7 @@ function Init({ children }) {
     isLoading,
     isAuthenticated,
     isAuthenticating,
-    handler: {
-      getCurrentHandler,
-      setAuthenticating,
-      getCountHandler,
-      getSettingsHandler,
-    },
+    handler: { getCurrentHandler, setAuthenticating, getCountHandler, getSettingsHandler },
   } = useAppContext();
   const { currentRole } = useAuthorization();
   const {
@@ -39,9 +28,9 @@ function Init({ children }) {
   const { getMyWalletHandler } = useContext(WalletContext);
   useEffect(() => {
     (async () => {
-      if (getAccessToken() && getRefreshToken()) {
+      try {
         await getCurrentHandler();
-      } else {
+      } finally {
         setAuthenticating(false);
       }
     })();
@@ -64,11 +53,7 @@ function Init({ children }) {
               getSettingsHandler(),
             ]
           : isCargo
-            ? [
-                getDeliveryPartnerOptions(),
-                getDeliveryTypeOptions(),
-                getCarrierOptions(),
-              ]
+            ? [getDeliveryPartnerOptions(), getDeliveryTypeOptions(), getCarrierOptions()]
             : isUser
               ? [getConsigneeHandler()]
               : []),
@@ -91,13 +76,7 @@ function Init({ children }) {
 }
 const MessagePopUp = () => {
   const [messageApi, contextHolder] = message.useMessage();
-  const {
-    isError,
-    isSuccess,
-    error: errorMessage,
-    successMessage,
-    handler,
-  } = useAppContext();
+  const { isError, isSuccess, error: errorMessage, successMessage, handler } = useAppContext();
 
   useEffect(() => {
     if (isSuccess && successMessage) {

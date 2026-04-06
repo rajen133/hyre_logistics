@@ -1,14 +1,19 @@
 import {
+  CountryType,
   IOrder,
   IOrderItems,
   IUserPackageOrderPayload,
   PackageStatusEnum,
   VALID_STATUS_TRANSITIONS,
   IDeliveryDaysLabel,
+  IPackageInvoiceItem,
+  ISerialNumber,
 } from "interfaces";
+import { FITTab } from "constant";
 import * as yup from "yup";
 import { calcVolumetricWeight } from "utils";
 import moment from "moment";
+import { SAMPLE_ADDRESS_BY_COUNTRY } from "./constants";
 import {
   ChargesValues,
   ConsigneeValues,
@@ -30,6 +35,7 @@ export const FITFormik = {
       trackingID: values?.trackingID,
       vendor: values?.vendor?._id,
       forwardingNumber: values?.forwardingNumber,
+      forwardingLink: values?.forwardingLink,
       serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
       carrier: values?.carrier,
       isDox: values?.isDox || false,
@@ -49,17 +55,18 @@ export const FITFormik = {
       ...InvoiceValues(values?.invoice),
     };
   },
-  validationSchema: yup
-    .object()
-    .shape({
-      sourceCountry: yup.string().required(" "),
-      destinationCountry: yup.string().required(" "),
-      deliveryType: yup.string().required(" "),
-      itemsVendor: yup.array().of(ItemValidationSchema),
-    })
-    .concat(ShipperValidationSchema)
-    .concat(ConsigneeValidationSchema)
-    .concat(ChargesValidationSchema),
+  validationSchema: () =>
+    yup
+      .object()
+      .shape({
+        sourceCountry: yup.string().required(" "),
+        destinationCountry: yup.string().required(" "),
+        deliveryType: yup.string().nullable().notRequired(),
+        itemsVendor: yup.array().of(ItemValidationSchema),
+      })
+      .concat(ShipperValidationSchema)
+      .concat(ConsigneeValidationSchema)
+      .concat(ChargesValidationSchema),
 };
 
 export const OrderFormik = {
@@ -73,9 +80,7 @@ export const OrderFormik = {
       isDox: values?.isDox || false,
       pickupTimeSlot: values?.pickupTimeSlot,
       specialInstructionByCustomer: values?.specialInstructionByCustomer,
-      itemsCustomer: values?.itemsCustomer?.map((e) =>
-        PackageItemsValues(),
-      ) || [
+      itemsCustomer: values?.itemsCustomer?.map((e) => PackageItemsValues()) || [
         PackageItemsValues({
           weight: 1,
         }),
@@ -92,22 +97,17 @@ export const OrderFormik = {
       deliveryType: yup.string().required(" "),
       sourceCountry: yup.string().required(" "),
       destinationCountry: yup.string().required(" "),
-      pickupTimeSlot: yup
-        .string()
-        .when("isSelfDrop", ([isSelfDrop], schema, options) => {
-          if (isSelfDrop) {
-            return schema;
-          }
-          return schema.required(" ");
-        }),
+      pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema, options) => {
+        if (isSelfDrop) {
+          return schema;
+        }
+        return schema.required(" ");
+      }),
       itemsCustomer: yup.array().of(
         yup.object().shape({
-          description: yup
-            ?.string()
-            .min(3, "Must be longer than 3 character")
-            .required(" "),
-          weight: yup?.number().min(0, " ").required(" "),
-        }),
+          description: yup?.string().required(" "),
+          weight: yup?.number().positive("").required(" "),
+        })
       ),
     })
     .concat(ConsigneeValidationSchema)
@@ -122,10 +122,7 @@ export const calculatePackageWeight = (orderItems: IOrderItems[]) => {
   orderItems?.forEach((e) => {
     totalWeight += e?.weight;
     totalVolWeight += calcVolumetricWeight(e?.length, e?.breadth, e?.height);
-    chargeableWeight += Math.max(
-      e?.weight,
-      calcVolumetricWeight(e?.length, e?.breadth, e?.height),
-    );
+    chargeableWeight += Math.max(e?.weight, calcVolumetricWeight(e?.length, e?.breadth, e?.height));
   });
 
   return { totalVolWeight, totalWeight, chargeableWeight };
@@ -164,4 +161,165 @@ export const getDeliveryDaysLabel = ({ min, max }: IDeliveryDaysLabel) => {
   if (min === max) return `${min}`;
 
   return `${min}-${max}`;
+};
+
+export const getSerialNumberByPackage = ({ items, currentIndex, packageNumber }: ISerialNumber) => {
+  if (!packageNumber) return 0;
+  const count = items?.filter(
+    (item, index) => index < currentIndex && item.packageNumber === packageNumber
+  ).length;
+  return count + 1;
+};
+const formatCountryLabel = (country?: CountryType) =>
+  String(country || "destination")
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+
+export const getSampleAddressPlaceholder = (country?: CountryType) => {
+  const samples = country ? SAMPLE_ADDRESS_BY_COUNTRY[country] : undefined;
+  if (samples?.length) {
+    return samples[Math.floor(Math.random() * samples.length)];
+  }
+
+  return `e.g. 14 Main Street, City Center, ${formatCountryLabel(country)}`;
+};
+
+const DELIVERY_SUGGESTION_PREFIX = ["Foods", "Clothes"];
+const DELIVERY_SUGGESTION_POOL = [
+  "Dry meat",
+  "Achaar",
+  "Snacks",
+  "Spices",
+  "Tea",
+  "Pickles",
+  "Instant noodles",
+  "Biscuits",
+  "Traditional sweets",
+  "Jackets",
+  "Shoes",
+  "Winter wear",
+];
+
+export const getDeliveryDescriptionSuggestions = () => {
+  const shuffledPool = [...DELIVERY_SUGGESTION_POOL].sort(() => Math.random() - 0.5);
+  return [...DELIVERY_SUGGESTION_PREFIX, ...shuffledPool.slice(0, 3)];
+};
+
+export const getAvailableDeliveryDescriptionSuggestions = (selectedValues: string[] = []) => {
+  const normalizedSelected = new Set(
+    selectedValues.map((value) => value.trim().toLowerCase()).filter(Boolean)
+  );
+
+  const prefixSuggestions = DELIVERY_SUGGESTION_PREFIX.filter(
+    (value) => !normalizedSelected.has(value.toLowerCase())
+  );
+
+  const shuffledPool = [...DELIVERY_SUGGESTION_POOL]
+    .filter((value) => !normalizedSelected.has(value.toLowerCase()))
+    .sort(() => Math.random() - 0.5);
+
+  return [...prefixSuggestions, ...shuffledPool].slice(0, 5);
+};
+
+// For Edit order validation schema
+//for order tab
+export const EditOrderValidationSchema = yup
+  .object()
+  .shape({
+    sourceCountry: yup.string().required(" "),
+    destinationCountry: yup.string().required(" "),
+    deliveryType: yup.string().required(" "),
+    vendor: yup.string().required(" "),
+    isDox: yup.boolean(),
+  })
+  .concat(ShipperValidationSchema)
+  .concat(ConsigneeValidationSchema);
+
+// for parcels tab
+export const EditParcelsValidationSchema = yup.object().shape({
+  itemsVendor: yup.array().of(ItemValidationSchema).min(1, " "),
+});
+
+// for invoice tab
+export const EditInvoiceValidationSchema = yup
+  .object()
+  .shape({
+    invoice: yup.object().shape({
+      invoiceNumber: yup.string().required(" "),
+      invoiceDate: yup.string().required(" "),
+    }),
+    charges: yup.array().of(
+      yup.object().shape({
+        amount: yup.number().min(0).required(" "),
+      })
+    ),
+  })
+  .concat(ChargesValidationSchema);
+
+// export all tabs schema
+export const EditFITValidationSchemas = {
+  ORDER: EditOrderValidationSchema,
+  PARCELS: EditParcelsValidationSchema,
+  INVOICE: EditInvoiceValidationSchema,
+};
+
+export const buildTabPayload = (tab: FITTab, values: IOrder) => {
+  const base = values?._id ? { _id: values._id } : {};
+  switch (tab) {
+    case FITTab.ORDER:
+      return {
+        ...base,
+        vendor: values.vendor,
+        bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
+        trackingID: values?.trackingID,
+        forwardingNumber: values?.forwardingNumber,
+        forwardingLink: values?.forwardingLink,
+        serviceProvider: values?.serviceProvider,
+        carrier: values?.carrier,
+        deliveryType: values?.deliveryType?._id ?? null,
+        sourceCountry: values.sourceCountry,
+        destinationCountry: values.destinationCountry,
+        isDox: values.isDox,
+        shipper: {
+          name: values.shipper?.name,
+          email: values.shipper?.email,
+          phone: values.shipper?.phone,
+          address: values.shipper?.address,
+          landmark: values.shipper?.landmark,
+        },
+        consignee: {
+          name: values.consignee?.name,
+          email: values.consignee?.email,
+          phone: values.consignee?.phone,
+          secondaryPhone: values.consignee?.secondaryPhone,
+          address: {
+            street: values.consignee?.address?.street,
+            city: values.consignee?.address?.city,
+            county: values.consignee?.address?.county,
+            postalCode: values.consignee?.address?.postalCode,
+          },
+        },
+      };
+
+    case FITTab.PARCELS:
+      return {
+        ...base,
+        itemsVendor: values?.itemsVendor?.map((item) => ({
+          ...item,
+          commodity: item.commodity?.map((c) => (typeof c === "object" ? c._id : c)) || [],
+        })) || [PackageItemsValues({ serialNumber: 1 })],
+      };
+
+    case FITTab.INVOICE:
+      return {
+        ...base,
+        invoice: values.invoice,
+        charges: values.charges,
+      };
+
+    default:
+      return base;
+  }
 };

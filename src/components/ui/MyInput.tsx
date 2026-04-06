@@ -1,19 +1,11 @@
 import React from "react";
-import {
-  Input,
-  DatePicker,
-  Select,
-  Radio,
-  Checkbox,
-  InputNumber,
-  Switch,
-} from "antd";
-import { useField } from "formik";
+import { Input, DatePicker, Select, Radio, Checkbox, InputNumber, Switch } from "antd";
+import { useField, useFormikContext } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
 import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
-import { CountryType } from "interfaces";
+import { CountryType, LoadWalletServiceProvider } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 
 const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
@@ -33,18 +25,30 @@ const normalizeDecimalInput = (raw: string, maxDecimals = 2) => {
   return value;
 };
 
+const normalizeSelectValue = (value: any) => {
+  if (value === undefined || value === "") {
+    return null;
+  }
+  return value;
+};
+
 function MyInput({
   isRequired,
   label,
   inputType,
   onChange,
   allowHalfStepOnly,
+  allowClear = true,
+  hideErrorState,
   ...props
 }: IInput) {
   const [field, meta, helpers] = useField(props);
-  const isError = meta.touched && typeof meta?.error === "string";
+  const isError = !hideErrorState && meta.touched && typeof meta?.error === "string";
+  const { values } = useFormikContext<{
+    serviceProvider: LoadWalletServiceProvider;
+  }>();
 
-  const hasMultipleValues = Array.isArray(field?.value);
+  const hasMultipleValues = !!props?.multiple || Array.isArray(field?.value);
   const shouldShowLabel = label && inputType !== "checkbox";
   const inputSize = props.inputSize ? props?.inputSize : "large";
   const variant = props.variant ? props?.variant : "outlined";
@@ -60,9 +64,20 @@ function MyInput({
     return val % 1 === 0 || val % 1 === 0.5;
   };
   const displayLabel =
-    inputType === "number" && props?.addonAfter
-      ? `${label} (${props.addonAfter})`
-      : label;
+    inputType === "number" && props?.addonAfter ? `${label} (${props.addonAfter})` : label;
+
+  const getMaxAmount = (provider: LoadWalletServiceProvider): number => {
+    switch (provider) {
+      case LoadWalletServiceProvider.ESEWA:
+        return 25000;
+
+      case LoadWalletServiceProvider.KHALTI:
+        return 25000;
+
+      default:
+        return 0;
+    }
+  };
 
   const InputComponent = () => {
     switch (inputType) {
@@ -100,12 +115,14 @@ function MyInput({
             onChange={(e) => handleChange(e.target.value)}
           />
         );
-      case "number":
+      case "number": {
+        const isIntegerOnly = !!props?.integerOnly;
+        const effectiveMax = props?.max ?? MAX_NUMBER_VALUE;
         return (
           <Input
             {...field}
-            step={allowHalfStepOnly ? 0.5 : 1}
-            inputMode={props?.inputMode}
+            step={isIntegerOnly ? 1 : allowHalfStepOnly ? 0.5 : 0.01}
+            inputMode={props?.inputMode ?? (isIntegerOnly ? "numeric" : "decimal")}
             disabled={props?.disabled}
             variant={variant}
             autoFocus={props?.autoFocus}
@@ -120,6 +137,10 @@ function MyInput({
               if (ALLOWED_KEYS.includes(e.key)) return;
 
               if (e.key === ".") {
+                if (isIntegerOnly) {
+                  e.preventDefault();
+                  return;
+                }
                 if (value.includes(".")) e.preventDefault();
                 return;
               }
@@ -129,13 +150,26 @@ function MyInput({
               e.preventDefault();
             }}
             onChange={(e) => {
-              const value = normalizeDecimalInput(e.target.value, 2);
-              if (Number(value) > MAX_NUMBER_VALUE) return; // block if exceeds max
+              const value = isIntegerOnly
+                ? e.target.value.replace(/\D/g, "")
+                : normalizeDecimalInput(e.target.value, 2);
+              if (value === "") {
+                handleChange("");
+                return;
+              }
+              if (!isIntegerOnly && value.endsWith(".")) {
+                handleChange(value);
+                return;
+              }
+              const numericValue = Number(value);
+              if (Number.isNaN(numericValue)) return;
+              if (numericValue > Number(effectiveMax)) return; // block if exceeds max
 
-              handleChange(value);
+              handleChange(numericValue);
             }}
           />
         );
+      }
       case "search":
         return (
           <Input.Search
@@ -157,6 +191,7 @@ function MyInput({
             autoSize={props?.autoSize}
             variant={variant}
             placeholder={props?.placeholder}
+            maxLength={props?.maxLength || 1000}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -169,15 +204,11 @@ function MyInput({
             status={isError ? "error" : undefined}
             size={inputSize}
             variant="outlined"
+            formatter={(val) => val.replace(/\D/g, "")}
             onKeyDown={(e) => {
-              const allowedKeys = [
-                "Backspace",
-                "Delete",
-                "ArrowLeft",
-                "ArrowRight",
-                "Tab",
-              ];
+              const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
 
+              if (e.ctrlKey || e.metaKey) return; // allow paste/copy/select-all
               if (!/^[0-9]$/.test(e.key) && !allowedKeys.includes(e.key)) {
                 e.preventDefault(); // key stroke blocked
               }
@@ -198,12 +229,13 @@ function MyInput({
             showSearch={!isSmScreen}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
-            value={field?.value}
+            value={hasMultipleValues ? field?.value || [] : normalizeSelectValue(field?.value)}
             variant={variant}
             mode={hasMultipleValues ? "multiple" : undefined}
             options={props?.options}
             className={"bg-transparent"}
             optionFilterProp="label"
+            allowClear={allowClear}
             filterOption={(input, option) => {
               const label =
                 typeof option?.label === "string"
@@ -215,8 +247,8 @@ function MyInput({
                       : "";
               return label.toLowerCase().includes(input.toLowerCase());
             }}
-            onChange={(e) => {
-              handleChange(e);
+            onChange={(value) => {
+              handleChange(hasMultipleValues ? value || [] : normalizeSelectValue(value));
             }}
             notFoundContent={<span>No options</span>}
             placeholder={props?.placeholder}
@@ -250,9 +282,13 @@ function MyInput({
         return (
           <Checkbox
             disabled={props?.disabled}
-            checked={field?.value}
-            onChange={() => {
-              handleChange(!field?.value);
+            checked={props.checked !== undefined ? props.checked : field?.value}
+            onChange={(e) => {
+              if (onChange) {
+                onChange(e.target.checked);
+              } else {
+                handleChange(e.target.checked);
+              }
             }}
           >
             {label}
@@ -261,11 +297,13 @@ function MyInput({
       case "switch":
         return (
           <Switch
-            className={"bg-gray-100"}
-            value={!!field?.value}
+            className={props?.className || "bg-gray-100"}
+            style={{ width: "fit-content", ...(props?.style || {}) }}
+            checked={!!field?.value}
             onChange={(checked) => {
               handleChange(checked);
             }}
+            size={inputSize === "small" ? "small" : "default"}
           />
         );
       case "phone":
@@ -275,9 +313,7 @@ function MyInput({
             inputMode={props?.inputMode || "tel"}
             disabled={props?.disabled}
             variant={variant}
-            addonBefore={
-              CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]
-            }
+            addonBefore={CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]}
             autoFocus={props?.autoFocus}
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
@@ -292,15 +328,12 @@ function MyInput({
             {...field}
             {...props}
             className={` ${
-              inputSize == "small"
-                ? " h-[27px] text-sm"
-                : inputSize == "middle"
-                  ? "h-[32px]"
-                  : ""
+              inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""
             } rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
             status={isError ? "error" : undefined}
             size={inputSize}
             variant={variant}
+            maxLength={props?.maxLength || 200}
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -316,9 +349,7 @@ function MyInput({
       )}
       <div className="flex flex-col gap-1">
         {InputComponent()}
-        {isError && (
-          <span className="text-red-500 text-[0.8rem]">{meta.error}</span>
-        )}
+        {isError && <span className="text-red-500 text-[0.8rem]">{meta.error}</span>}
       </div>
     </div>
   );

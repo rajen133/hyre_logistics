@@ -8,14 +8,20 @@ interface IProps {
   breadcrumb?: { name: string; path?: string }[];
   haveActiveInactiveSwitch?: boolean;
   backLink?: string;
+  titleInlineChildren?: React.ReactNode;
   titleRightChildren?: React.ReactElement;
-  children: React.ReactElement;
+  inlineRightChildren?: React.ReactElement;
+  titleExtra?: React.ReactElement;
+  children: React.ReactNode;
   showNav?: boolean;
   isMobileView?: boolean;
   transparentPage?: boolean;
 }
 function PageTemplate({
+  titleInlineChildren,
   titleRightChildren,
+  inlineRightChildren,
+  titleExtra,
   title,
   haveActiveInactiveSwitch,
   children,
@@ -26,30 +32,42 @@ function PageTemplate({
   const BackIcon = getIconsHandler(AppIconType.BACK);
   return (
     <div
-      className={`flex flex-col h-full pt-5  px-5 gap-5 overflow-scroll hide-scrollbar ${transparentPage ? "bg-transparent" : "bg-white"} rounded-3xl`}
+      className={`flex flex-col h-full min-h-0 pt-5 px-5 gap-5 overflow-hidden ${
+        transparentPage ? "bg-transparent" : "bg-white"
+      } rounded-3xl`}
     >
       {(title || backLink) && (
-        <div className={"flex items-center justify-between select-none"}>
-          <div className={"flex items-center gap-4 "}>
-            {backLink && (
-              <div
-                onClick={() => navigate(backLink)}
-                className={" cursor-pointer hover:bg-gray-100 p-1 rounded-full"}
-              >
-                <BackIcon className={"text-[25px] text-black"} />
+        <div className="flex flex-col gap-3 select-none">
+          {/* ROW 1 */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {backLink && (
+                <div
+                  onClick={() => navigate(backLink)}
+                  className="cursor-pointer hover:bg-gray-100 p-1 rounded-full"
+                >
+                  <BackIcon className="text-[25px] text-black" />
+                </div>
+              )}
+              <span className="font-bold text-[20px]">{title}</span>
+            </div>
+            {inlineRightChildren}
+          </div>
+
+          {/* ROW 2 */}
+          {(titleExtra || titleRightChildren || haveActiveInactiveSwitch) && (
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">{titleExtra}</div>
+
+              <div className="flex items-center gap-3">
+                {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
+                {titleRightChildren}
               </div>
-            )}
-            <span className={"font-bold text-[20px]"}>{title}</span>
-          </div>
-          <div className={"flex items-center gap-3 h-full"}>
-            {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
-            {titleRightChildren}
-          </div>
+            </div>
+          )}
         </div>
       )}
-      <div className={` h-full overflow-y-scroll sm:pb-0 pb-2 hide-scrollbar`}>
-        {children}
-      </div>
+      <div className={`h-full min-h-0 overflow-y-auto sm:pb-0 pb-2 hide-scrollbar`}>{children}</div>
     </div>
   );
 }

@@ -1,0 +1,87 @@
+.shipment-progress-fill {
+  overflow: hidden;
+}
+
+.shipment-review-pulse__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: #64748b;
+  animation: shipment-review-pulse 1.4s ease-in-out infinite;
+}
+
+.shipment-accepted-check {
+  position: relative;
+  display: inline-flex;
+  width: 0.75rem;
+  height: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(5, 150, 105, 0.12);
+  animation: shipment-accepted-check-settle 1.6s ease-in-out infinite;
+}
+
+.shipment-accepted-check__mark {
+  width: 0.38rem;
+  height: 0.22rem;
+  border-left: 1.5px solid #059669;
+  border-bottom: 1.5px solid #059669;
+  transform: rotate(-45deg);
+  position: relative;
+  z-index: 1;
+}
+
+.shipment-progress-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.12) 30%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.12) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 180% 100%;
+  animation: shipment-progress-shimmer 1.8s linear infinite;
+  will-change: background-position;
+}
+
+@keyframes shipment-review-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes shipment-accepted-check-settle {
+  0% {
+    transform: scale(0.94);
+    background: rgba(5, 150, 105, 0.08);
+  }
+
+  50% {
+    transform: scale(1);
+    background: rgba(5, 150, 105, 0.16);
+  }
+
+  100% {
+    transform: scale(0.94);
+    background: rgba(5, 150, 105, 0.08);
+  }
+}
+
+@keyframes shipment-progress-shimmer {
+  0% {
+    background-position: 140% 0;
+  }
+
+  100% {
+    background-position: -40% 0;
+  }
+}

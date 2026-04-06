@@ -28,6 +28,7 @@ export enum VendorUserTypeEnum {
 }
 export interface IVendor extends IAuditMetadata {
   vendorID?: string; //
+  slug?: string;
   pan: {
     number: string;
     image: string;
@@ -90,9 +91,11 @@ export interface ICourierRate extends IAuditMetadata {
   baseChargeCommission: number;
   estimatedDeliveryTimeMin: number;
   estimatedDeliveryTimeMax: number;
+  perPackageMaxWeight: number;
   isDox?: boolean;
   rateSlab: ICourierRateCharge[];
   benefits: string[];
+  restrictedGroupIds?: string[];
 }
 
 export interface ICommodity extends IAuditMetadata {

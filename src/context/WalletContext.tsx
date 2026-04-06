@@ -23,7 +23,7 @@ interface IWalletContext {
       activityId: string;
       paymentThrough: PaymentThrough;
     },
-    cb: ICallbackFunction,
+    cb: ICallbackFunction
   ): Promise<void>;
   loadPaymentHandler(
     payload: {
@@ -31,7 +31,7 @@ interface IWalletContext {
       activityId?: string;
       serviceProvider?: LoadWalletServiceProvider;
     },
-    cb: ICallbackFunction,
+    cb: ICallbackFunction
   ): Promise<void>;
 }
 export const WalletContext = createContext<IWalletContext>({
@@ -84,7 +84,7 @@ export default function ContextProvider({ children }) {
         activityId?: string;
         serviceProvider: LoadWalletServiceProvider;
       },
-      cb: ICallbackFunction,
+      cb: ICallbackFunction
     ) {
       let url: string;
 
@@ -130,7 +130,7 @@ export default function ContextProvider({ children }) {
         },
         {
           hideMessage: true,
-        },
+        }
       );
     },
     async makeActivityPaymentHandler(
@@ -138,7 +138,7 @@ export default function ContextProvider({ children }) {
         activityId: string;
         paymentThrough: PaymentThrough;
       },
-      cb: ICallbackFunction,
+      cb: ICallbackFunction
     ) {
       switch (payload?.paymentThrough) {
         case PaymentThrough.ESEWA:
@@ -152,12 +152,9 @@ export default function ContextProvider({ children }) {
                 await cb?.onError(error);
               },
               onSuccess: async (res) => {
-                await Promise.all([
-                  Handlers?.getMyWalletHandler(),
-                  cb?.onSuccess(res),
-                ]);
+                await Promise.all([Handlers?.getMyWalletHandler(), cb?.onSuccess(res)]);
               },
-            },
+            }
           );
         case PaymentThrough.HYRE_WALLET:
           return makeWalletPaymentHandler(
@@ -168,12 +165,9 @@ export default function ContextProvider({ children }) {
                 await cb?.onError(error);
               },
               onSuccess: async (res) => {
-                await Promise.all([
-                  Handlers?.getMyWalletHandler(),
-                  cb?.onSuccess(res),
-                ]);
+                await Promise.all([Handlers?.getMyWalletHandler(), cb?.onSuccess(res)]);
               },
-            },
+            }
           );
         default:
           return;

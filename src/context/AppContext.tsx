@@ -1,12 +1,15 @@
-import React, { createContext, useContext, useReducer } from "react";
-import {
-  AppReducerActionEnum,
-  IAppContext,
-  IAppState,
-} from "./context.interface";
+import React, { createContext, useContext, useMemo, useReducer, useRef } from "react";
+import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
-import { setAccessToken, setRefreshToken } from "utils";
+import {
+  clearVendorDomainSession,
+  getDomainUserTypeValidationError,
+  getWorkspaceIdFromCurrentProfile,
+  getVendorDomainSession,
+  isWorkspaceAllowedForVendor,
+  resolveAuthMode,
+} from "utils";
 import { useNavigate } from "react-router-dom";
 import { UserType } from "interfaces";
 const InitialState: IAppState = {
@@ -32,6 +35,9 @@ const AppStateContext = createContext<IAppContext>({
     setAuthenticated(state) {},
     setAuthenticating(state) {},
     setLoading(state) {},
+    async withLoading(task) {
+      return await task();
+    },
     setError(message) {},
     setSuccess(message) {},
     async getCurrentHandler() {},
@@ -47,10 +53,29 @@ function AppContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, InitialState);
   const { getApi, deleteApi } = Api();
   const navigate = useNavigate();
+  const authMode = useMemo(() => resolveAuthMode(), []);
+  const globalLoadingCountRef = useRef(0);
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
-      dispatch({ type: AppReducerActionEnum.SET_LOADING, payload: isLoading });
+      if (isLoading) {
+        globalLoadingCountRef.current += 1;
+      } else {
+        globalLoadingCountRef.current = Math.max(0, globalLoadingCountRef.current - 1);
+      }
+      dispatch({
+        type: AppReducerActionEnum.SET_LOADING,
+        payload: globalLoadingCountRef.current > 0,
+      });
+    },
+
+    withLoading: async <T,>(task: () => Promise<T>): Promise<T> => {
+      Handlers.setLoading(true);
+      try {
+        return await task();
+      } finally {
+        Handlers.setLoading(false);
+      }
     },
     setShowWalletBalance: (status: boolean) => {
       dispatch({
@@ -122,31 +147,42 @@ function AppContextProvider({ children }) {
       try {
         Handlers?.setAuthenticating(true);
         const res = await getApi(ApiUrl.auth.get_currentProfile);
+        const currentUserType = res?.data?.userType;
+        const userTypeError = getDomainUserTypeValidationError(authMode.mode, currentUserType);
+        if (userTypeError) {
+          throw new Error(userTypeError);
+        }
+        if (authMode.isVendorMode) {
+          const vendorSession = getVendorDomainSession();
+          const expectedWorkspaceId = vendorSession?.workspaceID;
+          const currentWorkspaceId = getWorkspaceIdFromCurrentProfile(res?.data);
+          if (!isWorkspaceAllowedForVendor(expectedWorkspaceId, currentWorkspaceId)) {
+            throw new Error("Session does not belong to this vendor domain.");
+          }
+        } else {
+          clearVendorDomainSession();
+        }
         Handlers.setUserDetails(res?.data);
-        Handlers?.setAuthenticated(true);
+        Handlers.setAuthenticated(true);
       } catch (err) {
         // Handlers?.setError(err?.message);
-        Handlers?.setAuthenticated(false);
-        setAccessToken();
-        setRefreshToken();
+        Handlers.setUserDetails(null);
+        Handlers.setAuthenticated(false);
       } finally {
-        Handlers?.setAuthenticating(false);
+        Handlers.setAuthenticating(false);
       }
     },
     logoutHandler: async (userRole?: UserType) => {
       try {
-        Handlers?.setLoading(true);
-        await deleteApi(ApiUrl.auth.delete_logout, undefined, {
-          tokenType: "refresh",
+        await Handlers.withLoading(async () => {
+          await deleteApi(ApiUrl.auth.delete_logout);
         });
         Handlers?.logout();
         navigate(PageLinks.auth.logout(userRole));
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
-        setAccessToken();
-        setRefreshToken();
-        Handlers?.setLoading(false);
+        clearVendorDomainSession();
         Handlers?.setAuthenticated(false);
       }
     },
@@ -164,10 +200,7 @@ function AppContextProvider({ children }) {
   );
 }
 
-const reducer = (
-  state: IAppState,
-  action: { payload?: any; type: AppReducerActionEnum },
-) => {
+const reducer = (state: IAppState, action: { payload?: any; type: AppReducerActionEnum }) => {
   switch (action.type) {
     case AppReducerActionEnum.SET_LOADING:
       return { ...state, isLoading: action.payload };

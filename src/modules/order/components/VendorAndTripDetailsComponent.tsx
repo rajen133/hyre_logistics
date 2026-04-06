@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext } from "react";
 import { AppIconType, IOrder, KycStatusEnum, UserType } from "interfaces";
 import {
   capitalizeFirstLetter,
@@ -10,9 +10,18 @@ import {
 import { useAuthorization } from "hooks";
 import { MyButton, UserProfileCard, ViewFile } from "components";
 import moment from "moment/moment";
-import { Timeline } from "antd";
-import { useAppContext } from "context";
+import { useAppContext, OptionContext } from "context";
 import { PackageEditComponent } from "./index";
+import OrderDetailItem from "./OrderDetailItem";
+
+const SectionHeader = ({ title, action }: { title: string; action?: React.ReactNode }) => {
+  return (
+    <div className={"mb-3 flex items-center justify-between gap-2"}>
+      <span className={"text-base font-semibold text-primary"}>{title}</span>
+      {action}
+    </div>
+  );
+};
 
 const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
@@ -21,302 +30,331 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
     handler: { setSuccess },
   } = useAppContext();
   const { isUser, isAdmin } = useAuthorization();
+  const {
+    optionObject: { deliveryTypeObject },
+    options: { carriers },
+  } = useContext(OptionContext);
+
+  const deliveryTypeName =
+    typeof details?.deliveryType === "string"
+      ? deliveryTypeObject[details.deliveryType]?.name
+      : details?.deliveryType?.name;
+
+  const carrierName =
+    typeof details?.carrier === "string"
+      ? carriers.find((c) => c._id === details.carrier)?.name ?? details.carrier
+      : details?.carrier;
+
   const showUserDetails = !isUser && !details?.isFIT && isAuthenticated;
   const showParcelInfo = !details?.isFIT && isAuthenticated;
-  const showPickupAgentInfo =
-    details?.pickupAgent?.name || details?.pickupAgent?.vendor?.legalName;
+  const showPickupAgentInfo = details?.pickupAgent?.name || details?.pickupAgent?.vendor?.legalName;
   const showOrderDetails = !isUser && isAuthenticated;
   const showInvoiceDetails = !isUser && isAuthenticated;
-  return (
-    <div className="bg-white rounded-3xl  p-4 flex flex-col gap-4 text-gray-900 w-full">
-      {/* Header */}
-      <div className="flex justify-between items-start">
-        <div className="flex flex-col items-start gap-1">
-          <span className="text-xs text-gray-400 tracking-wide">
-            WAYBILL NUMBER
-          </span>
-          <MyButton
-            onClick={() => {
-              navigator.clipboard.writeText(details?.wayBillNumber);
-              setSuccess("Copied");
-            }}
-            color="red"
-            name={details?.wayBillNumber}
-            size="small"
-            variant="dashed"
-          />
-        </div>
-        <div className={"flex flex-col items-end gap-2"}>
-          <div
-            className={`text-xs font-medium px-3 py-1 rounded-full shadow-sm`}
-            style={{
-              backgroundColor: getPackageStatusColor(details?.status),
-              color: "white",
-            }}
-          >
-            {capitalizeFirstLetter(details?.status)}
-          </div>
-        </div>
-      </div>
 
-      {/* Pickup Info */}
-      {isAuthenticated && (
-        <div className={"flex flex-col gap-1 "}>
-          <div className={"flex items-center justify-between"}>
-            <span className="text-base font-semibold">Pickup Details</span>
-            <PackageEditComponent
-              editType={"pickupDetails"}
-              details={details}
+  return (
+    <div className={"flex w-full flex-col gap-4"}>
+      <div className={"rounded-3xl border border-ash-200 bg-white p-5"}>
+        <div className={"mb-5 flex items-end justify-between gap-4 border-b border-ash-100 pb-4"}>
+          <div className={"flex flex-col gap-1"}>
+            <span className={"text-[11px] font-medium uppercase tracking-wide text-ash-500"}>
+              Waybill Number
+            </span>
+            <MyButton
+              onClick={() => {
+                void navigator.clipboard.writeText(details?.wayBillNumber);
+                setSuccess("Copied");
+              }}
+              color={"red"}
+              name={details?.wayBillNumber}
+              size={"small"}
+              variant={"dashed"}
             />
           </div>
-          <div className="grid grid-cols-2 text-sm text-gray-700">
-            <div>
-              <span className="text-xs text-gray-400">Pickup</span>
-              <div>
-                {details?.isSelfDrop
-                  ? "Self Drop"
-                  : moment(details?.pickupTimeSlot).format("YYYY-MM-DD")}
+          <div className={"flex items-center gap-2"}>
+            {!details?.isFIT && (
+              <div
+                className={
+                  "rounded-xl border border-ash-100 bg-ash-50/40 px-3 py-2 text-xs text-ash-600"
+                }
+              >
+                Parcels:{" "}
+                <span className={"font-semibold text-primary"}>{details?.itemsVendor?.length}</span>
               </div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Contact</span>
-              <div>
-                {getPhoneWithCountryCode(
-                  details?.shipper?.phone,
-                  details?.sourceCountry,
-                ) || "N/A"}
-              </div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Address</span>
-              <div>{details?.shipper?.address || "N/A"}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Special Instruction</span>
-              <div>{details?.specialInstructionByCustomer || "N/A"}</div>
+            )}
+            <div
+              className={"rounded-full px-3 py-1 text-xs font-semibold text-white"}
+              style={{ backgroundColor: getPackageStatusColor(details?.status) }}
+            >
+              {capitalizeFirstLetter(details?.status)}
             </div>
           </div>
-          {/* Parcel Info */}
-          {showParcelInfo && (
-            <div
-              className={"flex items-center gap-2 border p-2 rounded-md mt-2"}
-            >
-              <div className={"bg-ash-50 rounded-full p-1 text-red-500"}>
-                <ParcelIcon />
-              </div>
-              <div className={"flex items-center gap-2"}>
-                <span>
-                  {details?.itemsCustomer
-                    ?.map((e) => e?.description)
-                    .join(", ")}
-                </span>
-                <div className="text-xs text-gray-400">
-                  Approx. weight: {details?.itemsCustomer?.[0]?.weight} K.G.
+        </div>
+
+        {isAuthenticated && (
+          <div className={"pb-5"}>
+            <SectionHeader
+              title={"Pickup Details"}
+              action={<PackageEditComponent editType={"pickupDetails"} details={details} />}
+            />
+            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+              <OrderDetailItem
+                label={"Pickup"}
+                value={
+                  details?.isSelfDrop
+                    ? "Self Drop"
+                    : moment(details?.pickupTimeSlot).format("YYYY-MM-DD")
+                }
+              />
+              <OrderDetailItem
+                label={"Contact"}
+                value={
+                  getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry) || "N/A"
+                }
+              />
+              <OrderDetailItem label={"Address"} value={details?.shipper?.address || "N/A"} />
+              <OrderDetailItem
+                label={"Special Instruction"}
+                value={details?.specialInstructionByCustomer || "N/A"}
+              />
+            </div>
+
+            {showParcelInfo && (
+              <div
+                className={
+                  "mt-4 flex items-center gap-3 rounded-2xl border border-ash-100 bg-ash-50/40 p-3"
+                }
+              >
+                <div className={"rounded-full bg-ash-100 p-2 text-primary"}>
+                  <ParcelIcon />
+                </div>
+                <div className={"flex min-w-0 flex-col gap-1"}>
+                  <span className={"truncate text-sm font-medium text-primary"}>
+                    {details?.itemsCustomer?.map((e) => e?.description).join(", ")}
+                  </span>
+                  <span className={"text-xs text-ash-500"}>
+                    Approx. weight: {details?.itemsCustomer?.[0]?.weight || 0} K.G.
+                  </span>
                 </div>
               </div>
+            )}
+          </div>
+        )}
+
+        {!isAuthenticated && (
+          <div className={"pb-5"}>
+            <SectionHeader title={"Parcel Details"} />
+            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+              <OrderDetailItem
+                label={"Chargeable Weight"}
+                value={`${details?.totalChargeableWeight} Kg.`}
+              />
+              <OrderDetailItem label={"Total Parcel(s)"} value={details?.itemsVendor?.length} />
+            </div>
+          </div>
+        )}
+
+        <div className={"pt-5"}>
+          {showUserDetails && (
+            <div className={"mb-5"}>
+              <SectionHeader title={"User Details"} />
+              <UserProfileCard
+                link={{
+                  userId: details?.customer?._id,
+                  type: UserType.USER,
+                }}
+                name={details?.customer?.name}
+                title={
+                  details?.customer?.kycStatus == KycStatusEnum.VERIFIED
+                    ? "KYC verified"
+                    : "KYC unverified"
+                }
+              />
+            </div>
+          )}
+
+          <div className={"mb-5"}>
+            <SectionHeader
+              title={"Sender Details"}
+              action={<PackageEditComponent editType={"shipper"} details={details} />}
+            />
+            <UserProfileCard
+              name={{ first: details?.shipper?.name }}
+              title={`${details?.shipper?.address}, ${[
+                details?.shipper?.landmark,
+                getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry),
+                details?.shipper?.email,
+              ]
+                .filter((e) => e)
+                .join(" , ")}`}
+            />
+          </div>
+
+          <div>
+            <SectionHeader
+              title={"Receiver Details"}
+              action={<PackageEditComponent editType={"consignee"} details={details} />}
+            />
+            <UserProfileCard
+              name={{ first: details?.consignee?.name }}
+              title={`${getAddressHandler(details?.consignee?.address)}, ${[
+                getPhoneWithCountryCode(details?.consignee?.phone, details?.destinationCountry),
+                getPhoneWithCountryCode(
+                  details?.consignee?.secondaryPhone,
+                  details?.destinationCountry
+                ),
+                details?.consignee?.email,
+              ]
+                .filter((e) => e)
+                .join(" , ")}`}
+            />
+          </div>
+
+          {showPickupAgentInfo && (
+            <div className={"mt-5"}>
+              <SectionHeader
+                title={"Pickup Agent"}
+                action={<PackageEditComponent editType={"pickupAgent"} details={details} />}
+              />
+              <UserProfileCard
+                name={{
+                  first:
+                    details?.pickupAgent?.vendor?.legalName || details?.pickupAgent?.vendor?.name,
+                }}
+                title={`${[
+                  details?.pickupAgent?.name,
+                  details?.pickupAgent?.phone,
+                  details?.pickupAgent?.email,
+                  details?.pickupAgent?.remarks,
+                ]
+                  .filter((e) => e)
+                  .join(" , ")}`}
+              />
             </div>
           )}
         </div>
-      )}
-
-      {/*Parcel details*/}
-      {!isAuthenticated && (
-        <div className={"flex flex-col gap-1 "}>
-          <div className={"flex items-center justify-between"}>
-            <span className="text-base font-semibold">Parcel Details</span>
-          </div>
-          <div className="grid grid-cols-2 text-sm text-gray-700">
-            <div>
-              <span className="text-xs text-gray-400">Chargeable Weight</span>
-              <div>{details?.totalChargeableWeight} Kg.</div>
-            </div>{" "}
-            <div>
-              <span className="text-xs text-gray-400">Total Parcel(s)</span>
-              <div>{details?.itemsVendor?.length}</div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/*User details*/}
-      {showUserDetails && (
-        <div className={"flex flex-col gap-2"}>
-          <span className="text-base font-semibold ">User Details</span>
-          <UserProfileCard
-            link={{
-              userId: details?.customer?._id,
-              type: UserType.USER,
-            }}
-            name={details?.customer?.name}
-            title={
-              details?.customer?.kycStatus == KycStatusEnum.VERIFIED
-                ? "KYC verified"
-                : "KYC unverified"
-            }
-          />
-        </div>
-      )}
-      {/* Sender details */}
-      <div className={"flex flex-col gap-2"}>
-        <div className={"flex items-center justify-between"}>
-          <span className="text-base font-semibold">Sender Details</span>
-          <PackageEditComponent editType={"shipper"} details={details} />
-        </div>
-        <UserProfileCard
-          name={{
-            first: details?.shipper?.name,
-          }}
-          title={`${details?.shipper?.address}, ${[details?.shipper?.landmark, getPhoneWithCountryCode(details?.shipper?.phone, details?.sourceCountry), details?.shipper?.email]?.filter((e) => e)?.join(" , ")} `}
-        />
       </div>
-      {/* Receiver details */}
-      <div className={"flex flex-col gap-2"}>
-        <div className={"flex items-center justify-between"}>
-          <span className="text-base font-semibold">Receiver Details</span>
-          <PackageEditComponent editType={"consignee"} details={details} />
-        </div>
-        <UserProfileCard
-          name={{
-            first: details?.consignee?.name,
-          }}
-          title={`${getAddressHandler(details?.consignee?.address)}, ${[getPhoneWithCountryCode(details?.consignee?.phone, details?.destinationCountry), getPhoneWithCountryCode(details?.consignee?.secondaryPhone, details?.destinationCountry), details?.consignee?.email]?.filter((e) => e)?.join(" , ")} `}
-        />
-      </div>
-      {/* Pickup agent details */}
-      {showPickupAgentInfo && (
-        <div className={"flex flex-col gap-1"}>
-          <div className={"flex items-center justify-between"}>
-            <span className="text-base font-semibold">Pickup Agent</span>
-            <PackageEditComponent editType={"pickupAgent"} details={details} />
-          </div>
-          <UserProfileCard
-            name={{
-              first:
-                details?.pickupAgent?.vendor?.legalName ||
-                details?.pickupAgent?.vendor?.name,
-            }}
-            title={`${[details?.pickupAgent?.name, details?.pickupAgent?.phone, details?.pickupAgent?.email, details?.pickupAgent?.remarks]?.filter((e) => e)?.join(" , ")} `}
-          />
-        </div>
-      )}
-      {/* Order Details */}
-      {showOrderDetails && (
-        <div className={"flex flex-col gap-1"}>
-          <span className="text-base font-semibold">Order Details</span>
-          <div className="grid grid-cols-2 text-sm text-gray-700">
-            <div>
-              <span className="text-xs text-gray-400">DOX</span>
-              <div>{details?.isDox ? "DOX" : "Non-DOX"}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Booked Date</span>
-              <div>{moment(details?.bookedDate).format("YYYY-MM-DD")}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Tracking ID</span>
-              <div>{details?.trackingID || "N/A"}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Forwarding No.</span>
-              <div>{details?.forwardingNumber || "N/A"}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Service Provider</span>
-              <div>{details?.serviceProvider || "N/A"}</div>
-            </div>{" "}
-            <div>
-              <span className="text-xs text-gray-400">Carrier</span>
-              <div>{details?.carrier || "N/A"}</div>
+
+      <div className={"rounded-3xl border border-ash-200 bg-white p-5"}>
+        {showOrderDetails && (
+          <div className={"pb-5"}>
+            <SectionHeader title={"Order Details"} />
+            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+              <OrderDetailItem label={"DOX"} value={details?.isDox ? "DOX" : "Non-DOX"} />
+              <OrderDetailItem
+                label={"Booked Date"}
+                value={
+                  details?.bookedDate ? moment(details?.bookedDate).format("YYYY-MM-DD") : "N/A"
+                }
+              />
+              <OrderDetailItem label={"Tracking ID"} value={details?.trackingID || "N/A"} />
+              <OrderDetailItem
+                label={"Forwarding No."}
+                value={
+                  details?.forwardingLink ? (
+                    <a
+                      href={details.forwardingLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={"text-blue-600 no-underline hover:text-blue-800 hover:underline"}
+                    >
+                      {details?.forwardingNumber || "N/A"}
+                    </a>
+                  ) : (
+                    details?.forwardingNumber || "N/A"
+                  )
+                }
+                copyableValue={details?.forwardingNumber || "N/A"}
+              />
+              <OrderDetailItem
+                label={"Service Provider"}
+                value={details?.serviceProvider || "N/A"}
+              />
+              <OrderDetailItem label={"Carrier"} value={carrierName || "N/A"} />
             </div>
           </div>
-        </div>
-      )}
-      {/* Invoice Details */}
-      {showInvoiceDetails && (
-        <div className={"flex flex-col gap-1"}>
-          <span className="text-base font-semibold">Invoice Details</span>
-          <div className="grid grid-cols-2 text-sm text-gray-700">
-            <div>
-              <span className="text-xs text-gray-400">Invoice Date</span>
-              <div>
-                {details?.invoice?.invoiceDate
-                  ? moment(details?.invoice?.invoiceDate).format("YYYY-MM-DD")
-                  : "N/A"}
+        )}
+
+        {showInvoiceDetails && (
+          <div className={`pb-5 ${showOrderDetails ? "pt-5" : ""}`}>
+            <SectionHeader title={"Invoice Details"} />
+            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+              <OrderDetailItem
+                label={"Invoice Date"}
+                value={
+                  details?.invoice?.invoiceDate
+                    ? moment(details?.invoice?.invoiceDate).format("YYYY-MM-DD")
+                    : "N/A"
+                }
+              />
+              <OrderDetailItem
+                label={"Invoice Number"}
+                value={details?.invoice?.invoiceNumber || "N/A"}
+              />
+              <OrderDetailItem
+                label={"Reference Number"}
+                value={details?.invoice?.referenceNumber || "N/A"}
+              />
+              <OrderDetailItem
+                label={"Invoice Type"}
+                value={details?.invoice?.invoiceType || "N/A"}
+              />
+              <OrderDetailItem label={"Currency"} value={details?.invoice?.currency || "N/A"} />
+              <OrderDetailItem label={"INCO Term"} value={details?.invoice?.INCOTerms || "N/A"} />
+            </div>
+          </div>
+        )}
+
+        <div className={"grid grid-cols-1 gap-4 pt-5 md:grid-cols-2"}>
+          <div>
+            <SectionHeader title={"Trip Details"} />
+            <div
+              className={
+                "flex min-h-[96px] flex-col items-start justify-center gap-2 rounded-xl border border-ash-100 bg-ash-50/40 p-4"
+              }
+            >
+              <div className={"flex items-center gap-2 text-sm text-gray-800"}>
+                <span className={"h-2.5 w-2.5 rounded-full border-2 border-blue-500"} />
+                <span>{capitalizeFirstLetter(details.sourceCountry)}</span>
+              </div>
+              <div className={"flex items-center gap-2 text-sm text-gray-800"}>
+                <span className={"h-2.5 w-2.5 rounded-full border-2 border-red-500"} />
+                <span>{capitalizeFirstLetter(details.destinationCountry)}</span>
               </div>
             </div>
-            <div>
-              <span className="text-xs text-gray-400">Invoice Number</span>
-              <div>{details?.invoice?.invoiceNumber || "N/A"}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Reference Number</span>
-              <div>{details?.invoice?.referenceNumber || "N/A"}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Invoice Type</span>
-              <div>{details?.invoice?.invoiceType || "N/A"}</div>
-            </div>
-            <div>
-              <span className="text-xs text-gray-400">Currency</span>
-              <div>{details?.invoice?.currency || "N/A"}</div>
-            </div>{" "}
-            <div>
-              <span className="text-xs text-gray-400">INCO Term</span>
-              <div>{details?.invoice?.INCOTerms || "N/A"}</div>
-            </div>
           </div>
-        </div>
-      )}
-      {/* Trip details */}
-      <div>
-        <span className="text-base font-semibold block mb-2">Trip Details</span>
-        <div className="flex items-start ml-1 h-[35px] whitespace-nowrap">
-          <Timeline
-            mode="right"
-            items={[
-              { label: capitalizeFirstLetter(details.sourceCountry) },
-              {
-                label: capitalizeFirstLetter(details.destinationCountry),
-                color: "red",
-              },
-            ]}
-          />
-        </div>
-      </div>
-      {/* Courier Company */}
-      <div>
-        <span className="text-base font-semibold mb-2 block">
-          Courier Company
-        </span>
-        <div className="flex items-center gap-4">
-          <div className="h-10 w-10 flex items-center justify-center rounded-md overflow-hidden">
-            <ViewFile
-              canPreview={false}
-              name={[details?.vendor?.logo]}
-              className="max-h-10 max-w-10 object-contain"
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs text-red-500">
-              {details?.deliveryType?.name}
-            </span>
-            <UserProfileCard
-              link={
-                isAdmin && {
-                  userId: details?.vendor?._id,
-                  type: UserType.INTERNATIONAL_CARGO_VENDOR,
-                }
-              }
-              hideProfile
-              name={{
-                first: details?.vendor?.legalName || details?.vendor?.name,
-              }}
-              title={getAddressHandler(details?.vendor?.address)}
-            />
+
+          <div>
+            <SectionHeader title={"Courier Company"} />
+            <div className={"flex items-center gap-4"}>
+              <div
+                className={"flex h-10 w-10 items-center justify-center overflow-hidden rounded-md"}
+              >
+                <ViewFile
+                  canPreview={false}
+                  name={[details?.vendor?.logo]}
+                  className={"max-h-10 max-w-10 object-contain"}
+                />
+              </div>
+              <div className={"flex min-w-0 flex-col gap-1"}>
+                <span className={"text-xs font-medium text-red-500"}>{deliveryTypeName}</span>
+                <UserProfileCard
+                  link={
+                    isAdmin && {
+                      userId: details?.vendor?._id,
+                      type: UserType.INTERNATIONAL_CARGO_VENDOR,
+                    }
+                  }
+                  hideProfile
+                  name={{ first: details?.vendor?.legalName || details?.vendor?.name }}
+                  title={getAddressHandler(details?.vendor?.address)}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
 };
+
 export default VendorAndTripDetails;

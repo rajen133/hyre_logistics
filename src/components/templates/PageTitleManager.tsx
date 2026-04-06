@@ -16,11 +16,7 @@ export const PageTitleManager = () => {
     let title = "Hyre";
 
     // Public / Auth pages (Login)
-    if (
-      pathname === "/" ||
-      pathname === "/login" ||
-      pathname.startsWith("/login")
-    ) {
+    if (pathname === "/" || pathname === "/login" || pathname.startsWith("/login")) {
       document.title = "Login | Hyre";
       return;
     }

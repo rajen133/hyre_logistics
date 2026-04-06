@@ -8,6 +8,7 @@ import {
 import { IConsignee, IUser } from "./user.interface";
 import { IDeliveryType, IVendor } from "./cargo.interface";
 import { CountryType, PackageStatusEnum } from "./enum.interface";
+import { FITTab } from "constant";
 
 export interface IActivityTimeline {
   status: PackageStatusEnum;
@@ -20,6 +21,8 @@ export interface IActivityTimeline {
   images: string[];
   _id: string;
   timelineDate: Date;
+  isActive: boolean;
+  hasRolledBack: boolean;
 }
 export interface IPickupAgent {
   vendor?: IVendor;
@@ -52,6 +55,7 @@ export interface IOrder {
   specialInstructionByCustomer: string;
   status: PackageStatusEnum;
   timeline: IActivityTimeline[];
+  timelineLog: IActivityTimeline[];
   invoice: IPackageInvoice;
   isFIT: boolean;
   isDelivered: boolean;
@@ -70,6 +74,7 @@ export interface IOrder {
   isDox: boolean;
   trackingID?: string;
   forwardingNumber?: string;
+  forwardingLink?: string;
   serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR
   carrier?: string;
 }
@@ -89,7 +94,13 @@ export interface IActivity {
   updatedAt: Date;
 }
 
-export interface IDeliveryDaysLabel{
-  min:number | null;
-  max:number | null;
+export interface IDeliveryDaysLabel {
+  min: number | null;
+  max: number | null;
+}
+
+export interface FITTabProps {
+  activeTab?: FITTab;
+  setActiveTab?: (tab: FITTab) => void;
+  isEdit?: boolean;
 }

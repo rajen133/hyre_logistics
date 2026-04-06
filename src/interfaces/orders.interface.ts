@@ -1,10 +1,5 @@
 import { CountryType, PackageStatusEnum } from "./enum.interface";
-import {
-  ICommodity,
-  ICourierRateCharge,
-  IDeliveryType,
-  IVendor,
-} from "./cargo.interface";
+import { ICommodity, ICourierRateCharge, IDeliveryType, IVendor } from "./cargo.interface";
 import { IConsignee, IUser } from "./user.interface";
 import { IAuditMetadata, IPaginateData } from "./utils.interface";
 import { IActivity, IOrder } from "./activity.interface";
@@ -47,7 +42,8 @@ export interface IPackageInvoice {
 export interface IOrderItems {
   _id: string;
   serialNumber: number; // 2/4 -> 1 , it indicates the item's serial
-  commodity: ICommodity[];
+  commodity: Array<ICommodity | string>;
+  customCommodity?: string[];
   description?: string;
   length: number;
   breadth: number;
@@ -71,12 +67,7 @@ export interface IShipper {
 export interface IUserPackageOrderPayload
   extends Omit<
     IOrder,
-    | "vendor"
-    | "pickupAgent"
-    | "customer"
-    | "deliveryType"
-    | "wayBillNumber"
-    | "prefixCode"
+    "vendor" | "pickupAgent" | "customer" | "deliveryType" | "wayBillNumber" | "prefixCode"
   > {
   vendor?: string;
   weight?: number;
@@ -147,10 +138,7 @@ export interface IFreightCharge extends IUniversalOrderPayment {
   // advanceSettlement: number;
 }
 
-export const VALID_STATUS_TRANSITIONS: Record<
-  PackageStatusEnum,
-  { order: number }
-> = {
+export const VALID_STATUS_TRANSITIONS: Record<PackageStatusEnum, { order: number }> = {
   // Initial Inquiry & Order
   [PackageStatusEnum.SHIPMENT_QUERY]: {
     order: 1,
@@ -288,4 +276,10 @@ export interface ISupportMessage extends IAuditMetadata {
 export interface ISupportChat {
   thread: ISupportThread;
   messages: IPaginateData<ISupportMessage>;
+}
+
+export interface ISerialNumber {
+  items: IPackageInvoiceItem[];
+  currentIndex: number;
+  packageNumber: number;
 }

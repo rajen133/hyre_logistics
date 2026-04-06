@@ -37,9 +37,11 @@ export const BillingAmountDetails = ({
     const discountType = charge?.appliedCouponId?.discountType;
 
     const discountAmount =
-      discountType === CouponDiscountTypeEnum.PERCENTAGE
-        ? subTotal * (discountValue / 100)
-        : discountValue || 0;
+      charge?.couponDiscount !== null || charge?.couponDiscount !== undefined
+        ? charge?.couponDiscount
+        : discountType === CouponDiscountTypeEnum.PERCENTAGE
+          ? subTotal * (discountValue / 100)
+          : discountValue || 0;
 
     return {
       discountAmount: discountAmount || 0,
@@ -50,31 +52,24 @@ export const BillingAmountDetails = ({
   const chargesObject = Object.fromEntries(
     (additionalCharge || [])
       ?.filter((e) => e?.amount)
-      .map((e) => [
-        e?.title,
-        <span className={"text-right"}>Rs. {commaSeparator(e?.amount)}</span>,
-      ]),
+      .map((e) => [e?.title, <span className={"text-right"}>Rs. {commaSeparator(e?.amount)}</span>])
   );
 
   const BillDetails = {
     "Handling Charge": (
-      <span className={"text-right"}>
-        Rs. {commaSeparator(charge?.baseCharge) || 0.0}
-      </span>
+      <span className={"text-right"}>Rs. {commaSeparator(charge?.baseCharge) || 0.0}</span>
     ),
     "Freight Charge": (
-      <span className={"text-right"}>
-        Rs. {commaSeparator(charge?.freightCharge) || 0.0}
-      </span>
+      <span className={"text-right"}>Rs. {commaSeparator(charge?.freightCharge) || 0.0}</span>
     ),
     ...chargesObject,
   };
 
   return (
-    <div className={"flex flex-col gap-1 text-sm text-gray-500"}>
+    <div className={"flex flex-col gap-2 text-sm text-gray-600"}>
       {Object.keys(BillDetails)?.map((e) => {
         return (
-          <div key={e} className={"grid grid-cols-[auto_100px]"}>
+          <div key={e} className={"grid grid-cols-[1fr_auto] gap-3"}>
             <span className={""}>{e}</span>
             {BillDetails?.[e]}
           </div>
@@ -82,41 +77,29 @@ export const BillingAmountDetails = ({
       })}
       <div
         className={
-          "grid grid-cols-[auto_100px] border-t border-dashed pt-1 text-gray-500"
+          "grid grid-cols-[1fr_auto] gap-3 border-t border-dashed border-ash-300 pt-2 text-gray-600"
         }
       >
         <span>Subtotal</span>
-        <span className={"text-right"}>
-          Rs. {commaSeparator(AmountDetails?.subTotal)}
-        </span>
+        <span className={"text-right"}>Rs. {commaSeparator(AmountDetails?.subTotal)}</span>
       </div>{" "}
-      <div className={"grid grid-cols-[auto_100px]"}>
+      <div className={"grid grid-cols-[1fr_auto] gap-3"}>
         <span className={""}>Discount</span>
-        <span className={"text-right"}>
-          - Rs. {commaSeparator(AmountDetails?.discountAmount)}
-        </span>
+        <span className={"text-right"}>- Rs. {commaSeparator(AmountDetails?.discountAmount)}</span>
       </div>
       <div
         className={
-          "grid grid-cols-[auto_100px] border-t-4 border-double pt-1 text-black text-sm"
+          "grid grid-cols-[1fr_auto] gap-3 border-t-2 border-double border-ash-300 pt-2 text-sm font-semibold text-primary"
         }
       >
         <span className={""}>Net Amount</span>
-        <span className={"text-right"}>
-          Rs. {commaSeparator(charge?.orderAmount || 0)}
-        </span>
+        <span className={"text-right"}>Rs. {commaSeparator(charge?.orderAmount || 0)}</span>
       </div>
     </div>
   );
 };
 
-function BillingDetailsComponent({
-  details,
-  id,
-}: {
-  details: IOrder;
-  id: string;
-}) {
+function BillingDetailsComponent({ details, id }: { details: IOrder; id: string }) {
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
   const { canAcceptCashPayment } = getEditableFields(details?.status);
@@ -131,25 +114,21 @@ function BillingDetailsComponent({
     details?.isSelfDrop;
 
   const CommissionDetails = {
-    "Commission on Handling Charge": commaSeparator(
-      details?.payment?.commission?.totalBaseCharge,
-    ),
+    "Commission on Handling Charge": commaSeparator(details?.payment?.commission?.totalBaseCharge),
     "Commission on Freight Charge": commaSeparator(
-      details?.payment?.commission?.commissionOnWeight,
+      details?.payment?.commission?.commissionOnWeight
     ),
-    "Total Commission": commaSeparator(
-      details?.payment?.commission?.totalCommission,
-    ),
+    "Total Commission": commaSeparator(details?.payment?.commission?.totalCommission),
     "Vendor Payment": commaSeparator(details?.payment?.vendorPayment),
     "Aggregator Charge": commaSeparator(details?.payment?.hyrePayment),
   };
 
   return (
     <>
-      <div className={`flex flex-col gap-4  p-4 bg-white text-sm  rounded-3xl`}>
+      <div className={`flex flex-col gap-4 rounded-3xl border border-ash-200 bg-white p-5 text-sm`}>
         {/*Title*/}
         <div className={"flex items-center justify-between"}>
-          <span className={"text-base font-semibold text-black"}>Receipt</span>
+          <span className={"text-base font-semibold text-primary sm:text-lg"}>Receipt</span>
           {!isUser && (
             <Popover
               content={
@@ -157,10 +136,7 @@ function BillingDetailsComponent({
                   {Object.keys(CommissionDetails)?.map((Key) => {
                     const Value = CommissionDetails[Key];
                     return (
-                      <div
-                        className={"grid grid-cols-[auto_100px] gap-5 text-xs"}
-                        key={Key}
-                      >
+                      <div className={"grid grid-cols-[1fr_auto] gap-5 text-xs"} key={Key}>
                         <span>{Key}</span>
                         <span className={"text-right"}>Rs. {Value}</span>
                       </div>
@@ -170,11 +146,7 @@ function BillingDetailsComponent({
               }
               title={"Commission Details"}
             >
-              <div
-                className={
-                  "flex items-center gap-1 text-blue-500 cursor-pointer"
-                }
-              >
+              <div className={"flex cursor-pointer items-center gap-1 text-primary"}>
                 <span className={"text-sm text-gray-500"}>Commission</span>
                 <InfoIcon />
               </div>
@@ -182,25 +154,24 @@ function BillingDetailsComponent({
           )}
         </div>
         {/*Billing details*/}
-        <BillingAmountDetails
-          additionalCharge={details?.charges}
-          charge={details?.payment}
-        />
+        <BillingAmountDetails additionalCharge={details?.charges} charge={details?.payment} />
         {details?.payment?.hasPaid ? (
-          <div className={"flex items-start gap-1 text-sm"}>
-            <CheckIcon className={"text-success text-xl"} />
+          <div
+            className={
+              "flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm"
+            }
+          >
+            <CheckIcon className={"text-xl text-success"} />
             <div>
-              <span className={"text-success"}>Payment successful</span>
+              <span className={"font-medium text-success"}>Payment successful</span>
               <div className={"flex flex-col gap-1"}>
-                <div className={"flex items-center gap-2 text-xs"}>
+                <div className={"flex flex-wrap items-center gap-2 text-xs"}>
                   <div>
-                    {capitalizeFirstLetter(details?.payment?.paymentSource)}{" "}
-                    payment {details?.payment?.remarks}
+                    {capitalizeFirstLetter(details?.payment?.paymentSource)} payment{" "}
+                    {details?.payment?.remarks}
                   </div>
                   <div className={"text-ash-500"}>
-                    {moment(details?.payment?.paidAt).format(
-                      "DD MMM,YYYY hh:mm A",
-                    )}
+                    {moment(details?.payment?.paidAt).format("DD MMM,YYYY hh:mm A")}
                   </div>
                 </div>
                 <div>
@@ -217,17 +188,16 @@ function BillingDetailsComponent({
         ) : (
           <div>
             {!isUser || canPay ? (
-              <div
-                className={"text-gray-500 flex items-center gap-1 text-base"}
-              >
-                Payment:{" "}
-                <AiFillCloseCircle className={"text-red-500 text-xl"} />
+              <div className={"flex items-center gap-1 text-base text-gray-500"}>
+                Payment: <AiFillCloseCircle className={"text-red-500 text-xl"} />
                 <span className={"text-red-500 text-base"}>Not paid</span>
               </div>
             ) : (
-              <div className={"text-red-500"}>
-                *Displayed price is an estimate. Payment will be processed only
-                after confirmed by vendor.
+              <div
+                className={"rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-500"}
+              >
+                *Displayed price is an estimate. Payment will be processed only after confirmed by
+                vendor.
               </div>
             )}
           </div>
@@ -253,7 +223,7 @@ const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
         onSuccess: async () => {
           await getDetailsHandler(details?._id);
         },
-      },
+      }
     );
   };
   return (
@@ -261,7 +231,7 @@ const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
       {/*  remarks, proof of receipt*/}
       <MyButton
         block
-        className={"rounded-full"}
+        className={"rounded-full font-semibold"}
         color={"green"}
         onClick={() => setOpen(true)}
         name={"Receive cash payment"}
@@ -307,13 +277,7 @@ const ReceiveCashPayment = ({ details }: { details: IOrder }) => {
   );
 };
 
-const WalletPayment = ({
-  details,
-  activityId,
-}: {
-  details: IOrder;
-  activityId: string;
-}) => {
+const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: string }) => {
   const [isOpen, setOpen] = useState(false);
   const { myWallet, makeActivityPaymentHandler } = useContext(WalletContext);
   const navigate = useNavigate();
@@ -330,7 +294,7 @@ const WalletPayment = ({
               id: res?.transaction?._id,
               message: res?.message,
               status: 1,
-            }),
+            })
           );
         },
         onError: async (res) => {
@@ -338,10 +302,10 @@ const WalletPayment = ({
             PageLinks.wallet.paymentStatus({
               message: res?.message,
               status: 0,
-            }),
+            })
           );
         },
-      },
+      }
     );
   };
 
@@ -357,7 +321,7 @@ const WalletPayment = ({
       {/*  remarks, proof of receipt*/}
       <MyButton
         block
-        className={"rounded-full"}
+        className={"rounded-full font-semibold"}
         variant={"solid"}
         color={"green"}
         onClick={() => setOpen(true)}
@@ -377,37 +341,27 @@ const WalletPayment = ({
           >
             {({ values, setFieldValue }) => {
               const selectedMedium = values?.paymentThrough;
-              const isHyreWallet =
-                selectedMedium === PaymentThrough.HYRE_WALLET;
+              const isHyreWallet = selectedMedium === PaymentThrough.HYRE_WALLET;
               const isEsewaWallet = selectedMedium === PaymentThrough.ESEWA;
               return (
-                <Form className={"flex flex-col gap-4 mt-5"}>
+                <Form className={"mt-5 flex flex-col gap-4"}>
                   {/*Hyre  Wallet*/}
                   <div className={"flex flex-col gap-2 "}>
-                    <span className={"text-xs "}>
-                      Use Hyre Wallet to pay Rs.{" "}
-                      {commaSeparator(totalPayableAmount)}
+                    <span className={"text-xs text-gray-500"}>
+                      Use Hyre Wallet to pay Rs. {commaSeparator(totalPayableAmount)}
                     </span>
                     <div
-                      className={`flex items-center justify-between border-2 cursor-pointer ${
+                      className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 ${
                         canPayThroughWallet ? "cursor-not-allowed" : ""
-                      } ${
-                        isHyreWallet ? "border-blue-500" : ""
-                      } rounded-md p-2`}
+                      } ${isHyreWallet ? "border-primary bg-ash-50" : "border-ash-200"}`}
                       onClick={() => {
                         canPayThroughWallet &&
-                          setFieldValue(
-                            "paymentThrough",
-                            PaymentThrough?.HYRE_WALLET,
-                          );
+                          setFieldValue("paymentThrough", PaymentThrough?.HYRE_WALLET);
                       }}
                     >
                       <div className={"flex flex-col"}>
-                        <div
-                          className={`flex items-center gap-2 font-medium  text-lg`}
-                        >
-                          <WalletIcon className={"text-black"} />{" "}
-                          <span> Hyre Wallet</span>
+                        <div className={`flex items-center gap-2 text-lg font-medium`}>
+                          <WalletIcon className={"text-black"} /> <span> Hyre Wallet</span>
                         </div>
                         <span className={"text-gray-500 text-xs"}>
                           Available Balance Rs.
@@ -425,24 +379,20 @@ const WalletPayment = ({
                   </div>{" "}
                   {/*Esewa  Wallet*/}
                   <div className={"flex flex-col gap-2"}>
-                    <span className={"text-xs"}>
+                    <span className={"text-xs text-gray-500"}>
                       Use Esewa to pay Rs. {commaSeparator(totalPayableAmount)}
                     </span>
                     <div
-                      className={`flex items-center justify-between border-2 cursor-pointer ${
-                        isEsewaWallet ? "border-blue-500" : ""
-                      } rounded-md p-2`}
+                      className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 ${
+                        isEsewaWallet ? "border-primary bg-ash-50" : "border-ash-200"
+                      }`}
                       onClick={() => {
                         canPayThroughWallet &&
                           setFieldValue("paymentThrough", PaymentThrough.ESEWA);
                       }}
                     >
                       <div className={"flex gap-2 items-center"}>
-                        <img
-                          src={Esewa}
-                          alt={"esewa"}
-                          className={"w-[30px] object-contain"}
-                        />
+                        <img src={Esewa} alt={"esewa"} className={"w-[30px] object-contain"} />
                         <span className={"font-medium text-lg"}>Esewa</span>
                       </div>
                       <div className={"text-lg"}>

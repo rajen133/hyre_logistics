@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   TransitTimeIcon,
   StarIcon,
@@ -20,18 +20,53 @@ import {
   IUserPackageOrderPayload,
   QueryNames,
   UserType,
+  IRestrictedItem,
 } from "interfaces";
 import {
   ConsigneeForm,
+  DeliveryDescriptionField,
   ManageConsigneeDetails,
   PickupDetailsForm,
   SourceDestinationCountryForm,
+  RestrictedItemsDrawer,
 } from "../components";
 import { commaSeparator, getAddressHandler } from "utils";
 import { OrderContext, useAppContext } from "context";
-import { Skeleton } from "antd";
-import { PageLinks } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
+import { Api } from "services";
+
+function FormContent({
+  isSearched,
+  setSearched,
+  selectedRateId,
+  setSelectedRateId,
+}: {
+  isSearched: boolean;
+  setSearched: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedRateId: string | null;
+  setSelectedRateId: React.Dispatch<React.SetStateAction<string | null>>;
+}) {
+  const { values } = useFormikContext<IUserPackageOrderPayload>();
+  return (
+    <Form
+      className={
+        "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full overflow-y-scroll hide-scrollbar sm:gap-10 gap-5"
+      }
+    >
+      <div className={""}>
+        <OrderDetails isSearched={isSearched} setSearch={setSearched} />
+      </div>
+      {isSearched && values.itemsCustomer?.[0]?.weight > 0 && (
+        <BiddingList
+          isSearched={isSearched}
+          selectedRateId={selectedRateId}
+          setSelectedRateId={setSelectedRateId}
+        />
+      )}
+    </Form>
+  );
+}
 
 function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
@@ -41,17 +76,23 @@ function NewRequestPage() {
   const isUser = currentRole === UserType.USER;
   const { isSmScreen } = useScreenSize();
   const [isSearched, setSearched] = useState(false);
+  const [selectedRateId, setSelectedRateId] = useState<string | null>(null);
   const [query] = useSearchParams();
   const srcCountry: any = query.get(QueryNames.SOURCE);
   const destCountry: any = query.get(QueryNames.DESTINATION);
 
   const onSubmit = async (values: any) => {
-    await requestOrderHandler(values, {
+    const payload = {
+      ...values,
+      rateID: selectedRateId || undefined,
+    };
+    await requestOrderHandler(payload, {
       onSuccess: async (res) => {
         goToActivityDetails(isUser ? res?.activity : res?._id);
       },
     });
   };
+
   return (
     <PageTemplate backLink={isSmScreen && PageLinks.dashboard.list}>
       <Formik
@@ -67,25 +108,42 @@ function NewRequestPage() {
         validationSchema={OrderFormik.validationSchema}
         onSubmit={onSubmit}
       >
-        <Form
-          className={
-            "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full overflow-y-scroll hide-scrollbar sm:gap-10 gap-5"
-          }
-        >
-          <div className={""}>
-            <OrderDetails isSearched={isSearched} setSearch={setSearched} />
-          </div>
-          {isSearched && <BiddingList isSearched={isSearched} />}
-        </Form>
+        <FormContent
+          isSearched={isSearched}
+          setSearched={setSearched}
+          selectedRateId={selectedRateId}
+          setSelectedRateId={setSelectedRateId}
+        />
       </Formik>
     </PageTemplate>
   );
 }
 
-function BiddingList({ isSearched }: { isSearched?: boolean }) {
+function BiddingList({
+  isSearched,
+  selectedRateId,
+  setSelectedRateId,
+}: {
+  isSearched?: boolean;
+  selectedRateId: string | null;
+  setSelectedRateId: React.Dispatch<React.SetStateAction<string | null>>;
+}) {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
-  const [selectedBidKey, setSelectedBidKey] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rateParam = searchParams.get(QueryNames.RATE) || "";
+  const prevCountryRef = useRef<{ source?: string; destination?: string }>({});
+  const [restrictedGroups, setRestrictedGroups] = useState<
+    {
+      groupId?: string;
+      groupName: string;
+      groupDescription?: string;
+      items: IRestrictedItem[];
+    }[]
+  >([]);
+  const [restrictedDrawerOpen, setRestrictedDrawerOpen] = useState(false);
+  const { getApi } = Api();
+
   const getBidKey = (bid?: Partial<IBidding>) => {
     if (!bid) return "";
     const vendorId = bid?.vendor?._id ?? "vendor";
@@ -99,14 +157,74 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     const totalCharge = bid?.deliveryOptions?.totalCharge ?? "charge";
     return `${vendorId}-${deliveryTypeId}-${minKg}-${maxKg}-${totalCharge}`;
   };
-  const selectedBid = biddingLists?.find((e) => getBidKey(e) === selectedBidKey);
+  const getCourierRateId = (bid?: Partial<IBidding>) => {
+    if (!bid) return "";
+    return (
+      (bid as any)?.courierRateId ||
+      (bid as any)?.courierRate?._id ||
+      (bid?.deliveryOptions as any)?.courierRateId ||
+      (bid?.deliveryOptions as any)?.courierRate?._id ||
+      (bid?.deliveryOptions as any)?.courierRate ||
+      (bid?.deliveryOptions?.rateSlab as any)?.courierRateId ||
+      (bid?.deliveryOptions?.rateSlab as any)?.courierRate?._id ||
+      ""
+    );
+  };
+  const getRateId = (bid?: Partial<IBidding>) =>
+    getCourierRateId(bid) ||
+    (bid as any)?._id ||
+    `${bid?.vendor?._id || "vendor"}-${bid?.deliveryOptions?.deliveryType?._id || "delivery"}` ||
+    getBidKey(bid);
+  const selectedBid = biddingLists?.find((e) => getRateId(e) === selectedRateId);
+  const normalizeRestrictedGroups = (data: any) => {
+    if (!data) return [];
+    const rawList = Array.isArray(data)
+      ? data
+      : data?.groups || data?.docs || data?.data || data?.restrictedItems || data?.items;
+    const list = Array.isArray(rawList) ? rawList : data?.group || data?.items ? [data] : [];
+
+    return list
+      .map((entry) => {
+        const group = entry?.group || entry?.restrictedGroup || entry?.groupDetails;
+        const groupName = group?.name || entry?.groupName || entry?.name;
+        const groupDescription = group?.description || entry?.description;
+        const groupId = group?._id || entry?.groupId || entry?._id;
+        const items = entry?.items || entry?.restrictedItems || entry?.itemsList || [];
+        return {
+          groupId,
+          groupName: groupName || "Restricted Items",
+          groupDescription,
+          items: Array.isArray(items) ? items : [],
+        };
+      })
+      .filter((entry) => entry?.groupName);
+  };
+  const selectedCourierRateId = selectedBid ? getCourierRateId(selectedBid) : "";
+
+  const updateSearchParams = (updates: Record<string, string | null | undefined>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        Object.entries(updates).forEach(([key, value]) => {
+          if (!value) {
+            next.delete(key);
+          } else {
+            next.set(key, value);
+          }
+        });
+        if (next.toString() === prev.toString()) {
+          return prev;
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  };
+
   useEffect(() => {
-    if (isSearched) {
-      getBiddingHandler(
-        values?.sourceCountry,
-        values?.destinationCountry,
-        values?.itemsCustomer?.[0]?.weight
-      );
+    const weight = values?.itemsCustomer?.[0]?.weight;
+    if (isSearched && weight > 0) {
+      getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
     }
   }, [
     isSearched,
@@ -115,22 +233,79 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
     values?.itemsCustomer?.[0]?.weight,
   ]);
   useEffect(() => {
-    if (!selectedBidKey && values?.vendor && values?.deliveryType) {
+    if (!selectedRateId && values?.vendor && values?.deliveryType) {
       const fallbackBid = biddingLists?.find(
         (bid) =>
           bid?.vendor?._id === values?.vendor &&
           bid?.deliveryOptions?.deliveryType?._id === values?.deliveryType
       );
       if (fallbackBid) {
-        setSelectedBidKey(getBidKey(fallbackBid));
+        setSelectedRateId(getRateId(fallbackBid));
       }
     }
-  }, [biddingLists, selectedBidKey, values?.vendor, values?.deliveryType]);
+  }, [biddingLists, selectedRateId, values?.vendor, values?.deliveryType]);
+  useEffect(() => {
+    if (!values?.sourceCountry && !values?.destinationCountry) return;
+    const prev = prevCountryRef.current;
+    const sourceChanged = prev.source && prev.source !== values?.sourceCountry;
+    const destinationChanged = prev.destination && prev.destination !== values?.destinationCountry;
+    if (sourceChanged || destinationChanged) {
+      setSelectedRateId(null);
+      updateSearchParams({
+        [QueryNames.RATE]: null,
+      });
+    }
+    prevCountryRef.current = {
+      source: values?.sourceCountry,
+      destination: values?.destinationCountry,
+    };
+  }, [values?.sourceCountry, values?.destinationCountry]);
+  useEffect(() => {
+    if (!rateParam) return;
+    const matchedBid = biddingLists?.find((bid) => getRateId(bid) === rateParam);
+    if (matchedBid) {
+      setSelectedRateId(getRateId(matchedBid));
+      return;
+    }
+    if (selectedRateId) {
+      setSelectedRateId(null);
+    }
+    updateSearchParams({
+      [QueryNames.RATE]: null,
+    });
+  }, [rateParam, biddingLists]);
+  useEffect(() => {
+    if (!selectedRateId) return;
+    updateSearchParams({
+      [QueryNames.RATE]: selectedRateId,
+    });
+  }, [selectedRateId]);
+  useEffect(() => {
+    const fetchRestrictedItems = async () => {
+      if (!selectedCourierRateId) {
+        setRestrictedGroups([]);
+        setRestrictedDrawerOpen(false);
+        return;
+      }
+      try {
+        const res = await getApi(ApiUrl.courierRate.get_restrictedItems(selectedCourierRateId));
+        const data = res?.data ?? res;
+        setRestrictedGroups(normalizeRestrictedGroups(data));
+      } catch (err) {
+        setRestrictedGroups([]);
+      }
+    };
+    fetchRestrictedItems();
+  }, [selectedCourierRateId]);
 
   return (
-    <div className="flex flex-col gap-2 relative h-full overflow-y-scroll hide-scrollbar">
+    <div className="relative flex h-full flex-col gap-2 overflow-y-scroll hide-scrollbar">
       <span className={"font-bold text-2xl"}>Choose Courier Company</span>
-      <div className={"flex flex-col gap-2 h-full overflow-y-scroll pb-40"}>
+      <div
+        className={`flex h-full flex-col gap-2 overflow-y-scroll ${
+          selectedBid ? "pb-[220px] sm:pb-6" : ""
+        }`}
+      >
         {isBiddingLoading ? (
           new Array(5).fill("").map((e, key) => {
             return <VendorCard key={key} isLoading />;
@@ -141,14 +316,11 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
           biddingLists?.map((e, key) => (
             <VendorCard
               onClick={async () => {
-                setSelectedBidKey(getBidKey(e));
+                setSelectedRateId(getRateId(e));
                 await setFieldValue("vendor", e?.vendor?._id);
-                await setFieldValue(
-                  "deliveryType",
-                  e?.deliveryOptions?.deliveryType?._id
-                );
+                await setFieldValue("deliveryType", e?.deliveryOptions?.deliveryType?._id);
               }}
-              isSelected={getBidKey(e) === selectedBidKey}
+              isSelected={getRateId(e) === selectedRateId}
               details={e}
               key={key}
             />
@@ -156,20 +328,18 @@ function BiddingList({ isSearched }: { isSearched?: boolean }) {
         )}
       </div>
       {selectedBid && (
-        <div className="sm:absolute fixed sm:bottom-10 bottom-5 shadow-lg p-5 border border-ash-50 rounded-xl left-5 right-5 bg-white ">
-          <span className={"text-xs text-red-500"}>
-            *Displayed price is an estimate. Final price will be confirmed after vendor approval.
-          </span>
-          <div className={"flex justify-between  items-center"}>
-            <div>
-              <div className="text-xl font-bold text-black mt-1">
-                NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
-              </div>
-            </div>
-            <RequestCheckoutModal destinationCountry={values?.destinationCountry} />
-          </div>
-        </div>
+        <SelectedBidCard
+          selectedBid={selectedBid}
+          restrictedGroups={restrictedGroups}
+          onOpenRestricted={() => setRestrictedDrawerOpen(true)}
+          destinationCountry={values?.destinationCountry}
+        />
       )}
+      <RestrictedItemsDrawer
+        open={restrictedDrawerOpen}
+        onClose={() => setRestrictedDrawerOpen(false)}
+        restrictedGroups={restrictedGroups}
+      />
     </div>
   );
 }
@@ -178,11 +348,7 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   const { values, handleSubmit, errors } = useFormikContext<IUserPackageOrderPayload>();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
-  const filledReceiverDetails =
-    values?.consignee?.name &&
-    values?.consignee?.phone &&
-    values?.consignee?.address?.street &&
-    values?.consignee?.address?.city;
+  const filledReceiverDetails = values?.consignee?.name && values?.consignee?.phone;
   const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
   return (
     <>
@@ -244,31 +410,28 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
   const { getBiddingHandler } = useContext(OrderContext);
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
+  const weight = values?.itemsCustomer?.[0]?.weight;
+
   const onSearch = async () => {
+    if (!weight || weight <= 0) return;
     setSearch(true);
-    await getBiddingHandler(
-      values?.sourceCountry,
-      values?.destinationCountry,
-      values?.itemsCustomer?.[0]?.weight
-    );
+    await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
   };
   const canSearch =
-    values?.itemsCustomer?.length > 0 &&
-    values?.itemsCustomer?.[0]?.description &&
-    values?.itemsCustomer?.[0]?.weight;
+    values?.itemsCustomer?.length > 0 && values?.itemsCustomer?.[0]?.description && weight;
+
   return (
     <div className={"flex flex-col gap-4"}>
       {/*  selection of country and weight*/}
       <span className={"font-bold text-xl"}>Get a delivery</span>
       <div className={"flex flex-col gap-2"}>
         <SourceDestinationCountryForm onlyCountry />
-        <MyInput
-          label={"What to deliver"}
-          name="itemsCustomer.0.description"
-          inputType="text-area"
-          placeholder="Contents of Parcel: Clothing, dried meat, and other miscellaneous items."
-          isRequired
-        />
+        <div className="flex flex-col gap-2">
+          <span className="font-medium text-sm">
+            What to deliver <span className="text-red-500">*</span>
+          </span>
+          <DeliveryDescriptionField />
+        </div>
         <MyInput
           name="itemsCustomer.0.weight"
           inputType="number"
@@ -293,6 +456,41 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
   );
 }
 
+const VendorCardSkeleton = () => {
+  return (
+    <div className="flex min-h-[138px] flex-col gap-3 rounded-2xl border border-ash-100 bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="h-[44px] w-[44px] shrink-0 animate-pulse rounded-xl bg-ash-100" />
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="h-5 w-16 animate-pulse rounded-full bg-ash-100" />
+            <div className="h-6 w-36 animate-pulse rounded-md bg-ash-100" />
+            <div className="h-3 w-40 animate-pulse rounded-md bg-ash-100" />
+          </div>
+        </div>
+        <div className="hidden shrink-0 flex-col gap-2 text-right sm:flex">
+          <div className="h-3 w-20 animate-pulse rounded-md bg-ash-100" />
+          <div className="h-7 w-24 animate-pulse rounded-md bg-ash-100" />
+        </div>
+      </div>
+      <div className="flex w-full flex-wrap items-start justify-between gap-3">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-3 pl-[56px] sm:w-auto">
+          <div className="mt-1 flex min-w-0 items-center gap-2">
+            <div className="h-6 w-6 shrink-0 animate-pulse rounded-sm bg-ash-100" />
+            <div className="h-4 w-16 animate-pulse rounded-md bg-ash-100" />
+          </div>
+          <div className="h-4 w-28 animate-pulse rounded-md bg-ash-100" />
+          <div className="h-4 w-12 animate-pulse rounded-md bg-ash-100" />
+        </div>
+        <div className="flex w-full shrink-0 flex-col gap-2 text-right sm:hidden sm:w-auto">
+          <div className="ml-auto h-3 w-20 animate-pulse rounded-md bg-ash-100" />
+          <div className="ml-auto h-7 w-24 animate-pulse rounded-md bg-ash-100" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const VendorCard = ({
   details,
   isSelected,
@@ -309,28 +507,37 @@ const VendorCard = ({
   const carrierLogo = typeof details?.carrier === "string" ? undefined : details?.carrier?.logo;
   const min = details?.estimatedDeliveryTimeMin;
   const max = details?.estimatedDeliveryTimeMax;
+  const rawRating = details?.currentAverageRating;
+  const parsedRating =
+    typeof rawRating === "number"
+      ? rawRating
+      : rawRating !== null && rawRating !== undefined
+        ? Number(rawRating)
+        : null;
+  const rating =
+    parsedRating === null || Number.isNaN(parsedRating)
+      ? null
+      : parsedRating === 0
+        ? 5
+        : parsedRating;
 
   const deliveryDaysLabel = getDeliveryDaysLabel({ min, max });
 
   if (isLoading) {
-    return (
-      <div>
-        <Skeleton active avatar round />
-      </div>
-    );
+    return <VendorCardSkeleton />;
   }
 
   return (
     <div
       onClick={() => onClick()}
-      className={`flex cursor-pointer flex-col gap-3 rounded-2xl border bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)] transition ${
+      className={`flex min-h-[138px] cursor-pointer flex-col gap-3 rounded-2xl border bg-bgPrimary p-4 shadow-[0_10px_28px_rgba(0,0,0,0.08)] transition ${
         isSelected
           ? "border-brandSecondary ring-1 ring-brandSecondary/20"
           : "border-ash-100 hover:border-ash-200"
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
           <div className="flex h-[44px] w-[44px] items-center justify-center rounded-xl bg-ash-50">
             <ViewFile
               canPreview={false}
@@ -338,7 +545,7 @@ const VendorCard = ({
               className={"flex items-center justify-center max-h-[40px] max-w-[40px] rounded-lg"}
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-ash-200 bg-ash-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                 {details?.deliveryOptions?.deliveryType?.name}
@@ -350,53 +557,53 @@ const VendorCard = ({
                 </span>
               )}
             </div>
-            <span className="text-[15px] font-semibold text-primary sm:text-lg">
+            <span className="text-[15px] font-semibold text-primary sm:text-lg break-words">
               {details?.vendor?.legalName || details?.vendor?.name}
             </span>
-            <div className="text-[11px] text-ash-500">
+            <div className="text-[11px] text-ash-500 break-words">
               {getAddressHandler(details?.vendor?.address)}
             </div>
           </div>
         </div>
-        <div className="hidden flex-col text-right sm:flex">
+        <div className="hidden flex-col text-right sm:flex shrink-0">
           <span className="text-[11px] text-lightGray">Starting from</span>
           <span className="text-lg font-semibold text-primary">
             NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
           </span>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-5 pl-[56px] text-xs font-semibold text-gray-600 sm:pl-[56px]">
-          {carrierName ? (
-            <div className="text-xs text-gray-500 mt-1 flex items-center gap-1">
+      <div className="flex w-full flex-wrap items-start justify-between gap-3">
+        <div className="flex w-full flex-wrap items-center gap-3 pl-[56px] text-xs font-semibold text-gray-600 sm:w-auto min-w-0">
+          <div className="text-xs text-gray-500 mt-1 flex items-center gap-2 min-w-0">
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center">
               {carrierLogo ? (
                 <ViewFile
                   canPreview={false}
                   name={[carrierLogo]}
                   className={
-                    "flex items-center justify-center max-h-[32px] max-w-[32px] rounded-sm"
+                    "flex h-6 w-6 items-center justify-center !max-h-6 !max-w-6 !min-h-6 !min-w-6 rounded-sm object-contain"
                   }
                 />
               ) : (
                 <CourierIcon />
               )}
-              <span>{carrierName || "N/A"}</span>
             </div>
-          ) : (
-            ""
-          )}
-          {deliveryDaysLabel && (
-            <div className="flex items-center gap-2 text-gray-500">
-              <TransitTimeIcon />
-              <span>{deliveryDaysLabel} Days</span>
-            </div>
-          )}
-          <div className="flex items-center gap-2">
-            <StarIcon className="text-yellow-600" />
-            <span>{details?.currentAverageRating || 5}</span>
+            <span className="break-words min-w-0">{carrierName || "Carrier N/A"}</span>
           </div>
+          {deliveryDaysLabel && (
+            <div className="flex items-center gap-2 text-gray-700">
+              <TransitTimeIcon />
+              <span>{deliveryDaysLabel} Business Days</span>
+            </div>
+          )}
+          {Number.isFinite(rating) && (
+            <div className="flex items-center gap-2">
+              <StarIcon className="text-yellow-600" />
+              <span>{rating.toFixed(1)}</span>
+            </div>
+          )}
         </div>
-        <div className="flex flex-col text-left sm:hidden">
+        <div className="flex w-full flex-col text-right sm:hidden shrink-0 sm:w-auto">
           <span className="text-[11px] text-lightGray">Starting from</span>
           <span className="text-lg font-semibold text-primary">
             NPR {commaSeparator(details?.deliveryOptions?.totalCharge)}
@@ -406,5 +613,59 @@ const VendorCard = ({
     </div>
   );
 };
+
+function SelectedBidCard({
+  selectedBid,
+  restrictedGroups,
+  onOpenRestricted,
+  destinationCountry,
+}: {
+  selectedBid: Partial<IBidding>;
+  restrictedGroups: {
+    groupId?: string;
+    groupName: string;
+    groupDescription?: string;
+    items: IRestrictedItem[];
+  }[];
+  onOpenRestricted: () => void;
+  destinationCountry: CountryType;
+}) {
+  const hasRestricted = restrictedGroups?.length > 0;
+  return (
+    <div className="fixed bottom-4 left-4 right-4 z-20 rounded-2xl border border-ash-50 bg-white/95 p-5 shadow-lg backdrop-blur-sm sm:sticky sm:bottom-0 sm:left-auto sm:right-auto sm:mt-2">
+      <span className={"text-xs text-red-500"}>
+        *Displayed price is an estimate. Final price will be confirmed after vendor approval.
+      </span>
+      {hasRestricted && (
+        <div className="mt-3 rounded-xl border border-ash-100 bg-ash-50/40 p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+              Restricted items apply
+            </div>
+            <button
+              className="text-xs font-semibold text-brandSecondary"
+              onClick={onOpenRestricted}
+            >
+              Review details
+            </button>
+          </div>
+          <div className="mt-2 text-xs text-gray-600">
+            Some items are prohibited for this courier rate. Please review the restricted items
+            before continuing.
+          </div>
+        </div>
+      )}
+      <div className="mt-3 flex items-center justify-between gap-4">
+        <div className="flex flex-col">
+          <span className="text-[11px] text-lightGray sm:hidden">Starting from</span>
+          <div className="text-xl font-bold text-black mt-1">
+            NPR {commaSeparator(selectedBid?.deliveryOptions?.totalCharge)}
+          </div>
+        </div>
+        <RequestCheckoutModal destinationCountry={destinationCountry} />
+      </div>
+    </div>
+  );
+}
 
 export default NewRequestPage;

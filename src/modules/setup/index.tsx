@@ -12,10 +12,12 @@ import {
   ReferralPage,
   ApplyReferralsPage,
   UserPage,
+  EditUserForm,
   CustomerPage,
   CommodityPage,
   EditCommodityPage,
   EditSettingPage,
+  RestrictedGroupPage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
@@ -60,14 +62,35 @@ function Index() {
           }
         />
       </Route>
-      <Route
-        path={`users`}
-        element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
-            <UserPage />
-          </AccessComponent>
-        }
-      />
+      <Route path="users">
+        <Route
+          index
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <UserPage />
+            </AccessComponent>
+          }
+        />
+
+        <Route
+          path="create"
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditUserForm />
+            </AccessComponent>
+          }
+        />
+
+        <Route
+          path={`edit/:${ParamsNames.ID}`}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditUserForm />
+            </AccessComponent>
+          }
+        />
+      </Route>
+
       <Route
         path={`settings`}
         element={
@@ -158,6 +181,16 @@ function Index() {
           element={
             <AccessComponent accessBy={[UserType.HYRE]}>
               <EditCommodityPage />
+            </AccessComponent>
+          }
+        />
+      </Route>
+      <Route path="restricted-groups">
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <RestrictedGroupPage />
             </AccessComponent>
           }
         />

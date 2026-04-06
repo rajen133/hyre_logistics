@@ -5,6 +5,7 @@ phases:
     commands:
       - echo "Setting up BASH_ENV"
       - export BASH_ENV=/tmp/bash_env
+
       - echo "Setting up Node 20 using NVM"
       - |
         export NVM_DIR="$HOME/.nvm"
@@ -12,23 +13,26 @@ phases:
         [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
         nvm install 20
         nvm use 20
+
       - node -v
       - npm -v
+
       - echo "Installing pnpm..."
       - npm install -g pnpm
       - pnpm -v
 
-      # Persist Node/NVM environment for later phases
+      # Persist environment for later phases
       - echo "export NVM_DIR=\"$HOME/.nvm\"" >> $BASH_ENV
       - echo '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' >> $BASH_ENV
       - echo 'nvm use 20' >> $BASH_ENV
+      - echo 'export NODE_OPTIONS="--max-old-space-size=2048"' >> $BASH_ENV
       - echo 'export PATH=$PATH:$(npm bin -g)' >> $BASH_ENV
 
   pre_build:
     commands:
       - echo "Installing dependencies..."
       - source $BASH_ENV
-      - pnpm install
+      - pnpm install --frozen-lockfile
 
   build:
     commands:
@@ -36,8 +40,20 @@ phases:
       - source $BASH_ENV
       - pnpm run build
 
+  post_build:
+    commands:
+      - echo "Starting CloudFront invalidation for STAGING..."
+      - |
+        if [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ]; then
+          echo "CLOUDFRONT_DISTRIBUTION_ID not set. Skipping invalidation."
+        else
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*"
+        fi
+
 artifacts:
   files:
-    - '**/*'
+    - "**/*"
   discard-paths: no
   base-directory: dist

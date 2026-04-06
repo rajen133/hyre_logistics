@@ -6,6 +6,7 @@ import { AppIconType, KycStatusEnum } from "interfaces";
 import { Progress } from "antd";
 import { PageLinks } from "constant";
 import {
+  ActiveShipmentsSection,
   FindRateComponent,
   LoadBalanceComponent,
   WithdrawRequestComponent,
@@ -21,26 +22,18 @@ function DashboardPage() {
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
   const { count } = useAppContext();
 
-  const dashboardTitle = isAdmin
-    ? "Admin Dashboard"
-    : isUser
-      ? "User Dashboard"
-      : "Dashboard";
   return (
     <PageTemplate>
       <div className={"flex flex-col gap-5"}>
         <div className={"flex items-center justify-between"}>
           <div className={"flex items-center gap-4"}>
             <div className={" text-lg"}>
-              Hi,{" "}
-              <span className={"font-bold"}>{userDetails?.name?.first}</span>
+              Hi, <span className={"font-bold"}>{userDetails?.name?.first}</span>
             </div>
           </div>
           <div
             onClick={() => navigate(PageLinks.setup.notifications)}
-            className={
-              "relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"
-            }
+            className={"relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"}
           >
             <NotificationIcon className={"text-[20px]"} />
             {count?.notificationCount > 0 && (
@@ -55,11 +48,7 @@ function DashboardPage() {
         <div className={"max-w-[500px] flex flex-col gap-5"}>
           <div>
             {/*wallet*/}
-            <Wallet
-              isMyWallet
-              wallet={myWallet}
-              isLoading={isMyWalletLoading}
-            />
+            <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
             {/* Balance Section */}
             {!isAdmin && (
               <div className={"grid grid-cols-2 gap-2 mt-2"}>
@@ -71,6 +60,7 @@ function DashboardPage() {
 
           {!isVerified && isUser && <VerifyAccountCard />}
           {isUser && <FindRateComponent />}
+          {isUser && <ActiveShipmentsSection />}
         </div>
       </div>
     </PageTemplate>
@@ -82,9 +72,7 @@ const VerifyAccountCard = () => {
   return (
     <div className="w-full rounded-2xl flex items-start justify-between">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">
-          Verify Your Account
-        </h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">Verify Your Account</h2>
         <p className="text-sm text-gray-600 mb-4">
           Complete your KYC verification to use all services.
         </p>

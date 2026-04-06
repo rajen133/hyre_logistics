@@ -1,0 +1,70 @@
+# Conventional Commit Message Validator
+# Enforces commit message format for automatic versioning
+
+commit_msg_file=$1
+# Get only the first line of the commit message (subject line)
+commit_msg=$(head -n 1 "$commit_msg_file")
+
+# Allowed conventional commit prefixes
+ALLOWED_PREFIXES="feat|fix|chore|docs|style|refactor|perf|test|ci|build|config"
+
+# Pattern for conventional commits:
+# - type(scope): description
+# - type!: description (breaking change)
+# - type(scope)!: description (breaking change)
+# - BREAKING CHANGE: can appear anywhere in the message
+CONVENTIONAL_PATTERN="^($ALLOWED_PREFIXES)(\(.+\))?(!)?: .+"
+
+# Check if commit message matches conventional commit format
+if echo "$commit_msg" | grep -qE "$CONVENTIONAL_PATTERN"; then
+  echo "✓ Commit message follows conventional commit format"
+  exit 0
+fi
+
+# Check if it's a merge commit (allow merge commits)
+if echo "$commit_msg" | grep -qE "^Merge "; then
+  echo "✓ Merge commit detected, allowing..."
+  exit 0
+fi
+
+# Check if it's a revert commit (allow revert commits)
+if echo "$commit_msg" | grep -qE "^Revert "; then
+  echo "✓ Revert commit detected, allowing..."
+  exit 0
+fi
+
+# If none of the above, show error
+echo "❌ Invalid commit message format!"
+echo ""
+echo "Commit messages must follow Conventional Commits format:"
+echo ""
+echo "Allowed formats:"
+echo "  <type>: <description>"
+echo "  <type>(<scope>): <description>"
+echo "  <type>!: <description>"
+echo "  <type>(<scope>)!: <description>"
+echo ""
+echo "Allowed types:"
+echo "  feat     - A new feature (MINOR version bump)"
+echo "  fix      - A bug fix (PATCH version bump)"
+echo "  chore    - Maintenance tasks (PATCH version bump)"
+echo "  docs     - Documentation changes (PATCH version bump)"
+echo "  style    - Code style changes (PATCH version bump)"
+echo "  refactor - Code refactoring (PATCH version bump)"
+echo "  perf     - Performance improvements (PATCH version bump)"
+echo "  test     - Test additions/changes (PATCH version bump)"
+echo "  ci       - CI/CD changes (PATCH version bump)"
+echo "  build    - Build system changes (PATCH version bump)"
+echo "  config   - Configuration changes (PATCH version bump)"
+echo ""
+echo "Examples:"
+echo "  feat: add user authentication"
+echo "  fix(login): resolve session timeout issue"
+echo "  chore: update dependencies"
+echo "  feat!: redesign API endpoints (BREAKING CHANGE)"
+echo ""
+echo "Your commit message:"
+echo "  $commit_msg"
+echo ""
+exit 1
+

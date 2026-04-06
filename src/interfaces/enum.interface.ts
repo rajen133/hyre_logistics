@@ -51,6 +51,8 @@ export enum AppIconType {
   SUPPORT = "SUPPORT",
   REFRESH = "REFRESH",
   COURIER_RATE = "COURIER_RATE",
+  HUME = "HUME",
+  APPS = "APPS",
 }
 
 export enum QueryNames {
@@ -61,10 +63,13 @@ export enum QueryNames {
   "SOURCE" = "source",
   "TOKEN" = "token",
   "USER_TYPE" = "userType",
+  "WORKSPACE_ID" = "workspaceID",
   "INACTIVE" = "inactive",
   "STATUS" = "status",
   "ID" = "id",
   "MESSAGE" = "message",
+  "SEARCH" = "search",
+  "RATE" = "rate",
   ACTIVITY_ID = "activity_id",
   ORDER_ID = "order_id",
   THREAD_ID = "thread_id",
@@ -74,11 +79,6 @@ export enum ParamsNames {
   "HASH" = "HASH",
   "ID" = "ID",
   "TYPE" = "TYPE",
-}
-
-export enum LocalStorageName {
-  ACCESS_TOKEN = "access_token",
-  REFRESH_TOKEN = "refresh_token",
 }
 
 export enum UserType {

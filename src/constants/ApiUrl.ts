@@ -7,9 +7,31 @@ export default {
     get_setting: "/api/v1/settings",
     put_setting: "/api/v1/settings",
     delete_logout: "/api/v1/user/logout",
-    get_googleLogin: (userType: string) =>
-      `/api/v1/user/google-login-auth-url/${userType}`,
+    get_googleLogin: (userType: string) => `/api/v1/user/google-login-auth-url/${userType}`,
     put_profile: "/api/v1/user/edit-profile",
+  },
+  hume: {
+    templates: "/api/v2/hume/templates",
+    templateDetails: (id: string) => `/api/v2/hume/templates/${id}`,
+    templateDelete: (id: string) => `/api/v2/hume/templates/${id}`,
+    campaigns: "/api/v2/hume/campaigns",
+    campaignDetails: (id: string) => `/api/v2/hume/campaigns/${id}`,
+    campaignDelete: (id: string) => `/api/v2/hume/campaigns/${id}`,
+    segments: "/api/v2/hume/segments",
+    segmentDetails: (id: string) => `/api/v2/hume/segments/${id}`,
+    segmentDelete: (id: string) => `/api/v2/hume/segments/${id}`,
+    contactLists: "/api/v2/hume/contact-lists",
+    contactListDetails: (id: string) => `/api/v2/hume/contact-lists/${id}`,
+    contactListDelete: (id: string) => `/api/v2/hume/contact-lists/${id}`,
+    contacts: "/api/v2/hume/contacts",
+    contactDetails: (id: string) => `/api/v2/hume/contacts/${id}`,
+    contactDelete: (id: string) => `/api/v2/hume/contacts/${id}`,
+    messages: "/api/v2/hume/messages",
+    messageDetails: (id: string) => `/api/v2/hume/messages/${id}`,
+    messageDelete: (id: string) => `/api/v2/hume/messages/${id}`,
+    actionMappings: "/api/v2/hume/action-mappings",
+    actionMappingDetails: (id: string) => `/api/v2/hume/action-mappings/${id}`,
+    actionMappingDelete: (id: string) => `/api/v2/hume/action-mappings/${id}`,
   },
   deliveryType: {
     get_lists: "/api/v1/delivery-type/",
@@ -22,7 +44,10 @@ export default {
   },
   file: {
     post_upload: "/api/v1/file/",
+    presign_upload: "/api/v1/file/upload",
     get_file: (name: string) => `/api/v1/file/detail/${name}`,
+    fetch_app: "/api/v1/file/fetch/app",
+    fetch_hume: "/api/v1/file/fetch/hume",
     delete_file: (name: string) => `/api/v1/file/delete/${name}`,
   },
   referral: {
@@ -31,6 +56,12 @@ export default {
   },
   user: {
     get_lists: "/api/v1/user",
+    get_details: (id: string) => `/api/v1/user/detail/${id}`,
+    post_save: "/api/v1/user/",
+    put_update: "/api/v1/user/",
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/user/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/user/delete/${id}`,
   },
   customers: {
     get_lists: "/api/v1/user/customer",
@@ -56,10 +87,12 @@ export default {
   },
   vendor: {
     get_deliveryPartner: "/api/v1/vendor/delivery-partner",
+    get_validateSlug: (slug: string) => `/api/v1/vendor/validate-slug/${slug}`,
     get_lists: "/api/v1/vendor/",
     get_details: (id: string) => `/api/v1/vendor/detail/${id}`,
     post_save: "/api/v1/vendor/",
     put_update: "/api/v1/vendor/",
+    put_updateDomain: (id: string) => `/api/v1/vendor/domain/${id}`,
     put_toggleVisibility: (id: string, status: boolean) =>
       `/api/v1/vendor/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/vendor/delete/${id}`,
@@ -87,8 +120,7 @@ export default {
     get_averageRating: "/api/v1/rating/average",
     get_given: "/api/v1/rating/given",
     post_save: "/api/v1/rating/",
-    get_ratingDetails: (activity: string) =>
-      `/api/v1/rating/activity/${activity}`,
+    get_ratingDetails: (activity: string) => `/api/v1/rating/activity/${activity}`,
     delete_remove: (id: string) => `/api/v1/rating/delete/${id}`,
   },
   coupon: {
@@ -109,6 +141,20 @@ export default {
     put_toggleVisibility: (id: string, status: boolean) =>
       `/api/v1/courier-rate/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/courier-rate/delete/${id}`,
+    get_restrictedItems: (id: string) => `/api/v1/courier-rate/${id}/restricted-items`,
+  },
+  restrictedGroup: {
+    post_save: "/api/v1/restricted/groups",
+    get_lists: "/api/v1/restricted/groups",
+    get_details: (id: string) => `/api/v1/restricted/groups/${id}`,
+    put_update: (id: string) => `/api/v1/restricted/groups/${id}`,
+    delete_remove: (id: string) => `/api/v1/restricted/groups/${id}`,
+    post_items: (groupId: string) => `/api/v1/restricted/groups/${groupId}/items`,
+    get_items: (groupId: string) => `/api/v1/restricted/groups/${groupId}/items`,
+  },
+  restrictedItem: {
+    put_update: (id: string) => `/api/v1/restricted/items/${id}`,
+    delete_remove: (id: string) => `/api/v1/restricted/items/${id}`,
   },
   kyc: {
     get_lists: `/api/v1/kyc`,
@@ -131,8 +177,8 @@ export default {
       `/api/v1/activity/apply-coupon/${activityID}/${couponID}`,
     put_timeline: (activityID: string, timelineId: string) =>
       `/api/v1/package/timeline-remarks/${activityID}/${timelineId}`,
-    delete_revokeCoupon: (activityID: string) =>
-      `/api/v1/activity/revoke-coupon/${activityID}`,
+    post_rollback: (packageID: string) => `/api/v1/package/rollback-status/${packageID}`,
+    delete_revokeCoupon: (activityID: string) => `/api/v1/activity/revoke-coupon/${activityID}`,
   },
   notifications: {
     get_list: `/api/v1/notification/`,
@@ -145,8 +191,7 @@ export default {
     get_account: `/api/v1/withdraw-account`,
     post_account: `/api/v1/withdraw-account`,
     post_requestWithdraw: `/api/v1/withdraw`,
-    get_details: (request_id: string) =>
-      `/api/v1/withdraw/detail/${request_id}`,
+    get_details: (request_id: string) => `/api/v1/withdraw/detail/${request_id}`,
     put_reject: (id: string) => `/api/v1/withdraw/reject/${id}`,
     put_approve: (id: string) => `/api/v1/withdraw/approve/${id}`,
   },
@@ -161,13 +206,12 @@ export default {
     get_transaction: `/api/v1/transaction`,
     get_transactionDetails: (id: string) => `/api/v1/transaction/detail/${id}`,
     post_esewaInitial: "/api/v1/wallet/initiate-payment",
-    post_khaltiInitial:"/api/v1/wallet/initiate-payment",
+    post_khaltiInitial: "/api/v1/wallet/initiate-payment",
     post_connectipsInitial: "/api/v1/wallet/initiate-payment",
     post_connectipsConfirm: "/api/v1/wallet/connectips/confirm",
     get_connectipsStatus: (txnId: string) =>
       `/api/v1/wallet/connectips/status?txnId=${encodeURIComponent(txnId)}`,
-    put_payThroughWallet: (id: string) =>
-      `/api/v1/activity/pay-through-wallet/${id}`,
+    put_payThroughWallet: (id: string) => `/api/v1/activity/pay-through-wallet/${id}`,
   },
   support: {
     get_threadList: `/api/v1/support/threads`,
@@ -178,14 +222,14 @@ export default {
   },
   package: {
     get_list: `/api/v1/package/`,
+    get_homeActive: `/api/v1/package/home-active`,
     get_wayBillDetails: (id: string) => `/api/v1/package/track/${id}`,
     get_deliveryType: `/api/v1/delivery-type`,
     get_courierCountry: `/api/v1/courier-rate/countries`,
     get_details: (id: string) => `/api/v1/package/detail/${id}`,
     put_edit: (id: string) => `/api/v1/package/edit/${id}`,
     post_fit: `/api/v1/package/fit`,
-    put_receiveCashPayment: (id: string) =>
-      `/api/v1/package/payment-cash/${id}`,
+    put_receiveCashPayment: (id: string) => `/api/v1/package/payment-cash/${id}`,
     put_accept: (id: string) => `/api/v1/package/accept/${id}`,
     put_reject: (id: string) => `/api/v1/package/reject/${id}`,
     put_assignPickup: (id: string) => `/api/v1/package/assign-pickup/${id}`,
