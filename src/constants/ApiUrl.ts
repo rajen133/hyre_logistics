@@ -115,6 +115,16 @@ export default {
       `/api/v1/commodity/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/commodity/delete/${id}`,
   },
+  deliveryLocation: {
+    get_lists: "/api/v1/location",
+    get_details: (id: string) => `/api/v1/location/detail/${id}`,
+    post_save: "/api/v1/location",
+    put_update: "/api/v1/location",
+    put_updatePosition: (id: string) => `/api/v1/location/position/${id}`,
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/location/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/location/delete/${id}`,
+  },
   rating: {
     get_received: "/api/v1/rating/receives",
     get_averageRating: "/api/v1/rating/average",

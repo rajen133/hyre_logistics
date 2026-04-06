@@ -1,10 +1,10 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { MyFormSubmitButton, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { VendorContext } from "context";
+import { OptionContext, VendorContext } from "context";
 import { useQueryParams } from "hooks";
 import { Form, Formik } from "formik";
-import { VendorFormik } from "../helpers";
+import { IVendorFormValues, VendorFormik } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { EditVendorForm } from "../components";
 
@@ -12,15 +12,29 @@ function EditVendorPage() {
   const { editId } = useQueryParams();
   const navigate = useNavigate();
   const { editHandler, details, getDetailsHandler } = useContext(VendorContext);
+  const {
+    handlers: { getDeliveryLocationOptions },
+  } = useContext(OptionContext);
+  const getDeliveryLocationOptionsRef = useRef(getDeliveryLocationOptions);
+  const getDetailsHandlerRef = useRef(getDetailsHandler);
+
+  useEffect(() => {
+    getDeliveryLocationOptionsRef.current = getDeliveryLocationOptions;
+  }, [getDeliveryLocationOptions]);
+
+  useEffect(() => {
+    getDetailsHandlerRef.current = getDetailsHandler;
+  }, [getDetailsHandler]);
 
   useEffect(() => {
     (async () => {
+      await getDeliveryLocationOptionsRef.current();
       if (editId) {
-        await getDetailsHandler(editId);
+        await getDetailsHandlerRef.current(editId);
       }
     })();
   }, [editId]);
-  const onSubmit = async (values: any) => {
+  const onSubmit = async (values: IVendorFormValues) => {
     await editHandler(values, {
       onSuccess: async () => {
         navigate(PageLinks.vendor.list);

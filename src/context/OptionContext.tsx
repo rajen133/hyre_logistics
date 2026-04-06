@@ -11,6 +11,7 @@ export const OptionContext = createContext<IOptionContext>({
     commodityObject: {},
     couponObject: {},
     restrictedGroupObject: {},
+    deliveryLocationObject: {},
   },
   options: {
     badges: [],
@@ -21,6 +22,7 @@ export const OptionContext = createContext<IOptionContext>({
     deliveryPartner: [],
     carriers: [],
     restrictedGroups: [],
+    deliveryLocations: [],
   },
   handlers: {
     async getDeliveryPartnerOptions() {},
@@ -31,6 +33,7 @@ export const OptionContext = createContext<IOptionContext>({
     async getCommodityOptions() {},
     async getCarrierOptions() {},
     async getRestrictedGroupOptions() {},
+    async getDeliveryLocationOptions() {},
   },
 });
 
@@ -49,6 +52,8 @@ export default function OptionContextProvider({ children }) {
   const [deliveryTypeObject, setDeliveryTypeObject] = useState({});
   const [restrictedGroups, setRestrictedGroups] = useState([]);
   const [restrictedGroupObject, setRestrictedGroupObject] = useState({});
+  const [deliveryLocations, setDeliveryLocations] = useState([]);
+  const [deliveryLocationObject, setDeliveryLocationObject] = useState({});
 
   const { getApi } = Api();
   // Handlers
@@ -161,6 +166,21 @@ export default function OptionContextProvider({ children }) {
       } finally {
       }
     },
+    async getDeliveryLocationOptions() {
+      try {
+        const res = await getApi(`${ApiUrl.deliveryLocation.get_lists}?toggleStatus=on`);
+        const lists = res?.data || [];
+        setDeliveryLocations(lists);
+
+        let object = {};
+        lists?.forEach((e) => {
+          object[e?._id] = e;
+        });
+        setDeliveryLocationObject(object);
+      } catch (err) {
+      } finally {
+      }
+    },
   };
 
   return (
@@ -173,6 +193,7 @@ export default function OptionContextProvider({ children }) {
           commodityObject,
           couponObject,
           restrictedGroupObject,
+          deliveryLocationObject,
         },
         options: {
           badges,
@@ -183,6 +204,7 @@ export default function OptionContextProvider({ children }) {
           deliveryPartner,
           carriers,
           restrictedGroups,
+          deliveryLocations,
         },
         handlers,
       }}

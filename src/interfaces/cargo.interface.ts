@@ -1,5 +1,5 @@
 import { IAuditMetadata } from "./utils.interface";
-import { CountryType, KycStatusEnum } from "./enum.interface";
+import { CountryType, DeliveryLocationTypeEnum, KycStatusEnum } from "./enum.interface";
 import { IAddress } from "./user.interface";
 
 export interface IDeliveryType extends IAuditMetadata {
@@ -26,6 +26,48 @@ export enum VendorUserTypeEnum {
   INTERNATIONAL_CARGO_VENDOR = "vendor:international_cargo",
   DOMESTIC_LOGISTIC_VENDOR = "vendor:domestic_logistic",
 }
+
+export interface IGeoJsonPolygon {
+  type: "Polygon";
+  coordinates: number[][][];
+}
+
+export interface IDeliveryLocationHierarchyNode {
+  _id: string;
+  parent?: string | null;
+  name: string;
+  nodeType: DeliveryLocationTypeEnum;
+  country?: CountryType;
+  isActive: boolean;
+}
+
+export interface IDeliveryLocation extends IAuditMetadata {
+  _id: string;
+  name: string;
+  description?: string;
+  parent?: string | IDeliveryLocation | null;
+  country?: CountryType;
+  nodeType: DeliveryLocationTypeEnum;
+  polygonRef?: string | null;
+  hasPolygon?: boolean;
+  childCount?: number;
+  position: number;
+  isSelectable?: boolean;
+  resolvedHierarchy?: {
+    country?: IDeliveryLocationHierarchyNode | null;
+    region?: IDeliveryLocationHierarchyNode | null;
+    subZone?: IDeliveryLocationHierarchyNode | null;
+  };
+}
+
+export interface IServiceAreaVendorBlocker {
+  _id: string;
+  name: string;
+  legalName: string;
+  primaryEmail: string;
+  serviceArea?: string;
+}
+
 export interface IVendor extends IAuditMetadata {
   vendorID?: string; //
   slug?: string;
@@ -63,6 +105,8 @@ export interface IVendor extends IAuditMetadata {
   phone: string;
   secondaryPhone: string;
   badge: IBadge;
+  serviceArea?: string;
+  resolvedServiceAreaHierarchy?: IDeliveryLocation["resolvedHierarchy"];
   kycStatus: KycStatusEnum;
   taxClearance: string[];
 }
