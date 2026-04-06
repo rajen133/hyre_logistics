@@ -1,16 +1,9 @@
 import { createContext } from "react";
-import {
-  ICoupon,
-  ICallbackFunction,
-  IContext,
-  IPaginateData,
-} from "interfaces";
+import { ICoupon, ICallbackFunction, IContext, IPaginateData } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 
-export const CouponContext = createContext<
-  IContext<IPaginateData<ICoupon>, ICoupon>
->({
+export const CouponContext = createContext<IContext<IPaginateData<ICoupon>, ICoupon>>({
   isLoading: false,
   lists: undefined,
   details: undefined,
@@ -31,6 +24,7 @@ export default function ContextProvider({ children }) {
     details,
     getListHandler,
     lists,
+    currentPage,
     editHandler,
     toggleVisibilityHandler,
     saveHandler,
@@ -51,15 +45,8 @@ export default function ContextProvider({ children }) {
         return saveHandler(ApiUrl.coupon.post_save, payload, cb);
       }
     },
-    async toggleVisibility(
-      id: string,
-      visibilityStatus: boolean,
-      cb: ICallbackFunction,
-    ) {
-      return toggleVisibilityHandler(
-        ApiUrl.coupon.put_toggleVisibility(id, visibilityStatus),
-        cb,
-      );
+    async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
+      return toggleVisibilityHandler(ApiUrl.coupon.put_toggleVisibility(id, visibilityStatus), cb);
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
       return deleteHandler(ApiUrl.coupon.delete_remove(id), cb);
@@ -72,6 +59,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

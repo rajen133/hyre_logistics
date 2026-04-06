@@ -5,13 +5,14 @@ import { GeneralStatusEnum, ITransaction, TransactionTypeEnum } from "interfaces
 import { TransactionContext } from "context";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
-import { useQueryParams, useScreenSize } from "hooks";
+import { usePaginationQuery, useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, commaSeparator } from "utils";
 
 function TransactionPage() {
-  const { isLoading, lists, getListHandler, currentPage } = useContext(TransactionContext);
+  const { isLoading, lists, getListHandler } = useContext(TransactionContext);
   const navigate = useNavigate();
   const { from, to } = useQueryParams();
+  const { page, setPagination } = usePaginationQuery();
 
   const fetchHandler = async ({ page }: { page: number }) => {
     await getListHandler({
@@ -24,9 +25,9 @@ function TransactionPage() {
 
   useEffect(() => {
     (async () => {
-      await fetchHandler({ page: 1 });
+      await fetchHandler({ page });
     })();
-  }, [from, to]);
+  }, [from, to, page]);
 
   const { getResponsiveBackLink } = useQueryParams();
   const { isSmScreen } = useScreenSize();
@@ -72,7 +73,7 @@ function TransactionPage() {
 
   return (
     <PageTemplate backLink={getResponsiveBackLink()} title={"Transactions"}>
-      <div className={"flex flex-col gap-2"}>
+      <div className={"flex flex-col gap-2 h-full min-h-0"}>
         <div className={"flex justify-end"}>
           <FilterComponent
             fields={{ dateRange: true, orderStatus: false }}
@@ -84,20 +85,20 @@ function TransactionPage() {
             {lists?.docs?.map((tx) => renderMobileCard(tx))}
           </div>
         ) : (
-          <MyTable
-            pagination={{
-              currentPage: currentPage,
-              totalDocs: lists?.totalDocs,
-              onChange: async (page) => {
-                await fetchHandler({
-                  page: page,
-                });
-              },
-            }}
-            isLoading={isLoading}
-            columns={TableColumns}
-            data={lists?.docs}
-          />
+          <div className="flex-1 min-h-0 flex flex-col">
+            <MyTable
+              pagination={{
+                currentPage: page,
+                totalDocs: lists?.totalDocs,
+                onChange: async (page, pageSize) => {
+                  setPagination(page, pageSize);
+                },
+              }}
+              isLoading={isLoading}
+              columns={TableColumns}
+              data={lists?.docs}
+            />
+          </div>
         )}
       </div>
     </PageTemplate>

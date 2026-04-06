@@ -12,7 +12,7 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 
-import { useAuthorization, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import {
   CustomerContext,
   KycContext,
@@ -61,17 +61,13 @@ function ProfilePage() {
   const [isLoading, setLoading] = useState(false);
   const { isAdmin } = useAuthorization();
   const [activeTab, setActiveTab] = useState<Tabs>(Tabs.KYC);
-  const { getListHandler: getTransactionHandler } =
-    useContext(TransactionContext);
-  const { getMyKycHandler: getKYCDetails, myKyc: kycDetails } =
-    useContext(KycContext);
+  const { getListHandler: getTransactionHandler } = useContext(TransactionContext);
+  const { getMyKycHandler: getKYCDetails, myKyc: kycDetails } = useContext(KycContext);
   const { getListHandler: getOrdersHandler } = useContext(OrderContext);
   const { getDetailsHandler: getVendorDetailsHandler, details: vendorDetails } =
     useContext(VendorContext);
-  const {
-    getDetailsHandler: getCustomerDetailsHandler,
-    details: customerDetails,
-  } = useContext(CustomerContext);
+  const { getDetailsHandler: getCustomerDetailsHandler, details: customerDetails } =
+    useContext(CustomerContext);
   const {
     getAverageRatingHandler,
     averageRating,
@@ -112,17 +108,9 @@ function ProfilePage() {
       <PageTemplate
         transparentPage
         backLink={getResponsiveBackLink()}
-        title={
-          isLoading
-            ? "Profile"
-            : isUserProfileView
-              ? "User Profile"
-              : "Vendor Profile"
-        }
+        title={isLoading ? "Profile" : isUserProfileView ? "User Profile" : "Vendor Profile"}
       >
-        <div
-          className={"flex flex-col gap-5 sm:h-full h-auto overflow-y-scroll"}
-        >
+        <div className={"flex flex-col gap-5 sm:h-full h-auto overflow-y-scroll"}>
           <UserDetails
             averageRating={averageRating?.average}
             customerDetails={customerDetails}
@@ -134,11 +122,7 @@ function ProfilePage() {
         </div>
       </PageTemplate>
       <PageTemplate>
-        <div
-          className={
-            "flex flex-col gap-5 sm:h-full h-auto sm:overflow-y-scroll overflow-auto"
-          }
-        >
+        <div className={"flex flex-col gap-5 sm:h-full h-auto sm:overflow-y-scroll overflow-auto"}>
           <div className={"flex justify-center "}>
             <MySegmented
               activeTab={activeTab}
@@ -214,12 +198,15 @@ const OrderTab = ({ isUser, id }) => {
     currentPage,
   } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
+  const { page, setPagination } = usePaginationQuery({
+    pageKey: "ordersPage",
+    pageSizeKey: "ordersPageSize",
+  });
 
   const TableColumns: ITableColumns<IOrder>[] = [
     {
       title: "Date",
-      render: (value, record) =>
-        moment(record?.bookedDate).format("YYYY-MM-DD"),
+      render: (value, record) => moment(record?.bookedDate).format("YYYY-MM-DD"),
     },
     {
       title: "Waybill",
@@ -246,21 +233,16 @@ const OrderTab = ({ isUser, id }) => {
     },
     {
       title: "Source",
-      render: (value, record) => (
-        <div>{capitalizeFirstLetter(record?.sourceCountry)}</div>
-      ),
+      render: (value, record) => <div>{capitalizeFirstLetter(record?.sourceCountry)}</div>,
     },
     {
       title: "Destination",
-      render: (value, record) => (
-        <div>{capitalizeFirstLetter(record?.destinationCountry)}</div>
-      ),
+      render: (value, record) => <div>{capitalizeFirstLetter(record?.destinationCountry)}</div>,
     },
 
     {
       title: "Amount",
-      render: (value, record) =>
-        `Rs.${commaSeparator(record?.payment?.orderAmount)}`,
+      render: (value, record) => `Rs.${commaSeparator(record?.payment?.orderAmount)}`,
     },
     {
       title: "",
@@ -282,23 +264,29 @@ const OrderTab = ({ isUser, id }) => {
     },
   ];
 
+  useEffect(() => {
+    void getOrdersHandler({
+      havePagination: true,
+      page,
+      ...(isUser ? { customerID: id } : { vendorID: id }),
+    });
+  }, [getOrdersHandler, id, isUser, page]);
+
   return (
-    <MyTable
-      pagination={{
-        currentPage,
-        totalDocs: orders?.totalDocs,
-        onChange: async (page) => {
-          await getOrdersHandler({
-            havePagination: true,
-            page: page,
-            ...(isUser ? { customerID: id } : { vendorID: id }),
-          });
-        },
-      }}
-      isLoading={isLoading}
-      columns={TableColumns}
-      data={orders?.docs}
-    />
+    <div className="h-full min-h-0 flex flex-col">
+      <MyTable
+        pagination={{
+          currentPage: page,
+          totalDocs: orders?.totalDocs,
+          onChange: async (page, pageSize) => {
+            setPagination(page, pageSize);
+          },
+        }}
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={orders?.docs}
+      />
+    </div>
   );
 };
 const RatingTab = ({ isUser, id, showGivenRating }) => {
@@ -327,36 +315,38 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
       render: (value, record) => record?.reviews?.join(", "),
     },
   ];
-  let currentPage = showGivenRating
-    ? givenRatingCurrentPage
-    : receivedCurrentPage;
-  let totalDocs = showGivenRating
-    ? givenRating?.totalDocs
-    : receivedRating?.totalDocs;
-  let isLoading = showGivenRating
-    ? isGivenRatingLoading
-    : isReceivedRatingLoading;
+  let currentPage = showGivenRating ? givenRatingCurrentPage : receivedCurrentPage;
+  let totalDocs = showGivenRating ? givenRating?.totalDocs : receivedRating?.totalDocs;
+  let isLoading = showGivenRating ? isGivenRatingLoading : isReceivedRatingLoading;
   let data = showGivenRating ? givenRating?.docs : receivedRating?.docs;
-  const fetchHandler = showGivenRating
-    ? getGivenRatingHandler
-    : getReceivedRatingHandler;
+  const fetchHandler = showGivenRating ? getGivenRatingHandler : getReceivedRatingHandler;
+  const { page, setPagination } = usePaginationQuery({
+    pageKey: showGivenRating ? "givenRatingsPage" : "receivedRatingsPage",
+    pageSizeKey: showGivenRating ? "givenRatingsPageSize" : "receivedRatingsPageSize",
+  });
+
+  useEffect(() => {
+    void fetchHandler({
+      havePagination: true,
+      page,
+      ...(isUser ? { customerID: id } : { vendorID: id }),
+    });
+  }, [fetchHandler, id, isUser, page]);
   return (
-    <MyTable
-      pagination={{
-        currentPage,
-        totalDocs,
-        onChange: async (page) => {
-          await fetchHandler({
-            havePagination: true,
-            page: page,
-            ...(isUser ? { customerID: id } : { vendorID: id }),
-          });
-        },
-      }}
-      isLoading={isLoading}
-      columns={TableColumns}
-      data={data}
-    />
+    <div className="h-full min-h-0 flex flex-col">
+      <MyTable
+        pagination={{
+          currentPage: page,
+          totalDocs,
+          onChange: async (page, pageSize) => {
+            setPagination(page, pageSize);
+          },
+        }}
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={data}
+      />
+    </div>
   );
 };
 const KYCTab = ({
@@ -432,17 +422,11 @@ const UserDetails = ({
       <div className={"flex flex-col sm:py-2 py-5 items-center justify-center"}>
         <div className={"flex flex-col items-center gap-4"}>
           {details?.displayPicture ? (
-            <div
-              className={
-                "relative  h-20 w-20 max-h-20 max-w-20 rounded-full bg-ash-100"
-              }
-            >
+            <div className={"relative  h-20 w-20 max-h-20 max-w-20 rounded-full bg-ash-100"}>
               <ViewFile
                 canPreview={false}
                 name={[details?.displayPicture]}
-                className={
-                  "sm:max-w-20 sm:max-h-20 max-h-28 max-w-28 rounded-full object-cover"
-                }
+                className={"sm:max-w-20 sm:max-h-20 max-h-28 max-w-28 rounded-full object-cover"}
               />
               {details?.isVerified && (
                 <div
@@ -459,9 +443,7 @@ const UserDetails = ({
           )}
           <div className={"flex flex-col items-center"}>
             <span className={"text-xl font-medium"}>{details?.name}</span>
-            <span className={"text-sm text-gray-500"}>
-              {details?.email || ""}
-            </span>
+            <span className={"text-sm text-gray-500"}>{details?.email || ""}</span>
             <Rate disabled value={details?.rating} />
           </div>
         </div>
@@ -469,11 +451,7 @@ const UserDetails = ({
       {isAdmin && (
         <Wallet
           ownerId={id}
-          ownerType={
-            isCustomer
-              ? WalletOwnerTypeEnum.CUSTOMER
-              : WalletOwnerTypeEnum.VENDOR
-          }
+          ownerType={isCustomer ? WalletOwnerTypeEnum.CUSTOMER : WalletOwnerTypeEnum.VENDOR}
           type={"summery"}
         />
       )}

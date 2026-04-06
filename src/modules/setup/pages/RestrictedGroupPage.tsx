@@ -24,8 +24,8 @@ import {
 } from "interfaces";
 import { RestrictedGroupContext } from "../context";
 import { PageLinks } from "constant";
-import { useQueryParams, useSearchQuery } from "hooks";
-import { getIconsHandler } from "utils";
+import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
+import { getIconsHandler, getSerialNumber } from "utils";
 
 function RestrictedGroupPage() {
   const {
@@ -34,7 +34,6 @@ function RestrictedGroupPage() {
     getListHandler,
     editHandler,
     deleteHandler,
-    currentPage,
     getItemsHandler,
     items,
     isItemsLoading,
@@ -43,9 +42,22 @@ function RestrictedGroupPage() {
     editItemHandler,
   } = useContext(RestrictedGroupContext);
   const { isActiveList } = useQueryParams();
+  const { page, setPagination, resetPagination } = usePaginationQuery({
+    pageKey: "groupsPage",
+    pageSizeKey: "groupsPageSize",
+  });
+  const {
+    page: itemPage,
+    setPagination: setItemPagination,
+    resetPagination: resetItemPagination,
+  } = usePaginationQuery({
+    pageKey: "restrictedItemPage",
+    pageSizeKey: "restrictedItemPageSize",
+  });
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
+      resetPagination();
       fetchHandler(1, value);
     },
   });
@@ -57,7 +69,6 @@ function RestrictedGroupPage() {
   const [editingItem, setEditingItem] = useState<IRestrictedItem | null>(null);
   const [itemSearchValue, setItemSearchValue] = useState("");
   const [itemStatusFilter, setItemStatusFilter] = useState<"active" | "inactive">("active");
-  const [itemPage, setItemPage] = useState(1);
   const ManageIcon = getIconsHandler(AppIconType.CONFIGURE);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const DeleteIcon = getIconsHandler(AppIconType.DELETE);
@@ -74,8 +85,8 @@ function RestrictedGroupPage() {
   };
 
   useEffect(() => {
-    fetchHandler(1, searchValue);
-  }, [isActiveList]);
+    fetchHandler(page, searchValue);
+  }, [isActiveList, page]);
 
   const groups = useMemo(() => lists?.docs || [], [lists]);
 
@@ -89,7 +100,7 @@ function RestrictedGroupPage() {
     setDrawerOpen(true);
     setItemSearchValue("");
     setItemStatusFilter("active");
-    setItemPage(1);
+    resetItemPagination();
     await getItemsHandler(group?._id, {
       name: undefined,
       toggleStatus: "on",
@@ -124,9 +135,9 @@ function RestrictedGroupPage() {
 
   useEffect(() => {
     if (drawerOpen && activeGroup?._id) {
-      fetchItems(1);
+      fetchItems(itemPage);
     }
-  }, [drawerOpen, activeGroup?._id, itemStatusFilter]);
+  }, [drawerOpen, activeGroup?._id, itemStatusFilter, itemPage]);
 
   const toggleGroupStatus = async (record: IRestrictedGroup) => {
     MyConfirm({
@@ -146,7 +157,7 @@ function RestrictedGroupPage() {
           },
           {
             onSuccess: async () => {
-              await fetchHandler(currentPage, searchValue);
+              await fetchHandler(page, searchValue);
               if (activeGroup?._id === record?._id) {
                 setActiveGroup({
                   ...record,
@@ -169,7 +180,7 @@ function RestrictedGroupPage() {
       onOk: async () => {
         await deleteHandler(record?._id, {
           onSuccess: async () => {
-            await fetchHandler(currentPage, searchValue);
+            await fetchHandler(page, searchValue);
             if (activeGroup?._id === record?._id) {
               closeItemsDrawer();
             }
@@ -182,7 +193,7 @@ function RestrictedGroupPage() {
   const groupColumns: ITableColumns<IRestrictedGroup>[] = [
     {
       title: "S.N.",
-      render: (value, record, index) => `${index + 1}.`,
+      render: (value, record, index) => `${getSerialNumber(index, page)}.`,
     },
     {
       title: "Group Name",
@@ -249,7 +260,7 @@ function RestrictedGroupPage() {
   const itemColumns: ITableColumns<IRestrictedItem>[] = [
     {
       title: "S.N.",
-      render: (value, record, index) => `${index + 1}.`,
+      render: (value, record, index) => `${getSerialNumber(index, itemPage)}.`,
     },
     {
       title: "Image",
@@ -380,7 +391,7 @@ function RestrictedGroupPage() {
       }
     >
       <>
-        <div>
+        <div className="h-full min-h-0 flex flex-col">
           {isLoading || groups?.length ? (
             <MyTable
               isLoading={isLoading}
@@ -389,9 +400,9 @@ function RestrictedGroupPage() {
               pagination={
                 lists?.totalDocs
                   ? {
-                      currentPage: currentPage,
-                      onChange: async (page) => {
-                        await fetchHandler(page, searchValue);
+                      currentPage: page,
+                      onChange: async (page, pageSize) => {
+                        setPagination(page, pageSize);
                       },
                       totalDocs: lists?.totalDocs,
                     }
@@ -421,7 +432,7 @@ function RestrictedGroupPage() {
               onSubmit={async (values) => {
                 await editHandler(values, {
                   onSuccess: async () => {
-                    await fetchHandler(currentPage, searchValue);
+                    await fetchHandler(page, searchValue);
                     setGroupModalOpen(false);
                   },
                 });
@@ -461,7 +472,7 @@ function RestrictedGroupPage() {
                 onSubmit={async (values) => {
                   await editHandler(values, {
                     onSuccess: async () => {
-                      await fetchHandler(currentPage, searchValue);
+                      await fetchHandler(page, searchValue);
                       setActiveGroup((prev) => ({
                         ...(prev || {}),
                         ...values,
@@ -508,13 +519,13 @@ function RestrictedGroupPage() {
                     const value = e.target.value;
                     setItemSearchValue(value);
                     if (!value) {
-                      setItemPage(1);
+                      resetItemPagination();
                       fetchItems(1);
                     }
                   }}
                   onSearch={async (value) => {
                     setItemSearchValue(value);
-                    setItemPage(1);
+                    resetItemPagination();
                     await fetchItems(1);
                   }}
                 />
@@ -525,7 +536,7 @@ function RestrictedGroupPage() {
                     }`}
                     onClick={() => {
                       setItemStatusFilter("active");
-                      setItemPage(1);
+                      resetItemPagination();
                     }}
                   >
                     Active
@@ -536,7 +547,7 @@ function RestrictedGroupPage() {
                     }`}
                     onClick={() => {
                       setItemStatusFilter("inactive");
-                      setItemPage(1);
+                      resetItemPagination();
                     }}
                   >
                     Inactive
@@ -546,23 +557,24 @@ function RestrictedGroupPage() {
             </div>
 
             {isItemsLoading || items?.length ? (
-              <MyTable
-                isLoading={isItemsLoading}
-                columns={itemColumns}
-                data={items}
-                pagination={
-                  itemsMeta && "totalDocs" in itemsMeta
-                    ? {
-                        currentPage: itemPage,
-                        onChange: async (page) => {
-                          setItemPage(page);
-                          await fetchItems(page);
-                        },
-                        totalDocs: itemsMeta?.totalDocs,
-                      }
-                    : undefined
-                }
-              />
+              <div className="h-full min-h-0 flex flex-col">
+                <MyTable
+                  isLoading={isItemsLoading}
+                  columns={itemColumns}
+                  data={items}
+                  pagination={
+                    itemsMeta && "totalDocs" in itemsMeta
+                      ? {
+                          currentPage: itemPage,
+                          onChange: async (page, pageSize) => {
+                            setItemPagination(page, pageSize);
+                          },
+                          totalDocs: itemsMeta?.totalDocs,
+                        }
+                      : undefined
+                  }
+                />
+              </div>
             ) : (
               <EmptyMessageComponent message={"No restricted items yet"} />
             )}

@@ -1,34 +1,46 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, CouponDiscountTypeEnum, IBadge, ICoupon, ITableColumns } from "interfaces";
+import { AppIconType, CouponDiscountTypeEnum, ICoupon, ITableColumns } from "interfaces";
 import { CouponContext } from "../context";
-import { useQueryParams } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
+import { getSerialNumber } from "utils";
 
 function CouponPage() {
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CouponContext);
   const { isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { page, pageSize, setPagination, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
 
-  const fetchHandler = async () => {
+  useEffect(() => {
+    resetPagination();
+  }, [isActiveList]);
+
+  const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      page: nextPage,
+      pageSize: nextPageSize,
+      havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler();
+      await fetchHandler(page, pageSize);
     })();
-  }, [isActiveList]);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<ICoupon>[] = [
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${index + 1}.`;
+        return `${getSerialNumber(index, page)}.`;
       },
     },
     {
@@ -98,7 +110,7 @@ function CouponPage() {
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(page, pageSize);
                     },
                   });
                 },
@@ -114,7 +126,7 @@ function CouponPage() {
                 onClick: async () => {
                   await deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(page, pageSize);
                     },
                   });
                 },
@@ -142,8 +154,22 @@ function CouponPage() {
         </>
       }
     >
-      <div>
-        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
+      <div className="h-full min-h-0 flex flex-col">
+        <MyTable
+          isLoading={isLoading}
+          columns={TableColumns}
+          data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            pageSizeOptions: PAGE_SIZE_OPTIONS,
+            showSizeChanger: true,
+            onChange: async (page, nextPageSize) => {
+              setPagination(page, nextPageSize);
+            },
+          }}
+        />
       </div>
     </PageTemplate>
   );
