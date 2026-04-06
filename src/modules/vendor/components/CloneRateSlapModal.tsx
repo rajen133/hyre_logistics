@@ -63,37 +63,39 @@ const CloneRateSlapModal = ({
         })}
         onSubmit={onSubmitHandler}
       >
-        <Form className={"flex flex-col gap-2"}>
-          <MyInput
-            label={"Vendor"}
-            name={"vendor"}
-            isRequired
-            inputType={"select"}
-            options={getVendorOptions(sortedVendors)}
-          />{" "}
-          <MyInput
-            label={"Source"}
-            name={"sourceCountry"}
-            isRequired
-            inputType={"select"}
-            options={getCountryOptions()}
-          />{" "}
-          <MyInput
-            label={"Destination"}
-            name={"destinationCountry"}
-            isRequired
-            inputType={"select"}
-            options={getCountryOptions()}
-          />{" "}
-          <MyInput
-            label={"Delivery Type"}
-            name={"deliveryType"}
-            isRequired
-            inputType={"select"}
-            options={getDeliveryTypeOptions(deliveryTypes)}
-          />
-          <MyFormSubmitButton />
-        </Form>
+        {({ values }) => (
+          <Form className={"flex flex-col gap-2"}>
+            <MyInput
+              label={"Vendor"}
+              name={"vendor"}
+              isRequired
+              inputType={"select"}
+              options={getVendorOptions(sortedVendors)}
+            />{" "}
+            <MyInput
+              label={"Source"}
+              name={"sourceCountry"}
+              isRequired
+              inputType={"select"}
+              options={getCountryOptions().filter((o) => o.value !== values.destinationCountry)}
+            />{" "}
+            <MyInput
+              label={"Destination"}
+              name={"destinationCountry"}
+              isRequired
+              inputType={"select"}
+              options={getCountryOptions().filter((o) => o.value !== values.sourceCountry)}
+            />{" "}
+            <MyInput
+              label={"Delivery Type"}
+              name={"deliveryType"}
+              isRequired
+              inputType={"select"}
+              options={getDeliveryTypeOptions(deliveryTypes)}
+            />
+            <MyFormSubmitButton />
+          </Form>
+        )}
       </Formik>
     </MyModal>
   );

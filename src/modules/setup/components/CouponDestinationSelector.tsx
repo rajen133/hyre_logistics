@@ -284,15 +284,18 @@ function CouponDestinationSelector() {
               name="selectAllCarrier"
               inputType="checkbox"
               label="Apply to all courier rates"
-              checked={countries.every((country) => {
-                const allCourierRateIds = getCountryCarrierRateIds(country);
-
-                if (!allCourierRateIds.length) return false;
-
-                return allCourierRateIds.every((id) =>
-                  (selectedCourierRateIds[country.key] || []).includes(id)
+              checked={(() => {
+                const countriesWithRates = countries.filter(
+                  (country) => getCountryCarrierRateIds(country).length > 0
                 );
-              })}
+                if (!countriesWithRates.length) return false;
+                return countriesWithRates.every((country) => {
+                  const allCourierRateIds = getCountryCarrierRateIds(country);
+                  return allCourierRateIds.every((id) =>
+                    (selectedCourierRateIds[country.key] || []).includes(id)
+                  );
+                });
+              })()}
               onChange={(isChecked) => {
                 if (isChecked) {
                   const allCourierRates = countries.reduce(

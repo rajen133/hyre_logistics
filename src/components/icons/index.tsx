@@ -11,11 +11,15 @@ import AlertIcon from "./AlertIcon";
 import DiversionArrow from "./DiversionArrow";
 import LocationIcon from "./LocationIcon";
 import PackageBox from "./PackageBox";
+import CircleIcon from "./CircleIcon";
 
 export {
   TransitTimeIcon,
   CourierIcon,
-  StarIcon, RollbackIcon, AlertIcon, DiversionArrow,
+  StarIcon,
+  RollbackIcon,
+  AlertIcon,
+  DiversionArrow,
   VendorIcon,
   UserLoginIcon,
   AdminLoginIcon,
@@ -23,4 +27,5 @@ export {
   LoginFailedIcon,
   LocationIcon,
   PackageBox,
+  CircleIcon,
 };

@@ -5,38 +5,49 @@ import { Form, Formik } from "formik";
 import { SettingForm } from "../helpers";
 import { useAppContext, UtilityContext } from "context";
 
+type SettingFormValues = ReturnType<typeof SettingForm.initialValue>;
+
 function EditSettingPage() {
-  const { getResponsiveBackLink } = useQueryParams();
-  const {
-    setting,
-    handler: { getSettingsHandler },
-  } = useAppContext();
-  const { editSystemSettingHandler } = useContext(UtilityContext);
+  const queryParams = useQueryParams();
+  const { getResponsiveBackLink } = queryParams;
+  const appContext = useAppContext();
+  const { setting } = appContext;
+  const utilityContext = useContext(UtilityContext);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [pendingValues, setPendingValues] = useState<any>(null);
+  const [pendingValues, setPendingValues] = useState<SettingFormValues | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const onSubmit = async (values: any) => {
+  const onSubmit = (values: SettingFormValues) => {
     setPendingValues(values);
     setIsConfirmOpen(true);
   };
 
   const handleConfirmUpdate = async () => {
     if (!pendingValues) return;
-    await editSystemSettingHandler(pendingValues, {
+    await utilityContext.editSystemSettingHandler(pendingValues, {
       onSuccess: async () => {
-        await getSettingsHandler();
+        await appContext.handler.getSettingsHandler();
         setIsEditing(false);
       },
     });
     setPendingValues(null);
     setIsConfirmOpen(false);
   };
-  const Title = ({ label }) => {
+  const Title = ({ label }: { label: string }) => {
     return <span className={"text-lg font-semibold"}>{label}</span>;
   };
-  const Content = ({ title, description, content, contentClassName = "" }) => {
+  const Content = ({
+    title,
+    description,
+    content,
+    contentClassName = "",
+  }: {
+    title: string;
+    description: string;
+    content: React.ReactNode;
+    contentClassName?: string;
+  }) => {
     return (
       <div className={"flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between"}>
         <div className={"flex flex-col"}>
@@ -47,7 +58,15 @@ function EditSettingPage() {
       </div>
     );
   };
-  const ViewContent = ({ title, description, value }) => {
+  const ViewContent = ({
+    title,
+    description,
+    value,
+  }: {
+    title: string;
+    description?: string;
+    value: unknown;
+  }) => {
     const hasValue = value !== undefined && value !== null && value !== "";
     const displayValue =
       value === true ? "Enabled" : value === false ? "Disabled" : hasValue ? String(value) : "-";
@@ -76,6 +95,21 @@ function EditSettingPage() {
               description={"Enable or disable the entire referral system globally."}
               value={setting?.systemOn}
             />
+            <div className={"flex flex-col gap-2"}>
+              <Title label={"Package Alert & Notification"} />
+              <div className={"flex flex-col gap-2"}>
+                <ViewContent
+                  title={"Slack Notification Enabled"}
+                  description={"Toggle Slack alerts for key Hyre package lifecycle events."}
+                  value={setting?.packageAlertNotification?.enabled}
+                />
+                <ViewContent
+                  title={"Slack Webhook URL"}
+                  description={"Incoming webhook used for the #hyre-order-notification channel."}
+                  value={setting?.packageAlertNotification?.slackWebhookUrl}
+                />
+              </div>
+            </div>
             {/*Referral*/}
             <div className={"flex flex-col gap-2"}>
               <Title label={"Referral Configurations"} />
@@ -213,6 +247,36 @@ function EditSettingPage() {
                 contentClassName={"w-auto lg:w-auto"}
                 content={<MyInput inputSize={"large"} name={"systemOn"} inputType={"switch"} />}
               />
+              <div className={"flex flex-col gap-2"}>
+                <Title label={"Package Alert & Notification"} />
+                <div className={"flex flex-col gap-2"}>
+                  <Content
+                    title={"Slack Notification Enabled"}
+                    description={"Toggle Slack alerts for key Hyre package lifecycle events."}
+                    contentClassName={"w-auto lg:w-auto"}
+                    content={
+                      <MyInput
+                        inputSize={"large"}
+                        name={"packageAlertNotification.enabled"}
+                        inputType={"switch"}
+                      />
+                    }
+                  />
+                  <Content
+                    title={"Slack Webhook URL"}
+                    description={
+                      "Incoming webhook used for the dedicated #hyre-order-notification channel."
+                    }
+                    content={
+                      <MyInput
+                        inputSize={"large"}
+                        name={"packageAlertNotification.slackWebhookUrl"}
+                        placeholder={"https://hooks.slack.com/services/..."}
+                      />
+                    }
+                  />
+                </div>
+              </div>
               {/*Referral*/}
               <div className={"flex flex-col gap-2"}>
                 <Title label={"Referral Configurations"} />
@@ -406,7 +470,7 @@ function EditSettingPage() {
                     setPendingValues(null);
                   }}
                 />
-                <MyButton name={"Confirm Update"} onClick={handleConfirmUpdate} />
+                <MyButton name={"Confirm Update"} onClick={() => void handleConfirmUpdate()} />
               </div>
             </div>
           </MyModal>

@@ -9,6 +9,7 @@ import {
   getVendorDomainSession,
   isWorkspaceAllowedForVendor,
   resolveAuthMode,
+  resolveVendorDomainSession,
 } from "utils";
 import { useNavigate } from "react-router-dom";
 import { UserType } from "interfaces";
@@ -165,7 +166,24 @@ function AppContextProvider({ children }) {
         Handlers.setUserDetails(res?.data);
         Handlers.setAuthenticated(true);
       } catch (err) {
-        // Handlers?.setError(err?.message);
+        if (authMode.isVendorMode && authMode.slug) {
+          clearVendorDomainSession();
+          try {
+            await resolveVendorDomainSession(authMode, async (slug) => {
+              const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
+              return {
+                exists: Boolean(res?.data?.exists),
+                workspaceId: res?.data?.workspaceId,
+                vendorName: res?.data?.vendorName,
+                vendorLogo: res?.data?.vendorLogo,
+              };
+            });
+          } catch {
+            // Ignore vendor-domain bootstrap validation failures here.
+          }
+        } else {
+          clearVendorDomainSession();
+        }
         Handlers.setUserDetails(null);
         Handlers.setAuthenticated(false);
       } finally {

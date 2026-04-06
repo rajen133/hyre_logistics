@@ -1,7 +1,7 @@
 import { AppIconType, IActivityTimeline, IOrder, PackageStatusEnum } from "interfaces";
 import { useApiManager, useAuthorization } from "hooks";
 import * as yup from "yup";
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
 import {
@@ -12,6 +12,7 @@ import {
   MyModal,
   RollbackIcon,
   DiversionArrow,
+  CircleIcon,
 } from "components";
 import { Alert, Empty, Timeline, Tooltip } from "antd";
 import { capitalizeFirstLetter, getIconsHandler } from "utils";
@@ -114,28 +115,27 @@ const TimelineComponent = ({
             e?.label.toLowerCase().includes("cancel") || e?.label.toLowerCase().includes("reject");
 
           return (
-            <React.Fragment key={key}>
-              <MyButton
-                onClick={() => onActionClick(e?.status)}
-                className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
-                size="middle"
-                variant={isCancelType ? "filled" : key == 0 ? "solid" : "filled"}
-                name={e?.label}
-              />
-
-              {/*Timeline Log Button */}
-              {isCancelType && details?.timelineLog?.length ? (
-                <MyButton
-                  onClick={() => setShowTimelineLog((prev) => !prev)}
-                  className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
-                  size="middle"
-                  variant={showTimelineLog ? "solid" : "filled"}
-                  name={showTimelineLog ? "Timeline" : "Timeline Log"}
-                />
-              ) : null}
-            </React.Fragment>
+            <MyButton
+              key={key}
+              onClick={() => onActionClick(e?.status)}
+              className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
+              size="middle"
+              variant={isCancelType ? "filled" : key == 0 ? "solid" : "filled"}
+              name={e?.label}
+            />
           );
         })}
+
+        {/*Timeline Log Button */}
+        {!isUser && details?.timelineLog?.length ? (
+          <MyButton
+            onClick={() => setShowTimelineLog((prev) => !prev)}
+            className="rounded-full whitespace-nowrap px-5 py-3 text-sm font-semibold"
+            size="middle"
+            variant={showTimelineLog ? "solid" : "filled"}
+            name={showTimelineLog ? "Timeline" : "Timeline Log"}
+          />
+        ) : null}
       </div>
 
       {/* Timeline */}
@@ -149,11 +149,13 @@ const TimelineComponent = ({
 
               const nonRollbackStatuses = [
                 PackageStatusEnum.CANCELLED,
-                PackageStatusEnum.SHIPMENT_DELIVERED,
                 PackageStatusEnum.SHIPMENT_ORDERED,
-                PackageStatusEnum.SHIPMENT_BOOKED,
                 PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE,
                 PackageStatusEnum.SHIPMENT_ACCEPTED_VENDOR,
+                PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN,
+                PackageStatusEnum.SHIPMENT_DROPPED,
+                PackageStatusEnum.SHIPMENT_BOOKED,
+                PackageStatusEnum.SHIPMENT_DELIVERED,
               ];
 
               const activeTimelineIndex = activeTimeline.findIndex((item) => item?._id === e?._id);
@@ -176,11 +178,9 @@ const TimelineComponent = ({
                 color: "green",
 
                 ...(isReverted && {
-                  dot: (
-                    <div className="w-2.5 h-2.5 rounded-full border-[3px] border-[#FBBF24] bg-white translate-x-[22px] mt-10" />
-                  ),
+                  dot: <CircleIcon className="translate-x-[22px] mt-10" />,
                   className: "[&_.ant-timeline-item-tail]:hidden",
-                  style: { paddingLeft: 0, marginLeft: "-20px" },
+                  style: { paddingLeft: 0, marginLeft: "-25px" },
                 }),
 
                 children: (
@@ -312,6 +312,7 @@ const EditTimeLineModal = ({
   const [isRollback, setIsRollback] = useState(false);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { editTimelineHandler, rollbackTimelineHandler } = useContext(ActivityContext);
+  const { isAdmin } = useAuthorization();
 
   const onSubmit = async (values: any) => {
     await editTimelineHandler(orderDetails?._id, timelineDetails?._id, values, {
@@ -359,7 +360,7 @@ const EditTimeLineModal = ({
         </MyModal>
       )}
 
-      {isFirstEligible && (
+      {isAdmin && isFirstEligible && (
         <>
           <Tooltip title="Revert status">
             <RollbackIcon onClick={() => setIsRollback(true)} />
@@ -370,7 +371,7 @@ const EditTimeLineModal = ({
               onCancel={() => setIsRollback(false)}
               footer={null}
               width={540}
-              title="Revert Shipment Status?"
+              title="Revert Shipment Status"
             >
               <div className="flex flex-col gap-[10px] pt-3">
                 <div className="w-full max-w-[500px] min-h-[108px] bg-[#FFFBEB] rounded-2xl p-4 flex flex-col border border-orange-200">
@@ -379,7 +380,7 @@ const EditTimeLineModal = ({
                       <AlertIcon />
                     </div>
                     <div className="flex flex-col gap-1 flex-1">
-                      <span className="text-base font-semibold -mt-1">
+                      <span className="text-base font-semibold -mt-1 text-[#78350F]">
                         Are you sure want to revert to previous status?
                       </span>
                       <span className="text-[#92400ECC] text-sm leading-5 font-normal">
@@ -399,7 +400,7 @@ const EditTimeLineModal = ({
                         Current
                       </span>
                       <div className="flex flex-col items-start gap-1">
-                        <span className="text-sm text-black/88 mt-1">Current Status</span>
+                        <span className="text-sm text-black/88 mt-1">Location</span>
                         <span className="text-base font-semibold leading-4">
                           {capitalizeFirstLetter(currentStatus)}
                         </span>
@@ -415,7 +416,9 @@ const EditTimeLineModal = ({
                         Revert to
                       </span>
                       <div className="flex flex-col items-start gap-1">
-                        <span className="text-sm text-[#EC5B13B2] mt-1">New Status</span>
+                        <span className="text-sm text-[#EC5B13B2]/70 mt-1 font-medium leading-5 tracking-normal align-middle">
+                          New Status
+                        </span>
                         {revertStatus && (
                           <span className="text-base font-semibold leading-4">
                             {capitalizeFirstLetter(revertStatus)}

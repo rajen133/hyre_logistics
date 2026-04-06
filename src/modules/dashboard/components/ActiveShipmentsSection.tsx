@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { EmptyMessageComponent } from "components";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
 import ActiveShipmentMobileCard from "./ActiveShipmentMobileCard";
@@ -39,7 +38,7 @@ function ActiveShipmentsSection() {
     };
   }, [getApi]);
 
-  if (!isLoading && shipments.length === 0) {
+  if (isLoading || shipments.length === 0) {
     return null;
   }
 
@@ -54,24 +53,11 @@ function ActiveShipmentsSection() {
           View All
         </Link>
       </div>
-
-      {isLoading ? (
-        <div className="space-y-5">
-          {Array.from({ length: ACTIVE_SHIPMENT_LIMIT }).map((_, key) => (
-            <div key={key} className="h-[184px] animate-pulse rounded-xl bg-white shadow-sm" />
-          ))}
-        </div>
-      ) : shipments.length ? (
-        <div className="space-y-5">
-          {shipments.map((shipment) => (
-            <ActiveShipmentMobileCard key={shipment.packageId} shipment={shipment} />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-[28px] border border-ash-100 bg-white">
-          <EmptyMessageComponent message="No active shipments right now." />
-        </div>
-      )}
+      <div className="space-y-5">
+        {shipments.map((shipment) => (
+          <ActiveShipmentMobileCard key={shipment.packageId} shipment={shipment} />
+        ))}
+      </div>
     </section>
   );
 }
