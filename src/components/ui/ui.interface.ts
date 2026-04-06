@@ -6,7 +6,7 @@ import { boolean } from "yup";
 export type SizeType = "small" | "middle" | "large";
 type FormikInputType = React.InputHTMLAttributes<any> & FieldConfig<any>;
 export interface IInput extends FormikInputType {
-  label?: string;
+  label?: string | React.ReactNode;
   isRequired?: boolean;
   inputSize?: SizeType;
   showTime?: boolean;
@@ -40,6 +40,7 @@ export interface IInput extends FormikInputType {
   radioOptions?: { label: string; value: any }[];
   allowClear?: boolean; // for select input, allow clearing the selection
   hideErrorState?: boolean;
+  onChange?: (value: any) => void;
 }
 
 export interface IFile extends FormikInputType {
