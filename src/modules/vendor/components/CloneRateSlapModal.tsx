@@ -77,7 +77,7 @@ const CloneRateSlapModal = ({
               name={"sourceCountry"}
               isRequired
               inputType={"select"}
-              options={getCountryOptions()}
+              options={getCountryOptions().filter((o) => o.value !== values.destinationCountry)}
             />{" "}
             <MyInput
               label={"Destination"}
