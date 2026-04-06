@@ -22,7 +22,7 @@ import {
   TransactionContext,
   VendorContext,
 } from "context";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AppIconType,
   IKyc,
@@ -61,7 +61,13 @@ function ProfilePage() {
   const { getResponsiveBackLink } = useQueryParams();
   const [isLoading, setLoading] = useState(false);
   const { isAdmin } = useAuthorization();
-  const [activeTab, setActiveTab] = useState<Tabs>(Tabs.KYC);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = (searchParams.get("tab") as Tabs) || Tabs.KYC;
+  const setActiveTab = (value: Tabs) =>
+    setSearchParams((prev) => {
+      prev.set("tab", value);
+      return prev;
+    });
   const { getListHandler: getTransactionHandler } = useContext(TransactionContext);
   const { getMyKycHandler: getKYCDetails, myKyc: kycDetails } = useContext(KycContext);
   const { getListHandler: getOrdersHandler } = useContext(OrderContext);
