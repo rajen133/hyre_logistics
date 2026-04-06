@@ -8,6 +8,15 @@ import {
 import * as yup from "yup";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "./interface";
 
+const normalizeOptionalNumber = (value: unknown): number | undefined => {
+  if (value === "" || value === null || value === undefined) return undefined;
+  if (typeof value === "number") {
+    return Number.isNaN(value) ? undefined : value;
+  }
+  const normalized = Number(value);
+  return Number.isNaN(normalized) ? undefined : normalized;
+};
+
 export const VendorFormik = {
   initialValue: (values?: Partial<IVendor>) => {
     return {
@@ -247,7 +256,7 @@ export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICo
     baseCharge: selectedDelivery?.baseCharge,
     estimatedDeliveryTimeMin: selectedDelivery?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: selectedDelivery?.estimatedDeliveryTimeMax,
-    perPackageMaxWeight: Number(selectedDelivery?.perPackageMaxWeight),
+    perPackageMaxWeight: normalizeOptionalNumber(selectedDelivery?.perPackageMaxWeight),
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
     restrictedGroupIds: selectedDelivery?.restrictedGroupIds || [],
