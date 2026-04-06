@@ -68,6 +68,16 @@ export interface IServiceAreaVendorBlocker {
   serviceArea?: string;
 }
 
+export interface IDeliveryLocationActionPreview {
+  locationID: string;
+  locationName: string;
+  action: "archive" | "delete";
+  vendorCount: number;
+  vendors: IServiceAreaVendorBlocker[];
+  childCount: number;
+  canProceed: boolean;
+}
+
 export interface IVendor extends IAuditMetadata {
   vendorID?: string; //
   slug?: string;

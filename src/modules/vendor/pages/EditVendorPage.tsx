@@ -7,6 +7,7 @@ import { Form, Formik } from "formik";
 import { IVendorFormValues, VendorFormik } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { EditVendorForm } from "../components";
+import { DeliveryLocationTypeEnum } from "interfaces";
 
 function EditVendorPage() {
   const { editId } = useQueryParams();
@@ -28,12 +29,16 @@ function EditVendorPage() {
 
   useEffect(() => {
     (async () => {
-      await getDeliveryLocationOptionsRef.current();
+      await getDeliveryLocationOptionsRef.current({
+        toggleStatus: "on",
+        nodeType: DeliveryLocationTypeEnum.SUB_ZONE,
+        includeIDs: editId && details?.serviceArea ? [details.serviceArea] : [],
+      });
       if (editId) {
         await getDetailsHandlerRef.current(editId);
       }
     })();
-  }, [editId]);
+  }, [editId, details?.serviceArea]);
   const onSubmit = async (values: IVendorFormValues) => {
     await editHandler(values, {
       onSuccess: async () => {

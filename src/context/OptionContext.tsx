@@ -2,6 +2,7 @@ import React, { createContext, useEffect, useState } from "react";
 import { IOptionContext } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl } from "constant";
+import { DeliveryLocationTypeEnum } from "interfaces";
 
 export const OptionContext = createContext<IOptionContext>({
   optionObject: {
@@ -166,14 +167,45 @@ export default function OptionContextProvider({ children }) {
       } finally {
       }
     },
-    async getDeliveryLocationOptions() {
+    async getDeliveryLocationOptions(filters?: {
+      toggleStatus?: "on" | "off";
+      nodeType?: DeliveryLocationTypeEnum;
+      includeIDs?: string[];
+    }) {
       try {
-        const res = await getApi(`${ApiUrl.deliveryLocation.get_lists}?toggleStatus=on`);
+        const params = new URLSearchParams();
+        if (filters?.toggleStatus) {
+          params.set("toggleStatus", filters.toggleStatus);
+        }
+        if (filters?.nodeType) {
+          params.set("nodeType", filters.nodeType);
+        }
+        const queryString = params.toString();
+        const res = await getApi(
+          queryString
+            ? `${ApiUrl.deliveryLocation.get_lists}?${queryString}`
+            : ApiUrl.deliveryLocation.get_lists
+        );
         const lists = res?.data || [];
-        setDeliveryLocations(lists);
+        const includeIDs = [...new Set((filters?.includeIDs || []).filter(Boolean))];
+        const missingIDs = includeIDs.filter(
+          (id) => !lists.some((location) => location?._id === id)
+        );
+        const includedLocations = await Promise.all(
+          missingIDs.map(async (id) => {
+            try {
+              const detailRes = await getApi(ApiUrl.deliveryLocation.get_details(id));
+              return detailRes?.data || null;
+            } catch (err) {
+              return null;
+            }
+          })
+        );
+        const mergedLists = [...lists, ...includedLocations.filter(Boolean)];
+        setDeliveryLocations(mergedLists);
 
         let object = {};
-        lists?.forEach((e) => {
+        mergedLists?.forEach((e) => {
           object[e?._id] = e;
         });
         setDeliveryLocationObject(object);

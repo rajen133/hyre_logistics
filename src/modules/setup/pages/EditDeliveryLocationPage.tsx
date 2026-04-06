@@ -70,17 +70,17 @@ function EditDeliveryLocationPage() {
         ? "Create Sub-zone"
         : forcedNodeType === DeliveryLocationTypeEnum.COUNTRY
           ? "Create Country"
-          : "Create Location";
+          : "Create Service Zone";
 
   return (
     <PageTemplate
       breadcrumb={[
         { name: "Home", path: PageLinks.dashboard.list },
-        { name: "Locations", path: PageLinks.deliveryLocation.list },
-        { name: editId ? "Edit Location" : createTitle },
+        { name: "Service Zones", path: PageLinks.deliveryLocation.list },
+        { name: editId ? "Edit Service Zone" : createTitle },
       ]}
       backLink={resolvedBackLink}
-      title={editId ? "Edit Location" : createTitle}
+      title={editId ? "Edit Service Zone" : createTitle}
     >
       <Formik
         enableReinitialize
@@ -113,7 +113,7 @@ function EditDeliveryLocationPage() {
             <Form className="flex flex-col gap-5">
               <MyInput
                 name="nodeType"
-                label="Location type"
+                label="Service zone type"
                 inputType="select"
                 allowClear={false}
                 disabled={Boolean(editId || forcedNodeType)}
@@ -160,12 +160,14 @@ function EditDeliveryLocationPage() {
                     }
                     isRequired
                   />
-                  <div className="flex flex-col gap-1">
-                    <label className="text-sm font-medium text-[#344054]">Derived country</label>
-                    <div className="min-h-[40px] rounded-lg border border-[#d0d5dd] bg-[#f8fafc] px-3 py-2 text-sm text-[#475467]">
-                      {derivedCountry ? String(derivedCountry) : "-"}
+                  {selectedType === DeliveryLocationTypeEnum.SUB_ZONE ? (
+                    <div className="flex flex-col gap-1">
+                      <label className="text-sm font-medium text-[#344054]">Country</label>
+                      <div className="min-h-[40px] rounded-lg border border-[#d0d5dd] bg-[#f8fafc] px-3 py-2 text-sm text-[#475467]">
+                        {derivedCountry ? String(derivedCountry) : "-"}
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
                 </>
               )}
 
@@ -174,6 +176,8 @@ function EditDeliveryLocationPage() {
                 label="Description"
                 inputType="text-area"
                 placeholder="Optional description"
+                maxLength={500}
+                showCount
               />
 
               <div className="pt-1">
@@ -197,6 +201,8 @@ function EditDeliveryLocationPage() {
                       label="GIS Polygon JSON"
                       inputType="text-area"
                       placeholder='{"type":"Polygon","coordinates":[[[85.3,27.7],[85.4,27.7],[85.4,27.8],[85.3,27.7]]]}'
+                      autoSize={{ minRows: 3, maxRows: 15 }}
+                      style={{ overflowY: "auto" }}
                     />
                   </div>
                 )}

@@ -2,6 +2,7 @@ import {
   IBadge,
   ICommodity,
   ICoupon,
+  DeliveryLocationTypeEnum,
   IDeliveryLocation,
   IDeliveryType,
   ISetting,
@@ -59,7 +60,11 @@ export interface IOptionContext {
     getDeliveryTypeOptions(): Promise<void>;
     getCarrierOptions(): Promise<void>;
     getRestrictedGroupOptions(): Promise<void>;
-    getDeliveryLocationOptions(): Promise<void>;
+    getDeliveryLocationOptions(filters?: {
+      toggleStatus?: "on" | "off";
+      nodeType?: DeliveryLocationTypeEnum;
+      includeIDs?: string[];
+    }): Promise<void>;
   };
 }
 export interface IAppContext extends IAppState {

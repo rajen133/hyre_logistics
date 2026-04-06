@@ -11,7 +11,7 @@ function DeliveryLocationCountryPage() {
       backLink={PageLinks.dashboard.more}
       breadcrumb={[
         { name: "Home", path: PageLinks.dashboard.list },
-        { name: "Locations", path: PageLinks.deliveryLocation.list },
+        { name: "Service Zones", path: PageLinks.deliveryLocation.list },
         { name: "Countries" },
       ]}
     />

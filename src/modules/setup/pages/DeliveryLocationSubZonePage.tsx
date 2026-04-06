@@ -43,7 +43,7 @@ function DeliveryLocationSubZonePage() {
       backLink={PageLinks.deliveryLocation.regions(countryId)}
       breadcrumb={[
         { name: "Home", path: PageLinks.dashboard.list },
-        { name: "Locations", path: PageLinks.deliveryLocation.list },
+        { name: "Service Zones", path: PageLinks.deliveryLocation.list },
         { name: countryName, path: PageLinks.deliveryLocation.regions(countryId) },
         { name: region?.name || "Region" },
         { name: "Sub-zones" },
