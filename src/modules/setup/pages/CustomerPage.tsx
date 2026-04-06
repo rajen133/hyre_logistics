@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
 import { AppIconType, ITableColumns, IUser, KycStatusEnum, QueryNames, UserType } from "interfaces";
 import { CustomerContext } from "context";
-import { useQueryParams, useSearchQuery } from "hooks";
+import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { Input, Tag } from "antd";
 import { getSerialNumber } from "utils";
 import { useNavigate } from "react-router-dom";
@@ -11,11 +11,13 @@ import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
 
 function CustomerPage() {
-  const { isLoading, lists, getListHandler, currentPage } = useContext(CustomerContext);
+  const { isLoading, lists, getListHandler } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
+  const { page, setPagination, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
+      resetPagination();
       fetchHandler(1, value);
     },
   });
@@ -30,8 +32,8 @@ function CustomerPage() {
   };
 
   useEffect(() => {
-    fetchHandler(1, searchValue);
-  }, [isActiveList]);
+    fetchHandler(page, searchValue);
+  }, [isActiveList, page]);
 
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
   const navigate = useNavigate();
@@ -39,7 +41,7 @@ function CustomerPage() {
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return getSerialNumber(index, currentPage);
+        return getSerialNumber(index, page);
       },
     },
     {
@@ -126,18 +128,20 @@ function CustomerPage() {
         </div>
       }
     >
-      <MyTable
-        isLoading={isLoading}
-        columns={TableColumns}
-        data={lists?.docs}
-        pagination={{
-          currentPage: currentPage,
-          onChange: async (page) => {
-            await fetchHandler(page, searchValue);
-          },
-          totalDocs: lists?.totalDocs,
-        }}
-      />
+      <div className="h-full min-h-0 flex flex-col">
+        <MyTable
+          isLoading={isLoading}
+          columns={TableColumns}
+          data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            onChange: async (page, pageSize) => {
+              setPagination(page, pageSize);
+            },
+            totalDocs: lists?.totalDocs,
+          }}
+        />
+      </div>
     </PageTemplate>
   );
 }

@@ -1,10 +1,5 @@
 import { createContext, useContext } from "react";
-import {
-  ICallbackFunction,
-  IContext,
-  IDeliveryType,
-  IPaginateData,
-} from "interfaces";
+import { ICallbackFunction, IContext, IDeliveryType, IPaginateData } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { OptionContext } from "context";
@@ -32,6 +27,7 @@ export default function ContextProvider({ children }) {
     details,
     getListHandler,
     lists,
+    currentPage,
     editHandler,
     toggleVisibilityHandler,
     saveHandler,
@@ -67,14 +63,10 @@ export default function ContextProvider({ children }) {
         });
       }
     },
-    async toggleVisibility(
-      id: string,
-      visibilityStatus: boolean,
-      cb: ICallbackFunction,
-    ) {
+    async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
       return toggleVisibilityHandler(
         ApiUrl.deliveryType.put_toggleVisibility(id, visibilityStatus),
-        cb,
+        cb
       );
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
@@ -94,6 +86,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

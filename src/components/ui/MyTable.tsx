@@ -12,7 +12,10 @@ interface IProps {
   pagination?: {
     currentPage: number;
     totalDocs: number;
-    onChange: (page: number) => void;
+    pageSize?: number;
+    pageSizeOptions?: number[];
+    showSizeChanger?: boolean;
+    onChange: (page: number, pageSize: number) => void;
   };
 }
 function MyTable({
@@ -28,33 +31,41 @@ function MyTable({
     typeof onRowClickHandler === "function" && onRowClickHandler(data, index);
   };
   return (
-    <div className={"flex flex-col gap-2"}>
-      <Table
-        virtual={virtual}
-        rowHoverable
-        onRow={(data, index) => {
-          return {
-            onClick: () => onRowClick(data, index),
-          };
-        }}
-        scroll={virtual && { x: 2000, y: 400 }}
-        showHeader={!hideHeader}
-        loading={isLoading}
-        columns={columns}
-        dataSource={data}
-        pagination={false}
-      />
+    <div className={"flex h-full min-h-0 flex-col overflow-hidden"}>
+      <div className={"flex-1 min-h-0 overflow-auto"}>
+        <Table
+          virtual={virtual}
+          rowHoverable
+          onRow={(data, index) => {
+            return {
+              onClick: () => onRowClick(data, index),
+            };
+          }}
+          scroll={virtual && { x: 2000, y: 400 }}
+          showHeader={!hideHeader}
+          loading={isLoading}
+          columns={columns}
+          dataSource={data}
+          pagination={false}
+        />
+      </div>
       {pagination && (
-        <div className={"flex justify-end"}>
+        <div
+          className={
+            "mt-auto flex shrink-0 justify-end border-t border-gray-100 bg-white px-1 py-2 [&_.ant-select-selector]:cursor-pointer [&_.ant-select-selection-item]:cursor-pointer [&_.ant-pagination-options-size-changer]:cursor-pointer"
+          }
+        >
           <Pagination
             current={pagination?.currentPage}
             onChange={(page, pageSize) => {
-              pagination?.onChange(page);
+              pagination?.onChange(page, pageSize);
             }}
             total={pagination?.totalDocs}
-            pageSize={PAGE_SIZE}
+            pageSize={pagination?.pageSize || PAGE_SIZE}
             responsive={true}
-            showSizeChanger={false}
+            showSizeChanger={pagination?.showSizeChanger}
+            pageSizeOptions={pagination?.pageSizeOptions?.map(String)}
+            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total}`}
           />
         </div>
       )}

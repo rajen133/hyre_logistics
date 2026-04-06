@@ -4,16 +4,16 @@ import {
   MySegmented,
   MyTable,
   PageTemplate,
-  ViewFile,
   KYCDetails,
   TransactionTableColumn,
   Wallet,
   VendorDetails,
   UserProfileCard,
+  ViewFile,
 } from "components";
 import { PageLinks } from "constant";
 
-import { useAuthorization, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import {
   CustomerContext,
   KycContext,
@@ -205,6 +205,10 @@ const OrderTab = ({ isUser, id }) => {
     currentPage,
   } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
+  const { page, setPagination } = usePaginationQuery({
+    pageKey: "ordersPage",
+    pageSizeKey: "ordersPageSize",
+  });
 
   const TableColumns: ITableColumns<IOrder>[] = [
     {
@@ -277,23 +281,29 @@ const OrderTab = ({ isUser, id }) => {
     },
   ];
 
+  useEffect(() => {
+    void getOrdersHandler({
+      havePagination: true,
+      page,
+      ...(isUser ? { customerID: id } : { vendorID: id }),
+    });
+  }, [getOrdersHandler, id, isUser, page]);
+
   return (
-    <MyTable
-      pagination={{
-        currentPage,
-        totalDocs: orders?.totalDocs,
-        onChange: async (page) => {
-          await getOrdersHandler({
-            havePagination: true,
-            page: page,
-            ...(isUser ? { customerID: id } : { vendorID: id }),
-          });
-        },
-      }}
-      isLoading={isLoading}
-      columns={TableColumns}
-      data={orders?.docs}
-    />
+    <div className="h-full min-h-0 flex flex-col">
+      <MyTable
+        pagination={{
+          currentPage: page,
+          totalDocs: orders?.totalDocs,
+          onChange: async (page, pageSize) => {
+            setPagination(page, pageSize);
+          },
+        }}
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={orders?.docs}
+      />
+    </div>
   );
 };
 const RatingTab = ({ isUser, id, showGivenRating }) => {
@@ -322,28 +332,37 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
       render: (value, record) => record?.reviews?.join(", "),
     },
   ];
-  let currentPage = showGivenRating ? givenRatingCurrentPage : receivedCurrentPage;
   let totalDocs = showGivenRating ? givenRating?.totalDocs : receivedRating?.totalDocs;
   let isLoading = showGivenRating ? isGivenRatingLoading : isReceivedRatingLoading;
   let data = showGivenRating ? givenRating?.docs : receivedRating?.docs;
   const fetchHandler = showGivenRating ? getGivenRatingHandler : getReceivedRatingHandler;
+  const { page, setPagination } = usePaginationQuery({
+    pageKey: showGivenRating ? "givenRatingsPage" : "receivedRatingsPage",
+    pageSizeKey: showGivenRating ? "givenRatingsPageSize" : "receivedRatingsPageSize",
+  });
+
+  useEffect(() => {
+    void fetchHandler({
+      havePagination: true,
+      page,
+      ...(isUser ? { customerID: id } : { vendorID: id }),
+    });
+  }, [fetchHandler, id, isUser, page]);
   return (
-    <MyTable
-      pagination={{
-        currentPage,
-        totalDocs,
-        onChange: async (page) => {
-          await fetchHandler({
-            havePagination: true,
-            page: page,
-            ...(isUser ? { customerID: id } : { vendorID: id }),
-          });
-        },
-      }}
-      isLoading={isLoading}
-      columns={TableColumns}
-      data={data}
-    />
+    <div className="h-full min-h-0 flex flex-col">
+      <MyTable
+        pagination={{
+          currentPage: page,
+          totalDocs,
+          onChange: async (page, pageSize) => {
+            setPagination(page, pageSize);
+          },
+        }}
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={data}
+      />
+    </div>
   );
 };
 const KYCTab = ({

@@ -6,6 +6,7 @@ import Api from "services/Api";
 import TemplatePreviewModal from "../components/TemplatePreviewModal";
 import { AppIconType, HumeTemplate } from "interfaces";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { usePaginationQuery } from "hooks";
 
 const { getApi } = Api();
 
@@ -19,9 +20,9 @@ function TemplateListPage() {
   const [channelTab, setChannelTab] = useState<"all" | "email" | "sms">("all");
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewTemplate, setPreviewTemplate] = useState<HumeTemplate | null>(null);
+  const { page: currentPage, setPagination, resetPagination } = usePaginationQuery();
 
   const fetchTemplates = async () => {
     try {
@@ -201,7 +202,7 @@ function TemplateListPage() {
       }
       transparentPage
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 h-full min-h-0">
         {error && (
           <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm">{error}</div>
         )}
@@ -218,7 +219,7 @@ function TemplateListPage() {
                   }`}
                   onClick={() => {
                     setChannelTab(ch as any);
-                    setCurrentPage(1);
+                    resetPagination();
                   }}
                 >
                   {ch === "all" ? "All" : ch.toUpperCase()}
@@ -234,18 +235,18 @@ function TemplateListPage() {
                 if (!next) {
                   // clear should immediately remove filter
                   setSearch("");
-                  setCurrentPage(1);
+                  resetPagination();
                 }
               }}
               onSearch={(value) => {
                 setSearch(value || "");
-                setCurrentPage(1);
+                resetPagination();
               }}
               className="max-w-md"
             />
           </div>
         </Card>
-        <Card className="rounded-2xl">
+        <Card className="rounded-2xl flex-1 min-h-0" bodyStyle={{ height: "100%" }}>
           {isLoading ? (
             <Skeleton active paragraph={{ rows: 6 }} />
           ) : filteredTemplates.length === 0 ? (
@@ -254,15 +255,17 @@ function TemplateListPage() {
               navigateTo={PageLinks.hume.templateCreateChannel("email")}
             />
           ) : (
-            <MyTable
-              columns={columns}
-              data={paginatedTemplates}
-              pagination={{
-                currentPage,
-                totalDocs,
-                onChange: (page) => setCurrentPage(page),
-              }}
-            />
+            <div className="h-full min-h-0 flex flex-col">
+              <MyTable
+                columns={columns}
+                data={paginatedTemplates}
+                pagination={{
+                  currentPage,
+                  totalDocs,
+                  onChange: (page, pageSize) => setPagination(page, pageSize),
+                }}
+              />
+            </div>
           )}
         </Card>
       </div>

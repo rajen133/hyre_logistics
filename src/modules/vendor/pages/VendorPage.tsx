@@ -18,9 +18,10 @@ import {
   VendorUserTypeEnum,
 } from "interfaces";
 import { VendorContext } from "context";
-import { useQueryParams, useSearchQuery } from "hooks";
+import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
+import { getSerialNumber } from "utils";
 
 function VendorPage() {
   const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
@@ -28,9 +29,11 @@ function VendorPage() {
     useContext(VendorContext);
   const navigate = useNavigate();
   const { goToWithReturnUrl, isActiveList } = useQueryParams();
+  const { page, setPagination, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
+      resetPagination();
       fetchHandler(1, value);
     },
   });
@@ -57,15 +60,15 @@ function VendorPage() {
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler(1, searchValue, isActiveList);
+      await fetchHandler(page, searchValue, isActiveList);
     })();
-  }, [isActiveList]);
+  }, [isActiveList, page]);
 
   const TableColumns: ITableColumns<IVendor>[] = [
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${index + 1}.`;
+        return `${getSerialNumber(index, page)}.`;
       },
     },
     {
@@ -219,8 +222,15 @@ function VendorPage() {
         </div>
       }
     >
-      <div>
+      <div className="h-full min-h-0 flex flex-col">
         <MyTable
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            onChange: async (page, pageSize) => {
+              setPagination(page, pageSize);
+            },
+          }}
           onRowClickHandler={(data) => {
             // goToWithReturnUrl(
             //   PageLinks.dashboard.userProfile(

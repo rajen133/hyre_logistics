@@ -20,20 +20,31 @@ import {
 } from "interfaces";
 import moment from "moment";
 import { Outlet } from "react-router-dom";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams, useScreenSize } from "hooks";
 import { WithdrawContext } from "context";
-import { capitalizeFirstLetter, commaSeparator, StatusColor } from "utils";
+import { capitalizeFirstLetter, commaSeparator, getSerialNumber, StatusColor } from "utils";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
 
 function WithdrawRequestPage() {
-  const { isLoading, lists, getListHandler, currentPage } = useContext(WithdrawContext);
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+  const { isLoading, lists, getListHandler } = useContext(WithdrawContext);
   const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(GeneralStatusEnum.PENDING);
+  const { page, pageSize, setPagination, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
   const { getResponsiveBackLink } = useQueryParams();
-  const fetchHandler = async ({ currentPage }: { currentPage?: number }) => {
+  const fetchHandler = async ({
+    currentPage: nextPage,
+    pageSize: nextPageSize,
+  }: {
+    currentPage?: number;
+    pageSize?: number;
+  }) => {
     await getListHandler({
       status: activeTab,
-      page: currentPage,
+      page: nextPage,
+      pageSize: nextPageSize || pageSize,
       havePagination: true,
     });
   };
@@ -41,9 +52,9 @@ function WithdrawRequestPage() {
   const isAdmin = currentRole === UserType.HYRE;
   useEffect(() => {
     (async () => {
-      await fetchHandler({ currentPage: 1 });
+      await fetchHandler({ currentPage: page, pageSize });
     })();
-  }, [activeTab]);
+  }, [activeTab, page, pageSize]);
 
   const { isSmScreen } = useScreenSize();
   const AccountDetails = ({ withdraw }: { withdraw: IWithdraw }) => {
@@ -68,6 +79,13 @@ function WithdrawRequestPage() {
   };
 
   const TableColumns: ITableColumns<IWithdraw>[] = [
+    {
+      title: "S.N.",
+      hidden: isSmScreen,
+      render: (value, record, index) => {
+        return `${getSerialNumber(index, page)}.`;
+      },
+    },
     {
       title: "Date",
       hidden: isSmScreen,
@@ -250,7 +268,7 @@ function WithdrawRequestPage() {
   ];
   return (
     <PageTemplate backLink={getResponsiveBackLink()} title={"Withdraw Requests"}>
-      <div className={"flex flex-col gap-5"}>
+      <div className={"flex flex-col gap-5 h-full min-h-0"}>
         <div className={"flex justify-center"}>
           <MySegmented
             activeTab={activeTab}
@@ -273,21 +291,24 @@ function WithdrawRequestPage() {
           />
         </div>
 
-        <MyTable
-          pagination={{
-            currentPage,
-            totalDocs: lists?.totalDocs,
-            onChange: async (page) => {
-              await fetchHandler({
-                currentPage: page,
-              });
-            },
-          }}
-          hideHeader={isSmScreen}
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
+        <div className="flex-1 min-h-0 flex flex-col">
+          <MyTable
+            pagination={{
+              currentPage: page,
+              totalDocs: lists?.totalDocs,
+              pageSize,
+              pageSizeOptions: PAGE_SIZE_OPTIONS,
+              showSizeChanger: true,
+              onChange: async (page, nextPageSize) => {
+                setPagination(page, nextPageSize);
+              },
+            }}
+            hideHeader={isSmScreen}
+            isLoading={isLoading}
+            columns={TableColumns}
+            data={lists?.docs}
+          />
+        </div>
         <Outlet />
       </div>
     </PageTemplate>
