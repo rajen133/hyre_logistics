@@ -42,7 +42,7 @@ function RestrictedGroupPage() {
     createItemHandler,
     editItemHandler,
   } = useContext(RestrictedGroupContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -350,7 +350,7 @@ function RestrictedGroupPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Restricted Groups"}
       titleRightChildren={
         <div className="flex items-center gap-3">

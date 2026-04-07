@@ -1,20 +1,22 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { NavProfileContent, PageTemplate, PwaInstallModal } from "components";
 import { useAppContext } from "context";
-import { useAuthorization, usePWAInstallPrompt } from "hooks";
+import { useAuthorization, usePWAInstallPrompt, useQueryParams } from "hooks";
 import { NavLink, PageLinks } from "constant";
-import { useNavigate } from "react-router-dom";
+import { QueryNames } from "interfaces";
+import { useSearchParams } from "react-router-dom";
 import MoreSectionPanel from "../components/MoreSectionPanel";
 import { MORE_SECTION_CONFIGS, shouldUseNewMoreDesign } from "../constants/morePage";
-import type { MoreSection, MoreSectionItem } from "../constants/morePage";
+import type { MoreSection, MoreSectionItem, MoreSectionKey } from "../constants/morePage";
 
 function MorePage() {
   const { userDetails } = useAppContext();
   const { canAccess } = useAuthorization();
-  const navigate = useNavigate();
+  const { goToWithReturnUrl } = useQueryParams();
   const { promptInstall, canInstall, isInstalled } = usePWAInstallPrompt();
-  const [selectedSectionKey, setSelectedSectionKey] = useState(MORE_SECTION_CONFIGS[0]?.key);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isInstallModalOpen, setInstallModalOpen] = useState(false);
+  const selectedSectionKey = searchParams.get(QueryNames.TAB) as MoreSectionKey | null;
 
   const canShow = useCallback(
     (name: string) => {
@@ -44,10 +46,10 @@ function MorePage() {
         return;
       }
       if (item.path) {
-        navigate(item.path);
+        goToWithReturnUrl(item.path);
       }
     },
-    [canInstall, isInstalled, navigate]
+    [canInstall, goToWithReturnUrl, isInstalled]
   );
 
   const isNewDesignUser = shouldUseNewMoreDesign(userDetails?.userType);
@@ -64,10 +66,14 @@ function MorePage() {
       })).filter((section) => section.items.length > 0);
 
   useEffect(() => {
-    if (!sections.some((section) => section.key === selectedSectionKey) && sections[0]) {
-      setSelectedSectionKey(sections[0].key);
+    if (!sections[0]) return;
+
+    if (!selectedSectionKey || !sections.some((section) => section.key === selectedSectionKey)) {
+      const nextSearchParams = new URLSearchParams(searchParams);
+      nextSearchParams.set(QueryNames.TAB, sections[0].key);
+      setSearchParams(nextSearchParams, { replace: true });
     }
-  }, [sections, selectedSectionKey]);
+  }, [searchParams, sections, selectedSectionKey, setSearchParams]);
 
   if (!isNewDesignUser || sections.length === 0) {
     return (
@@ -103,7 +109,11 @@ function MorePage() {
                 <button
                   key={section.key}
                   type="button"
-                  onClick={() => setSelectedSectionKey(section.key)}
+                  onClick={() => {
+                    const nextSearchParams = new URLSearchParams(searchParams);
+                    nextSearchParams.set(QueryNames.TAB, section.key);
+                    setSearchParams(nextSearchParams);
+                  }}
                   className={`flex h-[60px] w-full items-center gap-4 rounded-[16px] border px-[16px] text-left transition-all ${
                     isActive
                       ? "border-[#C9DAFB] bg-[#F3F7FF] shadow-[0px_10px_30px_rgba(37,99,235,0.08)]"

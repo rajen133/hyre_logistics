@@ -59,6 +59,7 @@ export enum QueryNames {
   "EMAIL" = "email",
   "FROM" = "from",
   "TO" = "to",
+  TAB = "tab",
   "DESTINATION" = "destination",
   "SOURCE" = "source",
   "TOKEN" = "token",

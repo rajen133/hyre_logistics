@@ -1,10 +1,5 @@
 import { ParamsNames, QueryNames } from "interfaces";
-import {
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useScreenSize } from "./index";
 import { DEFAULT_FROM_DATE, DEFAULT_TO_DATE, PageLinks } from "constant";
 
@@ -22,14 +17,10 @@ function useQueryParams() {
   const status = query.get(QueryNames.STATUS);
 
   const getActivityPageLink = (id: string) => {
-    return isSmScreen
-      ? PageLinks.activity.details_new(id)
-      : PageLinks.activity.details(id);
+    return isSmScreen ? PageLinks.activity.details_new(id) : PageLinks.activity.details(id);
   };
   const getKycPageLink = (id: string) => {
-    return isSmScreen
-      ? PageLinks.kyc.details_new(id)
-      : PageLinks.kyc.details(id);
+    return isSmScreen ? PageLinks.kyc.details_new(id) : PageLinks.kyc.details(id);
   };
 
   const getResponsiveBackLink = () => {
@@ -37,9 +28,13 @@ function useQueryParams() {
   };
 
   const goToWithReturnUrl = (url: string) => {
+    const [pathname, existingSearch = ""] = url.split("?");
+    const nextQuery = new URLSearchParams(existingSearch);
+    nextQuery.set(QueryNames.RETURN_URL, `${location.pathname}${location.search}`);
+
     return navigate({
-      pathname: url,
-      search: `?${QueryNames.RETURN_URL}=${location.pathname}`,
+      pathname,
+      search: `?${nextQuery.toString()}`,
     });
   };
 
@@ -69,7 +64,7 @@ function useQueryParams() {
             activity: activity,
             order: order,
             thread: thread,
-          }),
+          })
     );
   };
   return {
