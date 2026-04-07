@@ -28,8 +28,8 @@ function VendorPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
-  const { goToWithReturnUrl, isActiveList } = useQueryParams();
   const { page, setPagination, resetPagination } = usePaginationQuery();
+  const { getResponsiveBackLink, goToWithReturnUrl, isActiveList } = useQueryParams();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -193,7 +193,7 @@ function VendorPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Vendor"}
       titleRightChildren={
         <div className="flex items-center gap-3">

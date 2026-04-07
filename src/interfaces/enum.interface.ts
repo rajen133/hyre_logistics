@@ -61,6 +61,7 @@ export enum QueryNames {
   "PAGE_SIZE" = "pageSize",
   "FROM" = "from",
   "TO" = "to",
+  TAB = "tab",
   "DESTINATION" = "destination",
   "SOURCE" = "source",
   "TOKEN" = "token",

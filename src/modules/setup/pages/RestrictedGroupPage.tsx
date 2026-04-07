@@ -23,7 +23,6 @@ import {
   QueryNames,
 } from "interfaces";
 import { RestrictedGroupContext } from "../context";
-import { PageLinks } from "constant";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { getIconsHandler, getSerialNumber } from "utils";
 
@@ -41,7 +40,6 @@ function RestrictedGroupPage() {
     createItemHandler,
     editItemHandler,
   } = useContext(RestrictedGroupContext);
-  const { isActiveList } = useQueryParams();
   const { page, setPagination, resetPagination } = usePaginationQuery({
     pageKey: "groupsPage",
     pageSizeKey: "groupsPageSize",
@@ -54,6 +52,7 @@ function RestrictedGroupPage() {
     pageKey: "restrictedItemPage",
     pageSizeKey: "restrictedItemPageSize",
   });
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -361,7 +360,7 @@ function RestrictedGroupPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Restricted Groups"}
       titleRightChildren={
         <div className="flex items-center gap-3">

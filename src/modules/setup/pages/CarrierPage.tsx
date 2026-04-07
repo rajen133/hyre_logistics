@@ -19,7 +19,7 @@ import { getSerialNumber } from "utils";
 function CarrierPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CarrierContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
   const { page, setPagination, resetPagination } = usePaginationQuery();
@@ -101,7 +101,7 @@ function CarrierPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Carrier"}
       titleRightChildren={
         <div className={"flex items-center gap-3"}>

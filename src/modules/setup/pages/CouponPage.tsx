@@ -12,7 +12,7 @@ function CouponPage() {
   const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CouponContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
   const { page, pageSize, setPagination, resetPagination } = usePaginationQuery({
     pageSizeOptions: PAGE_SIZE_OPTIONS,
@@ -140,7 +140,7 @@ function CouponPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Coupon"}
       titleRightChildren={
         <>
