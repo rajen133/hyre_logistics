@@ -504,7 +504,7 @@ export function ManageDocuments() {
 
       {open && pendingUploadFile && (
         <div className="flex flex-col items-center gap-3">
-          <div className="flex min-h-[138px] w-full max-w-[397px] flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-gray-300 p-4">
+          <div className="flex min-h-[138px] w-full max-w-[397px] flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-[#737070] p-4">
             <FileIcon />
             <span className="max-w-full break-all px-2 text-center text-xl text-gray-600 sm:max-w-[180px] sm:truncate">
               {pendingUploadFile.name}
