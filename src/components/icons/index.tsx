@@ -15,6 +15,7 @@ import CircleIcon from "./CircleIcon";
 import DocumentIcon from "./DocumentIcon";
 import PreviewIcon from "./PreviewIcon";
 import TickIcon from "./TickIcon";
+import FileIcon from "./FileIcon";
 
 export {
   TransitTimeIcon,
@@ -34,4 +35,5 @@ export {
   DocumentIcon,
   PreviewIcon,
   TickIcon,
+  FileIcon,
 };

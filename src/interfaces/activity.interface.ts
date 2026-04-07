@@ -7,7 +7,7 @@ import {
 } from "./orders.interface";
 import { IConsignee, IUser } from "./user.interface";
 import { IDeliveryType, IVendor } from "./cargo.interface";
-import { CountryType, PackageStatusEnum } from "./enum.interface";
+import { CountryType, PackageStatusEnum, MediaTypeEnum } from "./enum.interface";
 import { FITTab } from "constant";
 
 export interface IActivityTimeline {
@@ -58,7 +58,11 @@ export interface IOrder {
   timelineLog: IActivityTimeline[];
   invoice: IPackageInvoice;
   isFIT: boolean;
-  media: string[];
+  media?: {
+    mediaType: MediaTypeEnum;
+    documents: string[];
+    remarks: string;
+  }[];
   isDelivered: boolean;
   isReturned: boolean;
   isCancelled: boolean;

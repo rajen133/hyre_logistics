@@ -1,16 +1,114 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Upload } from "antd";
-import { DocumentIcon, MyButton, PreviewIcon, ViewFile, TickIcon } from "components";
+import { DocumentIcon, MyButton, PreviewIcon, ViewFile, TickIcon, FileIcon } from "components";
 import { AppIconType, IOrder } from "interfaces";
+import { MediaTypeEnum } from "interfaces/enum.interface";
 import { useFormikContext } from "formik";
 import { useApiManager } from "hooks";
 import { useAppContext } from "context";
 import { getIconsHandler } from "utils";
 import { Api } from "services";
 import { ApiUrl } from "constant";
-import { CloseOutlined } from "@ant-design/icons";
+import { CloseOutlined, DeleteOutlined } from "@ant-design/icons";
 
 type UploadToastState = "uploading" | "completed" | null;
+type OrderMediaItem = NonNullable<NonNullable<IOrder["media"]>[number]>;
+type LegacyMediaObject = Partial<OrderMediaItem> & {
+  mediaType?: MediaTypeEnum | string;
+  documents?: string[];
+  document?: string[];
+  remarks?: string;
+  [key: string]: any;
+};
+type LegacyMediaItem = OrderMediaItem | string | LegacyMediaObject;
+type MediaEntry = {
+  key: string;
+  mediaIndex: number;
+  documentIndex: number;
+};
+
+const COMPLETED_TOAST_DURATION = 3000;
+const DEFAULT_REMARKS = "";
+const DEFAULT_MEDIA_TYPE = ((MediaTypeEnum as unknown as Record<string, MediaTypeEnum>).DOCUMENT ||
+  Object.values(MediaTypeEnum)[0]) as MediaTypeEnum;
+
+const isImageFile = (file: File) =>
+  file.type.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name);
+
+const isMediaObject = (item: LegacyMediaItem): item is LegacyMediaObject =>
+  typeof item === "object" && item !== null && !Array.isArray(item);
+
+const getLegacyDocuments = (item: LegacyMediaObject) => {
+  const legacyDocument = item.document;
+  return Array.isArray(legacyDocument)
+    ? legacyDocument.filter((doc): doc is string => typeof doc === "string" && !!doc)
+    : [];
+};
+
+const getDefaultMediaType = (items: LegacyMediaItem[]) => {
+  const mediaType = items.find((item) => isMediaObject(item) && typeof item.mediaType === "string")
+    ?.mediaType;
+
+  return (mediaType as MediaTypeEnum) || DEFAULT_MEDIA_TYPE;
+};
+
+const normalizeMediaList = (items: LegacyMediaItem[]): OrderMediaItem[] => {
+  const defaultMediaType = getDefaultMediaType(items);
+
+  return items.reduce<OrderMediaItem[]>((acc, item) => {
+    if (typeof item === "string") {
+      acc.push({
+        mediaType: defaultMediaType,
+        documents: [item],
+        remarks: DEFAULT_REMARKS,
+      });
+      return acc;
+    }
+
+    const documents = Array.isArray(item.documents)
+      ? item.documents.filter((doc): doc is string => typeof doc === "string" && !!doc)
+      : getLegacyDocuments(item);
+
+    if (!documents.length) return acc;
+
+    acc.push({
+      ...item,
+      mediaType: (item.mediaType as MediaTypeEnum) || defaultMediaType,
+      documents,
+      remarks: item.remarks || DEFAULT_REMARKS,
+    } as OrderMediaItem);
+
+    return acc;
+  }, []);
+};
+
+const mediaListsMatch = (left: LegacyMediaItem[], right: OrderMediaItem[]) => {
+  if (left.length !== right.length) return false;
+
+  return left.every((item, index) => {
+    const normalizedItem = normalizeMediaList([item])[0];
+    const nextItem = right[index];
+
+    if (!normalizedItem || !nextItem) return false;
+
+    return (
+      normalizedItem.mediaType === nextItem.mediaType &&
+      normalizedItem.remarks === nextItem.remarks &&
+      normalizedItem.documents.length === nextItem.documents.length &&
+      normalizedItem.documents.every((doc, docIndex) => doc === nextItem.documents[docIndex])
+    );
+  });
+};
+
+const buildMediaEntries = (items: OrderMediaItem[]) =>
+  items.reduce<MediaEntry[]>((acc, item, mediaIndex) => {
+    item.documents.forEach((key, documentIndex) => {
+      if (!key) return;
+      acc.push({ key, mediaIndex, documentIndex });
+    });
+
+    return acc;
+  }, []);
 
 export function ManageDocuments() {
   const [open, setOpen] = useState(false);
@@ -23,7 +121,11 @@ export function ManageDocuments() {
   const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [editKey, setEditKey] = useState<string | null>(null);
   const [editFileName, setEditFileName] = useState("");
+  const [editFileExtension, setEditFileExtension] = useState("");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingFilePreview, setPendingFilePreview] = useState<string | null>(null);
+  const [deleteKey, setDeleteKey] = useState<string | null>(null);
+  const [renamedFiles, setRenamedFiles] = useState<Record<string, string>>({});
   const previewRef = useRef<HTMLDivElement>(null);
   const { values, setFieldValue } = useFormikContext<IOrder>();
   const { uploadFileHandler } = useApiManager();
@@ -31,12 +133,31 @@ export function ManageDocuments() {
   const {
     handler: { withLoading, setError },
   } = useAppContext();
-  const DeleteIcon = getIconsHandler(AppIconType.DELETE);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
 
   const isEdit = !!values?._id;
-  const mediaList = values?.media || [];
-  const hasFiles = mediaList.length > 0;
+  const rawMediaList = ((values?.media || []) as LegacyMediaItem[]).filter(Boolean);
+  const mediaList = normalizeMediaList(rawMediaList);
+  const mediaEntries = buildMediaEntries(mediaList);
+  const hasFiles = mediaEntries.length > 0;
+
+  useEffect(() => {
+    if (!pendingFile || !isImageFile(pendingFile)) {
+      setPendingFilePreview(null);
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(pendingFile);
+    setPendingFilePreview(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [pendingFile]);
+
+  useEffect(() => {
+    if (!rawMediaList.length) return;
+    if (mediaListsMatch(rawMediaList, mediaList)) return;
+    setFieldValue("media", mediaList);
+  }, [mediaList, rawMediaList, setFieldValue]);
 
   const handleSelectUploadFile = (file: File) => {
     setPendingUploadFile(file);
@@ -61,8 +182,22 @@ export function ManageDocuments() {
     clearInterval(progressRef.current!);
     setUploadProgress(100);
     setUploadToast("completed");
-    setTimeout(() => setUploadToast(null), 3000);
+    setTimeout(() => setUploadToast(null), COMPLETED_TOAST_DURATION);
   };
+
+  const createMediaItem = (key: string): OrderMediaItem => ({
+    mediaType: getDefaultMediaType(rawMediaList),
+    documents: [key],
+    remarks: DEFAULT_REMARKS,
+  });
+
+  const replaceMediaKey = (targetKey: string, nextKey: string) =>
+    mediaList.map((item) => ({
+      ...item,
+      documents: item.documents.map((documentKey) =>
+        documentKey === targetKey ? nextKey : documentKey
+      ),
+    }));
 
   const handleUpload = async () => {
     if (!pendingUploadFile) return;
@@ -76,10 +211,12 @@ export function ManageDocuments() {
       const key = await uploadFileHandler(file);
       if (isEdit) {
         const res: any = await putApi(ApiUrl.package.put_media(values._id, key), { key });
-        const updatedMedia = res?.data?.media || [...mediaList, key];
+        const updatedMedia = normalizeMediaList(
+          (res?.data?.media as LegacyMediaItem[]) || [...mediaList, createMediaItem(key)]
+        );
         await setFieldValue("media", updatedMedia);
       } else {
-        await setFieldValue("media", [...mediaList, key]);
+        await setFieldValue("media", [...mediaList, createMediaItem(key)]);
       }
       finishProgress();
     } catch (err: any) {
@@ -90,8 +227,14 @@ export function ManageDocuments() {
   };
 
   const handleEditOpen = (key: string) => {
+    const currentFileName = renamedFiles[key] || getFileName(key);
+    const lastDotIndex = currentFileName.lastIndexOf(".");
+
+    setOpen(false);
+    setPendingUploadFile(null);
     setEditKey(key);
-    setEditFileName(getFileName(key));
+    setEditFileName(lastDotIndex > 0 ? currentFileName.slice(0, lastDotIndex) : currentFileName);
+    setEditFileExtension(lastDotIndex > 0 ? currentFileName.slice(lastDotIndex) : "");
     setPendingFile(null);
   };
 
@@ -111,14 +254,25 @@ export function ManageDocuments() {
             const res: any = await putApi(ApiUrl.package.put_media(values._id, newKey), {
               key: newKey,
             });
-            const updatedMedia =
-              res?.data?.media || mediaList.map((k) => (k === editKey ? newKey : k));
+            const updatedMedia = normalizeMediaList(
+              (res?.data?.media as LegacyMediaItem[]) || replaceMediaKey(editKey, newKey)
+            );
             await setFieldValue("media", updatedMedia);
           } else {
-            setFieldValue(
-              "media",
-              mediaList.map((k) => (k === editKey ? newKey : k))
-            );
+            await setFieldValue("media", replaceMediaKey(editKey, newKey));
+          }
+          setRenamedFiles((prev) => {
+            const next = { ...prev };
+            delete next[editKey];
+            return next;
+          });
+        } else {
+          const trimmedFileName = editFileName.trim();
+          if (trimmedFileName) {
+            setRenamedFiles((prev) => ({
+              ...prev,
+              [editKey]: `${trimmedFileName}${editFileExtension}`,
+            }));
           }
         }
         setEditKey(null);
@@ -135,9 +289,19 @@ export function ManageDocuments() {
         if (isEdit) {
           await deleteApi(ApiUrl.package.delete_media(values._id, key));
         }
-        setFieldValue(
+        setRenamedFiles((prev) => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+        await setFieldValue(
           "media",
-          mediaList.filter((k) => k !== key)
+          mediaList
+            .map((item) => ({
+              ...item,
+              documents: item.documents.filter((documentKey) => documentKey !== key),
+            }))
+            .filter((item) => item.documents.length > 0)
         );
       });
     } catch (err: any) {
@@ -145,7 +309,14 @@ export function ManageDocuments() {
     }
   };
 
+  const handleDeleteConfirm = async () => {
+    if (!deleteKey) return;
+    await handleDelete(deleteKey);
+    setDeleteKey(null);
+  };
+
   const getFileName = (key: string) => key.split("/").pop() || key;
+  const getDisplayFileName = (key: string) => renamedFiles[key] || getFileName(key);
 
   const handlePreview = (key: string) => {
     setPreviewKey(key);
@@ -155,26 +326,24 @@ export function ManageDocuments() {
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      {/* File list */}
+    <div className="relative flex w-full flex-col gap-2">
       {hasFiles && (
         <div className="flex flex-col gap-2">
-          {mediaList.map((key, index) => (
+          {mediaEntries.map(({ key }, index) => (
             <div key={index} className="flex flex-col gap-2">
-              {/* File row */}
-              <div className="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border-b-2 border-gray-300">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex flex-col gap-3 rounded-xl border-b-2 border-gray-300 bg-white px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
-                    className="text-gray-400 shrink-0 cursor-pointer hover:text-gray-700"
+                    className="cursor-pointer shrink-0 text-gray-400 hover:text-gray-700"
                     onClick={() => handlePreview(key)}
                   >
                     <PreviewIcon />
                   </span>
-                  <span className="text-sm font-medium text-gray-700 truncate">
-                    {getFileName(key)}
+                  <span className="min-w-0 break-all text-sm font-medium text-black sm:truncate">
+                    {getDisplayFileName(key)}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex shrink-0 items-center gap-3 self-end sm:self-auto">
                   <span
                     className="cursor-pointer text-sm text-gray-600 hover:text-gray-900"
                     onClick={() => handleEditOpen(key)}
@@ -182,31 +351,33 @@ export function ManageDocuments() {
                     <EditIcon />
                   </span>
                   <span
-                    onClick={() => handleDelete(key)}
+                    onClick={() => {
+                      setOpen(false);
+                      setPendingUploadFile(null);
+                      setEditKey(null);
+                      setPendingFile(null);
+                      setDeleteKey(key);
+                    }}
                     className="cursor-pointer text-sm text-gray-600 hover:text-red-700"
                   >
-                    <DeleteIcon />
+                    <DeleteOutlined />
                   </span>
                 </div>
               </div>
 
-              {/* Edit container */}
               {editKey === key && (
                 <>
-                  <div className="w-96 h-36 rounded-md p-1 border-2 border-gray-300 opacity-100 flex items-center justify-center">
+                  <div className="flex min-h-36 w-full max-w-96 self-center items-center justify-center rounded-md border-2 border-[#737070] p-1 opacity-100">
                     <Upload showUploadList={false} beforeUpload={handleSelectNewFile}>
-                      <div
-                        className="flex flex-col items-center justify-center gap-1 border-2 border-dashed border-black bg-[#E9E9E9] rounded-sm cursor-pointer"
-                        style={{ width: 114, height: 127 }}
-                      >
+                      <div className="flex min-h-[127px] w-full max-w-[114px] cursor-pointer flex-col items-center justify-center gap-4 rounded-sm border border-dashed border-black bg-[#E9E9E9] p-4">
                         {pendingFile ? (
                           <>
                             <img
-                              src={URL.createObjectURL(pendingFile)}
+                              src={pendingFilePreview || URL.createObjectURL(pendingFile)}
                               alt="new-file"
                               className="max-h-12 max-w-[100px] object-contain"
                             />
-                            <span className="text-xs text-gray-500 truncate max-w-[100px]">
+                            <span className="max-w-[100px] truncate text-sm text-[#7D7D7D]">
                               {pendingFile.name}
                             </span>
                           </>
@@ -217,19 +388,26 @@ export function ManageDocuments() {
                               canPreview={false}
                               className="max-h-12 max-w-[100px] object-contain"
                             />
-                            <input
-                              type="text"
-                              value={editFileName}
-                              onChange={(e) => setEditFileName(e.target.value)}
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-xs text-gray-600 text-center bg-transparent outline-none w-[100px] truncate"
-                            />
+                            <div className="flex items-center justify-center gap-0">
+                              <input
+                                type="text"
+                                value={editFileName}
+                                onChange={(e) => setEditFileName(e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                className="w-[100px] truncate border-none bg-transparent text-center text-xs text-gray-600 outline-none ring-0 shadow-none focus:border-none focus:outline-none focus:ring-0 focus:shadow-none -mr-7"
+                              />
+                              {!!editFileExtension && (
+                                <span className="whitespace-nowrap text-xs text-gray-600">
+                                  {editFileExtension}
+                                </span>
+                              )}
+                            </div>
                           </>
                         )}
                       </div>
                     </Upload>
                   </div>
-                  <div className="flex items-center gap-14 self-center">
+                  <div className="flex w-full flex-wrap items-center justify-center gap-4 self-center sm:gap-14">
                     <MyButton
                       name="Cancel"
                       variant="outlined"
@@ -237,6 +415,7 @@ export function ManageDocuments() {
                         setEditKey(null);
                         setPendingFile(null);
                       }}
+                      className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
                     />
                     <MyButton
                       name={pendingFile ? "Upload" : "Edit"}
@@ -248,60 +427,88 @@ export function ManageDocuments() {
                   </div>
                 </>
               )}
+              {deleteKey === key && (
+                <div className="flex w-full max-w-[345px] flex-col gap-6 self-center rounded-[16px] border-2 border-black bg-white px-4 pt-2 pb-3 text-center">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-base font-medium leading-none tracking-normal text-center text-black/80">
+                      Are you sure you want to delete
+                    </span>
+                    <span className="text-base font-medium leading-none tracking-normal text-center text-black/80">
+                      {getDisplayFileName(deleteKey)}?
+                    </span>
+                  </div>
+                  <div className="mx-auto flex w-full max-w-[220px] items-center justify-between gap-4 sm:max-w-[174px] sm:gap-14">
+                    <button
+                      type="button"
+                      onClick={() => setDeleteKey(null)}
+                      className="flex h-[27px] w-[59.5px] items-center justify-center rounded-lg border-2 border-black bg-white px-2 py-1 text-base leading-none text-black/80"
+                    >
+                      No
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDeleteConfirm}
+                      className="flex h-[27px] w-[59.5px] items-center justify-center rounded-lg border-2 border-black bg-black px-2 py-1 text-base leading-none !text-white"
+                    >
+                      Yes
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
       )}
 
-      {/* Add new / Add new document button */}
       {!open && (
         <MyButton
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setEditKey(null);
+            setPendingFile(null);
+            setOpen(true);
+          }}
           iconType={AppIconType.ADD}
           variant="text"
           color="blue"
           name={hasFiles ? "Add new" : "Add new document"}
+          className={
+            hasFiles
+              ? "!w-fit self-center !bg-[#E6F4FF] px-3 mt-3 transition-colors hover:!bg-[#BAE0FF] hover:!text-[#0958D9]"
+              : ""
+          }
         />
       )}
 
-      {/* Step 1: DocumentIcon drop area — shown when open and no file selected yet */}
       {open && !pendingUploadFile && (
-        <Upload showUploadList={false} beforeUpload={handleSelectUploadFile}>
-          <DocumentIcon className="cursor-pointer" />
-        </Upload>
+        <div className="flex flex-col items-center gap-3">
+          <Upload
+            showUploadList={false}
+            beforeUpload={handleSelectUploadFile}
+            className="flex items-center justify-center"
+          >
+            <DocumentIcon className="h-auto w-full max-w-[320px] cursor-pointer" />
+          </Upload>
+          <MyButton
+            name="Cancel"
+            variant="outlined"
+            onClick={() => {
+              setOpen(false);
+              setPendingUploadFile(null);
+            }}
+            className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
+          />
+        </div>
       )}
 
-      {/* Step 2: Preview interface — shown after file is selected */}
       {open && pendingUploadFile && (
         <div className="flex flex-col items-center gap-3">
-          <div className="w-full max-w-[397px] min-h-[138px] rounded-lg p-4 border-2 border-dashed border-gray-300 flex flex-col gap-4 items-center justify-center">
-            <svg
-              width="36"
-              height="36"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"
-                stroke="#6B7280"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <polyline
-                points="14 2 14 8 20 8"
-                stroke="#6B7280"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-sm text-gray-700 truncate max-w-[180px] px-2 text-center">
+          <div className="flex min-h-[138px] w-full max-w-[397px] flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-gray-300 p-4">
+            <FileIcon />
+            <span className="max-w-full break-all px-2 text-center text-xl text-gray-600 sm:max-w-[180px] sm:truncate">
               {pendingUploadFile.name}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center justify-center gap-4 sm:gap-14">
             <MyButton
               name="Cancel"
               variant="outlined"
@@ -309,6 +516,7 @@ export function ManageDocuments() {
                 setOpen(false);
                 setPendingUploadFile(null);
               }}
+              className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
             />
             <MyButton
               name="Upload"
@@ -321,58 +529,73 @@ export function ManageDocuments() {
         </div>
       )}
 
-      {/* Upload Toast */}
       {uploadToast && (
-        <div className="fixed right-24 top-1/2 -translate-y-1/2 z-50 w-full max-w-[397px] min-h-[112px] rounded-lg p-2 flex flex-col gap-3 border-l-[8px] border-[#51AD5C] bg-white overflow-hidden shadow-[3px_4px_5.6px_0px_#00000026,0px_-4px_5.6px_0px_#00000026]">
+        <div
+          className={`absolute left-1/2 top-1/2 z-50 flex w-[calc(100%-1rem)] max-w-[397px] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-hidden rounded-lg bg-white shadow-[3px_4px_5.6px_0px_#00000026,0px_-4px_5.6px_0px_#00000026] ${
+            uploadToast === "completed" ? "border-l-[8px] border-[#51AD5C]" : ""
+          }`}
+        >
           {uploadToast === "uploading" && (
-            <div className="bg-white">
-              <div className="bg-blue-100 px-4 py-2">
-                <span className="text-blue-600 font-semibold text-xl">Uploading your file</span>
-              </div>
-              <div className="px-4 py-3 flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-green-700 truncate max-w-[160px]">
-                    {uploadingFileName}
+            <div className="h-[112px] w-full overflow-hidden rounded-lg bg-white shadow-[3px_4px_5.6px_0px_#00000026,0px_-4px_5.6px_0px_#00000026]">
+              <div className="flex h-full flex-col">
+                <div className="bg-[#DCEBFF] px-4 py-2">
+                  <span className="text-xl font-medium leading-7 text-[#0781FF]">
+                    Uploading your file
                   </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl text-green-600">{uploadProgress}% completed</span>
-                    <button
-                      onClick={() => {
-                        clearInterval(progressRef.current!);
-                        setUploadToast(null);
-                      }}
-                      className="w-8 h-8 top-5 left-[349px]bg-[#EEEEEE] shadow-[0px_1px_4px_0px_#00000040] rounded-full"
-                    >
-                      <CloseOutlined />
-                    </button>
+                </div>
+                <div className="flex flex-1 flex-col justify-between px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 flex-col gap-3">
+                      <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                        <span className="min-w-0 flex-1 break-all text-sm text-[#656565] sm:truncate">
+                          {uploadingFileName}
+                        </span>
+                        <div className="shrink-0 text-left text-[12px] leading-4 text-[#656161] sm:text-right">
+                          <div>{uploadProgress}% completed</div>
+                          <div className="ml-2">
+                            {(((uploadProgress / 100) * uploadingFileSize) / 1024 / 1024).toFixed(
+                              1
+                            )}
+                            MB/
+                            {(uploadingFileSize / 1024 / 1024).toFixed(1)}MB
+                          </div>
+                        </div>
+                      </div>
+                      <div className="h-[5px] w-full rounded-full bg-[#D9D9D9]">
+                        <div
+                          className="h-[5px] rounded-full bg-[#51AD5C] transition-all duration-300"
+                          style={{ width: `${uploadProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                    <div className="shrink-0 self-start">
+                      <button
+                        onClick={() => {
+                          clearInterval(progressRef.current!);
+                          setUploadToast(null);
+                        }}
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EEEEEE] text-[#555555] shadow-[0px_1px_4px_0px_#00000040]"
+                      >
+                        <CloseOutlined />
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <div className="w-full h-1.5 bg-gray-200 rounded-full">
-                  <div
-                    className="h-1.5 bg-green-500 rounded-full transition-all duration-300"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
-                </div>
-                <span className="text-xs text-gray-400">
-                  {(((uploadProgress / 100) * uploadingFileSize) / 1024 / 1024).toFixed(1)}MB /
-                  {(uploadingFileSize / 1024 / 1024).toFixed(1)}MB
-                </span>
               </div>
             </div>
           )}
           {uploadToast === "completed" && (
-            <div className="bg-white px-4 py-4 flex flex-col gap-1">
-              <div className="flex items-center gap-2">
+            <div className="flex min-h-[112px] w-full flex-col gap-1 bg-white px-4 py-4">
+              <div className="flex items-center gap-3">
                 <TickIcon />
-                <span className="text-green-600 font-semibold text-sm">Upload Completed</span>
+                <span className="text-xl font-semibold text-green-600">Upload Completed</span>
               </div>
-              <span className="text-gray-500 text-sm">The file has been uploaded!</span>
+              <span className="text-sm text-gray-500">The file has been uploaded!</span>
             </div>
           )}
         </div>
       )}
 
-      {/* Hidden ViewFile for Ant Design built-in preview */}
       {previewKey && (
         <div ref={previewRef} className="hidden">
           <ViewFile name={[previewKey]} canPreview={true} />
