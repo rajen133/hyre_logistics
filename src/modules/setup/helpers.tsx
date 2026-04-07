@@ -5,6 +5,8 @@ import {
   IBadge,
   ICommodity,
   ICoupon,
+  IDeliveryLocation,
+  DeliveryLocationTypeEnum,
   IDeliveryType,
   ISetting,
   IUserFormValues,
@@ -42,6 +44,59 @@ export const CommodityFormik = {
   },
   validationSchema: yup.object().shape({
     name: yup.string().required(" "),
+  }),
+};
+export const DeliveryLocationFormik = {
+  initialValue: (values?: Partial<IDeliveryLocation>) => {
+    return {
+      ...(values?._id ? { _id: values?._id } : {}),
+      name:
+        values?.nodeType === DeliveryLocationTypeEnum.COUNTRY
+          ? values?.country || values?.name || ""
+          : values?.name || "",
+      description: values?.description || "",
+      parent:
+        typeof values?.parent === "object" ? values?.parent?._id : values?.parent ?? undefined,
+      country:
+        values?.country ||
+        (values?.resolvedHierarchy?.country?.country ??
+          values?.resolvedHierarchy?.country?.name ??
+          undefined),
+      nodeType: values?.nodeType || DeliveryLocationTypeEnum.COUNTRY,
+      polygonJson: "",
+    };
+  },
+  validationSchema: yup.object().shape({
+    nodeType: yup
+      .mixed<DeliveryLocationTypeEnum>()
+      .oneOf(Object.values(DeliveryLocationTypeEnum))
+      .required(" "),
+    country: yup.string().when("nodeType", {
+      is: DeliveryLocationTypeEnum.COUNTRY,
+      then: (schema) => schema.required(" "),
+      otherwise: (schema) => schema.optional(),
+    }),
+    parent: yup.string().when("nodeType", {
+      is: (value: DeliveryLocationTypeEnum) => value !== DeliveryLocationTypeEnum.COUNTRY,
+      then: (schema) => schema.required(" "),
+      otherwise: (schema) => schema.optional(),
+    }),
+    name: yup.string().when("nodeType", {
+      is: (value: DeliveryLocationTypeEnum) => value !== DeliveryLocationTypeEnum.COUNTRY,
+      then: (schema) => schema.required(" "),
+      otherwise: (schema) => schema.optional(),
+    }),
+    polygonJson: yup
+      .string()
+      .test("polygon-json", "Polygon JSON must be a valid GeoJSON Polygon object", (value) => {
+        if (!value?.trim()) return true;
+        try {
+          const parsed = JSON.parse(value);
+          return parsed?.type === "Polygon" && Array.isArray(parsed?.coordinates);
+        } catch {
+          return false;
+        }
+      }),
   }),
 };
 export const SettingForm = {

@@ -30,6 +30,14 @@ export const PageLinks = {
     create: "/setup/commodity/create",
     edit: (id: string) => `/setup/commodity/edit/${id}`,
   },
+  deliveryLocation: {
+    list: "/setup/location",
+    regions: (countryId: string) => `/setup/location/${countryId}/regions`,
+    subZones: (countryId: string, regionId: string) =>
+      `/setup/location/${countryId}/regions/${regionId}/sub-zones`,
+    create: "/setup/location/create",
+    edit: (id: string) => `/setup/location/edit/${id}`,
+  },
   restrictedGroups: {
     list: "/setup/restricted-groups",
   },

@@ -188,10 +188,27 @@ function MyInput({
             className={props?.className || "bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
-            autoSize={props?.autoSize}
+            autoSize={
+              props?.autoSize || (props?.showCount ? { minRows: 2, maxRows: 4 } : undefined)
+            }
             variant={variant}
             placeholder={props?.placeholder}
             maxLength={props?.maxLength || 1000}
+            style={{
+              resize: "none",
+              ...(props?.style || {}),
+            }}
+            showCount={
+              props?.showCount
+                ? {
+                    formatter: ({ count, maxLength }) => (
+                      <span className="text-[11px] text-[#98a2b3]">
+                        {count || 0}/{maxLength || 0}
+                      </span>
+                    ),
+                  }
+                : false
+            }
             onChange={(e) => handleChange(e.target.value)}
           />
         );

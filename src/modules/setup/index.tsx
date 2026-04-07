@@ -16,6 +16,10 @@ import {
   CustomerPage,
   CommodityPage,
   EditCommodityPage,
+  DeliveryLocationPage,
+  DeliveryLocationRegionPage,
+  DeliveryLocationSubZonePage,
+  EditDeliveryLocationPage,
   EditSettingPage,
   RestrictedGroupPage,
 } from "./pages";
@@ -181,6 +185,48 @@ function Index() {
           element={
             <AccessComponent accessBy={[UserType.HYRE]}>
               <EditCommodityPage />
+            </AccessComponent>
+          }
+        />
+      </Route>
+      <Route path="location">
+        <Route
+          path={""}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <DeliveryLocationPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={`:${"countryId"}/regions`}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <DeliveryLocationRegionPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={`:${"countryId"}/regions/:${"regionId"}/sub-zones`}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <DeliveryLocationSubZonePage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={"create"}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditDeliveryLocationPage />
+            </AccessComponent>
+          }
+        />
+        <Route
+          path={`edit/:${ParamsNames.ID}`}
+          element={
+            <AccessComponent accessBy={[UserType.HYRE]}>
+              <EditDeliveryLocationPage />
             </AccessComponent>
           }
         />

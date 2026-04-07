@@ -348,3 +348,9 @@ export enum CountryType {
   "ZAMBIA" = "ZAMBIA",
   "ZIMBABWE" = "ZIMBABWE",
 }
+
+export enum DeliveryLocationTypeEnum {
+  COUNTRY = "COUNTRY",
+  REGION = "REGION",
+  SUB_ZONE = "SUB_ZONE",
+}

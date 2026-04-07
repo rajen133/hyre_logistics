@@ -28,23 +28,27 @@ function UseContextData() {
       const hideLoading = query?.savePrevState;
       try {
         !hideLoading && setLoading(true);
+        const { havePagination, savePrevState, ...restQuery } = query || {};
         const res = await getApi(url, {
-          ...query,
-          ...(query?.havePagination
+          ...restQuery,
+          ...(havePagination
             ? {
-                pageSize: query?.pageSize || PAGE_SIZE,
-                page: query?.page || 1,
+                pageSize: restQuery?.pageSize || PAGE_SIZE,
+                page: restQuery?.page || 1,
               }
             : {}),
         });
 
-        setCurrentPage((e) => query?.page || 1);
+        setCurrentPage((e) => (havePagination ? Number(restQuery?.page || 1) : 1));
         setLists((e) => {
-          if (!e || !query?.savePrevState) {
+          if (!e || !savePrevState) {
             return res?.data;
           } else {
-            e?.docs?.push(...res?.data?.docs);
-            return e;
+            return {
+              ...e,
+              ...res?.data,
+              docs: [...(e?.docs || []), ...(res?.data?.docs || [])],
+            };
           }
         });
       } catch (err) {
