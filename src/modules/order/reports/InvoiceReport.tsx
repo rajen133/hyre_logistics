@@ -5,13 +5,14 @@ import moment from "moment";
 import { useReactToPrint } from "react-to-print";
 import { toWords } from "number-to-words";
 import { getAddressHandler, getPhoneWithCountryCode } from "utils";
-import { FloatButton } from "antd";
+import { FloatButton, Switch } from "antd";
 import { FileExcelOutlined } from "@ant-design/icons";
 import { handleExcelExport } from "./exportExcelInvoice";
 
 function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [showPackageLabelInInvoice, setShowPackageLabelInInvoice] = useState(true);
   const reactToPrintFn = useReactToPrint({
     contentRef,
   });
@@ -53,6 +54,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
       invoiceDetails,
       order,
       packageInfo,
+      showPackageLabelInInvoice,
     });
   };
 
@@ -69,7 +71,11 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
     <MyModal title={""} width={"700px"} onCancel={() => onClose()}>
       <div>
         {excelButton}
-        <div className={"flex justify-end mt-5"}>
+        <div className={"flex justify-end items-center gap-3 mt-5"}>
+          <div className="flex items-center gap-2 text-sm">
+            <span>Show Label</span>
+            <Switch checked={showPackageLabelInInvoice} onChange={setShowPackageLabelInInvoice} />
+          </div>
           <MyButton
             size={"small"}
             variant={"outlined"}
@@ -147,9 +153,10 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
                 {Object.keys(packageInfo?.items)?.map((value, index) => {
                   const details: IPackageInvoiceItem[] = packageInfo?.items?.[value];
                   const boxDescription = packageDescriptionByBoxNumber.get(Number(value));
-                  const boxLabel = boxDescription
-                    ? `BOX NO ${value} - ${boxDescription}`
-                    : `BOX NO ${value}`;
+                  const boxLabel =
+                    showPackageLabelInInvoice && boxDescription
+                      ? `BOX NO ${value} - ${boxDescription}`
+                      : `BOX NO ${value}`;
                   return (
                     <>
                       <tr key={index + "box"} className="">

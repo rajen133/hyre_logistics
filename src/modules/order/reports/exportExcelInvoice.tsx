@@ -16,11 +16,13 @@ export const handleExcelExport = async ({
   invoiceDetails,
   order,
   packageInfo,
+  showPackageLabelInInvoice = true,
 }: {
   setIsExporting: (val: boolean) => void;
   invoiceDetails?: IPackageInvoice | null;
   order?: IOrder | null;
   packageInfo: PackageInfo;
+  showPackageLabelInInvoice?: boolean;
 }) => {
   try {
     setIsExporting(true);
@@ -216,7 +218,10 @@ export const handleExcelExport = async ({
       const details = packageInfo.items[boxNo] || [];
       if (!details.length) continue;
       const boxDescription = packageDescriptionByBoxNumber.get(boxNo);
-      const boxLabel = boxDescription ? `BOX NO ${boxNo} - ${boxDescription}` : `BOX NO ${boxNo}`;
+      const boxLabel =
+        showPackageLabelInInvoice && boxDescription
+          ? `BOX NO ${boxNo} - ${boxDescription}`
+          : `BOX NO ${boxNo}`;
 
       // BOX row (merged)
       merge(`A${r}`, `G${r}`);
