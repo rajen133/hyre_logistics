@@ -140,6 +140,13 @@ export enum PackageStatusEnum {
   CANCELLED = "CANCELLED", // 21. Shipment cancelled
 }
 
+//
+export enum MediaTypeEnum {
+  INVOICE = "INVOICE",
+  CUSTOMER_ID = "CUSTOMER_ID",
+  DOCUMENT = "DOCUMENT",
+}
+
 export enum CountryType {
   "AFGHANISTAN" = "AFGHANISTAN",
   "ALBANIA" = "ALBANIA",

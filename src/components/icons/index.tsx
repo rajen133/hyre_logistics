@@ -12,6 +12,10 @@ import DiversionArrow from "./DiversionArrow";
 import LocationIcon from "./LocationIcon";
 import PackageBox from "./PackageBox";
 import CircleIcon from "./CircleIcon";
+import DocumentIcon from "./DocumentIcon";
+import PreviewIcon from "./PreviewIcon";
+import TickIcon from "./TickIcon";
+import FileIcon from "./FileIcon";
 
 export {
   TransitTimeIcon,
@@ -28,4 +32,8 @@ export {
   LocationIcon,
   PackageBox,
   CircleIcon,
+  DocumentIcon,
+  PreviewIcon,
+  TickIcon,
+  FileIcon,
 };
