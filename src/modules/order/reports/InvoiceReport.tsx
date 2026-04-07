@@ -17,6 +17,12 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
   });
 
   const invoiceDetails = order?.invoice;
+  const packageDescriptionByBoxNumber = new Map(
+    (order?.itemsVendor || []).map((item) => [
+      Number(item?.serialNumber),
+      item?.description?.trim() || "",
+    ])
+  );
 
   const packageInfo = (() => {
     let totalWeight = 0;
@@ -140,11 +146,15 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
               <tbody>
                 {Object.keys(packageInfo?.items)?.map((value, index) => {
                   const details: IPackageInvoiceItem[] = packageInfo?.items?.[value];
+                  const boxDescription = packageDescriptionByBoxNumber.get(Number(value));
+                  const boxLabel = boxDescription
+                    ? `BOX NO ${value} - ${boxDescription}`
+                    : `BOX NO ${value}`;
                   return (
                     <>
                       <tr key={index + "box"} className="">
                         <td colSpan={7} className="border text-center p-2 font-bold">
-                          BOX NO {value}
+                          {boxLabel}
                         </td>
                       </tr>
                       {details?.map((invoiceItem, iKey) => {
