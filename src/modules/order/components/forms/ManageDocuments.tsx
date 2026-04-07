@@ -46,10 +46,11 @@ const getLegacyDocuments = (item: LegacyMediaObject) => {
 };
 
 const getDefaultMediaType = (items: LegacyMediaItem[]) => {
-  const mediaType = items.find((item) => isMediaObject(item) && typeof item.mediaType === "string")
-    ?.mediaType;
+  const matchedItem = items.find(
+    (item): item is LegacyMediaObject => isMediaObject(item) && typeof item.mediaType === "string"
+  );
 
-  return (mediaType as MediaTypeEnum) || DEFAULT_MEDIA_TYPE;
+  return (matchedItem?.mediaType as MediaTypeEnum) || DEFAULT_MEDIA_TYPE;
 };
 
 const normalizeMediaList = (items: LegacyMediaItem[]): OrderMediaItem[] => {
@@ -61,7 +62,7 @@ const normalizeMediaList = (items: LegacyMediaItem[]): OrderMediaItem[] => {
         mediaType: defaultMediaType,
         documents: [item],
         remarks: DEFAULT_REMARKS,
-      });
+      } as OrderMediaItem);
       return acc;
     }
 
@@ -185,11 +186,12 @@ export function ManageDocuments() {
     setTimeout(() => setUploadToast(null), COMPLETED_TOAST_DURATION);
   };
 
-  const createMediaItem = (key: string): OrderMediaItem => ({
-    mediaType: getDefaultMediaType(rawMediaList),
-    documents: [key],
-    remarks: DEFAULT_REMARKS,
-  });
+  const createMediaItem = (key: string): OrderMediaItem =>
+    ({
+      mediaType: getDefaultMediaType(rawMediaList),
+      documents: [key],
+      remarks: DEFAULT_REMARKS,
+    }) as OrderMediaItem;
 
   const replaceMediaKey = (targetKey: string, nextKey: string) =>
     mediaList.map((item) => ({
