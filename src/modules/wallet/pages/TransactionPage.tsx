@@ -9,15 +9,19 @@ import { usePaginationQuery, useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, commaSeparator } from "utils";
 
 function TransactionPage() {
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler } = useContext(TransactionContext);
   const navigate = useNavigate();
   const { from, to } = useQueryParams();
-  const { page, setPagination } = usePaginationQuery();
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
 
-  const fetchHandler = async ({ page }: { page: number }) => {
+  const fetchHandler = async ({ page, pageSize }: { page: number; pageSize: number }) => {
     await getListHandler({
       havePagination: true,
       page,
+      pageSize,
       startDate: from,
       endDate: to,
     });
@@ -25,9 +29,9 @@ function TransactionPage() {
 
   useEffect(() => {
     (async () => {
-      await fetchHandler({ page });
+      await fetchHandler({ page, pageSize });
     })();
-  }, [from, to, page]);
+  }, [from, to, page, pageSize]);
 
   const { getResponsiveBackLink } = useQueryParams();
   const { isSmScreen } = useScreenSize();
@@ -90,8 +94,11 @@ function TransactionPage() {
               pagination={{
                 currentPage: page,
                 totalDocs: lists?.totalDocs,
-                onChange: async (page, pageSize) => {
-                  setPagination(page, pageSize);
+                pageSize,
+                pageSizeOptions: PAGE_SIZE_OPTIONS,
+                showSizeChanger: true,
+                onChange: (page, nextPageSize) => {
+                  handlePaginationChange(page, nextPageSize);
                 },
               }}
               isLoading={isLoading}

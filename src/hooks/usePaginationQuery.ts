@@ -34,11 +34,18 @@ function usePaginationQuery({
     });
   };
 
+  const handlePaginationChange = (nextPage: number, nextPageSize: number = pageSize) => {
+    const normalizedPageSize = pageSizeOptions.includes(nextPageSize) ? nextPageSize : pageSize;
+    const normalizedPage = normalizedPageSize !== pageSize ? defaultPage : nextPage;
+    setPagination(normalizedPage, normalizedPageSize);
+  };
+
   const resetPagination = (nextPageSize: number = pageSize) => {
     setPagination(defaultPage, nextPageSize);
   };
 
   return {
+    handlePaginationChange,
     page,
     pageSize,
     pageSizeOptions,

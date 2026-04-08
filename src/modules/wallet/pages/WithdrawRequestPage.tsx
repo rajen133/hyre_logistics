@@ -30,7 +30,7 @@ function WithdrawRequestPage() {
   const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler } = useContext(WithdrawContext);
   const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(GeneralStatusEnum.PENDING);
-  const { page, pageSize, setPagination, resetPagination } = usePaginationQuery({
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
     pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
   const { getResponsiveBackLink } = useQueryParams();
@@ -83,7 +83,7 @@ function WithdrawRequestPage() {
       title: "S.N.",
       hidden: isSmScreen,
       render: (value, record, index) => {
-        return `${getSerialNumber(index, page)}.`;
+        return `${getSerialNumber(index, page, pageSize)}.`;
       },
     },
     {
@@ -299,8 +299,8 @@ function WithdrawRequestPage() {
               pageSize,
               pageSizeOptions: PAGE_SIZE_OPTIONS,
               showSizeChanger: true,
-              onChange: async (page, nextPageSize) => {
-                setPagination(page, nextPageSize);
+              onChange: (page, nextPageSize) => {
+                handlePaginationChange(page, nextPageSize);
               },
             }}
             hideHeader={isSmScreen}

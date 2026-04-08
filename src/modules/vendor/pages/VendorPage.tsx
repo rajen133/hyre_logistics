@@ -24,12 +24,15 @@ import { APP_DOMAIN_SUFFIX } from "configs";
 import { getSerialNumber } from "utils";
 
 function VendorPage() {
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
   const { goToWithReturnUrl, isActiveList } = useQueryParams();
-  const { page, setPagination, resetPagination } = usePaginationQuery();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -49,26 +52,32 @@ function VendorPage() {
     return SLUG_REGEX.test(domainSlug.trim().toLowerCase());
   }, [domainSlug]);
 
-  const fetchHandler = async (page = 1, search = searchValue, status = isActiveList) => {
+  const fetchHandler = async (
+    page = 1,
+    search = searchValue,
+    status = isActiveList,
+    nextPageSize: number = pageSize
+  ) => {
     console.log("Fetch status: ", status);
     await getListHandler({
       toggleStatus: status ? "on" : "off",
       search: search || undefined,
       page,
+      pageSize: nextPageSize,
       havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler(page, searchValue, isActiveList);
+      await fetchHandler(page, searchValue, isActiveList, pageSize);
     })();
-  }, [isActiveList, page]);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IVendor>[] = [
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${getSerialNumber(index, page)}.`;
+        return `${getSerialNumber(index, page, pageSize)}.`;
       },
     },
     {
@@ -227,8 +236,11 @@ function VendorPage() {
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,
-            onChange: async (page, pageSize) => {
-              setPagination(page, pageSize);
+            pageSize,
+            pageSizeOptions: PAGE_SIZE_OPTIONS,
+            showSizeChanger: true,
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
             },
           }}
           onRowClickHandler={(data) => {

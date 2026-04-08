@@ -10,11 +10,11 @@ import { getSerialNumber } from "utils";
 
 function CouponPage() {
   const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
-  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
-    useContext(CouponContext);
+  const couponContext = useContext(CouponContext);
+  const { isLoading, lists } = couponContext;
   const { isActiveList } = useQueryParams();
   const navigate = useNavigate();
-  const { page, pageSize, setPagination, resetPagination } = usePaginationQuery({
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
     pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
 
@@ -23,7 +23,7 @@ function CouponPage() {
   }, [isActiveList]);
 
   const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
-    await getListHandler({
+    await couponContext.getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       page: nextPage,
       pageSize: nextPageSize,
@@ -31,16 +31,14 @@ function CouponPage() {
     });
   };
   useEffect(() => {
-    (async () => {
-      await fetchHandler(page, pageSize);
-    })();
+    void fetchHandler(page, pageSize);
   }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<ICoupon>[] = [
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${getSerialNumber(index, page)}.`;
+        return `${getSerialNumber(index, page, pageSize)}.`;
       },
     },
     {
@@ -108,11 +106,15 @@ function CouponPage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
-                    onSuccess: async () => {
-                      await fetchHandler(page, pageSize);
-                    },
-                  });
+                  await couponContext.toggleVisibility(
+                    record?._id,
+                    record?.isActive ? "off" : "on",
+                    {
+                      onSuccess: async () => {
+                        await fetchHandler(page, pageSize);
+                      },
+                    }
+                  );
                 },
               },
               {
@@ -124,7 +126,7 @@ function CouponPage() {
               {
                 label: "Delete",
                 onClick: async () => {
-                  await deleteHandler(record?._id, {
+                  await couponContext.deleteHandler(record?._id, {
                     onSuccess: async () => {
                       await fetchHandler(page, pageSize);
                     },
@@ -165,8 +167,8 @@ function CouponPage() {
             pageSize,
             pageSizeOptions: PAGE_SIZE_OPTIONS,
             showSizeChanger: true,
-            onChange: async (page, nextPageSize) => {
-              setPagination(page, nextPageSize);
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
             },
           }}
         />

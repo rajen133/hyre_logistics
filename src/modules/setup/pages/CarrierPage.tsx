@@ -17,36 +17,40 @@ import { Form, Formik } from "formik";
 import { getSerialNumber } from "utils";
 
 function CarrierPage() {
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CarrierContext);
   const { isActiveList } = useQueryParams();
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
-  const { page, setPagination, resetPagination } = usePaginationQuery();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
 
   useEffect(() => {
     resetPagination();
   }, [isActiveList]);
 
-  const fetchHandler = async (page?: number, search?: string) => {
+  const fetchHandler = async (page?: number, search?: string, nextPageSize: number = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       name: search ?? searchValue,
       page: page,
+      pageSize: nextPageSize,
       havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler(page, searchValue);
+      await fetchHandler(page, searchValue, pageSize);
     })();
-  }, [isActiveList, page]);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<CarrierInterface>[] = [
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${getSerialNumber(index, page)}.`;
+        return `${getSerialNumber(index, page, pageSize)}.`;
       },
     },
     {
@@ -123,8 +127,11 @@ function CarrierPage() {
             data={lists?.docs}
             pagination={{
               currentPage: page,
-              onChange: async (page, pageSize) => {
-                setPagination(page, pageSize);
+              pageSize,
+              pageSizeOptions: PAGE_SIZE_OPTIONS,
+              showSizeChanger: true,
+              onChange: (page, nextPageSize) => {
+                handlePaginationChange(page, nextPageSize);
               },
               totalDocs: lists?.totalDocs,
             }}
