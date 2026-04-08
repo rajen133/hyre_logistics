@@ -1,33 +1,43 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, IBadge, IDeliveryType, ITableColumns } from "interfaces";
+import { AppIconType, IBadge, ITableColumns } from "interfaces";
 import { BadgeContext } from "../context";
-import { useQueryParams } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
+import { getSerialNumber } from "utils";
 
 function BadgePage() {
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(BadgeContext);
-  const { isActiveList } = useQueryParams();
+  const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
 
-  const fetchHandler = async () => {
+  useEffect(() => {
+    resetPagination();
+  }, [isActiveList]);
+
+  const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      page: nextPage,
+      pageSize: nextPageSize,
+      havePagination: true,
     });
   };
   useEffect(() => {
-    (async () => {
-      await fetchHandler();
-    })();
-  }, [isActiveList]);
+    void fetchHandler(page, pageSize);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IBadge>[] = [
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${index + 1}.`;
+        return `${getSerialNumber(index, page, pageSize)}.`;
       },
     },
     {
@@ -43,15 +53,11 @@ function BadgePage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler();
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler(page, pageSize);
                     },
-                  );
+                  });
                 },
               },
               {
@@ -65,7 +71,7 @@ function BadgePage() {
                 onClick: async () => {
                   await deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(page, pageSize);
                     },
                   });
                 },
@@ -79,7 +85,7 @@ function BadgePage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Badge"}
       titleRightChildren={
         <>
@@ -93,11 +99,21 @@ function BadgePage() {
         </>
       }
     >
-      <div>
+      <div className="h-full min-h-0 flex flex-col">
         <MyTable
           isLoading={isLoading}
           columns={TableColumns}
           data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            pageSizeOptions: PAGE_SIZE_OPTIONS,
+            showSizeChanger: true,
+            onChange: (nextPage, nextPageSize) => {
+              handlePaginationChange(nextPage, nextPageSize);
+            },
+          }}
         />
       </div>
     </PageTemplate>
