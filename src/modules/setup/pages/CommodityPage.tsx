@@ -7,6 +7,11 @@ import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { getSerialNumber } from "utils";
 
+const truncateText = (value: string | undefined, maxLength: number) => {
+  if (!value) return "N/A";
+  return value.length > maxLength ? `${value.slice(0, maxLength)}...` : value;
+};
+
 function CommodityPage() {
   const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
@@ -44,11 +49,27 @@ function CommodityPage() {
     },
     {
       title: "Name",
-      dataIndex: "name",
+      render: (value, record) => {
+        return <div className="max-w-[220px] break-words">{truncateText(record?.name, 50)}</div>;
+      },
     },
     {
       title: "Description",
-      dataIndex: "description",
+      render: (value, record) => {
+        return (
+          <div
+            className="max-w-[320px] whitespace-normal break-words"
+            style={{
+              display: "-webkit-box",
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: "vertical",
+              overflow: "hidden",
+            }}
+          >
+            {truncateText(record?.description, 200)}
+          </div>
+        );
+      },
     },
     {
       title: "Fragile",
