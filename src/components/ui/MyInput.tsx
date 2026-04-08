@@ -7,7 +7,6 @@ import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
 import { CountryType, LoadWalletServiceProvider } from "interfaces";
 import { CountryPhoneCodes } from "utils";
-import { t } from "vitest/dist/types-198fd1d9";
 
 const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
 const MAX_NUMBER_VALUE = 1000000;
@@ -283,9 +282,13 @@ function MyInput({
         return (
           <Checkbox
             disabled={props?.disabled}
-            checked={field?.value}
-            onChange={() => {
-              handleChange(!field?.value);
+            checked={props.checked !== undefined ? props.checked : field?.value}
+            onChange={(e) => {
+              if (onChange) {
+                onChange(e.target.checked);
+              } else {
+                handleChange(e.target.checked);
+              }
             }}
           >
             {label}
