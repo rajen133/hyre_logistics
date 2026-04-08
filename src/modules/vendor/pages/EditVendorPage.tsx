@@ -28,16 +28,17 @@ function EditVendorPage() {
   }, [getDetailsHandler]);
 
   useEffect(() => {
-    (async () => {
-      await getDeliveryLocationOptionsRef.current({
-        toggleStatus: "on",
-        nodeType: DeliveryLocationTypeEnum.SUB_ZONE,
-        includeIDs: editId && details?.serviceArea ? [details.serviceArea] : [],
-      });
-      if (editId) {
-        await getDetailsHandlerRef.current(editId);
-      }
-    })();
+    if (!editId) return;
+
+    void getDetailsHandlerRef.current(editId);
+  }, [editId]);
+
+  useEffect(() => {
+    void getDeliveryLocationOptionsRef.current({
+      toggleStatus: "on",
+      nodeType: DeliveryLocationTypeEnum.SUB_ZONE,
+      includeIDs: editId && details?.serviceArea ? [details.serviceArea] : [],
+    });
   }, [editId, details?.serviceArea]);
   const onSubmit = async (values: IVendorFormValues) => {
     await editHandler(values, {
