@@ -6,7 +6,7 @@ import axios, {
   AxiosResponse,
 } from "axios";
 import { BASE_URL } from "configs";
-import { getAuthSurfaceHeaderValue, getCsrfToken } from "utils";
+import { dispatchSessionExpired, getAuthSurfaceHeaderValue, getCsrfToken } from "utils";
 
 type TokenType = "access" | "refresh";
 
@@ -141,12 +141,16 @@ function Api() {
         return getAuthClient().request(errorConfig);
       } catch {
         await resetSessionOnce();
+        dispatchSessionExpired({ message: "Login expired" });
         throw new Error("Login expired");
       }
     }
 
     if (error.response?.status === 401 && errorConfig.withCredentials !== false && !isAuthPath) {
       await resetSessionOnce();
+      dispatchSessionExpired({
+        message: getErrorMessage(error.response?.data) ?? "Login expired",
+      });
       throw new Error(getErrorMessage(error.response?.data) ?? "Login expired");
     }
 
