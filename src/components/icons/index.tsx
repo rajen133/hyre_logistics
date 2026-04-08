@@ -12,6 +12,28 @@ import DiversionArrow from "./DiversionArrow";
 import LocationIcon from "./LocationIcon";
 import PackageBox from "./PackageBox";
 import CircleIcon from "./CircleIcon";
+import {
+  BadgeManagementIcon,
+  CommodityManagementIcon,
+  ConfigurationManagementIcon,
+  CouponManagementIcon,
+  CustomerManagementIcon,
+  DeliveryTypeManagementIcon,
+  FinancialManagementIcon,
+  InstallAppManagementIcon,
+  ManageCarrierIcon,
+  ManageCourierRateIcon,
+  ManageUsersIcon,
+  OperationsManagementIcon,
+  RefundManagementIcon,
+  RestrictedGroupsManagementIcon,
+  SystemSettingManagementIcon,
+  TransactionManagementIcon,
+  UserManagementIcon,
+  VendorManagementIcon,
+  WithdrawManagementIcon,
+} from "./more";
+export type { MoreIconProps } from "./more";
 
 export {
   TransitTimeIcon,
@@ -28,4 +50,23 @@ export {
   LocationIcon,
   PackageBox,
   CircleIcon,
+  FinancialManagementIcon,
+  TransactionManagementIcon,
+  WithdrawManagementIcon,
+  RefundManagementIcon,
+  CouponManagementIcon,
+  UserManagementIcon,
+  ManageUsersIcon,
+  VendorManagementIcon,
+  CustomerManagementIcon,
+  OperationsManagementIcon,
+  ManageCourierRateIcon,
+  DeliveryTypeManagementIcon,
+  ManageCarrierIcon,
+  CommodityManagementIcon,
+  ConfigurationManagementIcon,
+  SystemSettingManagementIcon,
+  RestrictedGroupsManagementIcon,
+  BadgeManagementIcon,
+  InstallAppManagementIcon,
 };
