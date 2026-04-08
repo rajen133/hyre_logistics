@@ -1,7 +1,6 @@
 import React from "react";
 import { getIconsHandler } from "utils";
 import { AppIconType } from "interfaces";
-import { useNavigate } from "react-router-dom";
 import { MoreSection, MoreSectionItem } from "../constants/morePage";
 
 type Props = {
@@ -53,7 +52,11 @@ function MoreSectionPanel({ section, onItemClick }: Props) {
               >
                 <item.icon className="h-[21px] w-[21px]" />
               </div>
-              <span className="text-[16px] font-normal leading-[24px] text-[#111827]">
+              <span
+                className={`text-[16px] font-normal leading-[24px] ${
+                  item.danger ? "text-[#DC2626]" : "text-[#111827]"
+                }`}
+              >
                 {item.label}
               </span>
             </div>

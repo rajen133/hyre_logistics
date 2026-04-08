@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { NavProfileContent, PageTemplate, PwaInstallModal } from "components";
 import { useAppContext } from "context";
-import { useAuthorization, usePWAInstallPrompt, useQueryParams } from "hooks";
+import { useAuthorization, usePWAInstallPrompt, useQueryParams, useScreenSize } from "hooks";
 import { NavLink, PageLinks } from "constant";
 import { QueryNames } from "interfaces";
 import { useSearchParams } from "react-router-dom";
@@ -10,10 +10,14 @@ import { MORE_SECTION_CONFIGS, shouldUseNewMoreDesign } from "../constants/moreP
 import type { MoreSection, MoreSectionItem, MoreSectionKey } from "../constants/morePage";
 
 function MorePage() {
-  const { userDetails } = useAppContext();
+  const {
+    userDetails,
+    handler: { confirmLogoutHandler },
+  } = useAppContext();
   const { canAccess } = useAuthorization();
   const { goToWithReturnUrl } = useQueryParams();
   const { promptInstall, canInstall, isInstalled } = usePWAInstallPrompt();
+  const { isSmScreen } = useScreenSize();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isInstallModalOpen, setInstallModalOpen] = useState(false);
   const selectedSectionKey = searchParams.get(QueryNames.TAB) as MoreSectionKey | null;
@@ -45,11 +49,15 @@ function MorePage() {
         if (!isInstalled && canInstall) setInstallModalOpen(true);
         return;
       }
+      if (item.action === "logout") {
+        confirmLogoutHandler(userDetails?.userType);
+        return;
+      }
       if (item.path) {
         goToWithReturnUrl(item.path);
       }
     },
-    [canInstall, goToWithReturnUrl, isInstalled]
+    [canInstall, confirmLogoutHandler, goToWithReturnUrl, isInstalled, userDetails?.userType]
   );
 
   const isNewDesignUser = shouldUseNewMoreDesign(userDetails?.userType);
@@ -59,7 +67,11 @@ function MorePage() {
     : MORE_SECTION_CONFIGS.map((section) => ({
         ...section,
         items: section.items
-          .filter((item) => item.action === "install" || canShow(item.accessName || item.label))
+          .filter((item) => {
+            if (item.action === "install") return true;
+            if (item.action === "logout") return isSmScreen;
+            return canShow(item.accessName || item.label);
+          })
           .map((item) =>
             item.action === "install" ? { ...item, disabled: isInstalled || !canInstall } : item
           ),
@@ -90,6 +102,10 @@ function MorePage() {
     <PageTemplate title={"More"} backLink={PageLinks.dashboard.list}>
       <div className="flex h-full min-h-0 flex-col gap-5 lg:flex-row">
         <div className="flex flex-col gap-5 lg:hidden">
+          <div className="rounded-[18px] border border-[#D6E1F5] bg-white px-[12px] py-[12px] shadow-[0px_18px_48px_rgba(148,163,184,0.10)]">
+            <NavProfileContent profileOnly />
+          </div>
+
           {sections.map((section) => (
             <div
               key={section.key}

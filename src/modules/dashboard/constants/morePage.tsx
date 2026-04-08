@@ -11,6 +11,7 @@ import {
   DeliveryTypeManagementIcon,
   FinancialManagementIcon,
   InstallAppManagementIcon,
+  LogoutManagementIcon,
   ManageCarrierIcon,
   ManageCourierRateIcon,
   ManageUsersIcon,
@@ -32,8 +33,9 @@ export type MoreSectionItem = {
   path?: string;
   icon: ComponentType<MoreIconProps>;
   iconBackground: string;
-  action?: "install";
+  action?: "install" | "logout";
   disabled?: boolean;
+  danger?: boolean;
 };
 
 export type MoreSection = {
@@ -173,6 +175,13 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
         action: "install",
         icon: InstallAppManagementIcon,
         iconBackground: "#ECFEFF",
+      },
+      {
+        label: "Logout",
+        action: "logout",
+        icon: LogoutManagementIcon,
+        iconBackground: "#FEE2E2",
+        danger: true,
       },
     ],
   },

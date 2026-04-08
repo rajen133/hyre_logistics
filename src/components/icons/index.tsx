@@ -25,6 +25,7 @@ import {
   DeliveryTypeManagementIcon,
   FinancialManagementIcon,
   InstallAppManagementIcon,
+  LogoutManagementIcon,
   ManageCarrierIcon,
   ManageCourierRateIcon,
   ManageUsersIcon,
@@ -77,4 +78,5 @@ export {
   RestrictedGroupsManagementIcon,
   BadgeManagementIcon,
   InstallAppManagementIcon,
+  LogoutManagementIcon,
 };

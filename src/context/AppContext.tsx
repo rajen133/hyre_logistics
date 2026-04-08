@@ -22,6 +22,7 @@ import {
 } from "utils";
 import { useNavigate } from "react-router-dom";
 import { UserType } from "interfaces";
+import MyConfirm from "components/ui/MyConfirm";
 const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
@@ -54,6 +55,7 @@ const AppStateContext = createContext<IAppContext>({
     async getSettingsHandler() {},
     async getCountHandler() {},
     logoutHandler: async (userRole) => {},
+    confirmLogoutHandler(userRole) {},
     clearError(): any {},
     clearSuccess(): any {},
   },
@@ -240,6 +242,18 @@ function AppContextProvider({ children }) {
         clearVendorDomainSession();
         Handlers?.setAuthenticated(false);
       }
+    },
+    confirmLogoutHandler: (userRole?: UserType) => {
+      MyConfirm({
+        title: "Confirm logout",
+        content: "Are you sure you want to logout?",
+        okText: "Logout",
+        cancelText: "Cancel",
+        okButtonProps: { danger: true },
+        onOk: async () => {
+          await Handlers.logoutHandler(userRole);
+        },
+      });
     },
   };
 
