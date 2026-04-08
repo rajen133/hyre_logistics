@@ -11,9 +11,12 @@ import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
 
 function CustomerPage() {
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
-  const { page, setPagination, resetPagination } = usePaginationQuery();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -22,18 +25,23 @@ function CustomerPage() {
     },
   });
 
-  const fetchHandler = async (page: number = 1, search = searchValue) => {
+  const fetchHandler = async (
+    page: number = 1,
+    search = searchValue,
+    nextPageSize: number = pageSize
+  ) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       page,
-      search: searchValue || undefined,
+      pageSize: nextPageSize,
+      search: search || undefined,
       havePagination: true,
     });
   };
 
   useEffect(() => {
-    fetchHandler(page, searchValue);
-  }, [isActiveList, page]);
+    void fetchHandler(page, searchValue, pageSize);
+  }, [isActiveList, page, pageSize]);
 
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
   const navigate = useNavigate();
@@ -41,7 +49,7 @@ function CustomerPage() {
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return getSerialNumber(index, page);
+        return getSerialNumber(index, page, pageSize);
       },
     },
     {
@@ -135,8 +143,11 @@ function CustomerPage() {
           data={lists?.docs}
           pagination={{
             currentPage: page,
-            onChange: async (page, pageSize) => {
-              setPagination(page, pageSize);
+            pageSize,
+            pageSizeOptions: PAGE_SIZE_OPTIONS,
+            showSizeChanger: true,
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
             },
             totalDocs: lists?.totalDocs,
           }}

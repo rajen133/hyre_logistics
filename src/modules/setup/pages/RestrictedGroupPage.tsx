@@ -27,6 +27,7 @@ import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { getIconsHandler, getSerialNumber } from "utils";
 
 function RestrictedGroupPage() {
+  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const {
     isLoading,
     lists,
@@ -40,17 +41,20 @@ function RestrictedGroupPage() {
     createItemHandler,
     editItemHandler,
   } = useContext(RestrictedGroupContext);
-  const { page, setPagination, resetPagination } = usePaginationQuery({
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
     pageKey: "groupsPage",
     pageSizeKey: "groupsPageSize",
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
   const {
     page: itemPage,
-    setPagination: setItemPagination,
+    pageSize: itemPageSize,
+    handlePaginationChange: handleItemPaginationChange,
     resetPagination: resetItemPagination,
   } = usePaginationQuery({
     pageKey: "restrictedItemPage",
     pageSizeKey: "restrictedItemPageSize",
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
@@ -74,18 +78,19 @@ function RestrictedGroupPage() {
   const ActivateIcon = getIconsHandler(AppIconType.CHECK);
   const ArchiveIcon = getIconsHandler(AppIconType.CLOSE);
 
-  const fetchHandler = async (page = 1, search = searchValue) => {
+  const fetchHandler = async (page = 1, search = searchValue, nextPageSize: number = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       search: search || undefined,
       page,
+      pageSize: nextPageSize,
       havePagination: true,
     });
   };
 
   useEffect(() => {
-    fetchHandler(page, searchValue);
-  }, [isActiveList, page]);
+    void fetchHandler(page, searchValue, pageSize);
+  }, [isActiveList, page, pageSize]);
 
   const groups = useMemo(() => lists?.docs || [], [lists]);
 
@@ -104,7 +109,7 @@ function RestrictedGroupPage() {
       name: undefined,
       toggleStatus: "on",
       page: 1,
-      pageSize: 25,
+      pageSize: itemPageSize,
       havePagination: true,
     });
   };
@@ -121,22 +126,22 @@ function RestrictedGroupPage() {
     setItemModalOpen(true);
   };
 
-  const fetchItems = async (page = itemPage) => {
+  const fetchItems = async (page = itemPage, nextPageSize: number = itemPageSize) => {
     if (!activeGroup?._id) return;
     await getItemsHandler(activeGroup?._id, {
       name: itemSearchValue || undefined,
       toggleStatus: itemStatusFilter === "active" ? "on" : "off",
       page,
-      pageSize: 25,
+      pageSize: nextPageSize,
       havePagination: true,
     });
   };
 
   useEffect(() => {
     if (drawerOpen && activeGroup?._id) {
-      fetchItems(itemPage);
+      void fetchItems(itemPage, itemPageSize);
     }
-  }, [drawerOpen, activeGroup?._id, itemStatusFilter, itemPage]);
+  }, [drawerOpen, activeGroup?._id, itemStatusFilter, itemPage, itemPageSize]);
 
   const toggleGroupStatus = async (record: IRestrictedGroup) => {
     MyConfirm({
@@ -192,7 +197,7 @@ function RestrictedGroupPage() {
   const groupColumns: ITableColumns<IRestrictedGroup>[] = [
     {
       title: "S.N.",
-      render: (value, record, index) => `${getSerialNumber(index, page)}.`,
+      render: (value, record, index) => `${getSerialNumber(index, page, pageSize)}.`,
     },
     {
       title: "Group Name",
@@ -259,7 +264,7 @@ function RestrictedGroupPage() {
   const itemColumns: ITableColumns<IRestrictedItem>[] = [
     {
       title: "S.N.",
-      render: (value, record, index) => `${getSerialNumber(index, itemPage)}.`,
+      render: (value, record, index) => `${getSerialNumber(index, itemPage, itemPageSize)}.`,
     },
     {
       title: "Image",
@@ -400,8 +405,11 @@ function RestrictedGroupPage() {
                 lists?.totalDocs
                   ? {
                       currentPage: page,
-                      onChange: async (page, pageSize) => {
-                        setPagination(page, pageSize);
+                      pageSize,
+                      pageSizeOptions: PAGE_SIZE_OPTIONS,
+                      showSizeChanger: true,
+                      onChange: (page, nextPageSize) => {
+                        handlePaginationChange(page, nextPageSize);
                       },
                       totalDocs: lists?.totalDocs,
                     }
@@ -565,8 +573,11 @@ function RestrictedGroupPage() {
                     itemsMeta && "totalDocs" in itemsMeta
                       ? {
                           currentPage: itemPage,
-                          onChange: async (page, pageSize) => {
-                            setItemPagination(page, pageSize);
+                          pageSize: itemPageSize,
+                          pageSizeOptions: PAGE_SIZE_OPTIONS,
+                          showSizeChanger: true,
+                          onChange: (page, nextPageSize) => {
+                            handleItemPaginationChange(page, nextPageSize);
                           },
                           totalDocs: itemsMeta?.totalDocs,
                         }

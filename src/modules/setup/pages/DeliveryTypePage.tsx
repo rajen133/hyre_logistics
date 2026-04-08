@@ -13,7 +13,7 @@ function DeliveryTypePage() {
     useContext(DeliveryTypeContext);
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
-  const { page, pageSize, setPagination, resetPagination } = usePaginationQuery({
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
     pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
 
@@ -39,7 +39,7 @@ function DeliveryTypePage() {
     {
       title: "S.N.",
       render: (value, record, index) => {
-        return `${getSerialNumber(index, page)}.`;
+        return `${getSerialNumber(index, page, pageSize)}.`;
       },
     },
     {
@@ -112,8 +112,8 @@ function DeliveryTypePage() {
             pageSize,
             pageSizeOptions: PAGE_SIZE_OPTIONS,
             showSizeChanger: true,
-            onChange: async (page, nextPageSize) => {
-              setPagination(page, nextPageSize);
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
             },
           }}
         />
