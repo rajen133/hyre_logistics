@@ -131,7 +131,7 @@ export default function OptionContextProvider({ children }) {
     async getCommodityOptions() {
       try {
         const res = await getApi(ApiUrl.commodity.get_lists);
-        const lists = res?.data;
+        const lists = res?.data?.docs;
         setCommodity(lists);
 
         let object = {};
