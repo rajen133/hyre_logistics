@@ -279,7 +279,7 @@ function LoginPage() {
             })}
             onSubmit={onSubmitHandler}
           >
-            {({ setFieldValue, handleSubmit }) => (
+            {({ setFieldValue, handleSubmit, isSubmitting, values }) => (
               <Form className="relative flex flex-col gap-5 w-full max-w-[450px] bg-white border border-gray-300 rounded-md px-4 py-5">
                 {domainContext.mode === "vendor" && (
                   <div className="absolute -top-2 left-3 px-1 bg-bgPrimary text-[10px] tracking-[0.2em] text-gray-500">
@@ -300,7 +300,16 @@ function LoginPage() {
                   <MyInput autoFocus placeholder="Enter your email address" name="email" />
 
                   <div className="flex flex-col gap-2">
-                    <MyButton htmlType="submit" name="Get Started" />
+                    <MyButton
+                      htmlType="submit"
+                      name={
+                        isSubmitting && !values?.signWithGoogle
+                          ? "Getting started..."
+                          : "Get Started"
+                      }
+                      loading={isSubmitting && !values?.signWithGoogle}
+                      disabled={isSubmitting}
+                    />
                     <div className="text-center text-sm text-gray-500">OR</div>
                     <MyButton
                       onClick={async () => {
@@ -308,7 +317,13 @@ function LoginPage() {
                         handleSubmit();
                       }}
                       variant="outlined"
-                      name="Continue with Google"
+                      name={
+                        isSubmitting && values?.signWithGoogle
+                          ? "Continuing..."
+                          : "Continue with Google"
+                      }
+                      loading={isSubmitting && values?.signWithGoogle}
+                      disabled={isSubmitting}
                     />
                   </div>
 
