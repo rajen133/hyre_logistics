@@ -16,6 +16,28 @@ import DocumentIcon from "./DocumentIcon";
 import PreviewIcon from "./PreviewIcon";
 import TickIcon from "./TickIcon";
 import FileIcon from "./FileIcon";
+import {
+  BadgeManagementIcon,
+  CommodityManagementIcon,
+  ConfigurationManagementIcon,
+  CouponManagementIcon,
+  CustomerManagementIcon,
+  DeliveryTypeManagementIcon,
+  FinancialManagementIcon,
+  InstallAppManagementIcon,
+  ManageCarrierIcon,
+  ManageCourierRateIcon,
+  ManageUsersIcon,
+  OperationsManagementIcon,
+  RefundManagementIcon,
+  RestrictedGroupsManagementIcon,
+  SystemSettingManagementIcon,
+  TransactionManagementIcon,
+  UserManagementIcon,
+  VendorManagementIcon,
+  WithdrawManagementIcon,
+} from "./more";
+export type { MoreIconProps } from "./more";
 
 export {
   TransitTimeIcon,
@@ -36,4 +58,23 @@ export {
   PreviewIcon,
   TickIcon,
   FileIcon,
+  FinancialManagementIcon,
+  TransactionManagementIcon,
+  WithdrawManagementIcon,
+  RefundManagementIcon,
+  CouponManagementIcon,
+  UserManagementIcon,
+  ManageUsersIcon,
+  VendorManagementIcon,
+  CustomerManagementIcon,
+  OperationsManagementIcon,
+  ManageCourierRateIcon,
+  DeliveryTypeManagementIcon,
+  ManageCarrierIcon,
+  CommodityManagementIcon,
+  ConfigurationManagementIcon,
+  SystemSettingManagementIcon,
+  RestrictedGroupsManagementIcon,
+  BadgeManagementIcon,
+  InstallAppManagementIcon,
 };
