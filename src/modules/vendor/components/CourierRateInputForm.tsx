@@ -81,6 +81,22 @@ const CourierRateInputForm = ({
   const restrictedGroupIds = Array.isArray(selectedDeliveryDetail?.restrictedGroupIds)
     ? selectedDeliveryDetail.restrictedGroupIds.filter(Boolean)
     : [];
+  const hasValue = (value: unknown) => value !== "" && value !== null && value !== undefined;
+  const hasValidRateSlab = (selectedDeliveryDetail?.rateSlab || []).every(
+    (rate) =>
+      hasValue(rate?.minKG) &&
+      hasValue(rate?.maxKG) &&
+      hasValue(rate?.charge) &&
+      hasValue(rate?.commission) &&
+      !!rate?.rateType
+  );
+  const canSubmitCurrentDelivery =
+    !!selectedDeliveryDetail &&
+    (!selectedDeliveryDetail?.isNew || !!selectedDeliveryDetail?.deliveryType) &&
+    hasValue(selectedDeliveryDetail?.baseCharge) &&
+    hasValue(selectedDeliveryDetail?.baseChargeCommission) &&
+    hasValue(selectedDeliveryDetail?.perPackageMaxWeight) &&
+    hasValidRateSlab;
 
   return (
     <div className="flex flex-col gap-8 h-full overflow-scroll">
@@ -195,7 +211,7 @@ const CourierRateInputForm = ({
 
       {!viewOnly && (
         <div className="sticky bottom-0 z-10 bg-white">
-          <MyFormSubmitButton disabled={!dirty} />
+          <MyFormSubmitButton disabled={!dirty || !canSubmitCurrentDelivery} />
         </div>
       )}
     </div>
