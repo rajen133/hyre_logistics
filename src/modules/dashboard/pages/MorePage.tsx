@@ -90,6 +90,10 @@ function MorePage() {
     <PageTemplate title={"More"} backLink={PageLinks.dashboard.list}>
       <div className="flex h-full min-h-0 flex-col gap-5 lg:flex-row">
         <div className="flex flex-col gap-5 lg:hidden">
+          <div className="rounded-[18px] border border-[#D6E1F5] bg-white px-[12px] py-[12px] shadow-[0px_18px_48px_rgba(148,163,184,0.10)]">
+            <NavProfileContent />
+          </div>
+
           {sections.map((section) => (
             <div
               key={section.key}
