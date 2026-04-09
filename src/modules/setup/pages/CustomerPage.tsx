@@ -2,46 +2,46 @@ import React, { useContext, useEffect, useState } from "react";
 import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
 import { AppIconType, ITableColumns, IUser, KycStatusEnum, QueryNames, UserType } from "interfaces";
 import { CustomerContext } from "context";
-import { useQueryParams, useSearchQuery } from "hooks";
+import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { Input, Tag } from "antd";
-import { getSerialNumber } from "utils";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
 
 function CustomerPage() {
-  const { isLoading, lists, getListHandler, currentPage } = useContext(CustomerContext);
+  const { isLoading, lists, getListHandler } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
+      resetPagination();
       fetchHandler(1, value);
     },
   });
 
-  const fetchHandler = async (page: number = 1, search = searchValue) => {
+  const fetchHandler = async (
+    page: number = 1,
+    search = searchValue,
+    nextPageSize: number = pageSize
+  ) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       page,
-      search: searchValue || undefined,
+      pageSize: nextPageSize,
+      search: search || undefined,
       havePagination: true,
     });
   };
 
   useEffect(() => {
-    fetchHandler(1, searchValue);
-  }, [isActiveList]);
+    void fetchHandler(page, searchValue, pageSize);
+  }, [isActiveList, page, pageSize]);
 
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
   const navigate = useNavigate();
   const TableColumns: ITableColumns<IUser>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return getSerialNumber(index, currentPage);
-      },
-    },
     {
       title: "Name",
       render: (value, record) => {
@@ -126,18 +126,22 @@ function CustomerPage() {
         </div>
       }
     >
-      <MyTable
-        isLoading={isLoading}
-        columns={TableColumns}
-        data={lists?.docs}
-        pagination={{
-          currentPage: currentPage,
-          onChange: async (page) => {
-            await fetchHandler(page, searchValue);
-          },
-          totalDocs: lists?.totalDocs,
-        }}
-      />
+      <div className="h-full min-h-0 flex flex-col">
+        <MyTable
+          isLoading={isLoading}
+          showSerialNumber
+          columns={TableColumns}
+          data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            pageSize,
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
+            },
+            totalDocs: lists?.totalDocs,
+          }}
+        />
+      </div>
     </PageTemplate>
   );
 }

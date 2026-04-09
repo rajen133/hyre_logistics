@@ -11,38 +11,38 @@ import {
 import { PageLinks } from "constant";
 import { AppIconType, CarrierInterface, ITableColumns } from "interfaces";
 import { CarrierContext } from "../context";
-import { useQueryParams } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { Form, Formik } from "formik";
 
 function CarrierPage() {
-  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, currentPage } =
+  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CarrierContext);
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
-  const fetchHandler = async (page?: number, search?: string) => {
+  useEffect(() => {
+    resetPagination();
+  }, [isActiveList]);
+
+  const fetchHandler = async (page?: number, search?: string, nextPageSize: number = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       name: search ?? searchValue,
       page: page,
+      pageSize: nextPageSize,
       havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler(1, searchValue);
+      await fetchHandler(page, searchValue, pageSize);
     })();
-  }, [isActiveList]);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<CarrierInterface>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record, index) => {
@@ -65,7 +65,7 @@ function CarrierPage() {
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
                     onSuccess: async () => {
-                      await fetchHandler(currentPage, searchValue);
+                      await fetchHandler(page, searchValue);
                     },
                   });
                 },
@@ -81,7 +81,7 @@ function CarrierPage() {
                 onClick: async () => {
                   await deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler(currentPage, searchValue);
+                      await fetchHandler(page, searchValue);
                     },
                   });
                 },
@@ -109,16 +109,18 @@ function CarrierPage() {
         </div>
       }
     >
-      <div>
+      <div className="h-full min-h-0 flex flex-col">
         {isLoading || lists?.docs?.length ? (
           <MyTable
             isLoading={isLoading}
+            showSerialNumber
             columns={TableColumns}
             data={lists?.docs}
             pagination={{
-              currentPage: currentPage,
-              onChange: async (page) => {
-                await fetchHandler(page, searchValue);
+              currentPage: page,
+              pageSize,
+              onChange: (page, nextPageSize) => {
+                handlePaginationChange(page, nextPageSize);
               },
               totalDocs: lists?.totalDocs,
             }}

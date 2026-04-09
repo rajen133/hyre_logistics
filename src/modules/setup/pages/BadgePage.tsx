@@ -1,9 +1,9 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, IBadge, IDeliveryType, ITableColumns } from "interfaces";
+import { AppIconType, IBadge, ITableColumns } from "interfaces";
 import { BadgeContext } from "../context";
-import { useQueryParams } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 
 function BadgePage() {
@@ -11,25 +11,25 @@ function BadgePage() {
     useContext(BadgeContext);
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
-  const fetchHandler = async () => {
+  useEffect(() => {
+    resetPagination();
+  }, [isActiveList]);
+
+  const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      page: nextPage,
+      pageSize: nextPageSize,
+      havePagination: true,
     });
   };
   useEffect(() => {
-    (async () => {
-      await fetchHandler();
-    })();
-  }, [isActiveList]);
+    void fetchHandler(page, pageSize);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IBadge>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
     {
       title: "Name",
       dataIndex: "name",
@@ -45,7 +45,7 @@ function BadgePage() {
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(page, pageSize);
                     },
                   });
                 },
@@ -61,7 +61,7 @@ function BadgePage() {
                 onClick: async () => {
                   await deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(page, pageSize);
                     },
                   });
                 },
@@ -89,8 +89,21 @@ function BadgePage() {
         </>
       }
     >
-      <div>
-        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
+      <div className="h-full min-h-0 flex flex-col">
+        <MyTable
+          isLoading={isLoading}
+          showSerialNumber
+          columns={TableColumns}
+          data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            onChange: (nextPage, nextPageSize) => {
+              handlePaginationChange(nextPage, nextPageSize);
+            },
+          }}
+        />
       </div>
     </PageTemplate>
   );
