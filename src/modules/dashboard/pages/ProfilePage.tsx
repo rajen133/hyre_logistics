@@ -22,6 +22,7 @@ import {
   TransactionContext,
   VendorContext,
 } from "context";
+import { useAppContext } from "context/AppContext";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AppIconType,
@@ -81,6 +82,8 @@ function ProfilePage() {
     getListHandler: getReceivedRatingHandler,
     getGivenRatingHandler,
   } = useContext(RatingContext);
+  const { userDetails } = useAppContext();
+  const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
   const isUserProfileView = userType == UserType.USER;
   useEffect(() => {
     (async () => {
@@ -220,12 +223,12 @@ const OrderTab = ({ isUser, id }) => {
       render: (value, record) => record?.wayBillNumber,
     },
     {
-      title: "Customer Name",
+      title: "Vendor Name",
       render: (value, record) => (
         <UserProfileCard
-          profile={record?.customer?.displayPicture}
-          name={{ first: record?.shipper.name }}
-          link={{ userId: record?.customer?._id, type: UserType.USER }}
+          profile={record?.vendor?.displayPicture}
+          name={{ first: record?.vendor?.legalName || "" }}
+          link={{ userId: record?.vendor?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }}
         />
       ),
     },
