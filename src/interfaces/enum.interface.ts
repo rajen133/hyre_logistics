@@ -57,6 +57,8 @@ export enum AppIconType {
 
 export enum QueryNames {
   "EMAIL" = "email",
+  "PAGE" = "page",
+  "PAGE_SIZE" = "pageSize",
   "FROM" = "from",
   "TO" = "to",
   TAB = "tab",
