@@ -333,6 +333,30 @@ export const CommodityManagementIcon = ({ className }: MoreIconProps) => {
   );
 };
 
+export const ServiceZoneManagementIcon = ({ className }: MoreIconProps) => {
+  return (
+    <svg
+      className={className}
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M12 22C12 22 19 16 19 10.25C19 8.39349 18.2625 6.61301 16.9497 5.30025C15.637 3.9875 13.8565 3.25 12 3.25C10.1435 3.25 8.36301 3.9875 7.05025 5.30025C5.7375 6.61301 5 8.39349 5 10.25C5 16 12 22 12 22Z"
+        stroke="#7CB8E8"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="10.25" r="3.1" fill="#7CB8E8" />
+      <path d="M7.25 19H16.75" stroke="#7CB8E8" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M9 17H15" stroke="#7CB8E8" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+};
+
 export const ConfigurationManagementIcon = ({ className }: MoreIconProps) => {
   return (
     <svg
