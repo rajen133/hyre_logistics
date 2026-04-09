@@ -382,6 +382,12 @@ function EditCourierRateForm({
     }
   };
 
+  const selectableSourceCountry = () => {
+    const countries = getCountryOptions();
+    const selectedCountry = values?.country?.[selectedCountryIndex] as ICountryShippingRateForm;
+    return countries?.filter((e) => e?.value !== selectedCountry?.destinationCountry);
+  };
+
   const selectableCountry = () => {
     const countries = getCountryOptions();
     return countries?.filter((e) => {
@@ -389,8 +395,10 @@ function EditCourierRateForm({
       if (selectedCountry?.destinationCountry == e?.value) {
         return true;
       }
+      if (e?.value === selectedCountry?.sourceCountry) {
+        return false;
+      }
       return !values?.country?.some((value) => {
-        // if (String(countryIndex) == String(selectedCountryIndex)) return false;
         return value?.destinationCountry === e?.value;
       });
     });
@@ -527,7 +535,7 @@ function EditCourierRateForm({
                     inputType={"select"}
                     placeholder={"Select destination"}
                     label={"Source country"}
-                    options={getCountryOptions()}
+                    options={selectableSourceCountry()}
                   />
                   <TransferIcon className={"text-[18px]"} />
                   <MyInput
