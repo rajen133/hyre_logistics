@@ -1,4 +1,4 @@
-import { PAGE_SIZE } from "constant";
+import { PAGE_SIZE, PAGE_SIZE_OPTIONS } from "constant";
 import { QueryNames } from "interfaces";
 import { useSearchParams } from "react-router-dom";
 
@@ -15,7 +15,7 @@ function usePaginationQuery({
   defaultPageSize = PAGE_SIZE,
   pageKey = QueryNames.PAGE,
   pageSizeKey = QueryNames.PAGE_SIZE,
-  pageSizeOptions = [10, 20, 50, 100],
+  pageSizeOptions = PAGE_SIZE_OPTIONS,
 }: Options = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
 

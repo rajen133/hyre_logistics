@@ -22,17 +22,14 @@ import moment from "moment";
 import { Outlet } from "react-router-dom";
 import { useAuthorization, usePaginationQuery, useQueryParams, useScreenSize } from "hooks";
 import { WithdrawContext } from "context";
-import { capitalizeFirstLetter, commaSeparator, getSerialNumber, StatusColor } from "utils";
+import { capitalizeFirstLetter, commaSeparator, StatusColor } from "utils";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
 
 function WithdrawRequestPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler } = useContext(WithdrawContext);
   const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(GeneralStatusEnum.PENDING);
-  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery();
   const { getResponsiveBackLink } = useQueryParams();
   const fetchHandler = async ({
     currentPage: nextPage,
@@ -79,13 +76,6 @@ function WithdrawRequestPage() {
   };
 
   const TableColumns: ITableColumns<IWithdraw>[] = [
-    {
-      title: "S.N.",
-      hidden: isSmScreen,
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
     {
       title: "Date",
       hidden: isSmScreen,
@@ -293,12 +283,11 @@ function WithdrawRequestPage() {
 
         <div className="flex-1 min-h-0 flex flex-col">
           <MyTable
+            showSerialNumber={!isSmScreen}
             pagination={{
               currentPage: page,
               totalDocs: lists?.totalDocs,
               pageSize,
-              pageSizeOptions: PAGE_SIZE_OPTIONS,
-              showSizeChanger: true,
               onChange: (page, nextPageSize) => {
                 handlePaginationChange(page, nextPageSize);
               },

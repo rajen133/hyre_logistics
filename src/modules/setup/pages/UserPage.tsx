@@ -13,15 +13,11 @@ import { usePaginationQuery, useQueryParams } from "hooks";
 
 import { PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
-import { getSerialNumber } from "utils";
 function UserPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, deleteHandler } = useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
   useEffect(() => {
     resetPagination();
@@ -40,12 +36,6 @@ function UserPage() {
   }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IAdminUser>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record) => {
@@ -114,14 +104,13 @@ function UserPage() {
       <div className="h-full min-h-0 flex flex-col">
         <MyTable
           isLoading={isLoading}
+          showSerialNumber
           columns={TableColumns}
           data={lists?.docs}
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,
             pageSize,
-            pageSizeOptions: PAGE_SIZE_OPTIONS,
-            showSizeChanger: true,
             onChange: (nextPage, nextPageSize) => {
               handlePaginationChange(nextPage, nextPageSize);
             },

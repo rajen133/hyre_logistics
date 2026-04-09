@@ -6,17 +6,13 @@ import { CouponContext } from "../context";
 import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
-import { getSerialNumber } from "utils";
 
 function CouponPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const couponContext = useContext(CouponContext);
   const { isLoading, lists } = couponContext;
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
   useEffect(() => {
     resetPagination();
@@ -35,12 +31,6 @@ function CouponPage() {
   }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<ICoupon>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
     {
       title: "Code",
       render: (value, record, index) => {
@@ -159,14 +149,13 @@ function CouponPage() {
       <div className="h-full min-h-0 flex flex-col">
         <MyTable
           isLoading={isLoading}
+          showSerialNumber
           columns={TableColumns}
           data={lists?.docs}
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,
             pageSize,
-            pageSizeOptions: PAGE_SIZE_OPTIONS,
-            showSizeChanger: true,
             onChange: (page, nextPageSize) => {
               handlePaginationChange(page, nextPageSize);
             },

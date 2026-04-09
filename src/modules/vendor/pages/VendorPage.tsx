@@ -21,10 +21,9 @@ import { VendorContext } from "context";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
-import { getSerialNumber } from "utils";
+import { PAGE_SIZE_OPTIONS } from "constant";
 
 function VendorPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
@@ -98,19 +97,6 @@ function VendorPage() {
 
   const TableColumns: ITableColumns<IVendor>[] = [
     {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
-    {
-      title: "Vendor ID",
-      dataIndex: "vendorID",
-      render: (value, record) => {
-        return record?.vendorID || "N/A";
-      },
-    },
-    {
       title: "Name",
       render: (value, record, index) => {
         return (
@@ -133,6 +119,13 @@ function VendorPage() {
             <span className="inline-block max-w-[220px] truncate">{email}</span>
           </Tooltip>
         );
+      },
+    },
+    {
+      title: "Vendor ID",
+      dataIndex: "vendorID",
+      render: (value, record) => {
+        return record?.vendorID || "N/A";
       },
     },
     {
@@ -178,6 +171,12 @@ function VendorPage() {
             </button>
           </div>
         );
+      },
+    },
+    {
+      title: "Featured",
+      render: (value, record) => {
+        return record?.isFeatured ? "Featured" : "Non-featured";
       },
     },
     {
@@ -275,12 +274,11 @@ function VendorPage() {
     >
       <div className="h-full min-h-0 flex flex-col">
         <MyTable
+          showSerialNumber
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,
             pageSize,
-            pageSizeOptions: PAGE_SIZE_OPTIONS,
-            showSizeChanger: true,
             onChange: (page, nextPageSize) => {
               handlePaginationChange(page, nextPageSize);
             },

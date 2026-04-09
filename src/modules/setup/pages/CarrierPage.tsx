@@ -14,18 +14,14 @@ import { CarrierContext } from "../context";
 import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { Form, Formik } from "formik";
-import { getSerialNumber } from "utils";
 
 function CarrierPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CarrierContext);
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
   useEffect(() => {
     resetPagination();
@@ -47,12 +43,6 @@ function CarrierPage() {
   }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<CarrierInterface>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record, index) => {
@@ -123,13 +113,12 @@ function CarrierPage() {
         {isLoading || lists?.docs?.length ? (
           <MyTable
             isLoading={isLoading}
+            showSerialNumber
             columns={TableColumns}
             data={lists?.docs}
             pagination={{
               currentPage: page,
               pageSize,
-              pageSizeOptions: PAGE_SIZE_OPTIONS,
-              showSizeChanger: true,
               onChange: (page, nextPageSize) => {
                 handlePaginationChange(page, nextPageSize);
               },

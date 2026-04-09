@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   MyButton,
   MySegmented,
@@ -201,17 +201,15 @@ const TransactionTab = () => {
   );
 };
 const OrderTab = ({ isUser, id }) => {
-  const {
-    getListHandler: getOrdersHandler,
-    lists: orders,
-    isLoading,
-    currentPage,
-  } = useContext(OrderContext);
+  const { getListHandler: getOrdersHandler, lists: orders, isLoading } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
-  const { page, setPagination } = usePaginationQuery({
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
     pageKey: "ordersPage",
     pageSizeKey: "ordersPageSize",
   });
+  const getOrdersHandlerRef = useRef(getOrdersHandler);
+
+  getOrdersHandlerRef.current = getOrdersHandler;
 
   const TableColumns: ITableColumns<IOrder>[] = [
     {
@@ -285,12 +283,13 @@ const OrderTab = ({ isUser, id }) => {
   ];
 
   useEffect(() => {
-    void getOrdersHandler({
+    void getOrdersHandlerRef.current({
       havePagination: true,
       page,
+      pageSize,
       ...(isUser ? { customerID: id } : { vendorID: id }),
     });
-  }, [getOrdersHandler, id, isUser, page]);
+  }, [id, isUser, page, pageSize]);
 
   return (
     <div className="h-full min-h-0 flex flex-col">
@@ -298,8 +297,9 @@ const OrderTab = ({ isUser, id }) => {
         pagination={{
           currentPage: page,
           totalDocs: orders?.totalDocs,
-          onChange: async (page, pageSize) => {
-            setPagination(page, pageSize);
+          pageSize,
+          onChange: async (page, nextPageSize) => {
+            handlePaginationChange(page, nextPageSize);
           },
         }}
         isLoading={isLoading}
@@ -317,8 +317,6 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
     lists: receivedRating,
     isGivenRatingLoading,
     isLoading: isReceivedRatingLoading,
-    currentPage: receivedCurrentPage,
-    givenRatingCurrentPage,
   } = useContext(RatingContext);
 
   const TableColumns: ITableColumns<IRating>[] = [
@@ -339,26 +337,31 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
   let isLoading = showGivenRating ? isGivenRatingLoading : isReceivedRatingLoading;
   let data = showGivenRating ? givenRating?.docs : receivedRating?.docs;
   const fetchHandler = showGivenRating ? getGivenRatingHandler : getReceivedRatingHandler;
-  const { page, setPagination } = usePaginationQuery({
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
     pageKey: showGivenRating ? "givenRatingsPage" : "receivedRatingsPage",
     pageSizeKey: showGivenRating ? "givenRatingsPageSize" : "receivedRatingsPageSize",
   });
+  const fetchHandlerRef = useRef(fetchHandler);
+
+  fetchHandlerRef.current = fetchHandler;
 
   useEffect(() => {
-    void fetchHandler({
+    void fetchHandlerRef.current({
       havePagination: true,
       page,
+      pageSize,
       ...(isUser ? { customerID: id } : { vendorID: id }),
     });
-  }, [fetchHandler, id, isUser, page]);
+  }, [id, isUser, page, pageSize, showGivenRating]);
   return (
     <div className="h-full min-h-0 flex flex-col">
       <MyTable
         pagination={{
           currentPage: page,
           totalDocs,
-          onChange: async (page, pageSize) => {
-            setPagination(page, pageSize);
+          pageSize,
+          onChange: async (page, nextPageSize) => {
+            handlePaginationChange(page, nextPageSize);
           },
         }}
         isLoading={isLoading}

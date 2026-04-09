@@ -24,10 +24,9 @@ import {
 } from "interfaces";
 import { RestrictedGroupContext } from "../context";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
-import { getIconsHandler, getSerialNumber } from "utils";
+import { getIconsHandler } from "utils";
 
 function RestrictedGroupPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const {
     isLoading,
     lists,
@@ -41,10 +40,10 @@ function RestrictedGroupPage() {
     createItemHandler,
     editItemHandler,
   } = useContext(RestrictedGroupContext);
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
     pageKey: "groupsPage",
     pageSizeKey: "groupsPageSize",
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
   const {
     page: itemPage,
@@ -54,9 +53,7 @@ function RestrictedGroupPage() {
   } = usePaginationQuery({
     pageKey: "restrictedItemPage",
     pageSizeKey: "restrictedItemPageSize",
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
-  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -196,10 +193,6 @@ function RestrictedGroupPage() {
 
   const groupColumns: ITableColumns<IRestrictedGroup>[] = [
     {
-      title: "S.N.",
-      render: (value, record, index) => `${getSerialNumber(index, page, pageSize)}.`,
-    },
-    {
       title: "Group Name",
       dataIndex: "name",
     },
@@ -262,10 +255,6 @@ function RestrictedGroupPage() {
   ];
 
   const itemColumns: ITableColumns<IRestrictedItem>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => `${getSerialNumber(index, itemPage, itemPageSize)}.`,
-    },
     {
       title: "Image",
       render: (value, record) => {
@@ -399,6 +388,7 @@ function RestrictedGroupPage() {
           {isLoading || groups?.length ? (
             <MyTable
               isLoading={isLoading}
+              showSerialNumber
               columns={groupColumns}
               data={groups}
               pagination={
@@ -406,8 +396,6 @@ function RestrictedGroupPage() {
                   ? {
                       currentPage: page,
                       pageSize,
-                      pageSizeOptions: PAGE_SIZE_OPTIONS,
-                      showSizeChanger: true,
                       onChange: (page, nextPageSize) => {
                         handlePaginationChange(page, nextPageSize);
                       },
@@ -567,6 +555,7 @@ function RestrictedGroupPage() {
               <div className="h-full min-h-0 flex flex-col">
                 <MyTable
                   isLoading={isItemsLoading}
+                  showSerialNumber
                   columns={itemColumns}
                   data={items}
                   pagination={
@@ -574,8 +563,6 @@ function RestrictedGroupPage() {
                       ? {
                           currentPage: itemPage,
                           pageSize: itemPageSize,
-                          pageSizeOptions: PAGE_SIZE_OPTIONS,
-                          showSizeChanger: true,
                           onChange: (page, nextPageSize) => {
                             handleItemPaginationChange(page, nextPageSize);
                           },
