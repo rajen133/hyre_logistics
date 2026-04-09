@@ -9,13 +9,10 @@ import { usePaginationQuery, useQueryParams, useScreenSize } from "hooks";
 import { capitalizeFirstLetter, commaSeparator } from "utils";
 
 function TransactionPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler } = useContext(TransactionContext);
   const navigate = useNavigate();
   const { from, to } = useQueryParams();
-  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery();
 
   const fetchHandler = async ({ page, pageSize }: { page: number; pageSize: number }) => {
     await getListHandler({
@@ -95,8 +92,6 @@ function TransactionPage() {
                 currentPage: page,
                 totalDocs: lists?.totalDocs,
                 pageSize,
-                pageSizeOptions: PAGE_SIZE_OPTIONS,
-                showSizeChanger: true,
                 onChange: (page, nextPageSize) => {
                   handlePaginationChange(page, nextPageSize);
                 },

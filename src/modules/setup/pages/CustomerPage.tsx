@@ -4,19 +4,15 @@ import { AppIconType, ITableColumns, IUser, KycStatusEnum, QueryNames, UserType 
 import { CustomerContext } from "context";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { Input, Tag } from "antd";
-import { getSerialNumber } from "utils";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
 
 function CustomerPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler } = useContext(CustomerContext);
   const { isActiveList } = useQueryParams();
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -46,12 +42,6 @@ function CustomerPage() {
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
   const navigate = useNavigate();
   const TableColumns: ITableColumns<IUser>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return getSerialNumber(index, page, pageSize);
-      },
-    },
     {
       title: "Name",
       render: (value, record) => {
@@ -139,13 +129,12 @@ function CustomerPage() {
       <div className="h-full min-h-0 flex flex-col">
         <MyTable
           isLoading={isLoading}
+          showSerialNumber
           columns={TableColumns}
           data={lists?.docs}
           pagination={{
             currentPage: page,
             pageSize,
-            pageSizeOptions: PAGE_SIZE_OPTIONS,
-            showSizeChanger: true,
             onChange: (page, nextPageSize) => {
               handlePaginationChange(page, nextPageSize);
             },

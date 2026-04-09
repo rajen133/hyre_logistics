@@ -1,13 +1,15 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ITableColumns } from "interfaces";
 import { Pagination, Table } from "antd";
-import { PAGE_SIZE } from "constant";
+import { PAGE_SIZE, PAGE_SIZE_OPTIONS } from "constant";
+import { getSerialNumber } from "utils";
 interface IProps {
   columns: ITableColumns<any>[];
   data: any[];
   virtual?: boolean;
   isLoading?: boolean;
   hideHeader?: boolean;
+  showSerialNumber?: boolean;
   onRowClickHandler?: (data: any, index: number) => void;
   pagination?: {
     currentPage: number;
@@ -25,8 +27,23 @@ function MyTable({
   isLoading,
   onRowClickHandler,
   hideHeader,
+  showSerialNumber,
   pagination,
 }: IProps) {
+  const columnsWithSerialNumber = useMemo(() => {
+    if (!showSerialNumber) return columns;
+    return [
+      {
+        title: "S.N.",
+        key: "serialNumber",
+        width: 80,
+        render: (_value: unknown, _record: unknown, index: number) =>
+          getSerialNumber(index, pagination?.currentPage, pagination?.pageSize),
+      },
+      ...columns,
+    ];
+  }, [columns, pagination?.currentPage, pagination?.pageSize, showSerialNumber]);
+
   const onRowClick = (data: any, index: number): any => {
     typeof onRowClickHandler === "function" && onRowClickHandler(data, index);
   };
@@ -44,7 +61,7 @@ function MyTable({
           scroll={virtual && { x: 2000, y: 400 }}
           showHeader={!hideHeader}
           loading={isLoading}
-          columns={columns}
+          columns={columnsWithSerialNumber}
           dataSource={data}
           pagination={false}
         />
@@ -63,8 +80,8 @@ function MyTable({
             total={pagination?.totalDocs}
             pageSize={pagination?.pageSize || PAGE_SIZE}
             responsive={true}
-            showSizeChanger={pagination?.showSizeChanger}
-            pageSizeOptions={pagination?.pageSizeOptions?.map(String)}
+            showSizeChanger={pagination?.showSizeChanger ?? true}
+            pageSizeOptions={(pagination?.pageSizeOptions || PAGE_SIZE_OPTIONS).map(String)}
             showTotal={(total, range) => `${range[0]}-${range[1]} of ${total}`}
           />
         </div>

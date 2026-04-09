@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Card, Dropdown, Input, Skeleton } from "antd";
 import { EmptyMessageComponent, MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { ApiUrl, PageLinks, PAGE_SIZE } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
 import TemplatePreviewModal from "../components/TemplatePreviewModal";
 import { AppIconType, HumeTemplate } from "interfaces";
@@ -9,8 +9,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { usePaginationQuery } from "hooks";
 
 const { getApi } = Api();
-const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
-
 function TemplateListPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -119,12 +117,6 @@ function TemplateListPage() {
   };
 
   const columns = [
-    {
-      title: "S.N.",
-      render: (_: unknown, _record: HumeTemplate, index: number) =>
-        (currentPage - 1) * pageSize + index + 1,
-      width: 70,
-    },
     {
       title: "Template",
       dataIndex: "name",
@@ -263,14 +255,13 @@ function TemplateListPage() {
           ) : (
             <div className="h-full min-h-0 flex flex-col">
               <MyTable
+                showSerialNumber
                 columns={columns}
                 data={paginatedTemplates}
                 pagination={{
                   currentPage,
                   totalDocs,
                   pageSize,
-                  pageSizeOptions: PAGE_SIZE_OPTIONS,
-                  showSizeChanger: true,
                   onChange: (page, nextPageSize) => handlePaginationChange(page, nextPageSize),
                 }}
               />

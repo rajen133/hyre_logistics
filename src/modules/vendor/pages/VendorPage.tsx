@@ -21,18 +21,14 @@ import { VendorContext } from "context";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
-import { getSerialNumber } from "utils";
 
 function VendorPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
-  const { goToWithReturnUrl, isActiveList } = useQueryParams();
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { getResponsiveBackLink, goToWithReturnUrl, isActiveList } = useQueryParams();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -74,12 +70,6 @@ function VendorPage() {
   }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IVendor>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record, index) => {
@@ -202,7 +192,7 @@ function VendorPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Vendor"}
       titleRightChildren={
         <div className="flex items-center gap-3">
@@ -233,12 +223,11 @@ function VendorPage() {
     >
       <div className="h-full min-h-0 flex flex-col">
         <MyTable
+          showSerialNumber
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,
             pageSize,
-            pageSizeOptions: PAGE_SIZE_OPTIONS,
-            showSizeChanger: true,
             onChange: (page, nextPageSize) => {
               handlePaginationChange(page, nextPageSize);
             },

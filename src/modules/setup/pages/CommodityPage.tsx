@@ -5,7 +5,6 @@ import { AppIconType, ICommodity, ITableColumns } from "interfaces";
 import { CommodityContext } from "../context";
 import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
-import { getSerialNumber } from "utils";
 
 const truncateText = (value: string | undefined, maxLength: number) => {
   if (!value) return "N/A";
@@ -13,14 +12,11 @@ const truncateText = (value: string | undefined, maxLength: number) => {
 };
 
 function CommodityPage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CommodityContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
   useEffect(() => {
     resetPagination();
@@ -41,12 +37,6 @@ function CommodityPage() {
   }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<ICommodity>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record) => {
@@ -136,14 +126,13 @@ function CommodityPage() {
       <div className="h-full min-h-0 flex flex-col">
         <MyTable
           isLoading={isLoading}
+          showSerialNumber
           columns={TableColumns}
           data={lists?.docs}
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,
             pageSize,
-            pageSizeOptions: PAGE_SIZE_OPTIONS,
-            showSizeChanger: true,
             onChange: (page, nextPageSize) => {
               handlePaginationChange(page, nextPageSize);
             },

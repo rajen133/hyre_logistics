@@ -175,8 +175,6 @@ function ProfilePage() {
   );
 }
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
-
 const TransactionTab = () => {
   const navigate = useNavigate();
   const TableColumns = TransactionTableColumn();
@@ -198,7 +196,6 @@ const OrderTab = ({ isUser, id }) => {
   const { page, pageSize, handlePaginationChange } = usePaginationQuery({
     pageKey: "ordersPage",
     pageSizeKey: "ordersPageSize",
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
   const getOrdersHandlerRef = useRef(getOrdersHandler);
 
@@ -281,8 +278,6 @@ const OrderTab = ({ isUser, id }) => {
           currentPage: page,
           totalDocs: orders?.totalDocs,
           pageSize,
-          pageSizeOptions: PAGE_SIZE_OPTIONS,
-          showSizeChanger: true,
           onChange: async (page, nextPageSize) => {
             handlePaginationChange(page, nextPageSize);
           },
@@ -325,7 +320,6 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
   const { page, pageSize, handlePaginationChange } = usePaginationQuery({
     pageKey: showGivenRating ? "givenRatingsPage" : "receivedRatingsPage",
     pageSizeKey: showGivenRating ? "givenRatingsPageSize" : "receivedRatingsPageSize",
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
   const fetchHandlerRef = useRef(fetchHandler);
 
@@ -346,8 +340,6 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
           currentPage: page,
           totalDocs,
           pageSize,
-          pageSizeOptions: PAGE_SIZE_OPTIONS,
-          showSizeChanger: true,
           onChange: async (page, nextPageSize) => {
             handlePaginationChange(page, nextPageSize);
           },

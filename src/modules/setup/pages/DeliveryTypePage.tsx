@@ -5,17 +5,13 @@ import { AppIconType, IDeliveryType, ITableColumns } from "interfaces";
 import { DeliveryTypeContext } from "../context";
 import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
-import { getSerialNumber } from "utils";
 
 function DeliveryTypePage() {
-  const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(DeliveryTypeContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
-    pageSizeOptions: PAGE_SIZE_OPTIONS,
-  });
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
   useEffect(() => {
     resetPagination();
@@ -36,12 +32,6 @@ function DeliveryTypePage() {
   }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IDeliveryType>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${getSerialNumber(index, page, pageSize)}.`;
-      },
-    },
     {
       title: "Name",
       dataIndex: "name",
@@ -87,7 +77,7 @@ function DeliveryTypePage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Delivery Type"}
       titleRightChildren={
         <>
@@ -104,14 +94,13 @@ function DeliveryTypePage() {
       <div className="h-full min-h-0 flex flex-col">
         <MyTable
           isLoading={isLoading}
+          showSerialNumber
           columns={TableColumns}
           data={lists?.docs}
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,
             pageSize,
-            pageSizeOptions: PAGE_SIZE_OPTIONS,
-            showSizeChanger: true,
             onChange: (page, nextPageSize) => {
               handlePaginationChange(page, nextPageSize);
             },
