@@ -10,7 +10,7 @@ import moment from "moment";
 function CouponPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CouponContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
 
   const fetchHandler = async () => {
@@ -128,7 +128,7 @@ function CouponPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Coupon"}
       titleRightChildren={
         <>

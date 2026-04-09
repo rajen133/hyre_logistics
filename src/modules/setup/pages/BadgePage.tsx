@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 function BadgePage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(BadgeContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
 
   const fetchHandler = async () => {
@@ -43,15 +43,11 @@ function BadgePage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler();
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler();
                     },
-                  );
+                  });
                 },
               },
               {
@@ -79,7 +75,7 @@ function BadgePage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Badge"}
       titleRightChildren={
         <>
@@ -94,11 +90,7 @@ function BadgePage() {
       }
     >
       <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
+        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
       </div>
     </PageTemplate>
   );

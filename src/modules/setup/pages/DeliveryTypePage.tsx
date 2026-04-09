@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 function DeliveryTypePage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(DeliveryTypeContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
 
   const fetchHandler = async () => {
@@ -43,15 +43,11 @@ function DeliveryTypePage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler();
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler();
                     },
-                  );
+                  });
                 },
               },
               {
@@ -79,7 +75,7 @@ function DeliveryTypePage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Delivery Type"}
       titleRightChildren={
         <>
@@ -94,11 +90,7 @@ function DeliveryTypePage() {
       }
     >
       <div>
-        <MyTable
-          isLoading={isLoading}
-          columns={TableColumns}
-          data={lists?.docs}
-        />
+        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
       </div>
     </PageTemplate>
   );

@@ -18,7 +18,7 @@ import { Form, Formik } from "formik";
 function CarrierPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, currentPage } =
     useContext(CarrierContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
 
@@ -95,7 +95,7 @@ function CarrierPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Carrier"}
       titleRightChildren={
         <div className={"flex items-center gap-3"}>

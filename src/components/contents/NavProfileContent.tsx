@@ -7,9 +7,15 @@ import { useAppContext } from "context";
 import { getIconsHandler } from "utils";
 import { ViewFile, EditUserProfile, PwaInstallModal } from "components";
 
-function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
+function NavProfileContent({
+  showMoreNavLink,
+  profileOnly,
+}: {
+  showMoreNavLink?: boolean;
+  profileOnly?: boolean;
+}) {
   const {
-    handler: { logoutHandler },
+    handler: { confirmLogoutHandler },
   } = useAppContext();
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const { userDetails } = useAppContext();
@@ -102,52 +108,54 @@ function NavProfileContent({ showMoreNavLink }: { showMoreNavLink?: boolean }) {
   return (
     <div className={"min-w-[200px]"}>
       {(!showMoreNavLink || isSmScreen) && Profile}
-      <div className={"flex flex-col"}>
-        <div className={"grid sm:grid-cols-3 grid-cols-1"}>
-          {showMoreNavLink &&
-            AccessMoreLink.map((e, key) => {
-              const Icon = getIconsHandler(e?.icon);
-              return (
-                <RouterNavLink
-                  className={
-                    "flex items-center gap-2 cursor-pointer sm:p-4 p-2 hover:bg-ash-100 rounded-md"
-                  }
-                  key={key}
-                  to={e?.path}
-                >
-                  <Icon className={"text-2xl"} />
-                  <span className={"text-base"}>{e?.name}</span>
-                </RouterNavLink>
-              );
-            })}
-          {showMoreNavLink && !isInstalled && (
-            <button
-              type="button"
-              onClick={() => canInstall && setInstallModalOpen(true)}
-              disabled={!canInstall}
-              className={`flex items-center gap-2 text-left sm:p-4 p-2 rounded-md ${
-                canInstall ? "hover:bg-ash-100 cursor-pointer" : "opacity-50 cursor-not-allowed"
-              }`}
+      {!profileOnly && (
+        <div className={"flex flex-col"}>
+          <div className={"grid sm:grid-cols-3 grid-cols-1"}>
+            {showMoreNavLink &&
+              AccessMoreLink.map((e, key) => {
+                const Icon = getIconsHandler(e?.icon);
+                return (
+                  <RouterNavLink
+                    className={
+                      "flex items-center gap-2 cursor-pointer sm:p-4 p-2 hover:bg-ash-100 rounded-md"
+                    }
+                    key={key}
+                    to={e?.path}
+                  >
+                    <Icon className={"text-2xl"} />
+                    <span className={"text-base"}>{e?.name}</span>
+                  </RouterNavLink>
+                );
+              })}
+            {showMoreNavLink && !isInstalled && (
+              <button
+                type="button"
+                onClick={() => canInstall && setInstallModalOpen(true)}
+                disabled={!canInstall}
+                className={`flex items-center gap-2 text-left sm:p-4 p-2 rounded-md ${
+                  canInstall ? "hover:bg-ash-100 cursor-pointer" : "opacity-50 cursor-not-allowed"
+                }`}
+              >
+                <InstallIcon className={"text-2xl"} />
+                <span className={"text-base"}>Install App</span>
+              </button>
+            )}
+          </div>
+          {(!showMoreNavLink || isSmScreen) && (
+            <div
+              onClick={() => {
+                confirmLogoutHandler(userDetails?.userType);
+              }}
+              className={
+                "flex items-center gap-2 cursor-pointer text-red-500 p-2 hover:bg-ash-100 rounded-md"
+              }
             >
-              <InstallIcon className={"text-2xl"} />
-              <span className={"text-base"}>Install App</span>
-            </button>
+              <LogoutIcon className={"text-xl "} />
+              <span className={""}>Logout</span>{" "}
+            </div>
           )}
         </div>
-        {(!showMoreNavLink || isSmScreen) && (
-          <div
-            onClick={async () => {
-              await logoutHandler(userDetails?.userType);
-            }}
-            className={
-              "flex items-center gap-2 cursor-pointer text-red-500 p-2 hover:bg-ash-100 rounded-md"
-            }
-          >
-            <LogoutIcon className={"text-xl "} />
-            <span className={""}>Logout</span>{" "}
-          </div>
-        )}
-      </div>
+      )}
       {isEditProfile && <EditUserProfile onClose={() => setEditProfile(false)} />}
       {isInstallModalOpen && (
         <PwaInstallModal

@@ -71,6 +71,7 @@ export interface IAppContext extends IAppState {
     getSettingsHandler(): Promise<void>;
     getCountHandler(): Promise<void>;
     logoutHandler(userRole?: UserType): Promise<any>;
+    confirmLogoutHandler(userRole?: UserType): void;
     clearError(): any;
     clearSuccess(): any;
   };
