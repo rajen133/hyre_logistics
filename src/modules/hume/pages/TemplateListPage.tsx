@@ -9,6 +9,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { usePaginationQuery } from "hooks";
 
 const { getApi } = Api();
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 
 function TemplateListPage() {
   const navigate = useNavigate();
@@ -22,20 +23,25 @@ function TemplateListPage() {
   const [searchInput, setSearchInput] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewTemplate, setPreviewTemplate] = useState<HumeTemplate | null>(null);
-  const { page: currentPage, setPagination, resetPagination } = usePaginationQuery();
+  const {
+    page: currentPage,
+    pageSize,
+    handlePaginationChange,
+    resetPagination,
+  } = usePaginationQuery();
 
   const fetchTemplates = async () => {
     try {
       setIsLoading(true);
       const params: Record<string, unknown> = {
         page: currentPage,
-        limit: PAGE_SIZE,
+        limit: pageSize,
       };
       if (channelTab !== "all") params.channel = channelTab;
       if (search.trim()) params.search = search.trim();
       const res = await getApi(ApiUrl.hume.templates, params);
       const data = res?.data?.docs ?? [];
-      const total = (res?.data?.totalDocs ?? [])?.length;
+      const total = Number(res?.data?.totalDocs || 0);
       setTemplates(Array.isArray(data) ? data : []);
       setTotalDocs(total || 0);
       setError(null);
@@ -48,7 +54,7 @@ function TemplateListPage() {
 
   useEffect(() => {
     fetchTemplates();
-  }, [channelTab, currentPage, search]);
+  }, [channelTab, currentPage, pageSize, search]);
 
   useEffect(() => {
     // keep input in sync when search is cleared programmatically
@@ -116,7 +122,7 @@ function TemplateListPage() {
     {
       title: "S.N.",
       render: (_: unknown, _record: HumeTemplate, index: number) =>
-        (currentPage - 1) * PAGE_SIZE + index + 1,
+        (currentPage - 1) * pageSize + index + 1,
       width: 70,
     },
     {
@@ -262,7 +268,10 @@ function TemplateListPage() {
                 pagination={{
                   currentPage,
                   totalDocs,
-                  onChange: (page, pageSize) => setPagination(page, pageSize),
+                  pageSize,
+                  pageSizeOptions: PAGE_SIZE_OPTIONS,
+                  showSizeChanger: true,
+                  onChange: (page, nextPageSize) => handlePaginationChange(page, nextPageSize),
                 }}
               />
             </div>
