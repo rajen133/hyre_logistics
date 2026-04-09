@@ -1,15 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Upload } from "antd";
-import { DocumentIcon, MyButton, PreviewIcon, ViewFile, TickIcon, FileIcon } from "components";
+import {
+  DocumentIcon,
+  MyButton,
+  PreviewIcon,
+  ViewFile,
+  TickIcon,
+  FileIcon,
+  DocumentEditIcon,
+  DocumentDeleteIcon,
+} from "components";
 import { AppIconType, IOrder } from "interfaces";
 import { MediaTypeEnum } from "interfaces/enum.interface";
 import { useFormikContext } from "formik";
 import { useApiManager } from "hooks";
 import { useAppContext } from "context";
-import { getIconsHandler } from "utils";
 import { Api } from "services";
 import { ApiUrl } from "constant";
-import { CloseOutlined, DeleteOutlined } from "@ant-design/icons";
+import { CloseOutlined } from "@ant-design/icons";
 
 type UploadToastState = "uploading" | "completed" | null;
 type OrderMediaItem = NonNullable<NonNullable<IOrder["media"]>[number]>;
@@ -134,7 +142,6 @@ export function ManageDocuments() {
   const {
     handler: { withLoading, setError },
   } = useAppContext();
-  const EditIcon = getIconsHandler(AppIconType.EDIT);
 
   const isEdit = !!values?._id;
   const rawMediaList = ((values?.media || []) as LegacyMediaItem[]).filter(Boolean);
@@ -350,7 +357,7 @@ export function ManageDocuments() {
                     className="cursor-pointer text-sm text-gray-600 hover:text-gray-900"
                     onClick={() => handleEditOpen(key)}
                   >
-                    <EditIcon />
+                    <DocumentEditIcon />
                   </span>
                   <span
                     onClick={() => {
@@ -362,7 +369,7 @@ export function ManageDocuments() {
                     }}
                     className="cursor-pointer text-sm text-gray-600 hover:text-red-700"
                   >
-                    <DeleteOutlined />
+                    <DocumentDeleteIcon />
                   </span>
                 </div>
               </div>

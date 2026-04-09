@@ -40,6 +40,8 @@ import {
   WithdrawManagementIcon,
 } from "./more";
 export type { MoreIconProps } from "./more";
+import DocumentEditIcon from "./DocumentEditIcon";
+import DocumentDeleteIcon from "./DocumentDeleteIcon";
 
 export {
   TransitTimeIcon,
@@ -81,4 +83,6 @@ export {
   BadgeManagementIcon,
   InstallAppManagementIcon,
   LogoutManagementIcon,
+  DocumentEditIcon,
+  DocumentDeleteIcon,
 };
