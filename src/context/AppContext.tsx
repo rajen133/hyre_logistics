@@ -1,8 +1,17 @@
-import React, { createContext, useContext, useMemo, useReducer, useRef } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "react";
 import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
 import {
+  addSessionExpiredListener,
   clearVendorDomainSession,
   getDomainUserTypeValidationError,
   getWorkspaceIdFromCurrentProfile,
@@ -58,6 +67,34 @@ function AppContextProvider({ children }) {
   const navigate = useNavigate();
   const authMode = useMemo(() => resolveAuthMode(), []);
   const globalLoadingCountRef = useRef(0);
+
+  const getLogoutUserType = (userRole?: unknown): UserType | undefined => {
+    return userRole === UserType.HYRE ||
+      userRole === UserType.USER ||
+      userRole === UserType.INTERNATIONAL_CARGO_VENDOR
+      ? userRole
+      : undefined;
+  };
+
+  const getLogoutRedirect = (userRole?: unknown) => {
+    const logoutUserType = getLogoutUserType(userRole);
+    return logoutUserType ? PageLinks.auth.logout(logoutUserType) : PageLinks.auth.login;
+  };
+
+  const handleSessionExpired = useCallback(
+    (message?: string) => {
+      clearVendorDomainSession();
+      const hadActiveSession = Boolean(state.isAuthenticated || state.userDetails);
+      dispatch({ type: AppReducerActionEnum.LOGOUT });
+      if (message && hadActiveSession) {
+        dispatch({ type: AppReducerActionEnum.SET_ERROR, payload: message });
+      }
+      navigate(getLogoutRedirect(state.userDetails?.userType || authMode.userType), {
+        replace: true,
+      });
+    },
+    [authMode.userType, navigate, state.isAuthenticated, state.userDetails]
+  );
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
@@ -198,7 +235,7 @@ function AppContextProvider({ children }) {
           await deleteApi(ApiUrl.auth.delete_logout);
         });
         Handlers?.logout();
-        navigate(PageLinks.auth.logout(userRole));
+        navigate(getLogoutRedirect(userRole), { replace: true });
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
@@ -219,6 +256,12 @@ function AppContextProvider({ children }) {
       });
     },
   };
+
+  useEffect(() => {
+    return addSessionExpiredListener((detail) => {
+      handleSessionExpired(detail?.message ?? "Login expired");
+    });
+  }, [handleSessionExpired]);
 
   return (
     <AppStateContext.Provider
