@@ -99,10 +99,20 @@ export const InvoiceValues = (values?: Partial<IPackageInvoice>) => ({
   },
 });
 
+const phoneValidation = yup
+  .string()
+  .required(" ")
+  .test("phone-valid", "Enter a valid phone number (7–15 digits)", (value) => {
+    if (!value) return false;
+    if (!/^\+?[0-9]+$/.test(value)) return false;
+    const digits = value.replace(/[^0-9]/g, "");
+    return digits.length >= 7 && digits.length <= 15;
+  });
+
 export const ShipperValidationSchema = yup.object().shape({
   shipper: yup.object().shape({
     name: yup?.string().required(" "),
-    phone: yup?.string().required(" "),
+    phone: phoneValidation,
     address: yup?.string().required(" "),
   }),
 });
@@ -119,7 +129,7 @@ export const ChargesValidationSchema = yup.object().shape({
 export const ConsigneeValidationSchema = yup.object().shape({
   consignee: yup.object().shape({
     name: yup?.string().required(" "),
-    phone: yup?.string().required(" "),
+    phone: phoneValidation,
     email: yup?.string().email(" "),
     address: yup.object().shape({
       street: yup.string().required(" "),

@@ -1,36 +1,36 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, CouponDiscountTypeEnum, IBadge, ICoupon, ITableColumns } from "interfaces";
+import { AppIconType, CouponDiscountTypeEnum, ICoupon, ITableColumns } from "interfaces";
 import { CouponContext } from "../context";
-import { useQueryParams } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
 
 function CouponPage() {
-  const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
-    useContext(CouponContext);
-  const { isActiveList } = useQueryParams();
+  const couponContext = useContext(CouponContext);
+  const { isLoading, lists } = couponContext;
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
-  const fetchHandler = async () => {
-    await getListHandler({
+  useEffect(() => {
+    resetPagination();
+  }, [isActiveList]);
+
+  const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
+    await couponContext.getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      page: nextPage,
+      pageSize: nextPageSize,
+      havePagination: true,
     });
   };
   useEffect(() => {
-    (async () => {
-      await fetchHandler();
-    })();
-  }, [isActiveList]);
+    void fetchHandler(page, pageSize);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<ICoupon>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
     {
       title: "Code",
       render: (value, record, index) => {
@@ -96,11 +96,15 @@ function CouponPage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
-                    onSuccess: async () => {
-                      await fetchHandler();
-                    },
-                  });
+                  await couponContext.toggleVisibility(
+                    record?._id,
+                    record?.isActive ? "off" : "on",
+                    {
+                      onSuccess: async () => {
+                        await fetchHandler(page, pageSize);
+                      },
+                    }
+                  );
                 },
               },
               {
@@ -112,9 +116,9 @@ function CouponPage() {
               {
                 label: "Delete",
                 onClick: async () => {
-                  await deleteHandler(record?._id, {
+                  await couponContext.deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(page, pageSize);
                     },
                   });
                 },
@@ -128,7 +132,7 @@ function CouponPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Coupon"}
       titleRightChildren={
         <>
@@ -142,8 +146,21 @@ function CouponPage() {
         </>
       }
     >
-      <div>
-        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
+      <div className="h-full min-h-0 flex flex-col">
+        <MyTable
+          isLoading={isLoading}
+          showSerialNumber
+          columns={TableColumns}
+          data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
+            },
+          }}
+        />
       </div>
     </PageTemplate>
   );

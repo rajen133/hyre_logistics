@@ -18,7 +18,7 @@ import {
   VendorUserTypeEnum,
 } from "interfaces";
 import { VendorContext } from "context";
-import { useQueryParams, useSearchQuery } from "hooks";
+import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
 
@@ -27,10 +27,12 @@ function VendorPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
-  const { goToWithReturnUrl, isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, goToWithReturnUrl, isActiveList } = useQueryParams();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
+      resetPagination();
       fetchHandler(1, value);
     },
   });
@@ -46,28 +48,28 @@ function VendorPage() {
     return SLUG_REGEX.test(domainSlug.trim().toLowerCase());
   }, [domainSlug]);
 
-  const fetchHandler = async (page = 1, search = searchValue, status = isActiveList) => {
+  const fetchHandler = async (
+    page = 1,
+    search = searchValue,
+    status = isActiveList,
+    nextPageSize: number = pageSize
+  ) => {
     console.log("Fetch status: ", status);
     await getListHandler({
       toggleStatus: status ? "on" : "off",
       search: search || undefined,
       page,
+      pageSize: nextPageSize,
       havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler(1, searchValue, isActiveList);
+      await fetchHandler(page, searchValue, isActiveList, pageSize);
     })();
-  }, [isActiveList]);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IVendor>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record, index) => {
@@ -190,7 +192,7 @@ function VendorPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Vendor"}
       titleRightChildren={
         <div className="flex items-center gap-3">
@@ -219,8 +221,17 @@ function VendorPage() {
         </div>
       }
     >
-      <div>
+      <div className="h-full min-h-0 flex flex-col">
         <MyTable
+          showSerialNumber
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
+            },
+          }}
           onRowClickHandler={(data) => {
             // goToWithReturnUrl(
             //   PageLinks.dashboard.userProfile(

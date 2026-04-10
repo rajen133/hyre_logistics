@@ -9,7 +9,7 @@ import {
 } from "components";
 import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
 import { UserContext } from "../context";
-import { useQueryParams } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 
 import { PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
@@ -17,25 +17,25 @@ function UserPage() {
   const { isLoading, lists, getListHandler, deleteHandler } = useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
-  const fetchHandler = async () => {
+  useEffect(() => {
+    resetPagination();
+  }, [isActiveList]);
+
+  const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      page: nextPage,
+      pageSize: nextPageSize,
+      havePagination: true,
     });
   };
   useEffect(() => {
-    (async () => {
-      await fetchHandler();
-    })();
-  }, [isActiveList]);
+    void fetchHandler(page, pageSize);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IAdminUser>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record) => {
@@ -70,7 +70,9 @@ function UserPage() {
                   cancelButtonProps: { type: "default" },
                   onOk: async () => {
                     await deleteHandler(record?.customer?._id, {
-                      onSuccess: fetchHandler,
+                      onSuccess: async () => {
+                        await fetchHandler(page, pageSize);
+                      },
                     });
                   },
                 });
@@ -99,8 +101,21 @@ function UserPage() {
         </>
       }
     >
-      <div>
-        <MyTable isLoading={isLoading} columns={TableColumns} data={lists?.docs} />
+      <div className="h-full min-h-0 flex flex-col">
+        <MyTable
+          isLoading={isLoading}
+          showSerialNumber
+          columns={TableColumns}
+          data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            onChange: (nextPage, nextPageSize) => {
+              handlePaginationChange(nextPage, nextPageSize);
+            },
+          }}
+        />
       </div>
     </PageTemplate>
   );
