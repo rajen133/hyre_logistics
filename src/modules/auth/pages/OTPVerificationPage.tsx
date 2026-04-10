@@ -8,6 +8,7 @@ import {
   MyInput,
   NotFoundComponent,
   UserLoginIcon,
+  ViewFile,
   VendorIcon,
 } from "components";
 import { AuthContext } from "../context";
@@ -129,10 +130,10 @@ function OTPVerificationPage() {
     }
     if (vendorDomainDetail?.vendorLogo) {
       return (
-        <img
-          src={vendorDomainDetail.vendorLogo}
-          alt={vendorDomainDetail.vendorName || "Vendor"}
-          className="w-[80px] h-[80px] rounded-full object-cover bg-white"
+        <ViewFile
+          name={[vendorDomainDetail.vendorLogo]}
+          canPreview={false}
+          className="w-[80px] h-[80px] min-w-[80px] min-h-[80px] max-w-[80px] max-h-[80px] rounded-full object-cover bg-white"
         />
       );
     }
