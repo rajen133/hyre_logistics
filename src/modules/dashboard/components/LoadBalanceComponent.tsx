@@ -3,6 +3,7 @@ import { MyButton, MyInput, MyModal, FormikRadio } from "components";
 import { AppIconType, LoadWalletServiceProvider } from "interfaces";
 import { Form, Formik } from "formik";
 import { useAppContext, WalletContext } from "context";
+import { useHyreAnalytics } from "hooks";
 import {} from "../components";
 import * as yup from "yup";
 import EsewaIcon from "assets/esewa.png";
@@ -15,9 +16,15 @@ function LoadBalanceComponent() {
   const {
     handler: { setError },
   } = useAppContext();
+  const { trackWalletLoadStarted } = useHyreAnalytics();
   // const CheckIcon = getIconsHandler(AppIconType.RADIO_OFF);
 
   const onSubmitHandler = async (values: any) => {
+    trackWalletLoadStarted({
+      paymentProvider: values?.serviceProvider,
+      amount: values?.amount,
+    });
+
     setLoading(true);
     await loadPaymentHandler(values, {
       onSuccess: async (res) => {

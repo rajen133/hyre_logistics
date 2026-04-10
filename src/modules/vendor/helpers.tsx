@@ -187,7 +187,7 @@ export const CourierRateFormik = {
 export const mapCourierRatesToPayload = (
   courierRates: ICourierRate[]
 ): ICountryShippingRateForm[] => {
-  let shippingRateMap: Record<string, ICountryShippingRateForm> = {};
+  const shippingRateMap: Record<string, ICountryShippingRateForm> = {};
 
   courierRates?.forEach((rate) => {
     const destination = rate?.destinationCountry;

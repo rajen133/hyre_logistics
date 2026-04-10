@@ -361,7 +361,7 @@ function EditCourierRateForm({
   };
 
   const onDeleteCountry = async (index: number) => {
-    let tempValues = [...values?.country];
+    const tempValues = [...values?.country];
     tempValues.splice(index, 1);
     await setFieldValue("country", tempValues);
 

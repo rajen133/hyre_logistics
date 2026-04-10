@@ -313,9 +313,9 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
       render: (value, record) => record?.reviews?.join(", "),
     },
   ];
-  let totalDocs = showGivenRating ? givenRating?.totalDocs : receivedRating?.totalDocs;
-  let isLoading = showGivenRating ? isGivenRatingLoading : isReceivedRatingLoading;
-  let data = showGivenRating ? givenRating?.docs : receivedRating?.docs;
+  const totalDocs = showGivenRating ? givenRating?.totalDocs : receivedRating?.totalDocs;
+  const isLoading = showGivenRating ? isGivenRatingLoading : isReceivedRatingLoading;
+  const data = showGivenRating ? givenRating?.docs : receivedRating?.docs;
   const fetchHandler = showGivenRating ? getGivenRatingHandler : getReceivedRatingHandler;
   const { page, pageSize, handlePaginationChange } = usePaginationQuery({
     pageKey: showGivenRating ? "givenRatingsPage" : "receivedRatingsPage",

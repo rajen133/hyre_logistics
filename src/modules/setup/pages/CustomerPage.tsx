@@ -21,11 +21,7 @@ function CustomerPage() {
     },
   });
 
-  const fetchHandler = async (
-    page: number = 1,
-    search = searchValue,
-    nextPageSize: number = pageSize
-  ) => {
+  const fetchHandler = async (page = 1, search = searchValue, nextPageSize: number = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       page,

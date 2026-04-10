@@ -103,13 +103,9 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
         modal.setTitle("Import Template");
         modal.setContent(content);
         modal.open();
-        const textarea = content.querySelector(`#${id}`) as HTMLTextAreaElement | null;
-        const cancelBtn = content.querySelector(
-          '[data-action="cancel"]'
-        ) as HTMLButtonElement | null;
-        const importBtn = content.querySelector(
-          '[data-action="import"]'
-        ) as HTMLButtonElement | null;
+        const textarea = content.querySelector(`#${id}`);
+        const cancelBtn = content.querySelector('[data-action="cancel"]');
+        const importBtn = content.querySelector('[data-action="import"]');
         cancelBtn?.addEventListener("click", () => modal.close());
         importBtn?.addEventListener("click", () => {
           const nextValue = textarea?.value?.trim() || "";

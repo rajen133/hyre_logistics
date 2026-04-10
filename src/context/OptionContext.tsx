@@ -68,7 +68,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setDeliveryTypes(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -83,7 +83,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setBadge(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -98,7 +98,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setCoupons(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -113,7 +113,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setVendors(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -128,7 +128,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setCommodity(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -152,7 +152,7 @@ export default function OptionContextProvider({ children }) {
         const lists = (res?.data?.docs || res?.data || [])?.filter((group) => group?.isActive);
         setRestrictedGroups(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });

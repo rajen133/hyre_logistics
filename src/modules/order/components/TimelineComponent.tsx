@@ -162,17 +162,13 @@ const TimelineComponent = ({
 
               const revertStatus =
                 activeTimelineIndex >= 0
-                  ? (activeTimeline[activeTimelineIndex + 1]?.status as
-                      | PackageStatusEnum
-                      | undefined)
+                  ? activeTimeline[activeTimelineIndex + 1]?.status
                   : undefined;
 
               const isLastActive = latestActiveTimelineId === e?._id;
 
               const isRollbackEligible =
-                isLastActive &&
-                !!revertStatus &&
-                !nonRollbackStatuses.includes(e?.status as PackageStatusEnum);
+                isLastActive && !!revertStatus && !nonRollbackStatuses.includes(e?.status);
 
               return {
                 color: "green",
@@ -201,7 +197,7 @@ const TimelineComponent = ({
                             timelineDetails={e}
                             getDetailsHandler={getDetailsHandler}
                             isFirstEligible={isRollbackEligible}
-                            currentStatus={e?.status as PackageStatusEnum}
+                            currentStatus={e?.status}
                             revertStatus={revertStatus}
                           />
                         )}

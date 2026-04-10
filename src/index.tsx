@@ -4,7 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./app";
 import { ConfigProvider } from "antd";
 
-const root = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
+const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   <BrowserRouter>
     <ConfigProvider>
