@@ -38,7 +38,7 @@ function MyKycPage() {
       REJECTED: "bg-red-100 text-red-600",
     }[myKyc?.status as keyof typeof badgeColor] || "bg-gray-100 text-gray-600";
 
-  const getInitials = (name: string = "") => {
+  const getInitials = (name = "") => {
     const words = name.split(" ");
     return words
       .map((w) => w[0])
@@ -67,12 +67,9 @@ function MyKycPage() {
             description={
               <div className="flex flex-col gap-1">
                 <span>{message?.description}</span>
-                {myKyc?.status !== KycStatusEnum.VERIFIED &&
-                  myKyc?.adminRemarks && (
-                    <span className="text-red-500">
-                      Admin remarks: {myKyc?.adminRemarks}
-                    </span>
-                  )}
+                {myKyc?.status !== KycStatusEnum.VERIFIED && myKyc?.adminRemarks && (
+                  <span className="text-red-500">Admin remarks: {myKyc?.adminRemarks}</span>
+                )}
               </div>
             }
             message={
@@ -99,13 +96,9 @@ function MyKycPage() {
                   {getInitials(myKyc?.legalName)}
                 </div>
               )}
-              <div className="font-medium text-lg">
-                {myKyc?.legalName || "N/A"}
-              </div>
+              <div className="font-medium text-lg">{myKyc?.legalName || "N/A"}</div>
               {myKyc?.phone ? (
-                <div className="text-gray-500 text-sm">
-                  Phone: {myKyc.phone}
-                </div>
+                <div className="text-gray-500 text-sm">Phone: {myKyc.phone}</div>
               ) : (
                 <div className="text-gray-400 text-sm italic">Phone: N/A</div>
               )}
@@ -117,26 +110,20 @@ function MyKycPage() {
             </div>
 
             <div className="flex flex-col gap-3">
-              <span className="font-semibold text-base border-b pb-1">
-                Personal Information
-              </span>
+              <span className="font-semibold text-base border-b pb-1">Personal Information</span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Info label="Gender" value={myKyc?.gender} />
                 <Info
                   label="Date of Birth"
                   value={
-                    myKyc?.dateOfBirth
-                      ? moment(myKyc.dateOfBirth).format("YYYY-MM-DD")
-                      : undefined
+                    myKyc?.dateOfBirth ? moment(myKyc.dateOfBirth).format("YYYY-MM-DD") : undefined
                   }
                 />
               </div>
             </div>
 
             <div className="flex flex-col gap-3">
-              <span className="font-semibold text-base border-b pb-1">
-                Document Details
-              </span>
+              <span className="font-semibold text-base border-b pb-1">Document Details</span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Info label="Document Type" value={myKyc?.documentType} />
                 <div className="flex gap-4">
@@ -174,9 +161,7 @@ function Info({ label, value }: { label: string; value: string | undefined }) {
   return (
     <div className="flex flex-col">
       <span className="text-sm text-gray-500">{label}</span>
-      <span className="text-base font-medium text-gray-800">
-        {value || "N/A"}
-      </span>
+      <span className="text-base font-medium text-gray-800">{value || "N/A"}</span>
     </div>
   );
 }

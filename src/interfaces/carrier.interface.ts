@@ -2,7 +2,7 @@ import { IAuditMetadata } from "./utils.interface";
 
 export type ObjectID = string;
 
-export interface UserTimestampSchemaInterface extends IAuditMetadata {}
+export type UserTimestampSchemaInterface = IAuditMetadata;
 
 export interface CarrierInterface extends UserTimestampSchemaInterface {
   _id: ObjectID;

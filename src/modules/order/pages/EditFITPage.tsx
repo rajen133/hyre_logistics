@@ -107,7 +107,7 @@ function EditFITPage() {
         !isUser && (
           <MySegmented
             activeTab={activeTab}
-            setActiveTab={(value) => onTabChange(value as FITTab)}
+            setActiveTab={(value) => onTabChange(value)}
             tabs={fitTabs}
           />
         )

@@ -1,11 +1,12 @@
 import React, { useContext, useEffect } from "react";
 import { getIconsHandler } from "utils";
-import { AppIconType, QueryNames } from "interfaces";
+import { AppIconType, QueryNames, TransactionCategoryEnum } from "interfaces";
 import { MyButton } from "components";
 import { TransactionDetails } from "../components";
 import { TransactionContext } from "context";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLinks } from "constant";
+import { useHyreAnalytics } from "hooks";
 
 const PaymentStatusPage = () => {
   const [query] = useSearchParams();
@@ -14,9 +15,9 @@ const PaymentStatusPage = () => {
   const id = query?.get(QueryNames.ID);
   const CheckIcon = getIconsHandler(AppIconType.CHECK_CIRCLE);
   const CrossIcon = getIconsHandler(AppIconType.CLOSE_FILL);
-  const { details, getDetailsHandler, isDetailsLoading } =
-    useContext(TransactionContext);
+  const { details, getDetailsHandler, isDetailsLoading } = useContext(TransactionContext);
   const navigate = useNavigate();
+  const { trackPendingPaymentSucceeded, trackPendingWalletLoadCompleted } = useHyreAnalytics();
 
   useEffect(() => {
     if (status != "1" || !id) return;
@@ -24,6 +25,20 @@ const PaymentStatusPage = () => {
       await getDetailsHandler(id);
     })();
   }, [status, id]);
+
+  useEffect(() => {
+    if (status !== "1" || !details) return;
+
+    if (
+      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_ESEWA ||
+      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI
+    ) {
+      trackPendingWalletLoadCompleted();
+      return;
+    }
+
+    trackPendingPaymentSucceeded();
+  }, [details, status, trackPendingPaymentSucceeded, trackPendingWalletLoadCompleted]);
 
   const isSuccess = status == "1" && id;
 
@@ -56,11 +71,7 @@ const PaymentStatusPage = () => {
               </span>
             )}
             <div className={"border-t pt-5 border-dashed mt-2"}>
-              <MyButton
-                onClick={() => navigate(PageLinks.dashboard.list)}
-                block
-                name={"Done"}
-              />
+              <MyButton onClick={() => navigate(PageLinks.dashboard.list)} block name={"Done"} />
             </div>
           </div>
         </div>
