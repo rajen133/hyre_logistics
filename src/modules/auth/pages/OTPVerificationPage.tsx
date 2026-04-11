@@ -19,6 +19,7 @@ import { QueryNames, UserType } from "interfaces";
 import { OtpFormik } from "../helpers";
 import { Api } from "services";
 import { resolveAuthMode, resolveVendorDomainSession } from "utils";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
@@ -33,8 +34,9 @@ interface OtpFormValues {
 }
 
 function OTPVerificationPage() {
-  const { validateOTPHandler } = useContext(AuthContext);
+  const authContext = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
+  const { trackAuthLoginFailed, trackAuthLoginSucceeded } = useHyreAnalytics();
   const [query] = useSearchParams();
 
   const email = (query.get(QueryNames.EMAIL) || "").replace(/\s/g, "+");
@@ -140,17 +142,23 @@ function OTPVerificationPage() {
   };
 
   const onSubmitHandler = async (values: OtpFormValues, helpers?: FormikHelpers<OtpFormValues>) => {
-    await validateOTPHandler(
+    await authContext.validateOTPHandler(
       {
         ...values,
         ...(effectiveWorkspaceID ? { workspaceID: effectiveWorkspaceID } : {}),
       },
       {
         onSuccess: async () => {
-          // noop
+          trackAuthLoginSucceeded({ authMethod: "otp" });
+          await Promise.resolve();
         },
-        onError: async () => {
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod: "otp",
+            errorCode: error?.message || "otp_validation_failed",
+          });
           helpers?.setFieldError("otp", " ");
+          await Promise.resolve();
         },
       }
     );

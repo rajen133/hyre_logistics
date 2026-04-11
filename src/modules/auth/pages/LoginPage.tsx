@@ -17,6 +17,7 @@ import * as yup from "yup";
 import Logo from "assets/logo.jpg";
 import { clearVendorDomainSession, resolveVendorDomainSession, resolveAuthMode } from "utils";
 import { Api } from "services";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
@@ -38,8 +39,9 @@ interface RequestOtpResponseData {
 }
 
 function LoginPage() {
-  const { loginHandler, googleSignInHandler } = useContext(AuthContext);
+  const authContext = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
+  const { trackAuthLoginFailed, trackAuthLoginStarted } = useHyreAnalytics();
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const queryEmail = query.get(QueryNames.EMAIL) || "";
@@ -111,6 +113,10 @@ function LoginPage() {
   };
 
   const onSubmitHandler = async (values: LoginFormValues) => {
+    const authMethod = values?.signWithGoogle ? "google" : "otp";
+
+    trackAuthLoginStarted({ authMethod });
+
     const payload = {
       ...values,
       ...(domainContext.mode === "vendor"
@@ -122,9 +128,17 @@ function LoginPage() {
 
     if (values?.signWithGoogle) {
       localStorage.setItem("pendingGoogleLoginUserType", values?.userType);
-      await googleSignInHandler(values, {});
+      await authContext.googleSignInHandler(values, {
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod,
+            errorCode: error?.message || "google_login_init_failed",
+          });
+          await Promise.resolve();
+        },
+      });
     } else {
-      await loginHandler(payload, {
+      await authContext.loginHandler(payload, {
         onSuccess: async (res: RequestOtpResponseData) => {
           const workspaceQuery =
             domainContext.mode === "vendor" && payload.workspaceID
@@ -139,6 +153,14 @@ function LoginPage() {
               res?.hash
             )}${workspaceQuery}`,
           });
+          await Promise.resolve();
+        },
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod,
+            errorCode: error?.message || "otp_request_failed",
+          });
+          await Promise.resolve();
         },
       });
     }
@@ -179,7 +201,7 @@ function LoginPage() {
       return;
     }
 
-    (async () => {
+    void (async () => {
       try {
         setVendorLoading(true);
         const resolved = await resolveVendorDomainSession(authMode, async (slug) => {

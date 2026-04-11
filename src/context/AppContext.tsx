@@ -23,6 +23,10 @@ import {
 import { useNavigate } from "react-router-dom";
 import { UserType } from "interfaces";
 import MyConfirm from "components/ui/MyConfirm";
+import {
+  resolveAnalyticsEnvironment,
+  trackHyreAnalyticsEvent,
+} from "../services/analytics/tracker";
 const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
@@ -231,6 +235,19 @@ function AppContextProvider({ children }) {
     },
     logoutHandler: async (userRole?: UserType) => {
       try {
+        trackHyreAnalyticsEvent({
+          eventName: "auth_logout",
+          environment: resolveAnalyticsEnvironment(),
+          routePath:
+            typeof window !== "undefined"
+              ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+              : "",
+          routeTitle: typeof document !== "undefined" ? document.title : undefined,
+          userId: state.userDetails?._id,
+          vendorId: state.userDetails?.vendor?._id,
+          userType: state.userDetails?.userType,
+        });
+
         await Handlers.withLoading(async () => {
           await deleteApi(ApiUrl.auth.delete_logout);
         });

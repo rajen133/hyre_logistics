@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { CountryType } from "interfaces";
+import { CountryType, KycStatusEnum } from "interfaces";
 import { useAnalytics } from "./useAnalytics";
 import {
   consumePendingPaymentContext,
@@ -25,6 +25,15 @@ interface IPaymentAnalyticsContext extends IOrderAnalyticsContext {
 interface IWalletLoadAnalyticsContext {
   amount?: number | string | null;
   paymentProvider?: string | null;
+}
+
+interface IAuthAnalyticsContext {
+  authMethod?: "otp" | "google";
+  errorCode?: string;
+}
+
+interface IKycStatusAnalyticsContext {
+  kycStatus: KycStatusEnum;
 }
 
 export function useHyreAnalytics() {
@@ -243,6 +252,24 @@ export function useHyreAnalytics() {
     [buildBaseContext, track]
   );
 
+  const trackPendingPaymentFailed = useCallback(
+    (errorCode?: string) => {
+      const pendingPayment = consumePendingPaymentContext();
+      if (!pendingPayment) return;
+
+      track({
+        eventName: "payment_failed",
+        ...buildBaseContext(),
+        sourceCountry: pendingPayment.sourceCountry,
+        destinationCountry: pendingPayment.destinationCountry,
+        orderId: pendingPayment.orderId,
+        paymentProvider: pendingPayment.paymentProvider,
+        errorCode,
+      });
+    },
+    [buildBaseContext, track]
+  );
+
   const trackPendingWalletLoadCompleted = useCallback(() => {
     const pendingWalletLoad = consumePendingWalletLoadContext();
     if (!pendingWalletLoad) return;
@@ -255,8 +282,70 @@ export function useHyreAnalytics() {
     });
   }, [buildBaseContext, track]);
 
+  const trackAuthLoginStarted = useCallback(
+    (context: IAuthAnalyticsContext = {}) => {
+      track({
+        eventName: "auth_login_started",
+        ...buildBaseContext(),
+        authMethod: context.authMethod,
+      });
+    },
+    [buildBaseContext, track]
+  );
+
+  const trackAuthLoginSucceeded = useCallback(
+    (context: IAuthAnalyticsContext = {}) => {
+      track({
+        eventName: "auth_login_succeeded",
+        ...buildBaseContext(),
+        authMethod: context.authMethod,
+      });
+    },
+    [buildBaseContext, track]
+  );
+
+  const trackAuthLoginFailed = useCallback(
+    (context: IAuthAnalyticsContext = {}) => {
+      track({
+        eventName: "auth_login_failed",
+        ...buildBaseContext(),
+        authMethod: context.authMethod,
+        errorCode: context.errorCode,
+      });
+    },
+    [buildBaseContext, track]
+  );
+
+  const trackKycStarted = useCallback(() => {
+    track({
+      eventName: "kyc_started",
+      ...buildBaseContext(),
+    });
+  }, [buildBaseContext, track]);
+
+  const trackKycSubmitted = useCallback(() => {
+    track({
+      eventName: "kyc_submitted",
+      ...buildBaseContext(),
+    });
+  }, [buildBaseContext, track]);
+
+  const trackKycStatusChanged = useCallback(
+    (context: IKycStatusAnalyticsContext) => {
+      track({
+        eventName: "kyc_status_changed",
+        ...buildBaseContext(),
+        kycStatus: context.kycStatus,
+      });
+    },
+    [buildBaseContext, track]
+  );
+
   return {
     trackPageView,
+    trackAuthLoginStarted,
+    trackAuthLoginSucceeded,
+    trackAuthLoginFailed,
     trackOrderFlowStarted,
     trackOrderCourierSelected,
     trackConsigneeFilledStarted,
@@ -268,7 +357,11 @@ export function useHyreAnalytics() {
     trackPaymentStarted,
     trackPaymentFailed,
     trackPendingPaymentSucceeded,
+    trackPendingPaymentFailed,
     trackWalletLoadStarted,
     trackPendingWalletLoadCompleted,
+    trackKycStarted,
+    trackKycSubmitted,
+    trackKycStatusChanged,
   };
 }

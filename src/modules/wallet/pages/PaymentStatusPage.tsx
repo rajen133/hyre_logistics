@@ -6,7 +6,7 @@ import { TransactionDetails } from "../components";
 import { TransactionContext } from "context";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLinks } from "constant";
-import { useHyreAnalytics } from "hooks";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 const PaymentStatusPage = () => {
   const [query] = useSearchParams();
@@ -15,36 +15,57 @@ const PaymentStatusPage = () => {
   const id = query?.get(QueryNames.ID);
   const CheckIcon = getIconsHandler(AppIconType.CHECK_CIRCLE);
   const CrossIcon = getIconsHandler(AppIconType.CLOSE_FILL);
-  const { details, getDetailsHandler, isDetailsLoading } = useContext(TransactionContext);
+  const transactionContext = useContext(TransactionContext);
   const navigate = useNavigate();
-  const { trackPendingPaymentSucceeded, trackPendingWalletLoadCompleted } = useHyreAnalytics();
+  const {
+    trackPendingPaymentFailed,
+    trackPendingPaymentSucceeded,
+    trackPendingWalletLoadCompleted,
+  } = useHyreAnalytics();
 
   useEffect(() => {
     if (status != "1" || !id) return;
-    (async () => {
-      await getDetailsHandler(id);
+    void (async () => {
+      await transactionContext.getDetailsHandler(id);
     })();
-  }, [status, id]);
+  }, [id, status, transactionContext]);
 
   useEffect(() => {
-    if (status !== "1" || !details) return;
+    if (status !== "1" || !transactionContext.details) return;
 
     if (
-      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_ESEWA ||
-      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI
+      transactionContext.details.transactionCategory ===
+        TransactionCategoryEnum.WALLET_LOAD_ESEWA ||
+      transactionContext.details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI
     ) {
       trackPendingWalletLoadCompleted();
       return;
     }
 
     trackPendingPaymentSucceeded();
-  }, [details, status, trackPendingPaymentSucceeded, trackPendingWalletLoadCompleted]);
+  }, [
+    status,
+    trackPendingPaymentSucceeded,
+    trackPendingWalletLoadCompleted,
+    transactionContext.details,
+  ]);
+
+  useEffect(() => {
+    if (status === "1") return;
+
+    const normalizedMessage = String(message ?? "")
+      .trim()
+      .toLowerCase();
+    const errorCode = normalizedMessage.includes("cancel") ? "cancelled" : "payment_failed";
+
+    trackPendingPaymentFailed(errorCode);
+  }, [message, status, trackPendingPaymentFailed]);
 
   const isSuccess = status == "1" && id;
 
   return (
     <div className="h-full w-full flex items-center justify-center ">
-      {isDetailsLoading ? (
+      {transactionContext.isDetailsLoading ? (
         <div>Loading...</div>
       ) : (
         <div>
@@ -64,7 +85,7 @@ const PaymentStatusPage = () => {
               </span>
             </div>
             {isSuccess ? (
-              <TransactionDetails details={details} />
+              <TransactionDetails details={transactionContext.details} />
             ) : (
               <span className={"text-gray-500 text-center"}>
                 {message || "Something went wrong"}
