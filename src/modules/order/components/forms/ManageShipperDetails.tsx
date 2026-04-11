@@ -11,7 +11,12 @@ import { ShipperForm } from "./ShipperForm";
 
 export function ManageShipperDetails() {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
-  const { trackShipperFilled, trackShipperFilledStarted } = useHyreAnalytics();
+  const {
+    trackFormSubmitted,
+    trackFormValidationFailed,
+    trackShipperFilled,
+    trackShipperFilledStarted,
+  } = useHyreAnalytics();
   const isFilled = values?.shipper?.name;
   const [isOpen, setOpen] = useState(false);
   const hasTrackedStartRef = useRef(false);
@@ -20,6 +25,7 @@ export function ManageShipperDetails() {
 
   const onSubmit = async () => {
     try {
+      trackFormSubmitted({ formName: "shipper_details" });
       await ShipperValidationSchema.validate(
         { shipper: details },
         {
@@ -32,6 +38,7 @@ export function ManageShipperDetails() {
       });
       setOpen(false);
     } catch {
+      trackFormValidationFailed({ formName: "shipper_details", fieldCount: 1 });
       return;
     }
   };

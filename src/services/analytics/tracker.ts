@@ -5,15 +5,111 @@ import {
   AnalyticsPaymentProvider,
 } from "./events";
 import { CountryType } from "interfaces";
+import { hasAnalyticsConsent } from "./privacy";
+import { getAnalyticsRouteTitle, sanitizeAnalyticsRoutePath } from "./context";
 import { initializeGA4, setAnalyticsUser, resetAnalyticsUser, trackEvent } from "./ga4";
 
 const BACKEND_ENDPOINT = import.meta.env.VITE_ANALYTICS_BACKEND_ENDPOINT as string | undefined;
 const PENDING_PAYMENT_KEY = "hyre.analytics.pendingPayment";
 const PENDING_WALLET_LOAD_KEY = "hyre.analytics.pendingWalletLoad";
+const DEV_ANALYTICS_DEBUG = import.meta.env.DEV;
+
+const BASE_EVENT_KEYS = [
+  "eventName",
+  "environment",
+  "routePath",
+  "routeTitle",
+  "userId",
+  "vendorId",
+  "userType",
+] as const;
+
+const SENSITIVE_KEY_PATTERNS = [
+  /email/i,
+  /phone/i,
+  /name/i,
+  /address/i,
+  /token/i,
+  /password/i,
+  /otp/i,
+  /document/i,
+  /remarks/i,
+] as const;
+
+const SAFE_ANALYTICS_NAME_KEYS = new Set(["eventName", "ctaName", "formName"]);
+
+const PII_VALUE_PATTERNS = [
+  /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
+  /(?:\+?\d[\d\s().-]{7,}\d)/,
+] as const;
+
+const EVENT_ALLOWED_KEYS: Record<HyreAnalyticsEvent["eventName"], readonly string[]> = {
+  page_view: [...BASE_EVENT_KEYS],
+  auth_login_started: [...BASE_EVENT_KEYS, "authMethod"],
+  auth_login_succeeded: [...BASE_EVENT_KEYS, "authMethod"],
+  auth_login_failed: [...BASE_EVENT_KEYS, "authMethod", "errorCode"],
+  auth_logout: [...BASE_EVENT_KEYS],
+  order_flow_started: [...BASE_EVENT_KEYS, "sourceCountry", "destinationCountry"],
+  order_courier_selected: [
+    ...BASE_EVENT_KEYS,
+    "sourceCountry",
+    "destinationCountry",
+    "courierRateID",
+  ],
+  consignee_filled_started: [...BASE_EVENT_KEYS, "sourceCountry", "destinationCountry"],
+  consignee_filled: [...BASE_EVENT_KEYS, "sourceCountry", "destinationCountry"],
+  shipper_filled_started: [...BASE_EVENT_KEYS, "sourceCountry", "destinationCountry"],
+  shipper_filled: [...BASE_EVENT_KEYS, "sourceCountry", "destinationCountry"],
+  order_submitted: [
+    ...BASE_EVENT_KEYS,
+    "sourceCountry",
+    "destinationCountry",
+    "orderId",
+    "courierRateID",
+  ],
+  order_submission_failed: [
+    ...BASE_EVENT_KEYS,
+    "sourceCountry",
+    "destinationCountry",
+    "courierRateID",
+    "errorCode",
+  ],
+  payment_started: [
+    ...BASE_EVENT_KEYS,
+    "sourceCountry",
+    "destinationCountry",
+    "orderId",
+    "paymentProvider",
+    "amountBucket",
+  ],
+  payment_succeeded: [
+    ...BASE_EVENT_KEYS,
+    "sourceCountry",
+    "destinationCountry",
+    "orderId",
+    "paymentProvider",
+  ],
+  payment_failed: [
+    ...BASE_EVENT_KEYS,
+    "sourceCountry",
+    "destinationCountry",
+    "orderId",
+    "paymentProvider",
+    "errorCode",
+  ],
+  wallet_load_clicked: [...BASE_EVENT_KEYS, "paymentProvider", "amountBucket"],
+  wallet_load_completed: [...BASE_EVENT_KEYS, "paymentProvider", "amountBucket"],
+  kyc_started: [...BASE_EVENT_KEYS],
+  kyc_submitted: [...BASE_EVENT_KEYS],
+  kyc_status_changed: [...BASE_EVENT_KEYS, "kycStatus"],
+  cta_clicked: [...BASE_EVENT_KEYS, "ctaName", "ctaLocation"],
+  form_submitted: [...BASE_EVENT_KEYS, "formName"],
+  form_validation_failed: [...BASE_EVENT_KEYS, "formName", "fieldCount"],
+};
 
 type AnalyticsTransport = {
   isEnabled: () => boolean;
-  track: (event: HyreAnalyticsEvent) => void;
+  track: (event: Record<string, string | number | boolean>) => void;
 };
 
 type PendingPaymentContext = {
@@ -29,12 +125,90 @@ type PendingWalletLoadContext = {
   amountBucket?: "small" | "medium" | "large";
 };
 
+function isSensitiveKey(key: string) {
+  if (SAFE_ANALYTICS_NAME_KEYS.has(key)) {
+    return false;
+  }
+
+  return SENSITIVE_KEY_PATTERNS.some((pattern) => pattern.test(key));
+}
+
+function containsLikelyPII(value: string) {
+  return PII_VALUE_PATTERNS.some((pattern) => pattern.test(value));
+}
+
+function sanitizeRoutePath(routePath?: string) {
+  return routePath ? sanitizeAnalyticsRoutePath(routePath) : routePath;
+}
+
+function sanitizePageLocation() {
+  if (typeof window === "undefined") return undefined;
+  return `${window.location.origin}${window.location.pathname}`;
+}
+
+function sanitizeStringValue(key: string, value: string) {
+  if (key === "routePath") {
+    return sanitizeRoutePath(value);
+  }
+
+  if (key === "routeTitle") {
+    return getAnalyticsRouteTitle() || value.trim().slice(0, 120);
+  }
+
+  return containsLikelyPII(value) ? undefined : value.trim();
+}
+
+function warnAnalyticsGuardrail(message: string, details: Record<string, unknown>) {
+  if (!DEV_ANALYTICS_DEBUG) return;
+  console.warn(`[analytics-guardrail] ${message}`, details);
+}
+
 function sanitizeEventParams(event: HyreAnalyticsEvent) {
-  return Object.fromEntries(
-    Object.entries(event).filter(
-      ([, value]) => value !== undefined && value !== null && value !== ""
-    )
-  );
+  const allowedKeys = new Set(EVENT_ALLOWED_KEYS[event.eventName]);
+  const sanitizedEntries: Array<[string, string | number | boolean]> = [];
+
+  for (const [key, rawValue] of Object.entries(event)) {
+    if (!allowedKeys.has(key)) {
+      warnAnalyticsGuardrail("Dropped unknown analytics field", {
+        eventName: event.eventName,
+        key,
+      });
+      continue;
+    }
+
+    if (isSensitiveKey(key)) {
+      warnAnalyticsGuardrail("Dropped sensitive analytics field", {
+        eventName: event.eventName,
+        key,
+      });
+      continue;
+    }
+
+    if (rawValue === undefined || rawValue === null || rawValue === "") {
+      continue;
+    }
+
+    if (typeof rawValue === "string") {
+      const sanitizedValue = sanitizeStringValue(key, rawValue);
+      if (!sanitizedValue) {
+        warnAnalyticsGuardrail("Dropped analytics value that looks like PII", {
+          eventName: event.eventName,
+          key,
+        });
+        continue;
+      }
+
+      sanitizedEntries.push([key, sanitizedValue]);
+      continue;
+    }
+
+    if (typeof rawValue === "number" || typeof rawValue === "boolean") {
+      sanitizedEntries.push([key, rawValue]);
+      continue;
+    }
+  }
+
+  return Object.fromEntries(sanitizedEntries);
 }
 
 function mapGA4Payload(event: HyreAnalyticsEvent) {
@@ -44,10 +218,17 @@ function mapGA4Payload(event: HyreAnalyticsEvent) {
 
   return {
     ...sanitizeEventParams(event),
-    page_path: event.routePath,
-    page_title: event.routeTitle,
-    page_location: typeof window !== "undefined" ? window.location.href : undefined,
+    page_path: sanitizeRoutePath(event.routePath),
+    page_title:
+      typeof event.routeTitle === "string"
+        ? sanitizeStringValue("routeTitle", event.routeTitle)
+        : undefined,
+    page_location: sanitizePageLocation(),
   };
+}
+
+function sanitizeAnalyticsEvent(event: HyreAnalyticsEvent) {
+  return sanitizeEventParams(event);
 }
 
 const ga4Transport: AnalyticsTransport = {
@@ -56,14 +237,14 @@ const ga4Transport: AnalyticsTransport = {
     return true;
   },
   track: (event) => {
-    trackEvent(event.eventName, mapGA4Payload(event));
+    trackEvent(String(event.eventName), event);
   },
 };
 
 const backendTransport: AnalyticsTransport = {
   isEnabled: () => Boolean(BACKEND_ENDPOINT),
   track: (event) => {
-    if (!BACKEND_ENDPOINT || typeof window === "undefined") return;
+    if (!BACKEND_ENDPOINT || typeof window === "undefined" || !hasAnalyticsConsent()) return;
 
     const body = JSON.stringify(event);
     if (navigator.sendBeacon) {
@@ -85,9 +266,12 @@ const backendTransport: AnalyticsTransport = {
 const transports: AnalyticsTransport[] = [ga4Transport, backendTransport];
 
 export function trackHyreAnalyticsEvent(event: HyreAnalyticsEvent) {
+  const sanitizedEvent = sanitizeAnalyticsEvent(event);
+  const ga4Payload = mapGA4Payload(event);
+
   transports.forEach((transport) => {
     if (transport.isEnabled()) {
-      transport.track(event);
+      transport.track(transport === ga4Transport ? ga4Payload : sanitizedEvent);
     }
   });
 }

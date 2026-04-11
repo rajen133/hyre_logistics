@@ -1,3 +1,5 @@
+import { hasAnalyticsConsent } from "./privacy";
+
 declare global {
   interface Window {
     dataLayer: unknown[];
@@ -52,7 +54,7 @@ function appendScript(id: string, src?: string, inlineScript?: string) {
 }
 
 export function initializeGA4() {
-  if (!isEnabled || !measurementId || hasInitialized) return false;
+  if (!isEnabled || !measurementId || hasInitialized || !hasAnalyticsConsent()) return false;
 
   ensureDataLayer();
 
@@ -76,11 +78,11 @@ export function initializeGA4() {
 }
 
 export function isGA4Enabled() {
-  return isEnabled;
+  return isEnabled && hasAnalyticsConsent();
 }
 
 export function trackPageView(path: string, title?: string) {
-  if (!isEnabled || !measurementId || !window.gtag) return;
+  if (!isEnabled || !measurementId || !window.gtag || !hasAnalyticsConsent()) return;
 
   window.gtag("event", "page_view", {
     page_path: path,
@@ -90,12 +92,12 @@ export function trackPageView(path: string, title?: string) {
 }
 
 export function trackEvent(eventName: string, params: GAEventParams = {}) {
-  if (!isEnabled || !window.gtag) return;
+  if (!isEnabled || !window.gtag || !hasAnalyticsConsent()) return;
   window.gtag("event", eventName, params);
 }
 
 export function setAnalyticsUser(userId?: string | null, properties: GAEventParams = {}) {
-  if (!isEnabled || !measurementId || !window.gtag) return;
+  if (!isEnabled || !measurementId || !window.gtag || !hasAnalyticsConsent()) return;
 
   if (userId) {
     window.gtag("config", measurementId, {
