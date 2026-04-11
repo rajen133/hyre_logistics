@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:app": "vite --mode app --port 3000",
+    "dev:admin": "vite --mode admin --port 3001",
+    "dev:vendor": "vite --mode vendor --port 3002",
     "start:dev": "ES_LINT_NO_DEV_ERRORS=true BROWSER=none vite",
     "dev": "vite",
     "build": "tsc && vite build",
