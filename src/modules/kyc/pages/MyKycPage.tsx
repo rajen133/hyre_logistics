@@ -12,7 +12,7 @@ import moment from "moment";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 function MyKycPage() {
-  const { getMyKycHandler, isMyKycLoading, myKyc } = useContext(KycContext);
+  const kycContext = useContext(KycContext);
   const { kycStatus } = useAuthorization();
   const { trackKycStatusChanged } = useHyreAnalytics();
   const navigate = useNavigate();
