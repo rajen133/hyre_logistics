@@ -11,7 +11,12 @@ import { ConsigneeForm } from "./ConsigneeForm";
 
 export function ManageConsigneeDetails() {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
-  const { trackConsigneeFilled, trackConsigneeFilledStarted } = useHyreAnalytics();
+  const {
+    trackConsigneeFilled,
+    trackConsigneeFilledStarted,
+    trackFormSubmitted,
+    trackFormValidationFailed,
+  } = useHyreAnalytics();
   const isFilled = values?.consignee?.name;
   const [isOpen, setOpen] = useState(false);
   const hasTrackedStartRef = useRef(false);
@@ -20,6 +25,7 @@ export function ManageConsigneeDetails() {
 
   const onSubmit = async () => {
     try {
+      trackFormSubmitted({ formName: "consignee_details" });
       await ConsigneeValidationSchema.validate(
         { consignee: consigneeDetails },
         {
@@ -32,6 +38,7 @@ export function ManageConsigneeDetails() {
       });
       setOpen(false);
     } catch {
+      trackFormValidationFailed({ formName: "consignee_details", fieldCount: 1 });
       return;
     }
   };

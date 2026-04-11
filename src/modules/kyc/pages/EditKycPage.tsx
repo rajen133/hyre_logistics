@@ -11,6 +11,7 @@ import { useAppContext, KycContext } from "context";
 import moment from "moment";
 import { useLocation } from "react-router-dom";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
+import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
 
 function EditKYC() {
   const location = useLocation();
@@ -23,7 +24,7 @@ function EditKYC() {
   } = useAppContext();
   const navigate = useNavigate();
   const { kycStatus, isUser, isAdmin } = useAuthorization();
-  const { trackKycStarted, trackKycSubmitted } = useHyreAnalytics();
+  const { trackFormSubmitted, trackKycStarted, trackKycSubmitted } = useHyreAnalytics();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
   const didTrackKycStartRef = useRef(false);
@@ -54,6 +55,7 @@ function EditKYC() {
   const onSubmit = async (values: Record<string, unknown>) => {
     const payload = editId ? { ...values, _id: editId } : values;
 
+    trackFormSubmitted({ formName: "kyc_submit" });
     await kycContext.editHandler(payload, {
       onSuccess: async () => {
         if (isUser) {
@@ -111,6 +113,7 @@ function EditKYC() {
         onSubmit={onSubmit}
       >
         <Form className="flex flex-col gap-6 mt-2 border rounded-xl bg-white p-5">
+          <FormikValidationAnalytics formName="kyc_submit" />
           <div className="flex flex-col items-center gap-4">
             <MyFile label="Profile Image" name="displayPicture" className="w-full max-w-xs" />
           </div>

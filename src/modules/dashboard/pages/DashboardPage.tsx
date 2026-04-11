@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useHyreAnalytics } from "hooks";
 import { AppIconType, KycStatusEnum } from "interfaces";
 import { Progress } from "antd";
 import { PageLinks } from "constant";
@@ -21,6 +21,7 @@ function DashboardPage() {
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
   const { count } = useAppContext();
+  const { trackCtaClicked } = useHyreAnalytics();
 
   return (
     <PageTemplate>
@@ -58,7 +59,16 @@ function DashboardPage() {
             )}
           </div>
 
-          {!isVerified && isUser && <VerifyAccountCard />}
+          {!isVerified && isUser && (
+            <VerifyAccountCard
+              onVerifyClick={() => {
+                trackCtaClicked({
+                  ctaName: "verify_now",
+                  ctaLocation: "dashboard",
+                });
+              }}
+            />
+          )}
           {isUser && <FindRateComponent />}
           {isUser && <ActiveShipmentsSection />}
         </div>
@@ -67,7 +77,7 @@ function DashboardPage() {
   );
 }
 
-const VerifyAccountCard = () => {
+const VerifyAccountCard = ({ onVerifyClick }: { onVerifyClick: () => void }) => {
   const navigate = useNavigate();
   return (
     <div className="w-full rounded-2xl flex items-start justify-between">
@@ -77,7 +87,10 @@ const VerifyAccountCard = () => {
           Complete your KYC verification to use all services.
         </p>
         <MyButton
-          onClick={() => navigate(PageLinks.kyc.my)}
+          onClick={() => {
+            onVerifyClick();
+            navigate(PageLinks.kyc.my);
+          }}
           color={"blue"}
           className={"rounded-full"}
           size={"middle"}

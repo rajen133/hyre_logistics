@@ -9,14 +9,9 @@ import {
   setPendingPaymentContext,
   setPendingWalletLoadContext,
 } from "../services/analytics/tracker";
+import { HyreAnalyticsEvent, IAnalyticsBaseContext } from "../services/analytics/events";
 
-interface IOrderAnalyticsContext {
-  sourceCountry?: CountryType;
-  destinationCountry?: CountryType;
-  vendorId?: string;
-}
-
-interface IPaymentAnalyticsContext extends IOrderAnalyticsContext {
+interface IPaymentAnalyticsContext extends IOrderContext {
   orderId?: string;
   paymentProvider?: string | null;
   amount?: number | string | null;
@@ -36,137 +31,198 @@ interface IKycStatusAnalyticsContext {
   kycStatus: KycStatusEnum;
 }
 
+interface ICtaAnalyticsContext {
+  ctaName: string;
+  ctaLocation?: string;
+  vendorId?: string;
+}
+
+interface IFormAnalyticsContext {
+  formName: string;
+  vendorId?: string;
+}
+
+interface IFormValidationAnalyticsContext extends IFormAnalyticsContext {
+  fieldCount?: number;
+}
+
+type IOrderContext = {
+  sourceCountry?: CountryType;
+  destinationCountry?: CountryType;
+  vendorId?: string;
+};
+
+type AnalyticsEventDraft = Partial<IAnalyticsBaseContext> & {
+  eventName: HyreAnalyticsEvent["eventName"];
+  [key: string]: unknown;
+};
+
 export function useHyreAnalytics() {
   const { buildBaseContext, track } = useAnalytics();
 
-  const trackPageView = useCallback(() => {
-    track({
-      eventName: "page_view",
-      ...buildBaseContext(),
-    });
-  }, [buildBaseContext, track]);
-
-  const trackOrderFlowStarted = useCallback(
-    (context: IOrderAnalyticsContext) => {
+  const emit = useCallback(
+    (event: AnalyticsEventDraft, overrides: Partial<IAnalyticsBaseContext> = {}) => {
       track({
-        eventName: "order_flow_started",
-        ...buildBaseContext({
-          vendorId: context.vendorId,
-        }),
-        sourceCountry: context.sourceCountry,
-        destinationCountry: context.destinationCountry,
-      });
+        ...buildBaseContext(overrides),
+        ...event,
+      } as HyreAnalyticsEvent);
     },
     [buildBaseContext, track]
+  );
+
+  const emitOrderEvent = useCallback(
+    (event: AnalyticsEventDraft & IOrderContext) => {
+      emit(event, {
+        vendorId: event.vendorId,
+      });
+    },
+    [emit]
+  );
+
+  const trackPageView = useCallback(() => {
+    emit({ eventName: "page_view" });
+  }, [emit]);
+
+  const trackCtaClicked = useCallback(
+    (context: ICtaAnalyticsContext) => {
+      emit(
+        {
+          eventName: "cta_clicked",
+          ctaName: context.ctaName,
+          ctaLocation: context.ctaLocation,
+        },
+        { vendorId: context.vendorId }
+      );
+    },
+    [emit]
+  );
+
+  const trackFormSubmitted = useCallback(
+    (context: IFormAnalyticsContext) => {
+      emit(
+        {
+          eventName: "form_submitted",
+          formName: context.formName,
+        },
+        { vendorId: context.vendorId }
+      );
+    },
+    [emit]
+  );
+
+  const trackFormValidationFailed = useCallback(
+    (context: IFormValidationAnalyticsContext) => {
+      emit(
+        {
+          eventName: "form_validation_failed",
+          formName: context.formName,
+          fieldCount: context.fieldCount,
+        },
+        { vendorId: context.vendorId }
+      );
+    },
+    [emit]
+  );
+
+  const trackOrderFlowStarted = useCallback(
+    (context: IOrderContext) => {
+      emitOrderEvent({
+        eventName: "order_flow_started",
+        sourceCountry: context.sourceCountry,
+        destinationCountry: context.destinationCountry,
+        vendorId: context.vendorId,
+      });
+    },
+    [emitOrderEvent]
   );
 
   const trackOrderCourierSelected = useCallback(
-    (
-      context: IOrderAnalyticsContext & {
-        courierRateID?: string;
-      }
-    ) => {
-      track({
+    (context: IOrderContext & { courierRateID?: string }) => {
+      emitOrderEvent({
         eventName: "order_courier_selected",
-        ...buildBaseContext({
-          vendorId: context.vendorId,
-        }),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
         courierRateID: context.courierRateID,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
-  );
-
-  const trackConsigneeFilled = useCallback(
-    (context: IOrderAnalyticsContext) => {
-      track({
-        eventName: "consignee_filled",
-        ...buildBaseContext(),
-        sourceCountry: context.sourceCountry,
-        destinationCountry: context.destinationCountry,
-      });
-    },
-    [buildBaseContext, track]
+    [emitOrderEvent]
   );
 
   const trackConsigneeFilledStarted = useCallback(
-    (context: IOrderAnalyticsContext) => {
-      track({
+    (context: IOrderContext) => {
+      emitOrderEvent({
         eventName: "consignee_filled_started",
-        ...buildBaseContext(),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
+    [emitOrderEvent]
+  );
+
+  const trackConsigneeFilled = useCallback(
+    (context: IOrderContext) => {
+      emitOrderEvent({
+        eventName: "consignee_filled",
+        sourceCountry: context.sourceCountry,
+        destinationCountry: context.destinationCountry,
+        vendorId: context.vendorId,
+      });
+    },
+    [emitOrderEvent]
   );
 
   const trackShipperFilledStarted = useCallback(
-    (context: IOrderAnalyticsContext) => {
-      track({
+    (context: IOrderContext) => {
+      emitOrderEvent({
         eventName: "shipper_filled_started",
-        ...buildBaseContext(),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
+    [emitOrderEvent]
   );
 
   const trackShipperFilled = useCallback(
-    (context: IOrderAnalyticsContext) => {
-      track({
+    (context: IOrderContext) => {
+      emitOrderEvent({
         eventName: "shipper_filled",
-        ...buildBaseContext(),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
+    [emitOrderEvent]
   );
 
   const trackOrderSubmitted = useCallback(
-    (
-      context: IOrderAnalyticsContext & {
-        orderId?: string;
-        courierRateID?: string;
-      }
-    ) => {
-      track({
+    (context: IOrderContext & { orderId?: string; courierRateID?: string }) => {
+      emitOrderEvent({
         eventName: "order_submitted",
-        ...buildBaseContext({
-          vendorId: context.vendorId,
-        }),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
         orderId: context.orderId,
         courierRateID: context.courierRateID,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
+    [emitOrderEvent]
   );
 
   const trackOrderSubmissionFailed = useCallback(
-    (
-      context: IOrderAnalyticsContext & {
-        courierRateID?: string;
-        errorCode?: string;
-      }
-    ) => {
-      track({
+    (context: IOrderContext & { courierRateID?: string; errorCode?: string }) => {
+      emitOrderEvent({
         eventName: "order_submission_failed",
-        ...buildBaseContext({
-          vendorId: context.vendorId,
-        }),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
         courierRateID: context.courierRateID,
         errorCode: context.errorCode,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
+    [emitOrderEvent]
   );
 
   const trackPaymentStarted = useCallback(
@@ -182,55 +238,63 @@ export function useHyreAnalytics() {
         amountBucket,
       });
 
-      track({
+      emitOrderEvent({
         eventName: "payment_started",
-        ...buildBaseContext({
-          vendorId: context.vendorId,
-        }),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
         orderId: context.orderId,
         paymentProvider,
         amountBucket,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
+    [emitOrderEvent]
   );
 
   const trackPaymentFailed = useCallback(
-    (
-      context: IPaymentAnalyticsContext & {
-        errorCode?: string;
-      }
-    ) => {
-      track({
+    (context: IPaymentAnalyticsContext & { errorCode?: string }) => {
+      emitOrderEvent({
         eventName: "payment_failed",
-        ...buildBaseContext({
-          vendorId: context.vendorId,
-        }),
         sourceCountry: context.sourceCountry,
         destinationCountry: context.destinationCountry,
         orderId: context.orderId,
         paymentProvider: resolveAnalyticsPaymentProvider(context.paymentProvider),
         errorCode: context.errorCode,
+        vendorId: context.vendorId,
       });
     },
-    [buildBaseContext, track]
+    [emitOrderEvent]
   );
 
   const trackPendingPaymentSucceeded = useCallback(() => {
     const pendingPayment = consumePendingPaymentContext();
     if (!pendingPayment) return;
 
-    track({
+    emit({
       eventName: "payment_succeeded",
-      ...buildBaseContext(),
       sourceCountry: pendingPayment.sourceCountry,
       destinationCountry: pendingPayment.destinationCountry,
       orderId: pendingPayment.orderId,
       paymentProvider: pendingPayment.paymentProvider,
     });
-  }, [buildBaseContext, track]);
+  }, [emit]);
+
+  const trackPendingPaymentFailed = useCallback(
+    (errorCode?: string) => {
+      const pendingPayment = consumePendingPaymentContext();
+      if (!pendingPayment) return;
+
+      emit({
+        eventName: "payment_failed",
+        sourceCountry: pendingPayment.sourceCountry,
+        destinationCountry: pendingPayment.destinationCountry,
+        orderId: pendingPayment.orderId,
+        paymentProvider: pendingPayment.paymentProvider,
+        errorCode,
+      });
+    },
+    [emit]
+  );
 
   const trackWalletLoadStarted = useCallback(
     (context: IWalletLoadAnalyticsContext) => {
@@ -242,107 +306,80 @@ export function useHyreAnalytics() {
         amountBucket,
       });
 
-      track({
+      emit({
         eventName: "wallet_load_clicked",
-        ...buildBaseContext(),
         paymentProvider,
         amountBucket,
       });
     },
-    [buildBaseContext, track]
-  );
-
-  const trackPendingPaymentFailed = useCallback(
-    (errorCode?: string) => {
-      const pendingPayment = consumePendingPaymentContext();
-      if (!pendingPayment) return;
-
-      track({
-        eventName: "payment_failed",
-        ...buildBaseContext(),
-        sourceCountry: pendingPayment.sourceCountry,
-        destinationCountry: pendingPayment.destinationCountry,
-        orderId: pendingPayment.orderId,
-        paymentProvider: pendingPayment.paymentProvider,
-        errorCode,
-      });
-    },
-    [buildBaseContext, track]
+    [emit]
   );
 
   const trackPendingWalletLoadCompleted = useCallback(() => {
     const pendingWalletLoad = consumePendingWalletLoadContext();
     if (!pendingWalletLoad) return;
 
-    track({
+    emit({
       eventName: "wallet_load_completed",
-      ...buildBaseContext(),
       paymentProvider: pendingWalletLoad.paymentProvider,
       amountBucket: pendingWalletLoad.amountBucket,
     });
-  }, [buildBaseContext, track]);
+  }, [emit]);
 
   const trackAuthLoginStarted = useCallback(
     (context: IAuthAnalyticsContext = {}) => {
-      track({
+      emit({
         eventName: "auth_login_started",
-        ...buildBaseContext(),
         authMethod: context.authMethod,
       });
     },
-    [buildBaseContext, track]
+    [emit]
   );
 
   const trackAuthLoginSucceeded = useCallback(
     (context: IAuthAnalyticsContext = {}) => {
-      track({
+      emit({
         eventName: "auth_login_succeeded",
-        ...buildBaseContext(),
         authMethod: context.authMethod,
       });
     },
-    [buildBaseContext, track]
+    [emit]
   );
 
   const trackAuthLoginFailed = useCallback(
     (context: IAuthAnalyticsContext = {}) => {
-      track({
+      emit({
         eventName: "auth_login_failed",
-        ...buildBaseContext(),
         authMethod: context.authMethod,
         errorCode: context.errorCode,
       });
     },
-    [buildBaseContext, track]
+    [emit]
   );
 
   const trackKycStarted = useCallback(() => {
-    track({
-      eventName: "kyc_started",
-      ...buildBaseContext(),
-    });
-  }, [buildBaseContext, track]);
+    emit({ eventName: "kyc_started" });
+  }, [emit]);
 
   const trackKycSubmitted = useCallback(() => {
-    track({
-      eventName: "kyc_submitted",
-      ...buildBaseContext(),
-    });
-  }, [buildBaseContext, track]);
+    emit({ eventName: "kyc_submitted" });
+  }, [emit]);
 
   const trackKycStatusChanged = useCallback(
     (context: IKycStatusAnalyticsContext) => {
-      track({
+      emit({
         eventName: "kyc_status_changed",
-        ...buildBaseContext(),
         kycStatus: context.kycStatus,
       });
     },
-    [buildBaseContext, track]
+    [emit]
   );
 
   return {
     trackPageView,
+    trackCtaClicked,
+    trackFormSubmitted,
+    trackFormValidationFailed,
     trackAuthLoginStarted,
     trackAuthLoginSucceeded,
     trackAuthLoginFailed,

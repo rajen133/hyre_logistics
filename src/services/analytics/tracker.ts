@@ -5,6 +5,8 @@ import {
   AnalyticsPaymentProvider,
 } from "./events";
 import { CountryType } from "interfaces";
+import { hasAnalyticsConsent } from "./privacy";
+import { getAnalyticsRouteTitle, sanitizeAnalyticsRoutePath } from "./context";
 import { initializeGA4, setAnalyticsUser, resetAnalyticsUser, trackEvent } from "./ga4";
 
 const BACKEND_ENDPOINT = import.meta.env.VITE_ANALYTICS_BACKEND_ENDPOINT as string | undefined;
@@ -33,6 +35,8 @@ const SENSITIVE_KEY_PATTERNS = [
   /document/i,
   /remarks/i,
 ] as const;
+
+const SAFE_ANALYTICS_NAME_KEYS = new Set(["eventName", "ctaName", "formName"]);
 
 const PII_VALUE_PATTERNS = [
   /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
@@ -122,6 +126,10 @@ type PendingWalletLoadContext = {
 };
 
 function isSensitiveKey(key: string) {
+  if (SAFE_ANALYTICS_NAME_KEYS.has(key)) {
+    return false;
+  }
+
   return SENSITIVE_KEY_PATTERNS.some((pattern) => pattern.test(key));
 }
 
@@ -130,9 +138,7 @@ function containsLikelyPII(value: string) {
 }
 
 function sanitizeRoutePath(routePath?: string) {
-  if (!routePath) return routePath;
-  const [pathOnly] = routePath.split(/[?#]/, 1);
-  return pathOnly || "/";
+  return routePath ? sanitizeAnalyticsRoutePath(routePath) : routePath;
 }
 
 function sanitizePageLocation() {
@@ -146,7 +152,7 @@ function sanitizeStringValue(key: string, value: string) {
   }
 
   if (key === "routeTitle") {
-    return value.trim().slice(0, 120);
+    return getAnalyticsRouteTitle() || value.trim().slice(0, 120);
   }
 
   return containsLikelyPII(value) ? undefined : value.trim();
@@ -238,7 +244,7 @@ const ga4Transport: AnalyticsTransport = {
 const backendTransport: AnalyticsTransport = {
   isEnabled: () => Boolean(BACKEND_ENDPOINT),
   track: (event) => {
-    if (!BACKEND_ENDPOINT || typeof window === "undefined") return;
+    if (!BACKEND_ENDPOINT || typeof window === "undefined" || !hasAnalyticsConsent()) return;
 
     const body = JSON.stringify(event);
     if (navigator.sendBeacon) {

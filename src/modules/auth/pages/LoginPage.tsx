@@ -18,6 +18,7 @@ import Logo from "assets/logo.jpg";
 import { clearVendorDomainSession, resolveVendorDomainSession, resolveAuthMode } from "utils";
 import { Api } from "services";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
+import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
@@ -41,7 +42,8 @@ interface RequestOtpResponseData {
 function LoginPage() {
   const authContext = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
-  const { trackAuthLoginFailed, trackAuthLoginStarted } = useHyreAnalytics();
+  const { trackAuthLoginFailed, trackAuthLoginStarted, trackCtaClicked, trackFormSubmitted } =
+    useHyreAnalytics();
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const queryEmail = query.get(QueryNames.EMAIL) || "";
@@ -115,6 +117,7 @@ function LoginPage() {
   const onSubmitHandler = async (values: LoginFormValues) => {
     const authMethod = values?.signWithGoogle ? "google" : "otp";
 
+    trackFormSubmitted({ formName: "login" });
     trackAuthLoginStarted({ authMethod });
 
     const payload = {
@@ -319,6 +322,7 @@ function LoginPage() {
                 </div>
 
                 <div className="flex flex-col gap-4">
+                  <FormikValidationAnalytics formName="login" />
                   <MyInput autoFocus placeholder="Enter your email address" name="email" />
 
                   <div className="flex flex-col gap-2">
@@ -335,6 +339,10 @@ function LoginPage() {
                     <div className="text-center text-sm text-gray-500">OR</div>
                     <MyButton
                       onClick={async () => {
+                        trackCtaClicked({
+                          ctaName: "continue_with_google",
+                          ctaLocation: "login",
+                        });
                         await setFieldValue("signWithGoogle", true);
                         handleSubmit();
                       }}
