@@ -1,13 +1,20 @@
 import { useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { useAppContext } from "context";
 import { useHyreAnalytics } from "../hooks/useHyreAnalytics";
 import { extractAnalyticsUserContext } from "services/analytics/context";
 import { initializeGA4 } from "services/analytics/ga4";
-import { syncAnalyticsUserContext } from "services/analytics/tracker";
+import { resolveAnalyticsEnvironment, syncAnalyticsUserContext } from "services/analytics/tracker";
+import {
+  initializeSentry,
+  syncSentryRouteContext,
+  syncSentryUserContext,
+} from "services/monitoring/sentry";
 
 export default function AnalyticsBootstrap() {
   const { userDetails } = useAppContext();
   const { trackPageView } = useHyreAnalytics();
+  const location = useLocation();
   const analyticsUserContext = useMemo(
     () => extractAnalyticsUserContext(userDetails),
     [userDetails]
@@ -15,11 +22,17 @@ export default function AnalyticsBootstrap() {
 
   useEffect(() => {
     initializeGA4();
+    initializeSentry(resolveAnalyticsEnvironment());
   }, []);
 
   useEffect(() => {
     syncAnalyticsUserContext(analyticsUserContext);
-  }, [analyticsUserContext]);
+    syncSentryUserContext(userDetails);
+  }, [analyticsUserContext, userDetails]);
+
+  useEffect(() => {
+    syncSentryRouteContext(location.pathname);
+  }, [location.pathname]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
