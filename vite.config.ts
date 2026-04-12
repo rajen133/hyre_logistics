@@ -14,7 +14,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: "auto",
       workbox: {
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB, adjust as needed
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024, // 5 MiB, adjust as needed
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
