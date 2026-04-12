@@ -123,7 +123,7 @@ function FitOrderForm() {
             <div className={"flex flex-col gap-2"}>
               <div className={"flex items-center gap-2"}>
                 <span className={"text-base font-semibold leading-none"}>Documents/Attachment</span>
-                <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-black text-base font-semibold leading-none text-black">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-black text-base font-semibold text-black pr-[1px]">
                   {uploadedDocumentCount}
                 </span>
               </div>
