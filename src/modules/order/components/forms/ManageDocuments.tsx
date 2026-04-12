@@ -266,6 +266,7 @@ export function ManageDocuments() {
 
     setOpen(false);
     setPendingUploadFile(null);
+    setDeleteKey(null);
     setEditKey(key);
     setEditFileName(lastDotIndex > 0 ? currentFileName.slice(0, lastDotIndex) : currentFileName);
     setEditFileExtension(lastDotIndex > 0 ? currentFileName.slice(lastDotIndex) : "");
@@ -349,8 +350,9 @@ export function ManageDocuments() {
     setDeleteKey(null);
   };
 
-  const getFileName = (key: string) => key.split("/").pop() || key;
-  const getDisplayFileName = (key: string) => renamedFiles[key] || getFileName(key);
+  const getFileName = (key?: string | null) => (key ? key.split("/").pop() || key : "");
+  const getDisplayFileName = (key?: string | null) =>
+    key ? renamedFiles[key] || getFileName(key) : "";
 
   const handlePreview = (key: string) => {
     setPreviewKey(key);
@@ -359,12 +361,64 @@ export function ManageDocuments() {
     }, 200);
   };
 
+  const editSectionClass = (isOpen: boolean) =>
+    `overflow-hidden transform-gpu transition-all duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      isOpen
+        ? "max-h-[320px] opacity-100 translate-y-0 scale-100 mt-2"
+        : "max-h-0 opacity-0 -translate-y-1 scale-95 pointer-events-none"
+    }`;
+
+  const deleteSectionClass = (isOpen: boolean) =>
+    `flex w-full justify-center overflow-hidden transform-gpu transition-all duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      isOpen
+        ? "max-h-[220px] opacity-100 translate-y-0 scale-100 mt-2"
+        : "max-h-0 opacity-0 -translate-y-1 scale-95 pointer-events-none"
+    }`;
+
+  type TransitionPanelProps = {
+    open: boolean;
+    children: React.ReactNode;
+  };
+
+  const TransitionPanel = ({ open, children }: TransitionPanelProps) => {
+    const [mounted, setMounted] = useState(open);
+    const [expanded, setExpanded] = useState(open);
+    const [renderedChildren, setRenderedChildren] = useState(children);
+
+    useEffect(() => {
+      if (open) {
+        setMounted(true);
+        setRenderedChildren(children);
+        const frame = requestAnimationFrame(() => setExpanded(true));
+        return () => cancelAnimationFrame(frame);
+      }
+
+      setExpanded(false);
+      const timer = setTimeout(() => setMounted(false), 1000);
+      return () => clearTimeout(timer);
+    }, [open, children]);
+
+    if (!mounted) return null;
+
+    return (
+      <div
+        className={`overflow-hidden transform-gpu transition-all duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          expanded
+            ? "max-h-[500px] opacity-100 translate-y-0 scale-100"
+            : "max-h-0 opacity-0 -translate-y-2 scale-95 pointer-events-none"
+        }`}
+      >
+        {renderedChildren}
+      </div>
+    );
+  };
+
   return (
     <div className="relative flex w-full flex-col gap-2">
       {hasFiles && (
         <div className="flex flex-col gap-2">
           {mediaEntries.map(({ key }, index) => (
-            <div key={index} className="flex flex-col gap-2">
+            <div key={index} className="flex flex-col gap-0">
               <div className="flex flex-col gap-3 rounded-xl border-b-2 border-gray-300 bg-white px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
@@ -399,8 +453,8 @@ export function ManageDocuments() {
                 </div>
               </div>
 
-              {editKey === key && (
-                <>
+              <div className={editSectionClass(editKey === key)}>
+                <div className="flex flex-col gap-2">
                   <div className="flex min-h-36 w-full max-w-96 self-center items-center justify-center rounded-md border-2 border-[#737070] p-1 opacity-100">
                     <Upload showUploadList={false} beforeUpload={handleSelectNewFile}>
                       <div className="flex min-h-[127px] w-full max-w-[114px] cursor-pointer flex-col items-center justify-center gap-4 rounded-sm border border-dashed border-black bg-[#E9E9E9] p-4">
@@ -422,7 +476,7 @@ export function ManageDocuments() {
                               canPreview={false}
                               className="max-h-12 max-w-[100px] object-contain"
                             />
-                            <div className="flex items-center justify-center w-[100px]">
+                            <div className="flex items-center justify-center w-[60px]">
                               <input
                                 type="text"
                                 value={editFileName}
@@ -460,9 +514,10 @@ export function ManageDocuments() {
                       className="!bg-blue-600 hover:!bg-blue-700 !text-white"
                     />
                   </div>
-                </>
-              )}
-              {deleteKey === key && (
+                </div>
+              </div>
+
+              <div className={deleteSectionClass(deleteKey === key)}>
                 <div className="flex w-full max-w-[345px] flex-col gap-6 self-center rounded-[16px] border-2 border-black bg-white px-4 pt-2 pb-3 text-center">
                   <div className="flex flex-col gap-1">
                     <span className="text-base font-medium leading-none tracking-normal text-center text-black/80">
@@ -489,16 +544,23 @@ export function ManageDocuments() {
                     </button>
                   </div>
                 </div>
-              )}
+              </div>
             </div>
           ))}
         </div>
       )}
 
-      {!open && (
+      <div
+        className={`flex w-full justify-center overflow-hidden transform-gpu transition-all duration-[1000ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          open
+            ? "max-h-0 opacity-0 -translate-y-2 scale-95 pointer-events-none"
+            : "max-h-[120px] opacity-100 translate-y-0 scale-100 mt-2"
+        }`}
+      >
         <MyButton
           onClick={() => {
             setEditKey(null);
+            setDeleteKey(null);
             setPendingFile(null);
             setOpen(true);
           }}
@@ -512,38 +574,75 @@ export function ManageDocuments() {
               : ""
           }
         />
-      )}
+      </div>
 
-      {open && !pendingUploadFile && (
-        <div className="flex flex-col items-center gap-3 transition">
-          <Upload
-            showUploadList={false}
-            beforeUpload={handleSelectUploadFile}
-            className="flex items-center justify-center"
-          >
-            <DocumentIcon className="h-auto w-full max-w-[320px] cursor-pointer" />
-          </Upload>
-          <MyButton
-            name="Cancel"
-            variant="outlined"
-            onClick={() => {
-              setOpen(false);
-              setPendingUploadFile(null);
-            }}
-            className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
-          />
-        </div>
-      )}
-
-      {open && pendingUploadFile && !isPendingUploadFileInvalid && (
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex min-h-[138px] w-full max-w-[397px] flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-[#737070] p-4">
-            <FileIcon />
-            <span className="max-w-full break-all px-2 text-center text-xl text-gray-600 sm:max-w-[180px] sm:truncate">
-              {pendingUploadFile.name}
-            </span>
+      <TransitionPanel open={open}>
+        {open && !pendingUploadFile && (
+          <div className="flex flex-col items-center gap-3 transition">
+            <Upload
+              showUploadList={false}
+              beforeUpload={handleSelectUploadFile}
+              className="flex items-center justify-center"
+            >
+              <DocumentIcon className="h-auto w-full max-w-[320px] cursor-pointer" />
+            </Upload>
+            <TransitionPanel open={open && !pendingUploadFile}>
+              <MyButton
+                name="Cancel"
+                variant="outlined"
+                onClick={() => {
+                  setOpen(false);
+                  setPendingUploadFile(null);
+                }}
+                className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
+              />
+            </TransitionPanel>
           </div>
-          <div className="flex w-full flex-wrap items-center justify-center gap-4 sm:gap-14">
+        )}
+
+        {open && pendingUploadFile && !isPendingUploadFileInvalid && (
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex min-h-[138px] w-full max-w-[397px] flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-[#737070] p-4">
+              <FileIcon />
+              <span className="max-w-full break-all px-2 text-center text-xl text-gray-600 sm:max-w-[180px] sm:truncate">
+                {pendingUploadFile.name}
+              </span>
+            </div>
+            <div className="flex w-full flex-wrap items-center justify-center gap-4 sm:gap-14">
+              <MyButton
+                name="Cancel"
+                variant="outlined"
+                onClick={() => {
+                  setOpen(false);
+                  setPendingUploadFile(null);
+                }}
+                className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
+              />
+              <MyButton
+                name="Upload"
+                variant="filled"
+                color="blue"
+                onClick={handleUpload}
+                className="!bg-blue-600 hover:!bg-blue-700 !text-white"
+              />
+            </div>
+          </div>
+        )}
+
+        {open && pendingUploadFile && isPendingUploadFileInvalid && (
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex w-full max-w-[397px] flex-col items-start gap-1">
+              <div className="flex min-h-[138px] w-full flex-col items-center justify-center gap-4 rounded-lg border-2 border-[#D80000] p-4">
+                <FileIcon />
+                <span className="max-w-full break-all px-2 text-center text-xl text-gray-600 sm:max-w-[180px] sm:truncate">
+                  {pendingUploadFile.name}
+                </span>
+              </div>
+              <div className="flex w-full max-w-[103px] items-center gap-1 text-left text-xs text-[#F41212]">
+                <InfoIcon />
+                <span>Invalid format</span>
+              </div>
+            </div>
             <MyButton
               name="Cancel"
               variant="outlined"
@@ -553,42 +652,9 @@ export function ManageDocuments() {
               }}
               className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
             />
-            <MyButton
-              name="Upload"
-              variant="filled"
-              color="blue"
-              onClick={handleUpload}
-              className="!bg-blue-600 hover:!bg-blue-700 !text-white"
-            />
           </div>
-        </div>
-      )}
-
-      {open && pendingUploadFile && isPendingUploadFileInvalid && (
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex w-full max-w-[397px] flex-col items-start gap-1">
-            <div className="flex min-h-[138px] w-full flex-col items-center justify-center gap-4 rounded-lg border-2 border-[#D80000] p-4">
-              <FileIcon />
-              <span className="max-w-full break-all px-2 text-center text-xl text-gray-600 sm:max-w-[180px] sm:truncate">
-                {pendingUploadFile.name}
-              </span>
-            </div>
-            <div className="flex w-full max-w-[103px] items-center gap-1 text-left text-xs text-[#F41212]">
-              <InfoIcon />
-              <span>Invalid format</span>
-            </div>
-          </div>
-          <MyButton
-            name="Cancel"
-            variant="outlined"
-            onClick={() => {
-              setOpen(false);
-              setPendingUploadFile(null);
-            }}
-            className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
-          />
-        </div>
-      )}
+        )}
+      </TransitionPanel>
 
       {uploadToast && (
         <div
