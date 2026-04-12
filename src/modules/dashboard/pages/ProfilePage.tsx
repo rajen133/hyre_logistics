@@ -210,6 +210,7 @@ const OrderTab = ({ isUser, id }) => {
   const getOrdersHandlerRef = useRef(getOrdersHandler);
 
   getOrdersHandlerRef.current = getOrdersHandler;
+  const counterPartyTitle = isUser ? "Vendor Name" : "Customer Name";
 
   const TableColumns: ITableColumns<IOrder>[] = [
     {
@@ -221,12 +222,20 @@ const OrderTab = ({ isUser, id }) => {
       render: (value, record) => record?.wayBillNumber,
     },
     {
-      title: "Vendor Name",
+      title: counterPartyTitle,
       render: (value, record) => (
         <UserProfileCard
-          profile={record?.vendor?.displayPicture}
-          name={{ first: record?.vendor?.legalName || "" }}
-          link={{ userId: record?.vendor?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }}
+          profile={isUser ? record?.vendor?.displayPicture : record?.customer?.displayPicture}
+          name={
+            isUser
+              ? { first: record?.vendor?.legalName || "" }
+              : record?.customer?.name || { first: "" }
+          }
+          link={
+            isUser
+              ? { userId: record?.vendor?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }
+              : { userId: record?.customer?._id, type: UserType.USER }
+          }
         />
       ),
     },
