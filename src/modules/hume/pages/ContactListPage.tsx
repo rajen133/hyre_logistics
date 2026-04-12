@@ -1,0 +1,187 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Card, Input, Tag } from "antd";
+import {
+  EmptyMessageComponent,
+  MyButton,
+  MyConfirm,
+  MyMoreOption,
+  MyTable,
+  PageTemplate,
+} from "components";
+import { ApiUrl, PageLinks } from "constant";
+import { AppIconType, HumeContactList } from "interfaces";
+import Api from "services/Api";
+import { useNavigate } from "react-router-dom";
+import { usePaginationQuery } from "hooks";
+import { humanize, unwrapPaginatedApiData } from "../utils/contactList";
+
+const { getApi, postApi, deleteApi } = Api();
+
+function ContactListPage() {
+  const navigate = useNavigate();
+  const [lists, setLists] = useState<HumeContactList[]>([]);
+  const [totalDocs, setTotalDocs] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+
+  const fetchLists = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const params: Record<string, unknown> = { page, pageSize };
+      if (search.trim()) params.search = search.trim();
+      const res = await getApi(ApiUrl.hume.contactLists, params);
+      const data = unwrapPaginatedApiData<HumeContactList>(res);
+      setLists(data.docs);
+      setTotalDocs(data.totalDocs);
+    } catch {
+      setLists([]);
+      setTotalDocs(0);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [page, pageSize, search]);
+
+  useEffect(() => {
+    void fetchLists();
+  }, [fetchLists]);
+
+  const toggleListStatus = async (record: HumeContactList) => {
+    await postApi(ApiUrl.hume.contactLists, {
+      _id: record._id,
+      name: record.name,
+      description: record.description,
+      sourceType: record.sourceType,
+      isActive: !record.isActive,
+      fields: record.fields,
+    });
+    await fetchLists();
+  };
+
+  const columns = [
+    { title: "Name", dataIndex: "name" },
+    {
+      title: "Source",
+      dataIndex: "sourceType",
+      render: (value: string) => humanize(value || "custom"),
+    },
+    {
+      title: "State",
+      dataIndex: "isActive",
+      render: (value: boolean, record: HumeContactList) => (
+        <Tag color={record.isActive === false ? "default" : "blue"}>
+          {record.isActive === false ? "Inactive" : "Active"}
+        </Tag>
+      ),
+    },
+    {
+      title: "Fields",
+      render: (_: unknown, record: HumeContactList) => record.fields?.length || 0,
+    },
+    {
+      title: "Actions",
+      render: (_: unknown, record: HumeContactList) => (
+        <MyMoreOption
+          items={[
+            {
+              label: "View Detail",
+              onClick: () => navigate(PageLinks.hume.contactListDetail(record._id)),
+            },
+            ...(record.isSeed
+              ? []
+              : [
+                  {
+                    label: "Edit",
+                    onClick: () => navigate(PageLinks.hume.contactListEdit(record._id)),
+                  },
+                  {
+                    label: record.isActive === false ? "Mark Active" : "Mark Inactive",
+                    onClick: () => void toggleListStatus(record),
+                  },
+                  {
+                    label: "Delete",
+                    onClick: () =>
+                      MyConfirm({
+                        title: "Delete contact list",
+                        content: "This will delete the contact list and its custom contacts.",
+                        okText: "Delete",
+                        onOk: async () => {
+                          await deleteApi(ApiUrl.hume.contactListDelete(record._id));
+                          await fetchLists();
+                        },
+                      }),
+                  },
+                ]),
+          ]}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <PageTemplate
+      title={"Contact Lists"}
+      titleRightChildren={
+        <MyButton
+          name={"Create Contact List"}
+          iconType={AppIconType.ADD}
+          onClick={() => navigate(PageLinks.hume.contactListCreate)}
+        />
+      }
+      transparentPage
+    >
+      <div className="flex flex-col gap-4 h-full min-h-0">
+        <Card className="rounded-xl border border-gray-200 shadow-none">
+          <div className="w-full">
+            <Input.Search
+              placeholder="Search contact lists"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              onSearch={(value) => {
+                setSearch(value.trim());
+                resetPagination();
+              }}
+              onPressEnter={(event) => {
+                const value = (event.target as HTMLInputElement).value;
+                setSearch(value.trim());
+                resetPagination();
+              }}
+              allowClear
+              className="w-full"
+              size="large"
+            />
+          </div>
+        </Card>
+
+        <Card
+          className="rounded-xl border border-gray-200 shadow-none flex-1 min-h-0"
+          bodyStyle={{ height: "100%" }}
+        >
+          {isLoading ? (
+            <div className="p-4">Loading...</div>
+          ) : lists.length === 0 ? (
+            <EmptyMessageComponent
+              message="No contact lists found."
+              navigateTo={PageLinks.hume.contactListCreate}
+            />
+          ) : (
+            <MyTable
+              showSerialNumber
+              columns={columns}
+              data={lists}
+              pagination={{
+                currentPage: page,
+                totalDocs,
+                pageSize,
+                onChange: handlePaginationChange,
+              }}
+            />
+          )}
+        </Card>
+      </div>
+    </PageTemplate>
+  );
+}
+
+export default ContactListPage;

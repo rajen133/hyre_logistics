@@ -14,6 +14,7 @@ function ActionsListPage() {
   const [actions, setActions] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState("");
   const [filters, setFilters] = useState({
     channel: "all",
     search: "",
@@ -22,7 +23,9 @@ function ActionsListPage() {
   const fetchActions = async () => {
     try {
       setIsLoading(true);
-      const res = await getApi(ApiUrl.hume.actionMappings);
+      const params: Record<string, unknown> = {};
+      if (filters.search.trim()) params.search = filters.search.trim();
+      const res = await getApi(ApiUrl.hume.actionMappings, params);
       const data = Array.isArray(res)
         ? res
         : Array.isArray(res?.data)
@@ -38,8 +41,8 @@ function ActionsListPage() {
   };
 
   useEffect(() => {
-    fetchActions();
-  }, []);
+    void fetchActions();
+  }, [filters.search]);
 
   const rows = useMemo(() => {
     return actions.map((item) => {
@@ -58,16 +61,8 @@ function ActionsListPage() {
   }, [actions]);
 
   const filteredRows = useMemo(() => {
-    return rows.filter((row) => {
-      const channelMatch = filters.channel === "all" || row.channel === filters.channel;
-      const searchMatch = filters.search
-        ? String(row.action || "")
-            .toLowerCase()
-            .includes(filters.search.toLowerCase())
-        : true;
-      return channelMatch && searchMatch;
-    });
-  }, [rows, filters]);
+    return rows.filter((row) => filters.channel === "all" || row.channel === filters.channel);
+  }, [rows, filters.channel]);
 
   const columns = [
     { title: "Action", dataIndex: "action" },
@@ -103,11 +98,25 @@ function ActionsListPage() {
               onChange={(value) => setFilters((prev) => ({ ...prev, channel: value }))}
               options={[{ label: "All Channels", value: "all" }, ...HUME_CHANNEL_OPTIONS]}
             />
-            <Input
+            <Input.Search
               size="large"
               placeholder="Search action"
-              value={filters.search}
-              onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))}
+              value={searchInput}
+              onChange={(event) => {
+                const next = event.target.value;
+                setSearchInput(next);
+                if (!next) {
+                  setFilters((prev) => ({ ...prev, search: "" }));
+                }
+              }}
+              onSearch={(value) => {
+                setFilters((prev) => ({ ...prev, search: value.trim() }));
+              }}
+              onPressEnter={() => {
+                setFilters((prev) => ({ ...prev, search: searchInput.trim() }));
+              }}
+              className="w-full"
+              allowClear
             />
           </div>
         </Card>

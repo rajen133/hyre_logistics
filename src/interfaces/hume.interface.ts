@@ -13,6 +13,26 @@ export type HumeTemplateStatus = "draft" | "active" | "archived";
 export type HumeTemplateApprovalStatus = "pending" | "approved" | "rejected";
 export type HumeTemplateFieldType = "string" | "number" | "boolean" | "date";
 export type HumeContentType = "plain_text" | "html";
+export type HumeContactListSourceType =
+  | "custom"
+  | "customer"
+  | "vendor"
+  | "shipper"
+  | "consignee"
+  | "admin"
+  | "hyre_staff";
+export type HumeContactFieldType =
+  | "email"
+  | "phone"
+  | "text"
+  | "boolean"
+  | "number"
+  | "date"
+  | "single_option"
+  | "multi_option";
+export type HumeContactStatus = "active" | "unsubscribed" | "bounced" | "suppressed";
+export type HumeSegmentStatus = "active" | "archived";
+export type HumeContactValue = string | number | boolean | Date | string[] | null;
 
 export interface HumeTemplateField {
   key: string;
@@ -28,6 +48,62 @@ export interface HumeTemplateAttachment {
   storageKey: string;
   mime?: string;
   size?: number;
+}
+
+export interface HumeContactListField {
+  key: string;
+  label: string;
+  type: HumeContactFieldType;
+  required?: boolean;
+  primaryEmail?: boolean;
+  primaryPhone?: boolean;
+  isUnique?: boolean;
+  min?: number;
+  max?: number;
+  minLen?: number;
+  maxLen?: number;
+  pattern?: string;
+  options?: string[];
+}
+
+export interface HumeContactList {
+  _id: string;
+  name: string;
+  description?: string;
+  sourceType: HumeContactListSourceType;
+  isSeed?: boolean;
+  isActive?: boolean;
+  fields: HumeContactListField[];
+}
+
+export interface HumeContact {
+  _id: string;
+  contactListId: string;
+  userId?: string;
+  email?: string;
+  phone?: string;
+  name?: string;
+  locale?: string;
+  timezone?: string;
+  tags?: string[];
+  status?: HumeContactStatus;
+  values?: Record<string, HumeContactValue>;
+  source?: "import" | "sync" | "manual" | "system";
+}
+
+export interface HumeSegmentQuery {
+  filter: Record<string, unknown>;
+  sort?: Record<string, 1 | -1>;
+  limit?: number;
+}
+
+export interface HumeSegment {
+  _id: string;
+  contactListId: string;
+  name: string;
+  description?: string;
+  query: HumeSegmentQuery;
+  status: HumeSegmentStatus;
 }
 
 export interface HumeTemplate {

@@ -15,6 +15,11 @@ const navItems = [
     icon: AppIconType.NOTIFICATION,
   },
   {
+    label: "Contact Lists",
+    path: PageLinks.hume.contactLists,
+    icon: AppIconType.CUSTOMER,
+  },
+  {
     label: "Campaigns",
     path: PageLinks.hume.campaign,
     icon: AppIconType.SEND,
