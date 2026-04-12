@@ -2,7 +2,7 @@ import SetupRoute from "./setup";
 import KYCRoute from "./kyc";
 import DashboardRoute from "./dashboard";
 import AuthenticationRoute from "./auth";
-import OrderRoute from "./order";
+import OrderRoute, { PublicOrderRoute } from "./order";
 import VendorRoute from "./vendor";
 import WalletRoute from "./wallet";
 import HumeRoute from "./hume";
@@ -15,6 +15,7 @@ export {
   DashboardRoute,
   AuthenticationRoute,
   VendorRoute,
+  PublicOrderRoute,
   WalletRoute,
   HumeRoute,
   AppsRoute,

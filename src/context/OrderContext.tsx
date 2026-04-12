@@ -73,7 +73,7 @@ export default function ContextProvider({ children }) {
   } = useContextData();
   const {
     isDetailsLoading: isWaybillDetailsLoading,
-    getDetailsHandler: getWaybillDetails,
+    getPublicDetailsHandler: getWaybillDetails,
     details: waybillDetails,
   } = useContextData();
   const { getApi } = Api();

@@ -1,24 +1,15 @@
 import React, { useContext, useEffect } from "react";
-import {
-  EmptyMessageComponent,
-  MyButton,
-  MyInput,
-  PageTemplate,
-} from "components";
+import { EmptyMessageComponent, MyButton, MyInput, PageTemplate } from "components";
 import { OrderContext, useAppContext } from "context";
 import { AppIconType, QueryNames } from "interfaces";
 import { Form, Formik } from "formik";
-import {
-  TimelineComponent,
-  VendorAndTripDetailsComponent,
-} from "../components";
+import { TimelineComponent, VendorAndTripDetailsComponent } from "../components";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { PageLinks } from "constant";
 import { Skeleton } from "antd";
+import { PageLinks } from "constant";
 
 function WaybillDetailsPage() {
-  const { isWaybillDetailsLoading, waybillDetails, getWaybillDetails } =
-    useContext(OrderContext);
+  const { isWaybillDetailsLoading, waybillDetails, getWaybillDetails } = useContext(OrderContext);
   const { isAuthenticated } = useAppContext();
   const navigate = useNavigate();
   const [query] = useSearchParams();
@@ -35,28 +26,14 @@ function WaybillDetailsPage() {
     <PageTemplate
       transparentPage
       title={"Track your shipment"}
-      backLink={
-        isAuthenticated ? PageLinks.auth.login : PageLinks.dashboard.list
-      }
+      backLink={isAuthenticated ? PageLinks.dashboard.list : PageLinks.auth.login}
     >
       <div className={"flex flex-col gap-5 h-full "}>
         <div className={"flex justify-center pt-1 "}>
-          <Formik
-            enableReinitialize
-            initialValues={{ waybill: waybill }}
-            onSubmit={onSubmit}
-          >
-            <Form
-              className={
-                "grid grid-cols-[auto_40px] items-center gap-2 w-[300px]"
-              }
-            >
+          <Formik enableReinitialize initialValues={{ waybill: waybill }} onSubmit={onSubmit}>
+            <Form className={"grid grid-cols-[auto_40px] items-center gap-2 w-[300px]"}>
               <MyInput name={"waybill"} placeholder={"Enter waybill number"} />
-              <MyButton
-                color={"blue"}
-                htmlType={"submit"}
-                iconType={AppIconType.SEARCH}
-              />
+              <MyButton color={"blue"} htmlType={"submit"} iconType={AppIconType.SEARCH} />
             </Form>
           </Formik>
         </div>
@@ -74,7 +51,7 @@ function WaybillDetailsPage() {
                     variant={"outlined"}
                     block={true}
                     className={"rounded-full"}
-                    onClick={() => navigate(PageLinks.activity.waybillDetails)}
+                    onClick={() => navigate(PageLinks.auth.login)}
                     iconType={AppIconType.LOGOUT}
                     name={"Login to view more details"}
                   />
