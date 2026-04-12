@@ -4,7 +4,7 @@ import { getIconsHandler } from "utils";
 import { AppIconType } from "interfaces";
 
 interface MyMoreOption {
-  items: { label: string; color?: string; onClick: () => any }[];
+  items: { label: React.ReactNode; color?: string; onClick: () => any }[];
 }
 function MyMoreOption({ items }: MyMoreOption) {
   const MoreIcon = getIconsHandler(AppIconType.DOTS);
@@ -17,9 +17,7 @@ function MyMoreOption({ items }: MyMoreOption) {
               label: (
                 <div
                   className={"text-primary"}
-                  onClick={() =>
-                    typeof e?.onClick === "function" && e?.onClick()
-                  }
+                  onClick={() => typeof e?.onClick === "function" && e?.onClick()}
                 >
                   {e?.label}
                 </div>

@@ -29,19 +29,20 @@ function UseContextData() {
       const hideLoading = query?.savePrevState;
       try {
         !hideLoading && setLoading(true);
+        const { havePagination, savePrevState, ...restQuery } = query || {};
         const res = await getApi(url, {
-          ...query,
-          ...(query?.havePagination
+          ...restQuery,
+          ...(havePagination
             ? {
-                pageSize: query?.pageSize || PAGE_SIZE,
-                page: query?.page || 1,
+                pageSize: restQuery?.pageSize || PAGE_SIZE,
+                page: restQuery?.page || 1,
               }
             : {}),
         });
 
-        setCurrentPage(query?.havePagination ? Number(query?.page || 1) : 1);
+        setCurrentPage(havePagination ? Number(restQuery?.page || 1) : 1);
         setLists((prev) => {
-          if (!prev || !query?.savePrevState) {
+          if (!prev || !savePrevState) {
             return res?.data;
           }
           return {

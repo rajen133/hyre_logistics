@@ -53,6 +53,7 @@ function MyTable({
         <Table
           virtual={virtual}
           rowHoverable
+          rowClassName={() => "group"}
           onRow={(data, index) => {
             return {
               onClick: () => onRowClick(data, index),

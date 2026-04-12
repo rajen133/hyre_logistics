@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { Input } from "antd";
+import { Input, Tooltip } from "antd";
 import {
   MyButton,
   MyMoreOption,
@@ -48,6 +48,30 @@ function VendorPage() {
     return SLUG_REGEX.test(domainSlug.trim().toLowerCase());
   }, [domainSlug]);
 
+  const getServiceAreaDisplay = (vendor: IVendor) => {
+    const subZoneName = vendor?.resolvedServiceAreaHierarchy?.subZone?.name || "-";
+    const regionName = vendor?.resolvedServiceAreaHierarchy?.region?.name;
+    const countryName = vendor?.resolvedServiceAreaHierarchy?.country?.country;
+    const fullPath = [subZoneName, regionName, countryName].filter(Boolean).join(" / ");
+
+    return {
+      shortLabel: subZoneName,
+      fullLabel: fullPath || subZoneName,
+    };
+  };
+
+  const minimalTooltipProps = {
+    color: "#101828",
+    overlayInnerStyle: {
+      fontSize: 12,
+      lineHeight: 1.4,
+      padding: "4px 8px",
+      minHeight: "unset",
+      borderRadius: 6,
+      maxWidth: 320,
+    },
+  } as const;
+
   const fetchHandler = async (
     page = 1,
     search = searchValue,
@@ -72,7 +96,7 @@ function VendorPage() {
   const TableColumns: ITableColumns<IVendor>[] = [
     {
       title: "Name",
-      render: (value, record, index) => {
+      render: (value, record) => {
         return (
           <UserProfileCard
             profile={record?.logo || record?.displayPicture}
@@ -84,12 +108,30 @@ function VendorPage() {
     {
       title: "Email",
       dataIndex: "primaryEmail",
+      render: (value) => {
+        const email = value || "-";
+        if (email === "-") return "-";
+
+        return (
+          <Tooltip {...minimalTooltipProps} title={email}>
+            <span className="inline-block max-w-[220px] truncate">{email}</span>
+          </Tooltip>
+        );
+      },
     },
     {
-      title: "Vendor ID",
-      dataIndex: "vendorID",
+      title: "Zone",
       render: (value, record) => {
-        return record?.vendorID || "N/A";
+        const serviceArea = getServiceAreaDisplay(record);
+        if (serviceArea.shortLabel === "-") {
+          return "-";
+        }
+
+        return (
+          <Tooltip {...minimalTooltipProps} title={serviceArea.fullLabel}>
+            <span className="inline-block max-w-[180px] truncate">{serviceArea.shortLabel}</span>
+          </Tooltip>
+        );
       },
     },
     {
@@ -120,12 +162,6 @@ function VendorPage() {
             </button>
           </div>
         );
-      },
-    },
-    {
-      title: "Featured",
-      render: (value, record, index) => {
-        return record?.isFeatured ? "Featured" : "Non-featured";
       },
     },
     {

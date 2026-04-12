@@ -15,6 +15,11 @@ const EditUserForm = lazy(() => import("./EditUserForm"));
 const CustomerPage = lazy(() => import("./CustomerPage"));
 const CommodityPage = lazy(() => import("./CommodityPage"));
 const EditCommodityPage = lazy(() => import("./EditCommodityPage"));
+const DeliveryLocationPage = lazy(() => import("./DeliveryLocationPage"));
+const DeliveryLocationCountryPage = lazy(() => import("./DeliveryLocationCountryPage"));
+const DeliveryLocationRegionPage = lazy(() => import("./DeliveryLocationRegionPage"));
+const DeliveryLocationSubZonePage = lazy(() => import("./DeliveryLocationSubZonePage"));
+const EditDeliveryLocationPage = lazy(() => import("./EditDeliveryLocationPage"));
 const EditSettingPage = lazy(() => import("./EditSettingPage"));
 const RestrictedGroupPage = lazy(() => import("./RestrictedGroupPage"));
 
@@ -22,6 +27,11 @@ export {
   EditSettingPage,
   CommodityPage,
   EditCommodityPage,
+  DeliveryLocationPage,
+  DeliveryLocationCountryPage,
+  DeliveryLocationRegionPage,
+  DeliveryLocationSubZonePage,
+  EditDeliveryLocationPage,
   CustomerPage,
   RestrictedGroupPage,
   UserPage,
