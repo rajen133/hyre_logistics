@@ -9,6 +9,8 @@ import {
   FileIcon,
   DocumentEditIcon,
   DocumentDeleteIcon,
+  WarningIcon,
+  InfoIcon,
 } from "components";
 import { AppIconType, IOrder } from "interfaces";
 import { MediaTypeEnum } from "interfaces/enum.interface";
@@ -19,7 +21,7 @@ import { Api } from "services";
 import { ApiUrl } from "constant";
 import { CloseOutlined } from "@ant-design/icons";
 
-type UploadToastState = "uploading" | "completed" | null;
+type UploadToastState = "uploading" | "completed" | "failed" | null;
 type OrderMediaItem = NonNullable<NonNullable<IOrder["media"]>[number]>;
 type LegacyMediaObject = Partial<OrderMediaItem> & {
   mediaType?: MediaTypeEnum | string;
@@ -36,12 +38,32 @@ type MediaEntry = {
 };
 
 const COMPLETED_TOAST_DURATION = 3000;
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  "pdf",
+  "doc",
+  "docx",
+  "xls",
+  "xlsx",
+  "csv",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "bmp",
+  "txt",
+]);
 const DEFAULT_REMARKS = "";
 const DEFAULT_MEDIA_TYPE = ((MediaTypeEnum as unknown as Record<string, MediaTypeEnum>).DOCUMENT ||
   Object.values(MediaTypeEnum)[0]) as MediaTypeEnum;
 
 const isImageFile = (file: File) =>
   file.type.startsWith("image/") || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(file.name);
+
+const isSupportedUploadFile = (file: File) => {
+  const extension = file.name.split(".").pop()?.toLowerCase() || "";
+  return ALLOWED_UPLOAD_EXTENSIONS.has(extension);
+};
 
 const isMediaObject = (item: LegacyMediaItem): item is LegacyMediaObject =>
   typeof item === "object" && item !== null && !Array.isArray(item);
@@ -148,6 +170,8 @@ export function ManageDocuments() {
   const mediaList = normalizeMediaList(rawMediaList);
   const mediaEntries = buildMediaEntries(mediaList);
   const hasFiles = mediaEntries.length > 0;
+  const isPendingUploadFileInvalid =
+    !!pendingUploadFile && !isSupportedUploadFile(pendingUploadFile);
 
   useEffect(() => {
     if (!pendingFile || !isImageFile(pendingFile)) {
@@ -230,7 +254,8 @@ export function ManageDocuments() {
       finishProgress();
     } catch (err: any) {
       clearInterval(progressRef.current!);
-      setUploadToast(null);
+      setUploadToast("failed");
+      setTimeout(() => setUploadToast(null), COMPLETED_TOAST_DURATION);
       setError(err?.message || "Failed to upload file");
     }
   };
@@ -397,16 +422,17 @@ export function ManageDocuments() {
                               canPreview={false}
                               className="max-h-12 max-w-[100px] object-contain"
                             />
-                            <div className="flex items-center justify-center gap-0">
+                            <div className="flex items-center justify-center w-[100px]">
                               <input
                                 type="text"
                                 value={editFileName}
                                 onChange={(e) => setEditFileName(e.target.value)}
                                 onClick={(e) => e.stopPropagation()}
-                                className="w-[100px] truncate border-none bg-transparent text-center text-xs text-gray-600 outline-none ring-0 shadow-none focus:border-none focus:outline-none focus:ring-0 focus:shadow-none -mr-7"
+                                className="min-w-0 flex-1 m-0 p-0 truncate border-none bg-transparent text-right text-xs text-gray-600 outline-none ring-0 shadow-none focus:border-none focus:outline-none focus:ring-0 focus:shadow-none"
                               />
+
                               {!!editFileExtension && (
-                                <span className="whitespace-nowrap text-xs text-gray-600">
+                                <span className="shrink-0 whitespace-nowrap text-xs text-gray-600">
                                   {editFileExtension}
                                 </span>
                               )}
@@ -489,7 +515,7 @@ export function ManageDocuments() {
       )}
 
       {open && !pendingUploadFile && (
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-3 transition">
           <Upload
             showUploadList={false}
             beforeUpload={handleSelectUploadFile}
@@ -509,7 +535,7 @@ export function ManageDocuments() {
         </div>
       )}
 
-      {open && pendingUploadFile && (
+      {open && pendingUploadFile && !isPendingUploadFileInvalid && (
         <div className="flex flex-col items-center gap-3">
           <div className="flex min-h-[138px] w-full max-w-[397px] flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-[#737070] p-4">
             <FileIcon />
@@ -538,10 +564,40 @@ export function ManageDocuments() {
         </div>
       )}
 
+      {open && pendingUploadFile && isPendingUploadFileInvalid && (
+        <div className="flex flex-col items-center gap-3">
+          <div className="flex w-full max-w-[397px] flex-col items-start gap-1">
+            <div className="flex min-h-[138px] w-full flex-col items-center justify-center gap-4 rounded-lg border-2 border-[#D80000] p-4">
+              <FileIcon />
+              <span className="max-w-full break-all px-2 text-center text-xl text-gray-600 sm:max-w-[180px] sm:truncate">
+                {pendingUploadFile.name}
+              </span>
+            </div>
+            <div className="flex w-full max-w-[103px] items-center gap-1 text-left text-xs text-[#F41212]">
+              <InfoIcon />
+              <span>Invalid format</span>
+            </div>
+          </div>
+          <MyButton
+            name="Cancel"
+            variant="outlined"
+            onClick={() => {
+              setOpen(false);
+              setPendingUploadFile(null);
+            }}
+            className="!border-[#0781FF] !text-[#0781FF] hover:!border-[#4096FF] hover:!bg-white hover:!text-[#4096FF]"
+          />
+        </div>
+      )}
+
       {uploadToast && (
         <div
           className={`absolute left-1/2 top-1/2 z-50 flex w-[calc(100%-1rem)] max-w-[397px] -translate-x-1/2 -translate-y-1/2 gap-3 overflow-hidden rounded-lg bg-white shadow-[3px_4px_5.6px_0px_#00000026,0px_-4px_5.6px_0px_#00000026] ${
-            uploadToast === "completed" ? "border-l-[8px] border-[#51AD5C]" : ""
+            uploadToast === "completed"
+              ? "border-l-[8px] border-[#51AD5C]"
+              : uploadToast === "failed"
+                ? "border-l-[8px] border-[#FB0C0C]"
+                : ""
           }`}
         >
           {uploadToast === "uploading" && (
@@ -600,6 +656,20 @@ export function ManageDocuments() {
                 <span className="text-xl font-semibold text-green-600">Upload Completed</span>
               </div>
               <span className="text-sm text-gray-500">The file has been uploaded!</span>
+            </div>
+          )}
+          {uploadToast === "failed" && (
+            <div className="flex min-h-[112px] w-full flex-col gap-1 bg-white px-4 py-4">
+              <div className="flex items-center gap-3">
+                <WarningIcon />
+                <span className="text-xl font-semibold text-[#D80000]">Upload Failed</span>
+              </div>
+              <div className="flex flex-col gap-[2px]">
+                <span className="text-sm text-gray-500">
+                  There has been a problem uploading your file.
+                </span>
+                <span className="text-sm text-gray-500">Please try again!</span>
+              </div>
             </div>
           )}
         </div>

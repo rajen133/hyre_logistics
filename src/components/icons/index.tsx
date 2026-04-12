@@ -42,6 +42,8 @@ import {
 export type { MoreIconProps } from "./more";
 import DocumentEditIcon from "./DocumentEditIcon";
 import DocumentDeleteIcon from "./DocumentDeleteIcon";
+import WarningIcon from "./WarningIcon";
+import InfoIcon from "./InfoIcon";
 
 export {
   TransitTimeIcon,
@@ -85,4 +87,6 @@ export {
   LogoutManagementIcon,
   DocumentEditIcon,
   DocumentDeleteIcon,
+  WarningIcon,
+  InfoIcon,
 };
