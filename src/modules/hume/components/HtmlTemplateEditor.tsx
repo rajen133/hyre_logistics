@@ -1,6 +1,7 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Card } from "antd";
-import TemplateEditor from "./TemplateEditor";
+
+const TemplateEditor = lazy(() => import("./TemplateEditor"));
 
 type HtmlTemplateEditorProps = {
   value: string;
@@ -21,7 +22,15 @@ function HtmlTemplateEditor({ value, onChange, height = 640 }: HtmlTemplateEdito
         className="rounded-2xl border border-gray-200 overflow-hidden"
         style={{ height: height }}
       >
-        <TemplateEditor value={value} onChange={onChange} height={height} />
+        <Suspense
+          fallback={
+            <div className="h-full flex items-center justify-center bg-gray-50 text-sm text-gray-500">
+              Loading editor...
+            </div>
+          }
+        >
+          <TemplateEditor value={value} onChange={onChange} height={height} />
+        </Suspense>
       </div>
     </Card>
   );

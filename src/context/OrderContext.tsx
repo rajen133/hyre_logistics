@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useCallback, useMemo } from "react";
 import {
   IBidding,
   ICallbackFunction,
@@ -18,11 +18,7 @@ interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   biddingLists: Partial<IBidding>[];
   waybillDetails?: IOrder;
   getWaybillDetails(waybill: string): Promise<void>;
-  getBiddingHandler(
-    srcCountry: string,
-    destCountry: string,
-    weight: number,
-  ): Promise<any>;
+  getBiddingHandler(srcCountry: string, destCountry: string, weight: number): Promise<any>;
   getBillDetailsHandler(query?: any): Promise<Partial<IFreightCharge>>;
   requestOrderHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
   receiveCashPayment?(payload: any, cb?: ICallbackFunction): Promise<void>;
@@ -31,7 +27,7 @@ interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
     id: string,
     status: PackageStatusEnum,
     payload: any,
-    cb?: ICallbackFunction,
+    cb?: ICallbackFunction
   ): Promise<void>;
 }
 
@@ -87,41 +83,47 @@ export default function ContextProvider({ children }) {
     getListHandler: getBiddingHandler,
     lists: biddingLists,
   } = useContextData();
-  const Handlers = {
-    async getListHandler(query: any) {
+  const getOrderListHandler = useCallback(
+    async (query: any) => {
       return getListHandler(ApiUrl.package.get_list, {
         ...query,
         havePagination: true,
       });
     },
-    async getWaybillDetails(waybill: string) {
+    [getListHandler]
+  );
+
+  const getWaybillDetailsHandler = useCallback(
+    async (waybill: string) => {
       return getWaybillDetails(ApiUrl.package.get_wayBillDetails(waybill));
     },
-    async getBillDetailsHandler(query?: any) {
+    [getWaybillDetails]
+  );
+
+  const getBillDetailsHandler = useCallback(
+    async (query?: any) => {
       try {
-        const res = await getApi(
-          ApiUrl.userOrder.get_calculateCourierRate,
-          query,
-        );
+        const res = await getApi(ApiUrl.userOrder.get_calculateCourierRate, query);
         return res?.data;
       } catch (err) {
         return {};
       }
     },
-    async getBiddingHandler(
-      srcCountry: string,
-      destCountry: string,
-      weight: number,
-    ) {
-      return getBiddingHandler(
-        ApiUrl.userOrder.get_bidList(srcCountry, destCountry, weight),
-      );
+    [getApi]
+  );
+
+  const getBiddingListHandler = useCallback(
+    async (srcCountry: string, destCountry: string, weight: number) => {
+      return getBiddingHandler(ApiUrl.userOrder.get_bidList(srcCountry, destCountry, weight));
     },
-    async getDetailsHandler(id: string) {
+    [getBiddingHandler]
+  );
+
+  const getOrderDetailsHandler = useCallback(
+    async (id: string) => {
       return getDetailsHandler(ApiUrl.package.get_details(id), undefined, {
         onSuccess: async (res: IOrder) => {
-          // update the list status
-          let tempData: IOrder[] = [...(lists?.docs || [])];
+          const tempData: IOrder[] = [...(lists?.docs || [])];
           const detailsIndex = tempData?.findIndex((e) => e?._id === res?._id);
           if (detailsIndex === -1) return;
           tempData[detailsIndex].status = res?.status;
@@ -132,35 +134,43 @@ export default function ContextProvider({ children }) {
         },
       });
     },
+    [getDetailsHandler, lists?.docs, setOrderLists]
+  );
 
-    async editHandler(payload: any, cb: ICallbackFunction) {
+  const editOrderHandler = useCallback(
+    async (payload: any, cb: ICallbackFunction) => {
       if (payload?._id) {
         return editHandler(ApiUrl.package.put_edit(payload?._id), payload, cb);
-      } else {
-        return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
       }
+      return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
     },
-    async createFITOrderHandler(payload: any, cb: ICallbackFunction) {
+    [editHandler, saveHandler]
+  );
+
+  const createFITOrderHandler = useCallback(
+    async (payload: any, cb: ICallbackFunction) => {
       return saveHandler(ApiUrl.package.post_fit, payload, cb);
     },
+    [saveHandler]
+  );
 
-    async receiveCashPayment(payload: any, cb: ICallbackFunction) {
-      return editHandler(
-        ApiUrl.package.put_receiveCashPayment(payload?._id),
-        payload,
-        cb,
-      );
+  const receiveCashPaymentHandler = useCallback(
+    async (payload: any, cb: ICallbackFunction) => {
+      return editHandler(ApiUrl.package.put_receiveCashPayment(payload?._id), payload, cb);
     },
-    async requestOrderHandler(payload: any, cb: ICallbackFunction) {
+    [editHandler]
+  );
+
+  const requestOrderHandler = useCallback(
+    async (payload: any, cb: ICallbackFunction) => {
       return saveHandler(ApiUrl.userOrder.post_requestOrder, payload, cb);
     },
-    async processOrderAction(
-      id: string,
-      status: PackageStatusEnum,
-      payload: any,
-      cb?: ICallbackFunction,
-    ) {
-      let url = (() => {
+    [saveHandler]
+  );
+
+  const processOrderActionHandler = useCallback(
+    async (id: string, status: PackageStatusEnum, payload: any, cb?: ICallbackFunction) => {
+      const url = (() => {
         switch (status) {
           case PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE:
             return ApiUrl.package.put_accept(id);
@@ -182,37 +192,73 @@ export default function ContextProvider({ children }) {
       })();
       return editHandler(url, payload, cb);
     },
+    [editHandler]
+  );
 
-    async toggleVisibility(
-      id: string,
-      visibilityStatus: boolean,
-      cb: ICallbackFunction,
-    ) {
+  const toggleVisibility = useCallback(
+    async (id: string, visibilityStatus: boolean, cb: ICallbackFunction) => {
       return toggleVisibilityHandler(
         ApiUrl.courierRate.put_toggleVisibility(id, visibilityStatus),
-        cb,
+        cb
       );
     },
-    async deleteHandler(id: string, cb: ICallbackFunction) {
+    [toggleVisibilityHandler]
+  );
+
+  const deleteOrderHandler = useCallback(
+    async (id: string, cb: ICallbackFunction) => {
       return deleteHandler(ApiUrl.courierRate.delete_remove(id), cb);
     },
-  };
-  return (
-    <OrderContext.Provider
-      value={{
-        isWaybillDetailsLoading,
-        waybillDetails,
-        isDetailsLoading,
-        isLoading,
-        lists,
-        currentPage,
-        details,
-        isBiddingLoading,
-        biddingLists,
-        ...Handlers,
-      }}
-    >
-      {children}
-    </OrderContext.Provider>
+    [deleteHandler]
   );
+
+  const value = useMemo(
+    () => ({
+      isWaybillDetailsLoading,
+      waybillDetails,
+      isDetailsLoading,
+      isLoading,
+      lists,
+      currentPage,
+      details,
+      isBiddingLoading,
+      biddingLists,
+      getWaybillDetails: getWaybillDetailsHandler,
+      getBiddingHandler: getBiddingListHandler,
+      getBillDetailsHandler,
+      getDetailsHandler: getOrderDetailsHandler,
+      getListHandler: getOrderListHandler,
+      editHandler: editOrderHandler,
+      createFITOrderHandler,
+      receiveCashPayment: receiveCashPaymentHandler,
+      requestOrderHandler,
+      processOrderAction: processOrderActionHandler,
+      toggleVisibility,
+      deleteHandler: deleteOrderHandler,
+    }),
+    [
+      biddingLists,
+      createFITOrderHandler,
+      currentPage,
+      deleteOrderHandler,
+      details,
+      editOrderHandler,
+      getBillDetailsHandler,
+      getBiddingListHandler,
+      getOrderDetailsHandler,
+      getOrderListHandler,
+      getWaybillDetailsHandler,
+      isBiddingLoading,
+      isDetailsLoading,
+      isLoading,
+      isWaybillDetailsLoading,
+      lists,
+      processOrderActionHandler,
+      receiveCashPaymentHandler,
+      requestOrderHandler,
+      toggleVisibility,
+      waybillDetails,
+    ]
+  );
+  return <OrderContext.Provider value={value}>{children}</OrderContext.Provider>;
 }

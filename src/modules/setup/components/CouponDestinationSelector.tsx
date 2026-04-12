@@ -153,7 +153,7 @@ function CouponDestinationSelector() {
   };
 
   const getCountryCarrierRateIds = (country: (typeof countries)[number]) =>
-    (Object.values(country.carriers) as ICarrier[][])
+    Object.values(country.carriers)
       .flat()
       .map((carrier) => carrier.courierRateId);
 

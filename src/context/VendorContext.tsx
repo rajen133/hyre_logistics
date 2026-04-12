@@ -6,6 +6,7 @@ import { OptionContext } from "./OptionContext";
 
 export const VendorContext = createContext<
   IContext<IPaginateData<IVendor>, IVendor> & {
+    currentPage?: number;
     updateDomainHandler: (id: string, slug: string, cb: ICallbackFunction) => Promise<void>;
   }
 >({
@@ -13,6 +14,7 @@ export const VendorContext = createContext<
   lists: undefined,
   details: undefined,
   isDetailsLoading: false,
+  currentPage: 1,
 
   async editHandler(payload, cb) {},
   async getDetailsHandler(id) {},
@@ -30,6 +32,7 @@ export default function ContextProvider({ children }) {
     details,
     getListHandler,
     lists,
+    currentPage,
     editHandler,
     toggleVisibilityHandler,
     saveHandler,
@@ -88,6 +91,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

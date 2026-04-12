@@ -10,7 +10,7 @@ import {
   PaymentThrough,
   UserType,
 } from "interfaces";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useHyreAnalytics } from "hooks";
 import { Form, Formik } from "formik";
 import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
 import { CanPay, getEditableFields } from "../helpers";
@@ -281,7 +281,17 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
   const [isOpen, setOpen] = useState(false);
   const { myWallet, makeActivityPaymentHandler } = useContext(WalletContext);
   const navigate = useNavigate();
+  const { trackPaymentStarted, trackPaymentFailed } = useHyreAnalytics();
   const onSubmit = async (values: any) => {
+    trackPaymentStarted({
+      vendorId: details?.vendor?._id,
+      sourceCountry: details?.sourceCountry,
+      destinationCountry: details?.destinationCountry,
+      orderId: activityId,
+      paymentProvider: values?.paymentThrough,
+      amount: details?.payment?.orderAmount,
+    });
+
     await makeActivityPaymentHandler(
       {
         paymentThrough: values?.paymentThrough,
@@ -298,6 +308,14 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
           );
         },
         onError: async (res) => {
+          trackPaymentFailed({
+            vendorId: details?.vendor?._id,
+            sourceCountry: details?.sourceCountry,
+            destinationCountry: details?.destinationCountry,
+            orderId: activityId,
+            paymentProvider: values?.paymentThrough,
+            errorCode: res?.message || res?.data?.join(", "),
+          });
           navigate(
             PageLinks.wallet.paymentStatus({
               message: res?.message,

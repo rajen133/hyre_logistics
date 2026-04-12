@@ -3,17 +3,19 @@ import { Navigate, Route } from "react-router-dom";
 import { PageLinks } from "constant";
 import { PageTransition } from "components";
 import HumeLayout from "./components/HumeLayout";
-import CampaignCreatePage from "./pages/CampaignCreatePage";
-import CampaignListPage from "./pages/CampaignListPage";
-import DashboardPage from "./pages/DashboardPage";
-import ReportsPage from "./pages/ReportsPage";
-import SenderAddressPage from "./pages/SenderAddressPage";
-import TemplateCreatePage from "./pages/TemplateCreatePage";
-import TemplateEditPage from "./pages/TemplateEditPage";
-import TemplateListPage from "./pages/TemplateListPage";
-import TemplateDetailPage from "./pages/TemplateDetailPage";
-import ActionsListPage from "./pages/ActionsListPage";
-import ActionsCreatePage from "./pages/ActionsCreatePage";
+import { lazy } from "react";
+
+const CampaignCreatePage = lazy(() => import("./pages/CampaignCreatePage"));
+const CampaignListPage = lazy(() => import("./pages/CampaignListPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const SenderAddressPage = lazy(() => import("./pages/SenderAddressPage"));
+const TemplateCreatePage = lazy(() => import("./pages/TemplateCreatePage"));
+const TemplateEditPage = lazy(() => import("./pages/TemplateEditPage"));
+const TemplateListPage = lazy(() => import("./pages/TemplateListPage"));
+const TemplateDetailPage = lazy(() => import("./pages/TemplateDetailPage"));
+const ActionsListPage = lazy(() => import("./pages/ActionsListPage"));
+const ActionsCreatePage = lazy(() => import("./pages/ActionsCreatePage"));
 
 function Index() {
   return (

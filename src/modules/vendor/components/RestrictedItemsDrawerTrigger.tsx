@@ -38,14 +38,14 @@ const getRestrictedItems = (payload: unknown): IRestrictedItem[] => {
   if (!isRecord(payload)) return [];
   const typed = payload as RestrictedItemsResponse;
   const list = typed.docs ?? typed.data ?? typed.items ?? typed.restrictedItems ?? [];
-  return Array.isArray(list) ? (list as IRestrictedItem[]) : [];
+  return Array.isArray(list) ? list : [];
 };
 
 const getRestrictedGroupMeta = (payload: unknown): IRestrictedGroup | undefined => {
   if (!isRecord(payload)) return undefined;
   const typed = payload as RestrictedItemsResponse;
   const group = typed.group ?? typed.restrictedGroup ?? typed.groupDetails;
-  return (group as IRestrictedGroup | undefined) ?? undefined;
+  return group ?? undefined;
 };
 
 const normalizeRestrictedItemsResponse = (

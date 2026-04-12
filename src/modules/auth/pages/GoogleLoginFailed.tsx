@@ -4,18 +4,27 @@ import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
 import { MyButton, LoginFailedIcon } from "components";
 import { AuthContext } from "../context";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 function GoogleLoginFailed() {
   const navigate = useNavigate();
   const [query] = useSearchParams();
-  const { googleSignInHandler } = useContext(AuthContext);
+  const authContext = useContext(AuthContext);
+  const { trackAuthLoginFailed } = useHyreAnalytics();
   const errorMessage = query.get("error") || "We couldn't complete your login. Please try again.";
   const userType = query.get("userType") || localStorage.getItem("pendingGoogleLoginUserType");
+
+  useEffect(() => {
+    trackAuthLoginFailed({
+      authMethod: "google",
+      errorCode: errorMessage,
+    });
+  }, [errorMessage, trackAuthLoginFailed]);
 
   const handleRetryLogin = () => {
     if (userType) {
       localStorage.setItem("pendingGoogleLoginUserType", userType);
-      googleSignInHandler({ userType }, {});
+      void authContext.googleSignInHandler({ userType }, {});
     } else {
       navigate(PageLinks.auth.login);
     }

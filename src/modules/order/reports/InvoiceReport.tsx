@@ -5,24 +5,31 @@ import moment from "moment";
 import { useReactToPrint } from "react-to-print";
 import { toWords } from "number-to-words";
 import { getAddressHandler, getPhoneWithCountryCode } from "utils";
-import { FloatButton } from "antd";
+import { FloatButton, Switch } from "antd";
 import { FileExcelOutlined } from "@ant-design/icons";
 import { handleExcelExport } from "./exportExcelInvoice";
 
 function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [showPackageLabelInInvoice, setShowPackageLabelInInvoice] = useState(true);
   const reactToPrintFn = useReactToPrint({
     contentRef,
   });
 
   const invoiceDetails = order?.invoice;
+  const packageDescriptionByBoxNumber = new Map(
+    (order?.itemsVendor || []).map((item) => [
+      Number(item?.serialNumber),
+      item?.description?.trim() || "",
+    ])
+  );
 
   const packageInfo = (() => {
     let totalWeight = 0;
     let totalPrice = 0;
     let totalQty = 0;
-    let items: Record<number, IPackageInvoiceItem[]> = {};
+    const items: Record<number, IPackageInvoiceItem[]> = {};
     invoiceDetails?.items?.forEach((e) => {
       totalPrice += e?.unitRate * e?.quantity || 0;
       totalWeight += e?.unitWeight * e?.quantity || 0;
@@ -47,6 +54,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
       invoiceDetails,
       order,
       packageInfo,
+      showPackageLabelInInvoice,
     });
   };
 
@@ -63,7 +71,11 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
     <MyModal title={""} width={"700px"} onCancel={() => onClose()}>
       <div>
         {excelButton}
-        <div className={"flex justify-end mt-5"}>
+        <div className={"flex justify-end items-center gap-3 mt-5"}>
+          <div className="flex items-center gap-2 text-sm">
+            <span>Show Label</span>
+            <Switch checked={showPackageLabelInInvoice} onChange={setShowPackageLabelInInvoice} />
+          </div>
           <MyButton
             size={"small"}
             variant={"outlined"}
@@ -140,11 +152,16 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
               <tbody>
                 {Object.keys(packageInfo?.items)?.map((value, index) => {
                   const details: IPackageInvoiceItem[] = packageInfo?.items?.[value];
+                  const boxDescription = packageDescriptionByBoxNumber.get(Number(value));
+                  const boxLabel =
+                    showPackageLabelInInvoice && boxDescription
+                      ? `BOX NO ${value} - ${boxDescription}`
+                      : `BOX NO ${value}`;
                   return (
                     <>
                       <tr key={index + "box"} className="">
                         <td colSpan={7} className="border text-center p-2 font-bold">
-                          BOX NO {value}
+                          {boxLabel}
                         </td>
                       </tr>
                       {details?.map((invoiceItem, iKey) => {

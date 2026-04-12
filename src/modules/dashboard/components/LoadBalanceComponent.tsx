@@ -3,10 +3,12 @@ import { MyButton, MyInput, MyModal, FormikRadio } from "components";
 import { AppIconType, LoadWalletServiceProvider } from "interfaces";
 import { Form, Formik } from "formik";
 import { useAppContext, WalletContext } from "context";
+import { useHyreAnalytics } from "hooks";
 import {} from "../components";
 import * as yup from "yup";
 import EsewaIcon from "assets/esewa.png";
 import KhaltiIcon from "assets/khalti_icon.png";
+import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
 
 function LoadBalanceComponent() {
   const [loading, setLoading] = useState(false);
@@ -15,9 +17,16 @@ function LoadBalanceComponent() {
   const {
     handler: { setError },
   } = useAppContext();
+  const { trackCtaClicked, trackFormSubmitted, trackWalletLoadStarted } = useHyreAnalytics();
   // const CheckIcon = getIconsHandler(AppIconType.RADIO_OFF);
 
   const onSubmitHandler = async (values: any) => {
+    trackFormSubmitted({ formName: "wallet_load" });
+    trackWalletLoadStarted({
+      paymentProvider: values?.serviceProvider,
+      amount: values?.amount,
+    });
+
     setLoading(true);
     await loadPaymentHandler(values, {
       onSuccess: async (res) => {
@@ -55,7 +64,13 @@ function LoadBalanceComponent() {
   return (
     <>
       <MyButton
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          trackCtaClicked({
+            ctaName: "open_wallet_load_modal",
+            ctaLocation: "wallet",
+          });
+          setOpen(true);
+        }}
         iconType={AppIconType.ADD}
         name={"Load Wallet"}
         className={"rounded-full"}
@@ -89,6 +104,7 @@ function LoadBalanceComponent() {
             onSubmit={onSubmitHandler}
           >
             <Form className="flex flex-col gap-5">
+              <FormikValidationAnalytics formName="wallet_load" />
               <span className="text-xl font-bold">Load Wallet</span>
 
               <div>

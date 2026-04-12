@@ -1,11 +1,12 @@
 import React, { useContext, useEffect } from "react";
 import { getIconsHandler } from "utils";
-import { AppIconType, QueryNames } from "interfaces";
+import { AppIconType, QueryNames, TransactionCategoryEnum } from "interfaces";
 import { MyButton } from "components";
 import { TransactionDetails } from "../components";
 import { TransactionContext } from "context";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { PageLinks } from "constant";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 const PaymentStatusPage = () => {
   const [query] = useSearchParams();
@@ -14,22 +15,57 @@ const PaymentStatusPage = () => {
   const id = query?.get(QueryNames.ID);
   const CheckIcon = getIconsHandler(AppIconType.CHECK_CIRCLE);
   const CrossIcon = getIconsHandler(AppIconType.CLOSE_FILL);
-  const { details, getDetailsHandler, isDetailsLoading } =
-    useContext(TransactionContext);
+  const transactionContext = useContext(TransactionContext);
   const navigate = useNavigate();
+  const {
+    trackPendingPaymentFailed,
+    trackPendingPaymentSucceeded,
+    trackPendingWalletLoadCompleted,
+  } = useHyreAnalytics();
 
   useEffect(() => {
     if (status != "1" || !id) return;
-    (async () => {
-      await getDetailsHandler(id);
+    void (async () => {
+      await transactionContext.getDetailsHandler(id);
     })();
-  }, [status, id]);
+  }, [id, status, transactionContext]);
+
+  useEffect(() => {
+    if (status !== "1" || !transactionContext.details) return;
+
+    if (
+      transactionContext.details.transactionCategory ===
+        TransactionCategoryEnum.WALLET_LOAD_ESEWA ||
+      transactionContext.details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI
+    ) {
+      trackPendingWalletLoadCompleted();
+      return;
+    }
+
+    trackPendingPaymentSucceeded();
+  }, [
+    status,
+    trackPendingPaymentSucceeded,
+    trackPendingWalletLoadCompleted,
+    transactionContext.details,
+  ]);
+
+  useEffect(() => {
+    if (status === "1") return;
+
+    const normalizedMessage = String(message ?? "")
+      .trim()
+      .toLowerCase();
+    const errorCode = normalizedMessage.includes("cancel") ? "cancelled" : "payment_failed";
+
+    trackPendingPaymentFailed(errorCode);
+  }, [message, status, trackPendingPaymentFailed]);
 
   const isSuccess = status == "1" && id;
 
   return (
     <div className="h-full w-full flex items-center justify-center ">
-      {isDetailsLoading ? (
+      {transactionContext.isDetailsLoading ? (
         <div>Loading...</div>
       ) : (
         <div>
@@ -49,18 +85,14 @@ const PaymentStatusPage = () => {
               </span>
             </div>
             {isSuccess ? (
-              <TransactionDetails details={details} />
+              <TransactionDetails details={transactionContext.details} />
             ) : (
               <span className={"text-gray-500 text-center"}>
                 {message || "Something went wrong"}
               </span>
             )}
             <div className={"border-t pt-5 border-dashed mt-2"}>
-              <MyButton
-                onClick={() => navigate(PageLinks.dashboard.list)}
-                block
-                name={"Done"}
-              />
+              <MyButton onClick={() => navigate(PageLinks.dashboard.list)} block name={"Done"} />
             </div>
           </div>
         </div>

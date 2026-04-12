@@ -8,7 +8,6 @@ import {
   SupportChatStatusEnum,
   UserType,
 } from "interfaces";
-import { PAGE_SIZE } from "constant";
 
 export function capitalizeFirstLetter(str: string) {
   if (!str) return ""; // Handle empty or undefined input
@@ -17,8 +16,10 @@ export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
-export const getSerialNumber = (index: number, currentPage: number) => {
-  return (currentPage - 1) * PAGE_SIZE + index + 1;
+export const getSerialNumber = (index: number, currentPage?: number, pageSize?: number) => {
+  const safePage = currentPage && currentPage > 0 ? currentPage : 1;
+  const safePageSize = pageSize && pageSize > 0 ? pageSize : 10;
+  return (safePage - 1) * safePageSize + index + 1;
 };
 export const StatusColor = {
   [GeneralStatusEnum.CANCELLED]: "#F44336",
@@ -72,10 +73,7 @@ export function getPackageStatusColor(status: PackageStatusEnum): string {
   return statusColors[status] || "#000000"; // Default to black if status is unknown
 }
 
-const invalidTransitions: Record<
-  SupportChatStatusEnum,
-  SupportChatStatusEnum[]
-> = {
+const invalidTransitions: Record<SupportChatStatusEnum, SupportChatStatusEnum[]> = {
   [SupportChatStatusEnum.OPEN]: [
     SupportChatStatusEnum.COMPLETED,
     SupportChatStatusEnum.ARCHIVED,
@@ -263,10 +261,7 @@ export const ReviewLabel = {
   },
 };
 
-export const getPhoneWithCountryCode = (
-  phone: string,
-  country: CountryType,
-) => {
+export const getPhoneWithCountryCode = (phone: string, country: CountryType) => {
   if (!phone) return "";
   return `${CountryPhoneCodes[country || CountryType.NEPAL]} ${phone}`;
 };

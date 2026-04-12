@@ -97,6 +97,16 @@ const ActiveInactiveSwitchComponent = () => {
   const [query, setQuery] = useSearchParams();
 
   const isInactive = query.get(QueryNames.INACTIVE) == "1";
+  const updateStatusQuery = (inactiveValue: "0" | "1") => {
+    const next = new URLSearchParams(query);
+    next.set(QueryNames.INACTIVE, inactiveValue);
+    Array.from(next.keys()).forEach((key) => {
+      if (key === QueryNames.PAGE || key.endsWith("Page")) {
+        next.set(key, "1");
+      }
+    });
+    setQuery(next);
+  };
   return (
     <div
       className={
@@ -106,8 +116,7 @@ const ActiveInactiveSwitchComponent = () => {
       <div
         className={`${!isInactive ? "bg-white shadow-sm" : ""} px-2 py-1 rounded-md `}
         onClick={() => {
-          query.set(QueryNames.INACTIVE, "0");
-          setQuery(query);
+          updateStatusQuery("0");
         }}
       >
         Active
@@ -115,8 +124,7 @@ const ActiveInactiveSwitchComponent = () => {
       <div
         className={`${isInactive ? "bg-white shadow-sm" : ""} px-2 py-1 rounded-md `}
         onClick={() => {
-          query.set(QueryNames.INACTIVE, "1");
-          setQuery(query);
+          updateStatusQuery("1");
         }}
       >
         Inactive

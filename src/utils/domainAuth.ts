@@ -6,6 +6,7 @@ import type {
   VendorDomainLookupResponse,
   VendorDomainSession,
 } from "interfaces";
+import { UserType } from "interfaces";
 
 export type {
   AuthModeResolution,
@@ -22,36 +23,34 @@ const REFRESH_COOKIE_NAME = "hyre_rt";
 const CSRF_COOKIE_NAME = "hyre_csrf";
 const VENDOR_SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
-// TODO(auth): remove this temporary override once app/admin/vendor auth surfaces are separated again.
-const TEMP_SHARED_APP_LOGIN_HOSTS = new Set(["app.hyre.com.np"]);
-const VENDOR_AUTH_USER_TYPE: SupportedAuthUserType = "vendor:international_cargo";
 
-const MODE_DEFAULT_USER_TYPE: Partial<Record<DomainLoginMode, SupportedAuthUserType>> = {
-  admin: "hyre",
-  app: "user",
-  vendor: VENDOR_AUTH_USER_TYPE,
+type AuthModePolicy = {
+  defaultUserType?: SupportedAuthUserType;
+  lockedUserType?: SupportedAuthUserType;
+  invalidUserTypeError?: string;
 };
 
-const MODE_LOCKED_USER_TYPE: Partial<Record<DomainLoginMode, SupportedAuthUserType>> = {
-  admin: "hyre",
-  app: "user",
-};
-
-const DOMAIN_USER_TYPE_ERRORS: Partial<Record<DomainLoginMode, string>> = {
-  admin: "Admin login is only allowed on admin domain.",
-  app: "User login is only allowed on app domain.",
-  vendor: "Only vendor login is allowed on vendor domains.",
+const MODE_POLICIES: Partial<Record<DomainLoginMode, AuthModePolicy>> = {
+  admin: {
+    defaultUserType: UserType.HYRE,
+    lockedUserType: UserType.HYRE,
+    invalidUserTypeError: "Admin login is only allowed on admin domain.",
+  },
+  app: {
+    defaultUserType: UserType.USER,
+    lockedUserType: UserType.USER,
+    invalidUserTypeError: "Admin login is not allowed on app domain.",
+  },
+  vendor: {
+    defaultUserType: UserType.INTERNATIONAL_CARGO_VENDOR,
+    invalidUserTypeError: "Only vendor login is allowed on vendor domains.",
+  },
 };
 
 const isBrowser = (): boolean => typeof window !== "undefined";
 
 const getRuntimeHostname = (hostname?: string): string =>
   (hostname || (isBrowser() ? window.location.hostname : "")).toLowerCase();
-
-const isTemporarySharedAppLoginHost = (hostname?: string): boolean => {
-  const host = getRuntimeHostname(hostname);
-  return TEMP_SHARED_APP_LOGIN_HOSTS.has(host);
-};
 
 const getSessionValue = (key: string): string | null => {
   if (!isBrowser()) return null;
@@ -69,31 +68,108 @@ const removeSessionValue = (key: string): void => {
 };
 
 const normalizeMode = (value?: string): DomainLoginMode | undefined => {
-  const mode = (value || "").trim().toLowerCase();
-  if (!mode || mode === "auto") return undefined;
-  if (mode === "admin" || mode === "app" || mode === "vendor" || mode === "unknown") return mode;
+  const normalized = (value || "").trim().toLowerCase();
+
+  if (!normalized || normalized === "auto") return undefined;
+
+  if (
+    normalized === "admin" ||
+    normalized === "app" ||
+    normalized === "vendor" ||
+    normalized === "unknown"
+  ) {
+    return normalized;
+  }
+
   return undefined;
 };
 
 const normalizeVendorSlug = (value?: string): string | undefined => {
   const slug = (value || "").trim().toLowerCase();
-  if (!slug) return undefined;
-  return VENDOR_SLUG_REGEX.test(slug) ? slug : undefined;
-};
-
-const getAuthSurfaceNamespace = (context: DomainHostContext): string => {
-  if (context.mode === "vendor" && context.slug) {
-    return `vendor_${context.slug}`;
-  }
-  return context.mode;
+  return slug && VENDOR_SLUG_REGEX.test(slug) ? slug : undefined;
 };
 
 const normalizeQueryUserType = (value?: string | null): SupportedAuthUserType | undefined => {
   const normalized = (value || "").trim().toLowerCase();
-  if (normalized === "hyre") return "hyre";
-  if (normalized === "user") return "user";
-  if (normalized === VENDOR_AUTH_USER_TYPE) return VENDOR_AUTH_USER_TYPE;
+
+  if (normalized === UserType.HYRE) return UserType.HYRE;
+  if (normalized === UserType.USER) return UserType.USER;
+  if (normalized === UserType.INTERNATIONAL_CARGO_VENDOR) {
+    return UserType.INTERNATIONAL_CARGO_VENDOR;
+  }
+
   return undefined;
+};
+
+export const isVendorUserType = (value: unknown): boolean => {
+  if (typeof value !== "string") return false;
+
+  return (
+    value.startsWith("vendor:") ||
+    value === "international_cargo_vendor" ||
+    value === "domestic_logistic_vendor"
+  );
+};
+
+const getForcedHostContext = (): DomainHostContext | null => {
+  const forcedMode = normalizeMode(import.meta.env.VITE_AUTH_MODE as string | undefined);
+
+  if (!forcedMode) return null;
+
+  if (forcedMode === "vendor") {
+    return {
+      mode: "vendor",
+      slug: normalizeVendorSlug(import.meta.env.VITE_AUTH_VENDOR_SLUG as string),
+    };
+  }
+
+  return { mode: forcedMode };
+};
+
+const getHostContextFromHostname = (hostname?: string): DomainHostContext => {
+  const host = getRuntimeHostname(hostname);
+
+  if (!host) return { mode: "unknown" };
+
+  if (LOCAL_HOSTS.has(host)) {
+    // Local development default: allow role selection without host switching.
+    return { mode: "unknown" };
+  }
+
+  const labels = host.split(".");
+  if (labels.length < 3) {
+    return { mode: "app" };
+  }
+
+  const subdomain = labels[0];
+
+  if (subdomain === "admin") return { mode: "admin" };
+  if (subdomain === "app") return { mode: "app" };
+  if (VENDOR_SLUG_REGEX.test(subdomain)) return { mode: "vendor", slug: subdomain };
+
+  return { mode: "unknown" };
+};
+
+const isRoleLockedForContext = (context: DomainHostContext): boolean => {
+  if (context.mode === "vendor") {
+    return false;
+  }
+
+  if (context.mode === "admin" || context.mode === "app") {
+    return true;
+  }
+
+  return Boolean(getForcedHostContext());
+};
+
+const getDefaultUserTypeForContext = (
+  context: DomainHostContext
+): SupportedAuthUserType | undefined => {
+  return MODE_POLICIES[context.mode]?.defaultUserType;
+};
+
+const getAuthSurfaceNamespace = (context: DomainHostContext): string => {
+  return context.mode === "vendor" && context.slug ? `vendor_${context.slug}` : context.mode;
 };
 
 const extractWorkspaceId = (payload: {
@@ -103,38 +179,16 @@ const extractWorkspaceId = (payload: {
 }): string | undefined => {
   if (typeof payload.workspace === "string") return payload.workspace;
   if (payload.workspace && typeof payload.workspace === "object") return payload.workspace._id;
+
   return payload.workspaceID || payload.workspaceId;
 };
 
 export const getDomainHostContext = (hostname?: string): DomainHostContext => {
-  return getCurrentDashboardType(hostname);
+  return getForcedHostContext() ?? getHostContextFromHostname(hostname);
 };
 
 export const getCurrentDashboardType = (hostname?: string): DomainHostContext => {
-  const forcedMode = normalizeMode(import.meta.env.VITE_AUTH_MODE as string | undefined);
-  const forcedSlug = normalizeVendorSlug(import.meta.env.VITE_AUTH_VENDOR_SLUG as string);
-
-  if (forcedMode) {
-    return forcedMode === "vendor" ? { mode: "vendor", slug: forcedSlug } : { mode: forcedMode };
-  }
-
-  const host = getRuntimeHostname(hostname);
-  if (!host) return { mode: "unknown" };
-  if (LOCAL_HOSTS.has(host)) {
-    // Local development default: allow role selection without host switching.
-    return { mode: "unknown" };
-  }
-  const labels = host.split(".");
-  if (labels.length < 3) {
-    return { mode: "app" };
-  }
-  const subdomain = labels[0];
-  if (subdomain === "admin") return { mode: "admin" };
-  if (subdomain === "app") return { mode: "app" };
-  if (VENDOR_SLUG_REGEX.test(subdomain)) {
-    return { mode: "vendor", slug: subdomain };
-  }
-  return { mode: "unknown" };
+  return getDomainHostContext(hostname);
 };
 
 export const resolveAuthMode = (input?: {
@@ -143,37 +197,26 @@ export const resolveAuthMode = (input?: {
 }): AuthModeResolution => {
   const context = getDomainHostContext(input?.hostname);
   const queryUserType = normalizeQueryUserType(input?.queryUserType);
-  const allowAllRolesOnAppHost =
-    context.mode === "app" && isTemporarySharedAppLoginHost(input?.hostname);
-  const forcedMode = normalizeMode(import.meta.env.VITE_AUTH_MODE as string | undefined);
-  const defaultUserType = allowAllRolesOnAppHost ? undefined : MODE_DEFAULT_USER_TYPE[context.mode];
-  const userType: SupportedAuthUserType = defaultUserType || queryUserType || "user";
+  const userType = getDefaultUserTypeForContext(context) || queryUserType || UserType.USER;
 
-  const isRoleLocked =
-    !allowAllRolesOnAppHost &&
-    ((Boolean(forcedMode) && forcedMode !== "unknown") ||
-      context.mode === "admin" ||
-      context.mode === "app");
   return {
     context,
     mode: context.mode,
     slug: context.slug,
     userType,
-    shouldShowRoleSelector: !isRoleLocked && context.mode !== "vendor",
+    shouldShowRoleSelector: !isRoleLockedForContext(context) && context.mode !== "vendor",
     isVendorMode: context.mode === "vendor",
   };
 };
 
 export const getAuthSurfaceHeaderValue = (hostname?: string): string => {
   const context = getDomainHostContext(hostname);
-  if (context.mode === "vendor" && context.slug) {
-    return `vendor:${context.slug}`;
-  }
-  return context.mode;
+  return context.mode === "vendor" && context.slug ? `vendor:${context.slug}` : context.mode;
 };
 
 export const getAuthCookieNames = (hostname?: string) => {
   const namespace = getAuthSurfaceNamespace(getDomainHostContext(hostname));
+
   return {
     access: `${ACCESS_COOKIE_NAME}_${namespace}`,
     refresh: `${REFRESH_COOKIE_NAME}_${namespace}`,
@@ -181,29 +224,19 @@ export const getAuthCookieNames = (hostname?: string) => {
   };
 };
 
-export const isVendorUserType = (value: unknown): boolean => {
-  if (typeof value !== "string") return false;
-  return (
-    value.startsWith("vendor:") ||
-    value === "international_cargo_vendor" ||
-    value === "domestic_logistic_vendor"
-  );
-};
-
 export const getDomainUserTypeValidationError = (
   mode: DomainLoginMode,
   userType: unknown
 ): string | null => {
-  if (mode === "app" && isTemporarySharedAppLoginHost()) {
-    return null;
-  }
   if (mode === "vendor" && !isVendorUserType(userType)) {
-    return DOMAIN_USER_TYPE_ERRORS.vendor ?? "Invalid login domain.";
+    return MODE_POLICIES.vendor?.invalidUserTypeError ?? "Invalid login domain.";
   }
-  const lockedUserType = MODE_LOCKED_USER_TYPE[mode];
+
+  const lockedUserType = MODE_POLICIES[mode]?.lockedUserType;
   if (lockedUserType && userType !== lockedUserType) {
-    return DOMAIN_USER_TYPE_ERRORS[mode] ?? "Invalid login domain.";
+    return MODE_POLICIES[mode]?.invalidUserTypeError ?? "Invalid login domain.";
   }
+
   return null;
 };
 
@@ -221,6 +254,7 @@ export const getWorkspaceIdFromCurrentProfile = (profile: unknown): string | und
     workspaceID?: string;
     workspaceId?: string;
   };
+
   return extractWorkspaceId(payload);
 };
 
@@ -230,6 +264,7 @@ export const getWorkspaceIdFromValidateOtp = (otpPayload: unknown): string | und
     workspaceID?: string;
     workspaceId?: string;
   };
+
   return extractWorkspaceId(payload);
 };
 
@@ -255,10 +290,11 @@ export const resolveVendorDomainSession = async (
 
   const detail: VendorDomainSession = {
     slug: authMode.slug,
-    workspaceID: response?.workspaceId,
-    vendorName: response?.vendorName,
-    vendorLogo: response?.vendorLogo,
+    workspaceID: response.workspaceId,
+    vendorName: response.vendorName,
+    vendorLogo: response.vendorLogo,
   };
+
   setVendorDomainSession(detail);
   return { detail, invalid: false };
 };
@@ -270,6 +306,7 @@ export const setVendorDomainSession = (payload: VendorDomainSession) => {
 export const getVendorDomainSession = (): VendorDomainSession | null => {
   const value = getSessionValue(VENDOR_SESSION_KEY);
   if (!value) return null;
+
   try {
     return JSON.parse(value) as VendorDomainSession;
   } catch {

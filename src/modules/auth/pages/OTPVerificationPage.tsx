@@ -6,8 +6,10 @@ import {
   AdminLoginIcon,
   MyButton,
   MyInput,
+  MyLoader,
   NotFoundComponent,
   UserLoginIcon,
+  ViewFile,
   VendorIcon,
 } from "components";
 import { AuthContext } from "../context";
@@ -17,6 +19,7 @@ import { QueryNames, UserType } from "interfaces";
 import { OtpFormik } from "../helpers";
 import { Api } from "services";
 import { resolveAuthMode, resolveVendorDomainSession } from "utils";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
@@ -30,11 +33,10 @@ interface OtpFormValues {
   otp: string;
 }
 
-const MIN_LOADER_DELAY_MS = 500;
-
 function OTPVerificationPage() {
-  const { validateOTPHandler } = useContext(AuthContext);
+  const authContext = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
+  const { trackAuthLoginFailed, trackAuthLoginSucceeded } = useHyreAnalytics();
   const [query] = useSearchParams();
 
   const email = (query.get(QueryNames.EMAIL) || "").replace(/\s/g, "+");
@@ -49,30 +51,28 @@ function OTPVerificationPage() {
 
   const [vendorDomainDetail, setVendorDomainDetail] = useState<VendorDomainDetail | null>(null);
   const [invalidVendorDomain, setInvalidVendorDomain] = useState(false);
-  const [isPreparing, setIsPreparing] = useState(true);
-  const [loaderProgress, setLoaderProgress] = useState(14);
+  const [isPreparing, setIsPreparing] = useState(domainContext.mode === "vendor");
 
   const otpUserType = authMode.userType as UserType;
 
   useEffect(() => {
-    if (!isPreparing) return;
-    const interval = setInterval(() => {
-      setLoaderProgress((prev) => {
-        if (prev >= 90) return prev;
-        const step = Math.max(1, Math.round((90 - prev) / 8));
-        return Math.min(90, prev + step);
-      });
-    }, 120);
+    if (!authMode.isVendorMode) {
+      setVendorDomainDetail(null);
+      setInvalidVendorDomain(false);
+      setIsPreparing(false);
+      return;
+    }
 
-    return () => clearInterval(interval);
-  }, [isPreparing]);
+    if (!domainContext.slug) {
+      setVendorDomainDetail(null);
+      setInvalidVendorDomain(true);
+      setIsPreparing(false);
+      return;
+    }
 
-  useEffect(() => {
     let alive = true;
 
     const prepareUI = async () => {
-      const minDelay = new Promise((resolve) => setTimeout(resolve, MIN_LOADER_DELAY_MS));
-
       try {
         const resolved = await resolveVendorDomainSession(authMode, async (slug) => {
           const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
@@ -96,9 +96,7 @@ function OTPVerificationPage() {
         setVendorDomainDetail(null);
         setInvalidVendorDomain(domainContext.mode === "vendor");
       } finally {
-        await minDelay;
         if (!alive) return;
-        setLoaderProgress(100);
         setIsPreparing(false);
       }
     };
@@ -129,10 +127,10 @@ function OTPVerificationPage() {
     }
     if (vendorDomainDetail?.vendorLogo) {
       return (
-        <img
-          src={vendorDomainDetail.vendorLogo}
-          alt={vendorDomainDetail.vendorName || "Vendor"}
-          className="w-[80px] h-[80px] rounded-full object-cover bg-white"
+        <ViewFile
+          name={[vendorDomainDetail.vendorLogo]}
+          canPreview={false}
+          className="w-[80px] h-[80px] min-w-[80px] min-h-[80px] max-w-[80px] max-h-[80px] rounded-full object-cover bg-white"
         />
       );
     }
@@ -144,36 +142,30 @@ function OTPVerificationPage() {
   };
 
   const onSubmitHandler = async (values: OtpFormValues, helpers?: FormikHelpers<OtpFormValues>) => {
-    await validateOTPHandler(
+    await authContext.validateOTPHandler(
       {
         ...values,
         ...(effectiveWorkspaceID ? { workspaceID: effectiveWorkspaceID } : {}),
       },
       {
         onSuccess: async () => {
-          // noop
+          trackAuthLoginSucceeded({ authMethod: "otp" });
+          await Promise.resolve();
         },
-        onError: async () => {
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod: "otp",
+            errorCode: error?.message || "otp_validation_failed",
+          });
           helpers?.setFieldError("otp", " ");
+          await Promise.resolve();
         },
       }
     );
   };
 
   if (isPreparing) {
-    return (
-      <div
-        className="flex flex-col bg-bgPrimary"
-        style={{ minHeight: "calc(var(--vh, 1vh) * 100)" }}
-      >
-        <div className="w-full flex justify-start px-5 py-6 sm:py-8">
-          <img src={Logo} alt="logo" className="h-[44px] rounded-md" />
-        </div>
-        <div className="flex-1 flex items-center justify-center px-5 pb-14">
-          <LogisticsLoader progress={loaderProgress} mode={domainContext.mode} />
-        </div>
-      </div>
-    );
+    return <MyLoader />;
   }
 
   if (invalidVendorDomain) {
@@ -255,46 +247,6 @@ function OTPVerificationPage() {
             </Form>
           </Formik>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function LogisticsLoader({
-  progress,
-  mode,
-}: {
-  progress: number;
-  mode: "admin" | "app" | "vendor" | "unknown";
-}) {
-  const contextLabel =
-    mode === "vendor"
-      ? "Vendor Context"
-      : mode === "admin"
-        ? "Admin Context"
-        : mode === "app"
-          ? "User Context"
-          : "Role Context";
-
-  return (
-    <div className="w-full max-w-[450px] bg-white border border-gray-200 rounded-xl p-5">
-      <p className="text-sm text-gray-500">Preparing your secure login lane...</p>
-      <div className="mt-4 relative h-3 rounded-full bg-gray-100 border border-gray-200 overflow-hidden">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-[#FA942E] via-[#F59E0B] to-[#111827] transition-all duration-300"
-          style={{ width: `${Math.max(8, progress)}%` }}
-        />
-        <div
-          className="absolute -top-4 text-base transition-all duration-300"
-          style={{ left: `calc(${Math.max(8, progress)}% - 10px)` }}
-        >
-          🚚
-        </div>
-      </div>
-      <div className="mt-3 flex items-center justify-between text-[11px] text-gray-400">
-        <span>Route Check</span>
-        <span>{contextLabel}</span>
-        <span>Ready</span>
       </div>
     </div>
   );

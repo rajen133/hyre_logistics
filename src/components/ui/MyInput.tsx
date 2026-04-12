@@ -85,8 +85,8 @@ function MyInput({
         return (
           <DatePicker
             disabledDate={(current) => {
-              let minDate = props?.minDate;
-              let maxDate = props?.maxDate;
+              const minDate = props?.minDate;
+              const maxDate = props?.maxDate;
               if (minDate && current?.toDate() < moment(minDate).toDate()) {
                 return true;
               }

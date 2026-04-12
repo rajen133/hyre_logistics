@@ -8,13 +8,29 @@ export default defineConfig({
     port: 3000,
     host: true,
   },
+  build: {
+    chunkSizeWarningLimit: 2000,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router", "react-router-dom"],
+          antd: ["antd", "@ant-design/icons"],
+          motion: ["framer-motion", "motion"],
+          documents: ["exceljs", "html2canvas"],
+          dates: ["dayjs", "moment"],
+          monitoring: ["@sentry/react"],
+          utilities: ["axios", "formik", "yup", "query-string", "dot-object"],
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "auto",
       workbox: {
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB, adjust as needed
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,

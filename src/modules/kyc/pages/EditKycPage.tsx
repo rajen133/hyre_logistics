@@ -1,29 +1,33 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { MyFile, MyFormSubmitButton, MyInput, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { Form, Formik } from "formik";
 import { KYCFormik } from "../helpers";
 import { getGenderOptions, getKycDocumentTypeOptions } from "utils";
 import { useAuthorization, useQueryParams } from "hooks";
-import { GenderEnum, KycStatusEnum } from "interfaces";
+import { KycStatusEnum } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { useAppContext, KycContext } from "context";
 import moment from "moment";
 import { useLocation } from "react-router-dom";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
+import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
 
 function EditKYC() {
   const location = useLocation();
-  const fromAdminKycDetails = location.state?.fromAdminDetails === true;
-  const { getMyKycHandler, myKyc, editHandler, getDetailsHandler, details } =
-    useContext(KycContext);
+  const fromAdminKycDetails =
+    ((location.state ?? {}) as { fromAdminDetails?: boolean }).fromAdminDetails === true;
+  const kycContext = useContext(KycContext);
   const { editId, goToKYCDetails, getKycPageLink } = useQueryParams();
   const {
     handler: { getCurrentHandler },
   } = useAppContext();
   const navigate = useNavigate();
   const { kycStatus, isUser, isAdmin } = useAuthorization();
+  const { trackFormSubmitted, trackKycStarted, trackKycSubmitted } = useHyreAnalytics();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
+  const didTrackKycStartRef = useRef(false);
   const [showEdit, setShowEdit] = useState(() => {
     if (fromAdminKycDetails) return false;
 
@@ -31,23 +35,32 @@ function EditKYC() {
   });
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       if (isUser) {
         if (!isSubmitted) return;
-        await getMyKycHandler();
+        await kycContext.getMyKycHandler();
       }
       if (isAdmin) {
-        await getDetailsHandler(editId);
+        await kycContext.getDetailsHandler(editId);
       }
     })();
-  }, [isUser, isAdmin]);
+  }, [editId, isAdmin, isSubmitted, isUser, kycContext]);
 
-  const onSubmit = async (values: any) => {
-    if (editId) {
-      values._id = editId;
-    }
-    await editHandler(values, {
+  useEffect(() => {
+    if (!isUser || didTrackKycStartRef.current) return;
+    didTrackKycStartRef.current = true;
+    trackKycStarted();
+  }, [isUser, trackKycStarted]);
+
+  const onSubmit = async (values: Record<string, unknown>) => {
+    const payload = editId ? { ...values, _id: editId } : values;
+
+    trackFormSubmitted({ formName: "kyc_submit" });
+    await kycContext.editHandler(payload, {
       onSuccess: async () => {
+        if (isUser) {
+          trackKycSubmitted();
+        }
         await getCurrentHandler();
         isUser ? navigate(PageLinks.kyc.my) : goToKYCDetails(editId);
       },
@@ -57,12 +70,17 @@ function EditKYC() {
   if (isAdmin && isSubmitted && !showEdit) {
     <div className="flex flex-col gap-4 border rounded-xl p-4 bg-white">
       <div className="text-gray-800 font-semibold text-lg">KYC Preview</div>
-      <div className="text-sm text-gray-600">Name: {myKyc?.legalName || "-"}</div>
-      <div className="text-sm text-gray-600">Phone: {myKyc?.phone || "-"}</div>
-      <div className="text-sm text-gray-600">Gender: {myKyc?.gender || "-"}</div>
-      <div className="text-sm text-gray-600">Document Type: {myKyc?.documentType || "-"}</div>
+      <div className="text-sm text-gray-600">Name: {kycContext.myKyc?.legalName || "-"}</div>
+      <div className="text-sm text-gray-600">Phone: {kycContext.myKyc?.phone || "-"}</div>
+      <div className="text-sm text-gray-600">Gender: {kycContext.myKyc?.gender || "-"}</div>
       <div className="text-sm text-gray-600">
-        Date of Birth: {myKyc?.dateOfBirth ? moment(myKyc?.dateOfBirth).format("YYYY-MM-DD") : "-"}
+        Document Type: {kycContext.myKyc?.documentType || "-"}
+      </div>
+      <div className="text-sm text-gray-600">
+        Date of Birth:{" "}
+        {kycContext.myKyc?.dateOfBirth
+          ? moment(kycContext.myKyc?.dateOfBirth).format("YYYY-MM-DD")
+          : "-"}
       </div>
       {canEdit && (
         <div className="mt-2">
@@ -90,11 +108,12 @@ function EditKYC() {
     >
       <Formik
         enableReinitialize
-        initialValues={KYCFormik.initialValue(isAdmin ? details : myKyc)}
+        initialValues={KYCFormik.initialValue(isAdmin ? kycContext.details : kycContext.myKyc)}
         validationSchema={KYCFormik.validationSchema}
         onSubmit={onSubmit}
       >
         <Form className="flex flex-col gap-6 mt-2 border rounded-xl bg-white p-5">
+          <FormikValidationAnalytics formName="kyc_submit" />
           <div className="flex flex-col items-center gap-4">
             <MyFile label="Profile Image" name="displayPicture" className="w-full max-w-xs" />
           </div>

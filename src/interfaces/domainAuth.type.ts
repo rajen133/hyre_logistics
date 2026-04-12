@@ -1,3 +1,5 @@
+import { UserType } from "./enum.interface";
+
 export type DomainLoginMode = "admin" | "app" | "vendor" | "unknown";
 
 export interface DomainHostContext {
@@ -12,7 +14,10 @@ export interface VendorDomainSession {
   vendorLogo?: string;
 }
 
-export type SupportedAuthUserType = "hyre" | "user" | "vendor:international_cargo";
+export type SupportedAuthUserType =
+  | UserType.HYRE
+  | UserType.USER
+  | UserType.INTERNATIONAL_CARGO_VENDOR;
 
 export interface AuthModeResolution {
   context: DomainHostContext;

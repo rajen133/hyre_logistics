@@ -59,7 +59,7 @@ export default function ContextProvider({ children }) {
       return getDetailsHandler(ApiUrl.activity.get_details(id), undefined, {
         onSuccess: async (res) => {
           // update the list status
-          let tempData: IActivity[] = [...(lists?.docs || [])];
+          const tempData: IActivity[] = [...(lists?.docs || [])];
           const detailsIndex = tempData?.findIndex(
             (e) => e?.courier?.order?._id === res?.courier?.order?._id
           );

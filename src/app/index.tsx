@@ -7,6 +7,7 @@ import AppContext from "context";
 import Init from "./init";
 import { PageTitleManager } from "../components/templates/PageTitleManager";
 import { initializePWAInstallPromptListener } from "../hooks/usePWAInstallPrompt";
+import AnalyticsBootstrap from "./AnalyticsBootstrap";
 
 const getInitialOnlineState = () => {
   if (typeof window === "undefined") return true;
@@ -48,6 +49,7 @@ const App = () => {
     <Suspense fallback={<MyLoader />}>
       <AppContext>
         <Init>
+          <AnalyticsBootstrap />
           <Layout>
             <PageTitleManager />
             {AuthRoute()}
