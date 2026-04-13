@@ -45,11 +45,6 @@ function UseContextData() {
           if (!prev || !savePrevState) {
             return res?.data;
           }
-          return {
-            ...prev,
-            ...res?.data,
-            docs: [...(prev?.docs || []), ...(res?.data?.docs || [])],
-          };
         });
       } catch (err) {
         setError(getErrorMessage(err));

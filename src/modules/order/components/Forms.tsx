@@ -12,4 +12,5 @@ export {
   FITReceiptDetails,
   ExtraChargesForm,
   ApplyCouponForm,
+  ManageDocuments,
 } from "./forms/FormsCore";

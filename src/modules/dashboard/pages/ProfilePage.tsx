@@ -4,11 +4,12 @@ import {
   MySegmented,
   MyTable,
   PageTemplate,
-  ViewFile,
   KYCDetails,
   TransactionTableColumn,
   Wallet,
   VendorDetails,
+  UserProfileCard,
+  ViewFile,
 } from "components";
 import { PageLinks } from "constant";
 
@@ -21,7 +22,8 @@ import {
   TransactionContext,
   VendorContext,
 } from "context";
-import { useNavigate, useParams } from "react-router-dom";
+import { useAppContext } from "context/AppContext";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AppIconType,
   IKyc,
@@ -60,7 +62,13 @@ function ProfilePage() {
   const { getResponsiveBackLink } = useQueryParams();
   const [isLoading, setLoading] = useState(false);
   const { isAdmin } = useAuthorization();
-  const [activeTab, setActiveTab] = useState<Tabs>(Tabs.KYC);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = (searchParams.get("tab") as Tabs) || Tabs.KYC;
+  const setActiveTab = (value: Tabs) =>
+    setSearchParams((prev) => {
+      prev.set("tab", value);
+      return prev;
+    });
   const { getListHandler: getTransactionHandler } = useContext(TransactionContext);
   const { getMyKycHandler: getKYCDetails, myKyc: kycDetails } = useContext(KycContext);
   const { getListHandler: getOrdersHandler } = useContext(OrderContext);
@@ -74,6 +82,8 @@ function ProfilePage() {
     getListHandler: getReceivedRatingHandler,
     getGivenRatingHandler,
   } = useContext(RatingContext);
+  const { userDetails } = useAppContext();
+  const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
   const isUserProfileView = userType == UserType.USER;
   useEffect(() => {
     (async () => {
@@ -200,6 +210,7 @@ const OrderTab = ({ isUser, id }) => {
   const getOrdersHandlerRef = useRef(getOrdersHandler);
 
   getOrdersHandlerRef.current = getOrdersHandler;
+  const counterPartyTitle = isUser ? "Vendor Name" : "Customer Name";
 
   const TableColumns: ITableColumns<IOrder>[] = [
     {
@@ -209,6 +220,24 @@ const OrderTab = ({ isUser, id }) => {
     {
       title: "Waybill",
       render: (value, record) => record?.wayBillNumber,
+    },
+    {
+      title: counterPartyTitle,
+      render: (value, record) => (
+        <UserProfileCard
+          profile={isUser ? record?.vendor?.displayPicture : record?.customer?.displayPicture}
+          name={
+            isUser
+              ? { first: record?.vendor?.legalName || "" }
+              : record?.customer?.name || { first: "" }
+          }
+          link={
+            isUser
+              ? { userId: record?.vendor?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }
+              : { userId: record?.customer?._id, type: UserType.USER }
+          }
+        />
+      ),
     },
     {
       title: "Status",
@@ -461,3 +490,4 @@ const UserDetails = ({
   );
 };
 export default ProfilePage;
+//
