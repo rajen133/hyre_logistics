@@ -2,42 +2,89 @@ import React, { useEffect, useState } from "react";
 import { Alert, Card, Form, Input, Select } from "antd";
 import { MyButton, PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
+import { HumeTemplate, SenderAddress } from "interfaces";
 import Api from "services/Api";
 import {
   HUME_CHANNEL_OPTIONS,
   HUME_SEND_TO_OPTIONS,
   HUME_SERVICE_OPTIONS,
 } from "../constants/humeOptions";
+import { unwrapPaginatedApiData } from "../utils/contactList";
 
 const { getApi, postApi } = Api();
+
+type ActionFormValues = {
+  action: string;
+  service: string;
+  entityType: string;
+  channel: string;
+  sendTo: string;
+  templateCode: string;
+  sourceService?: string;
+  eventType?: string;
+  senderAddress?: string;
+};
+
+function unwrapList<T>(response: unknown): T[] {
+  const payload =
+    response && typeof response === "object" && "data" in response
+      ? (response as { data?: unknown }).data
+      : response;
+  const nestedPayload =
+    payload && typeof payload === "object" && "data" in payload
+      ? (payload as { data?: unknown }).data
+      : payload;
+
+  if (Array.isArray(nestedPayload)) return nestedPayload as T[];
+  if (
+    nestedPayload &&
+    typeof nestedPayload === "object" &&
+    "docs" in nestedPayload &&
+    Array.isArray((nestedPayload as { docs?: unknown }).docs)
+  ) {
+    return (nestedPayload as { docs: T[] }).docs;
+  }
+  return [];
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return fallback;
+}
 
 function ActionsCreatePage() {
   const [form] = Form.useForm();
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [templates, setTemplates] = useState<any[]>([]);
+  const [templates, setTemplates] = useState<HumeTemplate[]>([]);
+  const [senderAddresses, setSenderAddresses] = useState<SenderAddress[]>([]);
+  const selectedChannel = Form.useWatch("channel", form) as SenderAddress["channel"] | undefined;
 
   const fetchTemplates = async () => {
     try {
-      const res = await getApi(ApiUrl.hume.templates);
-      const data = Array.isArray(res)
-        ? res
-        : Array.isArray(res?.data)
-          ? res?.data
-          : res?.data?.docs || res?.data || [];
-      setTemplates(Array.isArray(data) ? data : []);
+      const [templateRes, senderRes] = await Promise.all([
+        getApi(ApiUrl.hume.templates),
+        getApi(ApiUrl.hume.senderAddresses, { activeOnly: true }),
+      ]);
+      setTemplates(unwrapList<HumeTemplate>(templateRes));
+      setSenderAddresses(unwrapPaginatedApiData<SenderAddress>(senderRes).docs);
     } catch {
       setTemplates([]);
+      setSenderAddresses([]);
     }
   };
 
   useEffect(() => {
-    fetchTemplates();
+    void fetchTemplates();
   }, []);
 
   const submitHandler = async () => {
     try {
-      const values = await form.validateFields();
+      const values = (await form.validateFields()) as ActionFormValues;
       setIsSubmitting(true);
       const payload = {
         action: values.action,
@@ -52,9 +99,16 @@ function ActionsCreatePage() {
       };
       await postApi(ApiUrl.hume.actionMappings, payload);
       setInfoMessage("Action mapping saved.");
-    } catch (err: any) {
-      if (err?.errorFields?.length) return;
-      setInfoMessage(err?.message || "Unable to save action mapping.");
+    } catch (err: unknown) {
+      if (
+        err &&
+        typeof err === "object" &&
+        "errorFields" in err &&
+        Array.isArray((err as { errorFields?: unknown }).errorFields)
+      ) {
+        return;
+      }
+      setInfoMessage(getErrorMessage(err, "Unable to save action mapping."));
     } finally {
       setIsSubmitting(false);
     }
@@ -99,7 +153,11 @@ function ActionsCreatePage() {
                 label="Channel"
                 rules={[{ required: true, message: "Channel is required." }]}
               >
-                <Select size="large" options={HUME_CHANNEL_OPTIONS} />
+                <Select
+                  size="large"
+                  options={HUME_CHANNEL_OPTIONS}
+                  onChange={() => form.setFieldValue("senderAddress", undefined)}
+                />
               </Form.Item>
               <Form.Item
                 name="sendTo"
@@ -128,7 +186,21 @@ function ActionsCreatePage() {
                 <Input size="large" placeholder="shipment.created" />
               </Form.Item>
               <Form.Item name="senderAddress" label="Sender Address">
-                <Input size="large" placeholder="notifications@hyre.com" />
+                <Select
+                  size="large"
+                  placeholder="Select active sender address"
+                  disabled={!selectedChannel}
+                  showSearch
+                  options={senderAddresses
+                    .filter((sender) =>
+                      selectedChannel ? sender.channel === selectedChannel : true
+                    )
+                    .map((sender) => ({
+                      label: sender.name ? `${sender.name} (${sender.address})` : sender.address,
+                      value: sender.address,
+                    }))}
+                  notFoundContent="No active sender addresses for this channel"
+                />
               </Form.Item>
             </div>
           </Form>
@@ -136,7 +208,7 @@ function ActionsCreatePage() {
         <div className="flex justify-end">
           <MyButton
             name={isSubmitting ? "Saving..." : "Save Action"}
-            onClick={submitHandler}
+            onClick={() => void submitHandler()}
             disabled={isSubmitting}
           />
         </div>

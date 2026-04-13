@@ -3,7 +3,7 @@ import { Alert, Card, DatePicker, Input, Radio, Select, Skeleton, Tag } from "an
 import { MyButton, MySegmented, PageTemplate } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { HumeCampaign, HumeTemplate } from "interfaces";
+import { HumeCampaign, HumeTemplate, SenderAddress } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import {
   HUME_CAMPAIGN_TYPE_OPTIONS,
@@ -11,12 +11,60 @@ import {
   HUME_SCHEDULE_OPTIONS,
   HUME_SEND_TO_OPTIONS,
 } from "../constants/humeOptions";
+import { unwrapPaginatedApiData } from "../utils/contactList";
 
 const { getApi, postApi } = Api();
 
 type AudienceType = "segment" | "contactList" | "explicit";
 
 type SectionKey = "typeChannel" | "content" | "template" | "audience" | "schedule" | "review";
+
+type HumeActionMapping = {
+  action?: string;
+  channel?: HumeCampaign["channel"];
+  sendTo?: HumeCampaign["sendTo"];
+  templateCode?: string;
+};
+
+type AudienceRecord = {
+  _id?: string;
+  name?: string;
+};
+
+function unwrapList<T>(response: unknown): T[] {
+  const payload =
+    response && typeof response === "object" && "data" in response
+      ? (response as { data?: unknown }).data
+      : response;
+  const nestedPayload =
+    payload && typeof payload === "object" && "data" in payload
+      ? (payload as { data?: unknown }).data
+      : payload;
+
+  if (Array.isArray(nestedPayload)) return nestedPayload as T[];
+  if (
+    nestedPayload &&
+    typeof nestedPayload === "object" &&
+    "docs" in nestedPayload &&
+    Array.isArray((nestedPayload as { docs?: unknown }).docs)
+  ) {
+    return (nestedPayload as { docs: T[] }).docs;
+  }
+  return [];
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return fallback;
+}
+
+function isActionMapping(item: string | HumeActionMapping): item is HumeActionMapping {
+  return typeof item === "object" && item !== null;
+}
 
 const sections: { key: SectionKey; title: string; description: string }[] = [
   {
@@ -67,9 +115,10 @@ function CampaignCreatePage() {
   });
 
   const [templates, setTemplates] = useState<HumeTemplate[]>([]);
-  const [segments, setSegments] = useState<any[]>([]);
-  const [contactLists, setContactLists] = useState<any[]>([]);
-  const [actionMappings, setActionMappings] = useState<any[]>([]);
+  const [segments, setSegments] = useState<AudienceRecord[]>([]);
+  const [contactLists, setContactLists] = useState<AudienceRecord[]>([]);
+  const [actionMappings, setActionMappings] = useState<Array<string | HumeActionMapping>>([]);
+  const [senderAddresses, setSenderAddresses] = useState<SenderAddress[]>([]);
 
   const [form, setForm] = useState({
     campaignType: "" as HumeCampaign["campaignType"] | "",
@@ -92,53 +141,40 @@ function CampaignCreatePage() {
   const fetchDependencies = async () => {
     try {
       setIsLoading(true);
-      const [templateRes, segmentRes, contactRes, actionRes] = await Promise.all([
+      const [templateRes, segmentRes, contactRes, actionRes, senderRes] = await Promise.all([
         getApi(ApiUrl.hume.templates),
         getApi(ApiUrl.hume.segments),
         getApi(ApiUrl.hume.contactLists),
         getApi(ApiUrl.hume.actionMappings),
+        getApi(ApiUrl.hume.senderAddresses, { activeOnly: true }),
       ]);
-      const templateData = Array.isArray(templateRes)
-        ? templateRes
-        : Array.isArray(templateRes?.data)
-          ? templateRes?.data
-          : templateRes?.data?.docs || templateRes?.data || [];
-      const segmentData = Array.isArray(segmentRes)
-        ? segmentRes
-        : Array.isArray(segmentRes?.data)
-          ? segmentRes?.data
-          : segmentRes?.data || [];
-      const contactData = Array.isArray(contactRes)
-        ? contactRes
-        : Array.isArray(contactRes?.data)
-          ? contactRes?.data
-          : contactRes?.data || [];
-      const actionData = Array.isArray(actionRes)
-        ? actionRes
-        : Array.isArray(actionRes?.data)
-          ? actionRes?.data
-          : actionRes?.data || [];
-      setTemplates(Array.isArray(templateData) ? templateData : []);
-      setSegments(Array.isArray(segmentData) ? segmentData : []);
-      setContactLists(Array.isArray(contactData) ? contactData : []);
-      setActionMappings(Array.isArray(actionData) ? actionData : []);
+      const templateData = unwrapList<HumeTemplate>(templateRes);
+      const segmentData = unwrapList<AudienceRecord>(segmentRes);
+      const contactData = unwrapList<AudienceRecord>(contactRes);
+      const actionData = unwrapList<string | HumeActionMapping>(actionRes);
+      const senderAddressData = unwrapPaginatedApiData<SenderAddress>(senderRes);
+      setTemplates(templateData);
+      setSegments(segmentData);
+      setContactLists(contactData);
+      setSenderAddresses(senderAddressData.docs);
+      setActionMappings(actionData);
       setError(null);
-    } catch (err: any) {
-      setError(err?.message || "Failed to load campaign builder data.");
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Failed to load campaign builder data."));
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchDependencies();
+    void fetchDependencies();
   }, []);
 
   const actionOptions = useMemo(() => {
     const actions = new Set<string>();
     actionMappings.forEach((item) => {
       if (typeof item === "string") actions.add(item);
-      if (typeof item === "object" && item?.action) actions.add(String(item.action));
+      if (isActionMapping(item) && item.action) actions.add(String(item.action));
     });
     return Array.from(actions).sort();
   }, [actionMappings]);
@@ -154,10 +190,22 @@ function CampaignCreatePage() {
     return templates.find((template) => template.templateCode === form.templateCode);
   }, [templates, form.templateCode]);
 
+  const activeSenderOptions = useMemo(() => {
+    return senderAddresses
+      .filter((sender) => (form.channel ? sender.channel === form.channel : true))
+      .map((sender) => ({
+        label: sender.name ? `${sender.name} (${sender.address})` : sender.address,
+        value: sender.address,
+      }));
+  }, [form.channel, senderAddresses]);
+
   const timezones = useMemo(() => {
+    const intlWithSupportedValues = Intl as typeof Intl & {
+      supportedValuesOf?: (key: "timeZone") => string[];
+    };
     const list =
-      typeof Intl !== "undefined" && "supportedValuesOf" in Intl
-        ? (Intl as any).supportedValuesOf("timeZone")
+      typeof Intl !== "undefined" && intlWithSupportedValues.supportedValuesOf
+        ? intlWithSupportedValues.supportedValuesOf("timeZone")
         : ["UTC"];
     return Array.isArray(list) && list.length > 0 ? list : ["UTC"];
   }, []);
@@ -165,11 +213,11 @@ function CampaignCreatePage() {
   const conflictWarning = useMemo(() => {
     if (!form.action || !form.channel) return "";
     const actionable = actionMappings.some(
-      (item) => typeof item === "object" && ("action" in item || "channel" in item)
+      (item) => isActionMapping(item) && ("action" in item || "channel" in item)
     );
     if (!actionable) return "";
     const hasMatch = actionMappings.some((item) => {
-      if (typeof item !== "object") return false;
+      if (!isActionMapping(item)) return false;
       const action = item?.action ? String(item.action) : "";
       const channel = item?.channel ? String(item.channel) : "";
       return (
@@ -220,8 +268,8 @@ function CampaignCreatePage() {
       };
       await postApi(ApiUrl.hume.campaigns, payload);
       navigate(PageLinks.hume.campaign);
-    } catch (err: any) {
-      setError(err?.message || "Failed to create campaign.");
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Failed to create campaign."));
     } finally {
       setIsSubmitting(false);
     }
@@ -232,6 +280,12 @@ function CampaignCreatePage() {
     if (!target) return;
     target.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  const selectedTemplateJson = selectedTemplate?.templateJson as
+    | Record<string, unknown>
+    | undefined;
+  const selectedTemplateHtml =
+    typeof selectedTemplateJson?.html === "string" ? selectedTemplateJson.html : "";
 
   return (
     <PageTemplate title={"Create Campaign"} backLink={PageLinks.hume.campaign} transparentPage>
@@ -291,7 +345,8 @@ function CampaignCreatePage() {
                       value={form.action || undefined}
                       onChange={(value) => {
                         const mapping = actionMappings.find(
-                          (item) => typeof item === "object" && item?.action === value
+                          (item): item is HumeActionMapping =>
+                            isActionMapping(item) && item.action === value
                         );
                         setForm((prev) => ({
                           ...prev,
@@ -299,6 +354,10 @@ function CampaignCreatePage() {
                           channel: mapping?.channel || prev.channel,
                           sendTo: mapping?.sendTo || prev.sendTo,
                           templateCode: mapping?.templateCode || prev.templateCode,
+                          senderFrom:
+                            mapping?.channel && mapping.channel !== prev.channel
+                              ? ""
+                              : prev.senderFrom,
                         }));
                       }}
                       options={actionOptions.map((action) => ({ label: action, value: action }))}
@@ -307,7 +366,9 @@ function CampaignCreatePage() {
                       size="large"
                       placeholder="Channel"
                       value={form.channel || undefined}
-                      onChange={(value) => setForm((prev) => ({ ...prev, channel: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, channel: value, senderFrom: "" }))
+                      }
                       options={HUME_CHANNEL_OPTIONS}
                     />
                     <Select
@@ -348,15 +409,24 @@ function CampaignCreatePage() {
                       }
                       disabled={form.channel === "sms"}
                     />
-                    <Input
+                    <Select
                       size="large"
                       placeholder="Sender from"
-                      value={form.senderFrom}
-                      onChange={(event) =>
-                        setForm((prev) => ({ ...prev, senderFrom: event.target.value }))
-                      }
+                      value={form.senderFrom || undefined}
+                      onChange={(value) => setForm((prev) => ({ ...prev, senderFrom: value }))}
+                      options={activeSenderOptions}
+                      disabled={!form.channel}
+                      notFoundContent="No active sender addresses for this channel"
+                      showSearch
                     />
                   </div>
+                  {form.channel && activeSenderOptions.length === 0 && (
+                    <Alert
+                      type="warning"
+                      message="No active sender addresses are available for this channel."
+                      showIcon
+                    />
+                  )}
                 </div>
               </Card>
 
@@ -417,7 +487,12 @@ function CampaignCreatePage() {
                   </div>
                   <Radio.Group
                     value={form.audienceType}
-                    onChange={(e) => setForm((prev) => ({ ...prev, audienceType: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        audienceType: e.target.value as AudienceType,
+                      }))
+                    }
                   >
                     <div className="flex flex-col gap-2">
                       <Radio value="segment">Segment</Radio>
@@ -514,6 +589,7 @@ function CampaignCreatePage() {
                     <ReviewItem label="Channel" value={form.channel || "—"} />
                     <ReviewItem label="Action" value={form.action || "—"} />
                     <ReviewItem label="Send To" value={form.sendTo || "—"} />
+                    <ReviewItem label="Sender" value={form.senderFrom || "—"} />
                     <ReviewItem label="Template" value={selectedTemplate?.templateCode || "—"} />
                     <ReviewItem
                       label="Audience"
@@ -571,10 +647,10 @@ function CampaignCreatePage() {
                       This is a preview for a {form.campaignType || "custom"} campaign with{" "}
                       {form.channel ? form.channel.toUpperCase() : "EMAIL"} channel.
                     </div>
-                    {selectedTemplate?.templateJson?.html ? (
+                    {selectedTemplateHtml ? (
                       <div
                         className="rounded-xl border border-ash-100 bg-white p-3 text-xs text-gray-600"
-                        dangerouslySetInnerHTML={{ __html: selectedTemplate.templateJson.html }}
+                        dangerouslySetInnerHTML={{ __html: selectedTemplateHtml }}
                       />
                     ) : (
                       <div className="bg-ash-50 rounded-xl p-3 text-xs text-gray-500">
@@ -588,7 +664,7 @@ function CampaignCreatePage() {
                 </div>
                 <MyButton
                   name={isSubmitting ? "Submitting..." : "Submit Campaign"}
-                  onClick={submitHandler}
+                  onClick={() => void submitHandler()}
                   disabled={isSubmitting}
                 />
               </div>

@@ -33,6 +33,9 @@ export default {
     actionMappings: "/api/v2/hume/action-mappings",
     actionMappingDetails: (id: string) => `/api/v2/hume/action-mappings/${id}`,
     actionMappingDelete: (id: string) => `/api/v2/hume/action-mappings/${id}`,
+    senderAddresses: "/api/v2/hume/sender-addresses",
+    senderAddressDetails: (id: string) => `/api/v2/hume/sender-addresses/${id}`,
+    senderAddressDelete: (id: string) => `/api/v2/hume/sender-addresses/${id}`,
   },
   deliveryType: {
     get_lists: "/api/v1/delivery-type/",

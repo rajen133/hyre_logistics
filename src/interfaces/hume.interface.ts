@@ -163,9 +163,9 @@ export interface HumeCampaign {
 }
 
 export interface SenderAddress {
-  id: string;
+  _id: string;
   channel: Channel;
   address: string;
-  isDefault: boolean;
-  verified: boolean;
+  name?: string;
+  isActive?: boolean;
 }
