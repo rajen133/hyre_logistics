@@ -78,7 +78,7 @@ export const PageTitles = {
   "/wallet/payment/status": "Payment Status | Hyre",
 
   // Auth
-  [PageLinks.auth.login]: "Login | Hyre",
+  [PageLinks.auth.login]: "Hyre",
   [PageLinks.auth.loginOtpVerification]: "Login | Hyre",
   [PageLinks.auth.googleLoginFailed]: "Login Failed | Hyre",
 

@@ -115,6 +115,18 @@ export default {
       `/api/v1/commodity/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/commodity/delete/${id}`,
   },
+  deliveryLocation: {
+    get_lists: "/api/v1/location",
+    get_actionPreview: (id: string) => `/api/v1/location/preview/${id}`,
+    get_details: (id: string) => `/api/v1/location/detail/${id}`,
+    post_save: "/api/v1/location",
+    put_update: "/api/v1/location",
+    put_updatePosition: (id: string) => `/api/v1/location/position/${id}`,
+    put_bulkUpdatePosition: "/api/v1/location/position/bulk",
+    put_toggleVisibility: (id: string, status: boolean) =>
+      `/api/v1/location/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/location/delete/${id}`,
+  },
   rating: {
     get_received: "/api/v1/rating/receives",
     get_averageRating: "/api/v1/rating/average",
@@ -232,5 +244,9 @@ export default {
     put_markDelivered: (id: string) => `/api/v1/package/delivered/${id}`,
     put_changeStatus: (id: string) => `/api/v1/package/timeline/${id}`,
     get_nextCTA: (id: string) => `/api/v1/package/next-cta/${id}`,
+    put_media: (packageID: string, mediaID: string) =>
+      `/api/v1/package/media/${packageID}/${mediaID}`,
+    delete_media: (packageID: string, mediaID: string) =>
+      `/api/v1/package/media/${packageID}/${mediaID}`,
   },
 };

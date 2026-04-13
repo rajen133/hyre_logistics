@@ -8,8 +8,62 @@ import {
 import * as yup from "yup";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "./interface";
 
+export interface IVendorFormValues {
+  _id?: string;
+  name: string;
+  slug: string;
+  isFeatured: boolean;
+  vendorID?: string;
+  service: string;
+  vendorType: string;
+  displayPicture?: string;
+  legalName?: string;
+  logo?: string;
+  website?: string;
+  primaryEmail?: string;
+  phone?: string;
+  secondaryPhone?: string;
+  badge?: string;
+  serviceArea: string;
+  pan: {
+    number?: string;
+    image: string;
+    isVatRegistered: boolean;
+    remarks?: string;
+  };
+  ocr: {
+    number?: string;
+    image: string;
+    remarks?: string;
+  };
+  ward: {
+    number?: string;
+    image?: string;
+    remarks?: string;
+  };
+  contract: {
+    document?: string;
+    description?: string;
+  };
+  address: {
+    street?: string;
+    city?: string;
+    county?: string;
+    postalCode?: string;
+  };
+}
+
+const normalizeOptionalNumber = (value: unknown): number | undefined => {
+  if (value === "" || value === null || value === undefined) return undefined;
+  if (typeof value === "number") {
+    return Number.isNaN(value) ? undefined : value;
+  }
+  const normalized = Number(value);
+  return Number.isNaN(normalized) ? undefined : normalized;
+};
+
 export const VendorFormik = {
-  initialValue: (values?: Partial<IVendor>) => {
+  initialValue: (values?: Partial<IVendor>): IVendorFormValues => {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
       name: values?.name || "",
@@ -26,6 +80,7 @@ export const VendorFormik = {
       phone: values?.phone,
       secondaryPhone: values?.secondaryPhone,
       badge: values?.badge?._id,
+      serviceArea: values?.serviceArea || "",
       pan: {
         number: values?.pan?.number,
         image: values?.pan?.image || "",
@@ -67,6 +122,7 @@ export const VendorFormik = {
     vendorType: yup.string().required(" "),
     primaryEmail: yup.string().email().required(" "),
     phone: yup.string().required(""),
+    serviceArea: yup.string().required(" "),
   }),
 };
 
@@ -247,7 +303,7 @@ export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICo
     baseCharge: selectedDelivery?.baseCharge,
     estimatedDeliveryTimeMin: selectedDelivery?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: selectedDelivery?.estimatedDeliveryTimeMax,
-    perPackageMaxWeight: Number(selectedDelivery?.perPackageMaxWeight),
+    perPackageMaxWeight: normalizeOptionalNumber(selectedDelivery?.perPackageMaxWeight),
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
     restrictedGroupIds: selectedDelivery?.restrictedGroupIds || [],

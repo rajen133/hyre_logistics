@@ -137,6 +137,12 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.COMMODITY,
   },
   {
+    name: "Service Zone",
+    path: PageLinks.deliveryLocation.list,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.LOCATION,
+  },
+  {
     name: "Restricted Groups",
     path: PageLinks.restrictedGroups.list,
     canAccessBy: UserType.HYRE,

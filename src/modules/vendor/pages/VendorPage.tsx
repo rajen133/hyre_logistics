@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { Input } from "antd";
+import { Input, Tooltip } from "antd";
 import {
   MyButton,
   MyMoreOption,
@@ -18,19 +18,24 @@ import {
   VendorUserTypeEnum,
 } from "interfaces";
 import { VendorContext } from "context";
-import { useQueryParams, useSearchQuery } from "hooks";
+import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
+import { PAGE_SIZE_OPTIONS } from "constant";
 
 function VendorPage() {
   const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
-  const { goToWithReturnUrl, isActiveList } = useQueryParams();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
+  const { getResponsiveBackLink, goToWithReturnUrl, isActiveList } = useQueryParams();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
+      resetPagination();
       fetchHandler(1, value);
     },
   });
@@ -46,28 +51,51 @@ function VendorPage() {
     return SLUG_REGEX.test(domainSlug.trim().toLowerCase());
   }, [domainSlug]);
 
-  const fetchHandler = async (page = 1, search = searchValue, status = isActiveList) => {
+  const getServiceAreaDisplay = (vendor: IVendor) => {
+    const subZoneName = vendor?.resolvedServiceAreaHierarchy?.subZone?.name || "-";
+    const regionName = vendor?.resolvedServiceAreaHierarchy?.region?.name;
+    const countryName = vendor?.resolvedServiceAreaHierarchy?.country?.country;
+    const fullPath = [subZoneName, regionName, countryName].filter(Boolean).join(" / ");
+
+    return {
+      shortLabel: subZoneName,
+      fullLabel: fullPath || subZoneName,
+    };
+  };
+
+  const minimalTooltipProps = {
+    color: "#101828",
+    overlayInnerStyle: {
+      fontSize: 12,
+      lineHeight: 1.4,
+      padding: "4px 8px",
+      minHeight: "unset",
+      borderRadius: 6,
+      maxWidth: 320,
+    },
+  } as const;
+  const fetchHandler = async (
+    page = 1,
+    search = searchValue,
+    status = isActiveList,
+    nextPageSize: number = pageSize
+  ) => {
     console.log("Fetch status: ", status);
     await getListHandler({
       toggleStatus: status ? "on" : "off",
       search: search || undefined,
       page,
+      pageSize: nextPageSize,
       havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler(1, searchValue, isActiveList);
+      await fetchHandler(page, searchValue, isActiveList, pageSize);
     })();
-  }, [isActiveList]);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IVendor>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
     {
       title: "Name",
       render: (value, record, index) => {
@@ -82,12 +110,37 @@ function VendorPage() {
     {
       title: "Email",
       dataIndex: "primaryEmail",
+      render: (value) => {
+        const email = value || "-";
+        if (email === "-") return "-";
+
+        return (
+          <Tooltip {...minimalTooltipProps} title={email}>
+            <span className="inline-block max-w-[220px] truncate">{email}</span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: "Vendor ID",
       dataIndex: "vendorID",
       render: (value, record) => {
         return record?.vendorID || "N/A";
+      },
+    },
+    {
+      title: "Zone",
+      render: (value, record) => {
+        const serviceArea = getServiceAreaDisplay(record);
+        if (serviceArea.shortLabel === "-") {
+          return "-";
+        }
+
+        return (
+          <Tooltip {...minimalTooltipProps} title={serviceArea.fullLabel}>
+            <span className="inline-block max-w-[180px] truncate">{serviceArea.shortLabel}</span>
+          </Tooltip>
+        );
       },
     },
     {
@@ -122,7 +175,7 @@ function VendorPage() {
     },
     {
       title: "Featured",
-      render: (value, record, index) => {
+      render: (value, record) => {
         return record?.isFeatured ? "Featured" : "Non-featured";
       },
     },
@@ -190,7 +243,7 @@ function VendorPage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Vendor"}
       titleRightChildren={
         <div className="flex items-center gap-3">
@@ -219,8 +272,17 @@ function VendorPage() {
         </div>
       }
     >
-      <div>
+      <div className="h-full min-h-0 flex flex-col">
         <MyTable
+          showSerialNumber
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
+            },
+          }}
           onRowClickHandler={(data) => {
             // goToWithReturnUrl(
             //   PageLinks.dashboard.userProfile(

@@ -164,6 +164,7 @@ const createCourierRateSubmitHandler = ({
           estimatedDeliveryTimeMin: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTimeMin`,
           estimatedDeliveryTimeMax: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTimeMax`,
           baseCharge: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.baseCharge`,
+          perPackageMaxWeight: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.perPackageMaxWeight`,
         };
 
         const fieldPath =
@@ -174,6 +175,7 @@ const createCourierRateSubmitHandler = ({
 
         if (fieldPath) {
           helpers?.setFieldError(fieldPath, e?.message);
+          void helpers?.setFieldTouched(fieldPath, true, false);
         } else {
           console.warn("Error on courier rate form", e?.path, e?.message);
         }

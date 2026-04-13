@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAppContext } from "context";
 import { Api } from "services";
 import { ICallbackFunction, IGetApiQuery } from "interfaces";
@@ -15,36 +15,41 @@ function UseContextData() {
 
   const [currentPage, setCurrentPage] = useState(1);
 
-  const { getApi, putApi, deleteApi, postApi } = Api();
-  const getErrorMessage = (err?: any): string => {
+  const { getApi, putApi, deleteApi, postApi } = useMemo(() => Api(), []);
+  const getErrorMessage = useCallback((err?: any): string => {
     let message = err?.message;
     if (err?.data?.length > 0) {
       message = err?.data?.join(", ");
     }
     return message;
-  };
-  const Handlers = {
-    async getListHandler(url: string, query?: IGetApiQuery) {
+  }, []);
+
+  const getListHandler = useCallback(
+    async (url: string, query?: IGetApiQuery) => {
       const hideLoading = query?.savePrevState;
       try {
         !hideLoading && setLoading(true);
+        const { havePagination, savePrevState, ...restQuery } = query || {};
         const res = await getApi(url, {
-          ...query,
-          ...(query?.havePagination
+          ...restQuery,
+          ...(havePagination
             ? {
-                pageSize: query?.pageSize || PAGE_SIZE,
-                page: query?.page || 1,
+                pageSize: restQuery?.pageSize || PAGE_SIZE,
+                page: restQuery?.page || 1,
               }
             : {}),
         });
 
-        setCurrentPage((e) => query?.page || 1);
+        setCurrentPage((e) => (havePagination ? Number(restQuery?.page || 1) : 1));
         setLists((e) => {
-          if (!e || !query?.savePrevState) {
+          if (!e || !savePrevState) {
             return res?.data;
           } else {
-            e?.docs?.push(...res?.data?.docs);
-            return e;
+            return {
+              ...e,
+              ...res?.data,
+              docs: [...(e?.docs || []), ...(res?.data?.docs || [])],
+            };
           }
         });
       } catch (err) {
@@ -53,7 +58,11 @@ function UseContextData() {
         setLoading(false);
       }
     },
-    async getDetailsHandler(url: string, query?: any, cb?: ICallbackFunction) {
+    [getApi, getErrorMessage, setError]
+  );
+
+  const getDetailsHandler = useCallback(
+    async (url: string, query?: any, cb?: ICallbackFunction) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
@@ -71,7 +80,11 @@ function UseContextData() {
         setDetailsLoading(false);
       }
     },
-    async toggleVisibilityHandler(url: string, cb?: ICallbackFunction) {
+    [getApi, getErrorMessage, setError]
+  );
+
+  const toggleVisibilityHandler = useCallback(
+    async (url: string, cb?: ICallbackFunction) => {
       try {
         await withLoading(async () => {
           const res = await putApi(url);
@@ -87,7 +100,11 @@ function UseContextData() {
         }
       }
     },
-    async deleteHandler(url: string, cb?: ICallbackFunction) {
+    [getErrorMessage, putApi, setError, withLoading]
+  );
+
+  const deleteHandler = useCallback(
+    async (url: string, cb?: ICallbackFunction) => {
       try {
         await withLoading(async () => {
           const res = await deleteApi(url);
@@ -104,7 +121,11 @@ function UseContextData() {
         }
       }
     },
-    async editHandler(url: string, payload: any, cb?: ICallbackFunction) {
+    [deleteApi, getErrorMessage, setError, setSuccess, withLoading]
+  );
+
+  const editHandler = useCallback(
+    async (url: string, payload: any, cb?: ICallbackFunction) => {
       try {
         await withLoading(async () => {
           const res = await putApi(url, payload);
@@ -122,7 +143,11 @@ function UseContextData() {
         }
       }
     },
-    async saveHandler(
+    [getErrorMessage, putApi, setError, setSuccess, withLoading]
+  );
+
+  const saveHandler = useCallback(
+    async (
       url: string,
       payload: any,
       cb?: ICallbackFunction,
@@ -130,7 +155,7 @@ function UseContextData() {
         hideMessage?: boolean;
         hideLoading?: boolean;
       }
-    ) {
+    ) => {
       try {
         const saveTask = async () => {
           const res = await postApi(url, payload);
@@ -151,18 +176,41 @@ function UseContextData() {
         }
       }
     },
-  };
+    [getErrorMessage, postApi, setError, setSuccess, withLoading]
+  );
 
-  return {
-    isLoading,
-    isDetailsLoading,
-    lists,
-    details,
-    setDetails,
-    setLists,
-    currentPage,
-    ...Handlers,
-  };
+  const value = useMemo(
+    () => ({
+      isLoading,
+      isDetailsLoading,
+      lists,
+      details,
+      setDetails,
+      setLists,
+      currentPage,
+      getListHandler,
+      getDetailsHandler,
+      toggleVisibilityHandler,
+      deleteHandler,
+      editHandler,
+      saveHandler,
+    }),
+    [
+      currentPage,
+      deleteHandler,
+      details,
+      editHandler,
+      getDetailsHandler,
+      getListHandler,
+      isDetailsLoading,
+      isLoading,
+      lists,
+      saveHandler,
+      toggleVisibilityHandler,
+    ]
+  );
+
+  return value;
 }
 
 export default UseContextData;

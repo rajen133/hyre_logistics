@@ -1,18 +1,10 @@
 import { createContext, useContext } from "react";
-import {
-  IBadge,
-  ICallbackFunction,
-  ICommodity,
-  IContext,
-  IPaginateData,
-} from "interfaces";
+import { ICallbackFunction, ICommodity, IContext, IPaginateData } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { OptionContext } from "context";
 
-export const CommodityContext = createContext<
-  IContext<ICommodity[], ICommodity>
->({
+export const CommodityContext = createContext<IContext<IPaginateData<ICommodity>, ICommodity>>({
   isLoading: false,
   lists: undefined,
   details: undefined,
@@ -33,6 +25,7 @@ export default function ContextProvider({ children }) {
     details,
     getListHandler,
     lists,
+    currentPage,
     editHandler,
     toggleVisibilityHandler,
     saveHandler,
@@ -68,14 +61,10 @@ export default function ContextProvider({ children }) {
         });
       }
     },
-    async toggleVisibility(
-      id: string,
-      visibilityStatus: boolean,
-      cb: ICallbackFunction,
-    ) {
+    async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
       return toggleVisibilityHandler(
         ApiUrl.commodity.put_toggleVisibility(id, visibilityStatus),
-        cb,
+        cb
       );
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
@@ -95,6 +84,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

@@ -27,6 +27,7 @@ function PageTemplate({
   children,
   backLink,
   transparentPage,
+  breadcrumb,
 }: IProps) {
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
@@ -38,6 +39,26 @@ function PageTemplate({
     >
       {(title || backLink) && (
         <div className="flex flex-col gap-3 select-none">
+          {breadcrumb?.length ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-[#667085]">
+              {breadcrumb.map((item, index) => (
+                <React.Fragment key={`${item.name}-${index}`}>
+                  {item.path ? (
+                    <button
+                      type="button"
+                      onClick={() => navigate(item.path as string)}
+                      className="hover:text-[#101828]"
+                    >
+                      {item.name}
+                    </button>
+                  ) : (
+                    <span className="text-[#101828]">{item.name}</span>
+                  )}
+                  {index < breadcrumb.length - 1 ? <span>/</span> : null}
+                </React.Fragment>
+              ))}
+            </div>
+          ) : null}
           {/* ROW 1 */}
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -76,6 +97,16 @@ const ActiveInactiveSwitchComponent = () => {
   const [query, setQuery] = useSearchParams();
 
   const isInactive = query.get(QueryNames.INACTIVE) == "1";
+  const updateStatusQuery = (inactiveValue: "0" | "1") => {
+    const next = new URLSearchParams(query);
+    next.set(QueryNames.INACTIVE, inactiveValue);
+    Array.from(next.keys()).forEach((key) => {
+      if (key === QueryNames.PAGE || key.endsWith("Page")) {
+        next.set(key, "1");
+      }
+    });
+    setQuery(next);
+  };
   return (
     <div
       className={
@@ -85,8 +116,7 @@ const ActiveInactiveSwitchComponent = () => {
       <div
         className={`${!isInactive ? "bg-white shadow-sm" : ""} px-2 py-1 rounded-md `}
         onClick={() => {
-          query.set(QueryNames.INACTIVE, "0");
-          setQuery(query);
+          updateStatusQuery("0");
         }}
       >
         Active
@@ -94,8 +124,7 @@ const ActiveInactiveSwitchComponent = () => {
       <div
         className={`${isInactive ? "bg-white shadow-sm" : ""} px-2 py-1 rounded-md `}
         onClick={() => {
-          query.set(QueryNames.INACTIVE, "1");
-          setQuery(query);
+          updateStatusQuery("1");
         }}
       >
         Inactive

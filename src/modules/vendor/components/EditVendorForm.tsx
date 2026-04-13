@@ -1,11 +1,12 @@
 import React, { useContext, useMemo } from "react";
 import { MyInput } from "components";
 import { MyFile } from "components";
-import { capitalizeFirstLetter, getBadgeOptions } from "utils";
+import { capitalizeFirstLetter, getBadgeOptions, getDeliveryLocationOptions } from "utils";
 import { OptionContext } from "context";
-import { VendorUserTypeEnum } from "interfaces";
+import { DeliveryLocationTypeEnum, VendorUserTypeEnum } from "interfaces";
 import { useFormikContext } from "formik";
 import { APP_DOMAIN_SUFFIX } from "configs";
+import { IVendorFormValues } from "../helpers";
 
 const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
 
@@ -18,15 +19,24 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 function EditVendorForm({ isEditMode = false }: { isEditMode?: boolean }) {
   const {
-    options: { badges },
+    options: { badges, deliveryLocations },
+    optionObject: { deliveryLocationObject },
   } = useContext(OptionContext);
-  const { values } = useFormikContext<any>();
+  const { values } = useFormikContext<IVendorFormValues>();
 
   const domainLink = useMemo(() => {
     const slug = values?.slug?.toLowerCase()?.trim();
     if (!slug || !SLUG_REGEX.test(slug)) return "";
     return `https://${slug}${APP_DOMAIN_SUFFIX}`;
   }, [values?.slug]);
+
+  const selectedServiceArea = useMemo(() => {
+    return deliveryLocationObject?.[values?.serviceArea || ""];
+  }, [deliveryLocationObject, values?.serviceArea]);
+
+  const subZoneOptions = useMemo(() => {
+    return getDeliveryLocationOptions(deliveryLocations, DeliveryLocationTypeEnum.SUB_ZONE);
+  }, [deliveryLocations]);
 
   return (
     <div className={"flex flex-col gap-5"}>
@@ -141,6 +151,29 @@ function EditVendorForm({ isEditMode = false }: { isEditMode?: boolean }) {
 
       <Section title="Address">
         <div className={"grid grid-cols-1 sm:grid-cols-2 gap-4 items-start"}>
+          <MyInput
+            name={"serviceArea"}
+            label={"Service Area"}
+            inputType={"select"}
+            options={subZoneOptions}
+            placeholder={"Select service area"}
+            isRequired
+            allowClear={false}
+          />
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-[#344054]">Country</label>
+            <div className="min-h-[40px] rounded-lg border border-[#d0d5dd] bg-[#f8fafc] px-3 py-2 text-sm text-[#475467]">
+              {selectedServiceArea?.resolvedHierarchy?.country?.country ||
+                selectedServiceArea?.country ||
+                "-"}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-[#344054]">Region</label>
+            <div className="min-h-[40px] rounded-lg border border-[#d0d5dd] bg-[#f8fafc] px-3 py-2 text-sm text-[#475467]">
+              {selectedServiceArea?.resolvedHierarchy?.region?.name || "-"}
+            </div>
+          </div>
           <MyInput
             name={`address.street`}
             placeholder={"Enter street"}

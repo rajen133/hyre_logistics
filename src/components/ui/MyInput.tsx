@@ -1,5 +1,5 @@
 import React from "react";
-import { Input, DatePicker, Select, Radio, Checkbox, InputNumber, Switch } from "antd";
+import { Input, DatePicker, Select, Radio, Checkbox, Switch } from "antd";
 import { useField, useFormikContext } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
@@ -188,10 +188,27 @@ function MyInput({
             className={props?.className || "bg-transparent"}
             status={isError ? "error" : undefined}
             size={inputSize}
-            autoSize={props?.autoSize}
+            autoSize={
+              props?.autoSize || (props?.showCount ? { minRows: 2, maxRows: 4 } : undefined)
+            }
             variant={variant}
             placeholder={props?.placeholder}
             maxLength={props?.maxLength || 1000}
+            style={{
+              resize: "none",
+              ...(props?.style || {}),
+            }}
+            showCount={
+              props?.showCount
+                ? {
+                    formatter: ({ count, maxLength }) => (
+                      <span className="text-[11px] text-[#98a2b3]">
+                        {count || 0}/{maxLength || 0}
+                      </span>
+                    ),
+                  }
+                : false
+            }
             onChange={(e) => handleChange(e.target.value)}
           />
         );
@@ -308,9 +325,9 @@ function MyInput({
         );
       case "phone":
         return (
-          <InputNumber
+          <Input
             {...field}
-            inputMode={props?.inputMode || "tel"}
+            inputMode="tel"
             disabled={props?.disabled}
             variant={variant}
             addonBefore={CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]}
@@ -318,8 +335,28 @@ function MyInput({
             status={isError ? "error" : undefined}
             placeholder={props?.placeholder}
             size={inputSize}
-            className={` bg-transparent w-full no-spinner`}
-            onChange={(e) => handleChange(e?.toString())}
+            className={` bg-transparent w-full`}
+            onKeyDown={(e) => {
+              if (e.ctrlKey || e.metaKey) return;
+              if (ALLOWED_KEYS.includes(e.key)) return;
+              if (/^[0-9]$/.test(e.key)) return;
+              if (
+                e.key === "+" &&
+                (e.target as HTMLInputElement).selectionStart === 0 &&
+                !(e.target as HTMLInputElement).value.startsWith("+")
+              )
+                return;
+              e.preventDefault();
+            }}
+            onChange={(e) => {
+              let cleaned = e.target.value.replace(/[^0-9+]/g, "");
+              if (cleaned.includes("+")) {
+                cleaned = "+" + cleaned.replace(/\+/g, "");
+              }
+              const digits = cleaned.replace(/[^0-9]/g, "");
+              if (digits.length > 15) return;
+              handleChange(cleaned);
+            }}
           />
         );
       default:

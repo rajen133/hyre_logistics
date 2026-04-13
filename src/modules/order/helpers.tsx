@@ -50,6 +50,8 @@ export const FITFormik = {
 
       charges: values?.charges?.map((e) => ChargesValues(e)) || [],
 
+      media: values?.media || [],
+
       ...ConsigneeValues(values?.consignee),
       ...ShipperValues(values?.shipper),
       ...InvoiceValues(values?.invoice),

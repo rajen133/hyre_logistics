@@ -1,19 +1,19 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   MyButton,
   MySegmented,
   MyTable,
   PageTemplate,
-  ViewFile,
   KYCDetails,
   TransactionTableColumn,
   Wallet,
   VendorDetails,
   UserProfileCard,
+  ViewFile,
 } from "components";
 import { PageLinks } from "constant";
 
-import { useAuthorization, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import {
   CustomerContext,
   KycContext,
@@ -22,7 +22,8 @@ import {
   TransactionContext,
   VendorContext,
 } from "context";
-import { useNavigate, useParams } from "react-router-dom";
+import { useAppContext } from "context/AppContext";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   AppIconType,
   IKyc,
@@ -61,7 +62,13 @@ function ProfilePage() {
   const { getResponsiveBackLink } = useQueryParams();
   const [isLoading, setLoading] = useState(false);
   const { isAdmin } = useAuthorization();
-  const [activeTab, setActiveTab] = useState<Tabs>(Tabs.KYC);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = (searchParams.get("tab") as Tabs) || Tabs.KYC;
+  const setActiveTab = (value: Tabs) =>
+    setSearchParams((prev) => {
+      prev.set("tab", value);
+      return prev;
+    });
   const { getListHandler: getTransactionHandler } = useContext(TransactionContext);
   const { getMyKycHandler: getKYCDetails, myKyc: kycDetails } = useContext(KycContext);
   const { getListHandler: getOrdersHandler } = useContext(OrderContext);
@@ -75,6 +82,8 @@ function ProfilePage() {
     getListHandler: getReceivedRatingHandler,
     getGivenRatingHandler,
   } = useContext(RatingContext);
+  const { userDetails } = useAppContext();
+  const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
   const isUserProfileView = userType == UserType.USER;
   useEffect(() => {
     (async () => {
@@ -192,13 +201,16 @@ const TransactionTab = () => {
   );
 };
 const OrderTab = ({ isUser, id }) => {
-  const {
-    getListHandler: getOrdersHandler,
-    lists: orders,
-    isLoading,
-    currentPage,
-  } = useContext(OrderContext);
+  const { getListHandler: getOrdersHandler, lists: orders, isLoading } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
+    pageKey: "ordersPage",
+    pageSizeKey: "ordersPageSize",
+  });
+  const getOrdersHandlerRef = useRef(getOrdersHandler);
+
+  getOrdersHandlerRef.current = getOrdersHandler;
+  const counterPartyTitle = isUser ? "Vendor Name" : "Customer Name";
 
   const TableColumns: ITableColumns<IOrder>[] = [
     {
@@ -210,12 +222,20 @@ const OrderTab = ({ isUser, id }) => {
       render: (value, record) => record?.wayBillNumber,
     },
     {
-      title: "Customer Name",
+      title: counterPartyTitle,
       render: (value, record) => (
         <UserProfileCard
-          profile={record?.customer?.displayPicture}
-          name={{ first: record?.shipper.name }}
-          link={{ userId: record?.customer?._id, type: UserType.USER }}
+          profile={isUser ? record?.vendor?.displayPicture : record?.customer?.displayPicture}
+          name={
+            isUser
+              ? { first: record?.vendor?.legalName || "" }
+              : record?.customer?.name || { first: "" }
+          }
+          link={
+            isUser
+              ? { userId: record?.vendor?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }
+              : { userId: record?.customer?._id, type: UserType.USER }
+          }
         />
       ),
     },
@@ -271,23 +291,31 @@ const OrderTab = ({ isUser, id }) => {
     },
   ];
 
+  useEffect(() => {
+    void getOrdersHandlerRef.current({
+      havePagination: true,
+      page,
+      pageSize,
+      ...(isUser ? { customerID: id } : { vendorID: id }),
+    });
+  }, [id, isUser, page, pageSize]);
+
   return (
-    <MyTable
-      pagination={{
-        currentPage,
-        totalDocs: orders?.totalDocs,
-        onChange: async (page) => {
-          await getOrdersHandler({
-            havePagination: true,
-            page: page,
-            ...(isUser ? { customerID: id } : { vendorID: id }),
-          });
-        },
-      }}
-      isLoading={isLoading}
-      columns={TableColumns}
-      data={orders?.docs}
-    />
+    <div className="h-full min-h-0 flex flex-col">
+      <MyTable
+        pagination={{
+          currentPage: page,
+          totalDocs: orders?.totalDocs,
+          pageSize,
+          onChange: async (page, nextPageSize) => {
+            handlePaginationChange(page, nextPageSize);
+          },
+        }}
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={orders?.docs}
+      />
+    </div>
   );
 };
 const RatingTab = ({ isUser, id, showGivenRating }) => {
@@ -298,8 +326,6 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
     lists: receivedRating,
     isGivenRatingLoading,
     isLoading: isReceivedRatingLoading,
-    currentPage: receivedCurrentPage,
-    givenRatingCurrentPage,
   } = useContext(RatingContext);
 
   const TableColumns: ITableColumns<IRating>[] = [
@@ -316,28 +342,42 @@ const RatingTab = ({ isUser, id, showGivenRating }) => {
       render: (value, record) => record?.reviews?.join(", "),
     },
   ];
-  let currentPage = showGivenRating ? givenRatingCurrentPage : receivedCurrentPage;
   let totalDocs = showGivenRating ? givenRating?.totalDocs : receivedRating?.totalDocs;
   let isLoading = showGivenRating ? isGivenRatingLoading : isReceivedRatingLoading;
   let data = showGivenRating ? givenRating?.docs : receivedRating?.docs;
   const fetchHandler = showGivenRating ? getGivenRatingHandler : getReceivedRatingHandler;
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
+    pageKey: showGivenRating ? "givenRatingsPage" : "receivedRatingsPage",
+    pageSizeKey: showGivenRating ? "givenRatingsPageSize" : "receivedRatingsPageSize",
+  });
+  const fetchHandlerRef = useRef(fetchHandler);
+
+  fetchHandlerRef.current = fetchHandler;
+
+  useEffect(() => {
+    void fetchHandlerRef.current({
+      havePagination: true,
+      page,
+      pageSize,
+      ...(isUser ? { customerID: id } : { vendorID: id }),
+    });
+  }, [id, isUser, page, pageSize, showGivenRating]);
   return (
-    <MyTable
-      pagination={{
-        currentPage,
-        totalDocs,
-        onChange: async (page) => {
-          await fetchHandler({
-            havePagination: true,
-            page: page,
-            ...(isUser ? { customerID: id } : { vendorID: id }),
-          });
-        },
-      }}
-      isLoading={isLoading}
-      columns={TableColumns}
-      data={data}
-    />
+    <div className="h-full min-h-0 flex flex-col">
+      <MyTable
+        pagination={{
+          currentPage: page,
+          totalDocs,
+          pageSize,
+          onChange: async (page, nextPageSize) => {
+            handlePaginationChange(page, nextPageSize);
+          },
+        }}
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={data}
+      />
+    </div>
   );
 };
 const KYCTab = ({

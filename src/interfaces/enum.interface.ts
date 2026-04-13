@@ -57,8 +57,11 @@ export enum AppIconType {
 
 export enum QueryNames {
   "EMAIL" = "email",
+  "PAGE" = "page",
+  "PAGE_SIZE" = "pageSize",
   "FROM" = "from",
   "TO" = "to",
+  TAB = "tab",
   "DESTINATION" = "destination",
   "SOURCE" = "source",
   "TOKEN" = "token",
@@ -136,6 +139,13 @@ export enum PackageStatusEnum {
   REJECTED_HYRE = "REJECTED_HYRE", // 19. Shipment rejected by Hyre
   REJECTED_VENDOR = "REJECTED_VENDOR", // 20. Shipment rejected by Vendor
   CANCELLED = "CANCELLED", // 21. Shipment cancelled
+}
+
+//
+export enum MediaTypeEnum {
+  INVOICE = "INVOICE",
+  CUSTOMER_ID = "CUSTOMER_ID",
+  DOCUMENT = "DOCUMENT",
 }
 
 export enum CountryType {
@@ -337,4 +347,10 @@ export enum CountryType {
   "YEMEN" = "YEMEN",
   "ZAMBIA" = "ZAMBIA",
   "ZIMBABWE" = "ZIMBABWE",
+}
+
+export enum DeliveryLocationTypeEnum {
+  COUNTRY = "COUNTRY",
+  REGION = "REGION",
+  SUB_ZONE = "SUB_ZONE",
 }

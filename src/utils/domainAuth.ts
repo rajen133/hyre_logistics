@@ -39,7 +39,7 @@ const MODE_LOCKED_USER_TYPE: Partial<Record<DomainLoginMode, SupportedAuthUserTy
 
 const DOMAIN_USER_TYPE_ERRORS: Partial<Record<DomainLoginMode, string>> = {
   admin: "Admin login is only allowed on admin domain.",
-  app: "User login is only allowed on app domain.",
+  app: "Admin login is not allowed on app domain.",
   vendor: "Only vendor login is allowed on vendor domains.",
 };
 
@@ -52,6 +52,9 @@ const isTemporarySharedAppLoginHost = (hostname?: string): boolean => {
   const host = getRuntimeHostname(hostname);
   return TEMP_SHARED_APP_LOGIN_HOSTS.has(host);
 };
+
+const isAllowedOnTemporarySharedAppHost = (userType: unknown): boolean =>
+  userType === "user" || isVendorUserType(userType);
 
 const getSessionValue = (key: string): string | null => {
   if (!isBrowser()) return null;
@@ -195,7 +198,7 @@ export const getDomainUserTypeValidationError = (
   userType: unknown
 ): string | null => {
   if (mode === "app" && isTemporarySharedAppLoginHost()) {
-    return null;
+    return isAllowedOnTemporarySharedAppHost(userType) ? null : DOMAIN_USER_TYPE_ERRORS.app ?? null;
   }
   if (mode === "vendor" && !isVendorUserType(userType)) {
     return DOMAIN_USER_TYPE_ERRORS.vendor ?? "Invalid login domain.";

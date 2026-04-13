@@ -1,10 +1,12 @@
 import {
   CountryType,
+  DeliveryLocationTypeEnum,
   GenderEnum,
   IBadge,
   ICommodity,
   IConsignee,
   ICourierRateCharge,
+  IDeliveryLocation,
   IDeliveryType,
   IPaginateData,
   ISelectOption,
@@ -171,6 +173,33 @@ export const getCommodityOptions = (commodity: ICommodity[]): ISelectOption[] =>
       value: e?._id,
     };
   });
+};
+
+const buildLocationLabel = (location: IDeliveryLocation) => {
+  const resolvedHierarchy = location?.resolvedHierarchy;
+  if (location?.nodeType === DeliveryLocationTypeEnum.COUNTRY) {
+    return capitalizeFirstLetter(location?.country || location?.name);
+  }
+  if (location?.nodeType === DeliveryLocationTypeEnum.REGION) {
+    return `${location?.name} (${capitalizeFirstLetter(
+      resolvedHierarchy?.country?.country || ""
+    )})`;
+  }
+  return `${location?.name} / ${resolvedHierarchy?.region?.name || "-"} / ${capitalizeFirstLetter(
+    resolvedHierarchy?.country?.country || ""
+  )}`;
+};
+
+export const getDeliveryLocationOptions = (
+  locations: IDeliveryLocation[],
+  nodeType?: DeliveryLocationTypeEnum
+): ISelectOption[] => {
+  return (locations || [])
+    .filter((location) => !nodeType || location?.nodeType === nodeType)
+    .map((location) => ({
+      label: buildLocationLabel(location),
+      value: location?._id,
+    }));
 };
 export const getConsigneeOptions = (data: IPaginateData<IConsignee>): ISelectOption[] => {
   return data?.docs?.map((e) => {

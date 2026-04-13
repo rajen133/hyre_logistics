@@ -62,6 +62,8 @@ export interface ICallbackResponse {
 export interface ICallbackError {
   message?: string;
   data?: string[];
+  payload?: Record<string, unknown>;
+  status?: number;
 }
 
 export interface IPaginateData<T> {
