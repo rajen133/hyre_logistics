@@ -17,7 +17,7 @@ interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   isWaybillDetailsLoading: boolean;
   biddingLists: Partial<IBidding>[];
   waybillDetails?: IOrder;
-  getWaybillDetails(waybill: string): Promise<void>;
+  getWaybillDetails(waybill: string, cb?: ICallbackFunction): Promise<void>;
   getBiddingHandler(srcCountry: string, destCountry: string, weight: number): Promise<any>;
   getBillDetailsHandler(query?: any): Promise<Partial<IFreightCharge>>;
   requestOrderHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
@@ -94,8 +94,10 @@ export default function ContextProvider({ children }) {
   );
 
   const getWaybillDetailsHandler = useCallback(
-    async (waybill: string) => {
-      return getWaybillDetails(ApiUrl.package.get_wayBillDetails(waybill));
+    async (waybill: string, cb?: ICallbackFunction) => {
+      return getWaybillDetails(ApiUrl.package.get_wayBillDetails(waybill), undefined, cb, {
+        hideError: true,
+      });
     },
     [getWaybillDetails]
   );

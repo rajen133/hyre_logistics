@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { EmptyMessageComponent, MyButton, MyInput } from "components";
 import { OrderContext, useAppContext } from "context";
 import { AppIconType, PackageStatusEnum, QueryNames, VALID_STATUS_TRANSITIONS } from "interfaces";
@@ -23,7 +23,8 @@ function WaybillDetailsPage() {
   const { isWaybillDetailsLoading, waybillDetails, getWaybillDetails } = useContext(OrderContext);
   const { isAuthenticated } = useAppContext();
   const navigate = useNavigate();
-  const [query] = useSearchParams();
+  const [query, setQuery] = useSearchParams();
+  const [hasTrackingError, setHasTrackingError] = useState(false);
   const waybill = query.get(QueryNames.ID);
   const BackIcon = getIconsHandler(AppIconType.BACK);
   const hasWaybill = Boolean(waybill);
@@ -56,19 +57,32 @@ function WaybillDetailsPage() {
 
     return [
       { label: "Booked", active: isAtLeast(PackageStatusEnum.SHIPMENT_ORDERED) },
-      { label: "In transit", active: isAtLeast(PackageStatusEnum.SHIPMENT_IN_TRANSIT) },
-      { label: "Delivery", active: isAtLeast(PackageStatusEnum.OUT_FOR_DELIVERY) },
+      {
+        label: "On the Way",
+        active: isAtLeast(PackageStatusEnum.SHIPMENT_DISPATCHED_TO_FORWARDER),
+      },
+      { label: "Delivered", active: isAtLeast(PackageStatusEnum.SHIPMENT_DELIVERED) },
     ];
   }, [waybillDetails?.status]);
 
   const onSubmit = async (values: any) => {
-    if (!values?.waybill) return;
-    await getWaybillDetails(values?.waybill);
+    const nextWaybill = String(values?.waybill || "").trim();
+    if (!nextWaybill || nextWaybill === waybill) {
+      return;
+    }
+
+    setHasTrackingError(false);
+    const nextQuery = new URLSearchParams(query);
+    nextQuery.set(QueryNames.ID, nextWaybill);
+    setQuery(nextQuery);
   };
 
   useEffect(() => {
     if (!waybill) return;
-    getWaybillDetails(waybill);
+    setHasTrackingError(false);
+    getWaybillDetails(waybill, {
+      onError: async () => setHasTrackingError(true),
+    });
   }, [waybill]);
 
   return (
@@ -193,40 +207,42 @@ function WaybillDetailsPage() {
           </aside>
         </div>
 
-        <div className="rounded-lg bg-[#f5f7fb] p-4 text-[#101828] shadow-2xl shadow-black/20 sm:p-5">
-          {isWaybillDetailsLoading ? (
-            <Skeleton active />
-          ) : !waybillDetails ? (
-            <EmptyMessageComponent
-              message={
-                waybill
-                  ? "No shipment was found for this waybill number."
-                  : "Enter a waybill number to view shipment progress."
-              }
-            />
-          ) : (
-            <div className={"grid grid-cols-1 gap-4 xl:grid-cols-2"}>
-              <div className={"flex flex-col items-start gap-3"}>
-                <VendorAndTripDetailsComponent details={waybillDetails} />
-                {!isAuthenticated && (
-                  <div>
-                    <MyButton
-                      variant={"outlined"}
-                      block={true}
-                      className={"rounded-lg"}
-                      onClick={() => navigate(PageLinks.auth.login)}
-                      iconType={AppIconType.LOGOUT}
-                      name={"Login to view more details"}
-                    />
-                  </div>
-                )}
+        {!hasTrackingError && (
+          <div className="rounded-lg bg-[#f5f7fb] p-4 text-[#101828] shadow-2xl shadow-black/20 sm:p-5">
+            {isWaybillDetailsLoading ? (
+              <Skeleton active />
+            ) : !waybillDetails ? (
+              <EmptyMessageComponent
+                message={
+                  waybill
+                    ? "No shipment was found for this waybill number."
+                    : "Enter a waybill number to view shipment progress."
+                }
+              />
+            ) : (
+              <div className={"grid grid-cols-1 gap-4 xl:grid-cols-2"}>
+                <div className={"flex flex-col items-start gap-3"}>
+                  <VendorAndTripDetailsComponent details={waybillDetails} />
+                  {!isAuthenticated && (
+                    <div>
+                      <MyButton
+                        variant={"outlined"}
+                        block={true}
+                        className={"rounded-lg"}
+                        onClick={() => navigate(PageLinks.auth.login)}
+                        iconType={AppIconType.LOGOUT}
+                        name={"Login to view more details"}
+                      />
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <TimelineComponent details={waybillDetails} viewableOnly />
+                </div>
               </div>
-              <div>
-                <TimelineComponent details={waybillDetails} viewableOnly />
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
