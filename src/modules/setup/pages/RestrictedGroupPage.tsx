@@ -23,7 +23,6 @@ import {
   QueryNames,
 } from "interfaces";
 import { RestrictedGroupContext } from "../context";
-import { PageLinks } from "constant";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { getIconsHandler } from "utils";
 

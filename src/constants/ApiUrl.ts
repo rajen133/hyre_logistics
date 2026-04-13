@@ -244,5 +244,9 @@ export default {
     put_markDelivered: (id: string) => `/api/v1/package/delivered/${id}`,
     put_changeStatus: (id: string) => `/api/v1/package/timeline/${id}`,
     get_nextCTA: (id: string) => `/api/v1/package/next-cta/${id}`,
+    put_media: (packageID: string, mediaID: string) =>
+      `/api/v1/package/media/${packageID}/${mediaID}`,
+    delete_media: (packageID: string, mediaID: string) =>
+      `/api/v1/package/media/${packageID}/${mediaID}`,
   },
 };

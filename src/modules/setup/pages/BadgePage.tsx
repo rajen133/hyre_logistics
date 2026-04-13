@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 function BadgePage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(BadgeContext);
-  const { getResponsiveBackLink, isActiveList } = useQueryParams();
+  const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 

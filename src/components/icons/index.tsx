@@ -12,6 +12,10 @@ import DiversionArrow from "./DiversionArrow";
 import LocationIcon from "./LocationIcon";
 import PackageBox from "./PackageBox";
 import CircleIcon from "./CircleIcon";
+import DocumentIcon from "./DocumentIcon";
+import PreviewIcon from "./PreviewIcon";
+import TickIcon from "./TickIcon";
+import FileIcon from "./FileIcon";
 import {
   BadgeManagementIcon,
   CommodityManagementIcon,
@@ -36,6 +40,10 @@ import {
   WithdrawManagementIcon,
 } from "./more";
 export type { MoreIconProps } from "./more";
+import DocumentEditIcon from "./DocumentEditIcon";
+import DocumentDeleteIcon from "./DocumentDeleteIcon";
+import WarningIcon from "./WarningIcon";
+import InfoIcon from "./InfoIcon";
 
 export {
   TransitTimeIcon,
@@ -52,6 +60,10 @@ export {
   LocationIcon,
   PackageBox,
   CircleIcon,
+  DocumentIcon,
+  PreviewIcon,
+  TickIcon,
+  FileIcon,
   FinancialManagementIcon,
   TransactionManagementIcon,
   WithdrawManagementIcon,
@@ -73,4 +85,8 @@ export {
   BadgeManagementIcon,
   InstallAppManagementIcon,
   LogoutManagementIcon,
+  DocumentEditIcon,
+  DocumentDeleteIcon,
+  WarningIcon,
+  InfoIcon,
 };

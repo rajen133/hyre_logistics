@@ -21,14 +21,17 @@ import { VendorContext } from "context";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
+import { PAGE_SIZE_OPTIONS } from "constant";
 
 function VendorPage() {
   const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
   const { getResponsiveBackLink, goToWithReturnUrl, isActiveList } = useQueryParams();
-  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
     paramKey: QueryNames.SEARCH,
     onSearchChange: (value) => {
@@ -71,7 +74,6 @@ function VendorPage() {
       maxWidth: 320,
     },
   } as const;
-
   const fetchHandler = async (
     page = 1,
     search = searchValue,
@@ -120,6 +122,13 @@ function VendorPage() {
       },
     },
     {
+      title: "Vendor ID",
+      dataIndex: "vendorID",
+      render: (value, record) => {
+        return record?.vendorID || "N/A";
+      },
+    },
+    {
       title: "Zone",
       render: (value, record) => {
         const serviceArea = getServiceAreaDisplay(record);
@@ -162,6 +171,12 @@ function VendorPage() {
             </button>
           </div>
         );
+      },
+    },
+    {
+      title: "Featured",
+      render: (value, record) => {
+        return record?.isFeatured ? "Featured" : "Non-featured";
       },
     },
     {
