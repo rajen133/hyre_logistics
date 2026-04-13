@@ -12,7 +12,7 @@ function MySegmented<T extends string = string>({ activeTab, tabs, setActiveTab 
       size={"middle"}
       value={activeTab}
       onChange={(value) => {
-        setActiveTab(value as T);
+        setActiveTab(value);
       }}
       options={tabs?.map((e) => {
         return {

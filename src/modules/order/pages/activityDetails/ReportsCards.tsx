@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import { getIconsHandler } from "utils";
 import { AppIconType, IOrder } from "interfaces";
-import { AddressLabelReport, BoxLabelReport, InvoiceReport, WayBillReport } from "../../reports";
+import {
+  AddressLabelReport,
+  BarcodeLabelReport,
+  BoxLabelReport,
+  InvoiceReport,
+  WayBillReport,
+} from "../../reports";
 
 type ReportsCardsProps = {
   details: IOrder;
@@ -12,10 +18,12 @@ const ReportsCards = ({ details }: ReportsCardsProps) => {
   const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
   const SendIcon = getIconsHandler(AppIconType.SEND);
+  const BarcodeIcon = getIconsHandler(AppIconType.BARCODE);
   const [showInvoice, setInvoice] = useState(false);
   const [showWaybill, setWaybill] = useState(false);
   const [showBoxLabel, setBoxLabel] = useState(false);
   const [showAddressLabel, setAddressLabel] = useState(false);
+  const [showBarcodeLabel, setBarcodeLabel] = useState(false);
 
   const labels = [
     {
@@ -46,13 +54,20 @@ const ReportsCards = ({ details }: ReportsCardsProps) => {
       },
       Icon: SendIcon,
     },
+    {
+      title: "Barcode",
+      onClick: () => {
+        setBarcodeLabel(true);
+      },
+      Icon: BarcodeIcon,
+    },
   ];
 
   return (
     <>
       <div className={"rounded-3xl border border-ash-200 bg-white p-5"}>
         <div className={"mb-4 text-base font-semibold text-primary"}>Reports</div>
-        <div className={"grid grid-cols-2 gap-4 text-gray-500 sm:grid-cols-4"}>
+        <div className={"grid grid-cols-2 gap-4 text-gray-500 sm:grid-cols-5"}>
           {labels?.map((entry) => {
             const Icon = entry?.Icon;
             return (
@@ -66,7 +81,11 @@ const ReportsCards = ({ details }: ReportsCardsProps) => {
                 <div className={"rounded-full bg-ash-50 p-2 text-xl text-primary"}>
                   <Icon />
                 </div>
-                <span className={"text-xs font-medium text-primary sm:text-sm"}>
+                <span
+                  className={
+                    "max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium text-primary sm:text-sm"
+                  }
+                >
                   {entry?.title}
                 </span>
               </div>
@@ -79,6 +98,9 @@ const ReportsCards = ({ details }: ReportsCardsProps) => {
       {showBoxLabel && <BoxLabelReport order={details} onClose={() => setBoxLabel(false)} />}
       {showAddressLabel && (
         <AddressLabelReport order={details} onClose={() => setAddressLabel(false)} />
+      )}
+      {showBarcodeLabel && (
+        <BarcodeLabelReport order={details} onClose={() => setBarcodeLabel(false)} />
       )}
     </>
   );

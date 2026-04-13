@@ -98,7 +98,7 @@ function VendorPage() {
   const TableColumns: ITableColumns<IVendor>[] = [
     {
       title: "Name",
-      render: (value, record, index) => {
+      render: (value, record) => {
         return (
           <UserProfileCard
             profile={record?.logo || record?.displayPicture}

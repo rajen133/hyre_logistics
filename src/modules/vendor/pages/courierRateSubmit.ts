@@ -137,8 +137,8 @@ const createCourierRateSubmitHandler = ({
 
       await editHandler(payload, {
         onSuccess: async (res) => {
-          const mode = res?.mode as "create" | "update";
-          const rate = res?.data as ICourierRate;
+          const mode = res?.mode;
+          const rate = res?.data;
           if (rate && mode) {
             await applyRateResponse(rate, values, helpers, mode);
           }

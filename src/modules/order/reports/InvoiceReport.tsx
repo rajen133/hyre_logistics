@@ -29,7 +29,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
     let totalWeight = 0;
     let totalPrice = 0;
     let totalQty = 0;
-    let items: Record<number, IPackageInvoiceItem[]> = {};
+    const items: Record<number, IPackageInvoiceItem[]> = {};
     invoiceDetails?.items?.forEach((e) => {
       totalPrice += e?.unitRate * e?.quantity || 0;
       totalWeight += e?.unitWeight * e?.quantity || 0;

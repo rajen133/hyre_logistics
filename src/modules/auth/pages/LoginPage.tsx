@@ -17,6 +17,8 @@ import * as yup from "yup";
 import Logo from "assets/logo.jpg";
 import { clearVendorDomainSession, resolveVendorDomainSession, resolveAuthMode } from "utils";
 import { Api } from "services";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
+import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
@@ -38,8 +40,10 @@ interface RequestOtpResponseData {
 }
 
 function LoginPage() {
-  const { loginHandler, googleSignInHandler } = useContext(AuthContext);
+  const authContext = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
+  const { trackAuthLoginFailed, trackAuthLoginStarted, trackCtaClicked, trackFormSubmitted } =
+    useHyreAnalytics();
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const queryEmail = query.get(QueryNames.EMAIL) || "";
@@ -111,6 +115,11 @@ function LoginPage() {
   };
 
   const onSubmitHandler = async (values: LoginFormValues) => {
+    const authMethod = values?.signWithGoogle ? "google" : "otp";
+
+    trackFormSubmitted({ formName: "login" });
+    trackAuthLoginStarted({ authMethod });
+
     const payload = {
       ...values,
       ...(domainContext.mode === "vendor"
@@ -122,9 +131,17 @@ function LoginPage() {
 
     if (values?.signWithGoogle) {
       localStorage.setItem("pendingGoogleLoginUserType", values?.userType);
-      await googleSignInHandler(values, {});
+      await authContext.googleSignInHandler(values, {
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod,
+            errorCode: error?.message || "google_login_init_failed",
+          });
+          await Promise.resolve();
+        },
+      });
     } else {
-      await loginHandler(payload, {
+      await authContext.loginHandler(payload, {
         onSuccess: async (res: RequestOtpResponseData) => {
           const workspaceQuery =
             domainContext.mode === "vendor" && payload.workspaceID
@@ -139,6 +156,14 @@ function LoginPage() {
               res?.hash
             )}${workspaceQuery}`,
           });
+          await Promise.resolve();
+        },
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod,
+            errorCode: error?.message || "otp_request_failed",
+          });
+          await Promise.resolve();
         },
       });
     }
@@ -179,7 +204,7 @@ function LoginPage() {
       return;
     }
 
-    (async () => {
+    void (async () => {
       try {
         setVendorLoading(true);
         const resolved = await resolveVendorDomainSession(authMode, async (slug) => {
@@ -297,6 +322,7 @@ function LoginPage() {
                 </div>
 
                 <div className="flex flex-col gap-4">
+                  <FormikValidationAnalytics formName="login" />
                   <MyInput autoFocus placeholder="Enter your email address" name="email" />
 
                   <div className="flex flex-col gap-2">
@@ -313,6 +339,10 @@ function LoginPage() {
                     <div className="text-center text-sm text-gray-500">OR</div>
                     <MyButton
                       onClick={async () => {
+                        trackCtaClicked({
+                          ctaName: "continue_with_google",
+                          ctaLocation: "login",
+                        });
                         await setFieldValue("signWithGoogle", true);
                         handleSubmit();
                       }}

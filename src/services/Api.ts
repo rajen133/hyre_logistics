@@ -7,6 +7,7 @@ import axios, {
 } from "axios";
 import { BASE_URL } from "configs";
 import { dispatchSessionExpired, getAuthSurfaceHeaderValue, getCsrfToken } from "utils";
+import { captureApiException } from "services/monitoring/sentry";
 
 type TokenType = "access" | "refresh";
 
@@ -56,7 +57,7 @@ function Api() {
   };
 
   const handleSuccess = (response: AxiosResponse) => {
-    if (response?.status === 200) {
+    if (response.status === 200) {
       return response.data;
     }
     return response;
@@ -77,7 +78,7 @@ function Api() {
   };
 
   const refreshAccessTokenOnce = async (): Promise<void> => {
-    if (!refreshInFlight) {
+    if (refreshInFlight === null) {
       refreshInFlight = refreshAccessToken().finally(() => {
         refreshInFlight = null;
       });
@@ -104,7 +105,7 @@ function Api() {
   };
 
   const resetSessionOnce = async (): Promise<void> => {
-    if (!sessionResetInFlight) {
+    if (sessionResetInFlight === null) {
       sessionResetInFlight = resetSession().finally(() => {
         sessionResetInFlight = null;
       });
@@ -113,6 +114,7 @@ function Api() {
   };
 
   const handleAuthError = async (error: AxiosError) => {
+    captureApiException(error);
     const errorConfig = (error.config ?? {}) as AxiosRequestConfig & { _retry?: boolean };
     const errorUrl = String(errorConfig.url || "");
     const isAuthPath = errorUrl.includes(REFRESH_TOKEN_URL) || errorUrl.includes(LOGOUT_URL);
@@ -157,7 +159,8 @@ function Api() {
     throw normalizeError(error);
   };
 
-  const handlePublicError = async (error: AxiosError) => {
+  const handlePublicError = (error: AxiosError) => {
+    captureApiException(error);
     throw normalizeError(error);
   };
 

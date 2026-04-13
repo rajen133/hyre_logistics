@@ -4,6 +4,7 @@ import { useAppContext } from "context";
 import { PageLinks } from "constant";
 import { QueryNames, UserType } from "interfaces";
 import { resolveAuthMode, setVendorDomainSession } from "utils";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 function GoogleVerifyPage() {
   const [query] = useSearchParams();
@@ -16,6 +17,8 @@ function GoogleVerifyPage() {
     [loginUserType]
   );
   const didStartAuthRestoreRef = useRef(false);
+  const didTrackSuccessRef = useRef(false);
+  const { trackAuthLoginSucceeded } = useHyreAnalytics();
 
   const {
     isAuthenticated,
@@ -54,6 +57,10 @@ function GoogleVerifyPage() {
     localStorage.removeItem("pendingGoogleLoginUserType");
 
     if (isAuthenticated) {
+      if (!didTrackSuccessRef.current) {
+        didTrackSuccessRef.current = true;
+        trackAuthLoginSucceeded({ authMethod: "google" });
+      }
       navigate(PageLinks.dashboard.list, { replace: true });
       return;
     }
@@ -70,7 +77,7 @@ function GoogleVerifyPage() {
       },
       { replace: true }
     );
-  }, [isAuthenticated, isAuthenticating, loginUserType, navigate]);
+  }, [isAuthenticated, isAuthenticating, loginUserType, navigate, trackAuthLoginSucceeded]);
 
   return <></>;
 }

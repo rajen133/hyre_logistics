@@ -15,7 +15,7 @@ function UseContextData() {
 
   const [currentPage, setCurrentPage] = useState(1);
 
-  const { getApi, putApi, deleteApi, postApi } = useMemo(() => Api(), []);
+  const { getApi, getPublicApi, putApi, deleteApi, postApi } = useMemo(() => Api(), []);
   const getErrorMessage = useCallback((err?: any): string => {
     let message = err?.message;
     if (err?.data?.length > 0) {
@@ -40,16 +40,10 @@ function UseContextData() {
             : {}),
         });
 
-        setCurrentPage((e) => (havePagination ? Number(restQuery?.page || 1) : 1));
-        setLists((e) => {
-          if (!e || !savePrevState) {
+        setCurrentPage(havePagination ? Number(restQuery?.page || 1) : 1);
+        setLists((prev) => {
+          if (!prev || !savePrevState) {
             return res?.data;
-          } else {
-            return {
-              ...e,
-              ...res?.data,
-              docs: [...(e?.docs || []), ...(res?.data?.docs || [])],
-            };
           }
         });
       } catch (err) {
@@ -81,6 +75,28 @@ function UseContextData() {
       }
     },
     [getApi, getErrorMessage, setError]
+  );
+
+  const getPublicDetailsHandler = useCallback(
+    async (url: string, query?: any, cb?: ICallbackFunction) => {
+      try {
+        setDetailsLoading(true);
+        setDetails(undefined);
+        const res = await getPublicApi(url, query);
+        setDetails(res?.data);
+        if (typeof cb?.onSuccess === "function") {
+          await cb.onSuccess(res?.data);
+        }
+      } catch (err) {
+        setError(getErrorMessage(err));
+        if (typeof cb?.onError === "function") {
+          await cb.onError(err);
+        }
+      } finally {
+        setDetailsLoading(false);
+      }
+    },
+    [getPublicApi, getErrorMessage, setError]
   );
 
   const toggleVisibilityHandler = useCallback(
@@ -190,6 +206,7 @@ function UseContextData() {
       currentPage,
       getListHandler,
       getDetailsHandler,
+      getPublicDetailsHandler,
       toggleVisibilityHandler,
       deleteHandler,
       editHandler,
@@ -201,6 +218,7 @@ function UseContextData() {
       details,
       editHandler,
       getDetailsHandler,
+      getPublicDetailsHandler,
       getListHandler,
       isDetailsLoading,
       isLoading,

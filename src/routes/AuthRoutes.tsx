@@ -8,6 +8,7 @@ import {
   AuthenticationRoute,
   VendorRoute,
   OrderRoute,
+  PublicOrderRoute,
   WalletRoute,
   HumeRoute,
   AppsRoute,
@@ -25,6 +26,7 @@ export default function AuthRoute() {
         <Route path="/" element={<PublicRouteComponent />}>
           {AuthenticationRoute()}
         </Route>
+        {PublicOrderRoute()}
         <Route path="/" element={<PrivateRouteComponent />}>
           {SetupRoute()}
           {DashboardRoute()}
@@ -43,10 +45,7 @@ export default function AuthRoute() {
 
 function PrivateRouteComponent() {
   const { isAuthenticated, isAuthenticating } = useAppContext();
-  const { pathname } = useLocation();
-  const waybill = pathname.includes(PageLinks.activity.waybillDetails);
-
-  const canAccess = waybill || isAuthenticated;
+  const canAccess = isAuthenticated;
   if (isAuthenticating) return null;
   return canAccess ? <Outlet /> : <Navigate to={PageLinks.auth.login} replace />;
 }

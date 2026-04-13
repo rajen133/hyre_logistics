@@ -9,6 +9,7 @@ import {
   MyLoader,
   NotFoundComponent,
   UserLoginIcon,
+  ViewFile,
   VendorIcon,
 } from "components";
 import { AuthContext } from "../context";
@@ -18,6 +19,7 @@ import { QueryNames, UserType } from "interfaces";
 import { OtpFormik } from "../helpers";
 import { Api } from "services";
 import { resolveAuthMode, resolveVendorDomainSession } from "utils";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
@@ -32,8 +34,9 @@ interface OtpFormValues {
 }
 
 function OTPVerificationPage() {
-  const { validateOTPHandler } = useContext(AuthContext);
+  const authContext = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
+  const { trackAuthLoginFailed, trackAuthLoginSucceeded } = useHyreAnalytics();
   const [query] = useSearchParams();
 
   const email = (query.get(QueryNames.EMAIL) || "").replace(/\s/g, "+");
@@ -124,10 +127,10 @@ function OTPVerificationPage() {
     }
     if (vendorDomainDetail?.vendorLogo) {
       return (
-        <img
-          src={vendorDomainDetail.vendorLogo}
-          alt={vendorDomainDetail.vendorName || "Vendor"}
-          className="w-[80px] h-[80px] rounded-full object-cover bg-white"
+        <ViewFile
+          name={[vendorDomainDetail.vendorLogo]}
+          canPreview={false}
+          className="w-[80px] h-[80px] min-w-[80px] min-h-[80px] max-w-[80px] max-h-[80px] rounded-full object-cover bg-white"
         />
       );
     }
@@ -139,17 +142,23 @@ function OTPVerificationPage() {
   };
 
   const onSubmitHandler = async (values: OtpFormValues, helpers?: FormikHelpers<OtpFormValues>) => {
-    await validateOTPHandler(
+    await authContext.validateOTPHandler(
       {
         ...values,
         ...(effectiveWorkspaceID ? { workspaceID: effectiveWorkspaceID } : {}),
       },
       {
         onSuccess: async () => {
-          // noop
+          trackAuthLoginSucceeded({ authMethod: "otp" });
+          await Promise.resolve();
         },
-        onError: async () => {
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod: "otp",
+            errorCode: error?.message || "otp_validation_failed",
+          });
           helpers?.setFieldError("otp", " ");
+          await Promise.resolve();
         },
       }
     );

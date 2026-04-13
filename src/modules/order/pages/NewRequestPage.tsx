@@ -12,7 +12,7 @@ import {
 } from "components";
 import { Form, Formik, useFormikContext } from "formik";
 import { getDeliveryDaysLabel, OrderFormik } from "../helpers";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import { useHyreAnalytics, useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
   AppIconType,
   CountryType,
@@ -72,6 +72,7 @@ function NewRequestPage() {
   const { requestOrderHandler } = useContext(OrderContext);
   const { goToActivityDetails } = useQueryParams();
   const { userDetails } = useAppContext();
+  const { trackOrderSubmitted, trackOrderSubmissionFailed } = useHyreAnalytics();
   const { currentRole } = useAuthorization();
   const isUser = currentRole === UserType.USER;
   const { isSmScreen } = useScreenSize();
@@ -88,7 +89,23 @@ function NewRequestPage() {
     };
     await requestOrderHandler(payload, {
       onSuccess: async (res) => {
+        trackOrderSubmitted({
+          vendorId: values?.vendor,
+          sourceCountry: values?.sourceCountry,
+          destinationCountry: values?.destinationCountry,
+          orderId: isUser ? res?.activity : res?._id,
+          courierRateID: selectedRateId || undefined,
+        });
         goToActivityDetails(isUser ? res?.activity : res?._id);
+      },
+      onError: async (error) => {
+        trackOrderSubmissionFailed({
+          vendorId: values?.vendor,
+          sourceCountry: values?.sourceCountry,
+          destinationCountry: values?.destinationCountry,
+          courierRateID: selectedRateId || undefined,
+          errorCode: error?.message || error?.data?.join(", "),
+        });
       },
     });
   };
@@ -129,6 +146,7 @@ function BiddingList({
   setSelectedRateId: React.Dispatch<React.SetStateAction<string | null>>;
 }) {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
+  const { trackOrderCourierSelected } = useHyreAnalytics();
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
   const [searchParams, setSearchParams] = useSearchParams();
   const rateParam = searchParams.get(QueryNames.RATE) || "";
@@ -316,9 +334,16 @@ function BiddingList({
           biddingLists?.map((e, key) => (
             <VendorCard
               onClick={async () => {
+                const nextCourierRateID = getCourierRateId(e) || getRateId(e);
                 setSelectedRateId(getRateId(e));
                 await setFieldValue("vendor", e?.vendor?._id);
                 await setFieldValue("deliveryType", e?.deliveryOptions?.deliveryType?._id);
+                trackOrderCourierSelected({
+                  vendorId: e?.vendor?._id,
+                  sourceCountry: values?.sourceCountry,
+                  destinationCountry: values?.destinationCountry,
+                  courierRateID: nextCourierRateID,
+                });
               }}
               isSelected={getRateId(e) === selectedRateId}
               details={e}
@@ -346,15 +371,46 @@ function BiddingList({
 
 function RequestCheckoutModal({ destinationCountry }: { destinationCountry: CountryType }) {
   const { values, handleSubmit, errors } = useFormikContext<IUserPackageOrderPayload>();
+  const {
+    trackConsigneeFilled,
+    trackConsigneeFilledStarted,
+    trackShipperFilled,
+    trackShipperFilledStarted,
+  } = useHyreAnalytics();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
+  const hasTrackedConsigneeStartRef = useRef(false);
+  const hasTrackedShipperStartRef = useRef(false);
   const filledReceiverDetails = values?.consignee?.name && values?.consignee?.phone;
   const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
+
+  const openCheckoutModal = () => {
+    if (!hasTrackedShipperStartRef.current) {
+      trackShipperFilledStarted({
+        sourceCountry: values?.sourceCountry,
+        destinationCountry: values?.destinationCountry,
+      });
+      hasTrackedShipperStartRef.current = true;
+    }
+    setCheckout(true);
+  };
+
+  const openReceiverModal = () => {
+    if (!hasTrackedConsigneeStartRef.current) {
+      trackConsigneeFilledStarted({
+        sourceCountry: values?.sourceCountry,
+        destinationCountry: values?.destinationCountry,
+      });
+      hasTrackedConsigneeStartRef.current = true;
+    }
+    setReceiver(true);
+  };
+
   return (
     <>
       <MyButton
         disabled={!canContinue}
-        onClick={() => (filledReceiverDetails ? setCheckout(true) : setReceiver(true))}
+        onClick={() => (filledReceiverDetails ? openCheckoutModal() : openReceiverModal())}
         name="Continue"
         color="default"
       />
@@ -382,7 +438,19 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
               />
               <PickupDetailsForm hidePackageDetails />
             </div>
-            <MyButton name={"Confirm"} onClick={() => handleSubmit()} htmlType={"submit"} />
+            <MyButton
+              name={"Confirm"}
+              onClick={() => {
+                if (values?.shipper?.name && values?.shipper?.phone && values?.shipper?.address) {
+                  trackShipperFilled({
+                    sourceCountry: values?.sourceCountry,
+                    destinationCountry: values?.destinationCountry,
+                  });
+                }
+                handleSubmit();
+              }}
+              htmlType={"submit"}
+            />
           </div>
         </MyModal>
       )}
@@ -395,8 +463,12 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
               name={"Continue"}
               htmlType={"button"}
               onClick={() => {
+                trackConsigneeFilled({
+                  sourceCountry: values?.sourceCountry,
+                  destinationCountry: values?.destinationCountry,
+                });
                 setReceiver(false);
-                setCheckout(true);
+                openCheckoutModal();
               }}
             />
           </div>
@@ -409,11 +481,16 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
 function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSearch?: any }) {
   const { getBiddingHandler } = useContext(OrderContext);
   const { values } = useFormikContext<IUserPackageOrderPayload>();
+  const { trackOrderFlowStarted } = useHyreAnalytics();
 
   const weight = values?.itemsCustomer?.[0]?.weight;
 
   const onSearch = async () => {
     if (!weight || weight <= 0) return;
+    trackOrderFlowStarted({
+      sourceCountry: values?.sourceCountry,
+      destinationCountry: values?.destinationCountry,
+    });
     setSearch(true);
     await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
   };
