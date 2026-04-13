@@ -1,11 +1,10 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { EmptyMessageComponent, MyButton, MyInput } from "components";
+import { EmptyMessageComponent, LoadingAnimation, MyButton, MyInput } from "components";
 import { OrderContext, useAppContext } from "context";
 import { AppIconType, PackageStatusEnum, QueryNames, VALID_STATUS_TRANSITIONS } from "interfaces";
 import { Form, Formik } from "formik";
 import { TimelineComponent, VendorAndTripDetailsComponent } from "../components";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Skeleton } from "antd";
 import { PageLinks } from "constant";
 import { capitalizeFirstLetter, getIconsHandler, getPackageStatusColor } from "utils";
 
@@ -133,7 +132,7 @@ function WaybillDetailsPage() {
             </Formik>
           </section>
 
-          <aside className="hidden lg:block">
+          <aside>
             <div className="relative overflow-hidden rounded-lg border border-white/15 bg-white/[0.08] p-5 shadow-2xl shadow-black/20 backdrop-blur">
               <div className="absolute right-0 top-0 h-24 w-28 bg-[#1a9ad5]/20 [clip-path:polygon(35%_0,100%_0,100%_100%,0_100%)]" />
               <div className="relative flex flex-col gap-5">
@@ -210,7 +209,9 @@ function WaybillDetailsPage() {
         {!hasTrackingError && (
           <div className="rounded-lg bg-[#f5f7fb] p-4 text-[#101828] shadow-2xl shadow-black/20 sm:p-5">
             {isWaybillDetailsLoading ? (
-              <Skeleton active />
+              <div className="flex min-h-80 items-center justify-center">
+                <LoadingAnimation />
+              </div>
             ) : !waybillDetails ? (
               <EmptyMessageComponent
                 message={
