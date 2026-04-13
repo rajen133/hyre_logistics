@@ -6,6 +6,7 @@ import Barcode from "react-barcode";
 
 const barcodeCopiesPerParcel = 4;
 const totalBarcodeShownInPerPage = 4;
+const previewScale = 0.5;
 const sheetWidthMm = 277;
 const sheetHeightMm = 190;
 const pagePaddingXmm = 8;
@@ -40,6 +41,7 @@ function BarcodeLabelReport({ order, onClose }: { order: IOrder; onClose: () => 
           background: transparent !important;
           border-radius: 0 !important;
           overflow: visible !important;
+          transform: none !important;
         }
 
         .barcode-page {
@@ -85,9 +87,10 @@ function BarcodeLabelReport({ order, onClose }: { order: IOrder; onClose: () => 
         )
     );
   }, [labels]);
+  const previewHeightMm = labelPages.length * sheetHeightMm * previewScale;
 
   return (
-    <MyModal title={"Barcode"} width={"1180px"} onCancel={() => onClose()}>
+    <MyModal title={"Barcode"} width={"620px"} onCancel={() => onClose()}>
       <div className={"flex flex-col gap-4"}>
         <div className={"flex justify-end"}>
           <MyButton
@@ -105,71 +108,85 @@ function BarcodeLabelReport({ order, onClose }: { order: IOrder; onClose: () => 
             Waybill number is missing. Barcode cannot be generated for this order.
           </div>
         ) : (
-          <div className={"overflow-x-auto rounded-2xl bg-slate-100 p-4 pb-8"}>
-            <div ref={contentRef} className={"barcode-print-root"}>
-              {labelPages.map((page, pageIndex) => (
-                <div
-                  key={pageIndex}
-                  className={"barcode-page box-border bg-white uppercase"}
-                  style={{
-                    padding: `${pagePaddingYmm}mm ${pagePaddingXmm}mm`,
-                    breakBefore: pageIndex === 0 ? "auto" : "page",
-                    pageBreakBefore: pageIndex === 0 ? "auto" : "always",
-                  }}
-                >
+          <div className={"overflow-auto rounded-2xl bg-slate-100 p-4 pb-8"}>
+            <div
+              style={{
+                width: `${sheetWidthMm * previewScale}mm`,
+                height: `${previewHeightMm}mm`,
+              }}
+            >
+              <div
+                ref={contentRef}
+                className={"barcode-print-root"}
+                style={{
+                  transform: `scale(${previewScale})`,
+                  transformOrigin: "top left",
+                }}
+              >
+                {labelPages.map((page, pageIndex) => (
                   <div
-                    className={"grid h-full"}
+                    key={pageIndex}
+                    className={"barcode-page box-border bg-white uppercase"}
                     style={{
-                      gridTemplateColumns: `repeat(2, ${labelWidthMm}mm)`,
-                      gridTemplateRows: `repeat(2, ${labelHeightMm}mm)`,
-                      columnGap: `${labelGapMm}mm`,
-                      rowGap: `${labelGapMm}mm`,
+                      padding: `${pagePaddingYmm}mm ${pagePaddingXmm}mm`,
+                      breakBefore: pageIndex === 0 ? "auto" : "page",
+                      pageBreakBefore: pageIndex === 0 ? "auto" : "always",
                     }}
                   >
-                    {page.map((label) => (
-                      <div
-                        key={label.id}
-                        className={
-                          "relative flex flex-col overflow-hidden border border-black text-center"
-                        }
-                        style={{
-                          width: `${labelWidthMm}mm`,
-                          height: `${labelHeightMm}mm`,
-                          padding: "3mm 3mm 2.5mm",
-                        }}
-                      >
-                        <span
-                          className={"self-end text-5xl font-bold leading-none"}
-                          style={{ marginBottom: "1mm" }}
-                        >
-                          {label.serialNumber}/{label.totalPackages}
-                        </span>
+                    <div
+                      className={"grid h-full"}
+                      style={{
+                        gridTemplateColumns: `repeat(2, ${labelWidthMm}mm)`,
+                        gridTemplateRows: `repeat(2, ${labelHeightMm}mm)`,
+                        columnGap: `${labelGapMm}mm`,
+                        rowGap: `${labelGapMm}mm`,
+                      }}
+                    >
+                      {page.map((label) => (
                         <div
-                          className={"flex w-full flex-1 items-center justify-center"}
-                          style={{ padding: "2mm 0 0mm" }}
-                        >
-                          <Barcode
-                            displayValue={false}
-                            margin={0}
-                            width={3.35}
-                            height={140}
-                            className={"w-full"}
-                            value={wayBillNumber}
-                          />
-                        </div>
-                        <span
+                          key={label.id}
                           className={
-                            "truncate whitespace-nowrap text-5xl font-bold leading-none tracking-[0.2em]"
+                            "relative flex flex-col overflow-hidden border border-black text-center"
                           }
-                          style={{ marginTop: "0.5mm", marginBottom: "1.5mm" }}
+                          style={{
+                            width: `${labelWidthMm}mm`,
+                            height: `${labelHeightMm}mm`,
+                            padding: "3mm 3mm 2.5mm",
+                          }}
                         >
-                          {wayBillNumber}
-                        </span>
-                      </div>
-                    ))}
+                          <span
+                            className={"self-end text-5xl font-bold leading-none"}
+                            style={{ marginBottom: "1mm" }}
+                          >
+                            {label.serialNumber}/{label.totalPackages}
+                          </span>
+                          <div
+                            className={"flex w-full flex-1 items-center justify-center"}
+                            style={{ padding: "2mm 0 0mm" }}
+                          >
+                            <Barcode
+                              displayValue={false}
+                              margin={0}
+                              width={3.35}
+                              height={140}
+                              className={"w-full"}
+                              value={wayBillNumber}
+                            />
+                          </div>
+                          <span
+                            className={
+                              "truncate whitespace-nowrap text-5xl font-bold leading-none tracking-[0.2em]"
+                            }
+                            style={{ marginTop: "0.5mm", marginBottom: "1.5mm" }}
+                          >
+                            {wayBillNumber}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         )}
