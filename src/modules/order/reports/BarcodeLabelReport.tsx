@@ -4,10 +4,57 @@ import { MyButton, MyModal } from "components";
 import { useReactToPrint } from "react-to-print";
 import Barcode from "react-barcode";
 
+const barcodeCopiesPerParcel = 4;
+const totalBarcodeShownInPerPage = 4;
+const sheetWidthMm = 277;
+const sheetHeightMm = 190;
+const pagePaddingXmm = 8;
+const pagePaddingYmm = 8;
+const labelGapMm = 8;
+const labelWidthMm = (sheetWidthMm - pagePaddingXmm * 2 - labelGapMm) / 2;
+const labelHeightMm = (sheetHeightMm - pagePaddingYmm * 2 - labelGapMm) / 2;
+
 function BarcodeLabelReport({ order, onClose }: { order: IOrder; onClose: () => void }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const reactToPrintFn = useReactToPrint({
     contentRef,
+    documentTitle: `Barcode Report | ${order?.wayBillNumber || "Waybill"} | Hyre`,
+    pageStyle: `
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+
+      @media print {
+        html,
+        body {
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: visible !important;
+        }
+
+        .barcode-print-root {
+          width: ${sheetWidthMm}mm !important;
+          margin: 0 auto !important;
+          padding: 0 !important;
+          background: transparent !important;
+          border-radius: 0 !important;
+          overflow: visible !important;
+        }
+
+        .barcode-page {
+          width: ${sheetWidthMm}mm !important;
+          height: ${sheetHeightMm}mm !important;
+          box-sizing: border-box !important;
+          break-inside: avoid;
+          page-break-inside: avoid;
+          overflow: hidden;
+          margin: 0 auto !important;
+          box-shadow: none !important;
+        }
+
+      }
+    `,
   });
   const wayBillNumber = order?.wayBillNumber;
 
@@ -20,23 +67,27 @@ function BarcodeLabelReport({ order, onClose }: { order: IOrder; onClose: () => 
     return packages.flatMap((item, index) => {
       const serialNumber = item.serialNumber || index + 1;
 
-      return Array.from({ length: 4 }, (_, repeatIndex) => ({
+      return Array.from({ length: barcodeCopiesPerParcel }, (_, repeatIndex) => ({
         id: `${serialNumber}-${repeatIndex}`,
-        label: `${serialNumber}/${totalPackages}`,
+        serialNumber,
+        totalPackages,
       }));
     });
   }, [order?.itemsVendor, order?.serialNumber]);
 
   const labelPages = useMemo(() => {
-    const labelsPerPage = 10;
-
-    return Array.from({ length: Math.ceil(labels.length / labelsPerPage) }, (_, pageIndex) =>
-      labels.slice(pageIndex * labelsPerPage, (pageIndex + 1) * labelsPerPage)
+    return Array.from(
+      { length: Math.ceil(labels.length / totalBarcodeShownInPerPage) },
+      (_, pageIndex) =>
+        labels.slice(
+          pageIndex * totalBarcodeShownInPerPage,
+          (pageIndex + 1) * totalBarcodeShownInPerPage
+        )
     );
   }, [labels]);
 
   return (
-    <MyModal title={"Barcode"} width={"700px"} onCancel={() => onClose()}>
+    <MyModal title={"Barcode"} width={"1180px"} onCancel={() => onClose()}>
       <div className={"flex flex-col gap-4"}>
         <div className={"flex justify-end"}>
           <MyButton
@@ -54,43 +105,72 @@ function BarcodeLabelReport({ order, onClose }: { order: IOrder; onClose: () => 
             Waybill number is missing. Barcode cannot be generated for this order.
           </div>
         ) : (
-          <div ref={contentRef}>
-            {labelPages.map((page, pageIndex) => (
-              <React.Fragment key={pageIndex}>
+          <div className={"overflow-x-auto rounded-2xl bg-slate-100 p-4 pb-8"}>
+            <div ref={contentRef} className={"barcode-print-root"}>
+              {labelPages.map((page, pageIndex) => (
                 <div
-                  className={
-                    "mx-auto box-border w-[210mm] max-w-full bg-white px-[12mm] py-[12mm] uppercase"
-                  }
+                  key={pageIndex}
+                  className={"barcode-page box-border bg-white uppercase"}
+                  style={{
+                    padding: `${pagePaddingYmm}mm ${pagePaddingXmm}mm`,
+                    breakBefore: pageIndex === 0 ? "auto" : "page",
+                    pageBreakBefore: pageIndex === 0 ? "auto" : "always",
+                  }}
                 >
-                  <div className={"grid grid-cols-2 gap-x-[8mm] gap-y-[6mm]"}>
+                  <div
+                    className={"grid h-full"}
+                    style={{
+                      gridTemplateColumns: `repeat(2, ${labelWidthMm}mm)`,
+                      gridTemplateRows: `repeat(2, ${labelHeightMm}mm)`,
+                      columnGap: `${labelGapMm}mm`,
+                      rowGap: `${labelGapMm}mm`,
+                    }}
+                  >
                     {page.map((label) => (
                       <div
                         key={label.id}
-                        className={"flex h-[43mm] flex-col border border-black p-1 text-center"}
+                        className={
+                          "relative flex flex-col overflow-hidden border border-black text-center"
+                        }
+                        style={{
+                          width: `${labelWidthMm}mm`,
+                          height: `${labelHeightMm}mm`,
+                          padding: "3mm 3mm 2.5mm",
+                        }}
                       >
-                        <span className={"mb-2 self-end pr-1 text-base font-bold leading-none"}>
-                          {label.label}
+                        <span
+                          className={"self-end text-5xl font-bold leading-none"}
+                          style={{ marginBottom: "1mm" }}
+                        >
+                          {label.serialNumber}/{label.totalPackages}
                         </span>
-                        <div className={"flex w-full flex-1 items-center justify-center"}>
+                        <div
+                          className={"flex w-full flex-1 items-center justify-center"}
+                          style={{ padding: "2mm 0 0mm" }}
+                        >
                           <Barcode
                             displayValue={false}
                             margin={0}
-                            width={1.8}
-                            height={70}
-                            className={"max-h-[80px] w-full"}
+                            width={3.35}
+                            height={140}
+                            className={"w-full"}
                             value={wayBillNumber}
                           />
                         </div>
-                        <span className={"mt-3 text-sm font-semibold leading-none"}>
+                        <span
+                          className={
+                            "truncate whitespace-nowrap text-5xl font-bold leading-none tracking-[0.2em]"
+                          }
+                          style={{ marginTop: "0.5mm", marginBottom: "1.5mm" }}
+                        >
                           {wayBillNumber}
                         </span>
                       </div>
                     ))}
                   </div>
                 </div>
-                {pageIndex + 1 < labelPages.length && <div className={"page-break"} />}
-              </React.Fragment>
-            ))}
+              ))}
+            </div>
           </div>
         )}
       </div>
