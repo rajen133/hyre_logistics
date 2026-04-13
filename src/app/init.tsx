@@ -84,7 +84,7 @@ function Init({ children }) {
   return (
     <>
       {children}
-      {(isLoading || isAuthenticating) && <MyLoader />}
+      {!isPublicOrderTrackPage && (isLoading || isAuthenticating) && <MyLoader />}
       <MessagePopUp />
     </>
   );
