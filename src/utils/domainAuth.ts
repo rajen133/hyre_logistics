@@ -22,6 +22,7 @@ const ACCESS_COOKIE_NAME = "hyre_at";
 const REFRESH_COOKIE_NAME = "hyre_rt";
 const CSRF_COOKIE_NAME = "hyre_csrf";
 const VENDOR_SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
+const RESERVED_SUBDOMAINS = new Set(["admin", "app", "api", "backend", "www"]);
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1"]);
 
 type AuthModePolicy = {
@@ -145,6 +146,7 @@ const getHostContextFromHostname = (hostname?: string): DomainHostContext => {
 
   if (subdomain === "admin") return { mode: "admin" };
   if (subdomain === "app") return { mode: "app" };
+  if (RESERVED_SUBDOMAINS.has(subdomain)) return { mode: "unknown" };
   if (VENDOR_SLUG_REGEX.test(subdomain)) return { mode: "vendor", slug: subdomain };
 
   return { mode: "unknown" };
