@@ -53,6 +53,7 @@ export enum AppIconType {
   COURIER_RATE = "COURIER_RATE",
   HUME = "HUME",
   APPS = "APPS",
+  BARCODE = "BARCODE",
 }
 
 export enum QueryNames {

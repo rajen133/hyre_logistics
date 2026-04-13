@@ -1,7 +1,7 @@
 import { AppIconType } from "interfaces";
 import { Bs0Circle, BsThreeDotsVertical } from "react-icons/bs";
 import type { IconType } from "react-icons";
-import { LuBox, LuDownload } from "react-icons/lu";
+import { LuBarcode, LuBox, LuDownload } from "react-icons/lu";
 import {
   RiApps2Fill,
   RiChat2Line,
@@ -98,6 +98,8 @@ export function getIconsHandler(iconType: AppIconType): IconType {
       return RiChat2Line;
     case AppIconType.APPS:
       return RiGridFill;
+    case AppIconType.BARCODE:
+      return LuBarcode;
     case AppIconType.DELIVERY_TYPE:
       return MdOutlineDeliveryDining;
     case AppIconType.NOTIFICATION:
