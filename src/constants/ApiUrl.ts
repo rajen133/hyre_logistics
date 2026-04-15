@@ -23,6 +23,7 @@ export default {
     contactLists: "/api/v2/hume/contact-lists",
     contactListDetails: (id: string) => `/api/v2/hume/contact-lists/${id}`,
     contactListDelete: (id: string) => `/api/v2/hume/contact-lists/${id}`,
+    contactListCreate: "/api/v2/hume/contact-lists",
     contacts: "/api/v2/hume/contacts",
     contactDetails: (id: string) => `/api/v2/hume/contacts/${id}`,
     contactDelete: (id: string) => `/api/v2/hume/contacts/${id}`,
@@ -32,6 +33,9 @@ export default {
     actionMappings: "/api/v2/hume/action-mappings",
     actionMappingDetails: (id: string) => `/api/v2/hume/action-mappings/${id}`,
     actionMappingDelete: (id: string) => `/api/v2/hume/action-mappings/${id}`,
+    senderAddresses: "/api/v2/hume/sender-addresses",
+    senderAddressDetails: (id: string) => `/api/v2/hume/sender-addresses/${id}`,
+    senderAddressDelete: (id: string) => `/api/v2/hume/sender-addresses/${id}`,
   },
   deliveryType: {
     get_lists: "/api/v1/delivery-type/",
@@ -39,7 +43,7 @@ export default {
     post_save: "/api/v1/delivery-type/",
     put_update: "/api/v1/delivery-type/",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/delivery-type/toggle-visibility/${id}/${status}`,
+      `/api/v1/delivery-type/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/delivery-type/delete/${id}`,
   },
   file: {
@@ -60,7 +64,7 @@ export default {
     post_save: "/api/v1/user/",
     put_update: "/api/v1/user/",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/user/toggle-visibility/${id}/${status}`,
+      `/api/v1/user/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/user/delete/${id}`,
   },
   customers: {
@@ -73,7 +77,7 @@ export default {
     post_save: "/api/v1/badge/",
     put_update: "/api/v1/badge/",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/badge/toggle-visibility/${id}/${status}`,
+      `/api/v1/badge/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/badge/delete/${id}`,
   },
   carrier: {
@@ -82,7 +86,7 @@ export default {
     post_save: "/api/v1/carrier/",
     put_update: "/api/v1/carrier/",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/carrier/toggle-visibility/${id}/${status}`,
+      `/api/v1/carrier/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/carrier/delete/${id}`,
   },
   vendor: {
@@ -94,7 +98,7 @@ export default {
     put_update: "/api/v1/vendor/",
     put_updateDomain: (id: string) => `/api/v1/vendor/domain/${id}`,
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/vendor/toggle-visibility/${id}/${status}`,
+      `/api/v1/vendor/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/vendor/delete/${id}`,
   },
   consignee: {
@@ -103,7 +107,7 @@ export default {
     post_save: "/api/v1/consignee",
     put_update: "/api/v1/consignee",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/consignee/toggle-visibility/${id}/${status}`,
+      `/api/v1/consignee/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/consignee/delete/${id}`,
   },
   commodity: {
@@ -112,7 +116,7 @@ export default {
     post_save: "/api/v1/commodity",
     put_update: "/api/v1/commodity",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/commodity/toggle-visibility/${id}/${status}`,
+      `/api/v1/commodity/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/commodity/delete/${id}`,
   },
   deliveryLocation: {
@@ -141,7 +145,7 @@ export default {
     post_save: "/api/v1/coupon",
     put_update: "/api/v1/coupon",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/coupon/toggle-visibility/${id}/${status}`,
+      `/api/v1/coupon/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/coupon/delete/${id}`,
   },
   courierRate: {
@@ -151,7 +155,7 @@ export default {
     post_clone: "/api/v1/courier-rate/clone",
     put_update: "/api/v1/courier-rate/",
     put_toggleVisibility: (id: string, status: boolean) =>
-      `/api/v1/courier-rate/toggle-visibility/${id}/${status}`,
+      `/api/v1/courier-rate/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/courier-rate/delete/${id}`,
     get_restrictedItems: (id: string) => `/api/v1/courier-rate/${id}/restricted-items`,
   },

@@ -236,11 +236,13 @@ function TemplateListPage() {
                   resetPagination();
                 }
               }}
-              onSearch={(value) => {
-                setSearch(value || "");
+              onPressEnter={() => {
+                setSearch(searchInput || "");
                 resetPagination();
               }}
-              className="max-w-md"
+              className="w-full max-w-md"
+              allowClear
+              size="large"
             />
           </div>
         </Card>

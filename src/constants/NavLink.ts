@@ -160,11 +160,11 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.USER,
     icon: AppIconType.REFERRAL,
   },
-  // {
-  //   name: "Apps",
-  //   path: PageLinks.apps.root,
-  //   icon: AppIconType.APPS,
-  //   showInMenu: false,
-  //   canAccessBy: UserType.HYRE,
-  // },
+  {
+    name: "Apps",
+    path: PageLinks.apps.root,
+    icon: AppIconType.APPS,
+    showInMenu: true,
+    canAccessBy: UserType.HYRE,
+  },
 ];

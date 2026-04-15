@@ -7,9 +7,14 @@ import { lazy } from "react";
 
 const CampaignCreatePage = lazy(() => import("./pages/CampaignCreatePage"));
 const CampaignListPage = lazy(() => import("./pages/CampaignListPage"));
+const ContactListCreatePage = lazy(() => import("./pages/ContactListCreatePage"));
+const ContactListDetailPage = lazy(() => import("./pages/ContactListDetailPage"));
+const ContactListPage = lazy(() => import("./pages/ContactListPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 const SenderAddressPage = lazy(() => import("./pages/SenderAddressPage"));
+const SegmentCreatePage = lazy(() => import("./pages/SegmentCreatePage"));
+const SegmentDetailPage = lazy(() => import("./pages/SegmentDetailPage"));
 const TemplateCreatePage = lazy(() => import("./pages/TemplateCreatePage"));
 const TemplateEditPage = lazy(() => import("./pages/TemplateEditPage"));
 const TemplateListPage = lazy(() => import("./pages/TemplateListPage"));
@@ -98,6 +103,62 @@ function Index() {
         element={
           <PageTransition transactionType={"slideRightFade"}>
             <TemplateDetailPage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="contact-lists/create"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ContactListCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="contact-lists/:id/edit"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ContactListCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="contact-lists/:listId/segments/create"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <SegmentCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="contact-lists/:listId/segments/:segmentId/edit"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <SegmentCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="contact-lists/:listId/segments/:segmentId"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <SegmentDetailPage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="contact-lists/:id"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ContactListDetailPage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="contact-lists"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ContactListPage />
           </PageTransition>
         }
       />

@@ -87,6 +87,12 @@ export const PageTitles = {
 
   // HUME
   [PageLinks.hume.dashboard]: "HUME Dashboard | Hyre",
+  [PageLinks.hume.contactLists]: "Contact Lists | HUME | Hyre",
+  [PageLinks.hume.contactListCreate]: "Create Contact List | HUME | Hyre",
+  "/apps/hume/contact-lists/:id": "Contact List Detail | HUME | Hyre",
+  "/apps/hume/contact-lists/:id/edit": "Edit Contact List | HUME | Hyre",
+  "/apps/hume/contact-lists/:id/segments/create": "Create Segment | HUME | Hyre",
+  "/apps/hume/contact-lists/:listId/segments/:segmentId": "Segment Detail | HUME | Hyre",
   [PageLinks.hume.campaign]: "Campaigns | HUME | Hyre",
   [PageLinks.hume.campaignCreate]: "Create Campaign | HUME | Hyre",
   [PageLinks.hume.actions]: "Actions | HUME | Hyre",

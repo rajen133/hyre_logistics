@@ -112,6 +112,15 @@ export const PageLinks = {
   hume: {
     root: "/apps/hume",
     dashboard: "/apps/hume/dashboard",
+    contactLists: "/apps/hume/contact-lists",
+    contactListCreate: "/apps/hume/contact-lists/create",
+    contactListDetail: (id: string) => `/apps/hume/contact-lists/${id}`,
+    contactListEdit: (id: string) => `/apps/hume/contact-lists/${id}/edit`,
+    contactListSegmentCreate: (id: string) => `/apps/hume/contact-lists/${id}/segments/create`,
+    contactListSegmentEdit: (listId: string, segmentId: string) =>
+      `/apps/hume/contact-lists/${listId}/segments/${segmentId}/edit`,
+    contactListSegmentDetail: (listId: string, segmentId: string) =>
+      `/apps/hume/contact-lists/${listId}/segments/${segmentId}`,
     campaign: "/apps/hume/campaign",
     campaignCreate: "/apps/hume/campaign/create",
     actions: "/apps/hume/actions",
