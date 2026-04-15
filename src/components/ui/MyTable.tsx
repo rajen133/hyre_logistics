@@ -58,7 +58,7 @@ function MyTable({
               onClick: () => onRowClick(data, index),
             };
           }}
-          scroll={virtual && { x: 2000, y: 400 }}
+          scroll={virtual ? { x: "max-content", y: 400 } : undefined}
           showHeader={!hideHeader}
           loading={isLoading}
           columns={columnsWithSerialNumber}

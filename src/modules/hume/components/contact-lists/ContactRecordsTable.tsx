@@ -1,12 +1,7 @@
 import React, { useMemo } from "react";
 import { MyTable } from "components";
 import { HumeContact, HumeContactListField } from "interfaces";
-import {
-  CONTACT_LIST_SYSTEM_FIELDS,
-  formatContactValue,
-  getContactValue,
-  humanize,
-} from "../../utils/contactList";
+import { formatContactValue, getContactFieldValue } from "../../utils/contactList";
 
 interface Props {
   contacts: HumeContact[];
@@ -31,26 +26,16 @@ function ContactRecordsTable({
   rowActions,
 }: Props) {
   const columns = useMemo(() => {
-    const baseColumns = CONTACT_LIST_SYSTEM_FIELDS.map((key) => ({
-      title: humanize(key),
-      dataIndex: key,
+    const fieldColumns = fields.map((field) => ({
+      title: field.label,
+      dataIndex: field.key,
+      minWidth: 180,
       render: (_value: unknown, record: HumeContact) =>
-        formatContactValue(getContactValue(record, key)),
+        formatContactValue(getContactFieldValue(record, field)),
     }));
 
-    const templateColumns = fields
-      .filter((field) => !CONTACT_LIST_SYSTEM_FIELDS.includes(field.key))
-      .slice(0, 4)
-      .map((field) => ({
-        title: field.label,
-        dataIndex: field.key,
-        render: (_value: unknown, record: HumeContact) =>
-          formatContactValue(getContactValue(record, field.key)),
-      }));
-
     return [
-      ...baseColumns,
-      ...templateColumns,
+      ...fieldColumns,
       ...(isSeedList
         ? []
         : [
@@ -67,6 +52,7 @@ function ContactRecordsTable({
     <MyTable
       isLoading={isLoading}
       showSerialNumber
+      virtual={columns.length > 8}
       columns={columns}
       data={contacts}
       pagination={pagination}

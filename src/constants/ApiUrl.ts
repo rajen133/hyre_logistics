@@ -25,6 +25,7 @@ export default {
     contactListDelete: (id: string) => `/api/v2/hume/contact-lists/${id}`,
     contactListCreate: "/api/v2/hume/contact-lists",
     contacts: "/api/v2/hume/contacts",
+    contactsPreview: "/api/v2/hume/contacts/preview",
     contactDetails: (id: string) => `/api/v2/hume/contacts/${id}`,
     contactDelete: (id: string) => `/api/v2/hume/contacts/${id}`,
     messages: "/api/v2/hume/messages",
