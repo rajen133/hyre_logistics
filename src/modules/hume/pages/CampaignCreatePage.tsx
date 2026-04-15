@@ -22,7 +22,6 @@ type SectionKey = "typeChannel" | "content" | "template" | "audience" | "schedul
 type HumeActionMapping = {
   action?: string;
   channel?: HumeCampaign["channel"];
-  sendTo?: HumeCampaign["sendTo"];
   templateCode?: string;
 };
 
@@ -352,7 +351,6 @@ function CampaignCreatePage() {
                           ...prev,
                           action: value,
                           channel: mapping?.channel || prev.channel,
-                          sendTo: mapping?.sendTo || prev.sendTo,
                           templateCode: mapping?.templateCode || prev.templateCode,
                           senderFrom:
                             mapping?.channel && mapping.channel !== prev.channel

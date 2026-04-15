@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Card, Input, Select, Skeleton, Tag } from "antd";
+import { Card, Input, Select, Skeleton } from "antd";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -54,13 +54,14 @@ function ActionsListPage() {
   const rows = useMemo(() => {
     return actions.map((item) => ({
       _id: item._id,
+      name: item.name || "—",
       action: item.action || "—",
       channel: item.channel || "—",
-      sendTo: item.sendTo || "—",
       templateCode: item.templateCode || "—",
       service: item.service || "—",
       entityType: item.entityType || "—",
-      status: item.status || "active",
+      contactListId: item.contactListId || "—",
+      segmentId: item.segmentId || "—",
     }));
   }, [actions]);
 
@@ -69,18 +70,13 @@ function ActionsListPage() {
   }, [rows, filters.channel]);
 
   const columns = [
+    { title: "Name", dataIndex: "name" },
     { title: "Action", dataIndex: "action" },
     { title: "Service", dataIndex: "service" },
     { title: "Entity", dataIndex: "entityType" },
-    {
-      title: "Status",
-      dataIndex: "status",
-      render: (value: string) => (
-        <Tag color={value === "archived" ? "default" : "green"}>{value || "active"}</Tag>
-      ),
-    },
     { title: "Channel", dataIndex: "channel" },
-    { title: "Send To", dataIndex: "sendTo" },
+    { title: "Contact List", dataIndex: "contactListId" },
+    { title: "Segment", dataIndex: "segmentId" },
     { title: "Template", dataIndex: "templateCode" },
     {
       title: "Actions",

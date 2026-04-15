@@ -1,4 +1,4 @@
-import { LinkOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import { ArrowRightOutlined, InfoCircleOutlined } from "@ant-design/icons";
 import { Alert, Card, Form, Input, Select, Skeleton, Tooltip } from "antd";
 import React, { useEffect, useMemo, useState } from "react";
 import { MyButton, PageTemplate } from "components";
@@ -9,44 +9,42 @@ import {
   HumeActionEntityTypeActionMap,
   HumeActionEntityTypeEnum,
   HumeActionEntityTypeOptions,
+  HumeActionEntityTypeServiceMap,
   HumeActionEnum,
   HumeActionMapping,
-  HumeActionMappingStatusEnum,
+  HumeActionSourceOptionsByEntityType,
+  HumeActionSourcePathMap,
   HumeActionOptionsByEntityType,
   HumeContactList,
-  HumeSegment,
   HumeService,
   HumeTemplate,
-  HumeSendTo,
+  HumeTemplateField,
   SenderAddress,
 } from "interfaces";
 import { useParams } from "react-router-dom";
-import {
-  HUME_CHANNEL_OPTIONS,
-  HUME_SEND_TO_OPTIONS,
-  HUME_SERVICE_OPTIONS,
-} from "../constants/humeOptions";
+import { HUME_CHANNEL_OPTIONS, HUME_SERVICE_OPTIONS } from "../constants/humeOptions";
 import { unwrapPaginatedApiData } from "../utils/contactList";
 
 const { getApi, postApi } = Api();
 
+type ActionBindingRow = {
+  defaultValue?: string;
+  key: string;
+  sourcePath?: string;
+  templateField: string;
+};
+
 type ActionFormValues = {
   action: HumeActionEnum;
   channel: HumeTemplate["channel"];
-  contactListId?: string;
+  contactListId: string;
   entityType: HumeActionEntityTypeEnum;
-  eventType?: string;
-  recipientPath?: string;
+  name: string;
+  segmentId?: string;
   senderAddress?: string;
   service: HumeService;
-  segmentId?: string;
-  sendTo: HumeSendTo;
-  sourceService?: string;
-  status: HumeActionMappingStatusEnum;
   templateCode: string;
 };
-
-type SelectOption = { label: React.ReactNode; value: string };
 
 function unwrapList<T>(response: unknown): T[] {
   const payload =
@@ -83,21 +81,15 @@ function openInNewTab(url: string) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
-function labelWithHint(label: string, hint: string) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span>{label}</span>
-      <Tooltip title={hint}>
-        <InfoCircleOutlined className="text-gray-400" />
-      </Tooltip>
-    </span>
-  );
-}
-
-function fieldHeader(label: string, hint: string, peek?: { label: string; onClick: () => void }) {
+function fieldLabel(label: string, hint: string, peek?: { label: string; onClick: () => void }) {
   return (
     <div className="flex items-center justify-between gap-2">
-      {labelWithHint(label, hint)}
+      <span className="inline-flex items-center gap-2">
+        <span>{label}</span>
+        <Tooltip title={hint}>
+          <InfoCircleOutlined className="text-gray-400" />
+        </Tooltip>
+      </span>
       {peek ? (
         <Tooltip title={peek.label}>
           <button
@@ -105,12 +97,27 @@ function fieldHeader(label: string, hint: string, peek?: { label: string; onClic
             onClick={peek.onClick}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
           >
-            <LinkOutlined />
+            <ArrowRightOutlined style={{ transform: "rotate(-45deg)" }} />
           </button>
         </Tooltip>
       ) : null}
     </div>
   );
+}
+
+function buildBindingRows(
+  fields: HumeTemplateField[],
+  existing: ActionBindingRow[]
+): ActionBindingRow[] {
+  return fields.map((field) => {
+    const match = existing.find((item) => item.templateField === field.key);
+    return {
+      key: field.key,
+      templateField: field.key,
+      sourcePath: match?.sourcePath,
+      defaultValue: match?.defaultValue,
+    };
+  });
 }
 
 function ActionsCreatePage() {
@@ -124,76 +131,95 @@ function ActionsCreatePage() {
   const [templates, setTemplates] = useState<HumeTemplate[]>([]);
   const [senderAddresses, setSenderAddresses] = useState<SenderAddress[]>([]);
   const [contactLists, setContactLists] = useState<HumeContactList[]>([]);
-  const [segments, setSegments] = useState<HumeSegment[]>([]);
+  const [segments, setSegments] = useState<Array<{ _id: string; name?: string }>>([]);
+  const [bindingRows, setBindingRows] = useState<ActionBindingRow[]>([]);
+
   const selectedEntityType = Form.useWatch("entityType", form) as
     | HumeActionEntityTypeEnum
     | undefined;
   const selectedChannel = Form.useWatch("channel", form) as HumeTemplate["channel"] | undefined;
-  const selectedSendTo = Form.useWatch("sendTo", form) as HumeSendTo | undefined;
-  const selectedContactListId = Form.useWatch("contactListId", form) as string | undefined;
   const selectedTemplateCode = Form.useWatch("templateCode", form) as string | undefined;
+  const selectedContactListId = Form.useWatch("contactListId", form) as string | undefined;
+  const selectedSenderAddressValue = Form.useWatch("senderAddress", form) as string | undefined;
 
-  const selectedTemplate = useMemo(() => {
-    return templates.find((template) => template.templateCode === selectedTemplateCode);
-  }, [selectedTemplateCode, templates]);
+  const selectedTemplate = useMemo(
+    () => templates.find((template) => template.templateCode === selectedTemplateCode),
+    [selectedTemplateCode, templates]
+  );
+
+  const selectedContactList = useMemo(
+    () => contactLists.find((list) => list._id === selectedContactListId),
+    [contactLists, selectedContactListId]
+  );
+
+  const selectedSenderAddress = useMemo(
+    () => senderAddresses.find((sender) => sender.address === selectedSenderAddressValue),
+    [selectedSenderAddressValue, senderAddresses]
+  );
 
   const actionOptions = useMemo(() => {
     if (!selectedEntityType) return [];
     return (HumeActionOptionsByEntityType[selectedEntityType] || []).map((action) => ({
-      label: (
-        <div className="flex flex-col">
-          <span>{action.label}</span>
-          <span className="text-[11px] text-gray-400">{action.description}</span>
-        </div>
-      ),
-      title: action.description,
+      description: action.description,
+      label: action.label,
       value: action.value,
     }));
   }, [selectedEntityType]);
 
-  const channelFilteredTemplates = useMemo(() => {
-    return templates.filter((template) =>
-      selectedChannel ? template.channel === selectedChannel : true
-    );
+  const serviceOptions = useMemo(() => {
+    if (!selectedEntityType) return HUME_SERVICE_OPTIONS;
+    const allowed = new Set(HumeActionEntityTypeServiceMap[selectedEntityType] || []);
+    return HUME_SERVICE_OPTIONS.filter((option) => allowed.has(option.value as HumeService));
+  }, [selectedEntityType]);
+
+  const templateOptions = useMemo(() => {
+    return templates
+      .filter((template) => (selectedChannel ? template.channel === selectedChannel : true))
+      .filter((template) => template.status === "active" || template.isActive)
+      .map((template) => ({
+        label: `${template.name || template.templateCode} (${template.templateCode})`,
+        value: template.templateCode,
+      }));
   }, [selectedChannel, templates]);
 
-  const channelFilteredSenderAddresses = useMemo(() => {
-    return senderAddresses.filter((sender) =>
-      selectedChannel ? sender.channel === selectedChannel : true
-    );
-  }, [selectedChannel, senderAddresses]);
-
-  const contactListOptions = useMemo<SelectOption[]>(() => {
-    return contactLists.map((contactList) => ({
-      label: contactList.name ? `${contactList.name}` : contactList._id,
-      value: contactList._id,
-    }));
-  }, [contactLists]);
-
-  const segmentOptions = useMemo<SelectOption[]>(() => {
-    return segments.map((segment) => ({
-      label: segment.name ? `${segment.name}` : segment._id,
-      value: segment._id,
-    }));
-  }, [segments]);
-
-  const sendToOptions = useMemo(
+  const contactListOptions = useMemo(
     () =>
-      HUME_SEND_TO_OPTIONS.map((option) => {
-        const labelMap: Record<string, string> = {
-          vendor: "Vendor contact list",
-          receiver: "Receiver contact list",
-          shipper: "Shipper contact list",
-          customer: "Customer contact list",
-          custom: "Custom recipient",
-        };
-        return {
-          label: labelMap[option.value] || option.label,
-          value: option.value,
-        };
-      }),
-    []
+      contactLists.map((contactList) => ({
+        label: (
+          <div className="flex items-center justify-between gap-2">
+            <span>{contactList.name}</span>
+            {contactList.isSeed ? <span className="text-[11px] text-gray-400">Seeded</span> : null}
+          </div>
+        ),
+        value: contactList._id,
+      })),
+    [contactLists]
   );
+
+  const segmentOptions = useMemo(
+    () =>
+      segments.map((segment) => ({
+        label: segment.name || segment._id,
+        value: segment._id,
+      })),
+    [segments]
+  );
+
+  const sourceOptions = useMemo(() => {
+    if (!selectedEntityType) return [];
+    return HumeActionSourceOptionsByEntityType[selectedEntityType] || [];
+  }, [selectedEntityType]);
+
+  const loadLookups = async () => {
+    const [templateRes, senderRes, contactRes] = await Promise.all([
+      getApi(ApiUrl.hume.templates),
+      getApi(ApiUrl.hume.senderAddresses, { activeOnly: true }),
+      getApi(ApiUrl.hume.contactLists, { activeOnly: true, filterType: "all" }),
+    ]);
+    setTemplates(unwrapList<HumeTemplate>(templateRes));
+    setSenderAddresses(unwrapPaginatedApiData<SenderAddress>(senderRes).docs);
+    setContactLists(unwrapList<HumeContactList>(contactRes));
+  };
 
   const loadSegments = async (contactListId?: string) => {
     if (!contactListId) {
@@ -202,22 +228,11 @@ function ActionsCreatePage() {
     }
     try {
       const res = await getApi(ApiUrl.hume.segments, { contactListId });
-      const data = unwrapPaginatedApiData<HumeSegment>(res);
+      const data = unwrapPaginatedApiData<{ _id: string; name?: string }>(res);
       setSegments(data.docs);
     } catch {
       setSegments([]);
     }
-  };
-
-  const loadLookups = async () => {
-    const [templateRes, senderRes, contactRes] = await Promise.all([
-      getApi(ApiUrl.hume.templates),
-      getApi(ApiUrl.hume.senderAddresses, { activeOnly: true }),
-      getApi(ApiUrl.hume.contactLists),
-    ]);
-    setTemplates(unwrapList<HumeTemplate>(templateRes));
-    setSenderAddresses(unwrapPaginatedApiData<SenderAddress>(senderRes).docs);
-    setContactLists(unwrapList<HumeContactList>(contactRes));
   };
 
   const loadMapping = async (id: string) => {
@@ -229,17 +244,21 @@ function ActionsCreatePage() {
       channel: mapping.channel,
       contactListId: mapping.contactListId,
       entityType: mapping.entityType,
-      eventType: mapping.eventType,
-      recipientPath: mapping.recipientPath,
+      name: mapping.name,
       senderAddress: mapping.senderAddress,
       service: mapping.service,
       segmentId: mapping.segmentId,
-      sendTo: mapping.sendTo,
-      sourceService: mapping.sourceService,
-      status: mapping.status || HumeActionMappingStatusEnum.ACTIVE,
       templateCode: mapping.templateCode,
     });
     await loadSegments(mapping.contactListId);
+    setBindingRows(
+      (mapping.variableBindings || []).map((binding) => ({
+        key: binding.templateField,
+        templateField: binding.templateField,
+        sourcePath: binding.sourcePath,
+        defaultValue: binding.defaultValue ? String(binding.defaultValue) : undefined,
+      }))
+    );
   };
 
   useEffect(() => {
@@ -251,12 +270,11 @@ function ActionsCreatePage() {
           await loadMapping(mappingId);
         } else {
           form.setFieldsValue({
-            service: "HYRE",
-            status: HumeActionMappingStatusEnum.ACTIVE,
+            channel: "email",
           });
         }
       } catch (error) {
-        setInfoMessage(getErrorMessage(error, "Failed to load action mapping form."));
+        setInfoMessage(getErrorMessage(error, "Failed to load action form."));
       } finally {
         setIsLoading(false);
       }
@@ -275,55 +293,92 @@ function ActionsCreatePage() {
     ) {
       form.setFieldValue("action", undefined);
     }
+    const allowedServices = HumeActionEntityTypeServiceMap[selectedEntityType] || [];
+    const currentService = form.getFieldValue("service") as HumeService | undefined;
+    if (currentService && !allowedServices.includes(currentService)) {
+      form.setFieldValue("service", allowedServices[0]);
+    } else if (!currentService && allowedServices[0]) {
+      form.setFieldValue("service", allowedServices[0]);
+    }
   }, [form, selectedEntityType]);
 
   useEffect(() => {
-    if (!selectedChannel) return;
     const currentTemplateCode = form.getFieldValue("templateCode") as string | undefined;
     if (!currentTemplateCode) return;
     const currentTemplate = templates.find(
       (template) => template.templateCode === currentTemplateCode
     );
-    if (currentTemplate && currentTemplate.channel !== selectedChannel) {
+    if (currentTemplate && selectedChannel && currentTemplate.channel !== selectedChannel) {
       form.setFieldValue("templateCode", undefined);
+      setBindingRows([]);
     }
   }, [form, selectedChannel, templates]);
 
   useEffect(() => {
-    if (!selectedSendTo || selectedSendTo === "custom") {
-      form.setFieldValue("contactListId", undefined);
-      form.setFieldValue("segmentId", undefined);
-      setSegments([]);
+    if (!selectedTemplate) {
+      setBindingRows([]);
       return;
     }
-    if (selectedContactListId) {
-      void loadSegments(selectedContactListId);
-    } else {
-      setSegments([]);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedContactListId, selectedSendTo]);
+    setBindingRows((prev) => buildBindingRows(selectedTemplate.dynamicFields || [], prev));
+  }, [selectedTemplate]);
+
+  useEffect(() => {
+    void loadSegments(selectedContactListId);
+  }, [selectedContactListId]);
+
+  const contactListPeekUrl = selectedContactList
+    ? PageLinks.hume.contactListDetail(selectedContactList._id)
+    : PageLinks.hume.contactLists;
+  const templatePeekUrl = selectedTemplate
+    ? PageLinks.hume.templateDetail(selectedTemplate._id)
+    : PageLinks.hume.template;
+  const senderAddressPeekUrl = PageLinks.hume.senderAddress;
 
   const submitHandler = async () => {
     try {
       const values = (await form.validateFields()) as ActionFormValues;
-      setIsSubmitting(true);
+      if (!bindingRows.length && (selectedTemplate?.dynamicFields?.length || 0) > 0) {
+        setInfoMessage("Add variable bindings for the selected template.");
+        return;
+      }
+      const missingSource = bindingRows.find((row) => !row.sourcePath);
+      if (missingSource) {
+        setInfoMessage(`Select a source value for ${missingSource.templateField}.`);
+        return;
+      }
+      const missingTemplateValue = bindingRows.find((row) => !row.templateField);
+      if (missingTemplateValue) {
+        setInfoMessage("Select a template variable for every binding row.");
+        return;
+      }
+      const invalidSource = bindingRows.find(
+        (row) => row.sourcePath && !HumeActionSourcePathMap[row.sourcePath]
+      );
+      if (invalidSource) {
+        setInfoMessage(`Invalid source path: ${invalidSource.sourcePath}`);
+        return;
+      }
 
+      setIsSubmitting(true);
       const payload = {
         _id: mappingId,
         action: values.action,
         channel: values.channel,
-        contactListId: values.sendTo === "custom" ? undefined : values.contactListId || undefined,
+        contactListId: values.contactListId,
         entityType: values.entityType,
-        eventType: values.eventType || undefined,
-        recipientPath: values.recipientPath || undefined,
+        name: values.name.trim(),
         senderAddress: values.senderAddress || undefined,
+        segmentId: values.segmentId || undefined,
         service: values.service,
-        segmentId: values.sendTo === "custom" ? undefined : values.segmentId || undefined,
-        sendTo: values.sendTo,
-        sourceService: values.sourceService || undefined,
-        status: values.status,
+        sourceFields: Array.from(
+          new Set(bindingRows.map((row) => row.sourcePath).filter(Boolean))
+        ) as string[],
         templateCode: values.templateCode,
+        variableBindings: bindingRows.map((row) => ({
+          defaultValue: row.defaultValue || undefined,
+          sourcePath: row.sourcePath || "",
+          templateField: row.templateField,
+        })),
       };
 
       await postApi(ApiUrl.hume.actionMappings, payload);
@@ -343,12 +398,6 @@ function ActionsCreatePage() {
     }
   };
 
-  const templatePeekUrl = selectedTemplate
-    ? PageLinks.hume.templateDetail(selectedTemplate._id)
-    : PageLinks.hume.template;
-
-  const contactListPeekUrl = PageLinks.hume.contactLists;
-  const senderAddressPeekUrl = PageLinks.hume.senderAddress;
   const isSuccessMessage =
     infoMessage === "Action mapping saved." || infoMessage === "Action mapping updated.";
 
@@ -375,44 +424,25 @@ function ActionsCreatePage() {
                   <div>
                     <div className="text-base font-semibold text-gray-800">Mapping Basics</div>
                     <div className="text-xs text-gray-400">
-                      Choose the service, entity, action, and lifecycle status.
+                      Define the service, entity, action, channel, template, and target contact
+                      list.
                     </div>
                   </div>
 
                   <div className="grid sm:grid-cols-2 grid-cols-1 gap-4">
                     <Form.Item
-                      name="service"
-                      label={labelWithHint(
-                        "Service",
-                        "Which Hyre service owns or emits this event?"
-                      )}
-                      rules={[{ required: true, message: "Service is required." }]}
+                      name="name"
+                      label={fieldLabel("Action Name", "Human-readable label for this mapping.")}
+                      rules={[{ required: true, message: "Action name is required." }]}
                     >
-                      <Select size="large" options={HUME_SERVICE_OPTIONS} />
-                    </Form.Item>
-
-                    <Form.Item
-                      name="status"
-                      label={labelWithHint(
-                        "Status",
-                        "Use archived to hide a mapping from normal use."
-                      )}
-                      rules={[{ required: true, message: "Status is required." }]}
-                    >
-                      <Select
-                        size="large"
-                        options={[
-                          { label: "Active", value: HumeActionMappingStatusEnum.ACTIVE },
-                          { label: "Archived", value: HumeActionMappingStatusEnum.ARCHIVED },
-                        ]}
-                      />
+                      <Input size="large" placeholder="Shipment created email for customers" />
                     </Form.Item>
 
                     <Form.Item
                       name="entityType"
-                      label={labelWithHint(
+                      label={fieldLabel(
                         "Entity Type",
-                        "Choose the object that emits the event, such as shipment or campaign."
+                        "Choose the business object that emits the event."
                       )}
                       rules={[{ required: true, message: "Entity type is required." }]}
                     >
@@ -420,15 +450,31 @@ function ActionsCreatePage() {
                         size="large"
                         placeholder="Select entity type"
                         options={HumeActionEntityTypeOptions}
-                        onChange={() => form.setFieldValue("action", undefined)}
+                        onChange={() => {
+                          form.setFieldValue("action", undefined);
+                          form.setFieldValue("service", undefined);
+                        }}
+                      />
+                    </Form.Item>
+
+                    <Form.Item
+                      name="service"
+                      label={fieldLabel("Service", "The owning Hyre service for this action.")}
+                      rules={[{ required: true, message: "Service is required." }]}
+                    >
+                      <Select
+                        size="large"
+                        placeholder="Select service"
+                        options={serviceOptions}
+                        showSearch
                       />
                     </Form.Item>
 
                     <Form.Item
                       name="action"
-                      label={labelWithHint(
+                      label={fieldLabel(
                         "Action",
-                        "Pick a specific event for the selected entity type."
+                        "Pick a strict event name for the selected entity."
                       )}
                       rules={[{ required: true, message: "Action is required." }]}
                     >
@@ -440,6 +486,80 @@ function ActionsCreatePage() {
                         disabled={!selectedEntityType}
                         options={actionOptions}
                         showSearch
+                        optionRender={(option) => {
+                          const data = option.data as { description?: string; label?: string };
+                          return (
+                            <div className="flex flex-col">
+                              <span>{data.label || option.label}</span>
+                              {data.description ? (
+                                <span className="text-[11px] text-gray-400">
+                                  {data.description}
+                                </span>
+                              ) : null}
+                            </div>
+                          );
+                        }}
+                      />
+                    </Form.Item>
+
+                    <Form.Item
+                      name="channel"
+                      label={fieldLabel(
+                        "Channel",
+                        "Template and sender lists are filtered by channel."
+                      )}
+                      rules={[{ required: true, message: "Channel is required." }]}
+                    >
+                      <Select
+                        size="large"
+                        placeholder="Select channel"
+                        options={HUME_CHANNEL_OPTIONS}
+                        onChange={() => {
+                          form.setFieldValue("templateCode", undefined);
+                          form.setFieldValue("senderAddress", undefined);
+                          setBindingRows([]);
+                        }}
+                      />
+                    </Form.Item>
+
+                    <Form.Item
+                      name="contactListId"
+                      label={fieldLabel(
+                        "Contact List",
+                        "Choose an active contact list. The diagonal icon opens the list in a new tab.",
+                        {
+                          label: "Open contact list",
+                          onClick: () => openInNewTab(contactListPeekUrl),
+                        }
+                      )}
+                      rules={[{ required: true, message: "Contact list is required." }]}
+                    >
+                      <Select
+                        size="large"
+                        placeholder="Select contact list"
+                        options={contactListOptions}
+                        onChange={() => form.setFieldValue("segmentId", undefined)}
+                        showSearch
+                      />
+                    </Form.Item>
+
+                    <Form.Item
+                      name="segmentId"
+                      label={fieldLabel(
+                        "Segment",
+                        "Optional. Narrow the contact list to a segment."
+                      )}
+                    >
+                      <Select
+                        size="large"
+                        placeholder={
+                          selectedContactListId ? "Select segment" : "Select a contact list first"
+                        }
+                        options={segmentOptions}
+                        disabled={!selectedContactListId}
+                        allowClear
+                        showSearch
+                        notFoundContent="No segments found for this contact list"
                       />
                     </Form.Item>
                   </div>
@@ -451,157 +571,60 @@ function ActionsCreatePage() {
                   <div>
                     <div className="text-base font-semibold text-gray-800">Delivery Setup</div>
                     <div className="text-xs text-gray-400">
-                      Map the message to a channel, recipient bucket, template, and sender.
+                      Pick the template and sender for the selected channel.
                     </div>
                   </div>
 
                   <div className="grid sm:grid-cols-2 grid-cols-1 gap-4">
                     <Form.Item
-                      name="channel"
-                      label={labelWithHint(
-                        "Channel",
-                        "Choose the delivery channel used by the template and sender address."
-                      )}
-                      rules={[{ required: true, message: "Channel is required." }]}
-                    >
-                      <Select
-                        size="large"
-                        placeholder="Select channel"
-                        options={HUME_CHANNEL_OPTIONS}
-                        onChange={() => {
-                          form.setFieldValue("senderAddress", undefined);
-                          form.setFieldValue("templateCode", undefined);
-                        }}
-                      />
-                    </Form.Item>
-
-                    <Form.Item
-                      name="sendTo"
-                      label={
-                        <div className="flex items-center justify-between gap-2">
-                          {labelWithHint(
-                            "Send To",
-                            "Recipient bucket used by campaigns. Contact-list-backed choices require a contact list."
-                          )}
-                          <Tooltip title="Open contact lists">
-                            <button
-                              type="button"
-                              onClick={() => openInNewTab(contactListPeekUrl)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
-                            >
-                              <LinkOutlined />
-                            </button>
-                          </Tooltip>
-                        </div>
-                      }
-                      rules={[{ required: true, message: "Send to is required." }]}
-                    >
-                      <Select
-                        size="large"
-                        placeholder="Select recipient bucket"
-                        options={sendToOptions}
-                        onChange={(value) => {
-                          form.setFieldValue("contactListId", undefined);
-                          form.setFieldValue("segmentId", undefined);
-                          setSegments([]);
-                          if (value === "custom") return;
-                        }}
-                      />
-                    </Form.Item>
-
-                    {selectedSendTo && selectedSendTo !== "custom" && (
-                      <Form.Item
-                        name="contactListId"
-                        label={labelWithHint(
-                          "Contact List",
-                          "Select the seeded contact list behind this recipient bucket."
-                        )}
-                        rules={[
-                          {
-                            required: true,
-                            message: "Contact list is required for the selected send to value.",
-                          },
-                        ]}
-                      >
-                        <Select
-                          size="large"
-                          placeholder="Select contact list"
-                          options={contactListOptions}
-                          onChange={() => form.setFieldValue("segmentId", undefined)}
-                          showSearch
-                          notFoundContent="No contact lists found"
-                        />
-                      </Form.Item>
-                    )}
-
-                    {selectedSendTo && selectedSendTo !== "custom" && (
-                      <Form.Item
-                        name="segmentId"
-                        label={labelWithHint(
-                          "Segment",
-                          "Optional. Narrow the selected contact list to a specific segment."
-                        )}
-                      >
-                        <Select
-                          size="large"
-                          placeholder={
-                            selectedContactListId ? "Select segment" : "Select a contact list first"
-                          }
-                          options={segmentOptions}
-                          disabled={!selectedContactListId}
-                          allowClear
-                          showSearch
-                          notFoundContent="No segments found for this contact list"
-                        />
-                      </Form.Item>
-                    )}
-
-                    <Form.Item
                       name="templateCode"
-                      label={fieldHeader(
+                      label={fieldLabel(
                         "Template",
-                        "Choose a template whose variables match this mapping.",
-                        {
-                          label: "Open templates",
-                          onClick: () => openInNewTab(templatePeekUrl),
-                        }
+                        "Only active templates for the selected channel are shown.",
+                        selectedTemplate
+                          ? {
+                              label: "Open template",
+                              onClick: () => openInNewTab(templatePeekUrl),
+                            }
+                          : undefined
                       )}
                       rules={[{ required: true, message: "Template is required." }]}
                     >
                       <Select
                         size="large"
                         placeholder="Select template"
-                        options={channelFilteredTemplates.map((template) => ({
-                          label: `${template.name || template.templateCode} (${
-                            template.templateCode
-                          })`,
-                          value: template.templateCode,
-                        }))}
+                        options={templateOptions}
                         showSearch
-                        notFoundContent="No templates for the selected channel"
+                        notFoundContent="No active templates for this channel"
                       />
                     </Form.Item>
 
                     <Form.Item
                       name="senderAddress"
-                      label={fieldHeader(
+                      label={fieldLabel(
                         "Sender Address",
                         "Choose an active sender address for the selected channel.",
-                        {
-                          label: "Open sender addresses",
-                          onClick: () => openInNewTab(senderAddressPeekUrl),
-                        }
+                        selectedSenderAddress
+                          ? {
+                              label: "Open sender address",
+                              onClick: () => openInNewTab(senderAddressPeekUrl),
+                            }
+                          : undefined
                       )}
                     >
                       <Select
                         size="large"
                         placeholder="Select sender address"
-                        options={channelFilteredSenderAddresses.map((sender) => ({
-                          label: sender.name
-                            ? `${sender.name} (${sender.address})`
-                            : sender.address,
-                          value: sender.address,
-                        }))}
+                        options={senderAddresses
+                          .filter((sender) =>
+                            selectedChannel ? sender.channel === selectedChannel : true
+                          )
+                          .map((sender) => ({
+                            label: sender.name
+                              ? `${sender.name} (${sender.address})`
+                              : sender.address,
+                            value: sender.address,
+                          }))}
                         disabled={!selectedChannel}
                         showSearch
                         notFoundContent="No active sender addresses for this channel"
@@ -614,43 +637,106 @@ function ActionsCreatePage() {
               <Card className="rounded-2xl">
                 <div className="flex flex-col gap-4">
                   <div>
-                    <div className="text-base font-semibold text-gray-800">Advanced Details</div>
+                    <div className="text-base font-semibold text-gray-800">Variable Bindings</div>
                     <div className="text-xs text-gray-400">
-                      Optional metadata for integration, routing, and downstream processing.
+                      Map template variables to source data and define a fallback default value.
                     </div>
                   </div>
 
-                  <div className="grid sm:grid-cols-2 grid-cols-1 gap-4">
-                    <Form.Item
-                      name="sourceService"
-                      label={labelWithHint(
-                        "Source Service",
-                        "Upstream system that emitted the event."
-                      )}
-                    >
-                      <Input size="large" placeholder="HYRE_CARGO" />
-                    </Form.Item>
-
-                    <Form.Item
-                      name="eventType"
-                      label={labelWithHint(
-                        "Event Type",
-                        "Technical event name, for example shipment.booked."
-                      )}
-                    >
-                      <Input size="large" placeholder="shipment.booked" />
-                    </Form.Item>
-
-                    <Form.Item
-                      name="recipientPath"
-                      label={labelWithHint(
-                        "Recipient Path",
-                        "JSON path to the recipient inside the event payload."
-                      )}
-                    >
-                      <Input size="large" placeholder="payload.customer.email" />
-                    </Form.Item>
-                  </div>
+                  {!selectedTemplate ? (
+                    <Alert
+                      type="info"
+                      showIcon
+                      message="Select a template to configure variable bindings."
+                    />
+                  ) : selectedTemplate.dynamicFields?.length === 0 ? (
+                    <Alert
+                      type="info"
+                      showIcon
+                      message="The selected template has no dynamic variables."
+                    />
+                  ) : (
+                    <div className="flex flex-col gap-3">
+                      <div className="grid grid-cols-[1.3fr_1.7fr_1fr] gap-3 text-xs font-semibold text-gray-500">
+                        <div>Template Variable</div>
+                        <div>Source Value</div>
+                        <div>Default Value</div>
+                      </div>
+                      {bindingRows.map((row, index) => (
+                        <div
+                          key={row.key}
+                          className="grid grid-cols-[1.3fr_1.7fr_1fr] gap-3 items-start rounded-xl border border-gray-200 bg-gray-50 p-3"
+                        >
+                          <div className="flex flex-col gap-1">
+                            <div className="text-[11px] uppercase tracking-wide text-gray-400">
+                              Template Variable
+                            </div>
+                            <Select
+                              size="large"
+                              value={row.templateField}
+                              options={(selectedTemplate.dynamicFields || []).map((field) => ({
+                                label: `{{${field.key}}}`,
+                                value: field.key,
+                              }))}
+                              onChange={(value) =>
+                                setBindingRows((prev) =>
+                                  prev.map((item, itemIndex) =>
+                                    itemIndex === index ? { ...item, templateField: value } : item
+                                  )
+                                )
+                              }
+                              showSearch
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <div className="text-[11px] uppercase tracking-wide text-gray-400">
+                              Source Value
+                            </div>
+                            <Select
+                              size="large"
+                              value={row.sourcePath}
+                              placeholder={
+                                selectedEntityType
+                                  ? "Select source value"
+                                  : "Select an entity type first"
+                              }
+                              disabled={!selectedEntityType}
+                              options={sourceOptions}
+                              onChange={(value) =>
+                                setBindingRows((prev) =>
+                                  prev.map((item, itemIndex) =>
+                                    itemIndex === index ? { ...item, sourcePath: value } : item
+                                  )
+                                )
+                              }
+                              showSearch
+                              optionFilterProp="label"
+                              optionLabelProp="label"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <div className="text-[11px] uppercase tracking-wide text-gray-400">
+                              Default Value
+                            </div>
+                            <Input
+                              size="large"
+                              value={row.defaultValue}
+                              placeholder="Fallback value"
+                              onChange={(event) =>
+                                setBindingRows((prev) =>
+                                  prev.map((item, itemIndex) =>
+                                    itemIndex === index
+                                      ? { ...item, defaultValue: event.target.value }
+                                      : item
+                                  )
+                                )
+                              }
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </Card>
 

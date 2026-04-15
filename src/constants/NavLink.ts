@@ -158,7 +158,7 @@ export const NavLink: INavigationItem[] = [
     name: "Apps",
     path: PageLinks.apps.root,
     icon: AppIconType.APPS,
-    showInMenu: true,
+    showInMenu: false,
     canAccessBy: UserType.HYRE,
   },
 ];
