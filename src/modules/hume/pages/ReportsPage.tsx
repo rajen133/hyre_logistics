@@ -8,7 +8,11 @@ import { HUME_CHANNEL_OPTIONS } from "../constants/humeOptions";
 const { RangePicker } = DatePicker;
 const { getApi } = Api();
 
-function ReportsPage() {
+type ReportsPageProps = {
+  title?: string;
+};
+
+function ReportsPage({ title = "Reports" }: ReportsPageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
@@ -86,7 +90,7 @@ function ReportsPage() {
   ];
 
   return (
-    <PageTemplate title={"Reports"} transparentPage>
+    <PageTemplate title={title} transparentPage>
       <div className="flex flex-col gap-4">
         {error && (
           <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm">{error}</div>

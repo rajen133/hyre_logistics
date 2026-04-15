@@ -103,6 +103,8 @@ export const PageTitles = {
   "/apps/hume/template/create/sms": "Create SMS Template | HUME | Hyre",
   "/apps/hume/template/:id": "Template Detail | HUME | Hyre",
   "/apps/hume/template/:id/edit": "Edit Template | HUME | Hyre",
+  [PageLinks.hume.settings]: "Settings | HUME | Hyre",
   [PageLinks.hume.senderAddress]: "Sender Addresses | HUME | Hyre",
+  [PageLinks.hume.usage]: "Usage | HUME | Hyre",
   [PageLinks.hume.reports]: "Reports | HUME | Hyre",
 };

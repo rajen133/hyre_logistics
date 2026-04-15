@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 const apps = [
   {
     name: "HUME",
-    description: "Hyre Unified Message Platform",
+    description: "Hyre Unified Message Engine",
     path: PageLinks.hume.dashboard,
     icon: AppIconType.HUME,
     canAccessBy: [UserType.HYRE],

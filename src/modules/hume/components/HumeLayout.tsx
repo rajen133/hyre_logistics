@@ -1,5 +1,11 @@
-import React from "react";
-import { NavLink as RouterNavLink, Outlet, useNavigate, Navigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import {
+  NavLink as RouterNavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+  Navigate,
+} from "react-router-dom";
 import { PageLinks } from "constant";
 import { AppIconType, UserType } from "interfaces";
 import { getIconsHandler } from "utils";
@@ -34,25 +40,24 @@ const navItems = [
     path: PageLinks.hume.actions,
     icon: AppIconType.CONFIGURE,
   },
-  {
-    label: "Sender Address",
-    path: PageLinks.hume.senderAddress,
-    icon: AppIconType.CUSTOMER,
-  },
-  {
-    label: "Reports",
-    path: PageLinks.hume.reports,
-    icon: AppIconType.WALLET,
-  },
 ];
 
 function HumeLayout() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const UserIcon = getIconsHandler(AppIconType.USER);
+  const DownIcon = getIconsHandler(AppIconType.DOWN);
+  const SettingsIcon = getIconsHandler(AppIconType.CONFIGURE);
   const { userDetails } = useAppContext();
   const { canAccess } = useAuthorization();
   const canView = canAccess([UserType.HYRE]);
   const sidebarDisplayPicture = userDetails?.displayPicture;
+  const isSettingsRoute = pathname.startsWith(PageLinks.hume.settings);
+  const [isSettingsExpanded, setIsSettingsExpanded] = useState(isSettingsRoute);
+
+  useEffect(() => {
+    setIsSettingsExpanded(isSettingsRoute);
+  }, [isSettingsRoute]);
 
   if (!canView) {
     return <Navigate to={PageLinks.apps.root} replace />;
@@ -91,6 +96,68 @@ function HumeLayout() {
                   </RouterNavLink>
                 );
               })}
+              <div className="mt-2 flex w-full flex-col gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSettingsExpanded((prev) => !prev);
+                  }}
+                  className={`flex items-center justify-between gap-2 sm:w-full w-max px-3 py-2 rounded-xl transition-all ${
+                    isSettingsRoute || isSettingsExpanded
+                      ? "bg-white shadow-sm text-gray-800"
+                      : "text-gray-500 hover:bg-white/70 hover:text-gray-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <SettingsIcon className="text-[18px]" />
+                    <span className="text-[13px] font-medium">Settings</span>
+                  </div>
+                  <DownIcon
+                    className={`text-[16px] transition-transform duration-200 ${
+                      isSettingsExpanded ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isSettingsExpanded && (
+                  <div className="flex flex-col gap-1 pl-3">
+                    <RouterNavLink to={PageLinks.hume.senderAddress}>
+                      {({ isActive }) => {
+                        const SenderIcon = getIconsHandler(AppIconType.SEND);
+                        return (
+                          <div
+                            className={`flex items-center gap-2 sm:w-full w-max px-3 py-2 rounded-xl transition-all ${
+                              isActive
+                                ? "bg-white shadow-sm text-gray-800"
+                                : "text-gray-500 hover:bg-white/70 hover:text-gray-700"
+                            }`}
+                          >
+                            <SenderIcon className="text-[16px]" />
+                            <span className="text-[13px] font-medium">Sender Address</span>
+                          </div>
+                        );
+                      }}
+                    </RouterNavLink>
+                    <RouterNavLink to={PageLinks.hume.usage}>
+                      {({ isActive }) => {
+                        const UsageIcon = getIconsHandler(AppIconType.RECEIPT);
+                        return (
+                          <div
+                            className={`flex items-center gap-2 sm:w-full w-max px-3 py-2 rounded-xl transition-all ${
+                              isActive
+                                ? "bg-white shadow-sm text-gray-800"
+                                : "text-gray-500 hover:bg-white/70 hover:text-gray-700"
+                            }`}
+                          >
+                            <UsageIcon className="text-[16px]" />
+                            <span className="text-[13px] font-medium">Usage</span>
+                          </div>
+                        );
+                      }}
+                    </RouterNavLink>
+                  </div>
+                )}
+              </div>
             </div>
             <div className="flex flex-col gap-2 sm:items-stretch items-center">
               <MyButton
