@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Card, Dropdown, Input, Skeleton, Tag } from "antd";
-import { EmptyMessageComponent, MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import {
+  EmptyMessageComponent,
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  MyTab,
+  PageTemplate,
+} from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
 import TemplatePreviewModal from "../components/TemplatePreviewModal";
@@ -9,15 +16,17 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { usePaginationQuery, useQueryParams } from "hooks";
 
 const { getApi, postApi } = Api();
-const TEMPLATE_CHANNELS = ["all", "email", "sms"] as const;
+const DEFAULT_TEMPLATE_CHANNELS = ["email", "sms"];
+
 function TemplateListPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isActiveList } = useQueryParams();
-  const channelTab = (searchParams.get("channel") || "all") as (typeof TEMPLATE_CHANNELS)[number];
+  const [templateChannels, setTemplateChannels] = useState<string[]>([]);
   const [templates, setTemplates] = useState<HumeTemplate[]>([]);
   const [totalDocs, setTotalDocs] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isChannelsLoading, setIsChannelsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -29,6 +38,34 @@ function TemplateListPage() {
     handlePaginationChange,
     resetPagination,
   } = usePaginationQuery();
+
+  const availableChannels = Array.from(
+    new Set([...DEFAULT_TEMPLATE_CHANNELS, ...templateChannels])
+  );
+  const channelParam = (searchParams.get("channel") || "all").toLowerCase();
+  const channelTab =
+    channelParam === "all" || availableChannels.includes(channelParam) ? channelParam : "all";
+
+  const fetchTemplateChannels = async () => {
+    try {
+      setIsChannelsLoading(true);
+      const res = await getApi(ApiUrl.hume.templateChannels);
+      const data = Array.isArray(res?.data) ? res.data : [];
+      setTemplateChannels(
+        data
+          .map((value: unknown) =>
+            String(value || "")
+              .trim()
+              .toLowerCase()
+          )
+          .filter((value: string) => Boolean(value))
+      );
+    } catch (err) {
+      setTemplateChannels([]);
+    } finally {
+      setIsChannelsLoading(false);
+    }
+  };
 
   const fetchTemplates = async () => {
     try {
@@ -52,6 +89,10 @@ function TemplateListPage() {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    void fetchTemplateChannels();
+  }, []);
 
   useEffect(() => {
     fetchTemplates();
@@ -95,14 +136,14 @@ function TemplateListPage() {
     });
   };
 
-  const setChannelFilter = (nextChannel: (typeof TEMPLATE_CHANNELS)[number]) => {
+  const setChannelFilter = (nextChannel: string) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev as any);
       next.set("channel", nextChannel);
       next.delete("preview");
+      next.set("page", "1");
       return next;
     });
-    resetPagination();
   };
 
   const toggleTemplateStatus = async (record: HumeTemplate) => {
@@ -174,20 +215,18 @@ function TemplateListPage() {
       haveActiveInactiveSwitch
       title={`Templates (${totalDocs})`}
       titleExtra={
-        <div className="flex flex-wrap items-center gap-2">
-          {TEMPLATE_CHANNELS.map((ch) => (
-            <button
-              key={ch}
-              className={`px-4 py-2 rounded-full text-sm border transition-colors ${
-                channelTab === ch
-                  ? "bg-black text-white border-black"
-                  : "bg-white text-gray-700 border-gray-200"
-              }`}
-              onClick={() => setChannelFilter(ch)}
-            >
-              {ch === "all" ? "All" : ch.toUpperCase()}
-            </button>
-          ))}
+        <div className="min-w-0">
+          <MyTab
+            activeTab={channelTab}
+            setActiveTab={(value) => setChannelFilter(value)}
+            tabs={[
+              { key: "all", label: "All" },
+              ...availableChannels.map((channel) => ({
+                key: channel,
+                label: channel.toUpperCase(),
+              })),
+            ]}
+          />
         </div>
       }
       titleRightChildren={
@@ -213,19 +252,13 @@ function TemplateListPage() {
           />
           <Dropdown
             trigger={["click"]}
+            disabled={isChannelsLoading || availableChannels.length === 0}
             menu={{
-              items: [
-                {
-                  key: "email",
-                  label: "Email Template",
-                  onClick: () => navigate(PageLinks.hume.templateCreateChannel("email")),
-                },
-                {
-                  key: "sms",
-                  label: "SMS Template",
-                  onClick: () => navigate(PageLinks.hume.templateCreateChannel("sms")),
-                },
-              ],
+              items: availableChannels.map((channel) => ({
+                key: channel,
+                label: `${channel.toUpperCase()} Template`,
+                onClick: () => navigate(PageLinks.hume.templateCreateChannel(channel)),
+              })),
             }}
           >
             <div className="w-full sm:w-auto">

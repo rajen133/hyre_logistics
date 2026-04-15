@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Card, Form, Input, Modal, Select, Switch, Tag } from "antd";
+import { Card, Form, Input, Modal, Switch, Tag } from "antd";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -11,12 +11,14 @@ import {
 import { ApiUrl } from "constant";
 import { AppIconType, SenderAddress } from "interfaces";
 import Api from "services/Api";
-import { usePaginationQuery } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import HumeLoading from "../components/HumeLoading";
-import { HUME_CHANNEL_OPTIONS } from "../constants/humeOptions";
 import { unwrapPaginatedApiData } from "../utils/contactList";
+import { MyTab } from "components";
+import { useSearchParams } from "react-router-dom";
 
 const { getApi, postApi, deleteApi } = Api();
+const DEFAULT_SENDER_CHANNELS = ["email", "sms"];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[0-9+()\- \s]{6,20}$/;
@@ -39,12 +41,22 @@ function SenderAddressPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const { isActiveList } = useQueryParams();
+  const channelParam = (searchParams.get("channel") || "all").toLowerCase();
+  const channelTab =
+    channelParam === "all" || DEFAULT_SENDER_CHANNELS.includes(channelParam) ? channelParam : "all";
 
   const fetchSenders = useCallback(async () => {
     try {
       setIsLoading(true);
-      const params: Record<string, unknown> = { page, pageSize };
+      const params: Record<string, unknown> = {
+        page,
+        pageSize,
+        toggleStatus: isActiveList ? "on" : "off",
+      };
+      if (channelTab !== "all") params.channel = channelTab;
       if (search.trim()) params.search = search.trim();
       const res = await getApi(ApiUrl.hume.senderAddresses, params);
       const data = unwrapPaginatedApiData<SenderAddress>(res);
@@ -56,7 +68,7 @@ function SenderAddressPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [page, pageSize, search]);
+  }, [channelTab, isActiveList, page, pageSize, search]);
 
   useEffect(() => {
     void fetchSenders();
@@ -110,6 +122,15 @@ function SenderAddressPage() {
     await fetchSenders();
   };
 
+  const setChannelFilter = (nextChannel: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev as any);
+      next.set("channel", nextChannel);
+      next.set("page", "1");
+      return next;
+    });
+  };
+
   const columns = [
     { title: "Name", dataIndex: "name", render: (value: string) => value || "—" },
     { title: "Channel", dataIndex: "channel", render: (value: string) => value.toUpperCase() },
@@ -153,27 +174,52 @@ function SenderAddressPage() {
 
   return (
     <PageTemplate
+      haveActiveInactiveSwitch
       title={"Sender Addresses"}
-      titleRightChildren={
-        <MyButton name="Add Sender Address" iconType={AppIconType.ADD} onClick={openCreateModal} />
+      titleExtra={
+        <div className="min-w-0">
+          <MyTab
+            activeTab={channelTab}
+            setActiveTab={(value) => setChannelFilter(value)}
+            tabs={[
+              { key: "all", label: "All" },
+              { key: "email", label: "Email" },
+              { key: "sms", label: "SMS" },
+            ]}
+          />
+        </div>
       }
-      transparentPage
-    >
-      <div className="flex flex-col gap-4 h-full min-h-0">
-        <Card className="rounded-xl border border-gray-200 shadow-none">
+      titleRightChildren={
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-end">
           <Input.Search
             placeholder="Search sender addresses"
             value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setSearchInput(next);
+              if (!next) {
+                setSearch("");
+                resetPagination();
+              }
+            }}
             onSearch={(value) => {
               setSearch(value.trim());
               resetPagination();
             }}
             allowClear
+            className="w-full sm:w-[320px]"
             size="large"
           />
-        </Card>
-
+          <MyButton
+            name="Add Sender Address"
+            iconType={AppIconType.ADD}
+            onClick={openCreateModal}
+          />
+        </div>
+      }
+      transparentPage
+    >
+      <div className="flex flex-col gap-4 h-full min-h-0">
         <Card
           className="rounded-xl border border-gray-200 shadow-none flex-1 min-h-0"
           bodyStyle={{ height: "100%" }}
@@ -210,14 +256,33 @@ function SenderAddressPage() {
             </Form.Item>
             <Form.Item
               name="channel"
-              label="Channel"
+              label=""
               rules={[{ required: true, message: "Channel is required." }]}
             >
-              <Select
-                size="large"
-                options={HUME_CHANNEL_OPTIONS}
-                onChange={() => form.setFieldValue("address", undefined)}
-              />
+              <div className="inline-flex w-fit items-center bg-gray-100 px-2 rounded-md cursor-pointer text-[0.9rem] h-[35px] gap-1">
+                <div
+                  className={`${
+                    selectedChannel !== "sms" ? "bg-white shadow-sm" : ""
+                  } min-w-[72px] px-2 py-1 rounded-md text-center whitespace-nowrap`}
+                  onClick={() => {
+                    form.setFieldValue("channel", "email");
+                    form.setFieldValue("address", undefined);
+                  }}
+                >
+                  Email
+                </div>
+                <div
+                  className={`${
+                    selectedChannel === "sms" ? "bg-white shadow-sm" : ""
+                  } min-w-[72px] px-2 py-1 rounded-md text-center whitespace-nowrap`}
+                  onClick={() => {
+                    form.setFieldValue("channel", "sms");
+                    form.setFieldValue("address", undefined);
+                  }}
+                >
+                  SMS
+                </div>
+              </div>
             </Form.Item>
             <Form.Item
               name="address"
@@ -245,9 +310,6 @@ function SenderAddressPage() {
                   selectedChannel === "sms" ? "+977 9800000000" : "notifications@hyre.com"
                 }
               />
-            </Form.Item>
-            <Form.Item name="isActive" label="Active" valuePropName="checked" initialValue>
-              <Switch />
             </Form.Item>
           </Form>
           <div className="flex justify-end gap-2">

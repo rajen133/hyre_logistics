@@ -20,6 +20,11 @@ const navItems = [
     icon: AppIconType.CUSTOMER,
   },
   {
+    label: "Templates",
+    path: PageLinks.hume.template,
+    icon: AppIconType.RECEIPT,
+  },
+  {
     label: "Campaigns",
     path: PageLinks.hume.campaign,
     icon: AppIconType.SEND,
@@ -28,11 +33,6 @@ const navItems = [
     label: "Actions",
     path: PageLinks.hume.actions,
     icon: AppIconType.CONFIGURE,
-  },
-  {
-    label: "Templates",
-    path: PageLinks.hume.template,
-    icon: AppIconType.RECEIPT,
   },
   {
     label: "Sender Address",
