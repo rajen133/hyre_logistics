@@ -76,11 +76,21 @@ function PageTemplate({
           </div>
 
           {/* ROW 2 */}
-          {(titleExtra || titleRightChildren || haveActiveInactiveSwitch) && (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">{titleExtra}</div>
+          {(titleInlineChildren ||
+            titleExtra ||
+            titleRightChildren ||
+            haveActiveInactiveSwitch) && (
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex min-w-0 flex-1 flex-col gap-3">
+                {titleInlineChildren && <div className="min-w-0">{titleInlineChildren}</div>}
+                {titleExtra && (
+                  <div className="flex min-w-0 items-center gap-4 overflow-x-auto hide-scrollbar">
+                    {titleExtra}
+                  </div>
+                )}
+              </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 xl:flex-none xl:justify-end">
                 {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
                 {titleRightChildren}
               </div>

@@ -9,7 +9,7 @@ import {
   CountryType,
 } from "interfaces";
 import { CountryPhoneCodes, getCountryOptions } from "utils";
-import { formatFieldTypeLabel } from "../../utils/contactList";
+import { formatFieldTypeLabel, getContactFieldValue } from "../../utils/contactList";
 
 type Draft = Record<string, string | number | boolean | string[] | undefined>;
 type PhoneCountryMap = Record<string, CountryType>;
@@ -75,16 +75,18 @@ function buildPhoneValue(country: CountryType, value: string) {
   return `${code}${stripped}`;
 }
 
-function toDraft(contact?: HumeContact | null): Draft {
-  const values = contact?.values || {};
-  const phoneCountry = inferCountryFromPhone(contact?.phone);
+function toDraft(fields: HumeContactListField[], contact?: HumeContact | null): Draft {
   const draft: Draft = {
-    email: contact?.email || "",
-    phone: stripPhoneCode(contact?.phone || "", phoneCountry),
     tags: contact?.tags || [],
   };
-  Object.entries(values).forEach(([key, value]) => {
-    draft[key] = Array.isArray(value) ? value.map(String) : (value as never);
+  fields.forEach((field) => {
+    const value = getContactFieldValue(contact, field);
+    if (value === undefined || value === null) return;
+    if (field.type === "phone") {
+      draft[field.key] = stripPhoneCode(String(value), inferCountryFromPhone(String(value)));
+      return;
+    }
+    draft[field.key] = Array.isArray(value) ? value.map(String) : (value as never);
   });
   return draft;
 }
@@ -146,17 +148,16 @@ function ContactFormModal({ open, title, list, contact, onCancel, onSave }: Prop
 
   useEffect(() => {
     if (open) {
-      setDraft(toDraft(contact));
-      const initialCountries: PhoneCountryMap = {};
       const fields = list.fields || [];
+      setDraft(toDraft(fields, contact));
+      const initialCountries: PhoneCountryMap = {};
       const setPhoneCountry = (key: string, value?: string) => {
         initialCountries[key] = inferCountryFromPhone(value);
       };
-
-      setPhoneCountry("phone", contact?.phone);
       fields.forEach((field) => {
         if (field.type !== "phone") return;
-        setPhoneCountry(field.key, contact?.values?.[field.key] as string | undefined);
+        const phoneValue = getContactFieldValue(contact, field);
+        setPhoneCountry(field.key, phoneValue ? String(phoneValue) : undefined);
       });
 
       setPhoneCountries(initialCountries);
@@ -202,31 +203,25 @@ function ContactFormModal({ open, title, list, contact, onCancel, onSave }: Prop
       });
       const primaryEmailField = fields.find((field) => field.primaryEmail);
       const primaryPhoneField = fields.find((field) => field.primaryPhone);
-      const nameField = fields.find((field) => field.key === "name");
-      const contactName = nameField
-        ? String(draft[nameField.key] || "").trim() || undefined
-        : contact?.name?.trim() || undefined;
-      const primaryPhoneCountry =
-        phoneCountries[primaryPhoneField?.key || "phone"] || DEFAULT_PHONE_COUNTRY;
-      await onSave({
+      const payload: Partial<HumeContact> = {
         _id: contact?._id,
         contactListId: list._id,
-        name: contactName,
-        email: primaryEmailField
-          ? String(draft[primaryEmailField.key] || "")
-          : String(draft.email || ""),
-        phone: primaryPhoneField
-          ? buildPhoneValue(
-              phoneCountries[primaryPhoneField.key] || DEFAULT_PHONE_COUNTRY,
-              String(draft[primaryPhoneField.key] || "")
-            )
-          : buildPhoneValue(primaryPhoneCountry, String(draft.phone || "")),
         locale: DEFAULT_LOCALE,
         timezone: DEFAULT_TIMEZONE,
         status: "active",
         tags: Array.isArray(draft.tags) ? draft.tags.map(String).filter(Boolean) : [],
         values,
-      });
+      };
+      if (primaryEmailField) {
+        payload.email = String(draft[primaryEmailField.key] || "").trim() || undefined;
+      }
+      if (primaryPhoneField) {
+        payload.phone = buildPhoneValue(
+          phoneCountries[primaryPhoneField.key] || DEFAULT_PHONE_COUNTRY,
+          String(draft[primaryPhoneField.key] || "")
+        );
+      }
+      await onSave(payload);
       onCancel();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to save contact");

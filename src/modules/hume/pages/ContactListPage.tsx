@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Card, Input, Tag } from "antd";
+import { Card, Input, Select, Tag } from "antd";
 import {
   EmptyMessageComponent,
   MyButton,
@@ -16,6 +16,12 @@ import { usePaginationQuery } from "hooks";
 import { humanize, unwrapPaginatedApiData } from "../utils/contactList";
 
 const { getApi, postApi, deleteApi } = Api();
+type ContactListFilterType = "all" | "system" | "custom";
+const CONTACT_LIST_FILTER_OPTIONS = [
+  { label: "All", value: "all" },
+  { label: "System", value: "system" },
+  { label: "Custom", value: "custom" },
+] as const;
 
 function ContactListPage() {
   const navigate = useNavigate();
@@ -24,12 +30,13 @@ function ContactListPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [filterType, setFilterType] = useState<ContactListFilterType>("custom");
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
   const fetchLists = useCallback(async () => {
     try {
       setIsLoading(true);
-      const params: Record<string, unknown> = { page, pageSize };
+      const params: Record<string, unknown> = { page, pageSize, filterType };
       if (search.trim()) params.search = search.trim();
       const res = await getApi(ApiUrl.hume.contactLists, params);
       const data = unwrapPaginatedApiData<HumeContactList>(res);
@@ -41,7 +48,7 @@ function ContactListPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [page, pageSize, search]);
+  }, [filterType, page, pageSize, search]);
 
   useEffect(() => {
     void fetchLists();
@@ -121,39 +128,49 @@ function ContactListPage() {
 
   return (
     <PageTemplate
-      title={"Contact Lists"}
+      title={`Contact Lists (${totalDocs})`}
       titleRightChildren={
-        <MyButton
-          name={"Create Contact List"}
-          iconType={AppIconType.ADD}
-          onClick={() => navigate(PageLinks.hume.contactListCreate)}
-        />
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <Select
+            value={filterType}
+            onChange={(value) => {
+              setFilterType(value);
+              resetPagination();
+            }}
+            options={CONTACT_LIST_FILTER_OPTIONS.map((option) => ({
+              label: option.label,
+              value: option.value,
+            }))}
+            className="w-full sm:w-[140px]"
+            size="large"
+          />
+          <Input.Search
+            placeholder="Search contact lists"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            onSearch={(value) => {
+              setSearch(value.trim());
+              resetPagination();
+            }}
+            onPressEnter={(event) => {
+              const value = (event.target as HTMLInputElement).value;
+              setSearch(value.trim());
+              resetPagination();
+            }}
+            allowClear
+            className="w-full sm:w-[320px]"
+            size="large"
+          />
+          <MyButton
+            name={"Create Contact List"}
+            iconType={AppIconType.ADD}
+            onClick={() => navigate(PageLinks.hume.contactListCreate)}
+          />
+        </div>
       }
       transparentPage
     >
       <div className="flex flex-col gap-4 h-full min-h-0">
-        <Card className="rounded-xl border border-gray-200 shadow-none">
-          <div className="w-full">
-            <Input.Search
-              placeholder="Search contact lists"
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              onSearch={(value) => {
-                setSearch(value.trim());
-                resetPagination();
-              }}
-              onPressEnter={(event) => {
-                const value = (event.target as HTMLInputElement).value;
-                setSearch(value.trim());
-                resetPagination();
-              }}
-              allowClear
-              className="w-full"
-              size="large"
-            />
-          </div>
-        </Card>
-
         <Card
           className="rounded-xl border border-gray-200 shadow-none flex-1 min-h-0"
           bodyStyle={{ height: "100%" }}

@@ -1,22 +1,33 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Card, Dropdown, Input, Skeleton } from "antd";
-import { EmptyMessageComponent, MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import React, { useEffect, useState } from "react";
+import { Card, Dropdown, Input, Skeleton, Tag } from "antd";
+import {
+  EmptyMessageComponent,
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  MyTab,
+  PageTemplate,
+} from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
 import TemplatePreviewModal from "../components/TemplatePreviewModal";
 import { AppIconType, HumeTemplate } from "interfaces";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { usePaginationQuery } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 
-const { getApi } = Api();
+const { getApi, postApi } = Api();
+const DEFAULT_TEMPLATE_CHANNELS = ["email", "sms"];
+
 function TemplateListPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { isActiveList } = useQueryParams();
+  const [templateChannels, setTemplateChannels] = useState<string[]>([]);
   const [templates, setTemplates] = useState<HumeTemplate[]>([]);
   const [totalDocs, setTotalDocs] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isChannelsLoading, setIsChannelsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [channelTab, setChannelTab] = useState<"all" | "email" | "sms">("all");
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -28,12 +39,41 @@ function TemplateListPage() {
     resetPagination,
   } = usePaginationQuery();
 
+  const availableChannels = Array.from(
+    new Set([...DEFAULT_TEMPLATE_CHANNELS, ...templateChannels])
+  );
+  const channelParam = (searchParams.get("channel") || "all").toLowerCase();
+  const channelTab =
+    channelParam === "all" || availableChannels.includes(channelParam) ? channelParam : "all";
+
+  const fetchTemplateChannels = async () => {
+    try {
+      setIsChannelsLoading(true);
+      const res = await getApi(ApiUrl.hume.templateChannels);
+      const data = Array.isArray(res?.data) ? res.data : [];
+      setTemplateChannels(
+        data
+          .map((value: unknown) =>
+            String(value || "")
+              .trim()
+              .toLowerCase()
+          )
+          .filter((value: string) => Boolean(value))
+      );
+    } catch (err) {
+      setTemplateChannels([]);
+    } finally {
+      setIsChannelsLoading(false);
+    }
+  };
+
   const fetchTemplates = async () => {
     try {
       setIsLoading(true);
       const params: Record<string, unknown> = {
         page: currentPage,
-        limit: pageSize,
+        pageSize,
+        toggleStatus: isActiveList ? "on" : "off",
       };
       if (channelTab !== "all") params.channel = channelTab;
       if (search.trim()) params.search = search.trim();
@@ -51,8 +91,12 @@ function TemplateListPage() {
   };
 
   useEffect(() => {
+    void fetchTemplateChannels();
+  }, []);
+
+  useEffect(() => {
     fetchTemplates();
-  }, [channelTab, currentPage, pageSize, search]);
+  }, [channelTab, currentPage, pageSize, search, isActiveList]);
 
   useEffect(() => {
     // keep input in sync when search is cleared programmatically
@@ -82,30 +126,6 @@ function TemplateListPage() {
     }
   }, [searchParams, templates]);
 
-  useEffect(() => {
-    const previewId = searchParams.get("preview");
-    if (!previewId) return;
-    const target = templates.find((t) => t._id === previewId);
-    if (target) {
-      setPreviewTemplate(target);
-      setPreviewOpen(true);
-    } else {
-      (async () => {
-        try {
-          const detail = await getApi(ApiUrl.hume.templateDetails(previewId));
-          const tpl = detail?.data || detail;
-          if (tpl) {
-            setPreviewTemplate(tpl as HumeTemplate);
-            setPreviewOpen(true);
-          }
-        } catch (err) {}
-      })();
-    }
-  }, [searchParams, templates]);
-
-  const filteredTemplates = templates; // already filtered via API
-  const paginatedTemplates = templates;
-
   const handleOpenPreview = (template: HumeTemplate) => {
     setPreviewTemplate(template);
     setPreviewOpen(true);
@@ -114,6 +134,28 @@ function TemplateListPage() {
       next.set("preview", template._id);
       return next;
     });
+  };
+
+  const setChannelFilter = (nextChannel: string) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev as any);
+      next.set("channel", nextChannel);
+      next.delete("preview");
+      next.set("page", "1");
+      return next;
+    });
+  };
+
+  const toggleTemplateStatus = async (record: HumeTemplate) => {
+    try {
+      await postApi(ApiUrl.hume.templates, {
+        _id: record._id,
+        isActive: !record.isActive,
+      });
+      await fetchTemplates();
+    } catch (err) {
+      // ignore; the existing list state stays intact if the update fails
+    }
   };
 
   const columns = [
@@ -137,12 +179,13 @@ function TemplateListPage() {
       render: (value: string) => value?.toUpperCase(),
     },
     {
-      title: "Status",
-      dataIndex: "status",
-    },
-    {
-      title: "Approval",
-      dataIndex: "approvedStatus",
+      title: "State",
+      dataIndex: "isActive",
+      render: (_: boolean, record: HumeTemplate) => (
+        <Tag color={record.isActive === false ? "default" : "green"}>
+          {record.isActive === false ? "Inactive" : "Active"}
+        </Tag>
+      ),
     },
     {
       title: "Actions",
@@ -158,13 +201,8 @@ function TemplateListPage() {
               onClick: () => navigate(PageLinks.hume.templateEdit(record._id)),
             },
             {
-              label: "Archive",
-              onClick: () =>
-                setTemplates((prev) =>
-                  prev.map((item) =>
-                    item._id === record._id ? { ...item, status: "archived" } : item
-                  )
-                ),
+              label: record.isActive === false ? "Mark Active" : "Mark Inactive",
+              onClick: () => void toggleTemplateStatus(record),
             },
           ]}
         />
@@ -174,29 +212,60 @@ function TemplateListPage() {
 
   return (
     <PageTemplate
-      title={"Templates"}
+      haveActiveInactiveSwitch
+      title={`Templates (${totalDocs})`}
+      titleExtra={
+        <div className="min-w-0">
+          <MyTab
+            activeTab={channelTab}
+            setActiveTab={(value) => setChannelFilter(value)}
+            tabs={[
+              { key: "all", label: "All" },
+              ...availableChannels.map((channel) => ({
+                key: channel,
+                label: channel.toUpperCase(),
+              })),
+            ]}
+          />
+        </div>
+      }
       titleRightChildren={
-        <Dropdown
-          trigger={["click"]}
-          menu={{
-            items: [
-              {
-                key: "email",
-                label: "Email Template",
-                onClick: () => navigate(PageLinks.hume.templateCreateChannel("email")),
-              },
-              {
-                key: "sms",
-                label: "SMS Template",
-                onClick: () => navigate(PageLinks.hume.templateCreateChannel("sms")),
-              },
-            ],
-          }}
-        >
-          <div>
-            <MyButton name={"Create Template"} iconType={AppIconType.ADD} />
-          </div>
-        </Dropdown>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-end">
+          <Input.Search
+            placeholder="Search by template code or name"
+            value={searchInput}
+            onChange={(e) => {
+              const next = e.target.value;
+              setSearchInput(next);
+              if (!next) {
+                setSearch("");
+                resetPagination();
+              }
+            }}
+            onSearch={(value) => {
+              setSearch(value.trim());
+              resetPagination();
+            }}
+            allowClear
+            className="w-full sm:w-[320px]"
+            size="large"
+          />
+          <Dropdown
+            trigger={["click"]}
+            disabled={isChannelsLoading || availableChannels.length === 0}
+            menu={{
+              items: availableChannels.map((channel) => ({
+                key: channel,
+                label: `${channel.toUpperCase()} Template`,
+                onClick: () => navigate(PageLinks.hume.templateCreateChannel(channel)),
+              })),
+            }}
+          >
+            <div className="w-full sm:w-auto">
+              <MyButton name={"Create Template"} iconType={AppIconType.ADD} />
+            </div>
+          </Dropdown>
+        </div>
       }
       transparentPage
     >
@@ -204,52 +273,10 @@ function TemplateListPage() {
         {error && (
           <div className="bg-red-50 text-red-600 px-4 py-3 rounded-xl text-sm">{error}</div>
         )}
-        <Card className="rounded-2xl">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              {["all", "email", "sms"].map((ch) => (
-                <button
-                  key={ch}
-                  className={`px-4 py-2 rounded-full text-sm border ${
-                    channelTab === ch
-                      ? "bg-black text-white border-black"
-                      : "bg-white text-gray-700 border-gray-200"
-                  }`}
-                  onClick={() => {
-                    setChannelTab(ch as any);
-                    resetPagination();
-                  }}
-                >
-                  {ch === "all" ? "All" : ch.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <Input.Search
-              placeholder="Search by template code or name"
-              value={searchInput}
-              onChange={(e) => {
-                const next = e.target.value;
-                setSearchInput(next);
-                if (!next) {
-                  // clear should immediately remove filter
-                  setSearch("");
-                  resetPagination();
-                }
-              }}
-              onPressEnter={() => {
-                setSearch(searchInput || "");
-                resetPagination();
-              }}
-              className="w-full max-w-md"
-              allowClear
-              size="large"
-            />
-          </div>
-        </Card>
         <Card className="rounded-2xl flex-1 min-h-0" bodyStyle={{ height: "100%" }}>
           {isLoading ? (
             <Skeleton active paragraph={{ rows: 6 }} />
-          ) : filteredTemplates.length === 0 ? (
+          ) : templates.length === 0 ? (
             <EmptyMessageComponent
               message="No templates found yet."
               navigateTo={PageLinks.hume.templateCreateChannel("email")}
@@ -259,7 +286,7 @@ function TemplateListPage() {
               <MyTable
                 showSerialNumber
                 columns={columns}
-                data={paginatedTemplates}
+                data={templates}
                 pagination={{
                   currentPage,
                   totalDocs,

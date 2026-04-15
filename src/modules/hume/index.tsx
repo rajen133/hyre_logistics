@@ -12,6 +12,7 @@ const ContactListDetailPage = lazy(() => import("./pages/ContactListDetailPage")
 const ContactListPage = lazy(() => import("./pages/ContactListPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const UsagePage = lazy(() => import("./pages/UsagePage"));
 const SenderAddressPage = lazy(() => import("./pages/SenderAddressPage"));
 const SegmentCreatePage = lazy(() => import("./pages/SegmentCreatePage"));
 const SegmentDetailPage = lazy(() => import("./pages/SegmentDetailPage"));
@@ -60,6 +61,14 @@ function Index() {
       />
       <Route
         path="actions/create"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ActionsCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
+        path="actions/:id/edit"
         element={
           <PageTransition transactionType={"slideRightFade"}>
             <ActionsCreatePage />
@@ -167,6 +176,15 @@ function Index() {
         element={
           <PageTransition transactionType={"slideRightFade"}>
             <SenderAddressPage />
+          </PageTransition>
+        }
+      />
+      <Route path="settings" element={<Navigate to={PageLinks.hume.senderAddress} replace />} />
+      <Route
+        path="settings/usage"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <UsagePage />
           </PageTransition>
         }
       />

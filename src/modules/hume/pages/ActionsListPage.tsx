@@ -1,17 +1,24 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Card, Input, Select, Skeleton } from "antd";
-import { EmptyMessageComponent, MyButton, MyTable, PageTemplate } from "components";
+import {
+  EmptyMessageComponent,
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  PageTemplate,
+  MyConfirm,
+} from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { AppIconType } from "interfaces";
+import { AppIconType, HumeActionMapping } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { HUME_CHANNEL_OPTIONS } from "../constants/humeOptions";
 
-const { getApi } = Api();
+const { getApi, deleteApi } = Api();
 
 function ActionsListPage() {
   const navigate = useNavigate();
-  const [actions, setActions] = useState<any[]>([]);
+  const [actions, setActions] = useState<HumeActionMapping[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
@@ -45,19 +52,17 @@ function ActionsListPage() {
   }, [filters.search]);
 
   const rows = useMemo(() => {
-    return actions.map((item) => {
-      if (typeof item === "string") {
-        return { action: item, channel: "—", sendTo: "—", templateCode: "—", service: "—" };
-      }
-      return {
-        action: item?.action || item?.name || "—",
-        channel: item?.channel || "—",
-        sendTo: item?.sendTo || "—",
-        templateCode: item?.templateCode || "—",
-        service: item?.service || "—",
-        entityType: item?.entityType || "—",
-      };
-    });
+    return actions.map((item) => ({
+      _id: item._id,
+      name: item.name || "—",
+      action: item.action || "—",
+      channel: item.channel || "—",
+      templateCode: item.templateCode || "—",
+      service: item.service || "—",
+      entityType: item.entityType || "—",
+      contactListId: item.contactListId || "—",
+      segmentId: item.segmentId || "—",
+    }));
   }, [actions]);
 
   const filteredRows = useMemo(() => {
@@ -65,12 +70,40 @@ function ActionsListPage() {
   }, [rows, filters.channel]);
 
   const columns = [
+    { title: "Name", dataIndex: "name" },
     { title: "Action", dataIndex: "action" },
     { title: "Service", dataIndex: "service" },
     { title: "Entity", dataIndex: "entityType" },
     { title: "Channel", dataIndex: "channel" },
-    { title: "Send To", dataIndex: "sendTo" },
+    { title: "Contact List", dataIndex: "contactListId" },
+    { title: "Segment", dataIndex: "segmentId" },
     { title: "Template", dataIndex: "templateCode" },
+    {
+      title: "Actions",
+      render: (_: unknown, record: HumeActionMapping) => (
+        <MyMoreOption
+          items={[
+            {
+              label: "Edit",
+              onClick: () => navigate(PageLinks.hume.actionsEdit(record._id)),
+            },
+            {
+              label: "Delete",
+              onClick: () =>
+                MyConfirm({
+                  title: "Delete action mapping",
+                  content: "This mapping will no longer be available for campaigns.",
+                  okText: "Delete",
+                  onOk: async () => {
+                    await deleteApi(ApiUrl.hume.actionMappingDelete(record._id));
+                    await fetchActions();
+                  },
+                }),
+            },
+          ]}
+        />
+      ),
+    },
   ];
 
   return (

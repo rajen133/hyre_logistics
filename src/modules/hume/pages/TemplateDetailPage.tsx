@@ -97,7 +97,9 @@ const TemplateDetailPage: React.FC = () => {
                 <div className="text-sm text-gray-500">{template.description || "—"}</div>
                 <div className="flex flex-wrap gap-2">
                   <Tag>{template.status}</Tag>
-                  <Tag>{template.approvedStatus}</Tag>
+                  <Tag color={template.isActive === false ? "default" : "green"}>
+                    {template.isActive === false ? "Inactive" : "Active"}
+                  </Tag>
                 </div>
               </div>
             </Card>

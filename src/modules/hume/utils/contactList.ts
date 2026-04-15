@@ -5,7 +5,6 @@ const PHONE_REGEX = /^[0-9+()\- \s]{6,20}$/;
 const BOOLEAN_VALUES = new Set(["true", "false", "yes", "no", "1", "0"]);
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}(?:[tT ][\d:.+-zZ]+)?$/;
 
-export const CONTACT_LIST_SYSTEM_FIELDS = ["name", "email", "phone", "status", "source"];
 export const HUME_SEGMENT_OPERATORS = {
   text: [
     "equals",
@@ -235,6 +234,21 @@ export function getContactValue(contact: HumeContact, key: string): unknown {
     return contact[key as keyof HumeContact];
   }
   return contact.values?.[key];
+}
+
+export function getContactFieldValue(
+  contact: HumeContact | null | undefined,
+  field: HumeContactListField
+): unknown {
+  if (!contact) return undefined;
+  const fieldValue = contact.values?.[field.key];
+  if (fieldValue !== undefined) return fieldValue;
+  if (field.primaryEmail && contact.email !== undefined) return contact.email;
+  if (field.primaryPhone && contact.phone !== undefined) return contact.phone;
+  if (field.key in contact && contact[field.key as keyof HumeContact] !== undefined) {
+    return contact[field.key as keyof HumeContact];
+  }
+  return undefined;
 }
 
 export function formatContactValue(value: unknown): string {
