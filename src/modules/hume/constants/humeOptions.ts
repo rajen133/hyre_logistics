@@ -33,12 +33,6 @@ export const HUME_TEMPLATE_CONTENT_TYPE_OPTIONS = [
   { label: "HTML", value: "html" },
 ];
 
-export const HUME_TEMPLATE_APPROVAL_OPTIONS = [
-  { label: "Pending", value: "pending" },
-  { label: "Approved", value: "approved" },
-  { label: "Rejected", value: "rejected" },
-];
-
 export const HUME_CAMPAIGN_STATUS_OPTIONS = [
   { label: "Draft", value: "draft" },
   { label: "Scheduled", value: "scheduled" },

@@ -397,11 +397,6 @@ function TemplateForm({
                 </Form.Item>
               )}
             </div>
-            {mode === "edit" && initialTemplate && (
-              <div className="mt-2">
-                <Tag color="blue">Approval: {initialTemplate.approvedStatus}</Tag>
-              </div>
-            )}
           </Card>
         )}
 

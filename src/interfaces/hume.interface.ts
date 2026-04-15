@@ -10,7 +10,6 @@ export type HumeCampaignStatus =
   | "paused";
 export type HumeSendTo = "vendor" | "receiver" | "shipper" | "customer" | "custom";
 export type HumeTemplateStatus = "draft" | "active" | "archived";
-export type HumeTemplateApprovalStatus = "pending" | "approved" | "rejected";
 export type HumeTemplateFieldType = "string" | "number" | "boolean" | "date";
 export type HumeContentType = "plain_text" | "html";
 export type HumeContactListSourceType =
@@ -117,7 +116,7 @@ export interface HumeTemplate {
   templateStorageKey?: string;
   dynamicFields: HumeTemplateField[];
   attachments?: HumeTemplateAttachment[];
-  approvedStatus: HumeTemplateApprovalStatus;
+  isActive?: boolean;
   status: HumeTemplateStatus;
   templateJson?: Record<string, any>;
   isDefault?: boolean;

@@ -56,10 +56,10 @@ function PageTemplate({
 
           {/* ROW 2 */}
           {(titleExtra || titleRightChildren || haveActiveInactiveSwitch) && (
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <div className="flex items-center gap-4">{titleExtra}</div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 xl:justify-end">
                 {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
                 {titleRightChildren}
               </div>
