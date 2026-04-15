@@ -68,6 +68,14 @@ function Index() {
         }
       />
       <Route
+        path="actions/:id/edit"
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <ActionsCreatePage />
+          </PageTransition>
+        }
+      />
+      <Route
         path="template"
         element={
           <PageTransition transactionType={"slideRightFade"}>

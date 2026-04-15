@@ -117,6 +117,7 @@ export const PageLinks = {
     campaignCreate: "/apps/hume/campaign/create",
     actions: "/apps/hume/actions",
     actionsCreate: "/apps/hume/actions/create",
+    actionsEdit: (id: string) => `/apps/hume/actions/${id}/edit`,
     template: "/apps/hume/template",
     templateCreate: "/apps/hume/template/create",
     templateCreateChannel: (channel: string) => `/apps/hume/template/create/${channel}`,

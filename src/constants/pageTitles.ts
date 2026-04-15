@@ -97,6 +97,7 @@ export const PageTitles = {
   [PageLinks.hume.campaignCreate]: "Create Campaign | HUME | Hyre",
   [PageLinks.hume.actions]: "Actions | HUME | Hyre",
   [PageLinks.hume.actionsCreate]: "Create Action | HUME | Hyre",
+  "/apps/hume/actions/:id/edit": "Edit Action | HUME | Hyre",
   [PageLinks.hume.template]: "Templates | HUME | Hyre",
   [PageLinks.hume.templateCreate]: "Create Template | HUME | Hyre",
   "/apps/hume/template/create/email": "Create Email Template | HUME | Hyre",
