@@ -132,7 +132,7 @@ function ActivityPage() {
         console.error("Error fetching data:", error);
       }
     },
-    [activeTab, isUser, getActivityHandler, getPackageHandler, activeOrderType]
+    [activeOrderType, activeTab, from, getActivityHandler, getPackageHandler, isUser, status, to]
   );
 
   useEffect(() => {

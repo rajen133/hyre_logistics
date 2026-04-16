@@ -1,6 +1,6 @@
 import React, { useContext, useEffect } from "react";
 import { FilterComponent, MyTable, PageTemplate, TransactionTableColumn } from "components";
-import { PageLinks } from "constant";
+import { DEFAULT_FROM_DATE, DEFAULT_TO_DATE, PageLinks } from "constant";
 import { GeneralStatusEnum, ITransaction, TransactionTypeEnum } from "interfaces";
 import { TransactionContext } from "context";
 import moment from "moment";
@@ -12,6 +12,8 @@ function TransactionPage() {
   const { isLoading, lists, getListHandler } = useContext(TransactionContext);
   const navigate = useNavigate();
   const { from, to } = useQueryParams();
+  const appliedFrom = from || DEFAULT_FROM_DATE;
+  const appliedTo = to || DEFAULT_TO_DATE;
   const { page, pageSize, handlePaginationChange } = usePaginationQuery();
 
   const fetchHandler = async ({ page, pageSize }: { page: number; pageSize: number }) => {
@@ -19,8 +21,8 @@ function TransactionPage() {
       havePagination: true,
       page,
       pageSize,
-      startDate: from,
-      endDate: to,
+      startDate: appliedFrom,
+      endDate: appliedTo,
     });
   };
 
@@ -28,7 +30,7 @@ function TransactionPage() {
     (async () => {
       await fetchHandler({ page, pageSize });
     })();
-  }, [from, to, page, pageSize]);
+  }, [appliedFrom, appliedTo, page, pageSize]);
 
   const { getResponsiveBackLink } = useQueryParams();
   const { isSmScreen } = useScreenSize();

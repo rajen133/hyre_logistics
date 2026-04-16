@@ -45,6 +45,15 @@ function UseContextData() {
           if (!prev || !savePrevState) {
             return res?.data;
           }
+
+          const prevDocs = Array.isArray(prev?.docs) ? prev.docs : [];
+          const nextDocs = Array.isArray(res?.data?.docs) ? res.data.docs : [];
+
+          return {
+            ...prev,
+            ...res?.data,
+            docs: [...prevDocs, ...nextDocs],
+          };
         });
       } catch (err) {
         setError(getErrorMessage(err));

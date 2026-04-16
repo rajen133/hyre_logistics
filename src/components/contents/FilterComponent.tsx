@@ -4,6 +4,7 @@ import moment from "moment";
 import { Popover } from "antd";
 import { MyButton, MyInput } from "components";
 import { AppIconType, QueryNames } from "interfaces";
+import { DEFAULT_FROM_DATE, DEFAULT_TO_DATE } from "constant";
 import { useSearchParams } from "react-router-dom";
 import { useQueryParams } from "hooks";
 import * as yup from "yup";
@@ -26,26 +27,37 @@ interface IFilterProps {
     orderStatus?: boolean;
   };
 }
-function FilterComponent({
-  onSubmitCB,
-  hideDatePills,
-  fields,
-  required,
-}: IFilterProps) {
+function FilterComponent({ onSubmitCB, hideDatePills, fields, required }: IFilterProps) {
   const [query, setQuery] = useSearchParams();
   const { from, to, status } = useQueryParams();
   const onSubmit = (values: IFilterValues) => {
-    fields?.dateRange && query.set(QueryNames.FROM, values?.from);
-    fields?.dateRange && query.set(QueryNames.TO, values?.to);
-    fields?.orderStatus && query.set(QueryNames.STATUS, values?.status);
+    if (fields?.dateRange) {
+      if (values?.from) {
+        query.set(QueryNames.FROM, values.from);
+      } else {
+        query.delete(QueryNames.FROM);
+      }
+      if (values?.to) {
+        query.set(QueryNames.TO, values.to);
+      } else {
+        query.delete(QueryNames.TO);
+      }
+    }
+    if (fields?.orderStatus) {
+      if (values?.status) {
+        query.set(QueryNames.STATUS, values.status);
+      } else {
+        query.delete(QueryNames.STATUS);
+      }
+    }
     setQuery(query);
     typeof onSubmitCB == "function" && onSubmitCB(values);
   };
 
   const onClear = () => {
-    fields?.dateRange && query.set(QueryNames.FROM, "");
-    fields?.dateRange && query.set(QueryNames.TO, "");
-    fields?.orderStatus && query.set(QueryNames.STATUS, "");
+    fields?.dateRange && query.delete(QueryNames.FROM);
+    fields?.dateRange && query.delete(QueryNames.TO);
+    fields?.orderStatus && query.delete(QueryNames.STATUS);
     setQuery(query);
   };
 
@@ -78,17 +90,13 @@ function FilterComponent({
     }),
     to: yup
       .string()
-      .test(
-        "is-after-from",
-        "To date must be after From date",
-        function (toValue) {
-          const { from } = this.parent;
-          if (from && toValue) {
-            return new Date(toValue) >= new Date(from);
-          }
-          return true; // if either is missing, don't block
-        },
-      )
+      .test("is-after-from", "To date must be after From date", function (toValue) {
+        const { from } = this.parent;
+        if (from && toValue) {
+          return new Date(toValue) >= new Date(from);
+        }
+        return true; // if either is missing, don't block
+      })
       .when((values, schema) => {
         if (required?.dateRange) {
           return schema.required(" ");
@@ -100,7 +108,11 @@ function FilterComponent({
       validationSchema={ValidationSchema}
       enableReinitialize
       onSubmit={onSubmit}
-      initialValues={{ from, to, status }}
+      initialValues={{
+        from: from || (required?.dateRange ? DEFAULT_FROM_DATE : undefined),
+        to: to || (required?.dateRange ? DEFAULT_TO_DATE : undefined),
+        status,
+      }}
     >
       {({ values, submitForm, setFieldValue }) => {
         return (
@@ -109,8 +121,7 @@ function FilterComponent({
               <div className={"flex items-center gap-2"}>
                 {Dates?.map((date, key) => {
                   const isSelected =
-                    date?.value?.from === values?.from &&
-                    date?.value?.to === values?.to;
+                    date?.value?.from === values?.from && date?.value?.to === values?.to;
                   return (
                     <button
                       onClick={async () => {
@@ -120,9 +131,7 @@ function FilterComponent({
                       }}
                       key={key}
                       className={`p-2 rounded-md text-xs ${
-                        isSelected
-                          ? "bg-success text-white"
-                          : "bg-ash-100 text-black"
+                        isSelected ? "bg-success text-white" : "bg-ash-100 text-black"
                       }`}
                     >
                       {date?.name}
@@ -187,11 +196,7 @@ function FilterComponent({
               }
             >
               <div>
-                <MyButton
-                  size={"middle"}
-                  variant={"outlined"}
-                  iconType={AppIconType.FILTER}
-                />
+                <MyButton size={"middle"} variant={"outlined"} iconType={AppIconType.FILTER} />
               </div>
             </Popover>
           </Form>
