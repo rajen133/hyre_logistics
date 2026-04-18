@@ -4,7 +4,7 @@ import { MyButton, MyModal } from "components";
 import moment from "moment";
 import { useReactToPrint } from "react-to-print";
 import { toWords } from "number-to-words";
-import { getAddressHandler, getPhoneWithCountryCode } from "utils";
+import { formatWeight, getAddressHandler, getPhoneWithCountryCode } from "utils";
 import { FloatButton, Switch } from "antd";
 import { FileExcelOutlined } from "@ant-design/icons";
 import { handleExcelExport } from "./exportExcelInvoice";
@@ -128,7 +128,8 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
                 Total Box: <span className="font-bold">{order?.itemsVendor?.length} BOX</span>
               </span>
               <span className="text-sm font-semibold uppercase">
-                Weight: <span className="font-bold">{order?.totalChargeableWeight || 0} KGS</span>
+                Weight:{" "}
+                <span className="font-bold">{formatWeight(order?.totalChargeableWeight)} KGS</span>
               </span>
               <span className="text-sm font-semibold uppercase">
                 Carrier: <span className="font-bold">COURIER</span>

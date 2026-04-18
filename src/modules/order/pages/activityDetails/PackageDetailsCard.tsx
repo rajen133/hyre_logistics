@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Popover } from "antd";
-import { getIconsHandler } from "utils";
+import { formatWeight, getIconsHandler } from "utils";
 import { AppIconType, ICommodity, IOrder } from "interfaces";
 
 type PackageDetailsCardProps = {
@@ -13,6 +13,7 @@ const PackageDetailsCard = ({ details }: PackageDetailsCardProps) => {
   const InfoIcon = getIconsHandler(AppIconType.INFO);
   const DownIcon = getIconsHandler(AppIconType.DOWN);
   const [isExpanded, setExpanded] = useState(false);
+
   const summary = useMemo(() => {
     const totalPackages = details?.itemsVendor?.length || 0;
     const totalChargeableWeight = (details?.itemsVendor || []).reduce(
@@ -34,7 +35,7 @@ const PackageDetailsCard = ({ details }: PackageDetailsCardProps) => {
           <span>
             {summary.totalPackages} package{summary.totalPackages > 1 ? "s" : ""}
           </span>
-          <span>{summary.totalChargeableWeight} K.G.</span>
+          <span>{formatWeight(summary.totalChargeableWeight)} K.G.</span>
           <DownIcon
             className={`text-base text-primary transition-transform ${
               isExpanded ? "rotate-180" : ""
@@ -58,21 +59,23 @@ const PackageDetailsCard = ({ details }: PackageDetailsCardProps) => {
                     <span className={"break-words text-sm font-semibold text-primary sm:text-base"}>
                       {e?.description}
                     </span>
-                    <div className="text-xs text-gray-500">Weight: {e?.chargeableWeight} K.G.</div>
+                    <div className="text-xs text-gray-500">
+                      Weight: {formatWeight(e?.chargeableWeight)} K.G.
+                    </div>
                     <Popover
                       content={
                         <div className={"text-xs flex flex-col gap-2"}>
                           <div className={"flex items-center justify-between"}>
                             <span>Package Weight</span>
-                            <span>{e?.weight} K.G.</span>
+                            <span>{formatWeight(e?.weight)} K.G.</span>
                           </div>
                           <div className={"flex items-center justify-between"}>
                             <span>Volumetric Weight</span>
-                            <span>{e?.volumetricWeight} K.G.</span>
+                            <span>{formatWeight(e?.volumetricWeight)} K.G.</span>
                           </div>
                           <div className={"flex items-center justify-between"}>
                             <span>Chargeable Weight</span>
-                            <span>{e?.chargeableWeight} K.G.</span>
+                            <span>{formatWeight(e?.chargeableWeight)} K.G.</span>
                           </div>
                         </div>
                       }

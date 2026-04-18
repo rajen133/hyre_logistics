@@ -2,7 +2,7 @@ import type { CellValue, Font, Style } from "exceljs";
 import moment from "moment";
 import { toWords } from "number-to-words";
 import type { IOrder, IPackageInvoice, IPackageInvoiceItem } from "interfaces";
-import { getAddressHandler, getPhoneWithCountryCode } from "utils";
+import { formatWeight, getAddressHandler, getPhoneWithCountryCode } from "utils";
 
 type PackageInfo = {
   items: Record<number, IPackageInvoiceItem[]>;
@@ -71,7 +71,7 @@ export const handleExcelExport = async ({
       ? moment(invoiceDetails?.invoiceDate).format("DD/MM/YYYY")
       : "";
     const totalBox = `${order?.itemsVendor?.length || 0} BOX`;
-    const weight = `${order?.totalChargeableWeight || 0} KGS`;
+    const weight = `${formatWeight(order?.totalChargeableWeight)} KGS`;
     const carrier = "COURIER";
     const packageDescriptionByBoxNumber = new Map(
       (order?.itemsVendor || []).map((item) => [

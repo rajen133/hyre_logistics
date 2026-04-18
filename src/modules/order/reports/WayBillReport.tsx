@@ -7,6 +7,7 @@ import { useReactToPrint } from "react-to-print";
 import {
   calcVolumetricWeight,
   capitalizeFirstLetter,
+  formatWeight,
   getAddressHandler,
   getPhoneWithCountryCode,
 } from "utils";
@@ -118,7 +119,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <td>
                     <div className={"flex flex-col text-[10px] font-bold"}>
                       <span className={""}>ACTUAL WEIGHT</span>
-                      <span>{packageInfo?.totalWeight || "N/A"} K.G.</span>
+                      <span>{formatWeight(packageInfo?.totalWeight)} K.G.</span>
                     </div>
                   </td>
                 </tr>{" "}
@@ -158,7 +159,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <td>
                     <div className={"flex flex-col text-[10px] font-bold items-center"}>
                       <span className={" uppercase whitespace-nowrap"}>Chargeable WT.</span>
-                      <span>{order?.totalChargeableWeight} K.G.</span>
+                      <span>{formatWeight(order?.totalChargeableWeight)} K.G.</span>
                     </div>
                   </td>
                 </tr>{" "}
@@ -166,7 +167,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <td className={"w-1/2"}>
                     <div className={"flex flex-col text-[10px] font-bold items-center"}>
                       <span className={" uppercase whitespace-nowrap"}>Volumetric WT.</span>
-                      <span>{packageInfo?.totalVolumetricWeight} K.G.</span>
+                      <span>{formatWeight(packageInfo?.totalVolumetricWeight)} K.G.</span>
                     </div>
                   </td>
                 </tr>

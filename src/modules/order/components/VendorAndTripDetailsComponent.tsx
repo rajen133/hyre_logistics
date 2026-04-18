@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { AppIconType, IOrder, KycStatusEnum, UserType } from "interfaces";
 import {
   capitalizeFirstLetter,
+  formatWeight,
   getAddressHandler,
   getIconsHandler,
   getPackageStatusColor,
@@ -132,7 +133,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                     {details?.itemsCustomer?.map((e) => e?.description).join(", ")}
                   </span>
                   <span className={"text-xs text-ash-500"}>
-                    Approx. weight: {details?.itemsCustomer?.[0]?.weight || 0} K.G.
+                    Approx. weight: {formatWeight(details?.itemsCustomer?.[0]?.weight)} K.G.
                   </span>
                 </div>
               </div>
@@ -146,7 +147,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
             <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
               <OrderDetailItem
                 label={"Chargeable Weight"}
-                value={`${details?.totalChargeableWeight} Kg.`}
+                value={`${formatWeight(details?.totalChargeableWeight)} Kg.`}
               />
               <OrderDetailItem label={"Total Parcel(s)"} value={details?.itemsVendor?.length} />
             </div>

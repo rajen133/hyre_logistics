@@ -96,6 +96,11 @@ export const commaSeparator = (number: number) => {
   return number?.toLocaleString("en-IN");
 };
 
+export const formatWeight = (value?: number | string, fallback = "0.00") => {
+  const numericValue = Number(value);
+  return Number.isFinite(numericValue) ? numericValue.toFixed(2) : fallback;
+};
+
 export const getAddressHandler = (address: IAddress) => {
   return [address?.street, address?.city, address?.postalCode, address?.county]
     ?.filter((e) => e)
