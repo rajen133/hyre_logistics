@@ -479,7 +479,7 @@ function CourierRateValidityAlertPage() {
             />
           ) : (
             <EmptyMessageComponent
-              description={
+              message={
                 selectedVendor
                   ? "No courier rate validity alerts found for the selected vendor."
                   : "No courier rate validity alerts found."
