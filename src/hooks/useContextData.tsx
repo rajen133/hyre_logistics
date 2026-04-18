@@ -87,7 +87,7 @@ function UseContextData() {
   );
 
   const getPublicDetailsHandler = useCallback(
-    async (url: string, query?: any, cb?: ICallbackFunction) => {
+    async (url: string, query?: any, cb?: ICallbackFunction, config?: { hideError?: boolean }) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
@@ -97,7 +97,9 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(getErrorMessage(err));
+        if (!config?.hideError) {
+          setError(getErrorMessage(err));
+        }
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
