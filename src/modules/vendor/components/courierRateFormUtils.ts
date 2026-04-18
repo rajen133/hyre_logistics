@@ -81,7 +81,7 @@ export const getCourierRateValidityState = ({
   if (validUntilMoment.isBefore(now)) {
     return {
       key: "invalid",
-      label: "Invalid",
+      label: "Expired",
       tooltip: `Expired on ${formatCourierRateValidityDateTime(validUntil, validUntilTimezone)}`,
     };
   }

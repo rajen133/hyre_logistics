@@ -1,3 +1,4 @@
+import { Badge } from "antd";
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useFormikContext } from "formik";
 import { useSearchParams } from "react-router-dom";
@@ -13,7 +14,7 @@ import DeliveryTypeComponent from "./CourierRateDeliveryTypeList";
 import CourierRateInputForm from "./CourierRateInputForm";
 import CourierRateViewDetails from "./CourierRateViewDetails";
 import ReadOnlyField from "./ReadOnlyField";
-import { sortVendorsByName } from "./courierRateFormUtils";
+import { getCourierRateValidityState, sortVendorsByName } from "./courierRateFormUtils";
 
 function EditCourierRateForm({
   forceView,
@@ -482,6 +483,12 @@ function EditCourierRateForm({
             tabs={
               countryList?.length
                 ? countryList?.map((e, key) => {
+                    const deliveryAlerts = (e?.delivery || [])
+                      .map((delivery) => getCourierRateValidityState(delivery))
+                      .filter((state) => !!state.key);
+                    const hasValidityAlert =
+                      deliveryAlerts.length > 0 && String(key) !== String(selectedCountryIndex);
+
                     return {
                       label: (
                         <div className={"flex items-center gap-2"}>
@@ -496,6 +503,8 @@ function EditCourierRateForm({
                           ) : (
                             <span>{`New ${key + 1}`}</span>
                           )}
+
+                          {hasValidityAlert && <Badge color="#dd994c" dot />}
 
                           {e?.isNew && (
                             <div

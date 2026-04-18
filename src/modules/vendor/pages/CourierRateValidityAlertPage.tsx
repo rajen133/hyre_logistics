@@ -1,9 +1,10 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
-import { DatePicker, Empty, Modal, Select, Tooltip } from "antd";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Modal, Select, Tooltip } from "antd";
+import { Formik, FormikProps } from "formik";
 import moment, { Moment } from "moment";
 import {
   EmptyMessageComponent,
-  MyButton,
+  MyInput,
   MyMoreOption,
   MyTab,
   MyTable,
@@ -127,12 +128,18 @@ function CourierRateValidityAlertPage() {
   const [customRate, setCustomRate] = useState<ICourierRate | null>(null);
   const [customDate, setCustomDate] = useState<Moment | null>(null);
   const [customTimezone, setCustomTimezone] = useState<string>(DEFAULT_TIMEZONE);
+  const validityFormRef =
+    useRef<FormikProps<{ validUntil: string; validUntilTimezone: string | null }>>(null);
 
   const selectedVendor = searchParams.get("vendor") || "";
   const sortedVendors = useMemo(() => sortVendorsByName(vendors), [vendors]);
   const timezoneOptions = useMemo(
     () => getSupportedTimezones().map((timezone) => ({ label: timezone, value: timezone })),
     []
+  );
+  const vendorOptions = useMemo(
+    () => [{ label: "All", value: "" }, ...getVendorOptions(sortedVendors)],
+    [sortedVendors]
   );
   useEffect(() => {
     if (!vendors?.length) {
@@ -231,13 +238,16 @@ function CourierRateValidityAlertPage() {
     });
   };
 
-  const submitCustomExtension = async () => {
-    if (!customRate?._id || !customDate) return;
+  const submitCustomExtension = async (values: {
+    validUntil: string;
+    validUntilTimezone: string | null;
+  }) => {
+    if (!customRate?._id || !values.validUntil) return;
     await editHandler(
       {
         _id: customRate._id,
-        validUntil: customDate.format(VALID_UNTIL_INPUT_FORMAT),
-        validUntilTimezone: customTimezone || DEFAULT_TIMEZONE,
+        validUntil: values.validUntil,
+        validUntilTimezone: values.validUntilTimezone || DEFAULT_TIMEZONE,
       },
       {
         onSuccess: async () => {
@@ -323,10 +333,10 @@ function CourierRateValidityAlertPage() {
         return (
           <Tooltip title={validityState.tooltip}>
             <span
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+              className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium ${
                 validityState.key === "invalid"
-                  ? "bg-red-50 text-red-700"
-                  : "bg-amber-50 text-amber-700"
+                  ? "border-red-200 bg-red-50 text-red-700"
+                  : "border-amber-200 bg-amber-50 text-amber-700"
               }`}
             >
               {validityState.label}
@@ -437,12 +447,11 @@ function CourierRateValidityAlertPage() {
             <div className="flex min-w-[280px] items-center gap-3">
               <span className="whitespace-nowrap text-sm font-medium text-gray-700">Vendor</span>
               <Select
-                value={selectedVendor || undefined}
+                value={selectedVendor}
                 placeholder="Select vendor"
                 className="min-w-[240px] flex-1"
-                options={getVendorOptions(sortedVendors)}
+                options={vendorOptions}
                 onChange={(value) => updateVendor(String(value || ""))}
-                allowClear
               />
             </div>
           }
@@ -486,69 +495,89 @@ function CourierRateValidityAlertPage() {
           centered
           title="Extend Valid Until"
           okText="Save"
-          onOk={submitCustomExtension}
+          onOk={() => {
+            void validityFormRef.current?.submitForm();
+          }}
           onCancel={() => {
             setCustomRate(null);
             setCustomDate(null);
             setCustomTimezone(DEFAULT_TIMEZONE);
           }}
-          okButtonProps={{ disabled: !customDate }}
+          okButtonProps={{
+            disabled: !validityFormRef.current?.values?.validUntil,
+          }}
         >
-          <div className="flex flex-col gap-3 pt-2">
-            <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
-              <div className="text-sm font-medium text-gray-900">
-                {deliveryTypeObject?.[customRate.deliveryType]?.name || "Courier Rate"}
-              </div>
-              <div className="text-xs text-gray-500">
-                {formatCountry(customRate.destinationCountry)} from{" "}
-                {formatCountry(customRate.sourceCountry)}
-              </div>
-            </div>
+          <Formik
+            innerRef={validityFormRef}
+            enableReinitialize
+            initialValues={{
+              validUntil: customRate?.validUntil
+                ? moment(customRate.validUntil).format(VALID_UNTIL_INPUT_FORMAT)
+                : "",
+              validUntilTimezone: customRate?.validUntilTimezone || DEFAULT_TIMEZONE,
+            }}
+            onSubmit={async (values) => {
+              setCustomDate(values.validUntil ? moment(values.validUntil) : null);
+              setCustomTimezone(values.validUntilTimezone || DEFAULT_TIMEZONE);
+              await submitCustomExtension(values);
+            }}
+          >
+            {({ setFieldValue, values }) => (
+              <div className="flex flex-col gap-3 pt-2">
+                <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-3">
+                  <div className="text-sm font-medium text-gray-900">
+                    {deliveryTypeObject?.[customRate.deliveryType]?.name || "Courier Rate"}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {formatCountry(customRate.destinationCountry)} from{" "}
+                    {formatCountry(customRate.sourceCountry)}
+                  </div>
+                </div>
 
-            <div className="flex flex-wrap gap-2">
-              {VALIDITY_EXTENSION_SUGGESTIONS.map((preset) => (
-                <MyButton
-                  key={preset.key}
-                  name={preset.label}
-                  variant="outlined"
-                  onClick={() =>
-                    setCustomDate(
-                      moment(
-                        getNextValidityDate(customRate.validUntil, preset.amount, preset.unit),
-                        VALID_UNTIL_INPUT_FORMAT
-                      )
-                    )
-                  }
+                <div className="flex flex-wrap gap-2">
+                  {VALIDITY_EXTENSION_SUGGESTIONS.map((preset) => (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-600 transition hover:border-gray-300 hover:bg-gray-100 hover:text-gray-900"
+                      onClick={() => {
+                        void setFieldValue(
+                          "validUntil",
+                          getNextValidityDate(
+                            values.validUntil || customRate.validUntil,
+                            preset.amount,
+                            preset.unit
+                          )
+                        );
+                        if (!values.validUntilTimezone) {
+                          void setFieldValue("validUntilTimezone", DEFAULT_TIMEZONE);
+                        }
+                      }}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <MyInput
+                  inputType="date"
+                  name="validUntil"
+                  label="Valid Until"
+                  minDate={moment().startOf("day").toISOString()}
+                  showTime={{ format: "HH:mm" }}
+                  placeholder="Select validity date"
                 />
-              ))}
-            </div>
 
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-gray-900">Valid until date and time</span>
-              <DatePicker
-                value={customDate}
-                className="w-full"
-                minDate={moment().startOf("day")}
-                showTime={{ format: "HH:mm" }}
-                format={VALID_UNTIL_DISPLAY_FORMAT}
-                placeholder="Select validity date"
-                onChange={(value) => setCustomDate(value)}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium text-gray-900">Timezone</span>
-              <Select
-                value={customTimezone}
-                className="w-full"
-                placeholder="Select timezone"
-                options={timezoneOptions}
-                onChange={(value) => setCustomTimezone(String(value || DEFAULT_TIMEZONE))}
-                showSearch
-                optionFilterProp="label"
-              />
-            </div>
-          </div>
+                <MyInput
+                  inputType="select"
+                  name="validUntilTimezone"
+                  label="Validity Timezone"
+                  placeholder="Select timezone"
+                  options={timezoneOptions}
+                />
+              </div>
+            )}
+          </Formik>
         </Modal>
       )}
     </PageTemplate>
