@@ -1,4 +1,4 @@
-import { createContext, useCallback, useMemo } from "react";
+import { createContext, useCallback, useMemo, useRef } from "react";
 import { ICallbackFunction, IContext, ICourierRate, IPaginateData } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
@@ -33,11 +33,25 @@ export default function ContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
+  const lastListRequestRef = useRef<string>("");
   const getCourierRateListHandler = useCallback(
     async (query: any) => {
-      return getListHandler(ApiUrl.courierRate.get_lists(query?.vendor));
+      const { vendor, forceRefresh, ...restQuery } = query || {};
+      const requestKey = JSON.stringify({
+        vendor,
+        ...restQuery,
+      });
+      if (
+        !forceRefresh &&
+        lastListRequestRef.current === requestKey &&
+        (isLoading || lists !== undefined)
+      ) {
+        return;
+      }
+      lastListRequestRef.current = requestKey;
+      return getListHandler(ApiUrl.courierRate.get_lists(vendor), restQuery);
     },
-    [getListHandler]
+    [getListHandler, isLoading, lists]
   );
 
   const getCourierRateDetailsHandler = useCallback(

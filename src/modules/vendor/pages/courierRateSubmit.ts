@@ -23,6 +23,8 @@ const applyRateResponse = async (
     estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
     perPackageMaxWeight: rate?.perPackageMaxWeight,
+    validUntil: rate?.validUntil || null,
+    validUntilTimezone: rate?.validUntilTimezone || null,
     rateSlab: rate?.rateSlab || [],
     benefits: rate?.benefits || [],
     isNew: false,
@@ -165,6 +167,8 @@ const createCourierRateSubmitHandler = ({
           estimatedDeliveryTimeMax: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTimeMax`,
           baseCharge: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.baseCharge`,
           perPackageMaxWeight: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.perPackageMaxWeight`,
+          validUntil: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.validUntil`,
+          validUntilTimezone: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.validUntilTimezone`,
         };
 
         const fieldPath =

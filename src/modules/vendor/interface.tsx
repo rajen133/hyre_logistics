@@ -9,6 +9,8 @@ export interface ICourierDeliveryRateForm {
   estimatedDeliveryTimeMin: number;
   estimatedDeliveryTimeMax: number;
   perPackageMaxWeight: number;
+  validUntil?: string | null;
+  validUntilTimezone?: string | null;
   isNew?: boolean;
   isActive?: boolean;
   benefits?: string[];
