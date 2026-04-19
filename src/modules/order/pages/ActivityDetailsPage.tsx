@@ -2,7 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { EmptyMessageComponent, MyButton, PageTemplate } from "components";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
-import { AppIconType, ParamsNames, QueryNames, UserType } from "interfaces";
+import { AppIconType, PackageStatusEnum, ParamsNames, QueryNames, UserType } from "interfaces";
 import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import {
@@ -153,7 +153,7 @@ function ActivityDetailsPage() {
                   onEdit={() => navigate(PageLinks.order.editFIT(details?._id))}
                 />
               )}
-              {!isUser && <ReportsCards details={details} />}
+              {!isUser && isOngoingActivity(details.status) && <ReportsCards details={details} />}
               <BillingDetailsComponent id={ID} details={details} />
               <ApplyCouponForm activityId={ID} details={details} />
               <TimelineComponent
@@ -168,4 +168,14 @@ function ActivityDetailsPage() {
   );
 }
 
+export const isOngoingActivity = (status?: PackageStatusEnum) => {
+  return ![
+    PackageStatusEnum.SHIPMENT_QUERY,
+    PackageStatusEnum.SHIPMENT_ORDERED,
+    PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE,
+    PackageStatusEnum.REJECTED_HYRE,
+    PackageStatusEnum.REJECTED_VENDOR,
+    PackageStatusEnum.CANCELLED,
+  ].includes(status as PackageStatusEnum);
+};
 export default ActivityDetailsPage;
