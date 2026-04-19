@@ -1,25 +1,19 @@
 import React, { useContext, useEffect } from "react";
-import {
-  EmptyMessageComponent,
-  LoadingAnimation,
-  PageTemplate,
-} from "components";
+import { EmptyMessageComponent, LoadingAnimation, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { ParamsNames } from "interfaces";
+import { ParamsNames, QueryNames } from "interfaces";
 import { TransactionContext } from "context";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { TransactionDetails } from "../components";
 
 function TransactionDetailsPage() {
-  const { isDetailsLoading, details, getDetailsHandler } =
-    useContext(TransactionContext);
+  const { isDetailsLoading, details, getDetailsHandler } = useContext(TransactionContext);
   const params = useParams<ParamsNames>();
   const id = params.ID;
-
-  const navigate = useNavigate();
+  const returnUrl = new URLSearchParams(window.location.search).get(QueryNames.RETURN_URL);
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       if (!id) return;
       await getDetailsHandler(id);
     })();
@@ -27,7 +21,7 @@ function TransactionDetailsPage() {
 
   return (
     <PageTemplate
-      backLink={PageLinks.wallet.transaction}
+      backLink={returnUrl || PageLinks.wallet.transaction}
       title={"Transactions Details"}
     >
       <div className={"w-full flex items-center justify-center h-full"}>

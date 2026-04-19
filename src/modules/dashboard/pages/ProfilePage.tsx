@@ -11,8 +11,6 @@ import {
   UserProfileCard,
   ViewFile,
 } from "components";
-import { PageLinks } from "constant";
-
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import {
   CustomerContext,
@@ -23,7 +21,7 @@ import {
   VendorContext,
 } from "context";
 import { useAppContext } from "context/AppContext";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
   AppIconType,
   IKyc,
@@ -69,7 +67,6 @@ function ProfilePage() {
       prev.set("tab", value);
       return prev;
     });
-  const { getListHandler: getTransactionHandler } = useContext(TransactionContext);
   const { getMyKycHandler: getKYCDetails, myKyc: kycDetails } = useContext(KycContext);
   const { getListHandler: getOrdersHandler } = useContext(OrderContext);
   const { getDetailsHandler: getVendorDetailsHandler, details: vendorDetails } =
@@ -95,13 +92,7 @@ function ProfilePage() {
       await Promise.all([
         getOrdersHandler(query),
         getAverageRatingHandler(query),
-        ...(isAdmin
-          ? [
-              getGivenRatingHandler(query),
-              getReceivedRatingHandler(query),
-              getTransactionHandler(query),
-            ]
-          : []),
+        ...(isAdmin ? [getGivenRatingHandler(query), getReceivedRatingHandler(query)] : []),
         ...(isUserProfileView
           ? [getKYCDetails({ customerID: id }), getCustomerDetailsHandler(id)]
           : [getVendorDetailsHandler(id)]),
@@ -163,7 +154,7 @@ function ProfilePage() {
           </div>
 
           {activeTab === Tabs.TRANSACTIONS ? (
-            <TransactionTab />
+            <TransactionTab isUser={isUserProfileView} id={id} />
           ) : activeTab === Tabs.ORDERS ? (
             <OrderTab isUser={isUserProfileView} id={id} />
           ) : activeTab === Tabs.KYC ? (
@@ -185,19 +176,46 @@ function ProfilePage() {
   );
 }
 
-const TransactionTab = () => {
-  const navigate = useNavigate();
+const TransactionTab = ({ isUser, id }: { isUser: boolean; id?: string }) => {
+  const {
+    getListHandler: getTransactionHandler,
+    lists: transactions,
+    isLoading,
+  } = useContext(TransactionContext);
   const TableColumns = TransactionTableColumn();
-  const { lists: transactions, isLoading } = useContext(TransactionContext);
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
+    pageKey: "profileTransactionsPage",
+    pageSizeKey: "profileTransactionsPageSize",
+  });
+  const getTransactionHandlerRef = useRef(getTransactionHandler);
+
+  getTransactionHandlerRef.current = getTransactionHandler;
+
+  useEffect(() => {
+    void getTransactionHandlerRef.current({
+      havePagination: true,
+      page,
+      pageSize,
+      ...(isUser ? { customerID: id } : { vendorID: id }),
+    });
+  }, [id, isUser, page, pageSize]);
+
   return (
-    <MyTable
-      onRowClickHandler={(data, index) => {
-        navigate(PageLinks.wallet.transactionDetails(data?._id));
-      }}
-      isLoading={isLoading}
-      columns={TableColumns}
-      data={transactions?.docs}
-    />
+    <div className="h-full min-h-0 flex flex-col">
+      <MyTable
+        pagination={{
+          currentPage: page,
+          totalDocs: transactions?.totalDocs,
+          pageSize,
+          onChange: async (nextPage, nextPageSize) => {
+            handlePaginationChange(nextPage, nextPageSize);
+          },
+        }}
+        isLoading={isLoading}
+        columns={TableColumns}
+        data={transactions?.docs}
+      />
+    </div>
   );
 };
 const OrderTab = ({ isUser, id }) => {

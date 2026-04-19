@@ -7,6 +7,8 @@ import {
   ServiceEnum,
   SupportChatStatusEnum,
   UserType,
+  VendorUserTypeEnum,
+  WalletOwnerTypeEnum,
 } from "interfaces";
 
 export function capitalizeFirstLetter(str: string) {
@@ -680,3 +682,31 @@ export const getCountryFlag = (country?: CountryType | string) => {
     .toUpperCase()
     .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
 };
+
+export function enumToObject<Type = string>(enumObject: object): Type[] {
+  return Object.values(enumObject) as Type[];
+}
+
+export const isVendor = (userType: UserType) => {
+  return enumToObject(VendorUserTypeEnum).includes(userType.toString());
+};
+
+export function toWalletType(userType: UserType): WalletOwnerTypeEnum {
+  if (isVendor(userType)) {
+    return WalletOwnerTypeEnum.VENDOR;
+  }
+  if (userType === UserType.HYRE) {
+    return WalletOwnerTypeEnum.HYRE;
+  }
+  return WalletOwnerTypeEnum.CUSTOMER;
+}
+
+export function walletToUserType(walletType: WalletOwnerTypeEnum): UserType {
+  if (walletType === WalletOwnerTypeEnum.HYRE) {
+    return UserType.HYRE;
+  }
+  if (walletType === WalletOwnerTypeEnum.CUSTOMER) {
+    return UserType.USER;
+  }
+  return UserType.INTERNATIONAL_CARGO_VENDOR;
+}
