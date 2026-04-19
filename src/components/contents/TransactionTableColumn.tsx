@@ -18,7 +18,7 @@ import { PageLinks } from "constant";
 import { useAppContext } from "context";
 import { useQueryParams } from "hooks";
 
-function TransactionTableColumn() {
+function TransactionTableColumn(hideSecondParty?: boolean): ITableColumns<ITransaction>[] {
   const { isSmScreen } = useScreenSize();
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
   const { currentRole } = useAuthorization();
@@ -55,7 +55,7 @@ function TransactionTableColumn() {
         </div>
       ),
     },
-    ...(currentRole === UserType.HYRE
+    ...(currentRole === UserType.HYRE && !hideSecondParty
       ? [
           {
             title: "Second Party",
@@ -65,12 +65,15 @@ function TransactionTableColumn() {
               const userName = partyDetail ? partyDetail?.name?.first ?? "N/A" : "None";
               const ownerType = walletToUserType(record.secondPartyType);
               const isHyre = ownerType === UserType.HYRE;
+              const isUser = ownerType === UserType.USER;
               return partyDetail ? (
                 <UserProfileCard
-                  link={{
-                    userId: record?.owner?._id,
-                    type: ownerType,
-                  }}
+                  profile={partyDetail?.displayPicture}
+                  link={
+                    isUser
+                      ? { userId: partyDetail?._id, type: UserType.USER }
+                      : { userId: partyDetail?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }
+                  }
                   name={{
                     first: isHyre ? "HYRE" : userName,
                   }}

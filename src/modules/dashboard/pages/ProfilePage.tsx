@@ -182,7 +182,7 @@ const TransactionTab = ({ isUser, id }: { isUser: boolean; id?: string }) => {
     lists: transactions,
     isLoading,
   } = useContext(TransactionContext);
-  const TableColumns = TransactionTableColumn();
+  const TableColumns = TransactionTableColumn(isUser);
   const { page, pageSize, handlePaginationChange } = usePaginationQuery({
     pageKey: "profileTransactionsPage",
     pageSizeKey: "profileTransactionsPageSize",
@@ -251,8 +251,8 @@ const OrderTab = ({ isUser, id }) => {
           }
           link={
             isUser
-              ? { userId: record?.vendor?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }
-              : { userId: record?.customer?._id, type: UserType.USER }
+              ? { userId: record?.customer?._id, type: UserType.USER }
+              : { userId: record?.vendor?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }
           }
         />
       ),
