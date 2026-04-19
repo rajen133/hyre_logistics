@@ -146,6 +146,8 @@ export interface ICourierRate extends IAuditMetadata {
   estimatedDeliveryTimeMin: number;
   estimatedDeliveryTimeMax: number;
   perPackageMaxWeight: number;
+  validUntil?: string | null;
+  validUntilTimezone?: string | null;
   isDox?: boolean;
   rateSlab: ICourierRateCharge[];
   benefits: string[];

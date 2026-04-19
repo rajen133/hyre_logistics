@@ -5,6 +5,8 @@ import {
   ICourierRateCharge,
   IVendor,
 } from "interfaces";
+import { DEFAULT_TIMEZONE } from "constant";
+import moment from "moment";
 import * as yup from "yup";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "./interface";
 
@@ -144,6 +146,8 @@ export const CourierRateFormik = {
     estimatedDeliveryTimeMin: values?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: values?.estimatedDeliveryTimeMax,
     perPackageMaxWeight: values?.perPackageMaxWeight,
+    validUntil: values?.validUntil || null,
+    validUntilTimezone: values?.validUntilTimezone || DEFAULT_TIMEZONE,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
     isActive: values?.isActive ?? true,
@@ -211,6 +215,15 @@ export const CourierRateFormik = {
         if (minValue === undefined || minValue === null) return schema;
         return schema.moreThan(minValue, " ");
       }),
+    validUntil: yup
+      .string()
+      .nullable()
+      .optional()
+      .test("valid-until-not-past", " ", (value) => {
+        if (!value) return true;
+        return !Number.isNaN(new Date(value).getTime()) && moment(value).isSameOrAfter(moment());
+      }),
+    validUntilTimezone: yup.string().nullable().optional(),
 
     deliveryType: yup.string().required(" "),
     carrierId: yup
@@ -252,6 +265,8 @@ export const mapCourierRatesToPayload = (
         estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
         estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
         perPackageMaxWeight: rate?.perPackageMaxWeight,
+        validUntil: rate?.validUntil || null,
+        validUntilTimezone: rate?.validUntilTimezone || DEFAULT_TIMEZONE,
         isActive: rate?.isActive,
         restrictedGroupIds: rate?.restrictedGroupIds || [],
       });
@@ -270,6 +285,8 @@ export const mapCourierRatesToPayload = (
             estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
             estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
             perPackageMaxWeight: rate?.perPackageMaxWeight,
+            validUntil: rate?.validUntil || null,
+            validUntilTimezone: rate?.validUntilTimezone || DEFAULT_TIMEZONE,
             isActive: rate?.isActive,
             rateSlab: rate?.rateSlab,
             benefits: rate?.benefits,
@@ -304,6 +321,10 @@ export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICo
     estimatedDeliveryTimeMin: selectedDelivery?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: selectedDelivery?.estimatedDeliveryTimeMax,
     perPackageMaxWeight: normalizeOptionalNumber(selectedDelivery?.perPackageMaxWeight),
+    validUntil: selectedDelivery?.validUntil || null,
+    validUntilTimezone: selectedDelivery?.validUntil
+      ? selectedDelivery?.validUntilTimezone || DEFAULT_TIMEZONE
+      : null,
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
     restrictedGroupIds: selectedDelivery?.restrictedGroupIds || [],
