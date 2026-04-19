@@ -98,8 +98,17 @@ function MyInput({
             className={"bg-transparent"}
             value={field?.value ? dayjs(field.value) : null} // Ensure correct value
             showTime={props?.showTime}
+            format={typeof props?.showTime === "object" ? "YYYY-MM-DD HH:mm" : undefined}
             onChange={(date, dateString) => {
-              handleChange(dateString?.toString());
+              if (!date) {
+                handleChange("");
+                return;
+              }
+              if (typeof dateString === "string" && dateString) {
+                handleChange(dayjs(date).format("YYYY-MM-DDTHH:mm"));
+                return;
+              }
+              handleChange(dayjs(date).format("YYYY-MM-DDTHH:mm"));
             }}
           />
         );

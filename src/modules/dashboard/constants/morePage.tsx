@@ -3,6 +3,7 @@ import { UserType } from "interfaces";
 import { PageLinks } from "constant";
 import type { MoreIconProps } from "components/icons/more";
 import {
+  AlertIcon,
   BadgeManagementIcon,
   CommodityManagementIcon,
   ConfigurationManagementIcon,
@@ -125,6 +126,12 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
         path: PageLinks.vendor.courierRate,
         icon: ManageCourierRateIcon,
         iconBackground: "#DCFCE7",
+      },
+      {
+        label: "Validity Alerts",
+        path: PageLinks.vendor.courierRateValidityAlert,
+        icon: AlertIcon,
+        iconBackground: "#FEF3C7",
       },
       {
         label: "Delivery Type",

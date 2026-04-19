@@ -1,6 +1,12 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { EditCourierRatePage, EditVendorPage, VendorPage, ViewCourierRatePage } from "./pages";
+import {
+  CourierRateValidityAlertPage,
+  EditCourierRatePage,
+  EditVendorPage,
+  VendorPage,
+  ViewCourierRatePage,
+} from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
 import { AccessComponent } from "components";
@@ -45,6 +51,14 @@ function Index() {
         element={
           <AccessComponent accessBy={[UserType.HYRE]}>
             <EditCourierRatePage />
+          </AccessComponent>
+        }
+      />
+      <Route
+        path={`courier-rate/validity-alert`}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <CourierRateValidityAlertPage />
           </AccessComponent>
         }
       />

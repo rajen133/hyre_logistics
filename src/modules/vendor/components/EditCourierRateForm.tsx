@@ -1,3 +1,4 @@
+import { Badge } from "antd";
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useFormikContext } from "formik";
 import { useSearchParams } from "react-router-dom";
@@ -13,7 +14,7 @@ import DeliveryTypeComponent from "./CourierRateDeliveryTypeList";
 import CourierRateInputForm from "./CourierRateInputForm";
 import CourierRateViewDetails from "./CourierRateViewDetails";
 import ReadOnlyField from "./ReadOnlyField";
-import { sortVendorsByName } from "./courierRateFormUtils";
+import { getCourierRateValidityState, sortVendorsByName } from "./courierRateFormUtils";
 
 function EditCourierRateForm({
   forceView,
@@ -54,6 +55,7 @@ function EditCourierRateForm({
   const [isHydrated, setIsHydrated] = useState(false);
   const [hasHydratedVendor, setHasHydratedVendor] = useState(false);
   const lastHydratedKeyRef = useRef<string>("");
+  const lastListFetchKeyRef = useRef<string>("");
   const prevVendorRef = useRef<string | undefined>(undefined);
   const hasFetchedRestrictedRef = useRef(false);
   const vendorParam = searchParams.get("vendor") || "";
@@ -120,13 +122,17 @@ function EditCourierRateForm({
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
+      const fetchKey = values.vendor;
+      if (lastListFetchKeyRef.current === fetchKey) return;
+      lastListFetchKeyRef.current = fetchKey;
       await getListHandler({ vendor: values?.vendor });
     })();
-  }, [values?.vendor]);
+  }, [getListHandler, values?.vendor]);
   useEffect(() => {
     setIsCountryInitialized(false);
     setIsDeliveryInitialized(false);
     setIsHydrated(false);
+    lastListFetchKeyRef.current = "";
     if (prevVendorRef.current && prevVendorRef.current !== values?.vendor) {
       lastHydratedKeyRef.current = "";
       setCountryIndex("");
@@ -158,6 +164,7 @@ function EditCourierRateForm({
     if (vendorExists) {
       if (!values?.vendor) {
         setFieldValue("vendor", vendorParam);
+      } else if (values?.vendor === vendorParam) {
         setHasHydratedVendor(true);
       }
       return;
@@ -181,7 +188,24 @@ function EditCourierRateForm({
           return;
         }
       }
-      if (!values?.vendor || isLoading || !lists || lists?.docs?.length < 1) {
+      if (!values?.vendor) {
+        lastHydratedKeyRef.current = "";
+        if ((values?.country || []).length > 0) {
+          await setFieldValue("country", []);
+        }
+        if (selectedDeliveryIndex !== "") {
+          await setDeliveryIndex("");
+        }
+        if (selectedCountryIndex !== "") {
+          await setCountryIndex("");
+        }
+        setIsCountryInitialized(true);
+        return;
+      }
+      if (isLoading && lists?.docs?.length) {
+        return;
+      }
+      if (!lists || lists?.docs?.length < 1) {
         if (values?.country?.some((country) => country?.isNew)) {
           setIsCountryInitialized(true);
           return;
@@ -405,6 +429,7 @@ function EditCourierRateForm({
   };
   const RemoveIcon = getIconsHandler(AppIconType.DELETE);
   const TransferIcon = getIconsHandler(AppIconType.TRANSFER);
+
   return (
     <div className={"flex flex-col gap-5 "}>
       {!isVendor && showVendorInput && (
@@ -458,6 +483,12 @@ function EditCourierRateForm({
             tabs={
               countryList?.length
                 ? countryList?.map((e, key) => {
+                    const deliveryAlerts = (e?.delivery || [])
+                      .map((delivery) => getCourierRateValidityState(delivery))
+                      .filter((state) => !!state.key);
+                    const hasValidityAlert =
+                      deliveryAlerts.length > 0 && String(key) !== String(selectedCountryIndex);
+
                     return {
                       label: (
                         <div className={"flex items-center gap-2"}>
@@ -472,6 +503,8 @@ function EditCourierRateForm({
                           ) : (
                             <span>{`New ${key + 1}`}</span>
                           )}
+
+                          {hasValidityAlert && <Badge color="#dd994c" dot />}
 
                           {e?.isNew && (
                             <div
@@ -548,7 +581,7 @@ function EditCourierRateForm({
                   />
                 </div>
               )}
-              <div className={"grid grid-cols-[250px_auto] items-start gap-10"}>
+              <div className={"grid grid-cols-[300px_auto] items-start gap-10"}>
                 <div>
                   <DeliveryTypeComponent
                     allowCreate={canCreate && !hasNewDelivery}

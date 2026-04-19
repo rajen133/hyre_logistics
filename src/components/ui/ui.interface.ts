@@ -1,5 +1,6 @@
 import type { FieldConfig } from "formik";
 import type { TextAreaProps } from "antd/es/input";
+import type { DatePickerProps } from "antd";
 import React from "react";
 import { CountryType, ISelectOption } from "interfaces";
 import { boolean } from "yup";
@@ -9,7 +10,7 @@ export interface IInput extends FormikInputType {
   label?: string | React.ReactNode;
   isRequired?: boolean;
   inputSize?: SizeType;
-  showTime?: boolean;
+  showTime?: DatePickerProps["showTime"];
   otpLength?: number;
   minDate?: string;
   maxDate?: string;

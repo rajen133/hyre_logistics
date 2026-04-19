@@ -151,7 +151,8 @@ export default {
     delete_remove: (id: string) => `/api/v1/coupon/delete/${id}`,
   },
   courierRate: {
-    get_lists: (vendor: string) => `/api/v1/courier-rate/${vendor}`,
+    get_lists: (vendor?: string) =>
+      vendor ? `/api/v1/courier-rate/${vendor}` : "/api/v1/courier-rate/",
     get_details: (id: string) => `/api/v1/courier-rate/detail/${id}`,
     post_save: "/api/v1/courier-rate/",
     post_clone: "/api/v1/courier-rate/clone",

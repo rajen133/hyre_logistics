@@ -38,11 +38,13 @@ function EditCourierRatePage() {
       title={"Manage Courier Rate"}
       titleRightChildren={
         !isVendor ? (
-          <MyButton
-            name="Cancel"
-            variant="outlined"
-            onClick={() => navigate(`${PageLinks.vendor.courierRate}${location.search}`)}
-          />
+          <div className="flex items-center gap-3">
+            <MyButton
+              name="Cancel"
+              variant="outlined"
+              onClick={() => navigate(`${PageLinks.vendor.courierRate}${location.search}`)}
+            />
+          </div>
         ) : undefined
       }
     >

@@ -68,11 +68,15 @@ const CourierRateViewLayout = ({ isVendor }: { isVendor: boolean }) => {
       backLink={getResponsiveBackLink()}
       title={"Manage Courier Rate"}
       titleRightChildren={
-        !isVendor && canEdit ? (
-          <MyButton
-            name="Edit Rate"
-            onClick={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
-          />
+        !isVendor ? (
+          <div className="flex items-center gap-3">
+            {canEdit && (
+              <MyButton
+                name="Edit Rate"
+                onClick={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
+              />
+            )}
+          </div>
         ) : undefined
       }
     >
