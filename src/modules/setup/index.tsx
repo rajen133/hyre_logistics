@@ -21,6 +21,7 @@ import {
   DeliveryLocationSubZonePage,
   EditDeliveryLocationPage,
   EditSettingPage,
+  AuditLogPage,
   RestrictedGroupPage,
 } from "./pages";
 import ContextProvider from "./context";
@@ -100,6 +101,14 @@ function Index() {
         element={
           <AccessComponent accessBy={[UserType.HYRE]}>
             <EditSettingPage />
+          </AccessComponent>
+        }
+      />
+      <Route
+        path={`audit-log`}
+        element={
+          <AccessComponent accessBy={[UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR]}>
+            <AuditLogPage />
           </AccessComponent>
         }
       />
