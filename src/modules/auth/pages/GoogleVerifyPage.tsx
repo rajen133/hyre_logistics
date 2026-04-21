@@ -9,9 +9,9 @@ import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 function GoogleVerifyPage() {
   const [query] = useSearchParams();
   const navigate = useNavigate();
-  const loginUserType =
-    query.get(QueryNames.USER_TYPE) || localStorage.getItem("pendingGoogleLoginUserType");
+  const loginUserType = query.get(QueryNames.USER_TYPE);
   const workspaceID = query.get("workspace") || query.get(QueryNames.WORKSPACE_ID);
+  const returnUrl = query.get(QueryNames.RETURN_URL);
   const authMode = useMemo(
     () => resolveAuthMode({ queryUserType: loginUserType }),
     [loginUserType]
@@ -54,20 +54,23 @@ function GoogleVerifyPage() {
   useEffect(() => {
     if (!didStartAuthRestoreRef.current || isAuthenticating) return;
 
-    localStorage.removeItem("pendingGoogleLoginUserType");
-
     if (isAuthenticated) {
       if (!didTrackSuccessRef.current) {
         didTrackSuccessRef.current = true;
         trackAuthLoginSucceeded({ authMethod: "google" });
       }
-      navigate(PageLinks.dashboard.list, { replace: true });
       return;
     }
 
     const nextQuery = new URLSearchParams();
     if (loginUserType) {
       nextQuery.set(QueryNames.USER_TYPE, loginUserType);
+    }
+    if (workspaceID) {
+      nextQuery.set(QueryNames.WORKSPACE_ID, workspaceID);
+    }
+    if (returnUrl) {
+      nextQuery.set(QueryNames.RETURN_URL, returnUrl);
     }
     nextQuery.set("error", "Unable to restore your Google login session.");
     navigate(
@@ -77,7 +80,15 @@ function GoogleVerifyPage() {
       },
       { replace: true }
     );
-  }, [isAuthenticated, isAuthenticating, loginUserType, navigate, trackAuthLoginSucceeded]);
+  }, [
+    isAuthenticated,
+    isAuthenticating,
+    loginUserType,
+    navigate,
+    returnUrl,
+    trackAuthLoginSucceeded,
+    workspaceID,
+  ]);
 
   return <></>;
 }
