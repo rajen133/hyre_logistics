@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckOutlined, CopyOutlined } from "@ant-design/icons";
 import { Button, DatePicker, Input, Pagination, Popover, Select, Skeleton, Table, Tag } from "antd";
 import dayjs from "dayjs";
@@ -149,6 +149,13 @@ function AuditLogPage() {
   const [entityDraft, setEntityDraft] = useState(currentEntity);
   const [fromDraft, setFromDraft] = useState(currentStartDate);
   const [toDraft, setToDraft] = useState(currentEndDate);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     setSearchDraft(currentSearch);
@@ -220,28 +227,93 @@ function AuditLogPage() {
     setIsFilterOpen(false);
   };
 
+  const normalizedPresetRange = useMemo(() => {
+    if (currentPreset === "custom") {
+      return {
+        startDate: currentStartDate,
+        endDate: currentEndDate,
+        needsNormalization: false,
+      };
+    }
+
+    const preset = PRESET_OPTIONS.find((item) => item.value === currentPreset) || PRESET_OPTIONS[0];
+    const startDate = startOfDay(moment().subtract(preset.days, "days").format("YYYY-MM-DD"));
+    const endDate = endOfDay(moment().format("YYYY-MM-DD"));
+
+    return {
+      startDate,
+      endDate,
+      needsNormalization: currentStartDate !== startDate || currentEndDate !== endDate,
+    };
+  }, [currentPreset, currentStartDate, currentEndDate]);
+
   useEffect(() => {
+    if (!normalizedPresetRange.needsNormalization) return;
+
+    applyQuery({
+      search: currentSearch,
+      entity: currentEntity,
+      range: currentPreset,
+      startDate: normalizedPresetRange.startDate,
+      endDate: normalizedPresetRange.endDate,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    normalizedPresetRange.needsNormalization,
+    normalizedPresetRange.startDate,
+    normalizedPresetRange.endDate,
+    currentSearch,
+    currentEntity,
+    currentPreset,
+  ]);
+
+  useEffect(() => {
+    if (normalizedPresetRange.needsNormalization) return;
+
+    let isCancelled = false;
+
     const fetchAuditLogs = async () => {
       try {
-        setIsLoading(true);
+        if (isMountedRef.current) {
+          setIsLoading(true);
+        }
         const query: Record<string, unknown> = { page, pageSize };
         if (currentSearch.trim()) query.search = currentSearch.trim();
         if (currentEntity.trim()) query.entity = currentEntity.trim();
-        if (currentStartDate.trim()) query.startDate = currentStartDate.trim();
-        if (currentEndDate.trim()) query.endDate = currentEndDate.trim();
+        if (normalizedPresetRange.startDate.trim())
+          query.startDate = normalizedPresetRange.startDate.trim();
+        if (normalizedPresetRange.endDate.trim())
+          query.endDate = normalizedPresetRange.endDate.trim();
 
         const res = await getApi(ApiUrl.auditLog.get_list, query);
-        setLists(getResponseData<AuditLogListResponse>(res));
-        setError(null);
+        if (!isCancelled && isMountedRef.current) {
+          setLists(getResponseData<AuditLogListResponse>(res));
+          setError(null);
+        }
       } catch (err: any) {
-        setError(err?.message || "Failed to load audit logs.");
+        if (!isCancelled && isMountedRef.current) {
+          setError(err?.message || "Failed to load audit logs.");
+        }
       } finally {
-        setIsLoading(false);
+        if (!isCancelled && isMountedRef.current) {
+          setIsLoading(false);
+        }
       }
     };
 
     void fetchAuditLogs();
-  }, [page, pageSize, currentSearch, currentEntity, currentStartDate, currentEndDate]);
+    return () => {
+      isCancelled = true;
+    };
+  }, [
+    page,
+    pageSize,
+    currentSearch,
+    currentEntity,
+    normalizedPresetRange.needsNormalization,
+    normalizedPresetRange.startDate,
+    normalizedPresetRange.endDate,
+  ]);
 
   const moduleOptions = useMemo(() => {
     const allowed = Object.values(EntityAuditLogEnum).filter(
@@ -275,17 +347,23 @@ function AuditLogPage() {
 
       try {
         const res = await getApi(ApiUrl.auditLog.get_detail(auditLogID));
+        if (!isMountedRef.current) return;
+
         setDetailById((prev) => ({
           ...prev,
           [auditLogID]: getResponseData<AuditLogDocument>(res),
         }));
       } catch (err: any) {
+        if (!isMountedRef.current) return;
+
         setDetailErrorById((prev) => ({
           ...prev,
           [auditLogID]: err?.message || "Failed to load audit log detail.",
         }));
       } finally {
-        setDetailLoadingById((prev) => ({ ...prev, [auditLogID]: false }));
+        if (isMountedRef.current) {
+          setDetailLoadingById((prev) => ({ ...prev, [auditLogID]: false }));
+        }
       }
     },
     [detailById, detailLoadingById]
@@ -386,24 +464,6 @@ function AuditLogPage() {
     ],
     [currentDetailId, loadAuditLogDetail, setDetailQuery]
   );
-
-  useEffect(() => {
-    if (currentPreset === "custom") return;
-    const preset = PRESET_OPTIONS.find((item) => item.value === currentPreset) || PRESET_OPTIONS[0];
-    const nextStart = startOfDay(moment().subtract(preset.days, "days").format("YYYY-MM-DD"));
-    const nextEnd = endOfDay(moment().format("YYYY-MM-DD"));
-
-    if (currentStartDate !== nextStart || currentEndDate !== nextEnd) {
-      applyQuery({
-        search: currentSearch,
-        entity: currentEntity,
-        range: currentPreset,
-        startDate: nextStart,
-        endDate: nextEnd,
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPreset]);
 
   return (
     <PageTemplate backLink={PageLinks.dashboard.more} title={"Audit Log"}>
@@ -850,9 +910,10 @@ function DetailSectionItem({
         {isCopyable && (
           <button
             type="button"
-            onClick={async () => {
-              const didCopy = await copyWithFallback(copyValue);
-              if (didCopy) setCopied(true);
+            onClick={() => {
+              void copyWithFallback(copyValue).then((didCopy) => {
+                if (didCopy) setCopied(true);
+              });
             }}
             title={copied ? "Copied" : "Copy"}
             className="rounded-md p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
