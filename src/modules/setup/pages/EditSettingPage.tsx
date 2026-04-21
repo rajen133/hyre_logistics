@@ -83,7 +83,7 @@ function EditSettingPage() {
     );
   };
   return (
-    <PageTemplate backLink={getResponsiveBackLink()} title={"System Setting"}>
+    <PageTemplate backLink={getResponsiveBackLink()} title={"System Settings"}>
       <>
         {!isEditing && (
           <div className={"flex flex-col gap-5 pb-5"}>

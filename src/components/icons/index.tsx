@@ -18,6 +18,8 @@ import TickIcon from "./TickIcon";
 import FileIcon from "./FileIcon";
 import {
   BadgeManagementIcon,
+  AuditLogManagementIcon,
+  FilterAdjustIcon,
   CommodityManagementIcon,
   ConfigurationManagementIcon,
   CouponManagementIcon,
@@ -83,6 +85,8 @@ export {
   SystemSettingManagementIcon,
   RestrictedGroupsManagementIcon,
   BadgeManagementIcon,
+  AuditLogManagementIcon,
+  FilterAdjustIcon,
   InstallAppManagementIcon,
   LogoutManagementIcon,
   DocumentEditIcon,

@@ -228,6 +228,10 @@ export default {
     post_khaltiInitial: "/api/v1/wallet/initiate-payment",
     put_payThroughWallet: (id: string) => `/api/v1/activity/pay-through-wallet/${id}`,
   },
+  auditLog: {
+    get_list: `/api/v1/audit-log`,
+    get_detail: (id: string) => `/api/v1/audit-log/detail/${id}`,
+  },
   support: {
     get_threadList: `/api/v1/support/threads`,
     get_chat: `/api/v1/support/chat`,

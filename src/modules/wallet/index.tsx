@@ -5,6 +5,7 @@ import {
   RefundPage,
   TransactionDetailsPage,
   TransactionPage,
+  WithdrawRequestDetailsPage,
   WithdrawRequestPage,
 } from "./pages";
 import { ParamsNames } from "interfaces";
@@ -37,7 +38,15 @@ function Index() {
             <WithdrawRequestPage />
           </PageTransition>
         }
-      />{" "}
+      />
+      <Route
+        path={`withdraw-requests/details/:${ParamsNames.ID}`}
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <WithdrawRequestDetailsPage />
+          </PageTransition>
+        }
+      />
       <Route
         path={`refunds`}
         element={

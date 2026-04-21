@@ -88,7 +88,9 @@ export default function ContextProvider({ children }) {
 
   const cloneRateSlapHandler = useCallback(
     async (payload: any, cb: ICallbackFunction) => {
-      return saveHandler(ApiUrl.courierRate.post_clone, payload, cb);
+      return saveHandler(ApiUrl.courierRate.post_clone, payload, cb, {
+        hideMessage: true,
+      });
     },
     [saveHandler]
   );

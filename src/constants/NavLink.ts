@@ -89,7 +89,7 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.CUSTOMER,
   },
   {
-    name: "System Setting",
+    name: "System Settings",
     path: PageLinks.setup.setting,
     canAccessBy: UserType.HYRE,
     icon: AppIconType.SETTING,

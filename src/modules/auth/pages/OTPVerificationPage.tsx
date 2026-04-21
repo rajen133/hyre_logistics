@@ -18,7 +18,7 @@ import { ApiUrl, PageLinks } from "constant";
 import { QueryNames, UserType } from "interfaces";
 import { OtpFormik } from "../helpers";
 import { Api } from "services";
-import { resolveAuthMode, resolveVendorDomainSession } from "utils";
+import { getSanitizedReturnUrl, resolveAuthMode, resolveVendorDomainSession } from "utils";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 type VendorDomainDetail = {
@@ -48,6 +48,8 @@ function OTPVerificationPage() {
 
   const token = decodeURIComponent(query.get(QueryNames.TOKEN) || "");
   const workspaceIDQuery = query.get(QueryNames.WORKSPACE_ID) || "";
+  const queryReturnUrl = query.get(QueryNames.RETURN_URL);
+  const sanitizedReturnUrl = getSanitizedReturnUrl(queryReturnUrl);
 
   const [vendorDomainDetail, setVendorDomainDetail] = useState<VendorDomainDetail | null>(null);
   const [invalidVendorDomain, setInvalidVendorDomain] = useState(false);
@@ -234,6 +236,10 @@ function OTPVerificationPage() {
                       }=${otpUserType}${
                         effectiveWorkspaceID
                           ? `&${QueryNames.WORKSPACE_ID}=${effectiveWorkspaceID}`
+                          : ""
+                      }${
+                        sanitizedReturnUrl
+                          ? `&${QueryNames.RETURN_URL}=${encodeURIComponent(sanitizedReturnUrl)}`
                           : ""
                       }`,
                     })

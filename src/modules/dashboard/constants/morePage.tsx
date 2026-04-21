@@ -4,6 +4,7 @@ import { PageLinks } from "constant";
 import type { MoreIconProps } from "components/icons/more";
 import {
   AlertIcon,
+  AuditLogManagementIcon,
   BadgeManagementIcon,
   CommodityManagementIcon,
   ConfigurationManagementIcon,
@@ -32,6 +33,7 @@ export type MoreSectionKey = "financial" | "user-management" | "operations" | "c
 export type MoreSectionItem = {
   label: string;
   accessName?: string;
+  canAccessBy?: UserType[] | UserType;
   path?: string;
   icon: ComponentType<MoreIconProps>;
   iconBackground: string;
@@ -167,10 +169,17 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
     iconBackgroundActive: "#E9F1FF",
     items: [
       {
-        label: "System Setting",
+        label: "System Settings",
         path: PageLinks.setup.setting,
         icon: SystemSettingManagementIcon,
         iconBackground: "#FCE7F3",
+      },
+      {
+        label: "Audit Log",
+        path: PageLinks.setup.auditLog,
+        canAccessBy: [UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR],
+        icon: AuditLogManagementIcon,
+        iconBackground: "#EEF2FF",
       },
       {
         label: "Restricted Groups",

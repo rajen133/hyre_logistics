@@ -42,6 +42,7 @@ export const PageTitles = {
 
   // Settings
   [PageLinks.setup.setting]: "Settings | Hyre",
+  [PageLinks.setup.auditLog]: "Audit Log | Hyre",
   [PageLinks.setup.users]: "Users | Hyre",
   [PageLinks.setup.customers]: "Customers | Hyre",
   [PageLinks.setup.notifications]: "Notifications | Hyre",
@@ -74,6 +75,7 @@ export const PageTitles = {
   [PageLinks.wallet.transaction]: "Transactions | Hyre",
   "/wallet/transactions/details/:id": "Transaction Details | Hyre",
   [PageLinks.wallet.withdrawRequest]: "Withdraw Requests | Hyre",
+  "/wallet/withdraw-requests/details/:id": "Withdraw Request Details | Hyre",
   [PageLinks.wallet.refund]: "Refunds | Hyre",
   "/wallet/payment/status": "Payment Status | Hyre",
 
