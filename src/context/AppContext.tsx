@@ -14,14 +14,15 @@ import {
   addSessionExpiredListener,
   clearVendorDomainSession,
   getDomainUserTypeValidationError,
+  getSanitizedReturnUrl,
   getWorkspaceIdFromCurrentProfile,
   getVendorDomainSession,
   isWorkspaceAllowedForVendor,
   resolveAuthMode,
   resolveVendorDomainSession,
 } from "utils";
-import { useNavigate } from "react-router-dom";
-import { UserType } from "interfaces";
+import { useLocation, useNavigate } from "react-router-dom";
+import { QueryNames, UserType } from "interfaces";
 import MyConfirm from "components/ui/MyConfirm";
 import {
   resolveAnalyticsEnvironment,
@@ -69,6 +70,7 @@ function AppContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, InitialState);
   const { getApi, deleteApi } = Api();
   const navigate = useNavigate();
+  const location = useLocation();
   const authMode = useMemo(() => resolveAuthMode(), []);
   const globalLoadingCountRef = useRef(0);
 
@@ -80,9 +82,21 @@ function AppContextProvider({ children }) {
       : undefined;
   };
 
-  const getLogoutRedirect = (userRole?: unknown) => {
+  const getLogoutRedirect = (userRole?: unknown, returnUrl?: string | null) => {
     const logoutUserType = getLogoutUserType(userRole);
-    return logoutUserType ? PageLinks.auth.logout(logoutUserType) : PageLinks.auth.login;
+    const basePath = PageLinks.auth.login;
+    const search = new URLSearchParams();
+
+    if (logoutUserType) {
+      search.set(QueryNames.USER_TYPE, logoutUserType);
+    }
+
+    if (returnUrl) {
+      search.set(QueryNames.RETURN_URL, returnUrl);
+    }
+
+    const queryString = search.toString();
+    return queryString ? `${basePath}?${queryString}` : basePath;
   };
 
   const handleSessionExpired = useCallback(
@@ -93,11 +107,28 @@ function AppContextProvider({ children }) {
       if (message && hadActiveSession) {
         dispatch({ type: AppReducerActionEnum.SET_ERROR, payload: message });
       }
-      navigate(getLogoutRedirect(state.userDetails?.userType || authMode.userType), {
-        replace: true,
-      });
+      const currentReturnUrl = getSanitizedReturnUrl(
+        `${location.pathname}${location.search}${location.hash}`
+      );
+      navigate(
+        getLogoutRedirect(
+          state.userDetails?.userType || authMode.userType,
+          currentReturnUrl ?? undefined
+        ),
+        {
+          replace: true,
+        }
+      );
     },
-    [authMode.userType, navigate, state.isAuthenticated, state.userDetails]
+    [
+      authMode.userType,
+      location.hash,
+      location.pathname,
+      location.search,
+      navigate,
+      state.isAuthenticated,
+      state.userDetails,
+    ]
   );
   // Handlers
   const Handlers = {

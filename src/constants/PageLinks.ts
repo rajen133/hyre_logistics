@@ -8,6 +8,7 @@ export const PageLinks = {
   },
   setup: {
     setting: "/setup/settings",
+    auditLog: "/setup/audit-log",
     users: "/setup/users",
     create: "/setup/users/create",
     edit: (id: string) => `/setup/users/edit/${id}`,
@@ -99,6 +100,7 @@ export const PageLinks = {
       `/wallet/payment/status?${QueryNames.STATUS}=${params?.status}&${QueryNames.ID}=${params?.id}&${QueryNames.MESSAGE}=${params?.message}`,
     transactionDetails: (id: string) => `/wallet/transactions/details/${id}`,
     withdrawRequest: `/wallet/withdraw-requests`,
+    withdrawRequestDetails: (id: string) => `/wallet/withdraw-requests/details/${id}`,
     refund: `/wallet/refunds`,
   },
   auth: {

@@ -70,6 +70,7 @@ function MorePage() {
           .filter((item) => {
             if (item.action === "install") return true;
             if (item.action === "logout") return isSmScreen;
+            if (item.canAccessBy) return canAccess(item.canAccessBy);
             return canShow(item.accessName || item.label);
           })
           .map((item) =>

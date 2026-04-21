@@ -15,7 +15,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiUrl, PageLinks } from "constant";
 import * as yup from "yup";
 import Logo from "assets/logo.jpg";
-import { clearVendorDomainSession, resolveVendorDomainSession, resolveAuthMode } from "utils";
+import {
+  getSanitizedReturnUrl,
+  clearVendorDomainSession,
+  resolveVendorDomainSession,
+  resolveAuthMode,
+} from "utils";
 import { Api } from "services";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
@@ -48,6 +53,7 @@ function LoginPage() {
   const [query] = useSearchParams();
   const queryEmail = query.get(QueryNames.EMAIL) || "";
   const queryUserType = query.get(QueryNames.USER_TYPE);
+  const queryReturnUrl = query.get(QueryNames.RETURN_URL);
   const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
   const domainContext = authMode.context;
 
@@ -116,6 +122,7 @@ function LoginPage() {
 
   const onSubmitHandler = async (values: LoginFormValues) => {
     const authMethod = values?.signWithGoogle ? "google" : "otp";
+    const sanitizedReturnUrl = getSanitizedReturnUrl(queryReturnUrl);
 
     trackFormSubmitted({ formName: "login" });
     trackAuthLoginStarted({ authMethod });
@@ -130,16 +137,21 @@ function LoginPage() {
     };
 
     if (values?.signWithGoogle) {
-      localStorage.setItem("pendingGoogleLoginUserType", values?.userType);
-      await authContext.googleSignInHandler(values, {
-        onError: async (error) => {
-          trackAuthLoginFailed({
-            authMethod,
-            errorCode: error?.message || "google_login_init_failed",
-          });
-          await Promise.resolve();
+      await authContext.googleSignInHandler(
+        {
+          ...payload,
+          ...(sanitizedReturnUrl ? { returnUrl: sanitizedReturnUrl } : {}),
         },
-      });
+        {
+          onError: async (error) => {
+            trackAuthLoginFailed({
+              authMethod,
+              errorCode: error?.message || "google_login_init_failed",
+            });
+            await Promise.resolve();
+          },
+        }
+      );
     } else {
       await authContext.loginHandler(payload, {
         onSuccess: async (res: RequestOtpResponseData) => {
@@ -147,6 +159,9 @@ function LoginPage() {
             domainContext.mode === "vendor" && payload.workspaceID
               ? `&${QueryNames.WORKSPACE_ID}=${payload.workspaceID}`
               : "";
+          const returnUrlQuery = sanitizedReturnUrl
+            ? `&${QueryNames.RETURN_URL}=${encodeURIComponent(sanitizedReturnUrl)}`
+            : "";
 
           navigate({
             pathname: PageLinks.auth.loginOtpVerification,
@@ -154,7 +169,7 @@ function LoginPage() {
               QueryNames.USER_TYPE
             }=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(
               res?.hash
-            )}${workspaceQuery}`,
+            )}${workspaceQuery}${returnUrlQuery}`,
           });
           await Promise.resolve();
         },
