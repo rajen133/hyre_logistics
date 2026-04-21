@@ -4,25 +4,25 @@ import { useAuthorization, useScreenSize } from "hooks";
 import {
   AppIconType,
   GeneralStatusEnum,
+  ISecondParty,
   ITableColumns,
   ITransaction,
   KycStatusEnum,
   TransactionTypeEnum,
   UserType,
-  WalletOwnerTypeEnum,
 } from "interfaces";
 import moment from "moment/moment";
-import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
+import { capitalizeFirstLetter, commaSeparator, getIconsHandler, walletToUserType } from "utils";
 import { UserProfileCard } from "components";
 import { PageLinks } from "constant";
-import { useNavigate } from "react-router-dom";
 import { useAppContext } from "context";
+import { useQueryParams } from "hooks";
 
-function TransactionTableColumn() {
+function TransactionTableColumn(hideSecondParty?: boolean): ITableColumns<ITransaction>[] {
   const { isSmScreen } = useScreenSize();
   const CheckIcon = getIconsHandler(AppIconType.CHECK);
   const { currentRole } = useAuthorization();
-  const navigate = useNavigate();
+  const { goToWithReturnUrl } = useQueryParams();
   const {
     handler: { setSuccess },
   } = useAppContext();
@@ -37,7 +37,7 @@ function TransactionTableColumn() {
             className="text-blue-600 cursor-pointer hover:underline"
             onClick={(e) => {
               e.stopPropagation();
-              navigate(PageLinks.wallet.transactionDetails(record?._id));
+              goToWithReturnUrl(PageLinks.wallet.transactionDetails(record?._id));
             }}
           >
             {record?.transactionID}
@@ -46,7 +46,7 @@ function TransactionTableColumn() {
             className="text-gray-500 hover:text-gray-600 cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
             onClick={(e) => {
               e.stopPropagation();
-              navigator.clipboard.writeText(record?.transactionID || "");
+              void navigator.clipboard.writeText(record?.transactionID || "");
               setSuccess("Copied");
             }}
           >
@@ -55,35 +55,38 @@ function TransactionTableColumn() {
         </div>
       ),
     },
-    ...(currentRole === UserType.HYRE
+    ...(currentRole === UserType.HYRE && !hideSecondParty
       ? [
           {
-            title: "Owner",
+            title: "Second Party",
             hidden: isSmScreen,
             render: (value, record: ITransaction) => {
-              const userName =
-                (record?.owner?.name as unknown as { first: string })?.first ??
-                record?.owner?.name ??
-                "N/A";
-              const ownerType = record?.ownerType as unknown as UserType;
-              const isHyre = record.ownerType === WalletOwnerTypeEnum.HYRE;
-              return (
+              const partyDetail: ISecondParty | undefined = record?.secondParty;
+              const userName = partyDetail ? partyDetail?.name?.first ?? "N/A" : "None";
+              const ownerType = walletToUserType(record.secondPartyType);
+              const isHyre = ownerType === UserType.HYRE;
+              const isUser = ownerType === UserType.USER;
+              return partyDetail ? (
                 <UserProfileCard
-                  link={{
-                    userId: record?.owner?._id,
-                    type: ownerType,
-                  }}
+                  profile={partyDetail?.displayPicture}
+                  link={
+                    isUser
+                      ? { userId: partyDetail?._id, type: UserType.USER }
+                      : { userId: partyDetail?._id, type: UserType.INTERNATIONAL_CARGO_VENDOR }
+                  }
                   name={{
                     first: isHyre ? "HYRE" : userName,
                   }}
                   title={
                     isHyre
                       ? ""
-                      : record?.owner?.kycStatus == KycStatusEnum.VERIFIED
+                      : partyDetail?.kycStatus == KycStatusEnum.VERIFIED
                         ? `KYC verified-${ownerType.toUpperCase()}`
                         : `KYC unverified-${ownerType.toUpperCase()}`
                   }
                 />
+              ) : (
+                "---"
               );
             },
           },
