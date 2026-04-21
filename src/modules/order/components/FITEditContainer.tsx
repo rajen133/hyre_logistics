@@ -195,7 +195,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
 
         case FITTab.INVOICE:
           return (
-            <div className="flex flex-col gap-4">
+            <div className="flex h-full min-h-0 flex-col gap-4">
               <InvoiceForm />
               {canEditPackages && <ExtraChargesForm />}
             </div>
@@ -208,9 +208,9 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
 
     return (
       <>
-        <div className="grid grid-cols-3 gap-5 h-full w-full overflow-scroll">
-          <div className="col-span-2">{renderTabContent()}</div>
-          <div className="flex flex-col gap-6">
+        <div className="grid h-full min-h-0 w-full grid-cols-3 gap-5 overflow-auto">
+          <div className="col-span-2 min-h-0">{renderTabContent()}</div>
+          <div className="flex min-h-0 flex-col gap-6">
             <FITReceiptDetails isEdit={isEdit} />
             {lastSavedTab === currentTab && onConfirm && (
               <MyButton block className="rounded-full" name="Confirm" onClick={onConfirm} />

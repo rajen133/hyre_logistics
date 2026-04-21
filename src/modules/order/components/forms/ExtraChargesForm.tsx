@@ -82,7 +82,7 @@ export const ExtraChargesForm = () => {
 
         if (values?.charges?.length < 1) {
           return (
-            <div>
+            <div className={"sticky bottom-0 z-10 w-fit pt-2"}>
               <MyButton
                 color={"blue"}
                 variant={"filled"}
