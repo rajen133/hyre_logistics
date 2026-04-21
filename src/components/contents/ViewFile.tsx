@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Image } from "antd";
 import { useApiManager } from "hooks";
 
@@ -19,30 +19,39 @@ const ViewFile: React.FC<ViewFileProps> = ({
 }) => {
   const [files, setFiles] = useState<Array<Blob | string>>([]);
   const { getFilesHandler } = useApiManager();
-  const fileNames = name?.filter(Boolean) || [];
-  const fileKey = fileNames.join("|");
-
-  const fetchFiles = useCallback(
-    async (fileNames: string[]) => {
-      try {
-        const fileRes = await getFilesHandler(fileNames);
-        setFiles(fileRes);
-      } catch (error) {
-        console.log(error);
-        typeof onError === "function" && onError(true);
-        setFiles([]);
-      }
-    },
-    [getFilesHandler, onError]
-  );
+  const fileNames = useMemo(() => name?.filter(Boolean) || [], [name]);
+  const fileKey = useMemo(() => fileNames.join("|"), [fileNames]);
 
   useEffect(() => {
-    if (fileKey) {
-      fetchFiles(fileNames);
-    } else {
+    let isActive = true;
+
+    if (!fileKey) {
       setFiles([]);
+      return;
     }
-  }, [fetchFiles, fileKey]);
+
+    void (async () => {
+      try {
+        const fileRes = await getFilesHandler(fileNames);
+        if (isActive) {
+          setFiles(fileRes);
+        }
+      } catch (error) {
+        console.log(error);
+        if (isActive) {
+          typeof onError === "function" && onError(true);
+          setFiles([]);
+        }
+      }
+    })();
+
+    return () => {
+      isActive = false;
+    };
+    // Only refetch when the actual file key changes.
+    // `getFilesHandler` identity changes across renders in the current hook setup.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fileKey]);
 
   if (!files.length) return null;
 
