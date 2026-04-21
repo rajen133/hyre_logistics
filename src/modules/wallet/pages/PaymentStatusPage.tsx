@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { getIconsHandler } from "utils";
 import { AppIconType, QueryNames, TransactionCategoryEnum } from "interfaces";
 import { MyButton } from "components";
@@ -15,40 +15,37 @@ const PaymentStatusPage = () => {
   const id = query?.get(QueryNames.ID);
   const CheckIcon = getIconsHandler(AppIconType.CHECK_CIRCLE);
   const CrossIcon = getIconsHandler(AppIconType.CLOSE_FILL);
-  const transactionContext = useContext(TransactionContext);
+  const { details, isDetailsLoading, getDetailsHandler } = useContext(TransactionContext);
   const navigate = useNavigate();
   const {
     trackPendingPaymentFailed,
     trackPendingPaymentSucceeded,
     trackPendingWalletLoadCompleted,
   } = useHyreAnalytics();
+  const getDetailsHandlerRef = useRef(getDetailsHandler);
+
+  getDetailsHandlerRef.current = getDetailsHandler;
 
   useEffect(() => {
     if (status != "1" || !id) return;
     void (async () => {
-      await transactionContext.getDetailsHandler(id);
+      await getDetailsHandlerRef.current(id);
     })();
-  }, [id, status, transactionContext]);
+  }, [id, status]);
 
   useEffect(() => {
-    if (status !== "1" || !transactionContext.details) return;
+    if (status !== "1" || !details) return;
 
     if (
-      transactionContext.details.transactionCategory ===
-        TransactionCategoryEnum.WALLET_LOAD_ESEWA ||
-      transactionContext.details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI
+      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_ESEWA ||
+      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI
     ) {
       trackPendingWalletLoadCompleted();
       return;
     }
 
     trackPendingPaymentSucceeded();
-  }, [
-    status,
-    trackPendingPaymentSucceeded,
-    trackPendingWalletLoadCompleted,
-    transactionContext.details,
-  ]);
+  }, [status, trackPendingPaymentSucceeded, trackPendingWalletLoadCompleted, details]);
 
   useEffect(() => {
     if (status === "1") return;
@@ -65,7 +62,7 @@ const PaymentStatusPage = () => {
 
   return (
     <div className="h-full w-full flex items-center justify-center ">
-      {transactionContext.isDetailsLoading ? (
+      {isDetailsLoading ? (
         <div>Loading...</div>
       ) : (
         <div>
@@ -85,7 +82,7 @@ const PaymentStatusPage = () => {
               </span>
             </div>
             {isSuccess ? (
-              <TransactionDetails details={transactionContext.details} />
+              <TransactionDetails details={details} />
             ) : (
               <span className={"text-gray-500 text-center"}>
                 {message || "Something went wrong"}
