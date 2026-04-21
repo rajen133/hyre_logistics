@@ -18,40 +18,31 @@ const ViewFile: React.FC<ViewFileProps> = ({
   className = DEFAULT_CLASSES,
 }) => {
   const [files, setFiles] = useState<Array<Blob | string>>([]);
-  const [prevFile, setPrevFile] = useState<string>();
   const { getFilesHandler } = useApiManager();
+  const fileNames = name?.filter(Boolean) || [];
+  const fileKey = fileNames.join("|");
 
-  const fetchFiles = useCallback(async (fileNames: string[]) => {
-    try {
-      const fileRes = await getFilesHandler(fileNames);
-      setFiles(fileRes);
-    } catch (error) {
-      console.log(error);
-      typeof onError === "function" && onError(true);
-      setFiles([]);
-    }
-  }, []);
+  const fetchFiles = useCallback(
+    async (fileNames: string[]) => {
+      try {
+        const fileRes = await getFilesHandler(fileNames);
+        setFiles(fileRes);
+      } catch (error) {
+        console.log(error);
+        typeof onError === "function" && onError(true);
+        setFiles([]);
+      }
+    },
+    [getFilesHandler, onError]
+  );
 
   useEffect(() => {
-    if (name?.length) {
-      if (name?.[0] == prevFile) return;
-      fetchFiles(name);
-      setPrevFile(name?.[0]);
+    if (fileKey) {
+      fetchFiles(fileNames);
     } else {
       setFiles([]);
     }
-  }, [name, prevFile]);
-
-  // Clean up object URLs to avoid memory leaks
-  useEffect(() => {
-    return () => {
-      files.forEach((file) => {
-        if (typeof file !== "string") {
-          URL.revokeObjectURL(URL.createObjectURL(file));
-        }
-      });
-    };
-  }, [files]);
+  }, [fetchFiles, fileKey]);
 
   if (!files.length) return null;
 

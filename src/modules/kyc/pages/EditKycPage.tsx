@@ -28,6 +28,11 @@ function EditKYC() {
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
   const didTrackKycStartRef = useRef(false);
+  const getMyKycHandlerRef = useRef(kycContext.getMyKycHandler);
+  const getDetailsHandlerRef = useRef(kycContext.getDetailsHandler);
+
+  getMyKycHandlerRef.current = kycContext.getMyKycHandler;
+  getDetailsHandlerRef.current = kycContext.getDetailsHandler;
   const [showEdit, setShowEdit] = useState(() => {
     if (fromAdminKycDetails) return false;
 
@@ -38,13 +43,13 @@ function EditKYC() {
     void (async () => {
       if (isUser) {
         if (!isSubmitted) return;
-        await kycContext.getMyKycHandler();
+        await getMyKycHandlerRef.current();
       }
       if (isAdmin) {
-        await kycContext.getDetailsHandler(editId);
+        await getDetailsHandlerRef.current(editId);
       }
     })();
-  }, [editId, isAdmin, isSubmitted, isUser, kycContext]);
+  }, [editId, isAdmin, isSubmitted, isUser]);
 
   useEffect(() => {
     if (!isUser || didTrackKycStartRef.current) return;
