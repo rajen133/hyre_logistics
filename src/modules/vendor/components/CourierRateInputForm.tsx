@@ -10,6 +10,7 @@ import CourierRateRateTable from "./CourierRateRateTable";
 import RestrictedItemsDrawerTrigger from "./RestrictedItemsDrawerTrigger";
 import CourierRateRateSlabModalTrigger from "./CourierRateRateSlabModalTrigger";
 import { getSupportedTimezones } from "./courierRateFormUtils";
+import { hasRateSlabBlockingErrors } from "./courierRateRateSlabUtils";
 
 type CourierRateInputFormProps = {
   countryIndex: string;
@@ -98,13 +99,15 @@ const CourierRateInputForm = ({
       hasValue(rate?.commission) &&
       !!rate?.rateType
   );
+  const hasBlockingRateSlabErrors = hasRateSlabBlockingErrors(selectedDeliveryDetail?.rateSlab);
   const canSubmitCurrentDelivery =
     !!selectedDeliveryDetail &&
     (!selectedDeliveryDetail?.isNew || !!selectedDeliveryDetail?.deliveryType) &&
     hasValue(selectedDeliveryDetail?.baseCharge) &&
     hasValue(selectedDeliveryDetail?.baseChargeCommission) &&
     hasValue(selectedDeliveryDetail?.perPackageMaxWeight) &&
-    hasValidRateSlab;
+    hasValidRateSlab &&
+    !hasBlockingRateSlabErrors;
   const validityExtensionSuggestions: Array<{
     key: string;
     label: string;

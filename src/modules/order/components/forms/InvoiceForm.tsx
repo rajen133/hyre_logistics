@@ -15,6 +15,8 @@ type InvoiceTableActions = {
   remove: (index: number) => void;
 };
 
+const INVOICE_TABLE_HEIGHT = 560;
+
 const InvoiceItemTable = ({ remove, insert }: InvoiceTableActions) => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
@@ -33,6 +35,7 @@ const InvoiceItemTable = ({ remove, insert }: InvoiceTableActions) => {
   return (
     <MyVirtualizeTable
       data={values?.invoice?.items}
+      height={INVOICE_TABLE_HEIGHT}
       headers={headers}
       tableRows={(index) => {
         const item = values?.invoice?.items?.[index];
@@ -217,7 +220,7 @@ export function InvoiceForm() {
   };
 
   return (
-    <div className={"flex flex-col gap-4 p-4 bg-white rounded-3xl"}>
+    <div className={"flex flex-col gap-4 rounded-3xl bg-white p-4"}>
       <div className={"flex items-center gap-5 justify-between select-none"}>
         <div className={"flex items-center gap-2  cursor-pointer select-none "}>
           <span className={"font-semibold text-base"}>Invoice</span>
@@ -339,7 +342,11 @@ export function InvoiceForm() {
             }
 
             return (
-              <div className={"h-[300px] overflow-x-scroll"}>
+              <div
+                className={
+                  "h-[560px] min-h-[560px] overflow-x-auto rounded-2xl border border-gray-100"
+                }
+              >
                 <InvoiceItemTable remove={remove} insert={insert} />
               </div>
             );

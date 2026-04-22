@@ -1,10 +1,11 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization, useHyreAnalytics } from "hooks";
 import { AppIconType, KycStatusEnum } from "interfaces";
 import { Progress } from "antd";
 import { PageLinks } from "constant";
+import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
 import {
   ActiveShipmentsSection,
   FindRateComponent,
@@ -22,6 +23,35 @@ function DashboardPage() {
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
   const { count } = useAppContext();
   const { trackCtaClicked } = useHyreAnalytics();
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    handleFullscreenChange();
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, []);
+
+  const handleFullscreenToggle = async () => {
+    if (typeof document === "undefined") return;
+
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+
+    await document.documentElement.requestFullscreen();
+  };
+
+  const onFullscreenButtonClick = () => {
+    void handleFullscreenToggle();
+  };
 
   return (
     <PageTemplate>
@@ -32,18 +62,37 @@ function DashboardPage() {
               Hi, <span className={"font-bold"}>{userDetails?.name?.first}</span>
             </div>
           </div>
-          <div
-            onClick={() => navigate(PageLinks.setup.notifications)}
-            className={"relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"}
-          >
-            <NotificationIcon className={"text-[20px]"} />
-            {count?.notificationCount > 0 && (
-              <div
-                className={
-                  "absolute right-2 top-2 bg-red-600 h-3 w-3 rounded-full border border-white"
-                }
-              ></div>
+          <div className={"flex items-center gap-2"}>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={onFullscreenButtonClick}
+                aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+                className={"bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"}
+              >
+                {isFullscreen ? (
+                  <MdFullscreenExit className={"text-[20px]"} />
+                ) : (
+                  <MdFullscreen className={"text-[20px]"} />
+                )}
+              </button>
             )}
+            <button
+              type="button"
+              onClick={() => navigate(PageLinks.setup.notifications)}
+              aria-label="Open notifications"
+              className={"relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"}
+            >
+              <NotificationIcon className={"text-[20px]"} />
+              {count?.notificationCount > 0 && (
+                <div
+                  className={
+                    "absolute right-2 top-2 bg-red-600 h-3 w-3 rounded-full border border-white"
+                  }
+                ></div>
+              )}
+            </button>
           </div>
         </div>
         <div className={"max-w-[500px] flex flex-col gap-5"}>
