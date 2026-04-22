@@ -3,7 +3,8 @@ import type { TextAreaProps } from "antd/es/input";
 import type { DatePickerProps } from "antd";
 import React from "react";
 import { CountryType, ISelectOption } from "interfaces";
-import { boolean } from "yup";
+type InputStatus = "error" | "warning";
+
 export type SizeType = "small" | "middle" | "large";
 type FormikInputType = React.InputHTMLAttributes<any> & FieldConfig<any>;
 export interface IInput extends FormikInputType {
@@ -42,6 +43,8 @@ export interface IInput extends FormikInputType {
   allowClear?: boolean; // for select input, allow clearing the selection
   hideErrorState?: boolean;
   showCount?: boolean;
+  customStatus?: InputStatus;
+  suffix?: React.ReactNode;
   onChange?: (value: any) => void;
 }
 
