@@ -10,6 +10,14 @@ import {
 } from "interfaces";
 import moment from "moment/moment";
 import * as yup from "yup";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const optionalEmailValidation = yup
+  .string()
+  .trim()
+  .test("strict-email", " ", (value) => !value || EMAIL_REGEX.test(value));
+
 export const AssignRiderValues = (values?: Partial<IPickupAgent>) => ({
   name: values?.name,
   email: values?.email,
@@ -114,6 +122,7 @@ export const ShipperValidationSchema = yup.object().shape({
     name: yup?.string().required(" "),
     phone: phoneValidation,
     address: yup?.string().required(" "),
+    email: optionalEmailValidation,
   }),
 });
 export const ChargesValidationSchema = yup.object().shape({
@@ -130,7 +139,7 @@ export const ConsigneeValidationSchema = yup.object().shape({
   consignee: yup.object().shape({
     name: yup?.string().required(" "),
     phone: phoneValidation,
-    email: yup?.string().email(" "),
+    email: optionalEmailValidation,
     address: yup.object().shape({
       street: yup.string().required(" "),
       city: yup.string(),
@@ -142,7 +151,7 @@ export const ConsigneeValidationSchema = yup.object().shape({
 
 export const AssignRiderValidationSchema = yup.object().shape({
   name: yup?.string().required(" "),
-  email: yup?.string(),
+  email: optionalEmailValidation,
   phone: yup?.string().required(" "),
 });
 

@@ -35,6 +35,7 @@ import { OrderContext, useAppContext } from "context";
 import { ApiUrl, PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 import { Api } from "services";
+import { ConsigneeValidationSchema } from "../formikValues";
 
 function FormContent({
   isSearched,
@@ -381,7 +382,10 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   const [openReceiver, setReceiver] = useState(false);
   const hasTrackedConsigneeStartRef = useRef(false);
   const hasTrackedShipperStartRef = useRef(false);
-  const filledReceiverDetails = values?.consignee?.name && values?.consignee?.phone;
+  const filledReceiverDetails = ConsigneeValidationSchema.isValidSync(
+    { consignee: values?.consignee },
+    { abortEarly: false }
+  );
   const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
 
   const openCheckoutModal = () => {

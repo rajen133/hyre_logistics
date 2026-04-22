@@ -93,6 +93,7 @@ export function ConsigneeForm({ country }: { country?: CountryType }) {
           </div>
         )}
       </div>
+      <MyInput name={`consignee.email`} placeholder={"Enter email"} label={"Email"} />
 
       {!showSecondaryPhone && (
         <div className="flex flex-wrap gap-2 pt-1">
