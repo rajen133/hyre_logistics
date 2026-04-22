@@ -43,7 +43,10 @@ export function ManageConsigneeDetails() {
     }
   };
 
-  const filledReceiverDetails = values?.consignee?.name && values?.consignee?.phone;
+  const filledReceiverDetails = ConsigneeValidationSchema.isValidSync(
+    { consignee: consigneeDetails },
+    { abortEarly: false }
+  );
 
   const openConsigneeModal = () => {
     if (!hasTrackedStartRef.current) {
@@ -67,6 +70,7 @@ export function ManageConsigneeDetails() {
           <span>
             {getPhoneWithCountryCode(consigneeDetails?.phone, values?.destinationCountry)}
           </span>
+          {consigneeDetails?.email && <span>{consigneeDetails.email}</span>}
           {consigneeDetails?.secondaryPhone && (
             <span>
               {getPhoneWithCountryCode(

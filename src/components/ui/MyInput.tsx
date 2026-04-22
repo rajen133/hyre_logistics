@@ -44,6 +44,7 @@ function MyInput({
 }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = !hideErrorState && meta.touched && typeof meta?.error === "string";
+  const inputStatus = isError ? "error" : props?.customStatus;
   const { values } = useFormikContext<{
     serviceProvider: LoadWalletServiceProvider;
   }>();
@@ -117,7 +118,7 @@ function MyInput({
           <Input.Password
             {...field}
             {...props}
-            status={isError ? "error" : undefined}
+            status={inputStatus}
             size={inputSize}
             variant={variant}
             className={"bg-transparent"}
@@ -135,10 +136,11 @@ function MyInput({
             disabled={props?.disabled}
             variant={variant}
             autoFocus={props?.autoFocus}
-            status={isError ? "error" : undefined}
+            status={inputStatus}
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full`}
+            suffix={props?.suffix}
             onKeyDown={(e) => {
               const value = String(field.value || "");
 
@@ -185,7 +187,7 @@ function MyInput({
             {...field}
             {...props}
             className={"bg-transparent"}
-            status={isError ? "error" : undefined}
+            status={inputStatus}
             size={inputSize}
             onChange={(e) => handleChange(e.target.value)}
           />
@@ -195,7 +197,7 @@ function MyInput({
           <Input.TextArea
             {...field}
             className={props?.className || "bg-transparent"}
-            status={isError ? "error" : undefined}
+            status={inputStatus}
             size={inputSize}
             autoSize={
               props?.autoSize || (props?.showCount ? { minRows: 2, maxRows: 4 } : undefined)
@@ -254,7 +256,7 @@ function MyInput({
             disabled={props?.disabled}
             showSearch={!isSmScreen}
             autoFocus={props?.autoFocus}
-            status={isError ? "error" : undefined}
+            status={inputStatus}
             value={hasMultipleValues ? field?.value || [] : normalizeSelectValue(field?.value)}
             variant={variant}
             mode={hasMultipleValues ? "multiple" : undefined}
@@ -341,7 +343,7 @@ function MyInput({
             variant={variant}
             addonBefore={CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]}
             autoFocus={props?.autoFocus}
-            status={isError ? "error" : undefined}
+            status={inputStatus}
             placeholder={props?.placeholder}
             size={inputSize}
             className={` bg-transparent w-full`}
@@ -376,7 +378,7 @@ function MyInput({
             className={` ${
               inputSize == "small" ? " h-[27px] text-sm" : inputSize == "middle" ? "h-[32px]" : ""
             } rounded-md border-[#D8D8D9] bg-transparent hover:border-blue-500`}
-            status={isError ? "error" : undefined}
+            status={inputStatus}
             size={inputSize}
             variant={variant}
             maxLength={props?.maxLength || 200}
