@@ -1,15 +1,36 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { PageTemplate, MySegmented } from "components";
 import { PageLinks } from "constant";
 import { useQueryParams } from "hooks";
 import { UserType } from "interfaces";
+import { useSearchParams } from "react-router-dom";
 import RoleManagementPanel from "modules/access-control/components/RoleManagementPanel";
 
 type ServiceTab = UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR;
 
+const getValidServiceTab = (value: string | null): ServiceTab =>
+  value === UserType.HYRE ? UserType.HYRE : UserType.INTERNATIONAL_CARGO_VENDOR;
+
 function RolePage() {
   const { getResponsiveBackLink } = useQueryParams();
-  const [service, setService] = useState<ServiceTab>(UserType.INTERNATIONAL_CARGO_VENDOR);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [service, setService] = useState<ServiceTab>(
+    getValidServiceTab(searchParams.get("service"))
+  );
+
+  useEffect(() => {
+    const nextService = getValidServiceTab(searchParams.get("service"));
+    if (nextService !== service) {
+      setService(nextService);
+    }
+  }, [searchParams, service]);
+
+  const handleServiceChange = (nextValue: ServiceTab) => {
+    setService(nextValue);
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.set("service", nextValue);
+    setSearchParams(nextSearchParams, { replace: true });
+  };
 
   const helperText = useMemo(() => {
     if (service === UserType.HYRE) {
@@ -26,7 +47,7 @@ function RolePage() {
         <div className="flex flex-col gap-3">
           <MySegmented
             activeTab={service}
-            setActiveTab={(nextValue) => setService(nextValue)}
+            setActiveTab={(nextValue) => handleServiceChange(nextValue as ServiceTab)}
             tabs={[
               { key: UserType.HYRE, label: "Hyre" },
               { key: UserType.INTERNATIONAL_CARGO_VENDOR, label: "International Vendors" },

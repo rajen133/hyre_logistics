@@ -22,6 +22,7 @@ export interface IRole {
   isSeed?: boolean;
   isTemplate?: boolean;
   isAssignableToNewVendors?: boolean;
+  isPublishedToVendors?: boolean;
   isActive?: boolean;
   slug?: string;
   vendor?: string;
@@ -39,5 +40,6 @@ export interface IRoleFormValues {
   isTemplate?: boolean;
   templateRole?: string;
   isAssignableToNewVendors?: boolean;
+  isPublishedToVendors?: boolean;
   applyToAllVendors?: boolean;
 }

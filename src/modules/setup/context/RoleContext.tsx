@@ -94,9 +94,9 @@ export default function RoleContextProvider({ children }) {
         description: role.description,
         privileges: role.privileges,
         isTemplate: true,
-        isAssignableToNewVendors: true,
+        isAssignableToNewVendors: role.isAssignableToNewVendors || false,
+        isPublishedToVendors: true,
         userType: role.userType,
-        applyToAllVendors: true,
       };
       try {
         const res = await putApi(ApiUrl.role.put_update, payload);
@@ -114,7 +114,8 @@ export default function RoleContextProvider({ children }) {
           description: role.description,
           privileges: role.privileges,
           isTemplate: true,
-          isAssignableToNewVendors: false,
+          isAssignableToNewVendors: role.isAssignableToNewVendors || false,
+          isPublishedToVendors: false,
           userType: role.userType,
         },
         cb

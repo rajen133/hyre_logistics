@@ -55,6 +55,7 @@ export const getRoleFormInitialValues = (
   isTemplate: scope === "template",
   templateRole: role?.templateRole,
   isAssignableToNewVendors: role?.isAssignableToNewVendors || false,
+  isPublishedToVendors: role?.isPublishedToVendors || false,
   applyToAllVendors: false,
 });
 
@@ -315,8 +316,8 @@ export default function RoleEditorForm({
                       Available for new vendors
                     </div>
                     <div className="text-xs leading-5 text-gray-500">
-                      New vendor workspaces can use this role as their default template when
-                      enabled.
+                      When enabled, every newly created vendor workspace receives a clone of this
+                      template in its vendor space.
                     </div>
                   </div>
                 </label>

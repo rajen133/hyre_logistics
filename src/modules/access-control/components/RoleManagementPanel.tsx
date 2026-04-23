@@ -146,21 +146,38 @@ export default function RoleManagementPanel({
       title: "Users",
       render: (_, record) => record.userCount ?? 0,
     },
-    {
-      title: isTemplateScope ? "New Vendors" : "Status",
-      render: (_, record) =>
-        isTemplateScope ? (
-          record.isAssignableToNewVendors ? (
-            <Tag color="green">Available</Tag>
-          ) : (
-            <Tag>Not Available</Tag>
-          )
-        ) : record.isActive === false ? (
-          <Tag color="red">Inactive</Tag>
-        ) : (
-          <Tag color="green">Active</Tag>
-        ),
-    },
+    ...(isTemplateScope
+      ? ([
+          {
+            title: "New Vendors",
+            render: (_: unknown, record: IRole) =>
+              record.isAssignableToNewVendors ? (
+                <Tag color="green">Available</Tag>
+              ) : (
+                <Tag>Unavailable</Tag>
+              ),
+          },
+          {
+            title: "Existing Vendors",
+            render: (_: unknown, record: IRole) =>
+              record.isPublishedToVendors ? (
+                <Tag color="green">Published</Tag>
+              ) : (
+                <Tag>Unpublished</Tag>
+              ),
+          },
+        ] as ITableColumns<IRole>[])
+      : [
+          {
+            title: "Status",
+            render: (_: unknown, record: IRole) =>
+              record.isActive === false ? (
+                <Tag color="red">Inactive</Tag>
+              ) : (
+                <Tag color="green">Active</Tag>
+              ),
+          },
+        ]),
     {
       title: "More",
       render: (_, record) => {
@@ -177,21 +194,21 @@ export default function RoleManagementPanel({
           ...(isTemplateScope
             ? [
                 {
-                  label: record.isAssignableToNewVendors
-                    ? "Unpublish Template"
-                    : "Publish Template",
+                  label: record.isPublishedToVendors
+                    ? "Unpublish from Vendors"
+                    : "Publish to Existing Vendors",
                   onClick: () => {
                     MyConfirm({
-                      title: record.isAssignableToNewVendors
-                        ? "Unpublish role template?"
-                        : "Publish role template to all vendors?",
-                      content: record.isAssignableToNewVendors
-                        ? "New vendors will no longer receive this template automatically."
-                        : "This clones the template into vendor workspaces and marks it available for new vendors.",
-                      okText: record.isAssignableToNewVendors ? "Unpublish" : "Publish",
+                      title: record.isPublishedToVendors
+                        ? "Unpublish role template from existing vendors?"
+                        : "Publish role template to existing vendors?",
+                      content: record.isPublishedToVendors
+                        ? "This removes only the clones created by the publish action, as long as no vendor users are still assigned to them."
+                        : "This clones the template into all current vendor workspaces. Availability for new vendors remains a separate setting.",
+                      okText: record.isPublishedToVendors ? "Unpublish" : "Publish",
                       cancelText: "Cancel",
                       onOk: async () => {
-                        if (record.isAssignableToNewVendors) {
+                        if (record.isPublishedToVendors) {
                           await unpublishTemplateHandler?.(record, {
                             onSuccess: async () => {
                               await fetchRoles(page, pageSize, searchValue);
