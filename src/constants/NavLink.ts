@@ -91,7 +91,11 @@ export const NavLink: INavigationItem[] = [
   {
     name: "Manage Users",
     path: PageLinks.setup.users,
-    canAccessBy: UserType.HYRE,
+    canAccessBy: [
+      UserType.HYRE,
+      UserType.INTERNATIONAL_CARGO_VENDOR,
+      UserType.DOMESTIC_LOGISTIC_VENDOR,
+    ],
     icon: AppIconType.CUSTOMER,
   },
   {

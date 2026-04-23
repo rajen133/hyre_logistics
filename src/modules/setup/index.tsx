@@ -30,6 +30,12 @@ import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
 import { AccessComponent, PageTransition } from "components";
 
+const setupUserManagers = [
+  UserType.HYRE,
+  UserType.INTERNATIONAL_CARGO_VENDOR,
+  UserType.DOMESTIC_LOGISTIC_VENDOR,
+];
+
 function Index() {
   return (
     <Route path={"setup/"} element={<ContextProvider />}>
@@ -73,7 +79,7 @@ function Index() {
         <Route
           index
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <AccessComponent accessBy={setupUserManagers}>
               <UserPage />
             </AccessComponent>
           }
@@ -82,7 +88,7 @@ function Index() {
         <Route
           path="create"
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <AccessComponent accessBy={setupUserManagers}>
               <EditUserForm />
             </AccessComponent>
           }
@@ -91,7 +97,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <AccessComponent accessBy={setupUserManagers}>
               <EditUserForm />
             </AccessComponent>
           }

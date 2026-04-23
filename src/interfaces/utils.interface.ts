@@ -89,7 +89,7 @@ export interface IContext<TList, TDetails> {
   isLoading?: boolean;
   isDetailsLoading?: boolean;
   getListHandler?(query?: IGetApiQuery): Promise<void>;
-  getDetailsHandler?(id: string | Record<string, string>): Promise<void>;
+  getDetailsHandler?(id: string | Record<string, string>, query?: IGetApiQuery): Promise<void>;
   editHandler?(payload: unknown, cb?: ICallbackFunction): Promise<void>;
   deleteHandler?(id: string, cb?: ICallbackFunction): Promise<void>;
   toggleVisibility?(id: string, visibilityStatus: unknown, cb?: ICallbackFunction): Promise<void>;

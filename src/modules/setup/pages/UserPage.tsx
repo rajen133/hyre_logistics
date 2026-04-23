@@ -7,9 +7,9 @@ import {
   MyMoreOption,
   MyConfirm,
 } from "components";
-import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
+import { IAdminUser, ITableColumns, AppIconType, QueryNames, UserType } from "interfaces";
 import { UserContext } from "../context";
-import { usePaginationQuery, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 
 import { ApiUrl, PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
@@ -21,6 +21,7 @@ function UserPage() {
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
   const { putApi } = Api();
+  const { currentRole, isVendor } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const [search, setSearch] = useState("");
 
@@ -34,13 +35,13 @@ function UserPage() {
       page: nextPage,
       pageSize: nextPageSize,
       havePagination: true,
-      userType: "hyre",
+      userType: currentRole || UserType.HYRE,
       search: search || undefined,
     });
   };
   useEffect(() => {
     void fetchHandler(page, pageSize);
-  }, [isActiveList, page, pageSize]);
+  }, [currentRole, isActiveList, page, pageSize]);
 
   const tableData = (lists?.docs || []).filter((record: IAdminUser) =>
     isActiveList ? record?.isActive !== false : record?.isActive === false
@@ -65,43 +66,58 @@ function UserPage() {
     },
     {
       title: "More",
-      render: (_, record) => (
-        <MyMoreOption
-          items={[
-            {
-              label: "Edit",
-              onClick: () =>
-                navigate(PageLinks.setup.edit(record?.customer?._id), {
-                  state: { user: record },
-                }),
-            },
-            {
-              label: record?.isActive === false ? "Activate" : "Deactivate",
-              onClick: () => {
-                MyConfirm({
-                  title: record?.isActive === false ? "Activate user?" : "Deactivate user?",
-                  content:
-                    record?.isActive === false
-                      ? "This user will regain Hyre admin access."
-                      : "This user will no longer be able to access the Hyre admin workspace.",
-                  okText: record?.isActive === false ? "Activate" : "Deactivate",
-                  cancelText: "Cancel",
-                  onOk: async () => {
-                    const nextStatus = record?.isActive === false ? "on" : "off";
-                    const customerId = String(record?.customer?._id ?? "");
-                    const workspaceId = String(record?._id ?? "");
-                    const url =
-                      `${ApiUrl.user.put_toggleVisibility(customerId, nextStatus)}` +
-                      `?workspaceID=${workspaceId}`;
-                    await putApi(url);
-                    await fetchHandler(page, pageSize);
-                  },
-                });
+      render: (_, record) => {
+        if (isVendor && record?.isPrimaryUser) {
+          return <span className="text-sm text-gray-400">Protected</span>;
+        }
+
+        return (
+          <MyMoreOption
+            items={[
+              {
+                label: "Edit",
+                onClick: () =>
+                  navigate(
+                    `${PageLinks.setup.edit(record?.customer?._id)}?${
+                      QueryNames.WORKSPACE_ID
+                    }=${record?._id}`,
+                    {
+                      state: { user: record },
+                    }
+                  ),
               },
-            },
-          ]}
-        />
-      ),
+              {
+                label: record?.isActive === false ? "Activate" : "Deactivate",
+                onClick: () => {
+                  MyConfirm({
+                    title: record?.isActive === false ? "Activate user?" : "Deactivate user?",
+                    content:
+                      record?.isActive === false
+                        ? isVendor
+                          ? "This user will regain vendor workspace access."
+                          : "This user will regain Hyre admin access."
+                        : isVendor
+                          ? "This user will no longer be able to access the vendor workspace."
+                          : "This user will no longer be able to access the Hyre admin workspace.",
+                    okText: record?.isActive === false ? "Activate" : "Deactivate",
+                    cancelText: "Cancel",
+                    onOk: async () => {
+                      const nextStatus = record?.isActive === false ? "on" : "off";
+                      const customerId = String(record?.customer?._id ?? "");
+                      const workspaceId = String(record?._id ?? "");
+                      const url =
+                        `${ApiUrl.user.put_toggleVisibility(customerId, nextStatus)}` +
+                        `?workspaceID=${workspaceId}`;
+                      await putApi(url);
+                      await fetchHandler(page, pageSize);
+                    },
+                  });
+                },
+              },
+            ]}
+          />
+        );
+      },
     },
   ];
 
@@ -109,7 +125,7 @@ function UserPage() {
     <PageTemplate
       haveActiveInactiveSwitch
       backLink={getResponsiveBackLink()}
-      title={"Users"}
+      title={isVendor ? "User Management" : "Users"}
       titleRightChildren={
         <div className="flex items-center gap-3">
           <Input.Search

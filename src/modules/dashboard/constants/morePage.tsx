@@ -52,7 +52,9 @@ export type MoreSection = {
 };
 
 export const shouldUseNewMoreDesign = (userType?: UserType) =>
-  userType === UserType.HYRE || userType === UserType.INTERNATIONAL_CARGO_VENDOR;
+  userType === UserType.HYRE ||
+  userType === UserType.INTERNATIONAL_CARGO_VENDOR ||
+  userType === UserType.DOMESTIC_LOGISTIC_VENDOR;
 
 export const MORE_SECTION_CONFIGS: MoreSection[] = [
   {

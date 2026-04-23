@@ -10,7 +10,7 @@ export const UserContext = createContext<IContext<IPaginateData<IAdminUser>, IAd
   isDetailsLoading: false,
 
   async editHandler(payload, cb) {},
-  async getDetailsHandler(id) {},
+  async getDetailsHandler(id, query) {},
   async getListHandler(query) {},
   async toggleVisibility(id, visibilityStatus, cb) {},
 });
@@ -31,8 +31,8 @@ export default function ContextProvider({ children }) {
     async getListHandler(query: any) {
       return getListHandler(ApiUrl.user.get_lists, query);
     },
-    async getDetailsHandler(id: string) {
-      return getDetailsHandler(ApiUrl.user.get_details(id));
+    async getDetailsHandler(id: string, query?: Record<string, unknown>) {
+      return getDetailsHandler(ApiUrl.user.get_details(id), query);
     },
 
     async editHandler(payload: any, cb: ICallbackFunction) {

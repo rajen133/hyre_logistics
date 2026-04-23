@@ -17,7 +17,9 @@ function UseAuthorization() {
   const currentVendorId = userDetails?.vendor?._id;
   const isUser = currentRole === UserType.USER;
   const isAdmin = currentRole === UserType.HYRE;
-  const isVendor = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
+  const isVendor =
+    currentRole === UserType.INTERNATIONAL_CARGO_VENDOR ||
+    currentRole === UserType.DOMESTIC_LOGISTIC_VENDOR;
   const kycStatus = userDetails?.kycStatus;
   const privileges = getUserPrivileges(userDetails);
   const features = getUserFeatures(userDetails);
