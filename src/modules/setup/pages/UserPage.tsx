@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   MyButton,
   MyTable,
@@ -13,11 +13,14 @@ import { usePaginationQuery, useQueryParams } from "hooks";
 
 import { PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
+import { Input, Tag } from "antd";
 function UserPage() {
-  const { isLoading, lists, getListHandler, deleteHandler } = useContext(UserContext);
+  const { isLoading, lists, getListHandler, deleteHandler, toggleVisibility } =
+    useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     resetPagination();
@@ -29,6 +32,8 @@ function UserPage() {
       page: nextPage,
       pageSize: nextPageSize,
       havePagination: true,
+      userType: "hyre",
+      search: search || undefined,
     });
   };
   useEffect(() => {
@@ -48,6 +53,19 @@ function UserPage() {
         return record?.customer?.email;
       },
     },
+    {
+      title: "Role",
+      render: (_, record) => record?.role?.name || "-",
+    },
+    {
+      title: "Status",
+      render: (_, record) =>
+        record?.customer?.isActive === false || record?.isActive === false ? (
+          <Tag color="red">Inactive</Tag>
+        ) : (
+          <Tag color="green">Active</Tag>
+        ),
+    },
 
     {
       title: "More",
@@ -56,7 +74,46 @@ function UserPage() {
           items={[
             {
               label: "Edit",
-              onClick: () => navigate(PageLinks.setup.edit(record?.customer?._id)),
+              onClick: () =>
+                navigate(PageLinks.setup.edit(record?.customer?._id), {
+                  state: { user: record },
+                }),
+            },
+            {
+              label:
+                record?.customer?.isActive === false || record?.isActive === false
+                  ? "Activate"
+                  : "Deactivate",
+              onClick: () => {
+                MyConfirm({
+                  title:
+                    record?.customer?.isActive === false || record?.isActive === false
+                      ? "Activate user?"
+                      : "Deactivate user?",
+                  content:
+                    record?.customer?.isActive === false || record?.isActive === false
+                      ? "This user will regain Hyre admin access."
+                      : "This user will no longer be able to access the Hyre admin workspace.",
+                  okText:
+                    record?.customer?.isActive === false || record?.isActive === false
+                      ? "Activate"
+                      : "Deactivate",
+                  cancelText: "Cancel",
+                  onOk: async () => {
+                    await toggleVisibility?.(
+                      record?.customer?._id,
+                      record?.customer?.isActive === false || record?.isActive === false
+                        ? "on"
+                        : "off",
+                      {
+                        onSuccess: async () => {
+                          await fetchHandler(page, pageSize);
+                        },
+                      }
+                    );
+                  },
+                });
+              },
             },
             {
               label: "Delete",
@@ -90,7 +147,17 @@ function UserPage() {
       backLink={getResponsiveBackLink()}
       title={"Users"}
       titleRightChildren={
-        <>
+        <div className="flex items-center gap-3">
+          <Input.Search
+            allowClear
+            value={search}
+            placeholder="Search user"
+            onChange={(event) => setSearch(event.target.value)}
+            onSearch={() => {
+              resetPagination();
+              void fetchHandler(1, pageSize);
+            }}
+          />
           <MyButton
             variant={"outlined"}
             name={"Add"}
@@ -98,7 +165,7 @@ function UserPage() {
             onClick={() => navigate(PageLinks.setup.create)}
             iconType={AppIconType.ADD}
           />
-        </>
+        </div>
       }
     >
       <div className="h-full min-h-0 flex flex-col">

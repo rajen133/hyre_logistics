@@ -1,20 +1,21 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { MyFormSubmitButton, PageTemplate, MyInput } from "components";
 import { PageLinks } from "constant";
 import { useQueryParams } from "hooks";
-import { Form, Formik, useFormikContext } from "formik";
+import { Form, Formik } from "formik";
 import { UserFormik, mapAdminUserToForm } from "../helpers";
-import { useNavigate } from "react-router-dom";
-import { UserContext } from "../context";
-import { useAppContext } from "context";
-import { IUserFormValues } from "interfaces";
+import { useLocation, useNavigate } from "react-router-dom";
+import { RoleContext, UserContext } from "../context";
+import { ISelectOption, UserType } from "interfaces";
 
 function EditUserForm() {
   const { editId } = useQueryParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const routeUser = (location.state as { user?: any } | null)?.user;
   const { editHandler, details, getDetailsHandler } = useContext(UserContext);
-  const { userDetails } = useAppContext();
-  const adminRoleId = userDetails?.role?._id;
+  const { getListHandler: getRoleListHandler, lists: roleLists } = useContext(RoleContext);
+  const [roleOptions, setRoleOptions] = useState<ISelectOption[]>([]);
 
   useEffect(() => {
     (async () => {
@@ -24,37 +25,53 @@ function EditUserForm() {
     })();
   }, [editId]);
 
+  useEffect(() => {
+    (async () => {
+      await getRoleListHandler?.({
+        havePagination: true,
+        page: 1,
+        pageSize: 100,
+        userType: UserType.HYRE,
+      } as any);
+    })();
+  }, []);
+
+  useEffect(() => {
+    const options =
+      roleLists?.docs?.map((role) => ({
+        label: role?.name,
+        value: role?._id,
+      })) || [];
+    setRoleOptions(options);
+  }, [roleLists?.docs]);
+
   const onSubmit = async (values: any) => {
-    await editHandler(values, {
-      onSuccess: async () => {
-        navigate(PageLinks.setup.users);
+    await editHandler(
+      {
+        ...values,
+        userType: UserType.HYRE,
       },
-    });
-  };
-
-  // Set Admin role
-  function SetAdminRole({ adminRoleId }: { adminRoleId?: string }) {
-    const { values, setFieldValue } = useFormikContext<IUserFormValues>();
-
-    useEffect(() => {
-      if (!values.role && adminRoleId) {
-        setFieldValue("role", adminRoleId);
+      {
+        onSuccess: async () => {
+          navigate(PageLinks.setup.users);
+        },
       }
-    }, [adminRoleId, values.role, setFieldValue]);
-
-    return null;
-  }
+    );
+  };
+  const initialValues = useMemo(
+    () => UserFormik.initialValue(editId ? mapAdminUserToForm(routeUser || details) : {}),
+    [details, editId, routeUser]
+  );
 
   return (
     <PageTemplate backLink={PageLinks.setup.users} title={editId ? "Edit User" : "Create User"}>
       <Formik
         enableReinitialize
-        initialValues={UserFormik.initialValue(editId ? mapAdminUserToForm(details) : {})}
+        initialValues={initialValues}
         validationSchema={UserFormik.validationSchema}
         onSubmit={onSubmit}
       >
         <Form className={"flex flex-col gap-5"}>
-          <SetAdminRole adminRoleId={adminRoleId} />
           <div className={"flex flex-col gap-10"}>
             <div className={"grid grid-cols-2 gap-5"}>
               <MyInput
@@ -73,9 +90,10 @@ function EditUserForm() {
               <MyInput
                 name={"role"}
                 label={"Role"}
-                value={details?.role?.name || "Admin"}
+                inputType={"select"}
+                options={roleOptions}
+                placeholder={"Select role"}
                 isRequired
-                disabled
               />
             </div>
           </div>

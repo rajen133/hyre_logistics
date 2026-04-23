@@ -9,6 +9,7 @@ export const PageLinks = {
   setup: {
     setting: "/setup/settings",
     auditLog: "/setup/audit-log",
+    roles: "/setup/roles",
     users: "/setup/users",
     create: "/setup/users/create",
     edit: (id: string) => `/setup/users/edit/${id}`,

@@ -97,6 +97,12 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
     iconBackgroundActive: "#E9F1FF",
     items: [
       {
+        label: "Manage Roles",
+        path: PageLinks.setup.roles,
+        icon: ManageUsersIcon,
+        iconBackground: "#EDE9FE",
+      },
+      {
         label: "Manage Users",
         path: PageLinks.setup.users,
         icon: ManageUsersIcon,

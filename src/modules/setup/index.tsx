@@ -23,6 +23,7 @@ import {
   EditSettingPage,
   AuditLogPage,
   RestrictedGroupPage,
+  RolePage,
 } from "./pages";
 import ContextProvider from "./context";
 import { ParamsNames, UserType } from "interfaces";
@@ -95,6 +96,15 @@ function Index() {
           }
         />
       </Route>
+
+      <Route
+        path="roles"
+        element={
+          <AccessComponent accessBy={[UserType.HYRE]}>
+            <RolePage />
+          </AccessComponent>
+        }
+      />
 
       <Route
         path={`settings`}

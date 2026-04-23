@@ -89,6 +89,7 @@ export enum ParamsNames {
 export enum UserType {
   HYRE = "hyre",
   INTERNATIONAL_CARGO_VENDOR = "vendor:international_cargo",
+  DOMESTIC_LOGISTIC_VENDOR = "vendor:domestic_logistic",
   USER = "user",
   NONE = "none",
 }

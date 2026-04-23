@@ -30,7 +30,6 @@ export interface IUser {
 export interface IAdminUser {
   _id: string;
   email: string;
-
   name: {
     first: string;
     last: string;
@@ -43,28 +42,25 @@ export interface IAdminUser {
     name: string;
     isSeed: boolean;
     isActive: boolean;
+    privileges?: string[];
   };
+  vendor?: IVendor;
+  userType?: string;
   isPrimaryUser: boolean;
   lastLoginAt: number;
   isActive: boolean;
 }
 export interface IUserFormValues {
   _id?: string;
+  workspaceID?: string;
   name: {
     first: string;
     last: string;
   };
   email: string;
   role: string;
-}
-export interface IUserFormValues {
-  _id?: string;
-  name: {
-    first: string;
-    last: string;
-  };
-  email: string;
-  role: string;
+  vendorID?: string;
+  userType?: string;
 }
 
 export interface IAddress {

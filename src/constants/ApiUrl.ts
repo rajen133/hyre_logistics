@@ -65,9 +65,18 @@ export default {
     get_details: (id: string) => `/api/v1/user/detail/${id}`,
     post_save: "/api/v1/user/",
     put_update: "/api/v1/user/",
-    put_toggleVisibility: (id: string, status: boolean) =>
+    put_toggleVisibility: (id: string, status: boolean | string) =>
       `/api/v1/user/toggle-visibility/${id}/${String(status)}`,
     delete_remove: (id: string) => `/api/v1/user/delete/${id}`,
+  },
+  role: {
+    get_lists: "/api/v1/role",
+    get_details: (id: string) => `/api/v1/role/detail/${id}`,
+    post_save: "/api/v1/role/",
+    put_update: "/api/v1/role/",
+    put_toggleVisibility: (id: string, status: string) =>
+      `/api/v1/role/toggle-visibility/${id}/${status}`,
+    delete_remove: (id: string) => `/api/v1/role/delete/${id}`,
   },
   customers: {
     get_lists: "/api/v1/user/customer",

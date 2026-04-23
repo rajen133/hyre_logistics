@@ -1,5 +1,5 @@
 import { IUser } from "interfaces";
-import { IAnalyticsBaseContext } from "./events";
+import { IAnalyticsBaseContext } from "./eventCatalog";
 
 type AnalyticsLocationInput = {
   hash?: string;

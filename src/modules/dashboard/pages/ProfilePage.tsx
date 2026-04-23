@@ -45,6 +45,10 @@ import {
 import moment from "moment";
 import { Rate, Skeleton } from "antd";
 import { KYC_MESSAGE } from "../../kyc/helpers";
+import RoleManagementPanel from "modules/access-control/components/RoleManagementPanel";
+import VendorUsersPanel from "modules/access-control/components/VendorUsersPanel";
+import RoleContextProvider from "modules/setup/context/RoleContext";
+import UserContextProvider from "modules/setup/context/UserContext";
 
 enum Tabs {
   "TRANSACTIONS" = "TRANSACTIONS",
@@ -52,6 +56,8 @@ enum Tabs {
   "KYC" = "KYC",
   "REVIEW_RECEIVED" = "REVIEW_RECEIVED",
   "REVIEW_GIVEN" = "REVIEW_GIVEN",
+  "ROLES" = "ROLES",
+  "USERS" = "USERS",
 }
 function ProfilePage() {
   const params = useParams<ParamsNames>();
@@ -141,6 +147,16 @@ function ProfilePage() {
                   label: "Orders",
                   key: Tabs.ORDERS,
                 },
+                !isUserProfileView &&
+                  isAdmin && {
+                    label: "Roles",
+                    key: Tabs.ROLES,
+                  },
+                !isUserProfileView &&
+                  isAdmin && {
+                    label: "Users",
+                    key: Tabs.USERS,
+                  },
                 isAdmin && {
                   label: "Review Received",
                   key: Tabs.REVIEW_RECEIVED,
@@ -157,6 +173,19 @@ function ProfilePage() {
             <TransactionTab isUser={isUserProfileView} id={id} />
           ) : activeTab === Tabs.ORDERS ? (
             <OrderTab isUser={isUserProfileView} id={id} />
+          ) : activeTab === Tabs.ROLES ? (
+            <RoleContextProvider>
+              <RoleManagementPanel
+                service={UserType.INTERNATIONAL_CARGO_VENDOR}
+                scope="vendor"
+                vendorId={id}
+                emptyMessage="No vendor roles found for this workspace."
+              />
+            </RoleContextProvider>
+          ) : activeTab === Tabs.USERS ? (
+            <UserContextProvider>
+              <VendorUsersPanel vendorId={id || ""} />
+            </UserContextProvider>
           ) : activeTab === Tabs.KYC ? (
             <KYCTab
               vendorDetails={vendorDetails}

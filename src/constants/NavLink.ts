@@ -83,6 +83,12 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.COURIER_RATE,
   },
   {
+    name: "Manage Roles",
+    path: PageLinks.setup.roles,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.CUSTOMER,
+  },
+  {
     name: "Manage Users",
     path: PageLinks.setup.users,
     canAccessBy: UserType.HYRE,

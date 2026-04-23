@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/react";
 import { AxiosError } from "axios";
 import { IUser } from "interfaces";
-import { AnalyticsEnvironment } from "services/analytics/events";
+import { AnalyticsEnvironment } from "services/analytics/eventCatalog";
 import {
   extractAnalyticsUserContext,
   getAnalyticsRouteTitle,

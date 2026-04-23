@@ -23,6 +23,7 @@ const EditDeliveryLocationPage = lazy(() => import("./EditDeliveryLocationPage")
 const EditSettingPage = lazy(() => import("./EditSettingPage"));
 const AuditLogPage = lazy(() => import("./AuditLogPage"));
 const RestrictedGroupPage = lazy(() => import("./RestrictedGroupPage"));
+const RolePage = lazy(() => import("./RolePage"));
 
 export {
   EditSettingPage,
@@ -35,6 +36,7 @@ export {
   EditDeliveryLocationPage,
   CustomerPage,
   RestrictedGroupPage,
+  RolePage,
   UserPage,
   EditUserForm,
   EditCouponPage,
