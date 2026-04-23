@@ -11,14 +11,16 @@ import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
 import { UserContext } from "../context";
 import { usePaginationQuery, useQueryParams } from "hooks";
 
-import { PageLinks } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
-import { Input, Tag } from "antd";
+import { Input } from "antd";
+import { Api } from "services";
 function UserPage() {
-  const { isLoading, lists, getListHandler, deleteHandler, toggleVisibility } =
-    useContext(UserContext);
+  // eslint-disable-next-line @typescript-eslint/unbound-method
+  const { isLoading, lists, getListHandler } = useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
+  const { putApi } = Api();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const [search, setSearch] = useState("");
 
@@ -40,6 +42,10 @@ function UserPage() {
     void fetchHandler(page, pageSize);
   }, [isActiveList, page, pageSize]);
 
+  const tableData = (lists?.docs || []).filter((record: IAdminUser) =>
+    isActiveList ? record?.isActive !== false : record?.isActive === false
+  );
+
   const TableColumns: ITableColumns<IAdminUser>[] = [
     {
       title: "Name",
@@ -58,16 +64,6 @@ function UserPage() {
       render: (_, record) => record?.role?.name || "-",
     },
     {
-      title: "Status",
-      render: (_, record) =>
-        record?.customer?.isActive === false || record?.isActive === false ? (
-          <Tag color="red">Inactive</Tag>
-        ) : (
-          <Tag color="green">Active</Tag>
-        ),
-    },
-
-    {
       title: "More",
       render: (_, record) => (
         <MyMoreOption
@@ -80,57 +76,25 @@ function UserPage() {
                 }),
             },
             {
-              label:
-                record?.customer?.isActive === false || record?.isActive === false
-                  ? "Activate"
-                  : "Deactivate",
+              label: record?.isActive === false ? "Activate" : "Deactivate",
               onClick: () => {
                 MyConfirm({
-                  title:
-                    record?.customer?.isActive === false || record?.isActive === false
-                      ? "Activate user?"
-                      : "Deactivate user?",
+                  title: record?.isActive === false ? "Activate user?" : "Deactivate user?",
                   content:
-                    record?.customer?.isActive === false || record?.isActive === false
+                    record?.isActive === false
                       ? "This user will regain Hyre admin access."
                       : "This user will no longer be able to access the Hyre admin workspace.",
-                  okText:
-                    record?.customer?.isActive === false || record?.isActive === false
-                      ? "Activate"
-                      : "Deactivate",
+                  okText: record?.isActive === false ? "Activate" : "Deactivate",
                   cancelText: "Cancel",
                   onOk: async () => {
-                    await toggleVisibility?.(
-                      record?.customer?._id,
-                      record?.customer?.isActive === false || record?.isActive === false
-                        ? "on"
-                        : "off",
-                      {
-                        onSuccess: async () => {
-                          await fetchHandler(page, pageSize);
-                        },
-                      }
-                    );
-                  },
-                });
-              },
-            },
-            {
-              label: "Delete",
-              onClick: () => {
-                MyConfirm({
-                  title: "Delete user?",
-                  content: "This action cannot be undone.",
-                  okText: "Delete",
-                  cancelText: "Cancel",
-                  okButtonProps: { danger: true },
-                  cancelButtonProps: { type: "default" },
-                  onOk: async () => {
-                    await deleteHandler(record?.customer?._id, {
-                      onSuccess: async () => {
-                        await fetchHandler(page, pageSize);
-                      },
-                    });
+                    const nextStatus = record?.isActive === false ? "on" : "off";
+                    const customerId = String(record?.customer?._id ?? "");
+                    const workspaceId = String(record?._id ?? "");
+                    const url =
+                      `${ApiUrl.user.put_toggleVisibility(customerId, nextStatus)}` +
+                      `?workspaceID=${workspaceId}`;
+                    await putApi(url);
+                    await fetchHandler(page, pageSize);
                   },
                 });
               },
@@ -173,7 +137,7 @@ function UserPage() {
           isLoading={isLoading}
           showSerialNumber
           columns={TableColumns}
-          data={lists?.docs}
+          data={tableData}
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,

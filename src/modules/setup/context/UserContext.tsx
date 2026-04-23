@@ -13,7 +13,6 @@ export const UserContext = createContext<IContext<IPaginateData<IAdminUser>, IAd
   async getDetailsHandler(id) {},
   async getListHandler(query) {},
   async toggleVisibility(id, visibilityStatus, cb) {},
-  async deleteHandler(id, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -27,7 +26,6 @@ export default function ContextProvider({ children }) {
     editHandler,
     toggleVisibilityHandler,
     saveHandler,
-    deleteHandler,
   } = useContextData();
   const Handlers = {
     async getListHandler(query: any) {
@@ -46,9 +44,6 @@ export default function ContextProvider({ children }) {
     },
     async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
       return toggleVisibilityHandler(ApiUrl.user.put_toggleVisibility(id, visibilityStatus), cb);
-    },
-    async deleteHandler(id: string, cb: ICallbackFunction) {
-      return deleteHandler(ApiUrl.user.delete_remove(id), cb);
     },
   };
   return (

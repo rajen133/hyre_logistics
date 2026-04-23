@@ -21,6 +21,7 @@ export interface IUser {
     _id: string;
     name: string;
     slug: string;
+    privileges?: string[];
   };
 
   vendor?: IVendor;
@@ -78,5 +79,5 @@ export interface IConsignee {
   photo: string;
   country: string;
   address: IAddress;
-  geo?: {};
+  geo?: Record<string, unknown>;
 }

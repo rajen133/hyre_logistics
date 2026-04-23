@@ -1,5 +1,14 @@
 import { useAppContext } from "context";
-import { UserType } from "interfaces";
+import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
+import {
+  AccessMatchMode,
+  getUserFeatures,
+  getUserPrivileges,
+  hasAccess,
+  hasRequiredFeatures,
+  hasRequiredPermissions,
+  type AccessRequirement,
+} from "utils";
 
 function UseAuthorization() {
   const { userDetails } = useAppContext();
@@ -10,6 +19,8 @@ function UseAuthorization() {
   const isAdmin = currentRole === UserType.HYRE;
   const isVendor = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
   const kycStatus = userDetails?.kycStatus;
+  const privileges = getUserPrivileges(userDetails);
+  const features = getUserFeatures(userDetails);
 
   const isDevelopmentMode = import.meta.env.DEV;
 
@@ -23,6 +34,18 @@ function UseAuthorization() {
     }
   };
 
+  const canAccessPermissions = (
+    permissions: PermissionEnum[] = [],
+    match: AccessMatchMode = AccessMatchMode.ANY
+  ) => hasRequiredPermissions(privileges, permissions, match);
+
+  const canAccessFeatures = (
+    requestedFeatures: FeatureEnum[] = [],
+    match: AccessMatchMode = AccessMatchMode.ANY
+  ) => hasRequiredFeatures(privileges, requestedFeatures, match);
+
+  const canAccessRbac = (requirement?: AccessRequirement) => hasAccess(userDetails, requirement);
+
   return {
     currentVendorId,
     currentRole,
@@ -33,7 +56,12 @@ function UseAuthorization() {
     isAdmin,
     isUser,
     isVendor,
+    privileges,
+    features,
     canAccess,
+    canAccessPermissions,
+    canAccessFeatures,
+    canAccessRbac,
   };
 }
 

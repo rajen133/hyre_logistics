@@ -58,10 +58,16 @@ function EditUserForm() {
       }
     );
   };
-  const initialValues = useMemo(
-    () => UserFormik.initialValue(editId ? mapAdminUserToForm(routeUser || details) : {}),
-    [details, editId, routeUser]
-  );
+  const initialValues = useMemo(() => {
+    const mappedValues = editId ? mapAdminUserToForm(routeUser || details) : {};
+    const nextValues = UserFormik.initialValue(mappedValues);
+    const hasResolvedRole = roleOptions.some((option) => option.value === nextValues.role);
+
+    return {
+      ...nextValues,
+      role: hasResolvedRole ? nextValues.role : "",
+    };
+  }, [details, editId, roleOptions, routeUser]);
 
   return (
     <PageTemplate backLink={PageLinks.setup.users} title={editId ? "Edit User" : "Create User"}>
