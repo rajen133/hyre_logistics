@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from "react";
 import {
   EmptyMessageComponent,
   MyButton,
+  MyConfirm,
   MyInput,
   MyMoreOption,
   MyTable,
@@ -79,9 +80,19 @@ function CarrierPage() {
               {
                 label: "Delete",
                 onClick: async () => {
-                  await deleteHandler(record?._id, {
-                    onSuccess: async () => {
-                      await fetchHandler(page, searchValue);
+                  MyConfirm({
+                    title: "Delete carrier?",
+                    content: "This action cannot be undone.",
+                    okText: "Delete",
+                    cancelText: "Cancel",
+                    okButtonProps: { danger: true },
+                    cancelButtonProps: { type: "default" },
+                    onOk: async () => {
+                      await deleteHandler(record?._id, {
+                        onSuccess: async () => {
+                          await fetchHandler(page, searchValue);
+                        },
+                      });
                     },
                   });
                 },
