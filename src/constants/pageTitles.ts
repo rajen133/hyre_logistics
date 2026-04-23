@@ -44,6 +44,7 @@ export const PageTitles = {
   [PageLinks.setup.setting]: "Settings | Hyre",
   [PageLinks.setup.auditLog]: "Audit Log | Hyre",
   [PageLinks.setup.roles]: "Roles & Permissions | Hyre",
+  "/setup/roles/create": "Create Role | Hyre",
   [PageLinks.setup.users]: "Users | Hyre",
   [PageLinks.setup.customers]: "Customers | Hyre",
   [PageLinks.setup.notifications]: "Notifications | Hyre",

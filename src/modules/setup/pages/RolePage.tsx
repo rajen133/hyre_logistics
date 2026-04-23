@@ -13,9 +13,9 @@ function RolePage() {
 
   const helperText = useMemo(() => {
     if (service === UserType.HYRE) {
-      return "Hyre roles are currently used as assignable options in Hyre user management.";
+      return "Create and manage Hyre roles here, then assign them while creating or editing Hyre users.";
     }
-    return "Manage international vendor role templates here, then manage vendor-specific roles inside each vendor profile.";
+    return "Manage Hyre-controlled vendor templates here, publish them for new vendors, or let vendor workspaces import them when creating vendor roles.";
   }, [service]);
 
   return (
