@@ -9,7 +9,8 @@ export interface DomainHostContext {
 
 export interface VendorDomainSession {
   slug: string;
-  workspaceID?: string;
+  loginSpace?: string;
+  vendorId?: string;
   vendorName?: string;
   vendorLogo?: string;
 }
@@ -30,7 +31,8 @@ export interface AuthModeResolution {
 
 export interface VendorDomainLookupResponse {
   exists?: boolean;
-  workspaceId?: string;
+  loginSpace?: string;
+  vendorId?: string;
   vendorName?: string;
   vendorLogo?: string;
 }

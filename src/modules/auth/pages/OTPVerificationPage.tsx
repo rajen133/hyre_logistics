@@ -23,7 +23,8 @@ import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
-  workspaceID?: string;
+  loginSpace?: string;
+  vendorId?: string;
   vendorName?: string;
   vendorLogo?: string;
 };
@@ -47,7 +48,7 @@ function OTPVerificationPage() {
   const domainContext = authMode.context;
 
   const token = decodeURIComponent(query.get(QueryNames.TOKEN) || "");
-  const workspaceIDQuery = query.get(QueryNames.WORKSPACE_ID) || "";
+  const loginSpaceQuery = query.get(QueryNames.LOGIN_SPACE) || "";
   const queryReturnUrl = query.get(QueryNames.RETURN_URL);
   const sanitizedReturnUrl = getSanitizedReturnUrl(queryReturnUrl);
 
@@ -80,7 +81,8 @@ function OTPVerificationPage() {
           const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
           return {
             exists: Boolean(res?.data?.exists),
-            workspaceId: res?.data?.workspaceId,
+            loginSpace: res?.data?.loginSpace,
+            vendorId: res?.data?.vendorId,
             vendorName: res?.data?.vendorName,
             vendorLogo: res?.data?.vendorLogo,
           };
@@ -110,7 +112,7 @@ function OTPVerificationPage() {
     };
   }, [authMode, domainContext.mode, domainContext.slug, getApi]);
 
-  const effectiveWorkspaceID = workspaceIDQuery || vendorDomainDetail?.workspaceID || "";
+  const effectiveLoginSpace = loginSpaceQuery || vendorDomainDetail?.loginSpace || "";
 
   const getOtpIcon = () => {
     if (otpUserType === UserType.HYRE) {
@@ -147,7 +149,7 @@ function OTPVerificationPage() {
     await authContext.validateOTPHandler(
       {
         ...values,
-        ...(effectiveWorkspaceID ? { workspaceID: effectiveWorkspaceID } : {}),
+        ...(effectiveLoginSpace ? { loginSpace: effectiveLoginSpace } : {}),
       },
       {
         onSuccess: async () => {
@@ -234,8 +236,8 @@ function OTPVerificationPage() {
                       search: `?${QueryNames.EMAIL}=${email}&${
                         QueryNames.USER_TYPE
                       }=${otpUserType}${
-                        effectiveWorkspaceID
-                          ? `&${QueryNames.WORKSPACE_ID}=${effectiveWorkspaceID}`
+                        effectiveLoginSpace
+                          ? `&${QueryNames.LOGIN_SPACE}=${effectiveLoginSpace}`
                           : ""
                       }${
                         sanitizedReturnUrl

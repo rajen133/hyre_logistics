@@ -45,6 +45,8 @@ export interface ICallbackResponse {
   workspace?: string | { _id?: string };
   workspaceID?: string;
   workspaceId?: string;
+  loginSpace?: string;
+  vendorId?: string;
   config?: {
     payment_url?: string;
   };
