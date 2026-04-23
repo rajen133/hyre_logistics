@@ -4,11 +4,12 @@ import { Form, Formik } from "formik";
 import * as yup from "yup";
 import {
   AppIconType,
+  IPermissionDefinition,
   IRole,
   IRoleFormValues,
   ISelectOption,
   ITableColumns,
-  PrivilegeEnum,
+  PrivilegeSlug,
   QueryNames,
   UserType,
 } from "interfaces";
@@ -19,7 +20,6 @@ import { RoleContext } from "modules/setup/context";
 import { usePaginationQuery, useSearchQuery } from "hooks";
 import {
   getGroupedPermissionsForService,
-  permissionDefinitions,
   resolvePrivilegeDependencies,
   togglePrivilegeSelection,
 } from "../permissionConfig";
@@ -32,6 +32,14 @@ const FEATURE_LABELS: Record<string, string> = {
   role_management: "Role Management",
   user_management: "User Management",
 };
+
+const getFeatureLabel = (featureKey: string) =>
+  FEATURE_LABELS[featureKey] ||
+  featureKey
+    .split("_")
+    .filter(Boolean)
+    .map((entry) => `${entry.charAt(0).toUpperCase()}${entry.slice(1)}`)
+    .join(" ");
 
 const roleValidationSchema = yup.object().shape({
   name: yup.string().trim().required(" "),
@@ -59,16 +67,21 @@ const getRoleFormInitialValues = (
 
 function PermissionSelector({
   service,
+  permissionDefinitions,
   value,
   onChange,
   disabled,
 }: {
   service: UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR;
-  value: PrivilegeEnum[];
-  onChange(privileges: PrivilegeEnum[]): void;
+  permissionDefinitions: IPermissionDefinition[];
+  value: PrivilegeSlug[];
+  onChange(privileges: PrivilegeSlug[]): void;
   disabled?: boolean;
 }) {
-  const permissionsByFeature = useMemo(() => getGroupedPermissionsForService(service), [service]);
+  const permissionsByFeature = useMemo(
+    () => getGroupedPermissionsForService(permissionDefinitions, service),
+    [permissionDefinitions, service]
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -79,7 +92,7 @@ function PermissionSelector({
           <div key={featureKey} className="rounded-2xl border border-gray-200 bg-white">
             <div className="border-b border-gray-100 px-4 py-3">
               <div className="text-sm font-semibold text-gray-900">
-                {FEATURE_LABELS[featureKey]}
+                {getFeatureLabel(featureKey)}
               </div>
               <div className="text-xs text-gray-500">
                 Permissions are resolved automatically with required dependencies.
@@ -107,6 +120,7 @@ function PermissionSelector({
                       onChange={(event) => {
                         onChange(
                           togglePrivilegeSelection(
+                            permissionDefinitions,
                             value,
                             permission.slug,
                             event.target.checked,
@@ -154,6 +168,7 @@ function RoleEditorModal({
   onClose,
   onSubmit,
   service,
+  permissionDefinitions,
   scope,
   vendorId,
 }: {
@@ -161,6 +176,7 @@ function RoleEditorModal({
   onClose(): void;
   onSubmit(values: IRoleFormValues): Promise<void>;
   service: UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR;
+  permissionDefinitions: IPermissionDefinition[];
   scope: RoleManagementScope;
   vendorId?: string;
 }) {
@@ -226,10 +242,14 @@ function RoleEditorModal({
             <div className="text-sm font-semibold text-gray-900">Permissions</div>
             <PermissionSelector
               service={service}
+              permissionDefinitions={permissionDefinitions}
               value={values.privileges}
               disabled={isReadOnly}
               onChange={(nextValue) => {
-                setFieldValue("privileges", resolvePrivilegeDependencies(nextValue, service));
+                setFieldValue(
+                  "privileges",
+                  resolvePrivilegeDependencies(permissionDefinitions, nextValue, service)
+                );
               }}
             />
 
@@ -362,6 +382,7 @@ export default function RoleManagementPanel({
   const [editorVisible, setEditorVisible] = useState(false);
   const [cloneVisible, setCloneVisible] = useState(false);
   const [templates, setTemplates] = useState<IRole[]>([]);
+  const [permissionDefinitions, setPermissionDefinitions] = useState<IPermissionDefinition[]>([]);
 
   const canCreate = scope !== "hyre";
   const isTemplateScope = scope === "template";
@@ -392,6 +413,11 @@ export default function RoleManagementPanel({
     setTemplates(res?.data?.docs || []);
   };
 
+  const fetchPermissionDefinitions = async () => {
+    const res = await getApi(ApiUrl.role.get_permissions, { userType: service });
+    setPermissionDefinitions(res?.data || []);
+  };
+
   useEffect(() => {
     void fetchRoles(page, pageSize, searchValue);
   }, [page, pageSize, service, vendorId, scope]);
@@ -399,6 +425,10 @@ export default function RoleManagementPanel({
   useEffect(() => {
     void fetchTemplateOptions();
   }, [scope, service, vendorId]);
+
+  useEffect(() => {
+    void fetchPermissionDefinitions();
+  }, [service]);
 
   const rows = lists?.docs || [];
   const safeTemplates = useMemo(
@@ -571,6 +601,7 @@ export default function RoleManagementPanel({
     <div className="h-full min-h-0 flex flex-col gap-4">
       <div className="flex items-center justify-end gap-3">
         <Input.Search
+          className="w-full min-w-[300px] max-w-[400px]"
           value={searchValue}
           allowClear
           placeholder={isTemplateScope ? "Search role template" : "Search role"}
@@ -598,7 +629,7 @@ export default function RoleManagementPanel({
           {canCreate ? (
             <MyButton
               iconType={AppIconType.ADD}
-              name={isTemplateScope ? "Create Template" : "Create Role"}
+              name={isTemplateScope ? "Create Role Template" : "Create Role"}
               onClick={() => {
                 setOpenRole(null);
                 setEditorVisible(true);
@@ -642,6 +673,7 @@ export default function RoleManagementPanel({
             });
           }}
           service={service}
+          permissionDefinitions={permissionDefinitions}
           scope={scope}
           vendorId={vendorId}
         />

@@ -12,6 +12,7 @@ type RoleListQuery = {
   vendorID?: string;
   isTemplate?: boolean;
   includeUserCount?: boolean;
+  search?: string;
 };
 
 export const RoleContext = createContext<{

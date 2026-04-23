@@ -71,6 +71,7 @@ export default {
   },
   role: {
     get_lists: "/api/v1/role",
+    get_permissions: "/api/v1/role/permissions",
     get_details: (id: string) => `/api/v1/role/detail/${id}`,
     post_save: "/api/v1/role/",
     put_update: "/api/v1/role/",
