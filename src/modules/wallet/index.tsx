@@ -1,5 +1,6 @@
 import React from "react";
 import { Route } from "react-router-dom";
+import { ACCESS_REQUIREMENTS } from "constant";
 import {
   PaymentStatusPage,
   RefundPage,
@@ -9,7 +10,7 @@ import {
   WithdrawRequestPage,
 } from "./pages";
 import { ParamsNames } from "interfaces";
-import { PageTransition } from "components";
+import { CanAccessPage, PageTransition } from "components";
 
 function Index() {
   return (
@@ -18,7 +19,9 @@ function Index() {
         path={"transactions"}
         element={
           <PageTransition>
-            <TransactionPage />
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.walletTransactions}>
+              <TransactionPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -26,7 +29,9 @@ function Index() {
         path={`transactions/details/:${ParamsNames.ID}`}
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <TransactionDetailsPage />
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.walletTransactions}>
+              <TransactionDetailsPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -35,7 +40,9 @@ function Index() {
         path={`withdraw-requests`}
         element={
           <PageTransition>
-            <WithdrawRequestPage />
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.withdrawRequests}>
+              <WithdrawRequestPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -43,7 +50,9 @@ function Index() {
         path={`withdraw-requests/details/:${ParamsNames.ID}`}
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <WithdrawRequestDetailsPage />
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.withdrawRequests}>
+              <WithdrawRequestDetailsPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -51,7 +60,9 @@ function Index() {
         path={`refunds`}
         element={
           <PageTransition>
-            <RefundPage />
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.refunds}>
+              <RefundPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />

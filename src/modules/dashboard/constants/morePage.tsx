@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { UserType } from "interfaces";
-import { PageLinks } from "constant";
+import type { IAccessRequirementConfig } from "interfaces/utils.interface";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 import type { MoreIconProps } from "components/icons/more";
 import {
   AlertIcon,
@@ -32,8 +33,7 @@ export type MoreSectionKey = "financial" | "user-management" | "operations" | "c
 
 export type MoreSectionItem = {
   label: string;
-  accessName?: string;
-  canAccessBy?: UserType[] | UserType;
+  accessRequirement?: IAccessRequirementConfig;
   path?: string;
   icon: ComponentType<MoreIconProps>;
   iconBackground: string;
@@ -67,25 +67,28 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
       {
         label: "Transactions",
         path: PageLinks.wallet.transaction,
+        accessRequirement: ACCESS_REQUIREMENTS.walletTransactions,
         icon: TransactionManagementIcon,
         iconBackground: "#E8F0FF",
       },
       {
         label: "Withdraw Requests",
-        accessName: "Withdraw Requests",
         path: PageLinks.wallet.withdrawRequest,
+        accessRequirement: ACCESS_REQUIREMENTS.withdrawRequests,
         icon: WithdrawManagementIcon,
         iconBackground: "#FDECEC",
       },
       {
         label: "Refunds",
         path: PageLinks.wallet.refund,
+        accessRequirement: ACCESS_REQUIREMENTS.refunds,
         icon: RefundManagementIcon,
         iconBackground: "#FFF1E6",
       },
       {
         label: "Coupon",
         path: PageLinks.coupon.list,
+        accessRequirement: ACCESS_REQUIREMENTS.coupon,
         icon: CouponManagementIcon,
         iconBackground: "#FCE7F3",
       },
@@ -101,24 +104,28 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
       {
         label: "Manage Roles",
         path: PageLinks.setup.roles,
+        accessRequirement: ACCESS_REQUIREMENTS.roleManagement,
         icon: ManageUsersIcon,
         iconBackground: "#EDE9FE",
       },
       {
         label: "Manage Users",
         path: PageLinks.setup.users,
+        accessRequirement: ACCESS_REQUIREMENTS.userManagement,
         icon: ManageUsersIcon,
         iconBackground: "#F3E8FF",
       },
       {
         label: "Manage Vendor",
         path: PageLinks.vendor.list,
+        accessRequirement: ACCESS_REQUIREMENTS.vendorManagement,
         icon: VendorManagementIcon,
         iconBackground: "#DCFCE7",
       },
       {
         label: "Manage Customers",
         path: PageLinks.setup.customers,
+        accessRequirement: ACCESS_REQUIREMENTS.customers,
         icon: CustomerManagementIcon,
         iconBackground: "#E0F2FE",
       },
@@ -134,36 +141,42 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
       {
         label: "Manage Courier Rate",
         path: PageLinks.vendor.courierRate,
+        accessRequirement: ACCESS_REQUIREMENTS.courierRate,
         icon: ManageCourierRateIcon,
         iconBackground: "#DCFCE7",
       },
       {
         label: "Validity Alerts",
         path: PageLinks.vendor.courierRateValidityAlert,
+        accessRequirement: ACCESS_REQUIREMENTS.courierRate,
         icon: AlertIcon,
         iconBackground: "#FEF3C7",
       },
       {
         label: "Delivery Type",
         path: PageLinks.deliveryType.list,
+        accessRequirement: ACCESS_REQUIREMENTS.deliveryType,
         icon: DeliveryTypeManagementIcon,
         iconBackground: "#FFF1E6",
       },
       {
         label: "Manage Carrier",
         path: PageLinks.carrier.list,
+        accessRequirement: ACCESS_REQUIREMENTS.carrier,
         icon: ManageCarrierIcon,
         iconBackground: "#F3E8FF",
       },
       {
         label: "Commodity",
         path: PageLinks.commodity.list,
+        accessRequirement: ACCESS_REQUIREMENTS.commodity,
         icon: CommodityManagementIcon,
         iconBackground: "#ECFCCB",
       },
       {
         label: "Service Zone",
         path: PageLinks.deliveryLocation.list,
+        accessRequirement: ACCESS_REQUIREMENTS.serviceZone,
         icon: ServiceZoneManagementIcon,
         iconBackground: "#E0F2FE",
       },
@@ -179,25 +192,30 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
       {
         label: "System Settings",
         path: PageLinks.setup.setting,
+        accessRequirement: ACCESS_REQUIREMENTS.systemSettings,
         icon: SystemSettingManagementIcon,
         iconBackground: "#FCE7F3",
       },
       {
         label: "Audit Log",
         path: PageLinks.setup.auditLog,
-        canAccessBy: [UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR],
+        accessRequirement: {
+          userTypes: [UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR],
+        },
         icon: AuditLogManagementIcon,
         iconBackground: "#EEF2FF",
       },
       {
         label: "Restricted Groups",
         path: PageLinks.restrictedGroups.list,
+        accessRequirement: ACCESS_REQUIREMENTS.restrictedGroup,
         icon: RestrictedGroupsManagementIcon,
         iconBackground: "#FDECEC",
       },
       {
         label: "Badge",
         path: PageLinks.badge.list,
+        accessRequirement: ACCESS_REQUIREMENTS.badge,
         icon: BadgeManagementIcon,
         iconBackground: "#FEF9C3",
       },

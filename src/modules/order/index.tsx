@@ -1,5 +1,6 @@
 import React from "react";
 import { Route } from "react-router-dom";
+import { ACCESS_REQUIREMENTS } from "constant";
 import {
   ActivityDetailsPage,
   ActivityPage,
@@ -10,8 +11,8 @@ import {
   WayBillDetailsPage,
 } from "./pages";
 import ContextProvider from "./context";
-import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent, PageTransition } from "components";
+import { ParamsNames } from "interfaces";
+import { CanAccessPage, PageTransition } from "components";
 import "./style.css";
 
 function Index() {
@@ -21,26 +22,26 @@ function Index() {
         path={"shipment-request"}
         element={
           <PageTransition>
-            <AccessComponent accessBy={[UserType.USER]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.userOnly}>
               <NewRequestPage />
-            </AccessComponent>
+            </CanAccessPage>
           </PageTransition>
         }
       />
       <Route
         path={"create-fit"}
         element={
-          <AccessComponent accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.fitCreate}>
             <EditFITPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />{" "}
       <Route
         path={`edit-fit/:${ParamsNames.ID}`}
         element={
-          <AccessComponent accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR, UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.fitEdit}>
             <EditFITPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route

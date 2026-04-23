@@ -1,11 +1,17 @@
 import React from "react";
 import { Tooltip, message } from "antd";
 import { useAuthorization } from "hooks";
-import { FeatureEnum, PermissionEnum } from "interfaces";
-import { AccessBehavior, AccessMatchMode, DEFAULT_ACCESS_DENIED_MESSAGE } from "utils";
+import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
+import {
+  AccessBehavior,
+  AccessMatchMode,
+  DEFAULT_ACCESS_DENIED_MESSAGE,
+  toAccessRequirement,
+} from "utils";
 
 export interface CanAccessProps {
   children: React.ReactNode;
+  userTypes?: UserType[];
   features?: FeatureEnum[];
   permissions?: PermissionEnum[];
   match?: AccessMatchMode;
@@ -19,6 +25,7 @@ export interface CanAccessProps {
 
 function CanAccess({
   children,
+  userTypes,
   features,
   permissions,
   match = AccessMatchMode.ANY,
@@ -32,11 +39,14 @@ function CanAccess({
   const { canAccessRbac } = useAuthorization();
   const [messageApi, contextHolder] = message.useMessage();
 
-  const isAllowed = canAccessRbac({
-    features: features ?? [],
-    permissions: permissions ?? [],
-    match,
-  });
+  const isAllowed = canAccessRbac(
+    toAccessRequirement({
+      userTypes,
+      features,
+      permissions,
+      match,
+    })
+  );
 
   if (isAllowed) {
     return <>{children}</>;

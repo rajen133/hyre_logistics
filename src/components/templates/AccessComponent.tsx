@@ -1,22 +1,47 @@
 import React from "react";
-import { UserType } from "interfaces";
+import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
 import { useAuthorization } from "hooks";
+import { AccessMatchMode, toAccessRequirement, type AccessRequirement } from "utils";
 
 function AccessComponent({
   allowed,
   accessBy,
+  userTypes,
+  features,
+  permissions,
+  requirement,
+  match = AccessMatchMode.ANY,
   title = "Access Denied",
   description = "You don't have permission to access this page.",
   children,
 }: {
   children: React.ReactNode;
   accessBy?: UserType[];
+  userTypes?: UserType[];
+  features?: FeatureEnum[];
+  permissions?: PermissionEnum[];
+  requirement?: AccessRequirement;
+  match?: AccessMatchMode;
   allowed?: boolean;
   title?: string;
   description?: string;
 }) {
-  const { canAccess } = useAuthorization();
-  const hasAccess = typeof allowed === "boolean" ? allowed : canAccess(accessBy ?? []);
+  const { canAccessRbac } = useAuthorization();
+  const hasAccess =
+    typeof allowed === "boolean"
+      ? allowed
+      : canAccessRbac(
+          requirement ??
+            toAccessRequirement(
+              {
+                userTypes,
+                features,
+                permissions,
+                match,
+              },
+              accessBy
+            )
+        );
 
   if (!hasAccess) {
     return (

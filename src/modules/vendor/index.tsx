@@ -8,8 +8,9 @@ import {
   ViewCourierRatePage,
 } from "./pages";
 import ContextProvider from "./context";
-import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent } from "components";
+import { ACCESS_REQUIREMENTS } from "constant";
+import { ParamsNames } from "interfaces";
+import { CanAccessPage } from "components";
 
 function Index() {
   return (
@@ -17,49 +18,49 @@ function Index() {
       <Route
         path={""}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.vendorManagement}>
             <VendorPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={"create"}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.vendorManagement}>
             <EditVendorPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`edit/:${ParamsNames.ID}`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.vendorManagement}>
             <EditVendorPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`courier-rate`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.courierRate}>
             <ViewCourierRatePage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`courier-rate/edit`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.courierRate}>
             <EditCourierRatePage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`courier-rate/validity-alert`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.courierRate}>
             <CourierRateValidityAlertPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
     </Route>

@@ -7,6 +7,7 @@ import {
   hasAccess,
   hasRequiredFeatures,
   hasRequiredPermissions,
+  normalizeUserTypes,
   type AccessRequirement,
 } from "utils";
 
@@ -27,13 +28,9 @@ function UseAuthorization() {
   const isDevelopmentMode = import.meta.env.DEV;
 
   const canAccess = (role: UserType[] | UserType) => {
-    if (role?.length < 1) return true;
-
-    if (typeof role == "string") {
-      return role === userDetails?.userType;
-    } else {
-      return role.some((e) => e === userDetails?.userType);
-    }
+    const userTypes = normalizeUserTypes(role);
+    if (userTypes.length < 1) return true;
+    return hasAccess(userDetails, { userTypes });
   };
 
   const canAccessPermissions = (
@@ -64,6 +61,7 @@ function UseAuthorization() {
     canAccessPermissions,
     canAccessFeatures,
     canAccessRbac,
+    canAccessRequirement: canAccessRbac,
   };
 }
 

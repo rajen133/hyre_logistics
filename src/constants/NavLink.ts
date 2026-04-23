@@ -1,4 +1,5 @@
-import { AppIconType, INavigationItem, UserType } from "interfaces";
+import { AppIconType, INavigationItem } from "interfaces";
+import { ACCESS_REQUIREMENTS } from "./accessRequirements";
 import { PageLinks } from "./PageLinks";
 
 export const NavLink: INavigationItem[] = [
@@ -13,28 +14,28 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,
     showInMenu: true,
-    canAccessBy: [UserType.USER],
+    accessRequirement: ACCESS_REQUIREMENTS.userOnly,
   },
   {
     name: "Orders",
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,
     showInMenu: true,
-    canAccessBy: [UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR],
+    accessRequirement: ACCESS_REQUIREMENTS.orderManagement,
   },
   {
     name: "New",
     path: PageLinks.setup.shipmentRequest,
     icon: AppIconType.ADD_BOX,
     showInMenu: true,
-    canAccessBy: UserType.USER,
+    accessRequirement: ACCESS_REQUIREMENTS.userOnly,
   },
   {
     name: "Support",
     path: PageLinks.support.list,
     icon: AppIconType.SUPPORT,
     showInMenu: true,
-    canAccessBy: [UserType.USER, UserType.INTERNATIONAL_CARGO_VENDOR, UserType.HYRE],
+    accessRequirement: ACCESS_REQUIREMENTS.support,
   },
 
   {
@@ -42,20 +43,21 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.WALLET,
     path: PageLinks.wallet.transaction,
     showInMenu: false,
+    accessRequirement: ACCESS_REQUIREMENTS.walletTransactions,
   },
   {
     name: "FIT",
     path: PageLinks.order.createFit,
     icon: AppIconType.ADD_BOX,
     showInMenu: true,
-    canAccessBy: UserType.INTERNATIONAL_CARGO_VENDOR,
+    accessRequirement: ACCESS_REQUIREMENTS.fitCreate,
   },
   {
     name: "KYC Requests",
     path: PageLinks.kyc.list,
     icon: AppIconType.KYC,
     showInMenu: true,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.kycManagement,
   },
   {
     name: "More",
@@ -68,106 +70,103 @@ export const NavLink: INavigationItem[] = [
     name: "Withdraw Requests",
     path: PageLinks.wallet.withdrawRequest,
     icon: AppIconType.WITHDRAW,
+    accessRequirement: ACCESS_REQUIREMENTS.withdrawRequests,
   },
   {
     name: "Refunds",
     path: PageLinks.wallet.refund,
-    canAccessBy: [UserType.HYRE],
+    accessRequirement: ACCESS_REQUIREMENTS.refunds,
     icon: AppIconType.REFUND,
   },
 
   {
     name: "Manage Courier Rate",
     path: PageLinks.vendor.courierRate,
-    canAccessBy: [UserType.HYRE],
+    accessRequirement: ACCESS_REQUIREMENTS.courierRate,
     icon: AppIconType.COURIER_RATE,
   },
   {
     name: "Manage Roles",
     path: PageLinks.setup.roles,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.roleManagement,
     icon: AppIconType.CUSTOMER,
   },
   {
     name: "Manage Users",
     path: PageLinks.setup.users,
-    canAccessBy: [
-      UserType.HYRE,
-      UserType.INTERNATIONAL_CARGO_VENDOR,
-      UserType.DOMESTIC_LOGISTIC_VENDOR,
-    ],
+    accessRequirement: ACCESS_REQUIREMENTS.userManagement,
     icon: AppIconType.CUSTOMER,
   },
   {
     name: "System Settings",
     path: PageLinks.setup.setting,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.systemSettings,
     icon: AppIconType.SETTING,
   },
   {
     name: "Manage Vendor",
     path: PageLinks.vendor.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.vendorManagement,
     icon: AppIconType.VENDOR,
   },
   {
     name: "Manage Customers",
     path: PageLinks.setup.customers,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.customers,
     icon: AppIconType.CUSTOMER,
   },
   {
     name: "Coupon",
     path: PageLinks.coupon.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.coupon,
     icon: AppIconType.COUPON,
   },
   {
     name: "Delivery Type",
     path: PageLinks.deliveryType.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.deliveryType,
     icon: AppIconType.DELIVERY_TYPE,
   },
   {
     name: "Badge",
     path: PageLinks.badge.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.badge,
     icon: AppIconType.BADGE,
   },
   {
     name: "Manage Carrier",
     path: PageLinks.carrier.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.carrier,
     icon: AppIconType.LOGISTICS,
   },
   {
     name: "Commodity",
     path: PageLinks.commodity.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.commodity,
     icon: AppIconType.COMMODITY,
   },
   {
     name: "Service Zone",
     path: PageLinks.deliveryLocation.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.serviceZone,
     icon: AppIconType.LOCATION,
   },
   {
     name: "Restricted Groups",
     path: PageLinks.restrictedGroups.list,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.restrictedGroup,
     icon: AppIconType.CONFIGURE,
   },
   {
     name: "My KYC",
     path: PageLinks.kyc.my,
     icon: AppIconType.KYC,
-    canAccessBy: UserType.USER,
+    accessRequirement: ACCESS_REQUIREMENTS.myKyc,
   },
   {
     name: "Refer Friend",
     path: PageLinks.referral.list,
-    canAccessBy: UserType.USER,
+    accessRequirement: ACCESS_REQUIREMENTS.referralUser,
     icon: AppIconType.REFERRAL,
   },
   {
@@ -175,6 +174,6 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.apps.root,
     icon: AppIconType.APPS,
     showInMenu: false,
-    canAccessBy: UserType.HYRE,
+    accessRequirement: ACCESS_REQUIREMENTS.apps,
   },
 ];

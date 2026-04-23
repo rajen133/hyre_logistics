@@ -1,3 +1,4 @@
+import { UserType } from "interfaces/enum.interface";
 import { FeatureEnum, PermissionEnum } from "interfaces/role.interface";
 import type { IUser } from "interfaces/user.interface";
 
@@ -15,10 +16,36 @@ export enum AccessBehavior {
 }
 
 export interface AccessRequirement {
+  userTypes?: UserType[];
   features?: FeatureEnum[];
   permissions?: PermissionEnum[];
+  anyOf?: AccessRequirement[];
   match?: AccessMatchMode;
 }
+
+export interface AccessRequirementInput {
+  userTypes?: UserType[] | UserType;
+  features?: FeatureEnum[];
+  permissions?: PermissionEnum[];
+  anyOf?: AccessRequirementInput[];
+  match?: AccessMatchMode;
+}
+
+export const normalizeUserTypes = (userTypes?: UserType[] | UserType): UserType[] => {
+  if (!userTypes) return [];
+  return Array.isArray(userTypes) ? userTypes : [userTypes];
+};
+
+export const toAccessRequirement = (
+  requirement?: AccessRequirementInput | null,
+  fallbackUserTypes?: UserType[] | UserType
+): AccessRequirement => ({
+  userTypes: normalizeUserTypes(requirement?.userTypes ?? fallbackUserTypes),
+  features: requirement?.features ?? [],
+  permissions: requirement?.permissions ?? [],
+  anyOf: requirement?.anyOf?.map((item) => toAccessRequirement(item)),
+  match: requirement?.match ?? AccessMatchMode.ANY,
+});
 
 export const FEATURE_PERMISSION_MAP: Record<FeatureEnum, PermissionEnum[]> = {
   [FeatureEnum.DASHBOARD]: [PermissionEnum.READ_DASHBOARD, PermissionEnum.DEFAULT],
@@ -281,12 +308,22 @@ export const hasRequiredFeatures = (
 };
 
 export const hasAccess = (user: IUser | null | undefined, requirement?: AccessRequirement) => {
+  const anyOf = requirement?.anyOf ?? [];
+  const requiredUserTypes = requirement?.userTypes ?? [];
   const requiredPermissions = requirement?.permissions ?? [];
   const requiredFeatures = requirement?.features ?? [];
   const match = requirement?.match ?? AccessMatchMode.ANY;
 
-  if (!requiredPermissions.length && !requiredFeatures.length) {
+  if (anyOf.length) {
+    return anyOf.some((entry) => hasAccess(user, entry));
+  }
+
+  if (!requiredUserTypes.length && !requiredPermissions.length && !requiredFeatures.length) {
     return true;
+  }
+
+  if (requiredUserTypes.length && !requiredUserTypes.includes(user?.userType as UserType)) {
+    return false;
   }
 
   const userPermissions = getUserPrivileges(user);

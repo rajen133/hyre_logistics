@@ -4,7 +4,7 @@ import { useAuthorization, usePWAInstallPrompt, useScreenSize } from "hooks";
 import { AppIconType, KycStatusEnum, UserType } from "interfaces";
 import { NavLink } from "constant";
 import { useAppContext } from "context";
-import { getIconsHandler } from "utils";
+import { getIconsHandler, toAccessRequirement } from "utils";
 import { ViewFile, EditUserProfile, PwaInstallModal } from "components";
 
 function NavProfileContent({
@@ -27,12 +27,12 @@ function NavProfileContent({
   const [isEditProfile, setEditProfile] = useState(false);
   const [isInstallModalOpen, setInstallModalOpen] = useState(false);
   const MoreLink = NavLink.filter((e) => !e?.showInMenu);
-  const { canAccess } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const AccessMoreLink = MoreLink?.filter((e) => {
-    if (!e?.canAccessBy) {
+    if (!e?.accessRequirement && !e?.canAccessBy) {
       return true;
     }
-    return canAccess(e?.canAccessBy);
+    return canAccessRequirement(toAccessRequirement(e.accessRequirement, e.canAccessBy));
   });
   const isVerified = userDetails?.kycStatus === KycStatusEnum.VERIFIED;
   const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();

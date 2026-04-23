@@ -1,6 +1,15 @@
-import { AppIconType, PackageStatusEnum, UserType } from "interfaces";
+import { AppIconType, FeatureEnum, PackageStatusEnum, PermissionEnum, UserType } from "interfaces";
 import type { TableColumnProps } from "antd";
 import * as React from "react";
+import { AccessMatchMode } from "utils/accessControl";
+
+export interface IAccessRequirementConfig {
+  userTypes?: UserType[] | UserType;
+  features?: FeatureEnum[];
+  permissions?: PermissionEnum[];
+  anyOf?: IAccessRequirementConfig[];
+  match?: AccessMatchMode;
+}
 
 export interface INavigationItem {
   name: string; // Navigation title
@@ -9,6 +18,7 @@ export interface INavigationItem {
   showInMenu?: boolean; // show in tab; not inside more
   hideFromMenuInSmScreen?: boolean;
   canAccessBy?: UserType[] | UserType; // User role required for access
+  accessRequirement?: IAccessRequirementConfig;
 }
 
 export type ITableColumns<Type> = TableColumnProps<Type>;

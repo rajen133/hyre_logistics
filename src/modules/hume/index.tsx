@@ -1,7 +1,7 @@
 import React from "react";
 import { Navigate, Route } from "react-router-dom";
-import { PageLinks } from "constant";
-import { PageTransition } from "components";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { CanAccessPage, PageTransition } from "components";
 import HumeLayout from "./components/HumeLayout";
 import { lazy } from "react";
 
@@ -25,7 +25,14 @@ const ActionsCreatePage = lazy(() => import("./pages/ActionsCreatePage"));
 
 function Index() {
   return (
-    <Route path="apps/hume" element={<HumeLayout />}>
+    <Route
+      path="apps/hume"
+      element={
+        <CanAccessPage requirement={ACCESS_REQUIREMENTS.apps}>
+          <HumeLayout />
+        </CanAccessPage>
+      }
+    >
       <Route index element={<Navigate to={PageLinks.hume.dashboard} replace />} />
       <Route
         path="dashboard"

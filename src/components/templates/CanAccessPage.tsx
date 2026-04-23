@@ -1,13 +1,15 @@
 import React from "react";
 import { useAuthorization } from "hooks";
-import { FeatureEnum, PermissionEnum } from "interfaces";
-import { AccessMatchMode } from "utils";
+import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
+import { AccessMatchMode, toAccessRequirement, type AccessRequirement } from "utils";
 import AccessComponent from "./AccessComponent";
 
 export interface CanAccessPageProps {
   children: React.ReactNode;
+  userTypes?: UserType[];
   features?: FeatureEnum[];
   permissions?: PermissionEnum[];
+  requirement?: AccessRequirement;
   match?: AccessMatchMode;
   title?: string;
   description?: string;
@@ -15,19 +17,25 @@ export interface CanAccessPageProps {
 
 function CanAccessPage({
   children,
+  userTypes,
   features,
   permissions,
+  requirement,
   match = AccessMatchMode.ANY,
   title,
   description,
 }: CanAccessPageProps) {
   const { canAccessRbac } = useAuthorization();
 
-  const hasAccess = canAccessRbac({
-    features: features ?? [],
-    permissions: permissions ?? [],
-    match,
-  });
+  const hasAccess = canAccessRbac(
+    requirement ??
+      toAccessRequirement({
+        userTypes,
+        features,
+        permissions,
+        match,
+      })
+  );
 
   return (
     <AccessComponent allowed={hasAccess} title={title} description={description}>

@@ -3,7 +3,7 @@ import { useAppContext } from "context";
 import { useAuthorization, useScreenSize } from "hooks";
 import { NavLink, PageLinks } from "constant";
 import { NavLink as RouterNavLink, useLocation, useNavigate } from "react-router-dom";
-import { getIconsHandler } from "utils";
+import { getIconsHandler, toAccessRequirement } from "utils";
 import { AppIconType, UserType } from "interfaces";
 import { Popover } from "antd";
 import { NavProfileContent, ViewFile } from "components";
@@ -46,7 +46,7 @@ function Index({ children }) {
 
 function NavComponent() {
   const { userDetails, isAuthenticating } = useAppContext();
-  const { canAccess } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const UserIcon = getIconsHandler(AppIconType.USER);
   const navigate = useNavigate();
   const { isSmScreen } = useScreenSize();
@@ -54,10 +54,10 @@ function NavComponent() {
   const AccessMenuLink = NavLink?.filter((e) => {
     if (isSmScreen && e?.hideFromMenuInSmScreen) return false;
     if (!e?.showInMenu) return false;
-    if (!e?.canAccessBy) {
+    if (!e?.accessRequirement && !e?.canAccessBy) {
       return true;
     }
-    return canAccess(e?.canAccessBy);
+    return canAccessRequirement(toAccessRequirement(e.accessRequirement, e.canAccessBy));
   });
   const appsLink = AccessMenuLink.find((e) => e?.path === PageLinks.apps.root);
   const mainMenuLinks = AccessMenuLink.filter((e) => e?.path !== PageLinks.apps.root);

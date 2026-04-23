@@ -2,9 +2,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { NavProfileContent, PageTemplate, PwaInstallModal } from "components";
 import { useAppContext } from "context";
 import { useAuthorization, usePWAInstallPrompt, useQueryParams, useScreenSize } from "hooks";
-import { NavLink, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { QueryNames } from "interfaces";
 import { useSearchParams } from "react-router-dom";
+import { toAccessRequirement } from "utils";
 import MoreSectionPanel from "../components/MoreSectionPanel";
 import { MORE_SECTION_CONFIGS, shouldUseNewMoreDesign } from "../constants/morePage";
 import type { MoreSection, MoreSectionItem, MoreSectionKey } from "../constants/morePage";
@@ -14,22 +15,13 @@ function MorePage() {
     userDetails,
     handler: { confirmLogoutHandler },
   } = useAppContext();
-  const { canAccess } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const { goToWithReturnUrl } = useQueryParams();
   const { promptInstall, canInstall, isInstalled } = usePWAInstallPrompt();
   const { isSmScreen } = useScreenSize();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isInstallModalOpen, setInstallModalOpen] = useState(false);
   const selectedSectionKey = searchParams.get(QueryNames.TAB) as MoreSectionKey | null;
-
-  const canShow = useCallback(
-    (name: string) => {
-      const item = NavLink.find((link) => link.name === name);
-      if (!item?.canAccessBy) return true;
-      return canAccess(item.canAccessBy);
-    },
-    [canAccess]
-  );
 
   const handleInstallApp = useCallback(async () => {
     if (!canInstall) return;
@@ -70,8 +62,8 @@ function MorePage() {
           .filter((item) => {
             if (item.action === "install") return true;
             if (item.action === "logout") return isSmScreen;
-            if (item.canAccessBy) return canAccess(item.canAccessBy);
-            return canShow(item.accessName || item.label);
+            if (!item.accessRequirement) return true;
+            return canAccessRequirement(toAccessRequirement(item.accessRequirement));
           })
           .map((item) =>
             item.action === "install" ? { ...item, disabled: isInstalled || !canInstall } : item

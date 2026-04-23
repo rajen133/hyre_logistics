@@ -1,6 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { PageTransition } from "components";
+import { ACCESS_REQUIREMENTS } from "constant";
+import { CanAccessPage, PageTransition } from "components";
 import AppsPage from "./pages/AppsPage";
 
 function Index() {
@@ -10,7 +11,9 @@ function Index() {
         index
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <AppsPage />
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.apps}>
+              <AppsPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />

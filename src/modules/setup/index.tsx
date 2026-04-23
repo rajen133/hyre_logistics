@@ -1,5 +1,6 @@
 import React from "react";
 import { Route } from "react-router-dom";
+import { ACCESS_REQUIREMENTS } from "constant";
 import {
   BadgePage,
   CarrierPage,
@@ -27,14 +28,8 @@ import {
   RoleEditorPage,
 } from "./pages";
 import ContextProvider from "./context";
-import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent, PageTransition } from "components";
-
-const setupUserManagers = [
-  UserType.HYRE,
-  UserType.INTERNATIONAL_CARGO_VENDOR,
-  UserType.DOMESTIC_LOGISTIC_VENDOR,
-];
+import { ParamsNames } from "interfaces";
+import { CanAccessPage, PageTransition } from "components";
 
 function Index() {
   return (
@@ -43,35 +38,35 @@ function Index() {
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.deliveryType}>
               <DeliveryTypePage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
 
         <Route
           path={"create"}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.deliveryType}>
               <EditDeliveryTypePage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path="kyc"
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.referralManagement}>
               <ReferralPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route />
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.deliveryType}>
               <EditDeliveryTypePage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -79,27 +74,27 @@ function Index() {
         <Route
           index
           element={
-            <AccessComponent accessBy={setupUserManagers}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.userManagement}>
               <UserPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
 
         <Route
           path="create"
           element={
-            <AccessComponent accessBy={setupUserManagers}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.userManagement}>
               <EditUserForm />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
 
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={setupUserManagers}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.userManagement}>
               <EditUserForm />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -107,67 +102,67 @@ function Index() {
       <Route
         path="roles"
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.roleManagement}>
             <RolePage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path="roles/create"
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.roleManagement}>
             <RoleEditorPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
 
       <Route
         path={`settings`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.systemSettings}>
             <EditSettingPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`audit-log`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.auditLog}>
             <AuditLogPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`customers`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.customers}>
             <CustomerPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route path="badge">
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.badge}>
               <BadgePage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={"create"}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.badge}>
               <EditBadgePage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.badge}>
               <EditBadgePage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -175,25 +170,25 @@ function Index() {
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.carrier}>
               <CarrierPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={"create"}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.carrier}>
               <EditCarrierPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.carrier}>
               <EditCarrierPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -201,25 +196,25 @@ function Index() {
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.commodity}>
               <CommodityPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={"create"}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.commodity}>
               <EditCommodityPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.commodity}>
               <EditCommodityPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -227,41 +222,41 @@ function Index() {
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
               <DeliveryLocationPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={`:${"countryId"}/regions`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
               <DeliveryLocationRegionPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={`:${"countryId"}/regions/:${"regionId"}/sub-zones`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
               <DeliveryLocationSubZonePage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={"create"}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
               <EditDeliveryLocationPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
               <EditDeliveryLocationPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -269,9 +264,9 @@ function Index() {
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.restrictedGroup}>
               <RestrictedGroupPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -279,25 +274,25 @@ function Index() {
         <Route
           path={""}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.coupon}>
               <CouponPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={"create"}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.coupon}>
               <EditCouponPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.coupon}>
               <EditCouponPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
@@ -306,18 +301,18 @@ function Index() {
           path={""}
           element={
             <PageTransition>
-              <AccessComponent accessBy={[UserType.USER]}>
+              <CanAccessPage requirement={ACCESS_REQUIREMENTS.referralUser}>
                 <ReferralPage />
-              </AccessComponent>
+              </CanAccessPage>
             </PageTransition>
           }
         />
         <Route
           path={"apply"}
           element={
-            <AccessComponent accessBy={[UserType.USER]}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.referralUser}>
               <ApplyReferralsPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
