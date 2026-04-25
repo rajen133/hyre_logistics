@@ -2,22 +2,26 @@ import React, { useContext, useEffect, useRef } from "react";
 import { ConsigneeContext, OptionContext, useAppContext, WalletContext } from "context";
 import { MyLoader } from "components";
 import { message } from "antd";
-import { useAuthorization } from "hooks";
-import { UserType } from "interfaces";
+import { PermissionEnum, UserType } from "interfaces";
 import { useLocation } from "react-router-dom";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 
 function Init({ children }) {
   const {
     isLoading,
     isAuthenticated,
     isAuthenticating,
+    userDetails,
     handler: { getCurrentHandler, setAuthenticating, getCountHandler, getSettingsHandler },
   } = useAppContext();
   const { pathname } = useLocation();
-  const { currentRole, canAccessRequirement } = useAuthorization();
+  const currentRole = userDetails?.userType;
+  const userPrivileges = userDetails?.role?.privileges ?? [];
+  const permissionKey = [...new Set(userPrivileges)].filter(Boolean).sort().join("|");
+  const bootstrapKey = [userDetails?._id, currentRole, permissionKey].filter(Boolean).join(":");
   const isPublicOrderTrackPage = pathname === PageLinks.activity.waybillDetails;
   const authBootstrapRef = useRef({ getCurrentHandler, setAuthenticating });
+  const appBootstrapKeyRef = useRef<string | null>(null);
   const {
     handlers: {
       getDeliveryTypeOptions,
@@ -31,10 +35,51 @@ function Init({ children }) {
   } = useContext(OptionContext);
   const { getListHandler: getConsigneeHandler } = useContext(ConsigneeContext);
   const { getMyWalletHandler } = useContext(WalletContext);
+  const bootstrapHandlersRef = useRef({
+    getBadgeOptions,
+    getCarrierOptions,
+    getCommodityOptions,
+    getCouponOptions,
+    getCountHandler,
+    getConsigneeHandler,
+    getDeliveryPartnerOptions,
+    getDeliveryTypeOptions,
+    getMyWalletHandler,
+    getSettingsHandler,
+    getVendorOptions,
+  });
 
   useEffect(() => {
     authBootstrapRef.current = { getCurrentHandler, setAuthenticating };
   }, [getCurrentHandler, setAuthenticating]);
+
+  useEffect(() => {
+    bootstrapHandlersRef.current = {
+      getBadgeOptions,
+      getCarrierOptions,
+      getCommodityOptions,
+      getCouponOptions,
+      getCountHandler,
+      getConsigneeHandler,
+      getDeliveryPartnerOptions,
+      getDeliveryTypeOptions,
+      getMyWalletHandler,
+      getSettingsHandler,
+      getVendorOptions,
+    };
+  }, [
+    getBadgeOptions,
+    getCarrierOptions,
+    getCommodityOptions,
+    getCouponOptions,
+    getCountHandler,
+    getConsigneeHandler,
+    getDeliveryPartnerOptions,
+    getDeliveryTypeOptions,
+    getMyWalletHandler,
+    getSettingsHandler,
+    getVendorOptions,
+  ]);
 
   useEffect(() => {
     (async () => {
@@ -53,36 +98,58 @@ function Init({ children }) {
 
   useEffect(() => {
     (async () => {
-      if (!isAuthenticated) return;
+      if (!isAuthenticated || !bootstrapKey) {
+        appBootstrapKeyRef.current = null;
+        return;
+      }
+      if (appBootstrapKeyRef.current === bootstrapKey) return;
+      appBootstrapKeyRef.current = bootstrapKey;
+
+      const privileges = new Set(userPrivileges as PermissionEnum[]);
+      const hasPermission = (permission: PermissionEnum) => privileges.has(permission);
       const isAdmin = currentRole === UserType.HYRE;
       const isUser = currentRole === UserType.USER;
-      const isCargo = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
-      await Promise.all([
-        ...(isAdmin
-          ? [
-              getBadgeOptions(),
-              getVendorOptions(),
-              getDeliveryTypeOptions(),
-              getDeliveryPartnerOptions(),
-              getCarrierOptions(),
-              ...(canAccessRequirement(ACCESS_REQUIREMENTS.readSystemSettings)
-                ? [getSettingsHandler()]
-                : []),
-            ]
-          : isCargo
-            ? [getDeliveryPartnerOptions(), getDeliveryTypeOptions(), getCarrierOptions()]
-            : isUser
-              ? [getConsigneeHandler()]
-              : []),
-        ...(canAccessRequirement(ACCESS_REQUIREMENTS.readCommodities)
-          ? [getCommodityOptions()]
-          : []),
-        ...(canAccessRequirement(ACCESS_REQUIREMENTS.readCoupons) ? [getCouponOptions()] : []),
-        getCountHandler(),
-        ...(canAccessRequirement(ACCESS_REQUIREMENTS.readWallet) ? [getMyWalletHandler()] : []),
-      ]);
+      const isVendor =
+        currentRole === UserType.INTERNATIONAL_CARGO_VENDOR ||
+        currentRole === UserType.DOMESTIC_LOGISTIC_VENDOR;
+      const {
+        getBadgeOptions,
+        getCarrierOptions,
+        getCommodityOptions,
+        getCouponOptions,
+        getCountHandler,
+        getConsigneeHandler,
+        getDeliveryPartnerOptions,
+        getDeliveryTypeOptions,
+        getMyWalletHandler,
+        getSettingsHandler,
+        getVendorOptions,
+      } = bootstrapHandlersRef.current;
+
+      const tasks: Promise<void>[] = [];
+
+      if (isAdmin) {
+        if (hasPermission(PermissionEnum.READ_BADGES)) tasks.push(getBadgeOptions());
+        if (hasPermission(PermissionEnum.READ_VENDORS)) {
+          tasks.push(getVendorOptions(), getDeliveryPartnerOptions());
+        }
+        if (hasPermission(PermissionEnum.READ_DELIVERY_TYPES)) tasks.push(getDeliveryTypeOptions());
+        if (hasPermission(PermissionEnum.READ_CARRIERS)) tasks.push(getCarrierOptions());
+        if (hasPermission(PermissionEnum.READ_SYSTEM_SETTINGS)) tasks.push(getSettingsHandler());
+        if (hasPermission(PermissionEnum.READ_COMMODITIES)) tasks.push(getCommodityOptions());
+        if (hasPermission(PermissionEnum.READ_COUPONS)) tasks.push(getCouponOptions());
+        if (hasPermission(PermissionEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
+        if (hasPermission(PermissionEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
+      } else if (isVendor) {
+        tasks.push(getDeliveryPartnerOptions());
+      } else if (isUser) {
+        tasks.push(getConsigneeHandler());
+        tasks.push(getCountHandler(), getMyWalletHandler());
+      }
+
+      await Promise.allSettled(tasks);
     })();
-  }, [canAccessRequirement, currentRole, getCountHandler, getMyWalletHandler, isAuthenticated]);
+  }, [bootstrapKey, currentRole, isAuthenticated, permissionKey]);
 
   return (
     <>
