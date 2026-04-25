@@ -11,7 +11,7 @@ import { IAdminUser, ITableColumns, AppIconType, QueryNames, UserType } from "in
 import { UserContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 
-import { ApiUrl, PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, ApiUrl, PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
 import { Input } from "antd";
 import { Api } from "services";
@@ -21,7 +21,7 @@ function UserPage() {
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
   const { putApi } = Api();
-  const { currentRole, isVendor } = useAuthorization();
+  const { currentRole, isVendor, canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const [search, setSearch] = useState("");
 
@@ -46,6 +46,9 @@ function UserPage() {
   const tableData = (lists?.docs || []).filter((record: IAdminUser) =>
     isActiveList ? record?.isActive !== false : record?.isActive === false
   );
+  const canCreateUser = canAccessRequirement(ACCESS_REQUIREMENTS.createUser);
+  const canManageUsers = canAccessRequirement(ACCESS_REQUIREMENTS.manageUsers);
+  const canToggleUserActive = canAccessRequirement(ACCESS_REQUIREMENTS.toggleUserActive);
 
   const TableColumns: ITableColumns<IAdminUser>[] = [
     {
@@ -71,52 +74,62 @@ function UserPage() {
           return <span className="text-sm text-gray-400">Protected</span>;
         }
 
-        return (
-          <MyMoreOption
-            items={[
-              {
-                label: "Edit",
-                onClick: () =>
-                  navigate(
-                    `${PageLinks.setup.edit(record?.customer?._id)}?${
-                      QueryNames.WORKSPACE_ID
-                    }=${record?._id}`,
-                    {
-                      state: { user: record },
-                    }
-                  ),
-              },
-              {
-                label: record?.isActive === false ? "Activate" : "Deactivate",
-                onClick: () => {
-                  MyConfirm({
-                    title: record?.isActive === false ? "Activate user?" : "Deactivate user?",
-                    content:
-                      record?.isActive === false
-                        ? isVendor
-                          ? "This user will regain vendor workspace access."
-                          : "This user will regain Hyre admin access."
-                        : isVendor
-                          ? "This user will no longer be able to access the vendor workspace."
-                          : "This user will no longer be able to access the Hyre admin workspace.",
-                    okText: record?.isActive === false ? "Activate" : "Deactivate",
-                    cancelText: "Cancel",
-                    onOk: async () => {
-                      const nextStatus = record?.isActive === false ? "on" : "off";
-                      const customerId = String(record?.customer?._id ?? "");
-                      const workspaceId = String(record?._id ?? "");
-                      const url =
-                        `${ApiUrl.user.put_toggleVisibility(customerId, nextStatus)}` +
-                        `?workspaceID=${workspaceId}`;
-                      await putApi(url);
-                      await fetchHandler(page, pageSize);
-                    },
-                  });
+        const items = [
+          ...(canManageUsers
+            ? [
+                {
+                  label: "Edit",
+                  onClick: () =>
+                    navigate(
+                      `${PageLinks.setup.edit(record?.customer?._id)}?${
+                        QueryNames.WORKSPACE_ID
+                      }=${record?._id}`,
+                      {
+                        state: { user: record },
+                      }
+                    ),
                 },
-              },
-            ]}
-          />
-        );
+              ]
+            : []),
+          ...(canToggleUserActive
+            ? [
+                {
+                  label: record?.isActive === false ? "Activate" : "Deactivate",
+                  onClick: () => {
+                    MyConfirm({
+                      title: record?.isActive === false ? "Activate user?" : "Deactivate user?",
+                      content:
+                        record?.isActive === false
+                          ? isVendor
+                            ? "This user will regain vendor workspace access."
+                            : "This user will regain Hyre admin access."
+                          : isVendor
+                            ? "This user will no longer be able to access the vendor workspace."
+                            : "This user will no longer be able to access the Hyre admin workspace.",
+                      okText: record?.isActive === false ? "Activate" : "Deactivate",
+                      cancelText: "Cancel",
+                      onOk: async () => {
+                        const nextStatus = record?.isActive === false ? "on" : "off";
+                        const customerId = String(record?.customer?._id ?? "");
+                        const workspaceId = String(record?._id ?? "");
+                        const url =
+                          `${ApiUrl.user.put_toggleVisibility(customerId, nextStatus)}` +
+                          `?workspaceID=${workspaceId}`;
+                        await putApi(url);
+                        await fetchHandler(page, pageSize);
+                      },
+                    });
+                  },
+                },
+              ]
+            : []),
+        ];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
       },
     },
   ];
@@ -138,13 +151,15 @@ function UserPage() {
               void fetchHandler(1, pageSize);
             }}
           />
-          <MyButton
-            variant={"outlined"}
-            name={"Add"}
-            size={"middle"}
-            onClick={() => navigate(PageLinks.setup.create)}
-            iconType={AppIconType.ADD}
-          />
+          {canCreateUser ? (
+            <MyButton
+              variant={"outlined"}
+              name={"Add"}
+              size={"middle"}
+              onClick={() => navigate(PageLinks.setup.create)}
+              iconType={AppIconType.ADD}
+            />
+          ) : null}
         </div>
       }
     >

@@ -5,7 +5,7 @@ import { message } from "antd";
 import { useAuthorization } from "hooks";
 import { UserType } from "interfaces";
 import { useLocation } from "react-router-dom";
-import { PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 
 function Init({ children }) {
   const {
@@ -15,7 +15,7 @@ function Init({ children }) {
     handler: { getCurrentHandler, setAuthenticating, getCountHandler, getSettingsHandler },
   } = useAppContext();
   const { pathname } = useLocation();
-  const { currentRole } = useAuthorization();
+  const { currentRole, canAccessRequirement } = useAuthorization();
   const isPublicOrderTrackPage = pathname === PageLinks.activity.waybillDetails;
   const authBootstrapRef = useRef({ getCurrentHandler, setAuthenticating });
   const {
@@ -65,21 +65,24 @@ function Init({ children }) {
               getDeliveryTypeOptions(),
               getDeliveryPartnerOptions(),
               getCarrierOptions(),
-              getSettingsHandler(),
+              ...(canAccessRequirement(ACCESS_REQUIREMENTS.readSystemSettings)
+                ? [getSettingsHandler()]
+                : []),
             ]
           : isCargo
             ? [getDeliveryPartnerOptions(), getDeliveryTypeOptions(), getCarrierOptions()]
             : isUser
               ? [getConsigneeHandler()]
               : []),
-
-        getCommodityOptions(),
-        getCouponOptions(),
+        ...(canAccessRequirement(ACCESS_REQUIREMENTS.readCommodities)
+          ? [getCommodityOptions()]
+          : []),
+        ...(canAccessRequirement(ACCESS_REQUIREMENTS.readCoupons) ? [getCouponOptions()] : []),
         getCountHandler(),
-        getMyWalletHandler(),
+        ...(canAccessRequirement(ACCESS_REQUIREMENTS.readWallet) ? [getMyWalletHandler()] : []),
       ]);
     })();
-  }, [isAuthenticated]);
+  }, [canAccessRequirement, currentRole, getCountHandler, getMyWalletHandler, isAuthenticated]);
 
   return (
     <>

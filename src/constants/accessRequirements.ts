@@ -1,4 +1,4 @@
-import { FeatureEnum, UserType } from "interfaces";
+import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
 import type { AccessRequirement } from "utils";
 
 export const ADMIN_USER_TYPES = [UserType.HYRE];
@@ -29,6 +29,10 @@ export const ACCESS_REQUIREMENTS = {
     userTypes: [UserType.USER, ...ADMIN_AND_VENDOR_USER_TYPES],
   } satisfies AccessRequirement,
   apps: adminFeature(FeatureEnum.APPS),
+  appLauncher: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.READ_APPS],
+  } satisfies AccessRequirement,
   financialManagement: workspaceFeature(FeatureEnum.FINANCIAL_MANAGEMENT),
   orderManagement: workspaceFeature(FeatureEnum.ORDER_MANAGEMENT),
   customerSupport: workspaceFeature(FeatureEnum.CUSTOMER_SUPPORT),
@@ -48,7 +52,76 @@ export const ACCESS_REQUIREMENTS = {
   notificationManagement: workspaceFeature(FeatureEnum.NOTIFICATION),
   kycManagement: adminFeature(FeatureEnum.KYC),
   referralManagement: adminFeature(FeatureEnum.REFERRAL),
-  customers: { userTypes: ADMIN_USER_TYPES } satisfies AccessRequirement,
+  customers: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.READ_USERS],
+  } satisfies AccessRequirement,
+  createRole: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.CREATE_ROLE],
+  } satisfies AccessRequirement,
+  updateRole: {
+    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+    permissions: [PermissionEnum.UPDATE_ROLE],
+  } satisfies AccessRequirement,
+  readRoleDetail: {
+    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+    permissions: [PermissionEnum.READ_ROLE_DETAIL],
+  } satisfies AccessRequirement,
+  deleteRole: {
+    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+    permissions: [PermissionEnum.DELETE_ROLE],
+  } satisfies AccessRequirement,
+  publishRoleTemplate: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.PUBLISH_ROLE_TEMPLATE],
+  } satisfies AccessRequirement,
+  createUser: {
+    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+    permissions: [PermissionEnum.CREATE_USER],
+  } satisfies AccessRequirement,
+  manageUsers: {
+    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+    anyOf: [
+      { permissions: [PermissionEnum.UPDATE_USER] },
+      { permissions: [PermissionEnum.ASSIGN_USER_ROLE] },
+      { permissions: [PermissionEnum.UPDATE_USER_EMAIL] },
+    ],
+  } satisfies AccessRequirement,
+  toggleUserActive: {
+    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+    permissions: [PermissionEnum.TOGGLE_USER_ACTIVE],
+  } satisfies AccessRequirement,
+  readWallet: {
+    anyOf: [
+      { userTypes: [UserType.USER], permissions: [PermissionEnum.READ_WALLET] },
+      { userTypes: [UserType.HYRE], permissions: [PermissionEnum.READ_WALLET] },
+      {
+        userTypes: [UserType.INTERNATIONAL_CARGO_VENDOR],
+        permissions: [PermissionEnum.READ_WALLET],
+      },
+    ],
+  } satisfies AccessRequirement,
+  readSystemSettings: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.READ_SYSTEM_SETTINGS],
+  } satisfies AccessRequirement,
+  readCommodities: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.READ_COMMODITIES],
+  } satisfies AccessRequirement,
+  readCoupons: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.READ_COUPONS],
+  } satisfies AccessRequirement,
+  approveWithdraw: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.APPROVE_WITHDRAW],
+  } satisfies AccessRequirement,
+  rejectWithdraw: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.REJECT_WITHDRAW],
+  } satisfies AccessRequirement,
   myKyc: { userTypes: [UserType.USER] } satisfies AccessRequirement,
   referralUser: { userTypes: [UserType.USER] } satisfies AccessRequirement,
   fitCreate: {

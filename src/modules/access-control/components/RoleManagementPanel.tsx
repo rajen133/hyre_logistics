@@ -9,10 +9,10 @@ import {
   UserType,
 } from "interfaces";
 import { MyConfirm, MyModal, MyMoreOption, MyTable, MyButton } from "components";
-import { ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
 import { Api } from "services";
 import { RoleContext } from "modules/setup/context";
-import { usePaginationQuery, useSearchQuery } from "hooks";
+import { useAuthorization, usePaginationQuery, useSearchQuery } from "hooks";
 import { useLocation, useNavigate } from "react-router-dom";
 import RoleEditorForm, { RoleManagementScope, getRoleFormInitialValues } from "./RoleEditorForm";
 
@@ -71,6 +71,7 @@ export default function RoleManagementPanel({
     publishTemplateHandler,
     unpublishTemplateHandler,
   } = useContext(RoleContext);
+  const { canAccessRequirement } = useAuthorization();
   const { getApi } = Api();
   const navigate = useNavigate();
   const location = useLocation();
@@ -92,6 +93,11 @@ export default function RoleManagementPanel({
   const [permissionDefinitions, setPermissionDefinitions] = useState<IPermissionDefinition[]>([]);
 
   const isTemplateScope = scope === "template";
+  const canCreateRole = canAccessRequirement(ACCESS_REQUIREMENTS.createRole);
+  const canUpdateRole = canAccessRequirement(ACCESS_REQUIREMENTS.updateRole);
+  const canReadRoleDetail = canAccessRequirement(ACCESS_REQUIREMENTS.readRoleDetail);
+  const canDeleteRole = canAccessRequirement(ACCESS_REQUIREMENTS.deleteRole);
+  const canPublishRoleTemplate = canAccessRequirement(ACCESS_REQUIREMENTS.publishRoleTemplate);
 
   const fetchRoles = async (nextPage = page, nextPageSize = pageSize, nextSearch = searchValue) => {
     await getListHandler?.({
@@ -183,115 +189,132 @@ export default function RoleManagementPanel({
       render: (_, record) => {
         const isProtectedRole =
           record.isMutable === false || `${record.slug || ""}`.includes("SUPER_ADMIN");
+        const canOpenRole =
+          record.isMutable === false ? canReadRoleDetail : canUpdateRole || canReadRoleDetail;
+        const roleActionLabel = record.isMutable === false || !canUpdateRole ? "View" : "Edit";
         const items = [
-          {
-            label: record.isMutable === false ? "View" : "Edit",
-            onClick: () => {
-              setOpenRole(record);
-              setEditorVisible(true);
-            },
-          },
-          ...(isTemplateScope
+          ...(canOpenRole
             ? [
                 {
-                  label: record.isPublishedToVendors
-                    ? "Unpublish from Vendors"
-                    : "Publish to Existing Vendors",
+                  label: roleActionLabel,
                   onClick: () => {
-                    MyConfirm({
-                      title: record.isPublishedToVendors
-                        ? "Unpublish role template from existing vendors?"
-                        : "Publish role template to existing vendors?",
-                      content: record.isPublishedToVendors
-                        ? "This removes only the clones created by the publish action, as long as no vendor users are still assigned to them."
-                        : "This clones the template into all current vendor workspaces. Availability for new vendors remains a separate setting.",
-                      okText: record.isPublishedToVendors ? "Unpublish" : "Publish",
-                      cancelText: "Cancel",
-                      onOk: async () => {
-                        if (record.isPublishedToVendors) {
-                          await unpublishTemplateHandler?.(record, {
-                            onSuccess: async () => {
-                              await fetchRoles(page, pageSize, searchValue);
-                            },
-                          });
-                        } else {
-                          await publishTemplateHandler?.(record, {
-                            onSuccess: async () => {
-                              await fetchRoles(page, pageSize, searchValue);
-                            },
-                          });
-                        }
-                      },
-                    });
+                    setOpenRole(record);
+                    setEditorVisible(true);
                   },
                 },
               ]
+            : []),
+          ...(isTemplateScope
+            ? canPublishRoleTemplate
+              ? [
+                  {
+                    label: record.isPublishedToVendors
+                      ? "Unpublish from Vendors"
+                      : "Publish to Existing Vendors",
+                    onClick: () => {
+                      MyConfirm({
+                        title: record.isPublishedToVendors
+                          ? "Unpublish role template from existing vendors?"
+                          : "Publish role template to existing vendors?",
+                        content: record.isPublishedToVendors
+                          ? "This removes only the clones created by the publish action, as long as no vendor users are still assigned to them."
+                          : "This clones the template into all current vendor workspaces. Availability for new vendors remains a separate setting.",
+                        okText: record.isPublishedToVendors ? "Unpublish" : "Publish",
+                        cancelText: "Cancel",
+                        onOk: async () => {
+                          if (record.isPublishedToVendors) {
+                            await unpublishTemplateHandler?.(record, {
+                              onSuccess: async () => {
+                                await fetchRoles(page, pageSize, searchValue);
+                              },
+                            });
+                          } else {
+                            await publishTemplateHandler?.(record, {
+                              onSuccess: async () => {
+                                await fetchRoles(page, pageSize, searchValue);
+                              },
+                            });
+                          }
+                        },
+                      });
+                    },
+                  },
+                ]
+              : []
             : []),
           ...(scope === "vendor"
-            ? [
-                {
-                  label: "Delete",
-                  onClick: () => {
-                    if (isProtectedRole) return;
-                    MyConfirm({
-                      title: "Delete role?",
-                      content:
-                        "Users assigned to this role must be moved first. This only removes the vendor role, not the source template.",
-                      okText: "Delete",
-                      cancelText: "Cancel",
-                      okButtonProps: { danger: true },
-                      onOk: async () => {
-                        await deleteHandler?.(record._id, {
-                          onSuccess: async () => {
-                            await fetchRoles(page, pageSize, searchValue);
-                          },
-                        });
-                      },
-                    });
-                  },
-                },
-              ]
-            : []),
-          ...(isTemplateScope
-            ? [
-                {
-                  label: "Delete",
-                  onClick: () => {
-                    if (isProtectedRole) return;
-                    let deleteClones = false;
-                    MyConfirm({
-                      title: "Delete role template?",
-                      content: (
-                        <div className="flex flex-col gap-3">
-                          <div>
-                            Delete only the template, or also remove vendor clones created from it
-                            when those roles are not assigned.
-                          </div>
-                          <Checkbox onChange={(event) => (deleteClones = event.target.checked)}>
-                            Also delete cloned vendor roles when safe
-                          </Checkbox>
-                        </div>
-                      ) as any,
-                      okText: "Delete",
-                      cancelText: "Cancel",
-                      okButtonProps: { danger: true },
-                      onOk: async () => {
-                        await deleteHandler?.(
-                          record._id,
-                          {
+            ? canDeleteRole
+              ? [
+                  {
+                    label: "Delete",
+                    onClick: () => {
+                      if (isProtectedRole) return;
+                      MyConfirm({
+                        title: "Delete role?",
+                        content:
+                          "Users assigned to this role must be moved first. This only removes the vendor role, not the source template.",
+                        okText: "Delete",
+                        cancelText: "Cancel",
+                        okButtonProps: { danger: true },
+                        onOk: async () => {
+                          await deleteHandler?.(record._id, {
                             onSuccess: async () => {
                               await fetchRoles(page, pageSize, searchValue);
                             },
-                          },
-                          { deleteTemplateClones: deleteClones }
-                        );
-                      },
-                    });
+                          });
+                        },
+                      });
+                    },
                   },
-                },
-              ]
+                ]
+              : []
+            : []),
+          ...(isTemplateScope
+            ? canDeleteRole
+              ? [
+                  {
+                    label: "Delete",
+                    onClick: () => {
+                      if (isProtectedRole) return;
+                      let deleteClones = false;
+                      MyConfirm({
+                        title: "Delete role template?",
+                        content: (
+                          <div className="flex flex-col gap-3">
+                            <div>
+                              Delete only the template, or also remove vendor clones created from it
+                              when those roles are not assigned.
+                            </div>
+                            <Checkbox onChange={(event) => (deleteClones = event.target.checked)}>
+                              Also delete cloned vendor roles when safe
+                            </Checkbox>
+                          </div>
+                        ) as any,
+                        okText: "Delete",
+                        cancelText: "Cancel",
+                        okButtonProps: { danger: true },
+                        onOk: async () => {
+                          await deleteHandler?.(
+                            record._id,
+                            {
+                              onSuccess: async () => {
+                                await fetchRoles(page, pageSize, searchValue);
+                              },
+                            },
+                            { deleteTemplateClones: deleteClones }
+                          );
+                        },
+                      });
+                    },
+                  },
+                ]
+              : []
             : []),
         ];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
 
         return <MyMoreOption items={items.filter(Boolean)} />;
       },
@@ -326,20 +349,22 @@ export default function RoleManagementPanel({
           }}
         />
 
-        <MyButton
-          iconType={AppIconType.ADD}
-          name={createButtonLabel}
-          onClick={() =>
-            navigate(
-              PageLinks.setup.roleCreate({
-                service,
-                scope,
-                vendorID: vendorId,
-                returnUrl: currentUrl,
-              })
-            )
-          }
-        />
+        {canCreateRole ? (
+          <MyButton
+            iconType={AppIconType.ADD}
+            name={createButtonLabel}
+            onClick={() =>
+              navigate(
+                PageLinks.setup.roleCreate({
+                  service,
+                  scope,
+                  vendorID: vendorId,
+                  returnUrl: currentUrl,
+                })
+              )
+            }
+          />
+        ) : null}
       </div>
 
       <div className="h-full min-h-0 flex flex-col">

@@ -14,7 +14,6 @@ import {
   GeneralStatusEnum,
   ITableColumns,
   IWithdraw,
-  UserType,
   WalletOwnerTypeEnum,
   WithdrawMethodEnum,
 } from "interfaces";
@@ -25,6 +24,7 @@ import { WithdrawContext } from "context";
 import { capitalizeFirstLetter, commaSeparator, StatusColor } from "utils";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
+import { ACCESS_REQUIREMENTS } from "constant";
 
 function WithdrawRequestPage() {
   const { isLoading, lists, getListHandler } = useContext(WithdrawContext);
@@ -45,8 +45,10 @@ function WithdrawRequestPage() {
       havePagination: true,
     });
   };
-  const { currentRole } = useAuthorization();
-  const isAdmin = currentRole === UserType.HYRE;
+  const { canAccessRequirement } = useAuthorization();
+  const canApproveWithdraw = canAccessRequirement(ACCESS_REQUIREMENTS.approveWithdraw);
+  const canRejectWithdraw = canAccessRequirement(ACCESS_REQUIREMENTS.rejectWithdraw);
+  const canManageWithdraw = canApproveWithdraw || canRejectWithdraw;
   useEffect(() => {
     (async () => {
       await fetchHandler({ currentPage: page, pageSize });
@@ -145,9 +147,13 @@ function WithdrawRequestPage() {
                 )}
               </div>
             </div>
-            {record?.status === GeneralStatusEnum.PENDING && isAdmin && (
+            {record?.status === GeneralStatusEnum.PENDING && canManageWithdraw && (
               <div className={"w-full mt-2"}>
-                <WithdrawRequestComponent record={record} />
+                <WithdrawRequestComponent
+                  record={record}
+                  canApproveWithdraw={canApproveWithdraw}
+                  canRejectWithdraw={canRejectWithdraw}
+                />
               </div>
             )}
           </div>
@@ -156,7 +162,7 @@ function WithdrawRequestPage() {
     },
     {
       title: "Requested by",
-      hidden: isSmScreen || !isAdmin,
+      hidden: isSmScreen || !canManageWithdraw,
       render: (value, record) => {
         return (
           <div className={"flex flex-col"}>
@@ -224,9 +230,9 @@ function WithdrawRequestPage() {
       hidden: isSmScreen,
       render: (value, record) => {
         return (
-          <span className={`${isAdmin ? "text-red-500" : "text-green-500"}`}>{`Rs. ${commaSeparator(
-            record?.withdrawAmount
-          )}`}</span>
+          <span
+            className={`${canManageWithdraw ? "text-red-500" : "text-green-500"}`}
+          >{`Rs. ${commaSeparator(record?.withdrawAmount)}`}</span>
         );
       },
     },
@@ -246,11 +252,15 @@ function WithdrawRequestPage() {
     },
     {
       title: "",
-      hidden: isSmScreen || !isAdmin,
+      hidden: isSmScreen || !canManageWithdraw,
       render: (value, record) => {
         return (
           record?.status === GeneralStatusEnum.PENDING && (
-            <WithdrawRequestComponent record={record} />
+            <WithdrawRequestComponent
+              record={record}
+              canApproveWithdraw={canApproveWithdraw}
+              canRejectWithdraw={canRejectWithdraw}
+            />
           )
         );
       },
@@ -304,7 +314,15 @@ function WithdrawRequestPage() {
   );
 }
 
-function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
+function WithdrawRequestComponent({
+  record,
+  canApproveWithdraw,
+  canRejectWithdraw,
+}: {
+  record: IWithdraw;
+  canApproveWithdraw: boolean;
+  canRejectWithdraw: boolean;
+}) {
   const [isOpen, setOpen] = useState(false);
   const { acceptRejectHandler, getListHandler } = useContext(WithdrawContext);
 
@@ -343,7 +361,7 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
             initialValues={{
               id: record?._id,
               amount: record?.requestedAmount,
-              type: "accept",
+              type: canApproveWithdraw ? "accept" : "reject",
               proofOfPayment: "",
             }}
             onSubmit={onSubmitHandler}
@@ -376,16 +394,18 @@ function WithdrawRequestComponent({ record }: { record: IWithdraw }) {
                     label={"Remarks"}
                   />
                   <MyFile name={"proofOfPayment"} label={"Proof of payment"} />
-                  <MyButton name={"Approve"} htmlType={"submit"} />
-                  <MyButton
-                    name={"Reject"}
-                    color={"red"}
-                    variant={"text"}
-                    onClick={async () => {
-                      await setFieldValue("type", "reject");
-                      handleSubmit();
-                    }}
-                  />
+                  {canApproveWithdraw ? <MyButton name={"Approve"} htmlType={"submit"} /> : null}
+                  {canRejectWithdraw ? (
+                    <MyButton
+                      name={"Reject"}
+                      color={"red"}
+                      variant={canApproveWithdraw ? "text" : "filled"}
+                      onClick={async () => {
+                        await setFieldValue("type", "reject");
+                        handleSubmit();
+                      }}
+                    />
+                  ) : null}
                 </Form>
               );
             }}
