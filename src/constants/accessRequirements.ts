@@ -190,7 +190,7 @@ export const ACCESS_REQUIREMENTS = {
   reorderServiceZone: adminPermission(PermissionEnum.UPDATE_SERVICE_ZONE_POSITION),
   readWallet: {
     anyOf: [
-      { userTypes: [UserType.USER], permissions: [PermissionEnum.READ_WALLET] },
+      { userTypes: [UserType.USER] },
       {
         userTypes: ADMIN_AND_VENDOR_USER_TYPES,
         permissions: [PermissionEnum.READ_WALLET],

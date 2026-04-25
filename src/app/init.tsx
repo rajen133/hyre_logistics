@@ -145,7 +145,7 @@ function Init({ children }) {
       } else if (isUser) {
         tasks.push(getConsigneeHandler());
         if (hasPermission(PermissionEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
-        if (hasPermission(PermissionEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
+        tasks.push(getMyWalletHandler());
       }
 
       await Promise.allSettled(tasks);
