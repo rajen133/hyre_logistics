@@ -24,12 +24,18 @@ function UserPage() {
   const { currentRole, isVendor, canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const [search, setSearch] = useState("");
+  const canReadUsers = canAccessRequirement(ACCESS_REQUIREMENTS.userManagement);
+  const canCreateUser = canAccessRequirement(ACCESS_REQUIREMENTS.createUser);
+  const canManageUsers = canAccessRequirement(ACCESS_REQUIREMENTS.manageUsers);
+  const canToggleUserActive = canAccessRequirement(ACCESS_REQUIREMENTS.toggleUserActive);
 
   useEffect(() => {
     resetPagination();
   }, [isActiveList]);
 
   const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
+    if (!canReadUsers) return;
+
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       page: nextPage,
@@ -41,14 +47,11 @@ function UserPage() {
   };
   useEffect(() => {
     void fetchHandler(page, pageSize);
-  }, [currentRole, isActiveList, page, pageSize]);
+  }, [canReadUsers, currentRole, isActiveList, page, pageSize]);
 
   const tableData = (lists?.docs || []).filter((record: IAdminUser) =>
     isActiveList ? record?.isActive !== false : record?.isActive === false
   );
-  const canCreateUser = canAccessRequirement(ACCESS_REQUIREMENTS.createUser);
-  const canManageUsers = canAccessRequirement(ACCESS_REQUIREMENTS.manageUsers);
-  const canToggleUserActive = canAccessRequirement(ACCESS_REQUIREMENTS.toggleUserActive);
 
   const TableColumns: ITableColumns<IAdminUser>[] = [
     {

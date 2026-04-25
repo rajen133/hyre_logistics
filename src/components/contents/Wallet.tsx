@@ -38,15 +38,21 @@ function Wallet({
     useApiManager();
 
   const walletDetails = ownerId ? customerWalletDetails : wallet;
+  const canReadWallet = canAccessRequirement(ACCESS_REQUIREMENTS.readWallet);
   const canReadTransactions = canAccessRequirement(ACCESS_REQUIREMENTS.walletTransactions);
 
   useEffect(() => {
     (async () => {
+      if (!canReadWallet) return;
       if (ownerId) {
         await getCustomerWalletDetailsHandler(ownerId, ownerType);
       }
     })();
-  }, [ownerId]);
+  }, [canReadWallet, ownerId]);
+
+  if (!canReadWallet) {
+    return null;
+  }
 
   if (type == "summery") {
     return (
@@ -89,7 +95,10 @@ function Wallet({
         </div>
         {isMyWallet && (
           <MyButton
-            onClick={() => getMyWalletHandler()}
+            onClick={() => {
+              if (!canReadWallet) return;
+              void getMyWalletHandler();
+            }}
             size={"small"}
             iconType={AppIconType.REFRESH}
             variant={"text"}

@@ -113,6 +113,8 @@ export default function VendorUsersPanel({
   const canCreateUser = canAccessRequirement(ACCESS_REQUIREMENTS.createUser);
   const canManageUsers = canAccessRequirement(ACCESS_REQUIREMENTS.manageUsers);
   const canToggleUserActive = canAccessRequirement(ACCESS_REQUIREMENTS.toggleUserActive);
+  const canReadUsers = canAccessRequirement(ACCESS_REQUIREMENTS.userManagement);
+  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
 
   const roleOptions = useMemo<ISelectOption[]>(
     () =>
@@ -124,6 +126,7 @@ export default function VendorUsersPanel({
   );
 
   const fetchUsers = async (nextPage = page, nextPageSize = pageSize) => {
+    if (!canReadUsers) return;
     await getListHandler?.({
       havePagination: true,
       page: nextPage,
@@ -135,6 +138,7 @@ export default function VendorUsersPanel({
   };
 
   const fetchRoles = async () => {
+    if (!canReadRoles) return;
     const res = await getApi(ApiUrl.role.get_lists, {
       userType: service,
       vendorID: vendorId,
@@ -148,11 +152,11 @@ export default function VendorUsersPanel({
 
   useEffect(() => {
     void fetchUsers(page, pageSize);
-  }, [page, pageSize, vendorId, service]);
+  }, [canReadUsers, page, pageSize, vendorId, service]);
 
   useEffect(() => {
     void fetchRoles();
-  }, [vendorId, service]);
+  }, [canReadRoles, vendorId, service]);
 
   const columns: ITableColumns<IAdminUser>[] = [
     {

@@ -144,7 +144,8 @@ function Init({ children }) {
         tasks.push(getDeliveryPartnerOptions());
       } else if (isUser) {
         tasks.push(getConsigneeHandler());
-        tasks.push(getCountHandler(), getMyWalletHandler());
+        if (hasPermission(PermissionEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
+        if (hasPermission(PermissionEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
       }
 
       await Promise.allSettled(tasks);

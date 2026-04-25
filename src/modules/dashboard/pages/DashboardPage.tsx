@@ -25,6 +25,7 @@ function DashboardPage() {
   const { trackCtaClicked } = useHyreAnalytics();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const canReadNotifications = canAccessRequirement(ACCESS_REQUIREMENTS.readNotifications);
+  const canReadWallet = canAccessRequirement(ACCESS_REQUIREMENTS.readWallet);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -99,17 +100,19 @@ function DashboardPage() {
           </div>
         </div>
         <div className={"max-w-[500px] flex flex-col gap-5"}>
-          <div>
-            {/*wallet*/}
-            <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
-            {/* Balance Section */}
-            {!isAdmin && (
-              <div className={"grid grid-cols-2 gap-2 mt-2"}>
-                <LoadBalanceComponent />
-                <WithdrawRequestComponent />
-              </div>
-            )}
-          </div>
+          {canReadWallet ? (
+            <div>
+              {/*wallet*/}
+              <Wallet isMyWallet wallet={myWallet} isLoading={isMyWalletLoading} />
+              {/* Balance Section */}
+              {!isAdmin && (
+                <div className={"grid grid-cols-2 gap-2 mt-2"}>
+                  <LoadBalanceComponent />
+                  <WithdrawRequestComponent />
+                </div>
+              )}
+            </div>
+          ) : null}
 
           {!isVerified && isUser && (
             <VerifyAccountCard

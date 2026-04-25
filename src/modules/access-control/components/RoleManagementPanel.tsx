@@ -98,8 +98,10 @@ export default function RoleManagementPanel({
   const canReadRoleDetail = canAccessRequirement(ACCESS_REQUIREMENTS.readRoleDetail);
   const canDeleteRole = canAccessRequirement(ACCESS_REQUIREMENTS.deleteRole);
   const canPublishRoleTemplate = canAccessRequirement(ACCESS_REQUIREMENTS.publishRoleTemplate);
+  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
 
   const fetchRoles = async (nextPage = page, nextPageSize = pageSize, nextSearch = searchValue) => {
+    if (!canReadRoles) return;
     await getListHandler?.({
       havePagination: true,
       page: nextPage,
@@ -113,17 +115,18 @@ export default function RoleManagementPanel({
   };
 
   const fetchPermissionDefinitions = async () => {
+    if (!canReadRoles) return;
     const res = await getApi(ApiUrl.role.get_permissions, { userType: service });
     setPermissionDefinitions(res?.data || []);
   };
 
   useEffect(() => {
     void fetchRoles(page, pageSize, searchValue);
-  }, [page, pageSize, service, vendorId, scope]);
+  }, [canReadRoles, page, pageSize, service, vendorId, scope]);
 
   useEffect(() => {
     void fetchPermissionDefinitions();
-  }, [service]);
+  }, [canReadRoles, service]);
 
   const rows = lists?.docs || [];
   const columns: ITableColumns<IRole>[] = [

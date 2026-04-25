@@ -83,7 +83,7 @@ function Index() {
         <Route
           path="create"
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.userManagement}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.createUser}>
               <EditUserForm />
             </CanAccessPage>
           }
@@ -92,7 +92,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.userManagement}>
+            <CanAccessPage requirement={ACCESS_REQUIREMENTS.manageUsers}>
               <EditUserForm />
             </CanAccessPage>
           }

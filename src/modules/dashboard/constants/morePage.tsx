@@ -199,9 +199,7 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
       {
         label: "Audit Log",
         path: PageLinks.setup.auditLog,
-        accessRequirement: {
-          userTypes: [UserType.HYRE, UserType.INTERNATIONAL_CARGO_VENDOR],
-        },
+        accessRequirement: ACCESS_REQUIREMENTS.auditLog,
         icon: AuditLogManagementIcon,
         iconBackground: "#EEF2FF",
       },

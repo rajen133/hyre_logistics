@@ -1,5 +1,5 @@
 import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
-import type { AccessRequirement } from "utils";
+import { AccessMatchMode, type AccessRequirement } from "utils";
 
 export const ADMIN_USER_TYPES = [UserType.HYRE];
 export const VENDOR_USER_TYPES = [
@@ -36,7 +36,13 @@ export const ACCESS_REQUIREMENTS = {
   userOnly: { userTypes: [UserType.USER] } satisfies AccessRequirement,
   allAuthenticated: { userTypes: ALL_WORKSPACE_USER_TYPES } satisfies AccessRequirement,
   support: {
-    userTypes: [UserType.USER, ...ADMIN_AND_VENDOR_USER_TYPES],
+    anyOf: [
+      { userTypes: [UserType.USER] },
+      {
+        userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+        permissions: [PermissionEnum.READ_SUPPORT_THREADS],
+      },
+    ],
   } satisfies AccessRequirement,
   apps: adminFeature(FeatureEnum.APPS),
   appLauncher: {
@@ -46,22 +52,22 @@ export const ACCESS_REQUIREMENTS = {
   financialManagement: workspaceFeature(FeatureEnum.FINANCIAL_MANAGEMENT),
   orderManagement: workspaceFeature(FeatureEnum.ORDER_MANAGEMENT),
   customerSupport: workspaceFeature(FeatureEnum.CUSTOMER_SUPPORT),
-  auditLog: workspaceFeature(FeatureEnum.AUDIT_LOG),
-  vendorManagement: adminFeature(FeatureEnum.VENDOR_MANAGEMENT),
-  roleManagement: adminFeature(FeatureEnum.ROLE_MANAGEMENT),
-  userManagement: workspaceFeature(FeatureEnum.USER_MANAGEMENT),
-  courierRate: adminFeature(FeatureEnum.COURIER_RATE),
-  deliveryType: adminFeature(FeatureEnum.DELIVERY_TYPE),
-  carrier: adminFeature(FeatureEnum.CARRIER),
-  commodity: adminFeature(FeatureEnum.COMMODITY),
-  serviceZone: adminFeature(FeatureEnum.SERVICE_ZONE),
-  restrictedGroup: adminFeature(FeatureEnum.RESTRICTED_GROUP),
-  badge: adminFeature(FeatureEnum.BADGE),
-  coupon: adminFeature(FeatureEnum.COUPON),
-  systemSettings: adminFeature(FeatureEnum.SYSTEM_SETTINGS),
+  auditLog: adminOrVendorPermission(PermissionEnum.READ_AUDIT_LOGS),
+  vendorManagement: adminPermission(PermissionEnum.READ_VENDORS),
+  roleManagement: adminOrVendorPermission(PermissionEnum.READ_ROLES),
+  userManagement: adminOrVendorPermission(PermissionEnum.READ_USERS),
+  courierRate: adminPermission(PermissionEnum.READ_COURIER_RATES),
+  deliveryType: adminPermission(PermissionEnum.READ_DELIVERY_TYPES),
+  carrier: adminPermission(PermissionEnum.READ_CARRIERS),
+  commodity: adminPermission(PermissionEnum.READ_COMMODITIES),
+  serviceZone: adminPermission(PermissionEnum.READ_SERVICE_ZONES),
+  restrictedGroup: adminPermission(PermissionEnum.READ_RESTRICTED_GROUPS),
+  badge: adminPermission(PermissionEnum.READ_BADGES),
+  coupon: adminPermission(PermissionEnum.READ_COUPONS),
+  systemSettings: adminPermission(PermissionEnum.READ_SYSTEM_SETTINGS),
   notificationManagement: workspaceFeature(FeatureEnum.NOTIFICATION),
-  kycManagement: adminFeature(FeatureEnum.KYC),
-  referralManagement: adminFeature(FeatureEnum.REFERRAL),
+  kycManagement: adminPermission(PermissionEnum.READ_KYC_REQUESTS),
+  referralManagement: adminPermission(PermissionEnum.READ_REFERRALS),
   customers: {
     userTypes: ADMIN_USER_TYPES,
     permissions: [PermissionEnum.READ_USERS],
@@ -110,7 +116,8 @@ export const ACCESS_REQUIREMENTS = {
   } satisfies AccessRequirement,
   createUser: {
     userTypes: ADMIN_AND_VENDOR_USER_TYPES,
-    permissions: [PermissionEnum.CREATE_USER],
+    permissions: [PermissionEnum.CREATE_USER, PermissionEnum.READ_ROLES],
+    match: AccessMatchMode.ALL,
   } satisfies AccessRequirement,
   createVendor: adminPermission(PermissionEnum.CREATE_VENDOR),
   updateVendor: adminPermission(PermissionEnum.UPDATE_VENDOR),
@@ -118,11 +125,34 @@ export const ACCESS_REQUIREMENTS = {
   toggleVendorActive: adminPermission(PermissionEnum.TOGGLE_VENDOR_ACTIVE),
   manageVendorDomain: adminPermission(PermissionEnum.UPDATE_VENDOR_DOMAIN),
   manageUsers: {
-    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
     anyOf: [
-      { permissions: [PermissionEnum.UPDATE_USER] },
-      { permissions: [PermissionEnum.ASSIGN_USER_ROLE] },
-      { permissions: [PermissionEnum.UPDATE_USER_EMAIL] },
+      {
+        userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+        permissions: [
+          PermissionEnum.UPDATE_USER,
+          PermissionEnum.READ_USERS,
+          PermissionEnum.READ_ROLES,
+        ],
+        match: AccessMatchMode.ALL,
+      },
+      {
+        userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+        permissions: [
+          PermissionEnum.ASSIGN_USER_ROLE,
+          PermissionEnum.READ_USERS,
+          PermissionEnum.READ_ROLES,
+        ],
+        match: AccessMatchMode.ALL,
+      },
+      {
+        userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+        permissions: [
+          PermissionEnum.UPDATE_USER_EMAIL,
+          PermissionEnum.READ_USERS,
+          PermissionEnum.READ_ROLES,
+        ],
+        match: AccessMatchMode.ALL,
+      },
     ],
   } satisfies AccessRequirement,
   toggleUserActive: {
@@ -161,9 +191,8 @@ export const ACCESS_REQUIREMENTS = {
   readWallet: {
     anyOf: [
       { userTypes: [UserType.USER], permissions: [PermissionEnum.READ_WALLET] },
-      { userTypes: [UserType.HYRE], permissions: [PermissionEnum.READ_WALLET] },
       {
-        userTypes: [UserType.INTERNATIONAL_CARGO_VENDOR],
+        userTypes: ADMIN_AND_VENDOR_USER_TYPES,
         permissions: [PermissionEnum.READ_WALLET],
       },
     ],
