@@ -19,6 +19,16 @@ const workspaceFeature = (feature: FeatureEnum): AccessRequirement => ({
   features: [feature],
 });
 
+const adminPermission = (permission: PermissionEnum): AccessRequirement => ({
+  userTypes: ADMIN_USER_TYPES,
+  permissions: [permission],
+});
+
+const adminOrVendorPermission = (permission: PermissionEnum): AccessRequirement => ({
+  userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+  permissions: [permission],
+});
+
 export const ACCESS_REQUIREMENTS = {
   adminOnly: { userTypes: ADMIN_USER_TYPES } satisfies AccessRequirement,
   vendorOnly: { userTypes: VENDOR_USER_TYPES } satisfies AccessRequirement,
@@ -56,6 +66,28 @@ export const ACCESS_REQUIREMENTS = {
     userTypes: ADMIN_USER_TYPES,
     permissions: [PermissionEnum.READ_USERS],
   } satisfies AccessRequirement,
+  readTransactions: {
+    anyOf: [
+      { userTypes: [UserType.USER], permissions: [PermissionEnum.READ_TRANSACTIONS] },
+      {
+        userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+        permissions: [PermissionEnum.READ_TRANSACTIONS],
+      },
+    ],
+  } satisfies AccessRequirement,
+  readOrders: {
+    anyOf: [
+      { userTypes: [UserType.USER], permissions: [PermissionEnum.READ_ORDERS] },
+      { userTypes: ADMIN_AND_VENDOR_USER_TYPES, permissions: [PermissionEnum.READ_ORDERS] },
+    ],
+  } satisfies AccessRequirement,
+  readKycDetail: adminPermission(PermissionEnum.READ_KYC_DETAIL),
+  readRoles: adminOrVendorPermission(PermissionEnum.READ_ROLES),
+  readVendorDetail: adminPermission(PermissionEnum.READ_VENDOR_DETAIL),
+  readNotifications: {
+    userTypes: ADMIN_AND_VENDOR_USER_TYPES,
+    permissions: [PermissionEnum.READ_NOTIFICATIONS],
+  } satisfies AccessRequirement,
   createRole: {
     userTypes: ADMIN_USER_TYPES,
     permissions: [PermissionEnum.CREATE_ROLE],
@@ -80,6 +112,11 @@ export const ACCESS_REQUIREMENTS = {
     userTypes: ADMIN_AND_VENDOR_USER_TYPES,
     permissions: [PermissionEnum.CREATE_USER],
   } satisfies AccessRequirement,
+  createVendor: adminPermission(PermissionEnum.CREATE_VENDOR),
+  updateVendor: adminPermission(PermissionEnum.UPDATE_VENDOR),
+  deleteVendor: adminPermission(PermissionEnum.DELETE_VENDOR),
+  toggleVendorActive: adminPermission(PermissionEnum.TOGGLE_VENDOR_ACTIVE),
+  manageVendorDomain: adminPermission(PermissionEnum.UPDATE_VENDOR_DOMAIN),
   manageUsers: {
     userTypes: ADMIN_AND_VENDOR_USER_TYPES,
     anyOf: [
@@ -92,6 +129,35 @@ export const ACCESS_REQUIREMENTS = {
     userTypes: ADMIN_AND_VENDOR_USER_TYPES,
     permissions: [PermissionEnum.TOGGLE_USER_ACTIVE],
   } satisfies AccessRequirement,
+  createDeliveryType: adminPermission(PermissionEnum.CREATE_DELIVERY_TYPE),
+  updateDeliveryType: adminPermission(PermissionEnum.UPDATE_DELIVERY_TYPE),
+  deleteDeliveryType: adminPermission(PermissionEnum.DELETE_DELIVERY_TYPE),
+  toggleDeliveryTypeActive: adminPermission(PermissionEnum.TOGGLE_DELIVERY_TYPE_ACTIVE),
+  createCarrier: adminPermission(PermissionEnum.CREATE_CARRIER),
+  updateCarrier: adminPermission(PermissionEnum.UPDATE_CARRIER),
+  deleteCarrier: adminPermission(PermissionEnum.DELETE_CARRIER),
+  toggleCarrierActive: adminPermission(PermissionEnum.TOGGLE_CARRIER_ACTIVE),
+  createCommodity: adminPermission(PermissionEnum.CREATE_COMMODITY),
+  updateCommodity: adminPermission(PermissionEnum.UPDATE_COMMODITY),
+  deleteCommodity: adminPermission(PermissionEnum.DELETE_COMMODITY),
+  toggleCommodityActive: adminPermission(PermissionEnum.TOGGLE_COMMODITY_ACTIVE),
+  createBadge: adminPermission(PermissionEnum.CREATE_BADGE),
+  updateBadge: adminPermission(PermissionEnum.UPDATE_BADGE),
+  deleteBadge: adminPermission(PermissionEnum.DELETE_BADGE),
+  toggleBadgeActive: adminPermission(PermissionEnum.TOGGLE_BADGE_ACTIVE),
+  createCoupon: adminPermission(PermissionEnum.CREATE_COUPON),
+  updateCoupon: adminPermission(PermissionEnum.UPDATE_COUPON),
+  deleteCoupon: adminPermission(PermissionEnum.DELETE_COUPON),
+  toggleCouponActive: adminPermission(PermissionEnum.TOGGLE_COUPON_ACTIVE),
+  createRestrictedGroup: adminPermission(PermissionEnum.CREATE_RESTRICTED_GROUP),
+  updateRestrictedGroup: adminPermission(PermissionEnum.UPDATE_RESTRICTED_GROUP),
+  deleteRestrictedGroup: adminPermission(PermissionEnum.DELETE_RESTRICTED_GROUP),
+  manageRestrictedItems: adminPermission(PermissionEnum.MANAGE_RESTRICTED_ITEMS),
+  createServiceZone: adminPermission(PermissionEnum.CREATE_SERVICE_ZONE),
+  updateServiceZone: adminPermission(PermissionEnum.UPDATE_SERVICE_ZONE),
+  deleteServiceZone: adminPermission(PermissionEnum.DELETE_SERVICE_ZONE),
+  toggleServiceZoneActive: adminPermission(PermissionEnum.TOGGLE_SERVICE_ZONE_ACTIVE),
+  reorderServiceZone: adminPermission(PermissionEnum.UPDATE_SERVICE_ZONE_POSITION),
   readWallet: {
     anyOf: [
       { userTypes: [UserType.USER], permissions: [PermissionEnum.READ_WALLET] },
@@ -121,6 +187,18 @@ export const ACCESS_REQUIREMENTS = {
   rejectWithdraw: {
     userTypes: ADMIN_USER_TYPES,
     permissions: [PermissionEnum.REJECT_WITHDRAW],
+  } satisfies AccessRequirement,
+  requestWithdraw: {
+    userTypes: [UserType.USER],
+    permissions: [PermissionEnum.REQUEST_WITHDRAW],
+  } satisfies AccessRequirement,
+  approveRefund: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.APPROVE_REFUND],
+  } satisfies AccessRequirement,
+  rejectRefund: {
+    userTypes: ADMIN_USER_TYPES,
+    permissions: [PermissionEnum.REJECT_REFUND],
   } satisfies AccessRequirement,
   myKyc: { userTypes: [UserType.USER] } satisfies AccessRequirement,
   referralUser: { userTypes: [UserType.USER] } satisfies AccessRequirement,

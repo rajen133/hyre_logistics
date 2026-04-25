@@ -5,7 +5,7 @@ import ViewFile from "./ViewFile";
 import { UserType } from "interfaces";
 import { useAppContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
-import { PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 
 export default function UserProfileCard({
   name,
@@ -27,12 +27,16 @@ export default function UserProfileCard({
     userId: string;
   };
 }) {
-  const { isAdmin, isVendor } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const [errorOnLoadingImage, setErrorLoadingImage] = useState(false);
 
   const fullName = `${name?.first || ""} ${name?.last || ""}`.trim();
 
-  const isLinkable = (isAdmin || isVendor) && link?.userId;
+  const isLinkable =
+    !!link?.userId &&
+    (link?.type === UserType.USER
+      ? canAccessRequirement(ACCESS_REQUIREMENTS.customers)
+      : canAccessRequirement(ACCESS_REQUIREMENTS.readVendorDetail));
   const { goToWithReturnUrl } = useQueryParams();
   return (
     <div className=" flex items-center space-x-3">
@@ -52,11 +56,11 @@ export default function UserProfileCard({
         <span
           onClick={() =>
             isLinkable &&
-            goToWithReturnUrl(
-              PageLinks.dashboard.userProfile(link?.type, link?.userId),
-            )
+            goToWithReturnUrl(PageLinks.dashboard.userProfile(link?.type, link?.userId))
           }
-          className={`text-base font-medium ${textClassName} ${isLinkable && "cursor-pointer text-blue-500 hover:underline"}`}
+          className={`text-base font-medium ${textClassName} ${
+            isLinkable && "cursor-pointer text-blue-500 hover:underline"
+          }`}
         >
           {fullName}
         </span>

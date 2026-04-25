@@ -1,9 +1,9 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 import { AppIconType, IBadge, ITableColumns } from "interfaces";
 import { BadgeContext } from "../context";
-import { usePaginationQuery, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 
 function BadgePage() {
@@ -11,7 +11,12 @@ function BadgePage() {
     useContext(BadgeContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const canCreateBadge = canAccessRequirement(ACCESS_REQUIREMENTS.createBadge);
+  const canUpdateBadge = canAccessRequirement(ACCESS_REQUIREMENTS.updateBadge);
+  const canDeleteBadge = canAccessRequirement(ACCESS_REQUIREMENTS.deleteBadge);
+  const canToggleBadge = canAccessRequirement(ACCESS_REQUIREMENTS.toggleBadgeActive);
 
   useEffect(() => {
     resetPagination();
@@ -37,10 +42,9 @@ function BadgePage() {
     {
       title: "More",
       render: (value, record) => {
-        return (
-          <MyMoreOption
-            items={[
-              {
+        const items = [
+          canToggleBadge
+            ? {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
@@ -49,14 +53,18 @@ function BadgePage() {
                     },
                   });
                 },
-              },
-              {
+              }
+            : null,
+          canUpdateBadge
+            ? {
                 label: "Edit",
                 onClick: () => {
                   navigate(PageLinks.badge.edit(record?._id));
                 },
-              },
-              {
+              }
+            : null,
+          canDeleteBadge
+            ? {
                 label: "Delete",
                 onClick: async () => {
                   await deleteHandler(record?._id, {
@@ -65,10 +73,15 @@ function BadgePage() {
                     },
                   });
                 },
-              },
-            ]}
-          />
-        );
+              }
+            : null,
+        ].filter(Boolean) as { label: React.ReactNode; onClick: () => any }[];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
       },
     },
   ];
@@ -78,7 +91,7 @@ function BadgePage() {
       backLink={getResponsiveBackLink()}
       title={"Badge"}
       titleRightChildren={
-        <>
+        canCreateBadge ? (
           <MyButton
             name={"Add"}
             size={"middle"}
@@ -86,7 +99,7 @@ function BadgePage() {
             onClick={() => navigate(PageLinks.badge.create)}
             iconType={AppIconType.ADD}
           />
-        </>
+        ) : null
       }
     >
       <div className="h-full min-h-0 flex flex-col">

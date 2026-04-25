@@ -22,8 +22,9 @@ import {
   ITableColumns,
   QueryNames,
 } from "interfaces";
+import { ACCESS_REQUIREMENTS } from "constant";
 import { RestrictedGroupContext } from "../context";
-import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { getIconsHandler } from "utils";
 
 function RestrictedGroupPage() {
@@ -41,6 +42,7 @@ function RestrictedGroupPage() {
     editItemHandler,
   } = useContext(RestrictedGroupContext);
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
+  const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
     pageKey: "groupsPage",
     pageSizeKey: "groupsPageSize",
@@ -72,8 +74,10 @@ function RestrictedGroupPage() {
   const ManageIcon = getIconsHandler(AppIconType.CONFIGURE);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const DeleteIcon = getIconsHandler(AppIconType.DELETE);
-  const ActivateIcon = getIconsHandler(AppIconType.CHECK);
-  const ArchiveIcon = getIconsHandler(AppIconType.CLOSE);
+  const canCreateGroup = canAccessRequirement(ACCESS_REQUIREMENTS.createRestrictedGroup);
+  const canUpdateGroup = canAccessRequirement(ACCESS_REQUIREMENTS.updateRestrictedGroup);
+  const canDeleteGroup = canAccessRequirement(ACCESS_REQUIREMENTS.deleteRestrictedGroup);
+  const canManageItems = canAccessRequirement(ACCESS_REQUIREMENTS.manageRestrictedItems);
 
   const fetchHandler = async (page = 1, search = searchValue, nextPageSize: number = pageSize) => {
     await getListHandler({
@@ -224,31 +228,39 @@ function RestrictedGroupPage() {
       render: (value, record) => (
         <TableActionMenu
           items={[
-            {
-              label: "Manage Items",
-              onClick: async () => {
-                await openItemsDrawer(record);
-              },
-              icon: <ManageIcon />,
-              showOnHover: true,
-            },
-            {
-              label: "Edit",
-              onClick: () => openGroupModal(record),
-              icon: <EditIcon />,
-              showOnHover: true,
-            },
-            {
-              label: record?.isActive ? "Archive" : "Activate",
-              onClick: () => toggleGroupStatus(record),
-            },
-            {
-              label: "Delete",
-              onClick: () => deleteGroup(record),
-              icon: <DeleteIcon />,
-              showOnHover: true,
-            },
-          ]}
+            canManageItems
+              ? {
+                  label: "Manage Items",
+                  onClick: async () => {
+                    await openItemsDrawer(record);
+                  },
+                  icon: <ManageIcon />,
+                  showOnHover: true,
+                }
+              : null,
+            canUpdateGroup
+              ? {
+                  label: "Edit",
+                  onClick: () => openGroupModal(record),
+                  icon: <EditIcon />,
+                  showOnHover: true,
+                }
+              : null,
+            canUpdateGroup
+              ? {
+                  label: record?.isActive ? "Archive" : "Activate",
+                  onClick: () => toggleGroupStatus(record),
+                }
+              : null,
+            canDeleteGroup
+              ? {
+                  label: "Delete",
+                  onClick: () => deleteGroup(record),
+                  icon: <DeleteIcon />,
+                  showOnHover: true,
+                }
+              : null,
+          ].filter(Boolean)}
         />
       ),
     },
@@ -312,40 +324,44 @@ function RestrictedGroupPage() {
       render: (value, record) => (
         <TableActionMenu
           items={[
-            {
-              label: "Edit",
-              onClick: () => openItemModal(record),
-            },
-            {
-              label: record?.isActive ? "Disable" : "Enable",
-              onClick: () => {
-                MyConfirm({
-                  title: record?.isActive ? "Disable item?" : "Enable item?",
-                  content: record?.isActive
-                    ? "This will hide the item from active lists."
-                    : "This will make the item active.",
-                  okText: record?.isActive ? "Disable" : "Enable",
-                  cancelText: "Cancel",
-                  onOk: async () => {
-                    await editItemHandler(
-                      {
-                        _id: record?._id,
-                        name: record?.name,
-                        description: record?.description,
-                        imageFileName: record?.imageFileName,
-                        isActive: !record?.isActive,
+            canManageItems
+              ? {
+                  label: "Edit",
+                  onClick: () => openItemModal(record),
+                }
+              : null,
+            canManageItems
+              ? {
+                  label: record?.isActive ? "Disable" : "Enable",
+                  onClick: () => {
+                    MyConfirm({
+                      title: record?.isActive ? "Disable item?" : "Enable item?",
+                      content: record?.isActive
+                        ? "This will hide the item from active lists."
+                        : "This will make the item active.",
+                      okText: record?.isActive ? "Disable" : "Enable",
+                      cancelText: "Cancel",
+                      onOk: async () => {
+                        await editItemHandler(
+                          {
+                            _id: record?._id,
+                            name: record?.name,
+                            description: record?.description,
+                            imageFileName: record?.imageFileName,
+                            isActive: !record?.isActive,
+                          },
+                          {
+                            onSuccess: async () => {
+                              await fetchItems(itemPage);
+                            },
+                          }
+                        );
                       },
-                      {
-                        onSuccess: async () => {
-                          await fetchItems(itemPage);
-                        },
-                      }
-                    );
+                    });
                   },
-                });
-              },
-            },
-          ]}
+                }
+              : null,
+          ].filter(Boolean)}
         />
       ),
     },
@@ -373,13 +389,15 @@ function RestrictedGroupPage() {
               updateSearch(value);
             }}
           />
-          <MyButton
-            name={"Create"}
-            size={"middle"}
-            variant={"outlined"}
-            onClick={() => openGroupModal()}
-            iconType={AppIconType.ADD}
-          />
+          {canCreateGroup ? (
+            <MyButton
+              name={"Create"}
+              size={"middle"}
+              variant={"outlined"}
+              onClick={() => openGroupModal()}
+              iconType={AppIconType.ADD}
+            />
+          ) : null}
         </div>
       }
     >
@@ -408,7 +426,7 @@ function RestrictedGroupPage() {
             <EmptyMessageComponent message={"No restricted groups found"} />
           )}
         </div>
-        {groupModalOpen && (
+        {groupModalOpen && (canCreateGroup || canUpdateGroup) && (
           <MyModal
             title={editingGroup ? "Edit Group" : "Create Group"}
             onCancel={() => setGroupModalOpen(false)}
@@ -425,6 +443,8 @@ function RestrictedGroupPage() {
                 name: yup.string().required(" "),
               })}
               onSubmit={async (values) => {
+                if (!editingGroup && !canCreateGroup) return;
+                if (editingGroup && !canUpdateGroup) return;
                 await editHandler(values, {
                   onSuccess: async () => {
                     await fetchHandler(page, searchValue);
@@ -465,6 +485,7 @@ function RestrictedGroupPage() {
                   name: yup.string().required(" "),
                 })}
                 onSubmit={async (values) => {
+                  if (!canUpdateGroup) return;
                   await editHandler(values, {
                     onSuccess: async () => {
                       await fetchHandler(page, searchValue);
@@ -487,9 +508,11 @@ function RestrictedGroupPage() {
                     className={"bg-transparent resize-none"}
                   />
                   <MyInput label={"Active"} name={"isActive"} inputType={"switch"} />
-                  <div className="flex justify-end">
-                    <MyButton size={"middle"} name={"Save"} htmlType={"submit"} />
-                  </div>
+                  {canUpdateGroup ? (
+                    <div className="flex justify-end">
+                      <MyButton size={"middle"} name={"Save"} htmlType={"submit"} />
+                    </div>
+                  ) : null}
                 </Form>
               </Formik>
             </div>
@@ -497,13 +520,15 @@ function RestrictedGroupPage() {
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">Items</span>
-                <MyButton
-                  name={"Add Item"}
-                  size={"middle"}
-                  variant={"outlined"}
-                  onClick={() => openItemModal()}
-                  iconType={AppIconType.ADD}
-                />
+                {canManageItems ? (
+                  <MyButton
+                    name={"Add Item"}
+                    size={"middle"}
+                    variant={"outlined"}
+                    onClick={() => openItemModal()}
+                    iconType={AppIconType.ADD}
+                  />
+                ) : null}
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Input.Search
@@ -577,7 +602,7 @@ function RestrictedGroupPage() {
             )}
           </div>
         </Drawer>
-        {itemModalOpen && (
+        {itemModalOpen && canManageItems && (
           <MyModal
             title={editingItem ? "Edit Item" : "Add Item"}
             onCancel={() => setItemModalOpen(false)}
@@ -595,6 +620,7 @@ function RestrictedGroupPage() {
                 name: yup.string().required(" "),
               })}
               onSubmit={async (values) => {
+                if (!canManageItems) return;
                 if (!activeGroup?._id) return;
                 if (editingItem?._id) {
                   await editItemHandler(values, {

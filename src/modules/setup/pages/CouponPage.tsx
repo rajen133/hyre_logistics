@@ -1,9 +1,9 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 import { AppIconType, CouponDiscountTypeEnum, ICoupon, ITableColumns } from "interfaces";
 import { CouponContext } from "../context";
-import { usePaginationQuery, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
 
@@ -12,7 +12,12 @@ function CouponPage() {
   const { isLoading, lists } = couponContext;
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const canCreateCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.createCoupon);
+  const canUpdateCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.updateCoupon);
+  const canDeleteCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.deleteCoupon);
+  const canToggleCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.toggleCouponActive);
 
   useEffect(() => {
     resetPagination();
@@ -90,10 +95,9 @@ function CouponPage() {
     {
       title: "More",
       render: (value, record) => {
-        return (
-          <MyMoreOption
-            items={[
-              {
+        const items = [
+          canToggleCoupon
+            ? {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
                   await couponContext.toggleVisibility(
@@ -106,14 +110,18 @@ function CouponPage() {
                     }
                   );
                 },
-              },
-              {
+              }
+            : null,
+          canUpdateCoupon
+            ? {
                 label: "Edit",
                 onClick: () => {
                   navigate(PageLinks.coupon.edit(record?._id));
                 },
-              },
-              {
+              }
+            : null,
+          canDeleteCoupon
+            ? {
                 label: "Delete",
                 onClick: async () => {
                   await couponContext.deleteHandler(record?._id, {
@@ -122,10 +130,15 @@ function CouponPage() {
                     },
                   });
                 },
-              },
-            ]}
-          />
-        );
+              }
+            : null,
+        ].filter(Boolean) as { label: React.ReactNode; onClick: () => any }[];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
       },
     },
   ];
@@ -135,7 +148,7 @@ function CouponPage() {
       backLink={getResponsiveBackLink()}
       title={"Coupon"}
       titleRightChildren={
-        <>
+        canCreateCoupon ? (
           <MyButton
             size={"middle"}
             variant={"outlined"}
@@ -143,7 +156,7 @@ function CouponPage() {
             iconType={AppIconType.ADD}
             name={"Create"}
           />
-        </>
+        ) : null
       }
     >
       <div className="h-full min-h-0 flex flex-col">

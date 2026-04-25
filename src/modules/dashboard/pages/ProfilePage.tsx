@@ -49,6 +49,7 @@ import RoleManagementPanel from "modules/access-control/components/RoleManagemen
 import VendorUsersPanel from "modules/access-control/components/VendorUsersPanel";
 import RoleContextProvider from "modules/setup/context/RoleContext";
 import UserContextProvider from "modules/setup/context/UserContext";
+import { ACCESS_REQUIREMENTS } from "constant";
 
 enum Tabs {
   "TRANSACTIONS" = "TRANSACTIONS",
@@ -65,7 +66,7 @@ function ProfilePage() {
   const id = params.ID;
   const { getResponsiveBackLink } = useQueryParams();
   const [isLoading, setLoading] = useState(false);
-  const { isAdmin } = useAuthorization();
+  const { isAdmin, canAccessRequirement } = useAuthorization();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = (searchParams.get("tab") as Tabs) || Tabs.KYC;
   const setActiveTab = (value: Tabs) =>
@@ -88,6 +89,31 @@ function ProfilePage() {
   const { userDetails } = useAppContext();
   const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
   const isUserProfileView = userType == UserType.USER;
+  const canReadTransactions = canAccessRequirement(ACCESS_REQUIREMENTS.readTransactions);
+  const canReadOrders = canAccessRequirement(ACCESS_REQUIREMENTS.readOrders);
+  const canReadKycDetail = canAccessRequirement(ACCESS_REQUIREMENTS.readKycDetail);
+  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
+  const canReadUsers = canAccessRequirement(ACCESS_REQUIREMENTS.customers);
+  const tabs = [
+    {
+      label: isUserProfileView ? "KYC" : "Profile",
+      key: Tabs.KYC,
+      enabled: !isUserProfileView || canReadKycDetail,
+    },
+    { label: "Transactions", key: Tabs.TRANSACTIONS, enabled: canReadTransactions },
+    { label: "Orders", key: Tabs.ORDERS, enabled: canReadOrders },
+    { label: "Roles", key: Tabs.ROLES, enabled: !isUserProfileView && canReadRoles },
+    { label: "Users", key: Tabs.USERS, enabled: !isUserProfileView && canReadUsers },
+    { label: "Review Received", key: Tabs.REVIEW_RECEIVED, enabled: isAdmin },
+    { label: "Review Provided", key: Tabs.REVIEW_GIVEN, enabled: isAdmin },
+  ].filter((tab) => tab.enabled);
+
+  useEffect(() => {
+    if (!tabs.some((tab) => tab.key === activeTab) && tabs[0]) {
+      setActiveTab(tabs[0].key);
+    }
+  }, [activeTab, tabs]);
+
   useEffect(() => {
     (async () => {
       const query = {
@@ -96,16 +122,18 @@ function ProfilePage() {
       };
       setLoading(true);
       await Promise.all([
-        getOrdersHandler(query),
-        getAverageRatingHandler(query),
+        ...(canReadOrders ? [getOrdersHandler(query)] : []),
+        ...(isAdmin ? [getAverageRatingHandler(query)] : []),
         ...(isAdmin ? [getGivenRatingHandler(query), getReceivedRatingHandler(query)] : []),
         ...(isUserProfileView
-          ? [getKYCDetails({ customerID: id }), getCustomerDetailsHandler(id)]
+          ? canReadKycDetail
+            ? [getKYCDetails({ customerID: id }), getCustomerDetailsHandler(id)]
+            : []
           : [getVendorDetailsHandler(id)]),
       ]);
       setLoading(false);
     })();
-  }, [userType, id]);
+  }, [userType, id, canReadOrders, canReadKycDetail, isAdmin]);
   return (
     <div
       className={
@@ -134,46 +162,15 @@ function ProfilePage() {
             <MySegmented
               activeTab={activeTab}
               setActiveTab={(value: any) => setActiveTab(value)}
-              tabs={[
-                {
-                  label: isUserProfileView ? "KYC" : "Profile",
-                  key: Tabs.KYC,
-                },
-                isAdmin && {
-                  label: "Transactions",
-                  key: Tabs.TRANSACTIONS,
-                },
-                {
-                  label: "Orders",
-                  key: Tabs.ORDERS,
-                },
-                !isUserProfileView &&
-                  isAdmin && {
-                    label: "Roles",
-                    key: Tabs.ROLES,
-                  },
-                !isUserProfileView &&
-                  isAdmin && {
-                    label: "Users",
-                    key: Tabs.USERS,
-                  },
-                isAdmin && {
-                  label: "Review Received",
-                  key: Tabs.REVIEW_RECEIVED,
-                },
-                isAdmin && {
-                  label: "Review Provided",
-                  key: Tabs.REVIEW_GIVEN,
-                },
-              ]?.filter((e) => e)}
+              tabs={tabs}
             />
           </div>
 
-          {activeTab === Tabs.TRANSACTIONS ? (
+          {activeTab === Tabs.TRANSACTIONS && canReadTransactions ? (
             <TransactionTab isUser={isUserProfileView} id={id} />
-          ) : activeTab === Tabs.ORDERS ? (
+          ) : activeTab === Tabs.ORDERS && canReadOrders ? (
             <OrderTab isUser={isUserProfileView} id={id} />
-          ) : activeTab === Tabs.ROLES ? (
+          ) : activeTab === Tabs.ROLES && canReadRoles ? (
             <RoleContextProvider>
               <RoleManagementPanel
                 service={UserType.INTERNATIONAL_CARGO_VENDOR}
@@ -182,7 +179,7 @@ function ProfilePage() {
                 emptyMessage="No vendor roles found for this workspace."
               />
             </RoleContextProvider>
-          ) : activeTab === Tabs.USERS ? (
+          ) : activeTab === Tabs.USERS && canReadUsers ? (
             <UserContextProvider>
               <VendorUsersPanel vendorId={id || ""} />
             </UserContextProvider>

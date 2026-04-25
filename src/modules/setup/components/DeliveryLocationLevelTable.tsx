@@ -24,11 +24,12 @@ import {
   ITableColumns,
   QueryNames,
 } from "interfaces";
-import { ApiUrl, PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, ApiUrl, PageLinks } from "constant";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { DeliveryLocationContext } from "../context";
 import DeliveryLocationSortableGroup from "./DeliveryLocationSortableGroup";
 import { capitalizeFirstLetter } from "utils";
+import { useAuthorization } from "hooks";
 
 const PAGE_PARAM = "page";
 const CREATE_NODE_TYPE_PARAM = "nodeType";
@@ -82,6 +83,7 @@ function DeliveryLocationLevelTable({
     bulkUpdatePositionHandler,
   } = useContext(DeliveryLocationContext);
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchValue, setSearchValue] = useState(searchParams.get(QueryNames.SEARCH) || "");
@@ -147,6 +149,11 @@ function DeliveryLocationLevelTable({
   }, [lists]);
 
   const rows = paginatedList?.docs || [];
+  const canCreateServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.createServiceZone);
+  const canUpdateServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.updateServiceZone);
+  const canDeleteServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.deleteServiceZone);
+  const canToggleServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.toggleServiceZoneActive);
+  const canReorderServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.reorderServiceZone);
 
   const refreshList = async (page = currentPage) => {
     await getListHandlerRef.current?.({
@@ -408,19 +415,20 @@ function DeliveryLocationLevelTable({
     {
       title: "",
       width: 48,
-      render: (_, record) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            openReorderModal(record);
-          }}
-          className="cursor-pointer rounded-md p-1 text-[#98a2b3] opacity-0 transition-all duration-150 hover:bg-gray-50 hover:text-[#344054] group-hover:opacity-100"
-          title={`Reorder ${LEVEL_PLURAL_LABELS[nodeType]}`}
-        >
-          <FiMenu className="text-base" />
-        </button>
-      ),
+      render: (_, record) =>
+        canReorderServiceZone ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openReorderModal(record);
+            }}
+            className="cursor-pointer rounded-md p-1 text-[#98a2b3] opacity-0 transition-all duration-150 hover:bg-gray-50 hover:text-[#344054] group-hover:opacity-100"
+            title={`Reorder ${LEVEL_PLURAL_LABELS[nodeType]}`}
+          >
+            <FiMenu className="text-base" />
+          </button>
+        ) : null,
     },
     {
       title: "S.N.",
@@ -481,20 +489,26 @@ function DeliveryLocationLevelTable({
           });
         }
 
-        items.push(
-          {
+        if (canToggleServiceZone) {
+          items.push({
             label: record?.isActive ? "Archive" : "Activate",
             onClick: () => confirmArchive(record),
-          },
-          {
+          });
+        }
+
+        if (canUpdateServiceZone) {
+          items.push({
             label: "Edit",
             onClick: () => goToEdit(record?._id),
-          },
-          {
+          });
+        }
+
+        if (canDeleteServiceZone) {
+          items.push({
             label: "Delete",
             onClick: () => confirmDelete(record),
-          }
-        );
+          });
+        }
 
         const nestedLink = getNestedLink(record);
 
@@ -541,13 +555,15 @@ function DeliveryLocationLevelTable({
             }}
             onSearch={handleSearch}
           />
-          <MyButton
-            name="Add"
-            size="middle"
-            variant="outlined"
-            onClick={goToCreate}
-            iconType={AppIconType.ADD}
-          />
+          {canCreateServiceZone ? (
+            <MyButton
+              name="Add"
+              size="middle"
+              variant="outlined"
+              onClick={goToCreate}
+              iconType={AppIconType.ADD}
+            />
+          ) : null}
         </div>
       }
     >

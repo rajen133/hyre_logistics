@@ -21,9 +21,11 @@ import {
   MyTable,
   UserProfileCard,
 } from "components";
+import { ACCESS_REQUIREMENTS } from "constant";
 import { Api } from "services";
 import { ApiUrl } from "constant";
 import { UserContext } from "modules/setup/context";
+import { useAuthorization } from "hooks";
 
 const userValidationSchema = yup.object().shape({
   name: yup.object({
@@ -100,6 +102,7 @@ export default function VendorUsersPanel({
   service?: UserType.INTERNATIONAL_CARGO_VENDOR;
 }) {
   const { isLoading, lists, getListHandler, editHandler } = useContext(UserContext);
+  const { canAccessRequirement } = useAuthorization();
   const { getApi, putApi } = Api();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -107,6 +110,9 @@ export default function VendorUsersPanel({
   const [openUser, setOpenUser] = useState<IAdminUser | null>(null);
   const [editorVisible, setEditorVisible] = useState(false);
   const [roles, setRoles] = useState<IRole[]>([]);
+  const canCreateUser = canAccessRequirement(ACCESS_REQUIREMENTS.createUser);
+  const canManageUsers = canAccessRequirement(ACCESS_REQUIREMENTS.manageUsers);
+  const canToggleUserActive = canAccessRequirement(ACCESS_REQUIREMENTS.toggleUserActive);
 
   const roleOptions = useMemo<ISelectOption[]>(
     () =>
@@ -179,42 +185,48 @@ export default function VendorUsersPanel({
       title: "More",
       render: (_, record) => (
         <MyMoreOption
-          items={[
-            {
-              label: "Edit",
-              onClick: () => {
-                setOpenUser(record);
-                setEditorVisible(true);
-              },
-            },
-            {
-              label:
-                record?.customer?.isActive === false || record?.isActive === false
-                  ? "Activate"
-                  : "Deactivate",
-              onClick: () => {
-                const shouldActivate =
-                  record?.customer?.isActive === false || record?.isActive === false;
-                MyConfirm({
-                  title: shouldActivate ? "Activate user?" : "Deactivate user?",
-                  content: shouldActivate
-                    ? "The user will be able to access this vendor workspace again."
-                    : "The user will no longer be able to log into this vendor workspace.",
-                  okText: shouldActivate ? "Activate" : "Deactivate",
-                  cancelText: "Cancel",
-                  onOk: async () => {
-                    await putApi(
-                      `${ApiUrl.user.put_toggleVisibility(
-                        record?.customer?._id,
-                        shouldActivate ? "on" : "off"
-                      )}?workspaceID=${record?._id}`
-                    );
-                    await fetchUsers(page, pageSize);
-                  },
-                });
-              },
-            },
-          ]}
+          items={
+            [
+              canManageUsers
+                ? {
+                    label: "Edit",
+                    onClick: () => {
+                      setOpenUser(record);
+                      setEditorVisible(true);
+                    },
+                  }
+                : null,
+              canToggleUserActive
+                ? {
+                    label:
+                      record?.customer?.isActive === false || record?.isActive === false
+                        ? "Activate"
+                        : "Deactivate",
+                    onClick: () => {
+                      const shouldActivate =
+                        record?.customer?.isActive === false || record?.isActive === false;
+                      MyConfirm({
+                        title: shouldActivate ? "Activate user?" : "Deactivate user?",
+                        content: shouldActivate
+                          ? "The user will be able to access this vendor workspace again."
+                          : "The user will no longer be able to log into this vendor workspace.",
+                        okText: shouldActivate ? "Activate" : "Deactivate",
+                        cancelText: "Cancel",
+                        onOk: async () => {
+                          await putApi(
+                            `${ApiUrl.user.put_toggleVisibility(
+                              record?.customer?._id,
+                              shouldActivate ? "on" : "off"
+                            )}?workspaceID=${record?._id}`
+                          );
+                          await fetchUsers(page, pageSize);
+                        },
+                      });
+                    },
+                  }
+                : null,
+            ].filter(Boolean) as { label: React.ReactNode; onClick: () => any }[]
+          }
         />
       ),
     },
@@ -233,14 +245,16 @@ export default function VendorUsersPanel({
             void fetchUsers(1, pageSize);
           }}
         />
-        <MyButton
-          iconType={AppIconType.ADD}
-          name="Create User"
-          onClick={() => {
-            setOpenUser(null);
-            setEditorVisible(true);
-          }}
-        />
+        {canCreateUser ? (
+          <MyButton
+            iconType={AppIconType.ADD}
+            name="Create User"
+            onClick={() => {
+              setOpenUser(null);
+              setEditorVisible(true);
+            }}
+          />
+        ) : null}
       </div>
 
       <div className="rounded-3xl border border-gray-200 bg-white p-1">
@@ -261,7 +275,7 @@ export default function VendorUsersPanel({
         />
       </div>
 
-      {editorVisible ? (
+      {editorVisible && (canCreateUser || canManageUsers) ? (
         <VendorUserModal
           openUser={openUser}
           onClose={() => {

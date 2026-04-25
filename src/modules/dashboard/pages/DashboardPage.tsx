@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuthorization, useHyreAnalytics } from "hooks";
 import { AppIconType, KycStatusEnum } from "interfaces";
 import { Progress } from "antd";
-import { PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
 import {
   ActiveShipmentsSection,
@@ -17,13 +17,14 @@ import { getIconsHandler } from "utils";
 
 function DashboardPage() {
   const navigate = useNavigate();
-  const { userDetails, kycStatus, isAdmin, isUser } = useAuthorization();
+  const { userDetails, kycStatus, isAdmin, isUser, canAccessRequirement } = useAuthorization();
   const isVerified = kycStatus === KycStatusEnum.VERIFIED;
   const { myWallet, isMyWalletLoading } = useContext(WalletContext);
   const NotificationIcon = getIconsHandler(AppIconType.NOTIFICATION);
   const { count } = useAppContext();
   const { trackCtaClicked } = useHyreAnalytics();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const canReadNotifications = canAccessRequirement(ACCESS_REQUIREMENTS.readNotifications);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -78,21 +79,23 @@ function DashboardPage() {
                 )}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => navigate(PageLinks.setup.notifications)}
-              aria-label="Open notifications"
-              className={"relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"}
-            >
-              <NotificationIcon className={"text-[20px]"} />
-              {count?.notificationCount > 0 && (
-                <div
-                  className={
-                    "absolute right-2 top-2 bg-red-600 h-3 w-3 rounded-full border border-white"
-                  }
-                ></div>
-              )}
-            </button>
+            {canReadNotifications ? (
+              <button
+                type="button"
+                onClick={() => navigate(PageLinks.setup.notifications)}
+                aria-label="Open notifications"
+                className={"relative bg-gray-100 p-2 rounded-full cursor-pointer hover:bg-gray-50"}
+              >
+                <NotificationIcon className={"text-[20px]"} />
+                {count?.notificationCount > 0 && (
+                  <div
+                    className={
+                      "absolute right-2 top-2 bg-red-600 h-3 w-3 rounded-full border border-white"
+                    }
+                  ></div>
+                )}
+              </button>
+            ) : null}
           </div>
         </div>
         <div className={"max-w-[500px] flex flex-col gap-5"}>

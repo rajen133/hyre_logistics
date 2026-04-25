@@ -4,8 +4,8 @@ import { commaSeparator, getIconsHandler } from "utils";
 import moment from "moment";
 import WalletBG from "assets/walletbg.jpg";
 import { useNavigate } from "react-router-dom";
-import { PageLinks } from "constant";
-import { useApiManager } from "hooks";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { useApiManager, useAuthorization } from "hooks";
 import { useAppContext, WalletContext } from "context";
 import { MyButton } from "components";
 import { Skeleton } from "antd";
@@ -27,19 +27,18 @@ function Wallet({
 }) {
   const WalletIcon = getIconsHandler(AppIconType.WALLET);
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const RightIcon = getIconsHandler(AppIconType.RIGHT_ARROW);
   const {
     showWalletBalance,
     handler: { setShowWalletBalance },
   } = useAppContext();
   const { getMyWalletHandler } = useContext(WalletContext);
-  const {
-    getCustomerWalletDetailsHandler,
-    customerWalletDetails,
-    isCustomerWalletDetailsLoading,
-  } = useApiManager();
+  const { getCustomerWalletDetailsHandler, customerWalletDetails, isCustomerWalletDetailsLoading } =
+    useApiManager();
 
   const walletDetails = ownerId ? customerWalletDetails : wallet;
+  const canReadTransactions = canAccessRequirement(ACCESS_REQUIREMENTS.walletTransactions);
 
   useEffect(() => {
     (async () => {
@@ -61,9 +60,7 @@ function Wallet({
           <WalletIcon className={"text-xl"} />
           <div className={"flex flex-col"}>
             <span className={"text-black font-bold"}>NPR</span>
-            <span className={"text-gray-500 text-xs"}>
-              Total available balance
-            </span>
+            <span className={"text-gray-500 text-xs"}>Total available balance</span>
           </div>
         </div>
 
@@ -71,9 +68,7 @@ function Wallet({
           <span className="text-lg font-bold">
             <span className={"text-sm"}>Rs.</span>{" "}
             <span>
-              {showWalletBalance
-                ? commaSeparator(walletDetails?.availableBalance || 0)
-                : "XXXX"}
+              {showWalletBalance ? commaSeparator(walletDetails?.availableBalance || 0) : "XXXX"}
             </span>
           </span>
         </div>
@@ -121,15 +116,13 @@ function Wallet({
               <span className="text-xs">
                 Last updated:{" "}
                 {walletDetails?.lastBalanceAddedAt
-                  ? moment(walletDetails?.lastBalanceAddedAt).format(
-                      "YYYY-MM-DD hh:mm A",
-                    )
+                  ? moment(walletDetails?.lastBalanceAddedAt).format("YYYY-MM-DD hh:mm A")
                   : "N/A"}
               </span>
             </>
           )}
         </div>
-        {isMyWallet && (
+        {isMyWallet && canReadTransactions ? (
           <div
             onClick={() => navigate(PageLinks.wallet.transaction)}
             className={"flex items-center text-xs font-medium cursor-pointer"}
@@ -137,7 +130,7 @@ function Wallet({
             <span>Transactions</span>
             <RightIcon />
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

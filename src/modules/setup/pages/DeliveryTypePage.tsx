@@ -1,9 +1,9 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { PageLinks } from "constant";
+import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 import { AppIconType, IDeliveryType, ITableColumns } from "interfaces";
 import { DeliveryTypeContext } from "../context";
-import { usePaginationQuery, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 
 function DeliveryTypePage() {
@@ -11,7 +11,12 @@ function DeliveryTypePage() {
     useContext(DeliveryTypeContext);
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const canCreateDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.createDeliveryType);
+  const canUpdateDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.updateDeliveryType);
+  const canDeleteDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.deleteDeliveryType);
+  const canToggleDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.toggleDeliveryTypeActive);
 
   useEffect(() => {
     resetPagination();
@@ -39,10 +44,9 @@ function DeliveryTypePage() {
     {
       title: "More",
       render: (value, record) => {
-        return (
-          <MyMoreOption
-            items={[
-              {
+        const items = [
+          canToggleDeliveryType
+            ? {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
@@ -51,14 +55,18 @@ function DeliveryTypePage() {
                     },
                   });
                 },
-              },
-              {
+              }
+            : null,
+          canUpdateDeliveryType
+            ? {
                 label: "Edit",
                 onClick: () => {
                   navigate(PageLinks.deliveryType.edit(record?._id));
                 },
-              },
-              {
+              }
+            : null,
+          canDeleteDeliveryType
+            ? {
                 label: "Delete",
                 onClick: async () => {
                   await deleteHandler(record?._id, {
@@ -67,10 +75,15 @@ function DeliveryTypePage() {
                     },
                   });
                 },
-              },
-            ]}
-          />
-        );
+              }
+            : null,
+        ].filter(Boolean) as { label: React.ReactNode; onClick: () => any }[];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
       },
     },
   ];
@@ -80,7 +93,7 @@ function DeliveryTypePage() {
       backLink={getResponsiveBackLink()}
       title={"Delivery Type"}
       titleRightChildren={
-        <>
+        canCreateDeliveryType ? (
           <MyButton
             size={"middle"}
             variant={"outlined"}
@@ -88,7 +101,7 @@ function DeliveryTypePage() {
             onClick={() => navigate(PageLinks.deliveryType.create)}
             iconType={AppIconType.ADD}
           />
-        </>
+        ) : null
       }
     >
       <div className="h-full min-h-0 flex flex-col">
