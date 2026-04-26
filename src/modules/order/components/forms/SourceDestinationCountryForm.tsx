@@ -24,6 +24,7 @@ export const SourceDestinationCountryForm = ({
   const lastDeliveryTypeRequestRef = useRef<string>("");
   const getCourierCountryHandlerRef = useRef(getCourierCountryHandler);
   const getDeliveryTypeHandlerRef = useRef(getDeliveryTypeHandler);
+  const shouldShowDeliveryType = !onlyCountry || isFIT;
 
   getCourierCountryHandlerRef.current = getCourierCountryHandler;
   getDeliveryTypeHandlerRef.current = getDeliveryTypeHandler;
@@ -66,13 +67,14 @@ export const SourceDestinationCountryForm = ({
 
   useEffect(() => {
     void (async () => {
+      if (!shouldShowDeliveryType) return;
       if (!(values?.sourceCountry && values?.destinationCountry)) return;
       const requestKey = `${values.sourceCountry}-${values.destinationCountry}`;
       if (lastDeliveryTypeRequestRef.current === requestKey) return;
       lastDeliveryTypeRequestRef.current = requestKey;
       await getDeliveryTypeHandlerRef.current(values.sourceCountry, values.destinationCountry);
     })();
-  }, [values?.destinationCountry, values?.sourceCountry]);
+  }, [shouldShowDeliveryType, values?.destinationCountry, values?.sourceCountry]);
 
   return (
     <>
@@ -105,7 +107,7 @@ export const SourceDestinationCountryForm = ({
         }))}
         allowClear={false}
       />
-      {(!onlyCountry || isFIT) && (
+      {shouldShowDeliveryType && (
         <MyInput
           inputSize={"large"}
           label={!hideLabel && "Delivery type"}
