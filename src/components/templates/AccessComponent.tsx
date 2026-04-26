@@ -1,7 +1,7 @@
 import React from "react";
-import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
+import { AccessPolicyEnum, FeatureEnum, PermissionEnum, UserType } from "interfaces";
 import { useAuthorization } from "hooks";
-import { AccessMatchMode, toAccessRequirement, type AccessRequirement } from "utils";
+import { AccessMatchMode, toAccessRequirement, type AccessRequirementLike } from "utils";
 
 function AccessComponent({
   allowed,
@@ -20,7 +20,7 @@ function AccessComponent({
   userTypes?: UserType[];
   features?: FeatureEnum[];
   permissions?: PermissionEnum[];
-  requirement?: AccessRequirement;
+  requirement?: AccessRequirementLike | AccessPolicyEnum;
   match?: AccessMatchMode;
   allowed?: boolean;
   title?: string;

@@ -1,5 +1,5 @@
 import { UserType } from "interfaces/enum.interface";
-import { FeatureEnum, PermissionEnum } from "interfaces/role.interface";
+import { AccessPolicyEnum, FeatureEnum, PermissionEnum } from "interfaces/role.interface";
 import type { IUser } from "interfaces/user.interface";
 
 export const DEFAULT_ACCESS_DENIED_MESSAGE = "You don't have permission to perform this action.";
@@ -23,6 +23,9 @@ export interface AccessRequirement {
   match?: AccessMatchMode;
 }
 
+export type AccessPolicy = AccessPolicyEnum;
+export type AccessRequirementLike = AccessRequirement | AccessPolicy;
+
 export interface AccessRequirementInput {
   userTypes?: UserType[] | UserType;
   features?: FeatureEnum[];
@@ -37,15 +40,21 @@ export const normalizeUserTypes = (userTypes?: UserType[] | UserType): UserType[
 };
 
 export const toAccessRequirement = (
-  requirement?: AccessRequirementInput | null,
+  requirement?: AccessRequirementInput | AccessPolicy | null,
   fallbackUserTypes?: UserType[] | UserType
-): AccessRequirement => ({
-  userTypes: normalizeUserTypes(requirement?.userTypes ?? fallbackUserTypes),
-  features: requirement?.features ?? [],
-  permissions: requirement?.permissions ?? [],
-  anyOf: requirement?.anyOf?.map((item) => toAccessRequirement(item)),
-  match: requirement?.match ?? AccessMatchMode.ANY,
-});
+): AccessRequirementLike => {
+  if (typeof requirement === "string") {
+    return requirement;
+  }
+
+  return {
+    userTypes: normalizeUserTypes(requirement?.userTypes ?? fallbackUserTypes),
+    features: requirement?.features ?? [],
+    permissions: requirement?.permissions ?? [],
+    anyOf: requirement?.anyOf?.map((item) => toAccessRequirement(item) as AccessRequirement),
+    match: requirement?.match ?? AccessMatchMode.ANY,
+  };
+};
 
 export const FEATURE_PERMISSION_MAP: Record<FeatureEnum, PermissionEnum[]> = {
   [FeatureEnum.DASHBOARD]: [PermissionEnum.READ_DASHBOARD, PermissionEnum.DEFAULT],
@@ -88,6 +97,7 @@ export const FEATURE_PERMISSION_MAP: Record<FeatureEnum, PermissionEnum[]> = {
   [FeatureEnum.ORDER_MANAGEMENT]: [
     PermissionEnum.CREATE_ORDER,
     PermissionEnum.CREATE_FIT_ORDER,
+    PermissionEnum.READ_FIT_ORDERS,
     PermissionEnum.READ_ORDERS,
     PermissionEnum.READ_ORDER_DETAIL,
     PermissionEnum.TRACK_ORDER,
@@ -307,7 +317,11 @@ export const hasRequiredFeatures = (
     : requiredFeatures.some((feature) => userFeatures.has(feature));
 };
 
-export const hasAccess = (user: IUser | null | undefined, requirement?: AccessRequirement) => {
+export const hasAccess = (user: IUser | null | undefined, requirement?: AccessRequirementLike) => {
+  if (typeof requirement === "string") {
+    return Boolean(user?.accessPolicies?.[requirement as AccessPolicyEnum]);
+  }
+
   const anyOf = requirement?.anyOf ?? [];
   const requiredUserTypes = requirement?.userTypes ?? [];
   const requiredPermissions = requirement?.permissions ?? [];

@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { UserType } from "interfaces";
+import { AccessPolicyEnum, UserType } from "interfaces";
 import type { IAccessRequirementConfig } from "interfaces/utils.interface";
 import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
 import type { MoreIconProps } from "components/icons/more";
@@ -33,7 +33,7 @@ export type MoreSectionKey = "financial" | "user-management" | "operations" | "c
 
 export type MoreSectionItem = {
   label: string;
-  accessRequirement?: IAccessRequirementConfig;
+  accessRequirement?: IAccessRequirementConfig | AccessPolicyEnum;
   path?: string;
   icon: ComponentType<MoreIconProps>;
   iconBackground: string;

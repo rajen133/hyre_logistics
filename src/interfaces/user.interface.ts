@@ -1,3 +1,4 @@
+import { AccessPolicyEnum } from "./role.interface";
 import { KycStatusEnum, UserType } from "./enum.interface";
 import { IVendor } from "./cargo.interface";
 
@@ -25,6 +26,7 @@ export interface IUser {
   };
 
   vendor?: IVendor;
+  accessPolicies?: Partial<Record<AccessPolicyEnum, boolean>>;
   createdAt?: Date;
 }
 

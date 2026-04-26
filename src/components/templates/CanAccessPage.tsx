@@ -1,7 +1,7 @@
 import React from "react";
 import { useAuthorization } from "hooks";
-import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
-import { AccessMatchMode, toAccessRequirement, type AccessRequirement } from "utils";
+import { AccessPolicyEnum, FeatureEnum, PermissionEnum, UserType } from "interfaces";
+import { AccessMatchMode, toAccessRequirement, type AccessRequirementLike } from "utils";
 import AccessComponent from "./AccessComponent";
 
 export interface CanAccessPageProps {
@@ -9,7 +9,7 @@ export interface CanAccessPageProps {
   userTypes?: UserType[];
   features?: FeatureEnum[];
   permissions?: PermissionEnum[];
-  requirement?: AccessRequirement;
+  requirement?: AccessRequirementLike | AccessPolicyEnum;
   match?: AccessMatchMode;
   title?: string;
   description?: string;

@@ -39,7 +39,7 @@ function Index() {
       <Route
         path={`edit-fit/:${ParamsNames.ID}`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.fitEdit}>
+          <CanAccessPage requirement={ACCESS_REQUIREMENTS.fitRead}>
             <EditFITPage />
           </CanAccessPage>
         }

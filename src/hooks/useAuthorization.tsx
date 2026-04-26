@@ -8,7 +8,7 @@ import {
   hasRequiredFeatures,
   hasRequiredPermissions,
   normalizeUserTypes,
-  type AccessRequirement,
+  type AccessRequirementLike,
 } from "utils";
 
 function UseAuthorization() {
@@ -43,7 +43,8 @@ function UseAuthorization() {
     match: AccessMatchMode = AccessMatchMode.ANY
   ) => hasRequiredFeatures(privileges, requestedFeatures, match);
 
-  const canAccessRbac = (requirement?: AccessRequirement) => hasAccess(userDetails, requirement);
+  const canAccessRbac = (requirement?: AccessRequirementLike) =>
+    hasAccess(userDetails, requirement);
 
   return {
     currentVendorId,
