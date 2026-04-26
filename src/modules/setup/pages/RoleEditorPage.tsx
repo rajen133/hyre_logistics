@@ -173,7 +173,7 @@ function RoleEditorPage() {
                 onCancel={() => navigate(returnUrl)}
                 onSubmit={async (values) => {
                   await roleContext.editHandler?.(values, {
-                    onSuccess: () => {
+                    onSuccess: async () => {
                       navigate(returnUrl);
                     },
                   });

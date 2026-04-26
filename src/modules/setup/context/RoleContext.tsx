@@ -15,15 +15,16 @@ export type RoleListQuery = {
   search?: string;
 };
 
+type RoleMutationPayload = Partial<IRole> & {
+  applyToAllVendors?: boolean;
+};
+
 export const RoleContext = createContext<{
   isLoading: boolean;
   lists?: IPaginateData<IRole>;
   details?: IRole;
   isDetailsLoading: boolean;
-  editHandler(
-    payload: Partial<IRole> & Record<string, unknown>,
-    cb?: ICallbackFunction
-  ): Promise<void>;
+  editHandler(payload: RoleMutationPayload, cb?: ICallbackFunction): Promise<void>;
   getDetailsHandler(id: string): Promise<void>;
   getListHandler(query?: RoleListQuery): Promise<void>;
   toggleVisibility(id: string, visibilityStatus: string, cb?: ICallbackFunction): Promise<void>;
@@ -72,7 +73,7 @@ export default function RoleContextProvider({ children }) {
     [getDetailsHandler]
   );
   const editRoleHandler = useCallback(
-    async (payload: Partial<IRole> & Record<string, unknown>, cb?: ICallbackFunction) => {
+    async (payload: RoleMutationPayload, cb?: ICallbackFunction) => {
       if (payload?._id) {
         return editHandler(ApiUrl.role.put_update, payload, cb);
       }
