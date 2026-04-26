@@ -197,6 +197,7 @@ function MyInput({
           <Input.TextArea
             {...field}
             className={props?.className || "bg-transparent"}
+            disabled={props?.disabled}
             status={inputStatus}
             size={inputSize}
             autoSize={

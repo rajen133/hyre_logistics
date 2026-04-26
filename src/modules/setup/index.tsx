@@ -114,6 +114,22 @@ function Index() {
           </CanAccessPage>
         }
       />
+      <Route
+        path={`roles/view/:${ParamsNames.ID}`}
+        element={
+          <CanAccessPage requirement={AccessPolicyEnum.READ_ROLE_DETAIL}>
+            <RoleEditorPage />
+          </CanAccessPage>
+        }
+      />
+      <Route
+        path={`roles/edit/:${ParamsNames.ID}`}
+        element={
+          <CanAccessPage requirement={AccessPolicyEnum.UPDATE_ROLE}>
+            <RoleEditorPage />
+          </CanAccessPage>
+        }
+      />
 
       <Route
         path={`settings`}

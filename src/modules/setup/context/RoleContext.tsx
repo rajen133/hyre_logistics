@@ -1,10 +1,10 @@
-import { createContext } from "react";
+import { createContext, useCallback, useMemo } from "react";
 import { ICallbackFunction, IPaginateData, IRole } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
 import { Api } from "services";
 
-type RoleListQuery = {
+export type RoleListQuery = {
   havePagination?: boolean;
   page?: number;
   pageSize?: number;
@@ -61,33 +61,39 @@ export default function RoleContextProvider({ children }) {
     saveHandler,
     deleteHandler,
   } = useContextData();
-  const { putApi } = Api();
+  const { putApi } = useMemo(() => Api(), []);
 
-  const handlers = {
-    async getListHandler(query?: RoleListQuery) {
-      return getListHandler(ApiUrl.role.get_lists, query);
-    },
-    async getDetailsHandler(id: string) {
-      return getDetailsHandler(ApiUrl.role.get_details(id));
-    },
-    async editHandler(payload: Partial<IRole> & Record<string, unknown>, cb?: ICallbackFunction) {
+  const getRoleListHandler = useCallback(
+    async (query?: RoleListQuery) => getListHandler(ApiUrl.role.get_lists, query),
+    [getListHandler]
+  );
+  const getRoleDetailsHandler = useCallback(
+    async (id: string) => getDetailsHandler(ApiUrl.role.get_details(id)),
+    [getDetailsHandler]
+  );
+  const editRoleHandler = useCallback(
+    async (payload: Partial<IRole> & Record<string, unknown>, cb?: ICallbackFunction) => {
       if (payload?._id) {
         return editHandler(ApiUrl.role.put_update, payload, cb);
       }
       return saveHandler(ApiUrl.role.post_save, payload, cb);
     },
-    async toggleVisibility(id: string, visibilityStatus: string, cb?: ICallbackFunction) {
-      return toggleVisibilityHandler(ApiUrl.role.put_toggleVisibility(id, visibilityStatus), cb);
-    },
-    async deleteHandler(
-      id: string,
-      cb?: ICallbackFunction,
-      options?: { deleteTemplateClones?: boolean }
-    ) {
+    [editHandler, saveHandler]
+  );
+  const toggleRoleVisibility = useCallback(
+    async (id: string, visibilityStatus: string, cb?: ICallbackFunction) =>
+      toggleVisibilityHandler(ApiUrl.role.put_toggleVisibility(id, visibilityStatus), cb),
+    [toggleVisibilityHandler]
+  );
+  const deleteRoleHandler = useCallback(
+    async (id: string, cb?: ICallbackFunction, options?: { deleteTemplateClones?: boolean }) => {
       const query = options?.deleteTemplateClones ? "?deleteTemplateClones=true" : "";
       return deleteHandler(`${ApiUrl.role.delete_remove(id)}${query}`, cb);
     },
-    async publishTemplateHandler(role: IRole, cb?: ICallbackFunction) {
+    [deleteHandler]
+  );
+  const publishTemplateHandler = useCallback(
+    async (role: IRole, cb?: ICallbackFunction) => {
       const payload = {
         _id: role._id,
         name: role.name,
@@ -105,8 +111,11 @@ export default function RoleContextProvider({ children }) {
         await cb?.onError?.(error);
       }
     },
-    async unpublishTemplateHandler(role: IRole, cb?: ICallbackFunction) {
-      return editHandler(
+    [putApi]
+  );
+  const unpublishTemplateHandler = useCallback(
+    async (role: IRole, cb?: ICallbackFunction) =>
+      editHandler(
         ApiUrl.role.put_update,
         {
           _id: role._id,
@@ -119,21 +128,38 @@ export default function RoleContextProvider({ children }) {
           userType: role.userType,
         },
         cb
-      );
-    },
-  };
-
-  return (
-    <RoleContext.Provider
-      value={{
-        isDetailsLoading,
-        isLoading,
-        lists,
-        details,
-        ...handlers,
-      }}
-    >
-      {children}
-    </RoleContext.Provider>
+      ),
+    [editHandler]
   );
+
+  const value = useMemo(
+    () => ({
+      isDetailsLoading,
+      isLoading,
+      lists,
+      details,
+      getListHandler: getRoleListHandler,
+      getDetailsHandler: getRoleDetailsHandler,
+      editHandler: editRoleHandler,
+      toggleVisibility: toggleRoleVisibility,
+      deleteHandler: deleteRoleHandler,
+      publishTemplateHandler,
+      unpublishTemplateHandler,
+    }),
+    [
+      details,
+      deleteRoleHandler,
+      editRoleHandler,
+      getRoleDetailsHandler,
+      getRoleListHandler,
+      isDetailsLoading,
+      isLoading,
+      lists,
+      publishTemplateHandler,
+      toggleRoleVisibility,
+      unpublishTemplateHandler,
+    ]
+  );
+
+  return <RoleContext.Provider value={value}>{children}</RoleContext.Provider>;
 }

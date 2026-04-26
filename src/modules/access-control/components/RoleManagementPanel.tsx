@@ -1,56 +1,18 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useRef } from "react";
 import { Checkbox, Input, Tag } from "antd";
-import {
-  AppIconType,
-  IPermissionDefinition,
-  IRole,
-  ITableColumns,
-  QueryNames,
-  UserType,
-} from "interfaces";
-import { MyConfirm, MyModal, MyMoreOption, MyTable, MyButton } from "components";
-import { ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
-import { Api } from "services";
+import { AppIconType, IRole, ITableColumns, QueryNames, UserType } from "interfaces";
+import { MyConfirm, MyMoreOption, MyTable, MyButton } from "components";
+import { PAGE_SIZE_OPTIONS, PageLinks } from "constant";
 import { RoleContext } from "modules/setup/context";
 import { useAuthorization, usePaginationQuery, useSearchQuery } from "hooks";
 import { useLocation, useNavigate } from "react-router-dom";
-import RoleEditorForm, { RoleManagementScope, getRoleFormInitialValues } from "./RoleEditorForm";
+import { RoleManagementScope } from "./RoleEditorForm";
 import { AccessPolicyEnum } from "interfaces";
 
-function RoleEditorModal({
-  openRole,
-  onClose,
-  onSubmit,
-  service,
-  permissionDefinitions,
-  scope,
-  vendorId,
-}: {
-  openRole?: Partial<IRole> | null;
-  onClose(): void;
-  onSubmit(values: any): Promise<void>;
-  service: UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR;
-  permissionDefinitions: IPermissionDefinition[];
-  scope: RoleManagementScope;
-  vendorId?: string;
-}) {
-  const isReadOnly = openRole?._id && openRole?.isMutable === false;
-  const title = openRole?._id ? (isReadOnly ? "View Role" : "Edit Role") : "Create Role";
+const HYRE_SUPER_ADMIN_SLUG = "HYRE_SUPER_ADMIN";
 
-  return (
-    <MyModal width={900} onCancel={onClose} title={title}>
-      <RoleEditorForm
-        initialValues={getRoleFormInitialValues(service, scope, vendorId, openRole || undefined)}
-        onCancel={onClose}
-        onSubmit={onSubmit}
-        service={service}
-        permissionDefinitions={permissionDefinitions}
-        scope={scope}
-        isReadOnly={Boolean(isReadOnly)}
-      />
-    </MyModal>
-  );
-}
+const isEditableProtectedRole = (role?: Partial<IRole> | null) =>
+  role?.slug === HYRE_SUPER_ADMIN_SLUG && role?.userType === UserType.HYRE;
 
 export default function RoleManagementPanel({
   service,
@@ -63,17 +25,33 @@ export default function RoleManagementPanel({
   vendorId?: string;
   emptyMessage?: string;
 }) {
-  const {
-    isLoading,
-    lists,
-    getListHandler,
-    editHandler,
-    deleteHandler,
-    publishTemplateHandler,
-    unpublishTemplateHandler,
-  } = useContext(RoleContext);
+  const roleContext = useContext(RoleContext);
+  const { isLoading, lists } = roleContext;
+  const getListHandlerRef = useRef((query?: Parameters<typeof roleContext.getListHandler>[0]) =>
+    roleContext.getListHandler(query)
+  );
+  const deleteHandlerRef = useRef((...args: Parameters<typeof roleContext.deleteHandler>) =>
+    roleContext.deleteHandler(...args)
+  );
+  const publishTemplateHandlerRef = useRef(
+    (...args: Parameters<typeof roleContext.publishTemplateHandler>) =>
+      roleContext.publishTemplateHandler(...args)
+  );
+  const unpublishTemplateHandlerRef = useRef(
+    (...args: Parameters<typeof roleContext.unpublishTemplateHandler>) =>
+      roleContext.unpublishTemplateHandler(...args)
+  );
+  getListHandlerRef.current = (query?: Parameters<typeof roleContext.getListHandler>[0]) =>
+    roleContext.getListHandler(query);
+  deleteHandlerRef.current = (...args: Parameters<typeof roleContext.deleteHandler>) =>
+    roleContext.deleteHandler(...args);
+  publishTemplateHandlerRef.current = (
+    ...args: Parameters<typeof roleContext.publishTemplateHandler>
+  ) => roleContext.publishTemplateHandler(...args);
+  unpublishTemplateHandlerRef.current = (
+    ...args: Parameters<typeof roleContext.unpublishTemplateHandler>
+  ) => roleContext.unpublishTemplateHandler(...args);
   const { canAccessRequirement } = useAuthorization();
-  const { getApi } = Api();
   const navigate = useNavigate();
   const location = useLocation();
   const paginationPrefix = `${scope}-${service}-${vendorId || "global"}`;
@@ -89,9 +67,6 @@ export default function RoleManagementPanel({
       void fetchRoles(1, pageSize, value);
     },
   });
-  const [openRole, setOpenRole] = useState<IRole | null>(null);
-  const [editorVisible, setEditorVisible] = useState(false);
-  const [permissionDefinitions, setPermissionDefinitions] = useState<IPermissionDefinition[]>([]);
 
   const isTemplateScope = scope === "template";
   const canCreateRole = canAccessRequirement(AccessPolicyEnum.CREATE_ROLE);
@@ -100,34 +75,29 @@ export default function RoleManagementPanel({
   const canDeleteRole = canAccessRequirement(AccessPolicyEnum.DELETE_ROLE);
   const canPublishRoleTemplate = canAccessRequirement(AccessPolicyEnum.PUBLISH_ROLE_TEMPLATE);
   const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
+  type RoleListQuery = Parameters<typeof roleContext.getListHandler>[0];
 
-  const fetchRoles = async (nextPage = page, nextPageSize = pageSize, nextSearch = searchValue) => {
-    if (!canReadRoles) return;
-    await getListHandler?.({
-      havePagination: true,
-      page: nextPage,
-      pageSize: nextPageSize,
-      userType: service,
-      vendorID: vendorId,
-      isTemplate: isTemplateScope,
-      includeUserCount: true,
-      search: nextSearch || undefined,
-    } as any);
-  };
-
-  const fetchPermissionDefinitions = async () => {
-    if (!canReadRoles) return;
-    const res = await getApi(ApiUrl.role.get_permissions, { userType: service });
-    setPermissionDefinitions(res?.data || []);
-  };
+  const fetchRoles = useCallback(
+    async (nextPage: number, nextPageSize: number, nextSearch: string) => {
+      if (!canReadRoles) return;
+      const query: RoleListQuery = {
+        havePagination: true,
+        page: nextPage,
+        pageSize: nextPageSize,
+        userType: service,
+        vendorID: vendorId,
+        isTemplate: isTemplateScope,
+        includeUserCount: true,
+        search: nextSearch || undefined,
+      };
+      await getListHandlerRef.current(query);
+    },
+    [canReadRoles, isTemplateScope, service, vendorId]
+  );
 
   useEffect(() => {
     void fetchRoles(page, pageSize, searchValue);
-  }, [canReadRoles, page, pageSize, service, vendorId, scope]);
-
-  useEffect(() => {
-    void fetchPermissionDefinitions();
-  }, [canReadRoles, service]);
+  }, [fetchRoles, page, pageSize, searchValue]);
 
   const rows = lists?.docs || [];
   const columns: ITableColumns<IRole>[] = [
@@ -193,18 +163,39 @@ export default function RoleManagementPanel({
       render: (_, record) => {
         const isProtectedRole =
           record.isMutable === false || `${record.slug || ""}`.includes("SUPER_ADMIN");
-        const canOpenRole =
-          record.isMutable === false ? canReadRoleDetail : canUpdateRole || canReadRoleDetail;
-        const roleActionLabel = record.isMutable === false || !canUpdateRole ? "View" : "Edit";
+        const isReadOnlyRole = record.isMutable === false && !isEditableProtectedRole(record);
+        const canViewRole = canReadRoleDetail;
+        const canEditRole = canUpdateRole && !isReadOnlyRole;
         const items = [
-          ...(canOpenRole
+          ...(canViewRole
             ? [
                 {
-                  label: roleActionLabel,
-                  onClick: () => {
-                    setOpenRole(record);
-                    setEditorVisible(true);
-                  },
+                  label: "View",
+                  onClick: () =>
+                    navigate(
+                      PageLinks.setup.roleDetail(record._id, {
+                        service,
+                        scope,
+                        vendorID: vendorId,
+                        returnUrl: currentUrl,
+                      })
+                    ),
+                },
+              ]
+            : []),
+          ...(canEditRole
+            ? [
+                {
+                  label: "Edit",
+                  onClick: () =>
+                    navigate(
+                      PageLinks.setup.roleEdit(record._id, {
+                        service,
+                        scope,
+                        vendorID: vendorId,
+                        returnUrl: currentUrl,
+                      })
+                    ),
                 },
               ]
             : []),
@@ -227,13 +218,13 @@ export default function RoleManagementPanel({
                         cancelText: "Cancel",
                         onOk: async () => {
                           if (record.isPublishedToVendors) {
-                            await unpublishTemplateHandler?.(record, {
+                            await unpublishTemplateHandlerRef.current?.(record, {
                               onSuccess: async () => {
                                 await fetchRoles(page, pageSize, searchValue);
                               },
                             });
                           } else {
-                            await publishTemplateHandler?.(record, {
+                            await publishTemplateHandlerRef.current?.(record, {
                               onSuccess: async () => {
                                 await fetchRoles(page, pageSize, searchValue);
                               },
@@ -261,7 +252,7 @@ export default function RoleManagementPanel({
                         cancelText: "Cancel",
                         okButtonProps: { danger: true },
                         onOk: async () => {
-                          await deleteHandler?.(record._id, {
+                          await deleteHandlerRef.current?.(record._id, {
                             onSuccess: async () => {
                               await fetchRoles(page, pageSize, searchValue);
                             },
@@ -293,12 +284,12 @@ export default function RoleManagementPanel({
                               Also delete cloned vendor roles when safe
                             </Checkbox>
                           </div>
-                        ) as any,
+                        ),
                         okText: "Delete",
                         cancelText: "Cancel",
                         okButtonProps: { danger: true },
                         onOk: async () => {
-                          await deleteHandler?.(
+                          await deleteHandlerRef.current?.(
                             record._id,
                             {
                               onSuccess: async () => {
@@ -348,7 +339,7 @@ export default function RoleManagementPanel({
               updateSearch("");
             }
           }}
-          onSearch={async (value) => {
+          onSearch={(value) => {
             updateSearch(value);
           }}
         />
@@ -392,29 +383,6 @@ export default function RoleManagementPanel({
         <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500">
           {emptyMessage}
         </div>
-      ) : null}
-
-      {editorVisible ? (
-        <RoleEditorModal
-          openRole={openRole}
-          onClose={() => {
-            setEditorVisible(false);
-            setOpenRole(null);
-          }}
-          onSubmit={async (values) => {
-            await editHandler?.(values as any, {
-              onSuccess: async () => {
-                setEditorVisible(false);
-                setOpenRole(null);
-                await fetchRoles(page, pageSize, searchValue);
-              },
-            });
-          }}
-          service={service}
-          permissionDefinitions={permissionDefinitions}
-          scope={scope}
-          vendorId={vendorId}
-        />
       ) : null}
     </div>
   );

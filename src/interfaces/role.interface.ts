@@ -364,6 +364,7 @@ export interface IRole {
 
 export interface IRoleFormValues {
   _id?: string;
+  slug?: string;
   name: string;
   description: string;
   privileges: PrivilegeSlug[];

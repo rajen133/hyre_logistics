@@ -3,10 +3,12 @@ import { Checkbox } from "antd";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
 import {
+  FeatureEnum,
   IPermissionDefinition,
   IRole,
   IRoleFormValues,
   ISelectOption,
+  PermissionFeatureKey,
   PrivilegeSlug,
   UserType,
 } from "interfaces";
@@ -18,6 +20,11 @@ import {
 } from "../permissionConfig";
 
 export type RoleManagementScope = "hyre" | "template" | "vendor";
+const HYRE_SUPER_ADMIN_SLUG = "HYRE_SUPER_ADMIN";
+const PROTECTED_FEATURE_KEYS: PermissionFeatureKey[] = [
+  FeatureEnum.ROLE_MANAGEMENT,
+  FeatureEnum.USER_MANAGEMENT,
+];
 
 const FEATURE_LABELS: Record<string, string> = {
   dashboard: "Dashboard",
@@ -47,6 +54,7 @@ export const getRoleFormInitialValues = (
   role?: Partial<IRole>
 ): IRoleFormValues => ({
   _id: role?._id,
+  slug: role?.slug,
   name: role?.name || "",
   description: role?.description || "",
   privileges: role?.privileges || [],
@@ -59,22 +67,56 @@ export const getRoleFormInitialValues = (
   applyToAllVendors: false,
 });
 
+const isProtectedHyreSuperAdminRole = (
+  roleSlug: string | undefined,
+  service: UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR
+) => roleSlug === HYRE_SUPER_ADMIN_SLUG && service === UserType.HYRE;
+
+const getFeaturePermissionSlugs = (
+  permissionDefinitions: IPermissionDefinition[],
+  featureKeys: PermissionFeatureKey[],
+  service: UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR
+) =>
+  permissionDefinitions
+    .filter(
+      (permission) =>
+        featureKeys.includes(permission.feature) && permission.userType.includes(service)
+    )
+    .map((permission) => permission.slug);
+
 function PermissionSelector({
   service,
   permissionDefinitions,
   value,
   onChange,
   disabled,
+  protectedFeatureKeys = [],
 }: {
   service: UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR;
   permissionDefinitions: IPermissionDefinition[];
   value: PrivilegeSlug[];
   onChange(privileges: PrivilegeSlug[]): void;
   disabled?: boolean;
+  protectedFeatureKeys?: PermissionFeatureKey[];
 }) {
   const permissionsByFeature = useMemo(
     () => getGroupedPermissionsForService(permissionDefinitions, service),
     [permissionDefinitions, service]
+  );
+  const protectedPermissionSlugs = useMemo(
+    () => getFeaturePermissionSlugs(permissionDefinitions, protectedFeatureKeys, service),
+    [permissionDefinitions, protectedFeatureKeys, service]
+  );
+  const resolvedValue = useMemo(
+    () =>
+      protectedPermissionSlugs.length
+        ? resolvePrivilegeDependencies(
+            permissionDefinitions,
+            Array.from(new Set([...value, ...protectedPermissionSlugs])),
+            service
+          )
+        : value,
+    [permissionDefinitions, protectedPermissionSlugs, service, value]
   );
   const availablePermissionSlugs = useMemo(
     () =>
@@ -85,21 +127,27 @@ function PermissionSelector({
   );
   const hasAllPermissions =
     availablePermissionSlugs.length > 0 &&
-    availablePermissionSlugs.every((permissionSlug) => value.includes(permissionSlug));
+    availablePermissionSlugs.every((permissionSlug) => resolvedValue.includes(permissionSlug));
 
   const toggleFeaturePermissions = (featurePermissionSlugs: PrivilegeSlug[], checked: boolean) => {
     if (checked) {
       onChange(
         resolvePrivilegeDependencies(
           permissionDefinitions,
-          Array.from(new Set([...value, ...featurePermissionSlugs])),
+          Array.from(new Set([...resolvedValue, ...featurePermissionSlugs])),
           service
         )
       );
       return;
     }
 
-    onChange(value.filter((permissionSlug) => !featurePermissionSlugs.includes(permissionSlug)));
+    onChange(
+      resolvedValue.filter(
+        (permissionSlug) =>
+          !featurePermissionSlugs.includes(permissionSlug) ||
+          protectedPermissionSlugs.includes(permissionSlug)
+      )
+    );
   };
 
   return (
@@ -119,8 +167,9 @@ function PermissionSelector({
         if (!permissions.length) return null;
         const featurePermissionSlugs = permissions.map((permission) => permission.slug);
         const hasAllFeaturePermissions = featurePermissionSlugs.every((permissionSlug) =>
-          value.includes(permissionSlug)
+          resolvedValue.includes(permissionSlug)
         );
+        const isProtectedFeature = protectedFeatureKeys.some((entry) => entry === featureKey);
 
         return (
           <div key={featureKey} className="rounded-2xl border border-gray-200 bg-white">
@@ -136,10 +185,11 @@ function PermissionSelector({
                 </div>
                 <Checkbox
                   checked={hasAllFeaturePermissions}
-                  disabled={disabled}
-                  onChange={() =>
-                    toggleFeaturePermissions(featurePermissionSlugs, !hasAllFeaturePermissions)
-                  }
+                  disabled={disabled || isProtectedFeature}
+                  onChange={() => {
+                    if (isProtectedFeature) return;
+                    toggleFeaturePermissions(featurePermissionSlugs, !hasAllFeaturePermissions);
+                  }}
                 >
                   {hasAllFeaturePermissions ? "Deselect All" : "Select All"}
                 </Checkbox>
@@ -148,10 +198,12 @@ function PermissionSelector({
 
             <div className="grid gap-3 p-4 md:grid-cols-2">
               {permissions.map((permission) => {
-                const checked = value.includes(permission.slug);
+                const checked = resolvedValue.includes(permission.slug);
+                const isProtectedPermission = protectedPermissionSlugs.includes(permission.slug);
                 const impliedBy = permissionDefinitions.filter(
                   (entry) =>
-                    value.includes(entry.slug) && (entry.implies || []).includes(permission.slug)
+                    resolvedValue.includes(entry.slug) &&
+                    (entry.implies || []).includes(permission.slug)
                 );
 
                 return (
@@ -163,12 +215,13 @@ function PermissionSelector({
                   >
                     <Checkbox
                       checked={checked}
-                      disabled={disabled}
+                      disabled={disabled || isProtectedPermission}
                       onChange={(event) => {
+                        if (isProtectedPermission) return;
                         onChange(
                           togglePrivilegeSelection(
                             permissionDefinitions,
-                            value,
+                            resolvedValue,
                             permission.slug,
                             event.target.checked,
                             service
@@ -241,6 +294,8 @@ export default function RoleEditorForm({
       })),
     [templates]
   );
+  const isProtectedHyreSuperAdmin = isProtectedHyreSuperAdminRole(initialValues.slug, service);
+  const protectedFeatureKeys = isProtectedHyreSuperAdmin ? PROTECTED_FEATURE_KEYS : [];
 
   return (
     <Formik
@@ -251,6 +306,11 @@ export default function RoleEditorForm({
     >
       {({ values, setFieldValue }) => {
         const selectedTemplate = templates.find((item) => item._id === values.templateRole);
+        const protectedPermissionSlugs = getFeaturePermissionSlugs(
+          permissionDefinitions,
+          protectedFeatureKeys,
+          service
+        );
 
         return (
           <Form className="mx-auto flex w-full max-w-5xl flex-col gap-5">
@@ -269,10 +329,10 @@ export default function RoleEditorForm({
                     disabled={isReadOnly}
                     onChange={(nextValue) => {
                       const template = templates.find((item) => item._id === nextValue);
-                      setFieldValue("templateRole", nextValue || "");
-                      setFieldValue("name", template?.name || "");
-                      setFieldValue("description", template?.description || "");
-                      setFieldValue("privileges", template?.privileges || []);
+                      void setFieldValue("templateRole", nextValue || "");
+                      void setFieldValue("name", template?.name || "");
+                      void setFieldValue("description", template?.description || "");
+                      void setFieldValue("privileges", template?.privileges || []);
                     }}
                   />
                   <div className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-xs leading-5 text-gray-600">
@@ -301,15 +361,17 @@ export default function RoleEditorForm({
               />
             </div>
 
-            {scope === "template" && service === UserType.INTERNATIONAL_CARGO_VENDOR ? (
+            {!isReadOnly &&
+            scope === "template" &&
+            service === UserType.INTERNATIONAL_CARGO_VENDOR ? (
               <div className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
                 <label className="flex items-start gap-3">
                   <Checkbox
                     checked={values.isAssignableToNewVendors}
                     disabled={isReadOnly}
-                    onChange={(event) =>
-                      setFieldValue("isAssignableToNewVendors", event.target.checked)
-                    }
+                    onChange={(event) => {
+                      void setFieldValue("isAssignableToNewVendors", event.target.checked);
+                    }}
                   />
                   <div>
                     <div className="text-sm font-medium text-gray-900">
@@ -324,15 +386,26 @@ export default function RoleEditorForm({
               </div>
             ) : null}
 
+            {!isReadOnly && isProtectedHyreSuperAdmin ? (
+              <div className="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+                Role Management and User Management stay enabled for this role.
+              </div>
+            ) : null}
+
             <PermissionSelector
               service={service}
               permissionDefinitions={permissionDefinitions}
               value={values.privileges}
               disabled={isReadOnly}
+              protectedFeatureKeys={protectedFeatureKeys}
               onChange={(nextValue) => {
-                setFieldValue(
+                void setFieldValue(
                   "privileges",
-                  resolvePrivilegeDependencies(permissionDefinitions, nextValue, service)
+                  resolvePrivilegeDependencies(
+                    permissionDefinitions,
+                    Array.from(new Set([...nextValue, ...protectedPermissionSlugs])),
+                    service
+                  )
                 );
               }}
             />
