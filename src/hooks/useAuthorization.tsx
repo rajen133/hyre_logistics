@@ -1,15 +1,6 @@
 import { useAppContext } from "context";
-import { FeatureEnum, PermissionEnum, UserType } from "interfaces";
-import {
-  AccessMatchMode,
-  getUserFeatures,
-  getUserPrivileges,
-  hasAccess,
-  hasRequiredFeatures,
-  hasRequiredPermissions,
-  normalizeUserTypes,
-  type AccessRequirementLike,
-} from "utils";
+import { AccessPolicyEnum, UserType } from "interfaces";
+import { hasAccessPolicy } from "utils";
 
 function UseAuthorization() {
   const { userDetails } = useAppContext();
@@ -22,29 +13,11 @@ function UseAuthorization() {
     currentRole === UserType.INTERNATIONAL_CARGO_VENDOR ||
     currentRole === UserType.DOMESTIC_LOGISTIC_VENDOR;
   const kycStatus = userDetails?.kycStatus;
-  const privileges = getUserPrivileges(userDetails);
-  const features = getUserFeatures(userDetails);
 
   const isDevelopmentMode = import.meta.env.DEV;
 
-  const canAccess = (role: UserType[] | UserType) => {
-    const userTypes = normalizeUserTypes(role);
-    if (userTypes.length < 1) return true;
-    return hasAccess(userDetails, { userTypes });
-  };
-
-  const canAccessPermissions = (
-    permissions: PermissionEnum[] = [],
-    match: AccessMatchMode = AccessMatchMode.ANY
-  ) => hasRequiredPermissions(privileges, permissions, match);
-
-  const canAccessFeatures = (
-    requestedFeatures: FeatureEnum[] = [],
-    match: AccessMatchMode = AccessMatchMode.ANY
-  ) => hasRequiredFeatures(privileges, requestedFeatures, match);
-
-  const canAccessRbac = (requirement?: AccessRequirementLike) =>
-    hasAccess(userDetails, requirement);
+  const canAccessPolicy = (policy?: AccessPolicyEnum | null) =>
+    hasAccessPolicy(userDetails, policy);
 
   return {
     currentVendorId,
@@ -56,13 +29,9 @@ function UseAuthorization() {
     isAdmin,
     isUser,
     isVendor,
-    privileges,
-    features,
-    canAccess,
-    canAccessPermissions,
-    canAccessFeatures,
-    canAccessRbac,
-    canAccessRequirement: canAccessRbac,
+    accessPolicies: userDetails?.accessPolicies ?? {},
+    canAccessPolicy,
+    canAccessRequirement: canAccessPolicy,
   };
 }
 

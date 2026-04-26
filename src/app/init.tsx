@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef } from "react";
 import { ConsigneeContext, OptionContext, useAppContext, WalletContext } from "context";
 import { MyLoader } from "components";
 import { message } from "antd";
-import { PermissionEnum, UserType } from "interfaces";
+import { AccessPolicyEnum } from "interfaces";
 import { useLocation } from "react-router-dom";
 import { PageLinks } from "constant";
 
@@ -15,10 +15,12 @@ function Init({ children }) {
     handler: { getCurrentHandler, setAuthenticating, getCountHandler, getSettingsHandler },
   } = useAppContext();
   const { pathname } = useLocation();
-  const currentRole = userDetails?.userType;
-  const userPrivileges = userDetails?.role?.privileges ?? [];
-  const permissionKey = [...new Set(userPrivileges)].filter(Boolean).sort().join("|");
-  const bootstrapKey = [userDetails?._id, currentRole, permissionKey].filter(Boolean).join(":");
+  const accessPolicyKey = Object.entries(userDetails?.accessPolicies ?? {})
+    .filter(([, allowed]) => allowed)
+    .map(([policy]) => policy)
+    .sort()
+    .join("|");
+  const bootstrapKey = [userDetails?._id, accessPolicyKey].filter(Boolean).join(":");
   const isPublicOrderTrackPage = pathname === PageLinks.activity.waybillDetails;
   const authBootstrapRef = useRef({ getCurrentHandler, setAuthenticating });
   const appBootstrapKeyRef = useRef<string | null>(null);
@@ -33,18 +35,18 @@ function Init({ children }) {
       getCarrierOptions,
     },
   } = useContext(OptionContext);
-  const { getListHandler: getConsigneeHandler } = useContext(ConsigneeContext);
-  const { getMyWalletHandler } = useContext(WalletContext);
+  const consigneeContext = useContext(ConsigneeContext);
+  const walletContext = useContext(WalletContext);
   const bootstrapHandlersRef = useRef({
     getBadgeOptions,
     getCarrierOptions,
     getCommodityOptions,
     getCouponOptions,
     getCountHandler,
-    getConsigneeHandler,
+    getConsigneeHandler: () => consigneeContext.getListHandler(),
     getDeliveryPartnerOptions,
     getDeliveryTypeOptions,
-    getMyWalletHandler,
+    getMyWalletHandler: () => walletContext.getMyWalletHandler(),
     getSettingsHandler,
     getVendorOptions,
   });
@@ -60,10 +62,10 @@ function Init({ children }) {
       getCommodityOptions,
       getCouponOptions,
       getCountHandler,
-      getConsigneeHandler,
+      getConsigneeHandler: () => consigneeContext.getListHandler(),
       getDeliveryPartnerOptions,
       getDeliveryTypeOptions,
-      getMyWalletHandler,
+      getMyWalletHandler: () => walletContext.getMyWalletHandler(),
       getSettingsHandler,
       getVendorOptions,
     };
@@ -73,16 +75,16 @@ function Init({ children }) {
     getCommodityOptions,
     getCouponOptions,
     getCountHandler,
-    getConsigneeHandler,
     getDeliveryPartnerOptions,
     getDeliveryTypeOptions,
-    getMyWalletHandler,
     getSettingsHandler,
     getVendorOptions,
+    consigneeContext,
+    walletContext,
   ]);
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       const { getCurrentHandler, setAuthenticating } = authBootstrapRef.current;
       if (isPublicOrderTrackPage) {
         setAuthenticating(false);
@@ -97,7 +99,7 @@ function Init({ children }) {
   }, [isPublicOrderTrackPage]);
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       if (!isAuthenticated || !bootstrapKey) {
         appBootstrapKeyRef.current = null;
         return;
@@ -105,13 +107,8 @@ function Init({ children }) {
       if (appBootstrapKeyRef.current === bootstrapKey) return;
       appBootstrapKeyRef.current = bootstrapKey;
 
-      const privileges = new Set(userPrivileges as PermissionEnum[]);
-      const hasPermission = (permission: PermissionEnum) => privileges.has(permission);
-      const isAdmin = currentRole === UserType.HYRE;
-      const isUser = currentRole === UserType.USER;
-      const isVendor =
-        currentRole === UserType.INTERNATIONAL_CARGO_VENDOR ||
-        currentRole === UserType.DOMESTIC_LOGISTIC_VENDOR;
+      const hasAccessPolicy = (policy: AccessPolicyEnum) =>
+        Boolean(userDetails?.accessPolicies?.[policy]);
       const {
         getBadgeOptions,
         getCarrierOptions,
@@ -128,29 +125,30 @@ function Init({ children }) {
 
       const tasks: Promise<void>[] = [];
 
-      if (isAdmin) {
-        if (hasPermission(PermissionEnum.READ_BADGES)) tasks.push(getBadgeOptions());
-        if (hasPermission(PermissionEnum.READ_VENDORS)) {
+      if (hasAccessPolicy(AccessPolicyEnum.ADMIN_ONLY)) {
+        if (hasAccessPolicy(AccessPolicyEnum.BADGE)) tasks.push(getBadgeOptions());
+        if (hasAccessPolicy(AccessPolicyEnum.VENDOR_MANAGEMENT)) {
           tasks.push(getVendorOptions(), getDeliveryPartnerOptions());
         }
-        if (hasPermission(PermissionEnum.READ_DELIVERY_TYPES)) tasks.push(getDeliveryTypeOptions());
-        if (hasPermission(PermissionEnum.READ_CARRIERS)) tasks.push(getCarrierOptions());
-        if (hasPermission(PermissionEnum.READ_SYSTEM_SETTINGS)) tasks.push(getSettingsHandler());
-        if (hasPermission(PermissionEnum.READ_COMMODITIES)) tasks.push(getCommodityOptions());
-        if (hasPermission(PermissionEnum.READ_COUPONS)) tasks.push(getCouponOptions());
-        if (hasPermission(PermissionEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
-        if (hasPermission(PermissionEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
-      } else if (isVendor) {
+        if (hasAccessPolicy(AccessPolicyEnum.DELIVERY_TYPE)) tasks.push(getDeliveryTypeOptions());
+        if (hasAccessPolicy(AccessPolicyEnum.CARRIER)) tasks.push(getCarrierOptions());
+        if (hasAccessPolicy(AccessPolicyEnum.READ_SYSTEM_SETTINGS))
+          tasks.push(getSettingsHandler());
+        if (hasAccessPolicy(AccessPolicyEnum.READ_COMMODITIES)) tasks.push(getCommodityOptions());
+        if (hasAccessPolicy(AccessPolicyEnum.READ_COUPONS)) tasks.push(getCouponOptions());
+        if (hasAccessPolicy(AccessPolicyEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
+        if (hasAccessPolicy(AccessPolicyEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
+      } else if (hasAccessPolicy(AccessPolicyEnum.VENDOR_ONLY)) {
         tasks.push(getDeliveryPartnerOptions());
-      } else if (isUser) {
+      } else if (hasAccessPolicy(AccessPolicyEnum.USER_ONLY)) {
         tasks.push(getConsigneeHandler());
-        if (hasPermission(PermissionEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
-        tasks.push(getMyWalletHandler());
+        if (hasAccessPolicy(AccessPolicyEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
+        if (hasAccessPolicy(AccessPolicyEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
       }
 
       await Promise.allSettled(tasks);
     })();
-  }, [bootstrapKey, currentRole, isAuthenticated, permissionKey]);
+  }, [accessPolicyKey, bootstrapKey, isAuthenticated, userDetails?.accessPolicies]);
 
   return (
     <>
@@ -166,28 +164,24 @@ const MessagePopUp = () => {
 
   useEffect(() => {
     if (isSuccess && successMessage) {
-      success();
+      void messageApi.open({
+        type: "success",
+        content: successMessage,
+        onClose: () => {
+          handler.clearSuccess();
+        },
+      });
     }
     if (isError && errorMessage) {
-      error();
+      void messageApi.open({
+        type: "error",
+        content: errorMessage,
+        onClose: () => {
+          handler.clearError();
+        },
+      });
     }
-  }, [isSuccess, isError, successMessage, errorMessage]);
-
-  const success = () => {
-    messageApi.open({
-      type: "success",
-      content: successMessage,
-      onClose: handler.clearSuccess,
-    });
-  };
-
-  const error = () => {
-    messageApi.open({
-      type: "error",
-      content: errorMessage,
-      onClose: handler.clearError,
-    });
-  };
+  }, [errorMessage, handler, isError, isSuccess, messageApi, successMessage]);
 
   return <>{contextHolder}</>;
 };
