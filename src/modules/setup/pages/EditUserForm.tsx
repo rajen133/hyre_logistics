@@ -1,12 +1,12 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AccessComponent, MyFormSubmitButton, PageTemplate, MyInput } from "components";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { useAuthorization, useQueryParams } from "hooks";
 import { Form, Formik } from "formik";
 import { UserFormik, mapAdminUserToForm } from "../helpers";
 import { useLocation, useNavigate } from "react-router-dom";
 import { RoleContext, UserContext } from "../context";
-import { ISelectOption, QueryNames, UserType } from "interfaces";
+import { AccessPolicyEnum, ISelectOption, QueryNames, UserType } from "interfaces";
 
 function EditUserForm() {
   const { editId } = useQueryParams();
@@ -21,7 +21,7 @@ function EditUserForm() {
     new URLSearchParams(location.search).get(QueryNames.WORKSPACE_ID) ||
     routeUser?.workspaceID ||
     routeUser?._id;
-  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
+  const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
   const roleFetchKey = [currentRole || UserType.HYRE, isVendor ? currentVendorId || "" : ""].join(
     ":"
   );

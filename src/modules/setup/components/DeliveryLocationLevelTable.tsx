@@ -24,12 +24,13 @@ import {
   ITableColumns,
   QueryNames,
 } from "interfaces";
-import { ACCESS_REQUIREMENTS, ApiUrl, PageLinks } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { DeliveryLocationContext } from "../context";
 import DeliveryLocationSortableGroup from "./DeliveryLocationSortableGroup";
 import { capitalizeFirstLetter } from "utils";
 import { useAuthorization } from "hooks";
+import { AccessPolicyEnum } from "interfaces";
 
 const PAGE_PARAM = "page";
 const CREATE_NODE_TYPE_PARAM = "nodeType";
@@ -149,11 +150,11 @@ function DeliveryLocationLevelTable({
   }, [lists]);
 
   const rows = paginatedList?.docs || [];
-  const canCreateServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.createServiceZone);
-  const canUpdateServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.updateServiceZone);
-  const canDeleteServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.deleteServiceZone);
-  const canToggleServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.toggleServiceZoneActive);
-  const canReorderServiceZone = canAccessRequirement(ACCESS_REQUIREMENTS.reorderServiceZone);
+  const canCreateServiceZone = canAccessRequirement(AccessPolicyEnum.CREATE_SERVICE_ZONE);
+  const canUpdateServiceZone = canAccessRequirement(AccessPolicyEnum.UPDATE_SERVICE_ZONE);
+  const canDeleteServiceZone = canAccessRequirement(AccessPolicyEnum.DELETE_SERVICE_ZONE);
+  const canToggleServiceZone = canAccessRequirement(AccessPolicyEnum.TOGGLE_SERVICE_ZONE_ACTIVE);
+  const canReorderServiceZone = canAccessRequirement(AccessPolicyEnum.REORDER_SERVICE_ZONE);
 
   const refreshList = async (page = currentPage) => {
     await getListHandlerRef.current?.({

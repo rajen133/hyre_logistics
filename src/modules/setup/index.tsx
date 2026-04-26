@@ -1,6 +1,5 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ACCESS_REQUIREMENTS } from "constant";
 import {
   BadgePage,
   CarrierPage,
@@ -28,7 +27,7 @@ import {
   RoleEditorPage,
 } from "./pages";
 import ContextProvider from "./context";
-import { ParamsNames } from "interfaces";
+import { AccessPolicyEnum, ParamsNames } from "interfaces";
 import { CanAccessPage, PageTransition } from "components";
 
 function Index() {
@@ -38,7 +37,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.deliveryType}>
+            <CanAccessPage requirement={AccessPolicyEnum.DELIVERY_TYPE}>
               <DeliveryTypePage />
             </CanAccessPage>
           }
@@ -47,7 +46,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.deliveryType}>
+            <CanAccessPage requirement={AccessPolicyEnum.DELIVERY_TYPE}>
               <EditDeliveryTypePage />
             </CanAccessPage>
           }
@@ -55,7 +54,7 @@ function Index() {
         <Route
           path="kyc"
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.referralManagement}>
+            <CanAccessPage requirement={AccessPolicyEnum.REFERRAL_MANAGEMENT}>
               <ReferralPage />
             </CanAccessPage>
           }
@@ -64,7 +63,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.deliveryType}>
+            <CanAccessPage requirement={AccessPolicyEnum.DELIVERY_TYPE}>
               <EditDeliveryTypePage />
             </CanAccessPage>
           }
@@ -74,7 +73,7 @@ function Index() {
         <Route
           index
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.userManagement}>
+            <CanAccessPage requirement={AccessPolicyEnum.USER_MANAGEMENT}>
               <UserPage />
             </CanAccessPage>
           }
@@ -83,7 +82,7 @@ function Index() {
         <Route
           path="create"
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.createUser}>
+            <CanAccessPage requirement={AccessPolicyEnum.CREATE_USER}>
               <EditUserForm />
             </CanAccessPage>
           }
@@ -92,7 +91,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.manageUsers}>
+            <CanAccessPage requirement={AccessPolicyEnum.MANAGE_USERS}>
               <EditUserForm />
             </CanAccessPage>
           }
@@ -102,7 +101,7 @@ function Index() {
       <Route
         path="roles"
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.roleManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.ROLE_MANAGEMENT}>
             <RolePage />
           </CanAccessPage>
         }
@@ -110,7 +109,7 @@ function Index() {
       <Route
         path="roles/create"
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.roleManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.ROLE_MANAGEMENT}>
             <RoleEditorPage />
           </CanAccessPage>
         }
@@ -119,7 +118,7 @@ function Index() {
       <Route
         path={`settings`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.systemSettings}>
+          <CanAccessPage requirement={AccessPolicyEnum.SYSTEM_SETTINGS}>
             <EditSettingPage />
           </CanAccessPage>
         }
@@ -127,7 +126,7 @@ function Index() {
       <Route
         path={`audit-log`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.auditLog}>
+          <CanAccessPage requirement={AccessPolicyEnum.AUDIT_LOG}>
             <AuditLogPage />
           </CanAccessPage>
         }
@@ -135,7 +134,7 @@ function Index() {
       <Route
         path={`customers`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.customers}>
+          <CanAccessPage requirement={AccessPolicyEnum.CUSTOMERS}>
             <CustomerPage />
           </CanAccessPage>
         }
@@ -144,7 +143,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.badge}>
+            <CanAccessPage requirement={AccessPolicyEnum.BADGE}>
               <BadgePage />
             </CanAccessPage>
           }
@@ -152,7 +151,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.badge}>
+            <CanAccessPage requirement={AccessPolicyEnum.BADGE}>
               <EditBadgePage />
             </CanAccessPage>
           }
@@ -160,7 +159,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.badge}>
+            <CanAccessPage requirement={AccessPolicyEnum.BADGE}>
               <EditBadgePage />
             </CanAccessPage>
           }
@@ -170,7 +169,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.carrier}>
+            <CanAccessPage requirement={AccessPolicyEnum.CARRIER}>
               <CarrierPage />
             </CanAccessPage>
           }
@@ -178,7 +177,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.carrier}>
+            <CanAccessPage requirement={AccessPolicyEnum.CARRIER}>
               <EditCarrierPage />
             </CanAccessPage>
           }
@@ -186,7 +185,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.carrier}>
+            <CanAccessPage requirement={AccessPolicyEnum.CARRIER}>
               <EditCarrierPage />
             </CanAccessPage>
           }
@@ -196,7 +195,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.commodity}>
+            <CanAccessPage requirement={AccessPolicyEnum.COMMODITY}>
               <CommodityPage />
             </CanAccessPage>
           }
@@ -204,7 +203,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.commodity}>
+            <CanAccessPage requirement={AccessPolicyEnum.COMMODITY}>
               <EditCommodityPage />
             </CanAccessPage>
           }
@@ -212,7 +211,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.commodity}>
+            <CanAccessPage requirement={AccessPolicyEnum.COMMODITY}>
               <EditCommodityPage />
             </CanAccessPage>
           }
@@ -222,7 +221,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
+            <CanAccessPage requirement={AccessPolicyEnum.SERVICE_ZONE}>
               <DeliveryLocationPage />
             </CanAccessPage>
           }
@@ -230,7 +229,7 @@ function Index() {
         <Route
           path={`:${"countryId"}/regions`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
+            <CanAccessPage requirement={AccessPolicyEnum.SERVICE_ZONE}>
               <DeliveryLocationRegionPage />
             </CanAccessPage>
           }
@@ -238,7 +237,7 @@ function Index() {
         <Route
           path={`:${"countryId"}/regions/:${"regionId"}/sub-zones`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
+            <CanAccessPage requirement={AccessPolicyEnum.SERVICE_ZONE}>
               <DeliveryLocationSubZonePage />
             </CanAccessPage>
           }
@@ -246,7 +245,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
+            <CanAccessPage requirement={AccessPolicyEnum.SERVICE_ZONE}>
               <EditDeliveryLocationPage />
             </CanAccessPage>
           }
@@ -254,7 +253,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.serviceZone}>
+            <CanAccessPage requirement={AccessPolicyEnum.SERVICE_ZONE}>
               <EditDeliveryLocationPage />
             </CanAccessPage>
           }
@@ -264,7 +263,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.restrictedGroup}>
+            <CanAccessPage requirement={AccessPolicyEnum.RESTRICTED_GROUP}>
               <RestrictedGroupPage />
             </CanAccessPage>
           }
@@ -274,7 +273,7 @@ function Index() {
         <Route
           path={""}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.coupon}>
+            <CanAccessPage requirement={AccessPolicyEnum.COUPON}>
               <CouponPage />
             </CanAccessPage>
           }
@@ -282,7 +281,7 @@ function Index() {
         <Route
           path={"create"}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.coupon}>
+            <CanAccessPage requirement={AccessPolicyEnum.COUPON}>
               <EditCouponPage />
             </CanAccessPage>
           }
@@ -290,7 +289,7 @@ function Index() {
         <Route
           path={`edit/:${ParamsNames.ID}`}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.coupon}>
+            <CanAccessPage requirement={AccessPolicyEnum.COUPON}>
               <EditCouponPage />
             </CanAccessPage>
           }
@@ -301,7 +300,7 @@ function Index() {
           path={""}
           element={
             <PageTransition>
-              <CanAccessPage requirement={ACCESS_REQUIREMENTS.referralUser}>
+              <CanAccessPage requirement={AccessPolicyEnum.REFERRAL_USER}>
                 <ReferralPage />
               </CanAccessPage>
             </PageTransition>
@@ -310,7 +309,7 @@ function Index() {
         <Route
           path={"apply"}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.referralUser}>
+            <CanAccessPage requirement={AccessPolicyEnum.REFERRAL_USER}>
               <ApplyReferralsPage />
             </CanAccessPage>
           }

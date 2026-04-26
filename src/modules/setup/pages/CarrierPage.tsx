@@ -7,8 +7,8 @@ import {
   PageTemplate,
   UserProfileCard,
 } from "components";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
-import { AppIconType, CarrierInterface, ITableColumns } from "interfaces";
+import { PageLinks } from "constant";
+import { AccessPolicyEnum, AppIconType, CarrierInterface, ITableColumns } from "interfaces";
 import { CarrierContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -21,10 +21,10 @@ function CarrierPage() {
   const { canAccessRequirement } = useAuthorization();
   const [searchValue, setSearchValue] = useState("");
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
-  const canCreateCarrier = canAccessRequirement(ACCESS_REQUIREMENTS.createCarrier);
-  const canUpdateCarrier = canAccessRequirement(ACCESS_REQUIREMENTS.updateCarrier);
-  const canDeleteCarrier = canAccessRequirement(ACCESS_REQUIREMENTS.deleteCarrier);
-  const canToggleCarrier = canAccessRequirement(ACCESS_REQUIREMENTS.toggleCarrierActive);
+  const canCreateCarrier = canAccessRequirement(AccessPolicyEnum.CREATE_CARRIER);
+  const canUpdateCarrier = canAccessRequirement(AccessPolicyEnum.UPDATE_CARRIER);
+  const canDeleteCarrier = canAccessRequirement(AccessPolicyEnum.DELETE_CARRIER);
+  const canToggleCarrier = canAccessRequirement(AccessPolicyEnum.TOGGLE_CARRIER_ACTIVE);
 
   useEffect(() => {
     resetPagination();

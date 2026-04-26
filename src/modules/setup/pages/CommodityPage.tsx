@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
-import { AppIconType, ICommodity, ITableColumns } from "interfaces";
+import { PageLinks } from "constant";
+import { AccessPolicyEnum, AppIconType, ICommodity, ITableColumns } from "interfaces";
 import { CommodityContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -18,10 +18,10 @@ function CommodityPage() {
   const navigate = useNavigate();
   const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
-  const canCreateCommodity = canAccessRequirement(ACCESS_REQUIREMENTS.createCommodity);
-  const canUpdateCommodity = canAccessRequirement(ACCESS_REQUIREMENTS.updateCommodity);
-  const canDeleteCommodity = canAccessRequirement(ACCESS_REQUIREMENTS.deleteCommodity);
-  const canToggleCommodity = canAccessRequirement(ACCESS_REQUIREMENTS.toggleCommodityActive);
+  const canCreateCommodity = canAccessRequirement(AccessPolicyEnum.CREATE_COMMODITY);
+  const canUpdateCommodity = canAccessRequirement(AccessPolicyEnum.UPDATE_COMMODITY);
+  const canDeleteCommodity = canAccessRequirement(AccessPolicyEnum.DELETE_COMMODITY);
+  const canToggleCommodity = canAccessRequirement(AccessPolicyEnum.TOGGLE_COMMODITY_ACTIVE);
 
   useEffect(() => {
     resetPagination();

@@ -8,7 +8,13 @@ import {
   PageTemplate,
   UserProfileCard,
 } from "components";
-import { AppIconType, GeneralStatusEnum, ITableColumns, IWalletRefund } from "interfaces";
+import {
+  AccessPolicyEnum,
+  AppIconType,
+  GeneralStatusEnum,
+  ITableColumns,
+  IWalletRefund,
+} from "interfaces";
 import moment from "moment";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
@@ -16,7 +22,7 @@ import { RefundContext } from "context";
 import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { Popover } from "antd";
 
 function RefundPage() {
@@ -37,8 +43,8 @@ function RefundPage() {
   const navigate = useNavigate();
   const { goToActivityDetails } = useQueryParams();
   const InfoIcon = getIconsHandler(AppIconType.INFO);
-  const canApproveRefund = canAccessRequirement(ACCESS_REQUIREMENTS.approveRefund);
-  const canRejectRefund = canAccessRequirement(ACCESS_REQUIREMENTS.rejectRefund);
+  const canApproveRefund = canAccessRequirement(AccessPolicyEnum.APPROVE_REFUND);
+  const canRejectRefund = canAccessRequirement(AccessPolicyEnum.REJECT_REFUND);
   const canManageRefund = canApproveRefund || canRejectRefund;
 
   const TableColumns: ITableColumns<IWalletRefund>[] = [

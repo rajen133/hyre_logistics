@@ -1,7 +1,13 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
-import { AppIconType, CouponDiscountTypeEnum, ICoupon, ITableColumns } from "interfaces";
+import { PageLinks } from "constant";
+import {
+  AccessPolicyEnum,
+  AppIconType,
+  CouponDiscountTypeEnum,
+  ICoupon,
+  ITableColumns,
+} from "interfaces";
 import { CouponContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -14,10 +20,10 @@ function CouponPage() {
   const navigate = useNavigate();
   const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
-  const canCreateCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.createCoupon);
-  const canUpdateCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.updateCoupon);
-  const canDeleteCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.deleteCoupon);
-  const canToggleCoupon = canAccessRequirement(ACCESS_REQUIREMENTS.toggleCouponActive);
+  const canCreateCoupon = canAccessRequirement(AccessPolicyEnum.CREATE_COUPON);
+  const canUpdateCoupon = canAccessRequirement(AccessPolicyEnum.UPDATE_COUPON);
+  const canDeleteCoupon = canAccessRequirement(AccessPolicyEnum.DELETE_COUPON);
+  const canToggleCoupon = canAccessRequirement(AccessPolicyEnum.TOGGLE_COUPON_ACTIVE);
 
   useEffect(() => {
     resetPagination();

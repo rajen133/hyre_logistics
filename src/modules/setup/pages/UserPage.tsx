@@ -7,11 +7,18 @@ import {
   MyMoreOption,
   MyConfirm,
 } from "components";
-import { IAdminUser, ITableColumns, AppIconType, QueryNames, UserType } from "interfaces";
+import {
+  AccessPolicyEnum,
+  IAdminUser,
+  ITableColumns,
+  AppIconType,
+  QueryNames,
+  UserType,
+} from "interfaces";
 import { UserContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 
-import { ACCESS_REQUIREMENTS, ApiUrl, PageLinks } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
 import { Input } from "antd";
 import { Api } from "services";
@@ -24,10 +31,10 @@ function UserPage() {
   const { currentRole, isVendor, canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const [search, setSearch] = useState("");
-  const canReadUsers = canAccessRequirement(ACCESS_REQUIREMENTS.userManagement);
-  const canCreateUser = canAccessRequirement(ACCESS_REQUIREMENTS.createUser);
-  const canManageUsers = canAccessRequirement(ACCESS_REQUIREMENTS.manageUsers);
-  const canToggleUserActive = canAccessRequirement(ACCESS_REQUIREMENTS.toggleUserActive);
+  const canReadUsers = canAccessRequirement(AccessPolicyEnum.USER_MANAGEMENT);
+  const canCreateUser = canAccessRequirement(AccessPolicyEnum.CREATE_USER);
+  const canManageUsers = canAccessRequirement(AccessPolicyEnum.MANAGE_USERS);
+  const canToggleUserActive = canAccessRequirement(AccessPolicyEnum.TOGGLE_USER_ACTIVE);
 
   useEffect(() => {
     resetPagination();

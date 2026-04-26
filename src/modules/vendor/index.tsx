@@ -8,8 +8,7 @@ import {
   ViewCourierRatePage,
 } from "./pages";
 import ContextProvider from "./context";
-import { ACCESS_REQUIREMENTS } from "constant";
-import { ParamsNames } from "interfaces";
+import { AccessPolicyEnum, ParamsNames } from "interfaces";
 import { CanAccessPage } from "components";
 
 function Index() {
@@ -18,7 +17,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.vendorManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.VENDOR_MANAGEMENT}>
             <VendorPage />
           </CanAccessPage>
         }
@@ -26,7 +25,7 @@ function Index() {
       <Route
         path={"create"}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.vendorManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.VENDOR_MANAGEMENT}>
             <EditVendorPage />
           </CanAccessPage>
         }
@@ -34,7 +33,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsNames.ID}`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.vendorManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.VENDOR_MANAGEMENT}>
             <EditVendorPage />
           </CanAccessPage>
         }
@@ -42,7 +41,7 @@ function Index() {
       <Route
         path={`courier-rate`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.courierRate}>
+          <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
             <ViewCourierRatePage />
           </CanAccessPage>
         }
@@ -50,7 +49,7 @@ function Index() {
       <Route
         path={`courier-rate/edit`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.courierRate}>
+          <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
             <EditCourierRatePage />
           </CanAccessPage>
         }
@@ -58,7 +57,7 @@ function Index() {
       <Route
         path={`courier-rate/validity-alert`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.courierRate}>
+          <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
             <CourierRateValidityAlertPage />
           </CanAccessPage>
         }

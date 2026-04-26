@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
-import { AppIconType, IDeliveryType, ITableColumns } from "interfaces";
+import { PageLinks } from "constant";
+import { AccessPolicyEnum, AppIconType, IDeliveryType, ITableColumns } from "interfaces";
 import { DeliveryTypeContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -13,10 +13,10 @@ function DeliveryTypePage() {
   const navigate = useNavigate();
   const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
-  const canCreateDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.createDeliveryType);
-  const canUpdateDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.updateDeliveryType);
-  const canDeleteDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.deleteDeliveryType);
-  const canToggleDeliveryType = canAccessRequirement(ACCESS_REQUIREMENTS.toggleDeliveryTypeActive);
+  const canCreateDeliveryType = canAccessRequirement(AccessPolicyEnum.CREATE_DELIVERY_TYPE);
+  const canUpdateDeliveryType = canAccessRequirement(AccessPolicyEnum.UPDATE_DELIVERY_TYPE);
+  const canDeleteDeliveryType = canAccessRequirement(AccessPolicyEnum.DELETE_DELIVERY_TYPE);
+  const canToggleDeliveryType = canAccessRequirement(AccessPolicyEnum.TOGGLE_DELIVERY_TYPE_ACTIVE);
 
   useEffect(() => {
     resetPagination();

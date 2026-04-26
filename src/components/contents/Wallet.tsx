@@ -1,10 +1,10 @@
 import React, { useContext, useEffect } from "react";
-import { AppIconType, IWallet, WalletOwnerTypeEnum } from "interfaces";
+import { AccessPolicyEnum, AppIconType, IWallet, WalletOwnerTypeEnum } from "interfaces";
 import { commaSeparator, getIconsHandler } from "utils";
 import moment from "moment";
 import WalletBG from "assets/walletbg.jpg";
 import { useNavigate } from "react-router-dom";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { useApiManager, useAuthorization } from "hooks";
 import { useAppContext, WalletContext } from "context";
 import { MyButton } from "components";
@@ -38,8 +38,8 @@ function Wallet({
     useApiManager();
 
   const walletDetails = ownerId ? customerWalletDetails : wallet;
-  const canReadWallet = canAccessRequirement(ACCESS_REQUIREMENTS.readWallet);
-  const canReadTransactions = canAccessRequirement(ACCESS_REQUIREMENTS.walletTransactions);
+  const canReadWallet = canAccessRequirement(AccessPolicyEnum.READ_WALLET);
+  const canReadTransactions = canAccessRequirement(AccessPolicyEnum.WALLET_TRANSACTIONS);
 
   useEffect(() => {
     (async () => {

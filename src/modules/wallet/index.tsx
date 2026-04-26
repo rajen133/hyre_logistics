@@ -1,6 +1,5 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ACCESS_REQUIREMENTS } from "constant";
 import {
   PaymentStatusPage,
   RefundPage,
@@ -9,7 +8,7 @@ import {
   WithdrawRequestDetailsPage,
   WithdrawRequestPage,
 } from "./pages";
-import { ParamsNames } from "interfaces";
+import { AccessPolicyEnum, ParamsNames } from "interfaces";
 import { CanAccessPage, PageTransition } from "components";
 
 function Index() {
@@ -19,7 +18,7 @@ function Index() {
         path={"transactions"}
         element={
           <PageTransition>
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.walletTransactions}>
+            <CanAccessPage requirement={AccessPolicyEnum.WALLET_TRANSACTIONS}>
               <TransactionPage />
             </CanAccessPage>
           </PageTransition>
@@ -29,7 +28,7 @@ function Index() {
         path={`transactions/details/:${ParamsNames.ID}`}
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.walletTransactions}>
+            <CanAccessPage requirement={AccessPolicyEnum.WALLET_TRANSACTIONS}>
               <TransactionDetailsPage />
             </CanAccessPage>
           </PageTransition>
@@ -40,7 +39,7 @@ function Index() {
         path={`withdraw-requests`}
         element={
           <PageTransition>
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.withdrawRequests}>
+            <CanAccessPage requirement={AccessPolicyEnum.WITHDRAW_REQUESTS}>
               <WithdrawRequestPage />
             </CanAccessPage>
           </PageTransition>
@@ -50,7 +49,7 @@ function Index() {
         path={`withdraw-requests/details/:${ParamsNames.ID}`}
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.withdrawRequests}>
+            <CanAccessPage requirement={AccessPolicyEnum.WITHDRAW_REQUESTS}>
               <WithdrawRequestDetailsPage />
             </CanAccessPage>
           </PageTransition>
@@ -60,7 +59,7 @@ function Index() {
         path={`refunds`}
         element={
           <PageTransition>
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.refunds}>
+            <CanAccessPage requirement={AccessPolicyEnum.REFUNDS}>
               <RefundPage />
             </CanAccessPage>
           </PageTransition>

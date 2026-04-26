@@ -1,7 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
-import { AppIconType, IBadge, ITableColumns } from "interfaces";
+import { PageLinks } from "constant";
+import { AccessPolicyEnum, AppIconType, IBadge, ITableColumns } from "interfaces";
 import { BadgeContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -13,10 +13,10 @@ function BadgePage() {
   const navigate = useNavigate();
   const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
-  const canCreateBadge = canAccessRequirement(ACCESS_REQUIREMENTS.createBadge);
-  const canUpdateBadge = canAccessRequirement(ACCESS_REQUIREMENTS.updateBadge);
-  const canDeleteBadge = canAccessRequirement(ACCESS_REQUIREMENTS.deleteBadge);
-  const canToggleBadge = canAccessRequirement(ACCESS_REQUIREMENTS.toggleBadgeActive);
+  const canCreateBadge = canAccessRequirement(AccessPolicyEnum.CREATE_BADGE);
+  const canUpdateBadge = canAccessRequirement(AccessPolicyEnum.UPDATE_BADGE);
+  const canDeleteBadge = canAccessRequirement(AccessPolicyEnum.DELETE_BADGE);
+  const canToggleBadge = canAccessRequirement(AccessPolicyEnum.TOGGLE_BADGE_ACTIVE);
 
   useEffect(() => {
     resetPagination();

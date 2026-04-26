@@ -9,12 +9,13 @@ import {
   UserType,
 } from "interfaces";
 import { MyConfirm, MyModal, MyMoreOption, MyTable, MyButton } from "components";
-import { ACCESS_REQUIREMENTS, ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
+import { ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
 import { Api } from "services";
 import { RoleContext } from "modules/setup/context";
 import { useAuthorization, usePaginationQuery, useSearchQuery } from "hooks";
 import { useLocation, useNavigate } from "react-router-dom";
 import RoleEditorForm, { RoleManagementScope, getRoleFormInitialValues } from "./RoleEditorForm";
+import { AccessPolicyEnum } from "interfaces";
 
 function RoleEditorModal({
   openRole,
@@ -93,12 +94,12 @@ export default function RoleManagementPanel({
   const [permissionDefinitions, setPermissionDefinitions] = useState<IPermissionDefinition[]>([]);
 
   const isTemplateScope = scope === "template";
-  const canCreateRole = canAccessRequirement(ACCESS_REQUIREMENTS.createRole);
-  const canUpdateRole = canAccessRequirement(ACCESS_REQUIREMENTS.updateRole);
-  const canReadRoleDetail = canAccessRequirement(ACCESS_REQUIREMENTS.readRoleDetail);
-  const canDeleteRole = canAccessRequirement(ACCESS_REQUIREMENTS.deleteRole);
-  const canPublishRoleTemplate = canAccessRequirement(ACCESS_REQUIREMENTS.publishRoleTemplate);
-  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
+  const canCreateRole = canAccessRequirement(AccessPolicyEnum.CREATE_ROLE);
+  const canUpdateRole = canAccessRequirement(AccessPolicyEnum.UPDATE_ROLE);
+  const canReadRoleDetail = canAccessRequirement(AccessPolicyEnum.READ_ROLE_DETAIL);
+  const canDeleteRole = canAccessRequirement(AccessPolicyEnum.DELETE_ROLE);
+  const canPublishRoleTemplate = canAccessRequirement(AccessPolicyEnum.PUBLISH_ROLE_TEMPLATE);
+  const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
 
   const fetchRoles = async (nextPage = page, nextPageSize = pageSize, nextSearch = searchValue) => {
     if (!canReadRoles) return;

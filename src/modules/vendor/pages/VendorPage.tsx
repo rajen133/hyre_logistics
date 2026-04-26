@@ -10,6 +10,7 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 import {
+  AccessPolicyEnum,
   AppIconType,
   ITableColumns,
   IVendor,
@@ -21,7 +22,7 @@ import { VendorContext } from "context";
 import { useAuthorization, usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
-import { ACCESS_REQUIREMENTS, PAGE_SIZE_OPTIONS } from "constant";
+import { PAGE_SIZE_OPTIONS } from "constant";
 
 function VendorPage() {
   const SLUG_REGEX = /^[a-z][a-z0-9-]{2,9}$/;
@@ -42,12 +43,12 @@ function VendorPage() {
   });
   const [domainVendor, setDomainVendor] = useState<IVendor | null>(null);
   const [domainSlug, setDomainSlug] = useState("");
-  const canCreateVendor = canAccessRequirement(ACCESS_REQUIREMENTS.createVendor);
-  const canReadVendorDetail = canAccessRequirement(ACCESS_REQUIREMENTS.readVendorDetail);
-  const canUpdateVendor = canAccessRequirement(ACCESS_REQUIREMENTS.updateVendor);
-  const canDeleteVendor = canAccessRequirement(ACCESS_REQUIREMENTS.deleteVendor);
-  const canToggleVendor = canAccessRequirement(ACCESS_REQUIREMENTS.toggleVendorActive);
-  const canManageVendorDomain = canAccessRequirement(ACCESS_REQUIREMENTS.manageVendorDomain);
+  const canCreateVendor = canAccessRequirement(AccessPolicyEnum.CREATE_VENDOR);
+  const canReadVendorDetail = canAccessRequirement(AccessPolicyEnum.READ_VENDOR_DETAIL);
+  const canUpdateVendor = canAccessRequirement(AccessPolicyEnum.UPDATE_VENDOR);
+  const canDeleteVendor = canAccessRequirement(AccessPolicyEnum.DELETE_VENDOR);
+  const canToggleVendor = canAccessRequirement(AccessPolicyEnum.TOGGLE_VENDOR_ACTIVE);
+  const canManageVendorDomain = canAccessRequirement(AccessPolicyEnum.MANAGE_VENDOR_DOMAIN);
 
   const loginLinkPreview = useMemo(() => {
     const slug = domainSlug.trim().toLowerCase();

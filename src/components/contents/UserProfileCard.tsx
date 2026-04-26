@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { Rate } from "antd";
 import { UserIconPlaceholder } from "components";
 import ViewFile from "./ViewFile";
-import { UserType } from "interfaces";
+import { AccessPolicyEnum, UserType } from "interfaces";
 import { useAppContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 
 export default function UserProfileCard({
   name,
@@ -35,8 +35,8 @@ export default function UserProfileCard({
   const isLinkable =
     !!link?.userId &&
     (link?.type === UserType.USER
-      ? canAccessRequirement(ACCESS_REQUIREMENTS.customers)
-      : canAccessRequirement(ACCESS_REQUIREMENTS.readVendorDetail));
+      ? canAccessRequirement(AccessPolicyEnum.CUSTOMERS)
+      : canAccessRequirement(AccessPolicyEnum.READ_VENDOR_DETAIL));
   const { goToWithReturnUrl } = useQueryParams();
   return (
     <div className=" flex items-center space-x-3">

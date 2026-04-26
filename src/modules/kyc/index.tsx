@@ -1,8 +1,7 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { ACCESS_REQUIREMENTS } from "constant";
 import { EditKycPage, KYCDetailsPage, KYCPage, MyKycPage } from "./pages";
-import { ParamsNames } from "interfaces";
+import { AccessPolicyEnum, ParamsNames } from "interfaces";
 import { CanAccessPage, PageTransition } from "components";
 
 function Index() {
@@ -11,7 +10,7 @@ function Index() {
       <Route
         path={""}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.kycManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
             <KYCPage />
           </CanAccessPage>
         }
@@ -19,7 +18,7 @@ function Index() {
         <Route
           path={``}
           element={
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.kycManagement}>
+            <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
               <KYCDetailsPage />
             </CanAccessPage>
           }
@@ -28,7 +27,7 @@ function Index() {
       <Route
         path={`details/:${ParamsNames.ID}`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.kycManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
             <KYCDetailsPage />
           </CanAccessPage>
         }
@@ -37,7 +36,7 @@ function Index() {
         path={"my"}
         element={
           <PageTransition>
-            <CanAccessPage requirement={ACCESS_REQUIREMENTS.myKyc}>
+            <CanAccessPage requirement={AccessPolicyEnum.MY_KYC}>
               <MyKycPage />
             </CanAccessPage>
           </PageTransition>
@@ -46,7 +45,7 @@ function Index() {
       <Route
         path={"edit"}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.myKyc}>
+          <CanAccessPage requirement={AccessPolicyEnum.MY_KYC}>
             <EditKycPage />
           </CanAccessPage>
         }
@@ -54,7 +53,7 @@ function Index() {
       <Route
         path={`edit/:${ParamsNames.ID}`}
         element={
-          <CanAccessPage requirement={ACCESS_REQUIREMENTS.kycManagement}>
+          <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
             <EditKycPage />
           </CanAccessPage>
         }

@@ -1,12 +1,12 @@
 import React, { useContext, useEffect, useState } from "react";
 import { MyButton, MyFormSubmitButton, MyInput, MyModal, Wallet } from "components";
-import { AppIconType, IWithdrawAccount, WithdrawMethodEnum } from "interfaces";
+import { AccessPolicyEnum, AppIconType, IWithdrawAccount, WithdrawMethodEnum } from "interfaces";
 import { Form, Formik } from "formik";
 import { WalletContext, WithdrawContext } from "context";
 import * as yup from "yup";
 import { Alert } from "antd";
 import { useNavigate } from "react-router-dom";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { useAuthorization } from "hooks";
 
 function WithdrawRequestComponent() {
@@ -16,8 +16,8 @@ function WithdrawRequestComponent() {
     useContext(WithdrawContext);
   const { getMyWalletHandler, myWallet } = useContext(WalletContext);
   const navigate = useNavigate();
-  const canRequestWithdraw = canAccessRequirement(ACCESS_REQUIREMENTS.requestWithdraw);
-  const canViewWithdrawRequests = canAccessRequirement(ACCESS_REQUIREMENTS.withdrawRequests);
+  const canRequestWithdraw = canAccessRequirement(AccessPolicyEnum.REQUEST_WITHDRAW);
+  const canViewWithdrawRequests = canAccessRequirement(AccessPolicyEnum.WITHDRAW_REQUESTS);
 
   if (!canRequestWithdraw) {
     return null;

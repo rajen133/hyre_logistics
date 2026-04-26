@@ -21,11 +21,11 @@ import {
   MyTable,
   UserProfileCard,
 } from "components";
-import { ACCESS_REQUIREMENTS } from "constant";
 import { Api } from "services";
 import { ApiUrl } from "constant";
 import { UserContext } from "modules/setup/context";
 import { useAuthorization } from "hooks";
+import { AccessPolicyEnum } from "interfaces";
 
 const userValidationSchema = yup.object().shape({
   name: yup.object({
@@ -110,11 +110,11 @@ export default function VendorUsersPanel({
   const [openUser, setOpenUser] = useState<IAdminUser | null>(null);
   const [editorVisible, setEditorVisible] = useState(false);
   const [roles, setRoles] = useState<IRole[]>([]);
-  const canCreateUser = canAccessRequirement(ACCESS_REQUIREMENTS.createUser);
-  const canManageUsers = canAccessRequirement(ACCESS_REQUIREMENTS.manageUsers);
-  const canToggleUserActive = canAccessRequirement(ACCESS_REQUIREMENTS.toggleUserActive);
-  const canReadUsers = canAccessRequirement(ACCESS_REQUIREMENTS.userManagement);
-  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
+  const canCreateUser = canAccessRequirement(AccessPolicyEnum.CREATE_USER);
+  const canManageUsers = canAccessRequirement(AccessPolicyEnum.MANAGE_USERS);
+  const canToggleUserActive = canAccessRequirement(AccessPolicyEnum.TOGGLE_USER_ACTIVE);
+  const canReadUsers = canAccessRequirement(AccessPolicyEnum.USER_MANAGEMENT);
+  const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
 
   const roleOptions = useMemo<ISelectOption[]>(
     () =>

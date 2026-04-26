@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { Card } from "antd";
 import { EmptyMessageComponent, PageTemplate } from "components";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
-import { AppIconType } from "interfaces";
+import { PageLinks } from "constant";
+import { AccessPolicyEnum, AppIconType } from "interfaces";
 import { getIconsHandler } from "utils";
 import { useAuthorization } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -13,7 +13,7 @@ const apps = [
     description: "Hyre Unified Message Engine",
     path: PageLinks.hume.dashboard,
     icon: AppIconType.HUME,
-    accessRequirement: ACCESS_REQUIREMENTS.apps,
+    accessRequirement: AccessPolicyEnum.APPS,
   },
 ];
 

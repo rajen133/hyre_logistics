@@ -49,7 +49,7 @@ import RoleManagementPanel from "modules/access-control/components/RoleManagemen
 import VendorUsersPanel from "modules/access-control/components/VendorUsersPanel";
 import RoleContextProvider from "modules/setup/context/RoleContext";
 import UserContextProvider from "modules/setup/context/UserContext";
-import { ACCESS_REQUIREMENTS } from "constant";
+import { AccessPolicyEnum } from "interfaces";
 
 enum Tabs {
   "TRANSACTIONS" = "TRANSACTIONS",
@@ -89,11 +89,11 @@ function ProfilePage() {
   const { userDetails } = useAppContext();
   const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
   const isUserProfileView = userType == UserType.USER;
-  const canReadTransactions = canAccessRequirement(ACCESS_REQUIREMENTS.readTransactions);
-  const canReadOrders = canAccessRequirement(ACCESS_REQUIREMENTS.readOrders);
-  const canReadKycDetail = canAccessRequirement(ACCESS_REQUIREMENTS.readKycDetail);
-  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
-  const canReadUsers = canAccessRequirement(ACCESS_REQUIREMENTS.customers);
+  const canReadTransactions = canAccessRequirement(AccessPolicyEnum.READ_TRANSACTIONS);
+  const canReadOrders = canAccessRequirement(AccessPolicyEnum.READ_ORDERS);
+  const canReadKycDetail = canAccessRequirement(AccessPolicyEnum.READ_KYC_DETAIL);
+  const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
+  const canReadUsers = canAccessRequirement(AccessPolicyEnum.CUSTOMERS);
   const tabs = [
     {
       label: isUserProfileView ? "KYC" : "Profile",

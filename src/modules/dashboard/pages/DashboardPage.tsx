@@ -2,9 +2,9 @@ import React, { useContext, useEffect, useState } from "react";
 import { MyButton, PageTemplate, Wallet } from "components";
 import { useNavigate } from "react-router-dom";
 import { useAuthorization, useHyreAnalytics } from "hooks";
-import { AppIconType, KycStatusEnum } from "interfaces";
+import { AccessPolicyEnum, AppIconType, KycStatusEnum } from "interfaces";
 import { Progress } from "antd";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
 import {
   ActiveShipmentsSection,
@@ -24,8 +24,8 @@ function DashboardPage() {
   const { count } = useAppContext();
   const { trackCtaClicked } = useHyreAnalytics();
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const canReadNotifications = canAccessRequirement(ACCESS_REQUIREMENTS.readNotifications);
-  const canReadWallet = canAccessRequirement(ACCESS_REQUIREMENTS.readWallet);
+  const canReadNotifications = canAccessRequirement(AccessPolicyEnum.READ_NOTIFICATIONS);
+  const canReadWallet = canAccessRequirement(AccessPolicyEnum.READ_WALLET);
 
   useEffect(() => {
     const handleFullscreenChange = () => {

@@ -1,5 +1,4 @@
-import { AppIconType, INavigationItem } from "interfaces";
-import { ACCESS_REQUIREMENTS } from "./accessRequirements";
+import { AccessPolicyEnum, AppIconType, INavigationItem } from "interfaces";
 import { PageLinks } from "./PageLinks";
 
 export const NavLink: INavigationItem[] = [
@@ -14,28 +13,28 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,
     showInMenu: true,
-    accessRequirement: ACCESS_REQUIREMENTS.userOnly,
+    accessRequirement: AccessPolicyEnum.USER_ONLY,
   },
   {
     name: "Orders",
     path: PageLinks.activity.list,
     icon: AppIconType.PARCEL,
     showInMenu: true,
-    accessRequirement: ACCESS_REQUIREMENTS.orderManagement,
+    accessRequirement: AccessPolicyEnum.ORDER_MANAGEMENT,
   },
   {
     name: "New",
     path: PageLinks.setup.shipmentRequest,
     icon: AppIconType.ADD_BOX,
     showInMenu: true,
-    accessRequirement: ACCESS_REQUIREMENTS.userOnly,
+    accessRequirement: AccessPolicyEnum.USER_ONLY,
   },
   {
     name: "Support",
     path: PageLinks.support.list,
     icon: AppIconType.SUPPORT,
     showInMenu: true,
-    accessRequirement: ACCESS_REQUIREMENTS.support,
+    accessRequirement: AccessPolicyEnum.SUPPORT,
   },
 
   {
@@ -43,21 +42,21 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.WALLET,
     path: PageLinks.wallet.transaction,
     showInMenu: false,
-    accessRequirement: ACCESS_REQUIREMENTS.walletTransactions,
+    accessRequirement: AccessPolicyEnum.WALLET_TRANSACTIONS,
   },
   {
     name: "FIT",
     path: PageLinks.order.createFit,
     icon: AppIconType.ADD_BOX,
     showInMenu: true,
-    accessRequirement: ACCESS_REQUIREMENTS.fitCreate,
+    accessRequirement: AccessPolicyEnum.FIT_CREATE,
   },
   {
     name: "KYC Requests",
     path: PageLinks.kyc.list,
     icon: AppIconType.KYC,
     showInMenu: true,
-    accessRequirement: ACCESS_REQUIREMENTS.kycManagement,
+    accessRequirement: AccessPolicyEnum.KYC_MANAGEMENT,
   },
   {
     name: "More",
@@ -70,103 +69,103 @@ export const NavLink: INavigationItem[] = [
     name: "Withdraw Requests",
     path: PageLinks.wallet.withdrawRequest,
     icon: AppIconType.WITHDRAW,
-    accessRequirement: ACCESS_REQUIREMENTS.withdrawRequests,
+    accessRequirement: AccessPolicyEnum.WITHDRAW_REQUESTS,
   },
   {
     name: "Refunds",
     path: PageLinks.wallet.refund,
-    accessRequirement: ACCESS_REQUIREMENTS.refunds,
+    accessRequirement: AccessPolicyEnum.REFUNDS,
     icon: AppIconType.REFUND,
   },
 
   {
     name: "Manage Courier Rate",
     path: PageLinks.vendor.courierRate,
-    accessRequirement: ACCESS_REQUIREMENTS.courierRate,
+    accessRequirement: AccessPolicyEnum.COURIER_RATE,
     icon: AppIconType.COURIER_RATE,
   },
   {
     name: "Manage Roles",
     path: PageLinks.setup.roles,
-    accessRequirement: ACCESS_REQUIREMENTS.roleManagement,
+    accessRequirement: AccessPolicyEnum.ROLE_MANAGEMENT,
     icon: AppIconType.CUSTOMER,
   },
   {
     name: "Manage Users",
     path: PageLinks.setup.users,
-    accessRequirement: ACCESS_REQUIREMENTS.userManagement,
+    accessRequirement: AccessPolicyEnum.USER_MANAGEMENT,
     icon: AppIconType.CUSTOMER,
   },
   {
     name: "System Settings",
     path: PageLinks.setup.setting,
-    accessRequirement: ACCESS_REQUIREMENTS.systemSettings,
+    accessRequirement: AccessPolicyEnum.SYSTEM_SETTINGS,
     icon: AppIconType.SETTING,
   },
   {
     name: "Manage Vendor",
     path: PageLinks.vendor.list,
-    accessRequirement: ACCESS_REQUIREMENTS.vendorManagement,
+    accessRequirement: AccessPolicyEnum.VENDOR_MANAGEMENT,
     icon: AppIconType.VENDOR,
   },
   {
     name: "Manage Customers",
     path: PageLinks.setup.customers,
-    accessRequirement: ACCESS_REQUIREMENTS.customers,
+    accessRequirement: AccessPolicyEnum.CUSTOMERS,
     icon: AppIconType.CUSTOMER,
   },
   {
     name: "Coupon",
     path: PageLinks.coupon.list,
-    accessRequirement: ACCESS_REQUIREMENTS.coupon,
+    accessRequirement: AccessPolicyEnum.COUPON,
     icon: AppIconType.COUPON,
   },
   {
     name: "Delivery Type",
     path: PageLinks.deliveryType.list,
-    accessRequirement: ACCESS_REQUIREMENTS.deliveryType,
+    accessRequirement: AccessPolicyEnum.DELIVERY_TYPE,
     icon: AppIconType.DELIVERY_TYPE,
   },
   {
     name: "Badge",
     path: PageLinks.badge.list,
-    accessRequirement: ACCESS_REQUIREMENTS.badge,
+    accessRequirement: AccessPolicyEnum.BADGE,
     icon: AppIconType.BADGE,
   },
   {
     name: "Manage Carrier",
     path: PageLinks.carrier.list,
-    accessRequirement: ACCESS_REQUIREMENTS.carrier,
+    accessRequirement: AccessPolicyEnum.CARRIER,
     icon: AppIconType.LOGISTICS,
   },
   {
     name: "Commodity",
     path: PageLinks.commodity.list,
-    accessRequirement: ACCESS_REQUIREMENTS.commodity,
+    accessRequirement: AccessPolicyEnum.COMMODITY,
     icon: AppIconType.COMMODITY,
   },
   {
     name: "Service Zone",
     path: PageLinks.deliveryLocation.list,
-    accessRequirement: ACCESS_REQUIREMENTS.serviceZone,
+    accessRequirement: AccessPolicyEnum.SERVICE_ZONE,
     icon: AppIconType.LOCATION,
   },
   {
     name: "Restricted Groups",
     path: PageLinks.restrictedGroups.list,
-    accessRequirement: ACCESS_REQUIREMENTS.restrictedGroup,
+    accessRequirement: AccessPolicyEnum.RESTRICTED_GROUP,
     icon: AppIconType.CONFIGURE,
   },
   {
     name: "My KYC",
     path: PageLinks.kyc.my,
     icon: AppIconType.KYC,
-    accessRequirement: ACCESS_REQUIREMENTS.myKyc,
+    accessRequirement: AccessPolicyEnum.MY_KYC,
   },
   {
     name: "Refer Friend",
     path: PageLinks.referral.list,
-    accessRequirement: ACCESS_REQUIREMENTS.referralUser,
+    accessRequirement: AccessPolicyEnum.REFERRAL_USER,
     icon: AppIconType.REFERRAL,
   },
   {
@@ -174,6 +173,6 @@ export const NavLink: INavigationItem[] = [
     path: PageLinks.apps.root,
     icon: AppIconType.APPS,
     showInMenu: false,
-    accessRequirement: ACCESS_REQUIREMENTS.apps,
+    accessRequirement: AccessPolicyEnum.APPS,
   },
 ];

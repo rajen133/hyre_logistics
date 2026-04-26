@@ -1,9 +1,10 @@
 import React from "react";
 import { Navigate, Route } from "react-router-dom";
-import { ACCESS_REQUIREMENTS, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { CanAccessPage, PageTransition } from "components";
 import HumeLayout from "./components/HumeLayout";
 import { lazy } from "react";
+import { AccessPolicyEnum } from "interfaces";
 
 const CampaignCreatePage = lazy(() => import("./pages/CampaignCreatePage"));
 const CampaignListPage = lazy(() => import("./pages/CampaignListPage"));
@@ -28,7 +29,7 @@ function Index() {
     <Route
       path="apps/hume"
       element={
-        <CanAccessPage requirement={ACCESS_REQUIREMENTS.apps}>
+        <CanAccessPage requirement={AccessPolicyEnum.APPS}>
           <HumeLayout />
         </CanAccessPage>
       }

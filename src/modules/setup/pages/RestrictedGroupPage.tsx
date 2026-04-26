@@ -22,10 +22,10 @@ import {
   ITableColumns,
   QueryNames,
 } from "interfaces";
-import { ACCESS_REQUIREMENTS } from "constant";
 import { RestrictedGroupContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { getIconsHandler } from "utils";
+import { AccessPolicyEnum } from "interfaces";
 
 function RestrictedGroupPage() {
   const {
@@ -74,10 +74,10 @@ function RestrictedGroupPage() {
   const ManageIcon = getIconsHandler(AppIconType.CONFIGURE);
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const DeleteIcon = getIconsHandler(AppIconType.DELETE);
-  const canCreateGroup = canAccessRequirement(ACCESS_REQUIREMENTS.createRestrictedGroup);
-  const canUpdateGroup = canAccessRequirement(ACCESS_REQUIREMENTS.updateRestrictedGroup);
-  const canDeleteGroup = canAccessRequirement(ACCESS_REQUIREMENTS.deleteRestrictedGroup);
-  const canManageItems = canAccessRequirement(ACCESS_REQUIREMENTS.manageRestrictedItems);
+  const canCreateGroup = canAccessRequirement(AccessPolicyEnum.CREATE_RESTRICTED_GROUP);
+  const canUpdateGroup = canAccessRequirement(AccessPolicyEnum.UPDATE_RESTRICTED_GROUP);
+  const canDeleteGroup = canAccessRequirement(AccessPolicyEnum.DELETE_RESTRICTED_GROUP);
+  const canManageItems = canAccessRequirement(AccessPolicyEnum.MANAGE_RESTRICTED_ITEMS);
 
   const fetchHandler = async (page = 1, search = searchValue, nextPageSize: number = pageSize) => {
     await getListHandler({

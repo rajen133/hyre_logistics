@@ -1,8 +1,8 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Alert } from "antd";
 import { PageTemplate } from "components";
-import { ACCESS_REQUIREMENTS, ApiUrl, PageLinks } from "constant";
-import { QueryNames, UserType, IPermissionDefinition, IRole } from "interfaces";
+import { ApiUrl, PageLinks } from "constant";
+import { AccessPolicyEnum, QueryNames, UserType, IPermissionDefinition, IRole } from "interfaces";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Api } from "services";
 import { useAuthorization } from "hooks";
@@ -42,7 +42,7 @@ function RoleEditorPage() {
   const service = getValidService(searchParams.get("service"), scope);
   const vendorId = searchParams.get("vendorID") || undefined;
   const returnUrl = searchParams.get(QueryNames.RETURN_URL) || PageLinks.setup.roles;
-  const canReadRoles = canAccessRequirement(ACCESS_REQUIREMENTS.readRoles);
+  const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
 
   const pageMeta = useMemo(() => {
     if (scope === "template") {

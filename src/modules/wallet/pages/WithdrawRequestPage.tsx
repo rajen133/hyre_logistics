@@ -24,7 +24,7 @@ import { WithdrawContext } from "context";
 import { capitalizeFirstLetter, commaSeparator, StatusColor } from "utils";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
-import { ACCESS_REQUIREMENTS } from "constant";
+import { AccessPolicyEnum } from "interfaces";
 
 function WithdrawRequestPage() {
   const { isLoading, lists, getListHandler } = useContext(WithdrawContext);
@@ -46,8 +46,8 @@ function WithdrawRequestPage() {
     });
   };
   const { canAccessRequirement } = useAuthorization();
-  const canApproveWithdraw = canAccessRequirement(ACCESS_REQUIREMENTS.approveWithdraw);
-  const canRejectWithdraw = canAccessRequirement(ACCESS_REQUIREMENTS.rejectWithdraw);
+  const canApproveWithdraw = canAccessRequirement(AccessPolicyEnum.APPROVE_WITHDRAW);
+  const canRejectWithdraw = canAccessRequirement(AccessPolicyEnum.REJECT_WITHDRAW);
   const canManageWithdraw = canApproveWithdraw || canRejectWithdraw;
   useEffect(() => {
     (async () => {
