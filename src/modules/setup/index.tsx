@@ -150,7 +150,7 @@ function Index() {
       <Route
         path={`customers`}
         element={
-          <CanAccessPage requirement={AccessPolicyEnum.CUSTOMERS}>
+          <CanAccessPage requirement={AccessPolicyEnum.CUSTOMER_MANAGEMENT}>
             <CustomerPage />
           </CanAccessPage>
         }

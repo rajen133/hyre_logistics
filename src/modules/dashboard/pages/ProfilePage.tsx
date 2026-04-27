@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   MyButton,
+  CanAccessPage,
   MySegmented,
   MyTable,
   PageTemplate,
@@ -20,7 +21,6 @@ import {
   TransactionContext,
   VendorContext,
 } from "context";
-import { useAppContext } from "context/AppContext";
 import { useParams, useSearchParams } from "react-router-dom";
 import {
   AppIconType,
@@ -66,7 +66,7 @@ function ProfilePage() {
   const id = params.ID;
   const { getResponsiveBackLink } = useQueryParams();
   const [isLoading, setLoading] = useState(false);
-  const { isAdmin, canAccessRequirement } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = (searchParams.get("tab") as Tabs) || Tabs.KYC;
   const setActiveTab = (value: Tabs) =>
@@ -86,14 +86,27 @@ function ProfilePage() {
     getListHandler: getReceivedRatingHandler,
     getGivenRatingHandler,
   } = useContext(RatingContext);
-  const { userDetails } = useAppContext();
-  const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
   const isUserProfileView = userType == UserType.USER;
-  const canReadTransactions = canAccessRequirement(AccessPolicyEnum.READ_TRANSACTIONS);
-  const canReadOrders = canAccessRequirement(AccessPolicyEnum.READ_ORDERS);
+  const profileRequirement = isUserProfileView
+    ? AccessPolicyEnum.READ_CUSTOMER_DETAIL
+    : AccessPolicyEnum.READ_VENDOR_DETAIL;
+  const canReadProfile = canAccessRequirement(profileRequirement);
+  const canReadTransactions = canAccessRequirement(
+    isUserProfileView
+      ? AccessPolicyEnum.READ_CUSTOMER_TRANSACTIONS
+      : AccessPolicyEnum.READ_VENDOR_TRANSACTIONS
+  );
+  const canReadOrders = canAccessRequirement(
+    isUserProfileView ? AccessPolicyEnum.READ_CUSTOMER_ORDERS : AccessPolicyEnum.READ_VENDOR_ORDERS
+  );
   const canReadKycDetail = canAccessRequirement(AccessPolicyEnum.READ_KYC_DETAIL);
   const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
-  const canReadUsers = canAccessRequirement(AccessPolicyEnum.CUSTOMERS);
+  const canReadUsers = canAccessRequirement(AccessPolicyEnum.USER_MANAGEMENT);
+  const canReadReviews = canAccessRequirement(
+    isUserProfileView
+      ? AccessPolicyEnum.READ_CUSTOMER_REVIEWS
+      : AccessPolicyEnum.READ_VENDOR_REVIEWS
+  );
   const tabs = [
     {
       label: isUserProfileView ? "KYC" : "Profile",
@@ -104,8 +117,8 @@ function ProfilePage() {
     { label: "Orders", key: Tabs.ORDERS, enabled: canReadOrders },
     { label: "Roles", key: Tabs.ROLES, enabled: !isUserProfileView && canReadRoles },
     { label: "Users", key: Tabs.USERS, enabled: !isUserProfileView && canReadUsers },
-    { label: "Review Received", key: Tabs.REVIEW_RECEIVED, enabled: isAdmin },
-    { label: "Review Provided", key: Tabs.REVIEW_GIVEN, enabled: isAdmin },
+    { label: "Review Received", key: Tabs.REVIEW_RECEIVED, enabled: canReadReviews },
+    { label: "Review Provided", key: Tabs.REVIEW_GIVEN, enabled: canReadReviews },
   ].filter((tab) => tab.enabled);
 
   useEffect(() => {
@@ -116,6 +129,7 @@ function ProfilePage() {
 
   useEffect(() => {
     (async () => {
+      if (!canReadProfile) return;
       const query = {
         ...(isUserProfileView ? { customerID: id } : { vendorID: id }),
         havePagination: true,
@@ -123,82 +137,87 @@ function ProfilePage() {
       setLoading(true);
       await Promise.all([
         ...(canReadOrders ? [getOrdersHandler(query)] : []),
-        ...(isAdmin ? [getAverageRatingHandler(query)] : []),
-        ...(isAdmin ? [getGivenRatingHandler(query), getReceivedRatingHandler(query)] : []),
+        ...(canReadReviews ? [getAverageRatingHandler(query)] : []),
+        ...(canReadReviews ? [getGivenRatingHandler(query), getReceivedRatingHandler(query)] : []),
         ...(isUserProfileView
-          ? canReadKycDetail
-            ? [getKYCDetails({ customerID: id }), getCustomerDetailsHandler(id)]
-            : []
+          ? [
+              getCustomerDetailsHandler(id),
+              ...(canReadKycDetail ? [getKYCDetails({ customerID: id })] : []),
+            ]
           : [getVendorDetailsHandler(id)]),
       ]);
       setLoading(false);
     })();
-  }, [userType, id, canReadOrders, canReadKycDetail, isAdmin]);
+  }, [userType, id, canReadOrders, canReadKycDetail, canReadProfile, canReadReviews]);
   return (
-    <div
-      className={
-        "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full h-auto overflow-y-scroll gap-5"
-      }
-    >
-      <PageTemplate
-        transparentPage
-        backLink={getResponsiveBackLink()}
-        title={isLoading ? "Profile" : isUserProfileView ? "User Profile" : "Vendor Profile"}
+    <CanAccessPage requirement={profileRequirement}>
+      <div
+        className={
+          "grid sm:grid-cols-[400px_auto] grid-cols-1 sm:h-full h-auto overflow-y-scroll gap-5"
+        }
       >
-        <div className={"flex flex-col gap-5 sm:h-full h-auto overflow-y-scroll"}>
-          <UserDetails
-            averageRating={averageRating?.average}
-            customerDetails={customerDetails}
-            vendorDetails={vendorDetails}
-            userType={userType}
-            id={id}
-            isLoading={isLoading}
-          />
-        </div>
-      </PageTemplate>
-      <PageTemplate>
-        <div className={"flex flex-col gap-5 sm:h-full h-auto sm:overflow-y-scroll overflow-auto"}>
-          <div className={"flex justify-center "}>
-            <MySegmented
-              activeTab={activeTab}
-              setActiveTab={(value: any) => setActiveTab(value)}
-              tabs={tabs}
+        <PageTemplate
+          transparentPage
+          backLink={getResponsiveBackLink()}
+          title={isLoading ? "Profile" : isUserProfileView ? "User Profile" : "Vendor Profile"}
+        >
+          <div className={"flex flex-col gap-5 sm:h-full h-auto overflow-y-scroll"}>
+            <UserDetails
+              averageRating={averageRating?.average}
+              customerDetails={customerDetails}
+              vendorDetails={vendorDetails}
+              userType={userType}
+              id={id}
+              isLoading={isLoading}
             />
           </div>
-
-          {activeTab === Tabs.TRANSACTIONS && canReadTransactions ? (
-            <TransactionTab isUser={isUserProfileView} id={id} />
-          ) : activeTab === Tabs.ORDERS && canReadOrders ? (
-            <OrderTab isUser={isUserProfileView} id={id} />
-          ) : activeTab === Tabs.ROLES && canReadRoles ? (
-            <RoleContextProvider>
-              <RoleManagementPanel
-                service={UserType.INTERNATIONAL_CARGO_VENDOR}
-                scope="vendor"
-                vendorId={id}
-                emptyMessage="No vendor roles found for this workspace."
+        </PageTemplate>
+        <PageTemplate>
+          <div
+            className={"flex flex-col gap-5 sm:h-full h-auto sm:overflow-y-scroll overflow-auto"}
+          >
+            <div className={"flex justify-center "}>
+              <MySegmented
+                activeTab={activeTab}
+                setActiveTab={(value: any) => setActiveTab(value)}
+                tabs={tabs}
               />
-            </RoleContextProvider>
-          ) : activeTab === Tabs.USERS && canReadUsers ? (
-            <UserContextProvider>
-              <VendorUsersPanel vendorId={id || ""} />
-            </UserContextProvider>
-          ) : activeTab === Tabs.KYC ? (
-            <KYCTab
-              vendorDetails={vendorDetails}
-              isUser={isUserProfileView}
-              kycDetails={kycDetails}
-            />
-          ) : (
-            <RatingTab
-              showGivenRating={activeTab == Tabs.REVIEW_GIVEN}
-              isUser={isUserProfileView}
-              id={id}
-            />
-          )}
-        </div>
-      </PageTemplate>
-    </div>
+            </div>
+
+            {activeTab === Tabs.TRANSACTIONS && canReadTransactions ? (
+              <TransactionTab isUser={isUserProfileView} id={id} />
+            ) : activeTab === Tabs.ORDERS && canReadOrders ? (
+              <OrderTab isUser={isUserProfileView} id={id} />
+            ) : activeTab === Tabs.ROLES && canReadRoles ? (
+              <RoleContextProvider>
+                <RoleManagementPanel
+                  service={UserType.INTERNATIONAL_CARGO_VENDOR}
+                  scope="vendor"
+                  vendorId={id}
+                  emptyMessage="No vendor roles found for this workspace."
+                />
+              </RoleContextProvider>
+            ) : activeTab === Tabs.USERS && canReadUsers ? (
+              <UserContextProvider>
+                <VendorUsersPanel vendorId={id || ""} />
+              </UserContextProvider>
+            ) : activeTab === Tabs.KYC ? (
+              <KYCTab
+                vendorDetails={vendorDetails}
+                isUser={isUserProfileView}
+                kycDetails={kycDetails}
+              />
+            ) : (
+              <RatingTab
+                showGivenRating={activeTab == Tabs.REVIEW_GIVEN}
+                isUser={isUserProfileView}
+                id={id}
+              />
+            )}
+          </div>
+        </PageTemplate>
+      </div>
+    </CanAccessPage>
   );
 }
 

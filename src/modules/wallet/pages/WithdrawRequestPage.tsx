@@ -12,6 +12,7 @@ import {
 } from "components";
 import {
   GeneralStatusEnum,
+  IGetApiQuery,
   ITableColumns,
   IWithdraw,
   WalletOwnerTypeEnum,
@@ -37,7 +38,7 @@ interface IWithdrawActionFormValues {
 function WithdrawRequestPage() {
   const withdrawContext = useContext(WithdrawContext);
   const { isLoading, lists } = withdrawContext;
-  const getListHandlerRef = useRef((query?: unknown) => withdrawContext.getListHandler(query));
+  const getListHandlerRef = useRef((query?: IGetApiQuery) => withdrawContext.getListHandler(query));
   const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(GeneralStatusEnum.PENDING);
   const { page, pageSize, handlePaginationChange } = usePaginationQuery();
   const { getResponsiveBackLink } = useQueryParams();
@@ -47,7 +48,7 @@ function WithdrawRequestPage() {
   const canManageWithdraw = canApproveWithdraw || canRejectWithdraw;
 
   useEffect(() => {
-    getListHandlerRef.current = (query?: unknown) => withdrawContext.getListHandler(query);
+    getListHandlerRef.current = (query?: IGetApiQuery) => withdrawContext.getListHandler(query);
   }, [withdrawContext]);
 
   useEffect(() => {

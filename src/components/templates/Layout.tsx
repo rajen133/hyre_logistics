@@ -5,7 +5,7 @@ import { NavLink, PageLinks } from "constant";
 import { NavLink as RouterNavLink, useLocation, useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
 import { AppIconType, UserType } from "interfaces";
-import { Popover } from "antd";
+import { Popover, Tooltip } from "antd";
 import { NavProfileContent, ViewFile } from "components";
 
 function Index({ children }) {
@@ -66,19 +66,7 @@ function NavComponent() {
 
   if (isAuthenticating || !role) return null;
 
-  const getRoleLabel = () => {
-    switch (role) {
-      case UserType.USER:
-        return "";
-
-      case UserType.INTERNATIONAL_CARGO_VENDOR:
-        return userDetails?.vendor?.name || "Vendor";
-
-      default:
-        return "Admin";
-    }
-  };
-  const roleLabel = getRoleLabel();
+  const roleLabel = userDetails?.role?.name || "";
 
   const sidebarClasses = role === UserType.HYRE ? "bg-[#4B5563] text-[#E5E7EB]" : "bg-ash-100";
   return (
@@ -200,14 +188,17 @@ function NavComponent() {
               )}
             </div>
           </Popover>
-          <span
-            title={roleLabel}
-            className={`sm:block hidden text-[12px] ${
+          <div
+            className={`sm:flex hidden flex-col items-center text-center text-[12px] ${
               role === UserType.HYRE ? "text-[#E5E7EB]" : "text-gray-500"
             }`}
           >
-            <span className="block max-w-[72px] truncate text-center">{roleLabel}</span>
-          </span>
+            {roleLabel && (
+              <Tooltip title={roleLabel} placement="right">
+                <span className="block max-w-[72px] truncate font-medium">{roleLabel}</span>
+              </Tooltip>
+            )}
+          </div>
         </div>
       </div>
     </div>

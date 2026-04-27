@@ -124,7 +124,7 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
       {
         label: "Manage Customers",
         path: PageLinks.setup.customers,
-        accessRequirement: AccessPolicyEnum.CUSTOMERS,
+        accessRequirement: AccessPolicyEnum.CUSTOMER_MANAGEMENT,
         icon: CustomerManagementIcon,
         iconBackground: "#E0F2FE",
       },

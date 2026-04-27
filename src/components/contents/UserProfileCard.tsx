@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Rate } from "antd";
 import { UserIconPlaceholder } from "components";
 import ViewFile from "./ViewFile";
 import { AccessPolicyEnum, UserType } from "interfaces";
-import { useAppContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
 import { PageLinks } from "constant";
 
@@ -35,7 +34,7 @@ export default function UserProfileCard({
   const isLinkable =
     !!link?.userId &&
     (link?.type === UserType.USER
-      ? canAccessRequirement(AccessPolicyEnum.CUSTOMERS)
+      ? canAccessRequirement(AccessPolicyEnum.READ_CUSTOMER_DETAIL)
       : canAccessRequirement(AccessPolicyEnum.READ_VENDOR_DETAIL));
   const { goToWithReturnUrl } = useQueryParams();
   return (
