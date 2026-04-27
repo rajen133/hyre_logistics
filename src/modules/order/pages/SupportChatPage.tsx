@@ -1,11 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef } from "react";
-import {
-  AppIconType,
-  ISupportChat,
-  QueryNames,
-  SupportChatStatusEnum,
-  UserType,
-} from "interfaces";
+import { AppIconType, ISupportChat, QueryNames, SupportChatStatusEnum, UserType } from "interfaces";
 import { useSearchParams } from "react-router-dom";
 import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 
@@ -13,13 +7,7 @@ import { PageLinks } from "constant";
 import { SupportContext } from "../context";
 import moment from "moment";
 import { Form, Formik, FormikHelpers } from "formik";
-import {
-  MyButton,
-  MyInput,
-  MyMoreOption,
-  PageTemplate,
-  UserIconPlaceholder,
-} from "components";
+import { MyButton, MyInput, MyMoreOption, PageTemplate, UserIconPlaceholder } from "components";
 
 function SupportChatPage() {
   const [query] = useSearchParams();
@@ -52,7 +40,9 @@ function SupportChatPage() {
   const Name = (() => {
     if (!details) return "Support";
     return !isUser
-      ? `${details?.thread?.activity?.customer?.name?.first || ""} ${details?.thread?.activity?.customer?.name?.last || ""}`
+      ? `${details?.thread?.activity?.customer?.name?.first || ""} ${
+          details?.thread?.activity?.customer?.name?.last || ""
+        }`
       : details?.thread?.activity?.vendor?.name;
   })();
   return (
@@ -61,11 +51,7 @@ function SupportChatPage() {
       title={
         <div className={"flex items-center gap-4"}>
           <UserIconPlaceholder />
-          <span
-            className={
-              "sm:text-xl text-lg sm:w-[200px] w-[100px] truncate text-ellipsis"
-            }
-          >
+          <span className={"sm:text-xl text-lg sm:w-[200px] w-[100px] truncate text-ellipsis"}>
             {Name}
           </span>
         </div>
@@ -80,7 +66,7 @@ function SupportChatPage() {
                 goToActivityDetails(
                   isUser
                     ? details?.thread?.activity?._id
-                    : details?.thread?.activity?.courier?.order?._id,
+                    : details?.thread?.activity?.courier?.order?._id
                 )
               }
               variant={"text"}
@@ -93,30 +79,28 @@ function SupportChatPage() {
             onClick={() => fetchAPIHandler()}
             variant={"text"}
           />
-          `
-          {!isUser &&
-            details?.thread?.status === SupportChatStatusEnum.OPEN && (
-              <MyMoreOption
-                items={[
-                  SupportChatStatusEnum.OPEN,
-                  SupportChatStatusEnum.COMPLETED,
-                  SupportChatStatusEnum.BLOCKED,
-                ]
-                  ?.filter((e) => e !== details?.thread?.status)
-                  ?.map((status) => {
-                    return {
-                      label: status,
-                      onClick: async () => {
-                        await toggleVisibility(details?.thread?._id, status, {
-                          onSuccess: async () => {
-                            await fetchAPIHandler();
-                          },
-                        });
-                      },
-                    };
-                  })}
-              />
-            )}
+          {!isUser && details?.thread?.status === SupportChatStatusEnum.OPEN && (
+            <MyMoreOption
+              items={[
+                SupportChatStatusEnum.OPEN,
+                SupportChatStatusEnum.COMPLETED,
+                SupportChatStatusEnum.BLOCKED,
+              ]
+                ?.filter((e) => e !== details?.thread?.status)
+                ?.map((status) => {
+                  return {
+                    label: status,
+                    onClick: async () => {
+                      await toggleVisibility(details?.thread?._id, status, {
+                        onSuccess: async () => {
+                          await fetchAPIHandler();
+                        },
+                      });
+                    },
+                  };
+                })}
+            />
+          )}
         </div>
       }
     >
@@ -144,10 +128,7 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
     await deleteHandler(id);
   };
 
-  const onSendMessageHandler = async (
-    values: any,
-    helpers: FormikHelpers<any>,
-  ) => {
+  const onSendMessageHandler = async (values: any, helpers: FormikHelpers<any>) => {
     if (!values?.message) return;
     await editHandler(values, {
       onSuccess: async () => {
@@ -200,7 +181,9 @@ const ChatComponent = ({ details }: { details: ISupportChat }) => {
                 )}
               </div>
               <div
-                className={`text-sm ${isMyMessage ? "bg-[#1f2937] text-white" : "bg-ash-100 text-black"}   p-2 px-4 max-w-[400px] rounded-2xl`}
+                className={`text-sm ${
+                  isMyMessage ? "bg-[#1f2937] text-white" : "bg-ash-100 text-black"
+                }   p-2 px-4 max-w-[400px] rounded-2xl`}
               >
                 {msg.message}
               </div>

@@ -42,7 +42,7 @@ function RoleEditorPage() {
   const params = useParams();
   const [searchParams] = useSearchParams();
   const api = useMemo(() => Api(), []);
-  const { canAccessRequirement } = useAuthorization();
+  const { canAccessRequirement, isAdmin } = useAuthorization();
   const roleContext = useContext(RoleContext);
   const [permissionDefinitions, setPermissionDefinitions] = useState<IPermissionDefinition[]>([]);
   const [templates, setTemplates] = useState<IRole[]>([]);
@@ -57,7 +57,8 @@ function RoleEditorPage() {
   const isEditMode = location.pathname.includes("/roles/edit/");
   const isViewMode = location.pathname.includes("/roles/view/");
   const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
-  const isReadOnly = isViewMode || (role?.isMutable === false && role?.slug !== "HYRE_SUPER_ADMIN");
+  const isReadOnly =
+    isViewMode || (!isAdmin && role?.isMutable === false && role?.slug !== "HYRE_SUPER_ADMIN");
 
   const pageMeta = useMemo(() => {
     if (isViewMode) {

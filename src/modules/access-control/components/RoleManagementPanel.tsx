@@ -51,7 +51,7 @@ export default function RoleManagementPanel({
   unpublishTemplateHandlerRef.current = (
     ...args: Parameters<typeof roleContext.unpublishTemplateHandler>
   ) => roleContext.unpublishTemplateHandler(...args);
-  const { canAccessRequirement } = useAuthorization();
+  const { canAccessRequirement, isAdmin } = useAuthorization();
   const navigate = useNavigate();
   const location = useLocation();
   const paginationPrefix = `${scope}-${service}-${vendorId || "global"}`;
@@ -161,11 +161,13 @@ export default function RoleManagementPanel({
     {
       title: "More",
       render: (_, record) => {
-        const isProtectedRole =
-          record.isMutable === false || `${record.slug || ""}`.includes("SUPER_ADMIN");
+        const isProtectedRole = `${record.slug || ""}`.includes("SUPER_ADMIN");
         const isReadOnlyRole = record.isMutable === false && !isEditableProtectedRole(record);
         const canViewRole = canReadRoleDetail;
-        const canEditRole = canUpdateRole && !isReadOnlyRole;
+        const canEditRole = canUpdateRole && (isAdmin || !isReadOnlyRole);
+        const canDeleteThisRole = record.isMutable !== false && !isProtectedRole;
+        const canToggleThisRole =
+          !isTemplateScope && record.isMutable !== false && !isProtectedRole;
         const items = [
           ...(canViewRole
             ? [
@@ -237,17 +239,49 @@ export default function RoleManagementPanel({
                 ]
               : []
             : []),
-          ...(scope === "vendor"
-            ? canDeleteRole
+          ...(!isTemplateScope && canDeleteRole && canToggleThisRole
+            ? [
+                {
+                  label: record.isActive === false ? "Activate" : "Deactivate",
+                  onClick: () => {
+                    MyConfirm({
+                      title: record.isActive === false ? "Activate role?" : "Deactivate role?",
+                      content:
+                        record.isActive === false
+                          ? "Users with this role will be able to log in again unless their user account is inactive."
+                          : "All users currently assigned to this role will be logged out immediately and blocked from logging in until the role is activated again.",
+                      okText: record.isActive === false ? "Activate" : "Deactivate",
+                      cancelText: "Cancel",
+                      okButtonProps: record.isActive === false ? undefined : { danger: true },
+                      onOk: async () => {
+                        await roleContext.toggleVisibility(
+                          record._id,
+                          record.isActive === false ? "on" : "off",
+                          {
+                            onSuccess: async () => {
+                              await fetchRoles(page, pageSize, searchValue);
+                            },
+                          }
+                        );
+                      },
+                    });
+                  },
+                },
+              ]
+            : []),
+          ...(!isTemplateScope
+            ? canDeleteRole && canDeleteThisRole
               ? [
                   {
                     label: "Delete",
                     onClick: () => {
-                      if (isProtectedRole) return;
+                      if (!canDeleteThisRole) return;
                       MyConfirm({
                         title: "Delete role?",
                         content:
-                          "Users assigned to this role must be moved first. This only removes the vendor role, not the source template.",
+                          scope === "vendor"
+                            ? "Users assigned to this role must be moved first. This only removes the vendor role, not the source template."
+                            : "Users assigned to this role must be moved first before it can be deleted.",
                         okText: "Delete",
                         cancelText: "Cancel",
                         okButtonProps: { danger: true },
@@ -265,12 +299,12 @@ export default function RoleManagementPanel({
               : []
             : []),
           ...(isTemplateScope
-            ? canDeleteRole
+            ? canDeleteRole && canDeleteThisRole
               ? [
                   {
                     label: "Delete",
                     onClick: () => {
-                      if (isProtectedRole) return;
+                      if (!canDeleteThisRole) return;
                       let deleteClones = false;
                       MyConfirm({
                         title: "Delete role template?",
