@@ -161,25 +161,37 @@ function Init({ children }) {
 const MessagePopUp = () => {
   const [messageApi, contextHolder] = message.useMessage();
   const { isError, isSuccess, error: errorMessage, successMessage, handler } = useAppContext();
+  const lastSuccessMessageRef = useRef<string | null>(null);
+  const lastErrorMessageRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (isSuccess && successMessage) {
+    if (isSuccess && successMessage && lastSuccessMessageRef.current !== successMessage) {
+      lastSuccessMessageRef.current = successMessage;
       void messageApi.open({
+        key: "global-success",
         type: "success",
         content: successMessage,
         onClose: () => {
-          handler.clearSuccess();
+          if (lastSuccessMessageRef.current === successMessage) {
+            lastSuccessMessageRef.current = null;
+          }
         },
       });
+      handler.clearSuccess();
     }
-    if (isError && errorMessage) {
+    if (isError && errorMessage && lastErrorMessageRef.current !== errorMessage) {
+      lastErrorMessageRef.current = errorMessage;
       void messageApi.open({
+        key: "global-error",
         type: "error",
         content: errorMessage,
         onClose: () => {
-          handler.clearError();
+          if (lastErrorMessageRef.current === errorMessage) {
+            lastErrorMessageRef.current = null;
+          }
         },
       });
+      handler.clearError();
     }
   }, [errorMessage, handler, isError, isSuccess, messageApi, successMessage]);
 

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   MyButton,
   MyFile,
@@ -26,33 +26,37 @@ import { Form, Formik } from "formik";
 import * as yup from "yup";
 import { AccessPolicyEnum } from "interfaces";
 
+interface IWithdrawActionFormValues {
+  id: string;
+  amount: number;
+  type: "accept" | "reject";
+  remarks: string;
+  proofOfPayment: string;
+}
+
 function WithdrawRequestPage() {
-  const { isLoading, lists, getListHandler } = useContext(WithdrawContext);
+  const withdrawContext = useContext(WithdrawContext);
+  const { isLoading, lists } = withdrawContext;
+  const getListHandlerRef = useRef((query?: unknown) => withdrawContext.getListHandler(query));
   const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(GeneralStatusEnum.PENDING);
   const { page, pageSize, handlePaginationChange } = usePaginationQuery();
   const { getResponsiveBackLink } = useQueryParams();
-  const fetchHandler = async ({
-    currentPage: nextPage,
-    pageSize: nextPageSize,
-  }: {
-    currentPage?: number;
-    pageSize?: number;
-  }) => {
-    await getListHandler({
-      status: activeTab,
-      page: nextPage,
-      pageSize: nextPageSize || pageSize,
-      havePagination: true,
-    });
-  };
   const { canAccessRequirement } = useAuthorization();
   const canApproveWithdraw = canAccessRequirement(AccessPolicyEnum.APPROVE_WITHDRAW);
   const canRejectWithdraw = canAccessRequirement(AccessPolicyEnum.REJECT_WITHDRAW);
   const canManageWithdraw = canApproveWithdraw || canRejectWithdraw;
+
   useEffect(() => {
-    (async () => {
-      await fetchHandler({ currentPage: page, pageSize });
-    })();
+    getListHandlerRef.current = (query?: unknown) => withdrawContext.getListHandler(query);
+  }, [withdrawContext]);
+
+  useEffect(() => {
+    void getListHandlerRef.current({
+      status: activeTab,
+      page,
+      pageSize,
+      havePagination: true,
+    });
   }, [activeTab, page, pageSize]);
 
   const { isSmScreen } = useScreenSize();
@@ -153,6 +157,14 @@ function WithdrawRequestPage() {
                   record={record}
                   canApproveWithdraw={canApproveWithdraw}
                   canRejectWithdraw={canRejectWithdraw}
+                  onSuccess={async () => {
+                    await getListHandlerRef.current({
+                      status: activeTab,
+                      page,
+                      pageSize,
+                      havePagination: true,
+                    });
+                  }}
                 />
               </div>
             )}
@@ -260,6 +272,14 @@ function WithdrawRequestPage() {
               record={record}
               canApproveWithdraw={canApproveWithdraw}
               canRejectWithdraw={canRejectWithdraw}
+              onSuccess={async () => {
+                await getListHandlerRef.current({
+                  status: activeTab,
+                  page,
+                  pageSize,
+                  havePagination: true,
+                });
+              }}
             />
           )
         );
@@ -272,7 +292,7 @@ function WithdrawRequestPage() {
         <div className={"flex justify-center"}>
           <MySegmented
             activeTab={activeTab}
-            setActiveTab={(val: any) => setActiveTab(val)}
+            setActiveTab={(val: GeneralStatusEnum) => setActiveTab(val)}
             tabs={[
               {
                 label: "Pending",
@@ -318,26 +338,28 @@ function WithdrawRequestComponent({
   record,
   canApproveWithdraw,
   canRejectWithdraw,
+  onSuccess,
 }: {
   record: IWithdraw;
   canApproveWithdraw: boolean;
   canRejectWithdraw: boolean;
+  onSuccess(): Promise<void>;
 }) {
   const [isOpen, setOpen] = useState(false);
-  const { acceptRejectHandler, getListHandler } = useContext(WithdrawContext);
+  const withdrawContext = useContext(WithdrawContext);
 
-  const onSubmitHandler = async (values: any) => {
-    await acceptRejectHandler(
+  const onSubmitHandler = async (values: IWithdrawActionFormValues) => {
+    await withdrawContext.acceptRejectHandler(
       {
-        type: values?.type,
-        id: values?.id,
-        remarks: values?.remarks,
-        amount: values?.amount,
-        proofOfPayment: [values?.proofOfPayment],
+        type: values.type,
+        id: values.id,
+        remarks: values.remarks,
+        amount: values.amount,
+        proofOfPayment: [values.proofOfPayment],
       },
       {
         onSuccess: async () => {
-          await getListHandler();
+          await onSuccess();
           setOpen(false);
         },
       }
@@ -358,12 +380,15 @@ function WithdrawRequestComponent({
             validationSchema={yup.object().shape({
               amount: yup.number().min(1, "").required(" "),
             })}
-            initialValues={{
-              id: record?._id,
-              amount: record?.requestedAmount,
-              type: canApproveWithdraw ? "accept" : "reject",
-              proofOfPayment: "",
-            }}
+            initialValues={
+              {
+                id: record?._id,
+                amount: record?.requestedAmount,
+                type: canApproveWithdraw ? "accept" : "reject",
+                remarks: "",
+                proofOfPayment: "",
+              } satisfies IWithdrawActionFormValues
+            }
             onSubmit={onSubmitHandler}
           >
             {({ setFieldValue, handleSubmit }) => {
@@ -400,9 +425,10 @@ function WithdrawRequestComponent({
                       name={"Reject"}
                       color={"red"}
                       variant={canApproveWithdraw ? "text" : "filled"}
-                      onClick={async () => {
-                        await setFieldValue("type", "reject");
-                        handleSubmit();
+                      onClick={() => {
+                        void setFieldValue("type", "reject").then(() => {
+                          void handleSubmit();
+                        });
                       }}
                     />
                   ) : null}

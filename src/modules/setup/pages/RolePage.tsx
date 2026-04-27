@@ -9,7 +9,9 @@ import RoleManagementPanel from "modules/access-control/components/RoleManagemen
 type ServiceTab = UserType.HYRE | UserType.INTERNATIONAL_CARGO_VENDOR;
 
 const getValidServiceTab = (value: string | null): ServiceTab =>
-  value === UserType.HYRE ? UserType.HYRE : UserType.INTERNATIONAL_CARGO_VENDOR;
+  value === UserType.INTERNATIONAL_CARGO_VENDOR
+    ? UserType.INTERNATIONAL_CARGO_VENDOR
+    : UserType.HYRE;
 
 function RolePage() {
   const { getResponsiveBackLink } = useQueryParams();
