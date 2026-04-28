@@ -49,29 +49,34 @@ function UseApiManager() {
     getListHandler: getDeliveryType,
     isLoading: isDeliveryTypeLoading,
   } = useContextData();
-  const getNextPackageCTAHandler = (packageId: string) => {
-    return getPackageCTAHandler(ApiUrl.package.get_nextCTA(packageId));
-  };
-  const getRatingDetailsHandler = (activityID: string) => {
-    return getRatingDetails(ApiUrl.rating.get_ratingDetails(activityID));
-  };
-  const getDeliveryTypeHandler = (
-    srcCountry: string,
-    destCountry: string,
-    options?: { isFIT?: boolean }
-  ) => {
-    const endpoint = options?.isFIT
-      ? ApiUrl.package.get_fitDeliveryType
-      : ApiUrl.package.get_deliveryType;
+  const getNextPackageCTAHandler = useCallback(
+    (packageId: string) => {
+      return getPackageCTAHandler(ApiUrl.package.get_nextCTA(packageId));
+    },
+    [getPackageCTAHandler]
+  );
+  const getRatingDetailsHandler = useCallback(
+    (activityID: string) => {
+      return getRatingDetails(ApiUrl.rating.get_ratingDetails(activityID));
+    },
+    [getRatingDetails]
+  );
+  const getDeliveryTypeHandler = useCallback(
+    (srcCountry: string, destCountry: string, options?: { isFIT?: boolean }) => {
+      const endpoint = options?.isFIT
+        ? ApiUrl.deliveryType.get_fitLists
+        : ApiUrl.package.get_deliveryType;
 
-    return getDeliveryType(endpoint, {
-      sourceCountry: srcCountry,
-      destinationCountry: destCountry,
-    });
-  };
-  const getCourierCountryHandler = () => {
+      return getDeliveryType(endpoint, {
+        sourceCountry: srcCountry,
+        destinationCountry: destCountry,
+      });
+    },
+    [getDeliveryType]
+  );
+  const getCourierCountryHandler = useCallback(() => {
     return getCourierCountry(ApiUrl.package.get_courierCountry, {});
-  };
+  }, [getCourierCountry]);
 
   const uploadToPresigned = async (presign: any, file: File) => {
     const formData = new FormData();

@@ -41,6 +41,10 @@ export default function RoleManagementPanel({
     (...args: Parameters<typeof roleContext.unpublishTemplateHandler>) =>
       roleContext.unpublishTemplateHandler(...args)
   );
+  const syncTemplateHandlerRef = useRef(
+    (...args: Parameters<typeof roleContext.syncTemplateHandler>) =>
+      roleContext.syncTemplateHandler(...args)
+  );
   getListHandlerRef.current = (query?: Parameters<typeof roleContext.getListHandler>[0]) =>
     roleContext.getListHandler(query);
   deleteHandlerRef.current = (...args: Parameters<typeof roleContext.deleteHandler>) =>
@@ -48,6 +52,8 @@ export default function RoleManagementPanel({
   publishTemplateHandlerRef.current = (
     ...args: Parameters<typeof roleContext.publishTemplateHandler>
   ) => roleContext.publishTemplateHandler(...args);
+  syncTemplateHandlerRef.current = (...args: Parameters<typeof roleContext.syncTemplateHandler>) =>
+    roleContext.syncTemplateHandler(...args);
   unpublishTemplateHandlerRef.current = (
     ...args: Parameters<typeof roleContext.unpublishTemplateHandler>
   ) => roleContext.unpublishTemplateHandler(...args);
@@ -75,6 +81,7 @@ export default function RoleManagementPanel({
   const canReadRoleDetail = canAccessRequirement(AccessPolicyEnum.READ_ROLE_DETAIL);
   const canDeleteRole = canAccessRequirement(AccessPolicyEnum.DELETE_ROLE);
   const canPublishRoleTemplate = canAccessRequirement(AccessPolicyEnum.PUBLISH_ROLE_TEMPLATE);
+  const canSyncRoleTemplate = canAccessRequirement(AccessPolicyEnum.SYNC_ROLE_TEMPLATE);
   const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
   type RoleListQuery = Parameters<typeof roleContext.getListHandler>[0];
 
@@ -154,6 +161,8 @@ export default function RoleManagementPanel({
             render: (_: unknown, record: IRole) =>
               record.isActive === false ? (
                 <Tag color="red">Inactive</Tag>
+              ) : record.isVisibleForAssignment === false ? (
+                <Tag color="orange">Unpublished</Tag>
               ) : (
                 <Tag color="green">Active</Tag>
               ),
@@ -233,6 +242,31 @@ export default function RoleManagementPanel({
                               },
                             });
                           }
+                        },
+                      });
+                    },
+                  },
+                ]
+              : []
+            : []),
+          ...(isTemplateScope
+            ? canSyncRoleTemplate
+              ? [
+                  {
+                    label: "Sync to Vendors",
+                    onClick: () => {
+                      MyConfirm({
+                        title: "Sync role template to vendor workspaces?",
+                        content:
+                          "This updates existing published vendor clones in place and restores assignment visibility for previously unpublished published clones.",
+                        okText: "Sync",
+                        cancelText: "Cancel",
+                        onOk: async () => {
+                          await syncTemplateHandlerRef.current?.(record, {
+                            onSuccess: async () => {
+                              await fetchRoles(page, pageSize, searchValue);
+                            },
+                          });
                         },
                       });
                     },

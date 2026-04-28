@@ -46,6 +46,7 @@ function EditUserForm() {
         pageSize: 100,
         userType: currentRole || UserType.HYRE,
         vendorID: isVendor ? currentVendorId : undefined,
+        assignableOnly: true,
       } as any);
     })();
   }, [canReadRoles, currentRole, currentVendorId, isVendor, roleFetchKey]);
@@ -56,8 +57,18 @@ function EditUserForm() {
         label: role?.name,
         value: role?._id,
       })) || [];
+    const currentAssignedRole = routeUser?.role || details?.role;
+    if (
+      currentAssignedRole?._id &&
+      !options.some((option) => option.value === currentAssignedRole._id)
+    ) {
+      options.push({
+        label: `${currentAssignedRole.name || "Assigned Role"} (Unpublished)`,
+        value: currentAssignedRole._id,
+      });
+    }
     setRoleOptions(options);
-  }, [roleLists?.docs]);
+  }, [details?.role, roleLists?.docs, routeUser?.role]);
 
   const onSubmit = async (values: any) => {
     await editHandler(

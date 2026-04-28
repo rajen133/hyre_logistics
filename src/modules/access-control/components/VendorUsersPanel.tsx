@@ -116,14 +116,20 @@ export default function VendorUsersPanel({
   const canReadUsers = canAccessRequirement(AccessPolicyEnum.USER_MANAGEMENT);
   const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
 
-  const roleOptions = useMemo<ISelectOption[]>(
-    () =>
-      roles.map((role) => ({
-        label: role.name,
-        value: role._id,
-      })),
-    [roles]
-  );
+  const roleOptions = useMemo<ISelectOption[]>(() => {
+    const baseOptions = roles.map((role) => ({
+      label: role.name,
+      value: role._id,
+    }));
+    const currentRole = openUser?.role;
+    if (currentRole?._id && !baseOptions.some((option) => option.value === currentRole._id)) {
+      baseOptions.push({
+        label: `${currentRole.name || "Assigned Role"} (Unpublished)`,
+        value: currentRole._id,
+      });
+    }
+    return baseOptions;
+  }, [openUser?.role, roles]);
 
   const fetchUsers = async (nextPage = page, nextPageSize = pageSize) => {
     if (!canReadUsers) return;
@@ -144,6 +150,7 @@ export default function VendorUsersPanel({
       vendorID: vendorId,
       includeUserCount: false,
       isTemplate: false,
+      assignableOnly: true,
       page: 1,
       pageSize: 100,
     });

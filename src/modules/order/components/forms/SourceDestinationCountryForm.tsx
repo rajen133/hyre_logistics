@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useFormikContext } from "formik";
 
 import { MyInput } from "components";
@@ -20,14 +20,7 @@ export const SourceDestinationCountryForm = ({
   const { values, setFieldValue } = useFormikContext<IOrder>();
   const { courierCountry, getCourierCountryHandler, getDeliveryTypeHandler, deliveryTypes } =
     useApiManager();
-  const hasRequestedCountriesRef = useRef(false);
-  const lastDeliveryTypeRequestRef = useRef<string>("");
-  const getCourierCountryHandlerRef = useRef(getCourierCountryHandler);
-  const getDeliveryTypeHandlerRef = useRef(getDeliveryTypeHandler);
   const shouldShowDeliveryType = !onlyCountry || isFIT;
-
-  getCourierCountryHandlerRef.current = getCourierCountryHandler;
-  getDeliveryTypeHandlerRef.current = getDeliveryTypeHandler;
 
   const sourceCountryOptions = useMemo(() => Object.keys(courierCountry || {}), [courierCountry]);
 
@@ -60,19 +53,14 @@ export const SourceDestinationCountryForm = ({
   }, [setFieldValue, sourceCountryOptions, values?.sourceCountry]);
 
   useEffect(() => {
-    if (hasRequestedCountriesRef.current) return;
-    hasRequestedCountriesRef.current = true;
-    void getCourierCountryHandlerRef.current();
+    void getCourierCountryHandler();
   }, []);
 
   useEffect(() => {
     void (async () => {
       if (!shouldShowDeliveryType) return;
       if (!(values?.sourceCountry && values?.destinationCountry)) return;
-      const requestKey = `${values.sourceCountry}-${values.destinationCountry}`;
-      if (lastDeliveryTypeRequestRef.current === requestKey) return;
-      lastDeliveryTypeRequestRef.current = requestKey;
-      await getDeliveryTypeHandlerRef.current(values.sourceCountry, values.destinationCountry, {
+      await getDeliveryTypeHandler(values.sourceCountry, values.destinationCountry, {
         isFIT,
       });
     })();
