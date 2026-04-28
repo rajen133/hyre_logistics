@@ -84,7 +84,6 @@ export enum AccessPolicyEnum {
   READ_ROLE_DETAIL = "readRoleDetail",
   DELETE_ROLE = "deleteRole",
   PUBLISH_ROLE_TEMPLATE = "publishRoleTemplate",
-  SYNC_ROLE_TEMPLATE = "syncRoleTemplate",
   CREATE_USER = "createUser",
   DELETE_USER = "deleteUser",
   CREATE_VENDOR = "createVendor",
@@ -217,7 +216,6 @@ export enum PermissionEnum {
   READ_ROLE_DETAIL = "read_role_detail",
   DELETE_ROLE = "delete_role",
   PUBLISH_ROLE_TEMPLATE = "publish_role_template",
-  SYNC_ROLE_TEMPLATE = "sync_role_template",
   CLONE_ROLE_TEMPLATE = "clone_role_template",
 
   // User Management

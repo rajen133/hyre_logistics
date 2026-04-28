@@ -81,7 +81,6 @@ export default function RoleManagementPanel({
   const canReadRoleDetail = canAccessRequirement(AccessPolicyEnum.READ_ROLE_DETAIL);
   const canDeleteRole = canAccessRequirement(AccessPolicyEnum.DELETE_ROLE);
   const canPublishRoleTemplate = canAccessRequirement(AccessPolicyEnum.PUBLISH_ROLE_TEMPLATE);
-  const canSyncRoleTemplate = canAccessRequirement(AccessPolicyEnum.SYNC_ROLE_TEMPLATE);
   const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
   type RoleListQuery = Parameters<typeof roleContext.getListHandler>[0];
 
@@ -250,7 +249,7 @@ export default function RoleManagementPanel({
               : []
             : []),
           ...(isTemplateScope
-            ? canSyncRoleTemplate
+            ? canPublishRoleTemplate
               ? [
                   {
                     label: "Sync to Vendors",
