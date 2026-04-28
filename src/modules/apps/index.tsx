@@ -1,7 +1,8 @@
 import React from "react";
 import { Route } from "react-router-dom";
-import { PageTransition } from "components";
+import { CanAccessPage, PageTransition } from "components";
 import AppsPage from "./pages/AppsPage";
+import { AccessPolicyEnum } from "interfaces";
 
 function Index() {
   return (
@@ -10,7 +11,9 @@ function Index() {
         index
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <AppsPage />
+            <CanAccessPage requirement={AccessPolicyEnum.APPS}>
+              <AppsPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />

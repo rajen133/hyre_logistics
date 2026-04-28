@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { NavProfileContent, PageTemplate, PwaInstallModal } from "components";
 import { useAppContext } from "context";
 import { useAuthorization, usePWAInstallPrompt, useQueryParams, useScreenSize } from "hooks";
-import { NavLink, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { QueryNames } from "interfaces";
 import { useSearchParams } from "react-router-dom";
 import MoreSectionPanel from "../components/MoreSectionPanel";
@@ -14,22 +14,13 @@ function MorePage() {
     userDetails,
     handler: { confirmLogoutHandler },
   } = useAppContext();
-  const { canAccess } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const { goToWithReturnUrl } = useQueryParams();
   const { promptInstall, canInstall, isInstalled } = usePWAInstallPrompt();
   const { isSmScreen } = useScreenSize();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isInstallModalOpen, setInstallModalOpen] = useState(false);
   const selectedSectionKey = searchParams.get(QueryNames.TAB) as MoreSectionKey | null;
-
-  const canShow = useCallback(
-    (name: string) => {
-      const item = NavLink.find((link) => link.name === name);
-      if (!item?.canAccessBy) return true;
-      return canAccess(item.canAccessBy);
-    },
-    [canAccess]
-  );
 
   const handleInstallApp = useCallback(async () => {
     if (!canInstall) return;
@@ -62,21 +53,25 @@ function MorePage() {
 
   const isNewDesignUser = shouldUseNewMoreDesign(userDetails?.userType);
 
-  const sections: MoreSection[] = !isNewDesignUser
-    ? []
-    : MORE_SECTION_CONFIGS.map((section) => ({
-        ...section,
-        items: section.items
-          .filter((item) => {
-            if (item.action === "install") return true;
-            if (item.action === "logout") return isSmScreen;
-            if (item.canAccessBy) return canAccess(item.canAccessBy);
-            return canShow(item.accessName || item.label);
-          })
-          .map((item) =>
-            item.action === "install" ? { ...item, disabled: isInstalled || !canInstall } : item
-          ),
-      })).filter((section) => section.items.length > 0);
+  const sections: MoreSection[] = useMemo(
+    () =>
+      !isNewDesignUser
+        ? []
+        : MORE_SECTION_CONFIGS.map((section) => ({
+            ...section,
+            items: section.items
+              .filter((item) => {
+                if (item.action === "install") return true;
+                if (item.action === "logout") return isSmScreen;
+                if (!item.accessRequirement) return true;
+                return canAccessRequirement(item.accessRequirement);
+              })
+              .map((item) =>
+                item.action === "install" ? { ...item, disabled: isInstalled || !canInstall } : item
+              ),
+          })).filter((section) => section.items.length > 0),
+    [canAccessRequirement, canInstall, isInstalled, isNewDesignUser, isSmScreen]
+  );
 
   useEffect(() => {
     if (!sections[0]) return;

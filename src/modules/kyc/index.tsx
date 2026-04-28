@@ -1,8 +1,8 @@
 import React from "react";
 import { Route } from "react-router-dom";
 import { EditKycPage, KYCDetailsPage, KYCPage, MyKycPage } from "./pages";
-import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent, PageTransition } from "components";
+import { AccessPolicyEnum, ParamsNames } from "interfaces";
+import { CanAccessPage, PageTransition } from "components";
 
 function Index() {
   return (
@@ -10,52 +10,52 @@ function Index() {
       <Route
         path={""}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
             <KYCPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       >
         <Route
           path={``}
           element={
-            <AccessComponent accessBy={[UserType.HYRE]}>
+            <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
               <KYCDetailsPage />
-            </AccessComponent>
+            </CanAccessPage>
           }
         />
       </Route>
       <Route
         path={`details/:${ParamsNames.ID}`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
             <KYCDetailsPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={"my"}
         element={
           <PageTransition>
-            <AccessComponent accessBy={[UserType.USER]}>
+            <CanAccessPage requirement={AccessPolicyEnum.MY_KYC}>
               <MyKycPage />
-            </AccessComponent>
+            </CanAccessPage>
           </PageTransition>
         }
       />
       <Route
         path={"edit"}
         element={
-          <AccessComponent accessBy={[UserType.USER]}>
+          <CanAccessPage requirement={AccessPolicyEnum.MY_KYC}>
             <EditKycPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />{" "}
       <Route
         path={`edit/:${ParamsNames.ID}`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.KYC_MANAGEMENT}>
             <EditKycPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
     </Route>

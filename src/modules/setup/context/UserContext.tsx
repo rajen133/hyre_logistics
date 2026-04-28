@@ -10,10 +10,9 @@ export const UserContext = createContext<IContext<IPaginateData<IAdminUser>, IAd
   isDetailsLoading: false,
 
   async editHandler(payload, cb) {},
-  async getDetailsHandler(id) {},
+  async getDetailsHandler(id, query) {},
   async getListHandler(query) {},
   async toggleVisibility(id, visibilityStatus, cb) {},
-  async deleteHandler(id, cb) {},
 });
 
 export default function ContextProvider({ children }) {
@@ -27,14 +26,13 @@ export default function ContextProvider({ children }) {
     editHandler,
     toggleVisibilityHandler,
     saveHandler,
-    deleteHandler,
   } = useContextData();
   const Handlers = {
     async getListHandler(query: any) {
       return getListHandler(ApiUrl.user.get_lists, query);
     },
-    async getDetailsHandler(id: string) {
-      return getDetailsHandler(ApiUrl.user.get_details(id));
+    async getDetailsHandler(id: string, query?: Record<string, unknown>) {
+      return getDetailsHandler(ApiUrl.user.get_details(id), query);
     },
 
     async editHandler(payload: any, cb: ICallbackFunction) {
@@ -46,9 +44,6 @@ export default function ContextProvider({ children }) {
     },
     async toggleVisibility(id: string, visibilityStatus: boolean, cb: ICallbackFunction) {
       return toggleVisibilityHandler(ApiUrl.user.put_toggleVisibility(id, visibilityStatus), cb);
-    },
-    async deleteHandler(id: string, cb: ICallbackFunction) {
-      return deleteHandler(ApiUrl.user.delete_remove(id), cb);
     },
   };
   return (

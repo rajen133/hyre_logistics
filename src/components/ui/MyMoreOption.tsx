@@ -8,6 +8,7 @@ interface MyMoreOption {
 }
 function MyMoreOption({ items }: MyMoreOption) {
   const MoreIcon = getIconsHandler(AppIconType.DOTS);
+  if (!items?.length) return null;
   return (
     <div className={"flex items-start"}>
       <Dropdown

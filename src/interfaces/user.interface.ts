@@ -1,3 +1,4 @@
+import { AccessPolicyEnum } from "./role.interface";
 import { KycStatusEnum, UserType } from "./enum.interface";
 import { IVendor } from "./cargo.interface";
 
@@ -21,16 +22,17 @@ export interface IUser {
     _id: string;
     name: string;
     slug: string;
+    privileges?: string[];
   };
 
   vendor?: IVendor;
+  accessPolicies?: Partial<Record<AccessPolicyEnum, boolean>>;
   createdAt?: Date;
 }
 
 export interface IAdminUser {
   _id: string;
   email: string;
-
   name: {
     first: string;
     last: string;
@@ -43,28 +45,25 @@ export interface IAdminUser {
     name: string;
     isSeed: boolean;
     isActive: boolean;
+    privileges?: string[];
   };
+  vendor?: IVendor;
+  userType?: string;
   isPrimaryUser: boolean;
   lastLoginAt: number;
   isActive: boolean;
 }
 export interface IUserFormValues {
   _id?: string;
+  workspaceID?: string;
   name: {
     first: string;
     last: string;
   };
   email: string;
   role: string;
-}
-export interface IUserFormValues {
-  _id?: string;
-  name: {
-    first: string;
-    last: string;
-  };
-  email: string;
-  role: string;
+  vendorID?: string;
+  userType?: string;
 }
 
 export interface IAddress {
@@ -82,5 +81,5 @@ export interface IConsignee {
   photo: string;
   country: string;
   address: IAddress;
-  geo?: {};
+  geo?: Record<string, unknown>;
 }

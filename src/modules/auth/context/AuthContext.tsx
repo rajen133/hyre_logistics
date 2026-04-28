@@ -7,9 +7,7 @@ import { ApiUrl } from "constant";
 import {
   clearVendorDomainSession,
   getDomainUserTypeValidationError,
-  getWorkspaceIdFromValidateOtp,
   getVendorDomainSession,
-  isWorkspaceAllowedForVendor,
   resolveAuthMode,
 } from "utils";
 
@@ -21,9 +19,6 @@ interface AuthContext {
 
 interface ValidateOtpResponseData {
   userType?: string;
-  workspace?: string | { _id?: string };
-  workspaceID?: string;
-  workspaceId?: string;
   accessToken?: string;
   refreshToken?: string;
 }
@@ -72,14 +67,6 @@ function AuthContextProvider() {
           );
           if (userTypeError) {
             throw new Error(userTypeError);
-          }
-          if (authMode.isVendorMode) {
-            const session = getVendorDomainSession();
-            const expectedWorkspaceId = payload?.workspaceID || session?.workspaceID;
-            const actualWorkspaceId = getWorkspaceIdFromValidateOtp(res?.data);
-            if (!isWorkspaceAllowedForVendor(expectedWorkspaceId, actualWorkspaceId)) {
-              throw new Error("This account is not allowed on this vendor domain.");
-            }
           }
           await getCurrentHandler();
           if (typeof cb.onSuccess === "function") {

@@ -1,87 +1,146 @@
-import React, { useContext, useEffect } from "react";
-import { MyFormSubmitButton, PageTemplate, MyInput } from "components";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AccessComponent, MyFormSubmitButton, PageTemplate, MyInput } from "components";
 import { PageLinks } from "constant";
-import { useQueryParams } from "hooks";
-import { Form, Formik, useFormikContext } from "formik";
+import { useAuthorization, useQueryParams } from "hooks";
+import { Form, Formik } from "formik";
 import { UserFormik, mapAdminUserToForm } from "../helpers";
-import { useNavigate } from "react-router-dom";
-import { UserContext } from "../context";
-import { useAppContext } from "context";
-import { IUserFormValues } from "interfaces";
+import { useLocation, useNavigate } from "react-router-dom";
+import { RoleContext, UserContext } from "../context";
+import { AccessPolicyEnum, ISelectOption, QueryNames, UserType } from "interfaces";
 
 function EditUserForm() {
   const { editId } = useQueryParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { currentRole, currentVendorId, isVendor, canAccessRequirement } = useAuthorization();
+  const routeUser = (location.state as { user?: any } | null)?.user;
   const { editHandler, details, getDetailsHandler } = useContext(UserContext);
-  const { userDetails } = useAppContext();
-  const adminRoleId = userDetails?.role?._id;
+  const { getListHandler: getRoleListHandler, lists: roleLists } = useContext(RoleContext);
+  const [roleOptions, setRoleOptions] = useState<ISelectOption[]>([]);
+  const workspaceID =
+    new URLSearchParams(location.search).get(QueryNames.WORKSPACE_ID) ||
+    routeUser?.workspaceID ||
+    routeUser?._id;
+  const canReadRoles = canAccessRequirement(AccessPolicyEnum.READ_ROLES);
+  const roleFetchKey = [currentRole || UserType.HYRE, isVendor ? currentVendorId || "" : ""].join(
+    ":"
+  );
+  const lastRoleFetchKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     (async () => {
       if (editId) {
-        await getDetailsHandler(editId);
+        await getDetailsHandler(editId, workspaceID ? { workspaceID } : undefined);
       }
     })();
-  }, [editId]);
+  }, [editId, getDetailsHandler, workspaceID]);
+
+  useEffect(() => {
+    (async () => {
+      if (!canReadRoles) return;
+      if (lastRoleFetchKeyRef.current === roleFetchKey) return;
+      lastRoleFetchKeyRef.current = roleFetchKey;
+      await getRoleListHandler?.({
+        havePagination: true,
+        page: 1,
+        pageSize: 100,
+        userType: currentRole || UserType.HYRE,
+        vendorID: isVendor ? currentVendorId : undefined,
+      } as any);
+    })();
+  }, [canReadRoles, currentRole, currentVendorId, isVendor, roleFetchKey]);
+
+  useEffect(() => {
+    const options =
+      roleLists?.docs?.map((role) => ({
+        label: role?.name,
+        value: role?._id,
+      })) || [];
+    setRoleOptions(options);
+  }, [roleLists?.docs]);
 
   const onSubmit = async (values: any) => {
-    await editHandler(values, {
-      onSuccess: async () => {
-        navigate(PageLinks.setup.users);
+    await editHandler(
+      {
+        ...values,
+        userType: currentRole || UserType.HYRE,
+        vendorID: isVendor ? currentVendorId : undefined,
       },
-    });
-  };
-
-  // Set Admin role
-  function SetAdminRole({ adminRoleId }: { adminRoleId?: string }) {
-    const { values, setFieldValue } = useFormikContext<IUserFormValues>();
-
-    useEffect(() => {
-      if (!values.role && adminRoleId) {
-        setFieldValue("role", adminRoleId);
+      {
+        onSuccess: async () => {
+          navigate(PageLinks.setup.users);
+        },
       }
-    }, [adminRoleId, values.role, setFieldValue]);
+    );
+  };
+  const initialValues = useMemo(() => {
+    const mappedValues = editId ? mapAdminUserToForm(routeUser || details) : {};
+    const nextValues = UserFormik.initialValue(mappedValues);
+    const hasResolvedRole = roleOptions.some((option) => option.value === nextValues.role);
 
-    return null;
-  }
+    return {
+      ...nextValues,
+      role: hasResolvedRole ? nextValues.role : "",
+    };
+  }, [details, editId, roleOptions, routeUser]);
+  const isProtectedPrimaryUser = isVendor && Boolean((routeUser || details)?.isPrimaryUser);
 
   return (
-    <PageTemplate backLink={PageLinks.setup.users} title={editId ? "Edit User" : "Create User"}>
-      <Formik
-        enableReinitialize
-        initialValues={UserFormik.initialValue(editId ? mapAdminUserToForm(details) : {})}
-        validationSchema={UserFormik.validationSchema}
-        onSubmit={onSubmit}
+    <PageTemplate
+      backLink={PageLinks.setup.users}
+      title={editId ? "Edit User" : isVendor ? "Add User" : "Create User"}
+    >
+      <AccessComponent
+        allowed={canReadRoles}
+        description="You need role read permission before assigning roles to users."
       >
-        <Form className={"flex flex-col gap-5"}>
-          <SetAdminRole adminRoleId={adminRoleId} />
-          <div className={"flex flex-col gap-10"}>
-            <div className={"grid grid-cols-2 gap-5"}>
-              <MyInput
-                name={"name.first"}
-                label={"First Name"}
-                placeholder={"Eg: Hyre"}
-                isRequired
-              />
-              <MyInput name={"name.last"} label={"Last Name"} placeholder={"Eg: last"} isRequired />
-              <MyInput
-                name={"email"}
-                label={"Email"}
-                placeholder={"Eg: admin@hyre.com.np"}
-                isRequired
-              />
-              <MyInput
-                name={"role"}
-                label={"Role"}
-                value={details?.role?.name || "Admin"}
-                isRequired
-                disabled
-              />
-            </div>
+        {isProtectedPrimaryUser ? (
+          <div className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">
+            Primary users cannot be edited from the vendor workspace.
           </div>
-          <MyFormSubmitButton />
-        </Form>
-      </Formik>
+        ) : (
+          <Formik
+            enableReinitialize
+            initialValues={initialValues}
+            validationSchema={UserFormik.validationSchema}
+            onSubmit={onSubmit}
+          >
+            <Form className={"flex flex-col gap-5"}>
+              <div className={"flex flex-col gap-10"}>
+                <div className={"grid grid-cols-2 gap-5"}>
+                  <MyInput
+                    name={"name.first"}
+                    label={"First Name"}
+                    placeholder={"Eg: Hyre"}
+                    isRequired
+                  />
+                  <MyInput
+                    name={"name.last"}
+                    label={"Last Name"}
+                    placeholder={"Eg: last"}
+                    isRequired
+                  />
+                  <MyInput
+                    name={"email"}
+                    label={"Email"}
+                    placeholder={"Eg: admin@hyre.com.np"}
+                    isRequired
+                  />
+                  <MyInput
+                    name={"role"}
+                    label={"Role"}
+                    inputType={"select"}
+                    options={roleOptions}
+                    placeholder={"Select role"}
+                    isRequired
+                  />
+                </div>
+              </div>
+              <MyFormSubmitButton />
+            </Form>
+          </Formik>
+        )}
+      </AccessComponent>
     </PageTemplate>
   );
 }

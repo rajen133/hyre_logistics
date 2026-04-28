@@ -260,13 +260,15 @@ export const mapAdminUserToForm = (user?: IAdminUser): Partial<IUserFormValues> 
   if (!user) return {};
 
   return {
-    _id: user._id,
+    _id: user.customer?._id ?? user._id,
+    workspaceID: user.customer?._id ? user._id : undefined,
     name: {
-      first: user.name?.first ?? "",
-      last: user.name?.last ?? "",
+      first: user.customer?.name?.first ?? user.name?.first ?? "",
+      last: user.customer?.name?.last ?? user.name?.last ?? "",
     },
-    email: user.email ?? "",
+    email: user.customer?.email ?? user.email ?? "",
     role: user.role?._id ?? "",
+    userType: user.userType ?? user.role?.userType,
   };
 };
 
@@ -274,12 +276,14 @@ export const UserFormik = {
   initialValue: (values?: Partial<IUserFormValues>) => {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
+      ...(values?.workspaceID ? { workspaceID: values.workspaceID } : {}),
       name: {
         first: values?.name?.first ?? "",
         last: values?.name?.last ?? "",
       },
       email: values?.email || "",
       role: values?.role ?? "",
+      ...(values?.userType ? { userType: values.userType } : {}),
     };
   },
   validationSchema: yup.object().shape({

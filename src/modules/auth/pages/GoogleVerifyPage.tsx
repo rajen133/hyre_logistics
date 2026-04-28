@@ -10,7 +10,7 @@ function GoogleVerifyPage() {
   const [query] = useSearchParams();
   const navigate = useNavigate();
   const loginUserType = query.get(QueryNames.USER_TYPE);
-  const workspaceID = query.get("workspace") || query.get(QueryNames.WORKSPACE_ID);
+  const loginSpace = query.get(QueryNames.LOGIN_SPACE);
   const returnUrl = query.get(QueryNames.RETURN_URL);
   const authMode = useMemo(
     () => resolveAuthMode({ queryUserType: loginUserType }),
@@ -34,12 +34,13 @@ function GoogleVerifyPage() {
       if (
         authMode.isVendorMode &&
         authMode.slug &&
-        workspaceID &&
+        loginSpace &&
         loginUserType === UserType.INTERNATIONAL_CARGO_VENDOR
       ) {
         setVendorDomainSession({
           slug: authMode.slug,
-          workspaceID,
+          loginSpace,
+          vendorId: loginSpace,
         });
       }
 
@@ -49,7 +50,7 @@ function GoogleVerifyPage() {
       //   navigate(PageLinks.referral.apply);
       // }
     })();
-  }, [authMode, getCurrentHandler, loginUserType, workspaceID]);
+  }, [authMode, getCurrentHandler, loginUserType, loginSpace]);
 
   useEffect(() => {
     if (!didStartAuthRestoreRef.current || isAuthenticating) return;
@@ -66,8 +67,8 @@ function GoogleVerifyPage() {
     if (loginUserType) {
       nextQuery.set(QueryNames.USER_TYPE, loginUserType);
     }
-    if (workspaceID) {
-      nextQuery.set(QueryNames.WORKSPACE_ID, workspaceID);
+    if (loginSpace) {
+      nextQuery.set(QueryNames.LOGIN_SPACE, loginSpace);
     }
     if (returnUrl) {
       nextQuery.set(QueryNames.RETURN_URL, returnUrl);
@@ -87,7 +88,7 @@ function GoogleVerifyPage() {
     navigate,
     returnUrl,
     trackAuthLoginSucceeded,
-    workspaceID,
+    loginSpace,
   ]);
 
   return <></>;

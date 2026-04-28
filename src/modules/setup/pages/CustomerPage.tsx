@@ -1,16 +1,25 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { MyButton, MyTable, PageTemplate, UserProfileCard } from "components";
-import { AppIconType, ITableColumns, IUser, KycStatusEnum, QueryNames, UserType } from "interfaces";
+import {
+  AccessPolicyEnum,
+  AppIconType,
+  ITableColumns,
+  IUser,
+  KycStatusEnum,
+  QueryNames,
+  UserType,
+} from "interfaces";
 import { CustomerContext } from "context";
 import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { Input, Tag } from "antd";
-import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import { slugToLabel } from "../../kyc/helpers";
 import moment from "moment";
+import { useAuthorization } from "hooks";
 
 function CustomerPage() {
   const { isLoading, lists, getListHandler } = useContext(CustomerContext);
+  const { canAccessRequirement } = useAuthorization();
   const { isActiveList } = useQueryParams();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
   const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
@@ -36,7 +45,7 @@ function CustomerPage() {
   }, [isActiveList, page, pageSize]);
 
   const { getResponsiveBackLink, goToWithReturnUrl } = useQueryParams();
-  const navigate = useNavigate();
+  const canReadCustomerDetail = canAccessRequirement(AccessPolicyEnum.READ_CUSTOMER_DETAIL);
   const TableColumns: ITableColumns<IUser>[] = [
     {
       title: "Name",
@@ -80,7 +89,7 @@ function CustomerPage() {
     {
       title: "",
       render: (value, record) => {
-        return (
+        return canReadCustomerDetail ? (
           <div>
             <MyButton
               onClick={() =>
@@ -94,6 +103,8 @@ function CustomerPage() {
               iconType={AppIconType.RIGHT_ARROW}
             />
           </div>
+        ) : (
+          <span className="text-sm text-gray-400">No access</span>
         );
       },
     },

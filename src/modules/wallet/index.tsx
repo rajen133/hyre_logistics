@@ -8,8 +8,8 @@ import {
   WithdrawRequestDetailsPage,
   WithdrawRequestPage,
 } from "./pages";
-import { ParamsNames } from "interfaces";
-import { PageTransition } from "components";
+import { AccessPolicyEnum, ParamsNames } from "interfaces";
+import { CanAccessPage, PageTransition } from "components";
 
 function Index() {
   return (
@@ -18,7 +18,9 @@ function Index() {
         path={"transactions"}
         element={
           <PageTransition>
-            <TransactionPage />
+            <CanAccessPage requirement={AccessPolicyEnum.WALLET_TRANSACTIONS}>
+              <TransactionPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -26,7 +28,9 @@ function Index() {
         path={`transactions/details/:${ParamsNames.ID}`}
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <TransactionDetailsPage />
+            <CanAccessPage requirement={AccessPolicyEnum.WALLET_TRANSACTIONS}>
+              <TransactionDetailsPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -35,7 +39,9 @@ function Index() {
         path={`withdraw-requests`}
         element={
           <PageTransition>
-            <WithdrawRequestPage />
+            <CanAccessPage requirement={AccessPolicyEnum.WITHDRAW_REQUESTS}>
+              <WithdrawRequestPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -43,7 +49,9 @@ function Index() {
         path={`withdraw-requests/details/:${ParamsNames.ID}`}
         element={
           <PageTransition transactionType={"slideRightFade"}>
-            <WithdrawRequestDetailsPage />
+            <CanAccessPage requirement={AccessPolicyEnum.WITHDRAW_REQUESTS}>
+              <WithdrawRequestDetailsPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />
@@ -51,7 +59,9 @@ function Index() {
         path={`refunds`}
         element={
           <PageTransition>
-            <RefundPage />
+            <CanAccessPage requirement={AccessPolicyEnum.REFUNDS}>
+              <RefundPage />
+            </CanAccessPage>
           </PageTransition>
         }
       />

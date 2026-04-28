@@ -1,9 +1,9 @@
 import React, { useContext, useEffect } from "react";
 import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, ICommodity, ITableColumns } from "interfaces";
+import { AccessPolicyEnum, AppIconType, ICommodity, ITableColumns } from "interfaces";
 import { CommodityContext } from "../context";
-import { usePaginationQuery, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 
 const truncateText = (value: string | undefined, maxLength: number) => {
@@ -16,7 +16,12 @@ function CommodityPage() {
     useContext(CommodityContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const canCreateCommodity = canAccessRequirement(AccessPolicyEnum.CREATE_COMMODITY);
+  const canUpdateCommodity = canAccessRequirement(AccessPolicyEnum.UPDATE_COMMODITY);
+  const canDeleteCommodity = canAccessRequirement(AccessPolicyEnum.DELETE_COMMODITY);
+  const canToggleCommodity = canAccessRequirement(AccessPolicyEnum.TOGGLE_COMMODITY_ACTIVE);
 
   useEffect(() => {
     resetPagination();
@@ -70,10 +75,9 @@ function CommodityPage() {
     {
       title: "More",
       render: (value, record) => {
-        return (
-          <MyMoreOption
-            items={[
-              {
+        const items = [
+          canToggleCommodity
+            ? {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
@@ -82,14 +86,18 @@ function CommodityPage() {
                     },
                   });
                 },
-              },
-              {
+              }
+            : null,
+          canUpdateCommodity
+            ? {
                 label: "Edit",
                 onClick: () => {
                   navigate(PageLinks.commodity.edit(record?._id));
                 },
-              },
-              {
+              }
+            : null,
+          canDeleteCommodity
+            ? {
                 label: "Delete",
                 onClick: async () => {
                   await deleteHandler(record?._id, {
@@ -98,10 +106,15 @@ function CommodityPage() {
                     },
                   });
                 },
-              },
-            ]}
-          />
-        );
+              }
+            : null,
+        ].filter(Boolean) as { label: React.ReactNode; onClick: () => any }[];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
       },
     },
   ];
@@ -112,7 +125,7 @@ function CommodityPage() {
       backLink={getResponsiveBackLink()}
       title={"Commodity"}
       titleRightChildren={
-        <>
+        canCreateCommodity ? (
           <MyButton
             name={"Add"}
             size={"middle"}
@@ -120,7 +133,7 @@ function CommodityPage() {
             onClick={() => navigate(PageLinks.commodity.create)}
             iconType={AppIconType.ADD}
           />
-        </>
+        ) : null
       }
     >
       <div className="h-full min-h-0 flex flex-col">
