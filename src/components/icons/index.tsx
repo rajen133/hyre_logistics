@@ -16,6 +16,14 @@ import DocumentIcon from "./DocumentIcon";
 import PreviewIcon from "./PreviewIcon";
 import TickIcon from "./TickIcon";
 import FileIcon from "./FileIcon";
+import PhoneIcon from "./PhoneIcon";
+import PersonalDetailsIcon from "./PersonalDetailsIcon";
+import ReviewIcon from "./ReviewIcon";
+import PhoneVerificationIcon from "./PhoneVerificationIcon";
+import ClockIcon from "./ClockIcon";
+import KycTickIcon from "./KycTickIcon";
+import FrontImageIcon from "./FrontImageIcon";
+import BackImageIcon from "./BackImageIcon";
 import {
   BadgeManagementIcon,
   AuditLogManagementIcon,
@@ -93,4 +101,12 @@ export {
   DocumentDeleteIcon,
   WarningIcon,
   InfoIcon,
+  PhoneIcon,
+  PersonalDetailsIcon,
+  ReviewIcon,
+  PhoneVerificationIcon,
+  ClockIcon,
+  KycTickIcon,
+  FrontImageIcon,
+  BackImageIcon,
 };

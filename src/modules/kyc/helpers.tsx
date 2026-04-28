@@ -11,6 +11,7 @@ export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>) => {
     return {
       ...(values?.customer?._id ? { customerID: values?.customer?._id } : {}),
+      phone: values?.phone || "",
       legalName: values?.legalName || "",
       displayPicture: values?.displayPicture || "",
       gender: values?.gender || GenderEnum.MALE,

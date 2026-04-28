@@ -1,26 +1,33 @@
 import React, { useContext, useEffect, useRef } from "react";
-import { LoadingAnimation, PageTemplate, ViewFile } from "components";
+import { LoadingAnimation, MyButton, MyFormSubmitButton, PageTemplate, ViewFile } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
-import { AppIconType, KycStatusEnum } from "interfaces";
+import { AppIconType, KycStatusEnum, type ICallbackFunction } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
 import { Alert } from "antd";
-import { KYC_MESSAGE } from "../helpers";
+import { Form, Formik } from "formik";
+import { KYCFormik, KYC_MESSAGE } from "../helpers";
 import moment from "moment";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 function MyKycPage() {
-  const { myKyc, isMyKycLoading, getMyKycHandler } = useContext(KycContext);
+  const kycContext = useContext(KycContext);
+  const { myKyc, isMyKycLoading } = kycContext;
   const { kycStatus } = useAuthorization();
   const { trackKycStatusChanged } = useHyreAnalytics();
   const navigate = useNavigate();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const lastTrackedStatusRef = useRef<KycStatusEnum | null>(null);
-  const getMyKycHandlerRef = useRef(getMyKycHandler);
+  const getMyKycHandlerRef = useRef<(query?: unknown) => Promise<void>>(() => Promise.resolve());
+  const editHandlerRef = useRef<(payload: unknown, cb?: ICallbackFunction) => Promise<void>>(() =>
+    Promise.resolve()
+  );
 
-  getMyKycHandlerRef.current = getMyKycHandler;
+  getMyKycHandlerRef.current = (query?: unknown) => kycContext.getMyKycHandler(query);
+  editHandlerRef.current = (payload: unknown, cb?: ICallbackFunction) =>
+    kycContext.editHandler(payload, cb);
 
   useEffect(() => {
     void (async () => {
@@ -41,6 +48,25 @@ function MyKycPage() {
   const { getResponsiveBackLink } = useQueryParams();
   const message = KYC_MESSAGE?.[myKyc?.status];
   const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const handleEditDetails = () => {
+    navigate(PageLinks.kyc.edit);
+  };
+
+  const handleFinalSubmit = async (values: Record<string, unknown>) => {
+    if (!myKyc?._id) return;
+
+    await editHandlerRef.current(
+      {
+        ...values,
+        _id: myKyc._id,
+      },
+      {
+        onSuccess: async () => {
+          await getMyKycHandlerRef.current();
+        },
+      }
+    );
+  };
 
   const badgeColor =
     {
@@ -89,10 +115,7 @@ function MyKycPage() {
               <div className="flex items-center justify-between">
                 <span>{message?.title}</span>
                 {myKyc?.status !== KycStatusEnum.VERIFIED && (
-                  <div
-                    className="cursor-pointer hover:text-blue-600"
-                    onClick={() => navigate(PageLinks.kyc.edit)}
-                  >
+                  <div className="cursor-pointer hover:text-blue-600" onClick={handleEditDetails}>
                     <EditIcon />
                   </div>
                 )}
@@ -164,6 +187,28 @@ function MyKycPage() {
               </div>
             </div>
           </div>
+
+          {myKyc?.status !== KycStatusEnum.VERIFIED && (
+            <Formik
+              enableReinitialize
+              initialValues={KYCFormik.initialValue(myKyc)}
+              onSubmit={handleFinalSubmit}
+            >
+              <Form className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <MyButton
+                    name="Edit details"
+                    variant="text"
+                    color="primary"
+                    htmlType="button"
+                    className="!px-0 !shadow-none !bg-transparent !border-0 !text-blue-600 hover:!text-blue-700"
+                    onClick={handleEditDetails}
+                  />
+                  <MyFormSubmitButton label="Submit" />
+                </div>
+              </Form>
+            </Formik>
+          )}
         </div>
       )}
     </PageTemplate>
