@@ -42,11 +42,15 @@ function Api() {
     }
 
     if (error.response?.status === 401) {
-      return new Error(getErrorMessage(error.response?.data) ?? "Login expired");
+      return Object.assign(new Error(getErrorMessage(error.response?.data) ?? "Login expired"), {
+        status: 401,
+      });
     }
 
     if (error.response?.status === 404) {
-      return new Error(getErrorMessage(error.response?.data) ?? "Routes not found");
+      return Object.assign(new Error(getErrorMessage(error.response?.data) ?? "Routes not found"), {
+        status: 404,
+      });
     }
 
     if (error.response?.data) {
