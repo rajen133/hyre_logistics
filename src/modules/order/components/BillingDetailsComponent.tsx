@@ -18,6 +18,7 @@ import { WalletContext, OrderContext } from "context";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import Esewa from "assets/esewa.png";
+import KhaltiIcon from "assets/khalti_icon.png";
 import ConnectIpsLogo from "assets/connectips_logo.png";
 import moment from "moment";
 import { AiFillCloseCircle } from "react-icons/ai";
@@ -300,6 +301,34 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
       },
       {
         onSuccess: async (res) => {
+          if (values?.paymentThrough === PaymentThrough.KHALTI) {
+            const url = res?.config?.payment_url;
+
+            if (!url) {
+              trackPaymentFailed({
+                vendorId: details?.vendor?._id,
+                sourceCountry: details?.sourceCountry,
+                destinationCountry: details?.destinationCountry,
+                orderId: activityId,
+                paymentProvider: values?.paymentThrough,
+                errorCode: "payment_url_missing",
+              });
+              navigate(
+                PageLinks.wallet.paymentStatus({
+                  message: "Payment URL not found.",
+                  status: 0,
+                })
+              );
+              return;
+            }
+
+            setOpen(false);
+            setTimeout(() => {
+              window.location.href = url;
+            }, 300);
+            return;
+          }
+
           navigate(
             PageLinks.wallet.paymentStatus({
               id: res?.transaction?._id,
@@ -330,6 +359,7 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
 
   const totalPayableAmount = details?.payment?.orderAmount;
   const availableBalanceInWallet = myWallet?.availableBalance;
+  const requiresWalletOnly = Number(totalPayableAmount) < 10;
 
   const canPayThroughWallet = totalPayableAmount <= availableBalanceInWallet;
   const RadioOnIcon = getIconsHandler(AppIconType.RADIO_ON);
@@ -341,6 +371,12 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
       icon: Esewa,
       label: "Esewa",
       value: PaymentThrough.ESEWA,
+    },
+    {
+      alt: "khalti",
+      icon: KhaltiIcon,
+      label: "Khalti",
+      value: PaymentThrough.KHALTI,
     },
     {
       alt: "connect ips",
@@ -367,9 +403,10 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
             onSubmit={onSubmit}
             initialValues={{
               _id: activityId,
-              paymentThrough: canPayThroughWallet
-                ? PaymentThrough.HYRE_WALLET
-                : PaymentThrough.ESEWA,
+              paymentThrough:
+                requiresWalletOnly || canPayThroughWallet
+                  ? PaymentThrough.HYRE_WALLET
+                  : PaymentThrough.ESEWA,
             }}
           >
             {({ values, setFieldValue }) => {
@@ -414,16 +451,30 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
                     <span className={"text-xs text-gray-500"}>
                       Use online payment to pay Rs. {commaSeparator(totalPayableAmount)}
                     </span>
+                    {requiresWalletOnly ? (
+                      <div
+                        className={
+                          "rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
+                        }
+                      >
+                        Amounts below Rs. 10 cannot be paid via eSewa, Khalti, or ConnectIPS. Please
+                        use Hyre Wallet for this payment.
+                      </div>
+                    ) : null}
                     {onlinePaymentOptions.map((option) => {
                       const isSelected = selectedMedium === option.value;
+                      const isDisabled = requiresWalletOnly;
 
                       return (
                         <div
                           key={option.value}
-                          className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 ${
-                            isSelected ? "border-primary bg-ash-50" : "border-ash-200"
-                          }`}
+                          className={`flex items-center justify-between rounded-xl border p-3 ${
+                            isDisabled
+                              ? "cursor-not-allowed border-ash-100 bg-ash-50 opacity-60"
+                              : "cursor-pointer"
+                          } ${isSelected ? "border-primary bg-ash-50" : "border-ash-200"}`}
                           onClick={() => {
+                            if (isDisabled) return;
                             setFieldValue("paymentThrough", option.value);
                           }}
                         >

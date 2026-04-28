@@ -156,6 +156,21 @@ export default function ContextProvider({ children }) {
               },
             }
           );
+        case PaymentThrough.KHALTI:
+          return Handlers?.loadPaymentHandler(
+            {
+              activityId: payload?.activityId,
+              serviceProvider: LoadWalletServiceProvider.KHALTI,
+            },
+            {
+              onError: async (error) => {
+                await cb?.onError(error);
+              },
+              onSuccess: async (res) => {
+                await Promise.all([Handlers?.getMyWalletHandler(), cb?.onSuccess(res)]);
+              },
+            }
+          );
         case PaymentThrough.CONNECT_IPS:
           return Handlers?.loadPaymentHandler(
             {
