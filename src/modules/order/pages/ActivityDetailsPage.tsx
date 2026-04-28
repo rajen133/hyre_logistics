@@ -127,7 +127,7 @@ function ActivityDetailsPage() {
         {isDetailsLoading ? (
           <Skeleton active round paragraph className={"mt-4"} />
         ) : !details ? (
-          <EmptyMessageComponent message={"Something went wrong"} />
+          <EmptyMessageComponent message={"Either Invalid Order or no longer available."} />
         ) : (
           <div
             className={
