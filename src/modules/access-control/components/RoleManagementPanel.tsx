@@ -69,6 +69,7 @@ export default function RoleManagementPanel({
   });
 
   const isTemplateScope = scope === "template";
+  const isVendorScope = scope === "vendor";
   const canCreateRole = canAccessRequirement(AccessPolicyEnum.CREATE_ROLE);
   const canUpdateRole = canAccessRequirement(AccessPolicyEnum.UPDATE_ROLE);
   const canReadRoleDetail = canAccessRequirement(AccessPolicyEnum.READ_ROLE_DETAIL);
@@ -92,7 +93,7 @@ export default function RoleManagementPanel({
       };
       await getListHandlerRef.current(query);
     },
-    [canReadRoles, isTemplateScope, service, vendorId]
+    [canReadRoles, isTemplateScope, isVendorScope, service, vendorId]
   );
 
   useEffect(() => {
@@ -117,14 +118,14 @@ export default function RoleManagementPanel({
       render: (_, record) => (
         <div className="flex flex-wrap gap-1">
           <Tag color="blue">{record.privileges?.length || 0} selected</Tag>
-          {record.isTemplate ? <Tag color="purple">Template</Tag> : null}
-          {record.slug ? <Tag>{record.slug}</Tag> : null}
+          {!isVendorScope && record.isTemplate ? <Tag color="purple">Template</Tag> : null}
+          {!isVendorScope && record.slug ? <Tag>{record.slug}</Tag> : null}
         </div>
       ),
     },
     {
       title: "Users",
-      render: (_, record) => record.userCount ?? 0,
+      render: (_: unknown, record: IRole) => record.userCount ?? 0,
     },
     ...(isTemplateScope
       ? ([

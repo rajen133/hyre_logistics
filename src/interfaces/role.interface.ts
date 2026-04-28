@@ -176,6 +176,7 @@ export enum AccessPolicyEnum {
   READ_CONSIGNEES = "readConsignees",
   MANAGE_CONSIGNEES = "manageConsignees",
   FIT_CREATE = "fitCreate",
+  FIT_DELIVERY_TYPE = "fitDeliveryType",
   FIT_READ = "fitRead",
   FIT_EDIT = "fitEdit",
   WALLET_TRANSACTIONS = "walletTransactions",

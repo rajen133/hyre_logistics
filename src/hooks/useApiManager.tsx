@@ -55,8 +55,16 @@ function UseApiManager() {
   const getRatingDetailsHandler = (activityID: string) => {
     return getRatingDetails(ApiUrl.rating.get_ratingDetails(activityID));
   };
-  const getDeliveryTypeHandler = (srcCountry: string, destCountry: string) => {
-    return getDeliveryType(ApiUrl.package.get_deliveryType, {
+  const getDeliveryTypeHandler = (
+    srcCountry: string,
+    destCountry: string,
+    options?: { isFIT?: boolean }
+  ) => {
+    const endpoint = options?.isFIT
+      ? ApiUrl.package.get_fitDeliveryType
+      : ApiUrl.package.get_deliveryType;
+
+    return getDeliveryType(endpoint, {
       sourceCountry: srcCountry,
       destinationCountry: destCountry,
     });

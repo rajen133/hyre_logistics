@@ -72,9 +72,11 @@ export const SourceDestinationCountryForm = ({
       const requestKey = `${values.sourceCountry}-${values.destinationCountry}`;
       if (lastDeliveryTypeRequestRef.current === requestKey) return;
       lastDeliveryTypeRequestRef.current = requestKey;
-      await getDeliveryTypeHandlerRef.current(values.sourceCountry, values.destinationCountry);
+      await getDeliveryTypeHandlerRef.current(values.sourceCountry, values.destinationCountry, {
+        isFIT,
+      });
     })();
-  }, [shouldShowDeliveryType, values?.destinationCountry, values?.sourceCountry]);
+  }, [isFIT, shouldShowDeliveryType, values?.destinationCountry, values?.sourceCountry]);
 
   return (
     <>
