@@ -5,11 +5,67 @@ import {
   ICourierRateCharge,
   IVendor,
 } from "interfaces";
+import { DEFAULT_TIMEZONE } from "constant";
+import moment from "moment";
 import * as yup from "yup";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "./interface";
 
+export interface IVendorFormValues {
+  _id?: string;
+  name: string;
+  slug: string;
+  isFeatured: boolean;
+  vendorID?: string;
+  service: string;
+  vendorType: string;
+  displayPicture?: string;
+  legalName?: string;
+  logo?: string;
+  website?: string;
+  primaryEmail?: string;
+  phone?: string;
+  secondaryPhone?: string;
+  badge?: string;
+  serviceArea: string;
+  pan: {
+    number?: string;
+    image: string;
+    isVatRegistered: boolean;
+    remarks?: string;
+  };
+  ocr: {
+    number?: string;
+    image: string;
+    remarks?: string;
+  };
+  ward: {
+    number?: string;
+    image?: string;
+    remarks?: string;
+  };
+  contract: {
+    document?: string;
+    description?: string;
+  };
+  address: {
+    street?: string;
+    city?: string;
+    county?: string;
+    postalCode?: string;
+  };
+}
+
+const normalizeOptionalNumber = (value: unknown): number | undefined => {
+  if (value === "" || value === null || value === undefined) return undefined;
+  if (typeof value === "number") {
+    return Number.isNaN(value) ? undefined : value;
+  }
+  const normalized = Number(value);
+  return Number.isNaN(normalized) ? undefined : normalized;
+};
+
 export const VendorFormik = {
-  initialValue: (values?: Partial<IVendor>) => {
+  initialValue: (values?: Partial<IVendor>): IVendorFormValues => {
     return {
       ...(values?._id ? { _id: values?._id } : {}),
       name: values?.name || "",
@@ -26,6 +82,7 @@ export const VendorFormik = {
       phone: values?.phone,
       secondaryPhone: values?.secondaryPhone,
       badge: values?.badge?._id,
+      serviceArea: values?.serviceArea || "",
       pan: {
         number: values?.pan?.number,
         image: values?.pan?.image || "",
@@ -67,6 +124,7 @@ export const VendorFormik = {
     vendorType: yup.string().required(" "),
     primaryEmail: yup.string().email().required(" "),
     phone: yup.string().required(""),
+    serviceArea: yup.string().required(" "),
   }),
 };
 
@@ -88,6 +146,8 @@ export const CourierRateFormik = {
     estimatedDeliveryTimeMin: values?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: values?.estimatedDeliveryTimeMax,
     perPackageMaxWeight: values?.perPackageMaxWeight,
+    validUntil: values?.validUntil || null,
+    validUntilTimezone: values?.validUntilTimezone || DEFAULT_TIMEZONE,
     deliveryType: values?.deliveryType,
     isNew: values?.isNew || false,
     isActive: values?.isActive ?? true,
@@ -155,6 +215,15 @@ export const CourierRateFormik = {
         if (minValue === undefined || minValue === null) return schema;
         return schema.moreThan(minValue, " ");
       }),
+    validUntil: yup
+      .string()
+      .nullable()
+      .optional()
+      .test("valid-until-not-past", " ", (value) => {
+        if (!value) return true;
+        return !Number.isNaN(new Date(value).getTime()) && moment(value).isSameOrAfter(moment());
+      }),
+    validUntilTimezone: yup.string().nullable().optional(),
 
     deliveryType: yup.string().required(" "),
     carrierId: yup
@@ -178,7 +247,7 @@ export const CourierRateFormik = {
 export const mapCourierRatesToPayload = (
   courierRates: ICourierRate[]
 ): ICountryShippingRateForm[] => {
-  let shippingRateMap: Record<string, ICountryShippingRateForm> = {};
+  const shippingRateMap: Record<string, ICountryShippingRateForm> = {};
 
   courierRates?.forEach((rate) => {
     const destination = rate?.destinationCountry;
@@ -196,6 +265,8 @@ export const mapCourierRatesToPayload = (
         estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
         estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
         perPackageMaxWeight: rate?.perPackageMaxWeight,
+        validUntil: rate?.validUntil || null,
+        validUntilTimezone: rate?.validUntilTimezone || DEFAULT_TIMEZONE,
         isActive: rate?.isActive,
         restrictedGroupIds: rate?.restrictedGroupIds || [],
       });
@@ -214,6 +285,8 @@ export const mapCourierRatesToPayload = (
             estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
             estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
             perPackageMaxWeight: rate?.perPackageMaxWeight,
+            validUntil: rate?.validUntil || null,
+            validUntilTimezone: rate?.validUntilTimezone || DEFAULT_TIMEZONE,
             isActive: rate?.isActive,
             rateSlab: rate?.rateSlab,
             benefits: rate?.benefits,
@@ -247,7 +320,11 @@ export const mapPayloadToCourierRates = (payload: ICourierRateForm): Partial<ICo
     baseCharge: selectedDelivery?.baseCharge,
     estimatedDeliveryTimeMin: selectedDelivery?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: selectedDelivery?.estimatedDeliveryTimeMax,
-    perPackageMaxWeight: Number(selectedDelivery?.perPackageMaxWeight),
+    perPackageMaxWeight: normalizeOptionalNumber(selectedDelivery?.perPackageMaxWeight),
+    validUntil: selectedDelivery?.validUntil || null,
+    validUntilTimezone: selectedDelivery?.validUntil
+      ? selectedDelivery?.validUntilTimezone || DEFAULT_TIMEZONE
+      : null,
     rateSlab: selectedDelivery?.rateSlab,
     deliveryType: selectedDelivery?.deliveryType,
     restrictedGroupIds: selectedDelivery?.restrictedGroupIds || [],

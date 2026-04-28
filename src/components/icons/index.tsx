@@ -12,6 +12,40 @@ import DiversionArrow from "./DiversionArrow";
 import LocationIcon from "./LocationIcon";
 import PackageBox from "./PackageBox";
 import CircleIcon from "./CircleIcon";
+import DocumentIcon from "./DocumentIcon";
+import PreviewIcon from "./PreviewIcon";
+import TickIcon from "./TickIcon";
+import FileIcon from "./FileIcon";
+import {
+  BadgeManagementIcon,
+  AuditLogManagementIcon,
+  FilterAdjustIcon,
+  CommodityManagementIcon,
+  ConfigurationManagementIcon,
+  CouponManagementIcon,
+  CustomerManagementIcon,
+  DeliveryTypeManagementIcon,
+  FinancialManagementIcon,
+  InstallAppManagementIcon,
+  LogoutManagementIcon,
+  ManageCarrierIcon,
+  ManageCourierRateIcon,
+  ManageUsersIcon,
+  OperationsManagementIcon,
+  RefundManagementIcon,
+  RestrictedGroupsManagementIcon,
+  ServiceZoneManagementIcon,
+  SystemSettingManagementIcon,
+  TransactionManagementIcon,
+  UserManagementIcon,
+  VendorManagementIcon,
+  WithdrawManagementIcon,
+} from "./more";
+export type { MoreIconProps } from "./more";
+import DocumentEditIcon from "./DocumentEditIcon";
+import DocumentDeleteIcon from "./DocumentDeleteIcon";
+import WarningIcon from "./WarningIcon";
+import InfoIcon from "./InfoIcon";
 
 export {
   TransitTimeIcon,
@@ -28,4 +62,35 @@ export {
   LocationIcon,
   PackageBox,
   CircleIcon,
+  DocumentIcon,
+  PreviewIcon,
+  TickIcon,
+  FileIcon,
+  FinancialManagementIcon,
+  TransactionManagementIcon,
+  WithdrawManagementIcon,
+  RefundManagementIcon,
+  CouponManagementIcon,
+  UserManagementIcon,
+  ManageUsersIcon,
+  VendorManagementIcon,
+  CustomerManagementIcon,
+  OperationsManagementIcon,
+  ManageCourierRateIcon,
+  DeliveryTypeManagementIcon,
+  ManageCarrierIcon,
+  CommodityManagementIcon,
+  ServiceZoneManagementIcon,
+  ConfigurationManagementIcon,
+  SystemSettingManagementIcon,
+  RestrictedGroupsManagementIcon,
+  BadgeManagementIcon,
+  AuditLogManagementIcon,
+  FilterAdjustIcon,
+  InstallAppManagementIcon,
+  LogoutManagementIcon,
+  DocumentEditIcon,
+  DocumentDeleteIcon,
+  WarningIcon,
+  InfoIcon,
 };

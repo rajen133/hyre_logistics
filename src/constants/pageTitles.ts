@@ -42,6 +42,7 @@ export const PageTitles = {
 
   // Settings
   [PageLinks.setup.setting]: "Settings | Hyre",
+  [PageLinks.setup.auditLog]: "Audit Log | Hyre",
   [PageLinks.setup.users]: "Users | Hyre",
   [PageLinks.setup.customers]: "Customers | Hyre",
   [PageLinks.setup.notifications]: "Notifications | Hyre",
@@ -74,13 +75,14 @@ export const PageTitles = {
   [PageLinks.wallet.transaction]: "Transactions | Hyre",
   "/wallet/transactions/details/:id": "Transaction Details | Hyre",
   [PageLinks.wallet.withdrawRequest]: "Withdraw Requests | Hyre",
+  "/wallet/withdraw-requests/details/:id": "Withdraw Request Details | Hyre",
   [PageLinks.wallet.refund]: "Refunds | Hyre",
   "/wallet/payment/status": "Payment Status | Hyre",
   "/wallet/load/connectips/success": "ConnectIPS Status | Hyre",
   "/wallet/load/connectips/failure": "ConnectIPS Status | Hyre",
 
   // Auth
-  [PageLinks.auth.login]: "Login | Hyre",
+  [PageLinks.auth.login]: "Hyre",
   [PageLinks.auth.loginOtpVerification]: "Login | Hyre",
   [PageLinks.auth.googleLoginFailed]: "Login Failed | Hyre",
 
@@ -89,16 +91,25 @@ export const PageTitles = {
 
   // HUME
   [PageLinks.hume.dashboard]: "HUME Dashboard | Hyre",
+  [PageLinks.hume.contactLists]: "Contact Lists | HUME | Hyre",
+  [PageLinks.hume.contactListCreate]: "Create Contact List | HUME | Hyre",
+  "/apps/hume/contact-lists/:id": "Contact List Detail | HUME | Hyre",
+  "/apps/hume/contact-lists/:id/edit": "Edit Contact List | HUME | Hyre",
+  "/apps/hume/contact-lists/:id/segments/create": "Create Segment | HUME | Hyre",
+  "/apps/hume/contact-lists/:listId/segments/:segmentId": "Segment Detail | HUME | Hyre",
   [PageLinks.hume.campaign]: "Campaigns | HUME | Hyre",
   [PageLinks.hume.campaignCreate]: "Create Campaign | HUME | Hyre",
   [PageLinks.hume.actions]: "Actions | HUME | Hyre",
   [PageLinks.hume.actionsCreate]: "Create Action | HUME | Hyre",
+  "/apps/hume/actions/:id/edit": "Edit Action | HUME | Hyre",
   [PageLinks.hume.template]: "Templates | HUME | Hyre",
   [PageLinks.hume.templateCreate]: "Create Template | HUME | Hyre",
   "/apps/hume/template/create/email": "Create Email Template | HUME | Hyre",
   "/apps/hume/template/create/sms": "Create SMS Template | HUME | Hyre",
   "/apps/hume/template/:id": "Template Detail | HUME | Hyre",
   "/apps/hume/template/:id/edit": "Edit Template | HUME | Hyre",
+  [PageLinks.hume.settings]: "Settings | HUME | Hyre",
   [PageLinks.hume.senderAddress]: "Sender Addresses | HUME | Hyre",
+  [PageLinks.hume.usage]: "Usage | HUME | Hyre",
   [PageLinks.hume.reports]: "Reports | HUME | Hyre",
 };

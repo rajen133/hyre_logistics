@@ -2,6 +2,7 @@ import React, { createContext, useEffect, useState } from "react";
 import { IOptionContext } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl } from "constant";
+import { DeliveryLocationTypeEnum } from "interfaces";
 
 export const OptionContext = createContext<IOptionContext>({
   optionObject: {
@@ -11,6 +12,7 @@ export const OptionContext = createContext<IOptionContext>({
     commodityObject: {},
     couponObject: {},
     restrictedGroupObject: {},
+    deliveryLocationObject: {},
   },
   options: {
     badges: [],
@@ -21,6 +23,7 @@ export const OptionContext = createContext<IOptionContext>({
     deliveryPartner: [],
     carriers: [],
     restrictedGroups: [],
+    deliveryLocations: [],
   },
   handlers: {
     async getDeliveryPartnerOptions() {},
@@ -31,6 +34,7 @@ export const OptionContext = createContext<IOptionContext>({
     async getCommodityOptions() {},
     async getCarrierOptions() {},
     async getRestrictedGroupOptions() {},
+    async getDeliveryLocationOptions() {},
   },
 });
 
@@ -49,6 +53,8 @@ export default function OptionContextProvider({ children }) {
   const [deliveryTypeObject, setDeliveryTypeObject] = useState({});
   const [restrictedGroups, setRestrictedGroups] = useState([]);
   const [restrictedGroupObject, setRestrictedGroupObject] = useState({});
+  const [deliveryLocations, setDeliveryLocations] = useState([]);
+  const [deliveryLocationObject, setDeliveryLocationObject] = useState({});
 
   const { getApi } = Api();
   // Handlers
@@ -68,7 +74,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setDeliveryTypes(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -83,7 +89,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setBadge(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -98,7 +104,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setCoupons(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -113,7 +119,7 @@ export default function OptionContextProvider({ children }) {
         const lists = res?.data?.docs;
         setVendors(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -125,10 +131,10 @@ export default function OptionContextProvider({ children }) {
     async getCommodityOptions() {
       try {
         const res = await getApi(ApiUrl.commodity.get_lists);
-        const lists = res?.data;
+        const lists = res?.data?.docs;
         setCommodity(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
@@ -152,11 +158,57 @@ export default function OptionContextProvider({ children }) {
         const lists = (res?.data?.docs || res?.data || [])?.filter((group) => group?.isActive);
         setRestrictedGroups(lists);
 
-        let object = {};
+        const object = {};
         lists?.forEach((e) => {
           object[e?._id] = e;
         });
         setRestrictedGroupObject(object);
+      } catch (err) {
+      } finally {
+      }
+    },
+    async getDeliveryLocationOptions(filters?: {
+      toggleStatus?: "on" | "off";
+      nodeType?: DeliveryLocationTypeEnum;
+      includeIDs?: string[];
+    }) {
+      try {
+        const params = new URLSearchParams();
+        if (filters?.toggleStatus) {
+          params.set("toggleStatus", filters.toggleStatus);
+        }
+        if (filters?.nodeType) {
+          params.set("nodeType", filters.nodeType);
+        }
+        const queryString = params.toString();
+        const res = await getApi(
+          queryString
+            ? `${ApiUrl.deliveryLocation.get_lists}?${queryString}`
+            : ApiUrl.deliveryLocation.get_lists
+        );
+        const lists = res?.data || [];
+        const includeIDs = [...new Set((filters?.includeIDs || []).filter(Boolean))];
+        const missingIDs = includeIDs.filter(
+          (id) => !lists.some((location) => location?._id === id)
+        );
+        const includedLocations = await Promise.all(
+          missingIDs.map(async (id) => {
+            try {
+              const detailRes = await getApi(ApiUrl.deliveryLocation.get_details(id));
+              return detailRes?.data || null;
+            } catch (err) {
+              return null;
+            }
+          })
+        );
+        const mergedLists = [...lists, ...includedLocations.filter(Boolean)];
+        setDeliveryLocations(mergedLists);
+
+        let object = {};
+        mergedLists?.forEach((e) => {
+          object[e?._id] = e;
+        });
+        setDeliveryLocationObject(object);
       } catch (err) {
       } finally {
       }
@@ -173,6 +225,7 @@ export default function OptionContextProvider({ children }) {
           commodityObject,
           couponObject,
           restrictedGroupObject,
+          deliveryLocationObject,
         },
         options: {
           badges,
@@ -183,6 +236,7 @@ export default function OptionContextProvider({ children }) {
           deliveryPartner,
           carriers,
           restrictedGroups,
+          deliveryLocations,
         },
         handlers,
       }}

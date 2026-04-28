@@ -10,3 +10,4 @@ export { SourceDestinationCountryForm } from "./SourceDestinationCountryForm";
 export { FITReceiptDetails } from "./FITReceiptDetails";
 export { ExtraChargesForm } from "./ExtraChargesForm";
 export { ApplyCouponForm } from "./ApplyCouponForm";
+export { ManageDocuments } from "./ManageDocuments";

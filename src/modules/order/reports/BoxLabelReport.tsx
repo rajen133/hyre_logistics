@@ -3,7 +3,7 @@ import { AppIconType, IOrder } from "interfaces";
 import { MyButton, MyModal, ViewFile } from "components";
 import moment from "moment";
 import { useReactToPrint } from "react-to-print";
-import { getAddressHandler } from "utils";
+import { formatWeight, getAddressHandler } from "utils";
 import Logo from "assets/logo.jpg";
 
 function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
@@ -12,11 +12,7 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
     contentRef,
   });
   return (
-    <MyModal
-      title={"Box Label"}
-      width={"700px"}
-      onCancel={() => onClose(false)}
-    >
+    <MyModal title={"Box Label"} width={"700px"} onCancel={() => onClose(false)}>
       <div className={"flex flex-col gap-4"}>
         <div className={"flex justify-end"}>
           <MyButton
@@ -38,33 +34,22 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     <td>
                       <div className={"flex items-center justify-center"}>
                         {order?.isFIT ? (
-                          <ViewFile
-                            className={" max-h-[50px]"}
-                            name={[order?.vendor?.logo]}
-                          />
+                          <ViewFile className={" max-h-[50px]"} name={[order?.vendor?.logo]} />
                         ) : (
-                          <img
-                            alt={"logo"}
-                            src={Logo}
-                            className={"max-h-[50px]"}
-                          />
+                          <img alt={"logo"} src={Logo} className={"max-h-[50px]"} />
                         )}
                       </div>
                     </td>
                     <td colSpan={3} className={"w-1/2"}>
                       <div className={"flex flex-col"}>
-                        <span className={"font-bold text-xl"}>
-                          {order?.vendor?.legalName}
-                        </span>
+                        <span className={"font-bold text-xl"}>{order?.vendor?.legalName}</span>
                         <span>Website: {order?.vendor?.website || "N/A"}</span>
                       </div>
                     </td>
                     <td>
                       <div className={"flex flex-col items-center"}>
                         <span className={"uppercase text-xs"}>AWB Number</span>
-                        <span className={"font-bold text-sm"}>
-                          {order?.wayBillNumber}
-                        </span>
+                        <span className={"font-bold text-sm"}>{order?.wayBillNumber}</span>
                       </div>
                     </td>
                     <td className={"text-center"}>
@@ -87,7 +72,7 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     <td>{order?.sourceCountry || "N/A"}</td>
                     <td>{order?.destinationCountry || "N/A"}</td>
                     <td>{order?.forwardingNumber || "N/A"}</td>
-                    <td>{item?.weight} kg.</td>
+                    <td>{formatWeight(item?.weight)} kg.</td>
                   </tr>
                   <tr className="border-b">
                     <td className={"font-bold"} colSpan={3}>
@@ -102,8 +87,7 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     <td colSpan={3}>{order?.vendor?.legalName}</td>
                     <td colSpan={2}>{order?.consignee?.name}</td>
                     <td>
-                      {[item?.length, item?.breadth, item?.height]?.join("X")}{" "}
-                      cm
+                      {[item?.length, item?.breadth, item?.height]?.join("X")} cm
                       <sup>3</sup>
                     </td>
                   </tr>
@@ -119,7 +103,7 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <tr className="border-b">
                     <td colSpan={3}>{order?.vendor?.legalName}</td>
                     <td colSpan={2}>{order?.consignee?.name}</td>
-                    <td>{item?.volumetricWeight} kg.</td>
+                    <td>{formatWeight(item?.volumetricWeight)} kg.</td>
                   </tr>
                   <tr className="border-b">
                     <td className={"font-bold"} colSpan={3}>
@@ -130,10 +114,8 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     </td>
                     <td>
                       <div className={"flex flex-col"}>
-                        <span className={"font-bold whitespace-nowrap"}>
-                          Actual WT.
-                        </span>
-                        <span>{item?.weight} kg.</span>
+                        <span className={"font-bold whitespace-nowrap"}>Actual WT.</span>
+                        <span>{formatWeight(item?.weight)} kg.</span>
                       </div>
                     </td>
                   </tr>
@@ -149,19 +131,15 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <tr className="border-b">
                     <td>
                       <div className={"flex flex-col"}>
-                        <span className={"font-bold whitespace-nowrap"}>
-                          Chargeable WT.
-                        </span>
-                        <span>{item?.chargeableWeight} kg.</span>
+                        <span className={"font-bold whitespace-nowrap"}>Chargeable WT.</span>
+                        <span>{formatWeight(item?.chargeableWeight)} kg.</span>
                       </div>
                     </td>
                   </tr>
                   <tr className="border-b">
                     <td>
                       <div className={"flex flex-col"}>
-                        <span className={"font-bold whitespace-nowrap"}>
-                          Payment Method
-                        </span>
+                        <span className={"font-bold whitespace-nowrap"}>Payment Method</span>
                         <span>Prepaid</span>
                       </div>
                     </td>
@@ -169,9 +147,7 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <tr>
                     <td rowSpan={2} colSpan={3}>
                       <div className={"flex flex-col text-xs"}>
-                        <span
-                          className={" uppercase whitespace-nowrap font-bold"}
-                        >
+                        <span className={" uppercase whitespace-nowrap font-bold"}>
                           Description of goods
                         </span>
                         <span>{item?.description || "N/A"}</span>
@@ -179,30 +155,22 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                     </td>{" "}
                     <td>
                       <div className={"flex gap-2 text-xs"}>
-                        <span className={"  whitespace-nowrap font-bold"}>
-                          PCS
-                        </span>
+                        <span className={"  whitespace-nowrap font-bold"}>PCS</span>
                         <span>{order?.itemsVendor?.length}</span>
                       </div>
                     </td>
                     <td>
                       <div className={"flex flex-col text-xs"}>
                         <span className={"font-bold"}>Booking date</span>
-                        <span>
-                          {moment(order?.bookedDate).format("YYYY/MM/DD")}
-                        </span>
+                        <span>{moment(order?.bookedDate).format("YYYY/MM/DD")}</span>
                       </div>
                     </td>
                     <td>FREIGHT: 0.00</td>
                   </tr>
                   <tr>
+                    <td className={"font-bold"}>{order?.isDox ? "DOX" : "DOX"}</td>
                     <td className={"font-bold"}>
-                      {order?.isDox ? "DOX" : "DOX"}
-                    </td>
-                    <td className={"font-bold"}>
-                      <div
-                        className={"flex flex-col text-xs text-center gap-2"}
-                      >
+                      <div className={"flex flex-col text-xs text-center gap-2"}>
                         <span className={"font-bold"}>Insurance</span>
                         <div className={"flex items-center gap-2"}>
                           <span>▫️YES</span>
@@ -215,31 +183,19 @@ function BoxLabelReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <tr>
                     <td className={"w-1/2"} rowSpan={4} colSpan={4}>
                       <div className={"flex flex-col text-xs"}>
-                        <span className={"font-bold uppercase"}>
-                          SHIPPER Agreement
-                        </span>
+                        <span className={"font-bold uppercase"}>SHIPPER Agreement</span>
                         <span>
-                          SHIPPER AGREES TO {order?.vendor?.name} standard terms
-                          and conditions of carriage.
+                          SHIPPER AGREES TO {order?.vendor?.name} standard terms and conditions of
+                          carriage.
                         </span>
-                        <span className={"font-bold uppercase"}>
-                          Shipper's signature
-                        </span>
+                        <span className={"font-bold uppercase"}>Shipper's signature</span>
                         <span className={"font-bold uppercase"}>Date</span>
-                        <span className={"font-bold uppercase"}>
-                          Booking Date
-                        </span>
-                        <span>
-                          {moment(order?.createdAt)?.format("YYYY/MM/DD")}
-                        </span>
+                        <span className={"font-bold uppercase"}>Booking Date</span>
+                        <span>{moment(order?.createdAt)?.format("YYYY/MM/DD")}</span>
                       </div>
                     </td>
                     <td rowSpan={4}>
-                      <div
-                        className={
-                          "flex flex-col text-[10px] uppercase font-bold gap-2"
-                        }
-                      >
+                      <div className={"flex flex-col text-[10px] uppercase font-bold gap-2"}>
                         <span>Received in good conditions</span>
                         <span>Name</span>
                         <span>SIGN</span>

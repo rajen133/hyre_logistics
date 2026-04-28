@@ -46,12 +46,10 @@ function AuthContextProvider() {
   const Handlers = {
     async loginHandler(payload: any, cb: ICallbackFunction) {
       try {
-        await withLoading(async () => {
-          const res = await putPublicApi(ApiUrl.auth.put_requestOTP, payload);
-          if (typeof cb.onSuccess === "function") {
-            await cb.onSuccess(res?.data);
-          }
-        });
+        const res = await putPublicApi(ApiUrl.auth.put_requestOTP, payload);
+        if (typeof cb.onSuccess === "function") {
+          await cb.onSuccess(res?.data);
+        }
       } catch (err) {
         let message = err?.message;
         if (err?.data?.length > 0) {

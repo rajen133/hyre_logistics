@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
+import { CheckOutlined, CopyOutlined } from "@ant-design/icons";
 import { Modal, Skeleton, Tag } from "antd";
 import Api from "services/Api";
 import { ApiUrl } from "constant";
 import { HumeTemplate } from "interfaces";
+import { useAppContext } from "context";
 
 const { getApi } = Api();
 
@@ -26,6 +28,10 @@ function TemplatePreviewModal({
   const [content, setContent] = useState<string>("");
   const [contentUrl, setContentUrl] = useState<string>("");
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const {
+    handler: { setSuccess },
+  } = useAppContext();
 
   useEffect(() => {
     if (!open) return;
@@ -58,6 +64,40 @@ function TemplatePreviewModal({
   }, [open, templateId]);
 
   const actualTemplate = template || (templateMeta as HumeTemplate | null);
+  const templateCode = actualTemplate?.templateCode || "";
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = window.setTimeout(() => setCopied(false), 1200);
+    return () => window.clearTimeout(timeout);
+  }, [copied]);
+
+  const copyTemplateCode = async () => {
+    if (!templateCode) return;
+
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(templateCode);
+      } else if (typeof document !== "undefined") {
+        const textArea = document.createElement("textarea");
+        textArea.value = templateCode;
+        textArea.setAttribute("readonly", "");
+        textArea.style.position = "fixed";
+        textArea.style.opacity = "0";
+        textArea.style.pointerEvents = "none";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+      }
+
+      setCopied(true);
+      setSuccess("Template code copied to clipboard.");
+    } catch {
+      // Ignore clipboard failures; the modal stays usable even without copy support.
+    }
+  };
 
   return (
     <Modal
@@ -66,14 +106,27 @@ function TemplatePreviewModal({
       footer={null}
       width={960}
       title={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">Template Preview</span>
           {actualTemplate && (
-            <>
-              <Tag>{actualTemplate.templateCode}</Tag>
+            <div className="group flex items-center gap-1">
+              <Tag className="m-0">{templateCode}</Tag>
+              <button
+                type="button"
+                onClick={() => void copyTemplateCode()}
+                title={copied ? "Copied" : "Copy template code"}
+                aria-label={copied ? "Copied template code" : "Copy template code"}
+                className="rounded-md p-1 text-gray-500 opacity-100 transition-all duration-200 hover:bg-gray-100 hover:text-gray-700 sm:opacity-0 sm:group-hover:opacity-100"
+              >
+                {copied ? (
+                  <CheckOutlined className="text-green-600 transition-all duration-200" />
+                ) : (
+                  <CopyOutlined className="transition-all duration-200" />
+                )}
+              </button>
               <Tag color="blue">{actualTemplate.channel?.toUpperCase()}</Tag>
               <Tag color="geekblue">{actualTemplate.contentType?.toUpperCase()}</Tag>
-            </>
+            </div>
           )}
         </div>
       }

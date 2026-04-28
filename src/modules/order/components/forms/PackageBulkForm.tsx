@@ -4,7 +4,7 @@ import { Select } from "antd";
 
 import { MyButton, MyInput, MyVirtualizeTable } from "components";
 import { AppIconType, ICommodity, IUserPackageOrderPayload } from "interfaces";
-import { calcVolumetricWeight, getCommodityOptions } from "utils";
+import { calcVolumetricWeight, formatWeight, getCommodityOptions } from "utils";
 import { OptionContext } from "context";
 
 import { PackageItemsValues } from "../../formikValues";
@@ -259,9 +259,9 @@ export function PackageBulkForm({
     });
 
     return {
-      totalVolWeight: totalVolWeight?.toFixed(2),
-      totalWeight: totalWeight?.toFixed(2),
-      totalChargeableWeight: totalChargeableWeight?.toFixed(2),
+      totalVolWeight,
+      totalWeight,
+      totalChargeableWeight,
     };
   }, [packageItems]);
 
@@ -277,19 +277,19 @@ export function PackageBulkForm({
                 <div className={"flex items-center gap-2 text-xs "}>
                   <span>Total weight:</span>
                   <span className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}>
-                    {stats?.totalWeight || 0} kg.
+                    {formatWeight(stats?.totalWeight)} kg.
                   </span>
                 </div>
                 <div className={"flex items-center gap-2 text-xs "}>
                   <span>Volumetric weight:</span>
                   <span className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}>
-                    {stats?.totalVolWeight || 0} kg.
+                    {formatWeight(stats?.totalVolWeight)} kg.
                   </span>
                 </div>
                 <div className={"flex items-center gap-2 text-xs "}>
                   <span>Total chargeable weight:</span>
                   <span className={"bg-gray-100 text-black p-1 px-2 rounded-sm"}>
-                    {stats?.totalChargeableWeight || 0} kg.
+                    {formatWeight(stats?.totalChargeableWeight)} kg.
                   </span>
                 </div>
               </div>

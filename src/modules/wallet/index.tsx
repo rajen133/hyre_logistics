@@ -5,6 +5,7 @@ import {
   RefundPage,
   TransactionDetailsPage,
   TransactionPage,
+  WithdrawRequestDetailsPage,
   WithdrawRequestPage,
   ConnectIpsStatusPage,
 } from "./pages";
@@ -31,14 +32,8 @@ function Index() {
         }
       />
       <Route path={`payment/status`} element={<PaymentStatusPage />} />
-      <Route
-        path={`load/connectips/success`}
-        element={<ConnectIpsStatusPage />}
-      />
-      <Route
-        path={`load/connectips/failure`}
-        element={<ConnectIpsStatusPage />}
-      />
+      <Route path={`load/connectips/success`} element={<ConnectIpsStatusPage />} />
+      <Route path={`load/connectips/failure`} element={<ConnectIpsStatusPage />} />
       <Route
         path={`withdraw-requests`}
         element={
@@ -46,7 +41,15 @@ function Index() {
             <WithdrawRequestPage />
           </PageTransition>
         }
-      />{" "}
+      />
+      <Route
+        path={`withdraw-requests/details/:${ParamsNames.ID}`}
+        element={
+          <PageTransition transactionType={"slideRightFade"}>
+            <WithdrawRequestDetailsPage />
+          </PageTransition>
+        }
+      />
       <Route
         path={`refunds`}
         element={

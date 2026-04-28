@@ -1,20 +1,12 @@
 import React, { useContext, useEffect } from "react";
-import {
-  EmptyMessageComponent,
-  FilterComponent,
-  PageTemplate,
-} from "components";
+import { EmptyMessageComponent, FilterComponent, PageTemplate } from "components";
 import moment from "moment";
-import {
-  AppIconType,
-  INotification,
-  NotificationCategoryEnum,
-} from "interfaces";
+import { DEFAULT_FROM_DATE, DEFAULT_TO_DATE, PageLinks } from "constant";
+import { AppIconType, INotification, NotificationCategoryEnum } from "interfaces";
 import { NotificationContext } from "context";
 import { getIconsHandler } from "utils";
 
 import Logo from "assets/logo.jpg";
-import { PageLinks } from "constant";
 import { useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { Skeleton } from "antd";
@@ -22,23 +14,22 @@ import { Skeleton } from "antd";
 function NotificationPage() {
   const { isLoading, lists, getListHandler } = useContext(NotificationContext);
   const { from, to } = useQueryParams();
+  const appliedFrom = from || DEFAULT_FROM_DATE;
+  const appliedTo = to || DEFAULT_TO_DATE;
 
   useEffect(() => {
     (async () => {
       await getListHandler({
-        startDate: from,
-        endDate: to,
+        startDate: appliedFrom,
+        endDate: appliedTo,
       });
     })();
-  }, [from, to]);
+  }, [appliedFrom, appliedTo]);
   return (
     <PageTemplate backLink={PageLinks.dashboard.list} title={"Notification"}>
       <div className={"flex flex-col gap-2 w-full"}>
         <div className={"flex justify-end"}>
-          <FilterComponent
-            fields={{ dateRange: true }}
-            required={{ dateRange: true }}
-          />
+          <FilterComponent fields={{ dateRange: true }} required={{ dateRange: true }} />
         </div>
         {isLoading ? (
           new Array(4).fill("").map((e, key) => {
@@ -81,8 +72,7 @@ const NotificationCard = ({ details }: { details: INotification }) => {
     }
   })();
 
-  const { goToActivityDetails, goToSupportDetails, goToKYCDetails } =
-    useQueryParams();
+  const { goToActivityDetails, goToSupportDetails, goToKYCDetails } = useQueryParams();
 
   const onRedirectHandler = () => {
     switch (details?.category) {
@@ -92,9 +82,7 @@ const NotificationCard = ({ details }: { details: INotification }) => {
         return goToSupportDetails({ thread: details?.payload?.id });
       case NotificationCategoryEnum.POINT_SPENT:
       case NotificationCategoryEnum.POINT_EARNED:
-        return navigate(
-          PageLinks.wallet.transactionDetails(details?.payload?.id),
-        );
+        return navigate(PageLinks.wallet.transactionDetails(details?.payload?.id));
       case NotificationCategoryEnum.REFERRAL:
         return navigate(PageLinks.referral.list);
       default:
@@ -113,11 +101,7 @@ const NotificationCard = ({ details }: { details: INotification }) => {
       <div className="flex items-start gap-4">
         <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
           {details?.category === NotificationCategoryEnum.SYSTEM ? (
-            <img
-              src={Logo}
-              alt={"logo"}
-              className="w-full h-full rounded-full object-cover"
-            />
+            <img src={Logo} alt={"logo"} className="w-full h-full rounded-full object-cover" />
           ) : (
             <Icon className="w-5 h-5 text-gray-600" />
           )}
@@ -128,17 +112,11 @@ const NotificationCard = ({ details }: { details: INotification }) => {
             <span className="font-semibold text-gray-800 text-sm line-clamp-2">
               {details.title}
             </span>
-            {!details.hasRead && (
-              <span className="w-2 h-2 bg-blue-500 rounded-full mt-1" />
-            )}
+            {!details.hasRead && <span className="w-2 h-2 bg-blue-500 rounded-full mt-1" />}
           </div>
-          <span className="text-sm text-gray-600  line-clamp-3">
-            {details.body}
-          </span>
+          <span className="text-sm text-gray-600  line-clamp-3">{details.body}</span>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-400">
-              {moment(details.createdAt).fromNow()}
-            </span>
+            <span className="text-xs text-gray-400">{moment(details.createdAt).fromNow()}</span>
           </div>
         </div>
       </div>

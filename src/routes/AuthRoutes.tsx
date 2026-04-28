@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import {
@@ -8,6 +8,7 @@ import {
   AuthenticationRoute,
   VendorRoute,
   OrderRoute,
+  PublicOrderRoute,
   WalletRoute,
   HumeRoute,
   AppsRoute,
@@ -16,6 +17,8 @@ import { useAppContext } from "context";
 import { PageLinks } from "constant";
 import { NotFoundComponent } from "components";
 import { AnimatePresence } from "framer-motion";
+import { QueryNames } from "interfaces";
+import { getSanitizedReturnUrl } from "utils";
 
 export default function AuthRoute() {
   const location = useLocation();
@@ -25,6 +28,7 @@ export default function AuthRoute() {
         <Route path="/" element={<PublicRouteComponent />}>
           {AuthenticationRoute()}
         </Route>
+        {PublicOrderRoute()}
         <Route path="/" element={<PrivateRouteComponent />}>
           {SetupRoute()}
           {DashboardRoute()}
@@ -43,24 +47,36 @@ export default function AuthRoute() {
 
 function PrivateRouteComponent() {
   const { isAuthenticated, isAuthenticating } = useAppContext();
-  const { pathname } = useLocation();
-  const waybill = pathname.includes(PageLinks.activity.waybillDetails);
+  const location = useLocation();
+  const canAccess = isAuthenticated;
+  const currentReturnUrl = `${location.pathname}${location.search}${location.hash}`;
 
-  const canAccess = waybill || isAuthenticated;
   if (isAuthenticating) return null;
-  return canAccess ? <Outlet /> : <Navigate to={PageLinks.auth.login} replace />;
+
+  if (canAccess) return <Outlet />;
+
+  const search = new URLSearchParams();
+  search.set(QueryNames.RETURN_URL, currentReturnUrl);
+
+  return <Navigate to={`${PageLinks.auth.login}?${search.toString()}`} replace />;
 }
 
 function PublicRouteComponent() {
   const { isAuthenticated, isAuthenticating } = useAppContext();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnUrl = useMemo(() => {
+    const query = new URLSearchParams(location.search);
+    return getSanitizedReturnUrl(query.get(QueryNames.RETURN_URL));
+  }, [location.search]);
+
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate(PageLinks.dashboard.list, {
-        replace: true,
-      });
-    }
-  }, [isAuthenticated]);
+    if (!isAuthenticated) return;
+
+    navigate(returnUrl || PageLinks.dashboard.list, {
+      replace: true,
+    });
+  }, [isAuthenticated, navigate, returnUrl]);
   if (isAuthenticating) return null;
 
   return !isAuthenticated ? <Outlet /> : null;

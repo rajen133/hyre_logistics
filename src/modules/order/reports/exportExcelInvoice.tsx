@@ -2,7 +2,7 @@ import type { CellValue, Font, Style } from "exceljs";
 import moment from "moment";
 import { toWords } from "number-to-words";
 import type { IOrder, IPackageInvoice, IPackageInvoiceItem } from "interfaces";
-import { getAddressHandler, getPhoneWithCountryCode } from "utils";
+import { formatWeight, getAddressHandler, getPhoneWithCountryCode } from "utils";
 
 type PackageInfo = {
   items: Record<number, IPackageInvoiceItem[]>;
@@ -16,11 +16,13 @@ export const handleExcelExport = async ({
   invoiceDetails,
   order,
   packageInfo,
+  showPackageLabelInInvoice = true,
 }: {
   setIsExporting: (val: boolean) => void;
   invoiceDetails?: IPackageInvoice | null;
   order?: IOrder | null;
   packageInfo: PackageInfo;
+  showPackageLabelInInvoice?: boolean;
 }) => {
   try {
     setIsExporting(true);
@@ -69,8 +71,14 @@ export const handleExcelExport = async ({
       ? moment(invoiceDetails?.invoiceDate).format("DD/MM/YYYY")
       : "";
     const totalBox = `${order?.itemsVendor?.length || 0} BOX`;
-    const weight = `${order?.totalChargeableWeight || 0} KGS`;
+    const weight = `${formatWeight(order?.totalChargeableWeight)} KGS`;
     const carrier = "COURIER";
+    const packageDescriptionByBoxNumber = new Map(
+      (order?.itemsVendor || []).map((item) => [
+        Number(item?.serialNumber),
+        item?.description?.trim() || "",
+      ])
+    );
 
     // Column layout: A..G (7 cols like your table)
     ws.columns = [
@@ -209,10 +217,15 @@ export const handleExcelExport = async ({
     for (const boxNo of sortedBoxNumbers) {
       const details = packageInfo.items[boxNo] || [];
       if (!details.length) continue;
+      const boxDescription = packageDescriptionByBoxNumber.get(boxNo);
+      const boxLabel =
+        showPackageLabelInInvoice && boxDescription
+          ? `BOX NO ${boxNo} - ${boxDescription}`
+          : `BOX NO ${boxNo}`;
 
       // BOX row (merged)
       merge(`A${r}`, `G${r}`);
-      set(`A${r}`, `BOX NO ${boxNo}`, {
+      set(`A${r}`, boxLabel, {
         font: font({ bold: true }),
         alignment: { horizontal: "center", vertical: "middle" },
         border: thinBorder,

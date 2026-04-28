@@ -8,6 +8,7 @@ export const PageLinks = {
   },
   setup: {
     setting: "/setup/settings",
+    auditLog: "/setup/audit-log",
     users: "/setup/users",
     create: "/setup/users/create",
     edit: (id: string) => `/setup/users/edit/${id}`,
@@ -30,6 +31,14 @@ export const PageLinks = {
     create: "/setup/commodity/create",
     edit: (id: string) => `/setup/commodity/edit/${id}`,
   },
+  deliveryLocation: {
+    list: "/setup/location",
+    regions: (countryId: string) => `/setup/location/${countryId}/regions`,
+    subZones: (countryId: string, regionId: string) =>
+      `/setup/location/${countryId}/regions/${regionId}/sub-zones`,
+    create: "/setup/location/create",
+    edit: (id: string) => `/setup/location/edit/${id}`,
+  },
   restrictedGroups: {
     list: "/setup/restricted-groups",
   },
@@ -38,6 +47,7 @@ export const PageLinks = {
     create: "/vendor/create",
     courierRate: "/vendor/courier-rate",
     courierRateEdit: "/vendor/courier-rate/edit",
+    courierRateValidityAlert: "/vendor/courier-rate/validity-alert",
     edit: (id: string) => `/vendor/edit/${id}`,
   },
   coupon: {
@@ -90,6 +100,7 @@ export const PageLinks = {
       `/wallet/payment/status?${QueryNames.STATUS}=${params?.status}&${QueryNames.ID}=${params?.id}&${QueryNames.MESSAGE}=${params?.message}`,
     transactionDetails: (id: string) => `/wallet/transactions/details/${id}`,
     withdrawRequest: `/wallet/withdraw-requests`,
+    withdrawRequestDetails: (id: string) => `/wallet/withdraw-requests/details/${id}`,
     refund: `/wallet/refunds`,
   },
   auth: {
@@ -104,16 +115,28 @@ export const PageLinks = {
   hume: {
     root: "/apps/hume",
     dashboard: "/apps/hume/dashboard",
+    contactLists: "/apps/hume/contact-lists",
+    contactListCreate: "/apps/hume/contact-lists/create",
+    contactListDetail: (id: string) => `/apps/hume/contact-lists/${id}`,
+    contactListEdit: (id: string) => `/apps/hume/contact-lists/${id}/edit`,
+    contactListSegmentCreate: (id: string) => `/apps/hume/contact-lists/${id}/segments/create`,
+    contactListSegmentEdit: (listId: string, segmentId: string) =>
+      `/apps/hume/contact-lists/${listId}/segments/${segmentId}/edit`,
+    contactListSegmentDetail: (listId: string, segmentId: string) =>
+      `/apps/hume/contact-lists/${listId}/segments/${segmentId}`,
     campaign: "/apps/hume/campaign",
     campaignCreate: "/apps/hume/campaign/create",
     actions: "/apps/hume/actions",
     actionsCreate: "/apps/hume/actions/create",
+    actionsEdit: (id: string) => `/apps/hume/actions/${id}/edit`,
     template: "/apps/hume/template",
     templateCreate: "/apps/hume/template/create",
-    templateCreateChannel: (channel: "email" | "sms") => `/apps/hume/template/create/${channel}`,
+    templateCreateChannel: (channel: string) => `/apps/hume/template/create/${channel}`,
     templateDetail: (id: string) => `/apps/hume/template/${id}`,
     templateEdit: (id: string) => `/apps/hume/template/${id}/edit`,
+    settings: "/apps/hume/settings",
     senderAddress: "/apps/hume/settings/sender-address",
+    usage: "/apps/hume/settings/usage",
     reports: "/apps/hume/reports",
   },
 };

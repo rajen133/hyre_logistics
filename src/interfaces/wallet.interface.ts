@@ -63,6 +63,18 @@ export enum WithdrawMethodEnum {
   KHALTI = "KHALTI",
   QR = "QR",
 }
+
+export interface ISecondParty {
+  _id: string;
+  username: string;
+  phone: string;
+  kycStatus: "VERIFIED" | "PENDING" | "REJECTED"; // extend if needed
+  displayPicture: string;
+  name: {
+    first: string;
+    last: string;
+  };
+}
 export interface ITransaction extends IAuditMetadata {
   _id: string;
   uuid: string;
@@ -76,7 +88,8 @@ export interface ITransaction extends IAuditMetadata {
     name: string;
     kycStatus?: KycStatusEnum;
   };
-  secondParty?: string;
+  secondParty?: ISecondParty;
+  secondPartyType?: WalletOwnerTypeEnum;
   transactionType: TransactionTypeEnum;
 
   transactionCategory: TransactionCategoryEnum;

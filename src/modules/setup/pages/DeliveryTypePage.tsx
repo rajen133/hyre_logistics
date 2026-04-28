@@ -3,33 +3,35 @@ import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { AppIconType, IDeliveryType, ITableColumns } from "interfaces";
 import { DeliveryTypeContext } from "../context";
-import { useQueryParams } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
 
 function DeliveryTypePage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(DeliveryTypeContext);
-  const { isActiveList } = useQueryParams();
+  const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
 
-  const fetchHandler = async () => {
+  useEffect(() => {
+    resetPagination();
+  }, [isActiveList]);
+
+  const fetchHandler = async (page = 1, nextPageSize = pageSize) => {
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
+      page,
+      pageSize: nextPageSize,
+      havePagination: true,
     });
   };
   useEffect(() => {
     (async () => {
-      await fetchHandler();
+      await fetchHandler(page, pageSize);
     })();
-  }, [isActiveList]);
+  }, [isActiveList, page, pageSize]);
 
   const TableColumns: ITableColumns<IDeliveryType>[] = [
-    {
-      title: "S.N.",
-      render: (value, record, index) => {
-        return `${index + 1}.`;
-      },
-    },
     {
       title: "Name",
       dataIndex: "name",
@@ -43,15 +45,11 @@ function DeliveryTypePage() {
               {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
-                  await toggleVisibility(
-                    record?._id,
-                    record?.isActive ? "off" : "on",
-                    {
-                      onSuccess: async () => {
-                        await fetchHandler();
-                      },
+                  await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
+                    onSuccess: async () => {
+                      await fetchHandler(page, pageSize);
                     },
-                  );
+                  });
                 },
               },
               {
@@ -65,7 +63,7 @@ function DeliveryTypePage() {
                 onClick: async () => {
                   await deleteHandler(record?._id, {
                     onSuccess: async () => {
-                      await fetchHandler();
+                      await fetchHandler(page, pageSize);
                     },
                   });
                 },
@@ -79,7 +77,7 @@ function DeliveryTypePage() {
   return (
     <PageTemplate
       haveActiveInactiveSwitch
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Delivery Type"}
       titleRightChildren={
         <>
@@ -93,11 +91,20 @@ function DeliveryTypePage() {
         </>
       }
     >
-      <div>
+      <div className="h-full min-h-0 flex flex-col">
         <MyTable
           isLoading={isLoading}
+          showSerialNumber
           columns={TableColumns}
           data={lists?.docs}
+          pagination={{
+            currentPage: page,
+            totalDocs: lists?.totalDocs,
+            pageSize,
+            onChange: (page, nextPageSize) => {
+              handlePaginationChange(page, nextPageSize);
+            },
+          }}
         />
       </div>
     </PageTemplate>

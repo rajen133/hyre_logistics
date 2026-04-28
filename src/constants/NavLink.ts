@@ -89,7 +89,7 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.CUSTOMER,
   },
   {
-    name: "System Setting",
+    name: "System Settings",
     path: PageLinks.setup.setting,
     canAccessBy: UserType.HYRE,
     icon: AppIconType.SETTING,
@@ -137,6 +137,12 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.COMMODITY,
   },
   {
+    name: "Service Zone",
+    path: PageLinks.deliveryLocation.list,
+    canAccessBy: UserType.HYRE,
+    icon: AppIconType.LOCATION,
+  },
+  {
     name: "Restricted Groups",
     path: PageLinks.restrictedGroups.list,
     canAccessBy: UserType.HYRE,
@@ -154,11 +160,11 @@ export const NavLink: INavigationItem[] = [
     canAccessBy: UserType.USER,
     icon: AppIconType.REFERRAL,
   },
-  // {
-  //   name: "Apps",
-  //   path: PageLinks.apps.root,
-  //   icon: AppIconType.APPS,
-  //   showInMenu: false,
-  //   canAccessBy: UserType.HYRE,
-  // },
+  {
+    name: "Apps",
+    path: PageLinks.apps.root,
+    icon: AppIconType.APPS,
+    showInMenu: false,
+    canAccessBy: UserType.HYRE,
+  },
 ];

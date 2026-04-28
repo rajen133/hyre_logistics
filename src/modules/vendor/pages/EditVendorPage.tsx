@@ -1,26 +1,46 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { MyFormSubmitButton, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { VendorContext } from "context";
+import { OptionContext, VendorContext } from "context";
 import { useQueryParams } from "hooks";
 import { Form, Formik } from "formik";
-import { VendorFormik } from "../helpers";
+import { IVendorFormValues, VendorFormik } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { EditVendorForm } from "../components";
+import { DeliveryLocationTypeEnum } from "interfaces";
 
 function EditVendorPage() {
   const { editId } = useQueryParams();
   const navigate = useNavigate();
   const { editHandler, details, getDetailsHandler } = useContext(VendorContext);
+  const {
+    handlers: { getDeliveryLocationOptions },
+  } = useContext(OptionContext);
+  const getDeliveryLocationOptionsRef = useRef(getDeliveryLocationOptions);
+  const getDetailsHandlerRef = useRef(getDetailsHandler);
 
   useEffect(() => {
-    (async () => {
-      if (editId) {
-        await getDetailsHandler(editId);
-      }
-    })();
+    getDeliveryLocationOptionsRef.current = getDeliveryLocationOptions;
+  }, [getDeliveryLocationOptions]);
+
+  useEffect(() => {
+    getDetailsHandlerRef.current = getDetailsHandler;
+  }, [getDetailsHandler]);
+
+  useEffect(() => {
+    if (!editId) return;
+
+    void getDetailsHandlerRef.current(editId);
   }, [editId]);
-  const onSubmit = async (values: any) => {
+
+  useEffect(() => {
+    void getDeliveryLocationOptionsRef.current({
+      toggleStatus: "on",
+      nodeType: DeliveryLocationTypeEnum.SUB_ZONE,
+      includeIDs: editId && details?.serviceArea ? [details.serviceArea] : [],
+    });
+  }, [editId, details?.serviceArea]);
+  const onSubmit = async (values: IVendorFormValues) => {
     await editHandler(values, {
       onSuccess: async () => {
         navigate(PageLinks.vendor.list);

@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import {
   CountryType,
   IDeliveryType,
@@ -109,20 +110,23 @@ function UseApiManager() {
     });
   };
 
-  const getFilesHandler = async (path: string[]) => {
-    try {
-      const tempPath = path?.filter((e) => e);
-      const res: any = await Promise.all(
-        tempPath?.map(async (e) => {
-          const presigned: any = await getApi(ApiUrl.file.fetch_app, { key: e });
-          return presigned?.data?.url || "";
-        })
-      );
-      return res?.filter((e: any) => Boolean(e));
-    } catch (err) {
-      throw err;
-    }
-  };
+  const getFilesHandler = useCallback(
+    async (path: string[]) => {
+      try {
+        const tempPath = path?.filter((e) => e);
+        const res: any = await Promise.all(
+          tempPath?.map(async (e) => {
+            const presigned: any = await getApi(ApiUrl.file.fetch_app, { key: e });
+            return presigned?.data?.url || "";
+          })
+        );
+        return res?.filter((e: any) => Boolean(e));
+      } catch (err) {
+        throw err;
+      }
+    },
+    [getApi]
+  );
 
   return {
     isCTALoading,

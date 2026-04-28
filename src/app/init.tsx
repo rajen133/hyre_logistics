@@ -1,9 +1,11 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useRef } from "react";
 import { ConsigneeContext, OptionContext, useAppContext, WalletContext } from "context";
 import { MyLoader } from "components";
 import { message } from "antd";
 import { useAuthorization } from "hooks";
 import { UserType } from "interfaces";
+import { useLocation } from "react-router-dom";
+import { PageLinks } from "constant";
 
 function Init({ children }) {
   const {
@@ -12,7 +14,10 @@ function Init({ children }) {
     isAuthenticating,
     handler: { getCurrentHandler, setAuthenticating, getCountHandler, getSettingsHandler },
   } = useAppContext();
+  const { pathname } = useLocation();
   const { currentRole } = useAuthorization();
+  const isPublicOrderTrackPage = pathname === PageLinks.activity.waybillDetails;
+  const authBootstrapRef = useRef({ getCurrentHandler, setAuthenticating });
   const {
     handlers: {
       getDeliveryTypeOptions,
@@ -26,15 +31,25 @@ function Init({ children }) {
   } = useContext(OptionContext);
   const { getListHandler: getConsigneeHandler } = useContext(ConsigneeContext);
   const { getMyWalletHandler } = useContext(WalletContext);
+
+  useEffect(() => {
+    authBootstrapRef.current = { getCurrentHandler, setAuthenticating };
+  }, [getCurrentHandler, setAuthenticating]);
+
   useEffect(() => {
     (async () => {
+      const { getCurrentHandler, setAuthenticating } = authBootstrapRef.current;
+      if (isPublicOrderTrackPage) {
+        setAuthenticating(false);
+        return;
+      }
       try {
         await getCurrentHandler();
       } finally {
         setAuthenticating(false);
       }
     })();
-  }, []);
+  }, [isPublicOrderTrackPage]);
 
   useEffect(() => {
     (async () => {
@@ -69,7 +84,7 @@ function Init({ children }) {
   return (
     <>
       {children}
-      {(isLoading || isAuthenticating) && <MyLoader />}
+      {!isPublicOrderTrackPage && (isLoading || isAuthenticating) && <MyLoader />}
       <MessagePopUp />
     </>
   );

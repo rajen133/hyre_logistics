@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { Empty, Table, Tag } from "antd";
 import { useFormikContext } from "formik";
 import { IOrder, IOrderItems } from "interfaces";
+import { formatWeight } from "utils";
 
 type ParcelViewRow = {
   key: string;
@@ -76,13 +77,26 @@ function FitPackageViewForm() {
       { title: "L (cm.)", dataIndex: "length", key: "length", width: 100 },
       { title: "B (cm.)", dataIndex: "breadth", key: "breadth", width: 100 },
       { title: "H (cm.)", dataIndex: "height", key: "height", width: 100 },
-      { title: "WT.", dataIndex: "weight", key: "weight", width: 100 },
-      { title: "Vol. WT.", dataIndex: "volumetricWeight", key: "volumetricWeight", width: 120 },
+      {
+        title: "WT.",
+        dataIndex: "weight",
+        key: "weight",
+        width: 100,
+        render: (value: number) => formatWeight(value),
+      },
+      {
+        title: "Vol. WT.",
+        dataIndex: "volumetricWeight",
+        key: "volumetricWeight",
+        width: 120,
+        render: (value: number) => formatWeight(value),
+      },
       {
         title: "Chargeable WT.",
         dataIndex: "chargeableWeight",
         key: "chargeableWeight",
         width: 140,
+        render: (value: number) => formatWeight(value),
       },
     ],
     []
@@ -96,19 +110,19 @@ function FitPackageViewForm() {
           <div className="flex items-center gap-2">
             <span>Total weight:</span>
             <Tag className="!m-0" color="default">
-              {packageWeight?.totalWeight?.toFixed(2) || "0.00"} kg.
+              {formatWeight(packageWeight?.totalWeight)} kg.
             </Tag>
           </div>
           <div className="flex items-center gap-2">
             <span>Volumetric weight:</span>
             <Tag className="!m-0" color="default">
-              {packageWeight?.totalVolWeight?.toFixed(2) || "0.00"} kg.
+              {formatWeight(packageWeight?.totalVolWeight)} kg.
             </Tag>
           </div>
           <div className="flex items-center gap-2">
             <span>Total chargeable weight:</span>
             <Tag className="!m-0" color="default">
-              {packageWeight?.chargeableWeight?.toFixed(2) || "0.00"} kg.
+              {formatWeight(packageWeight?.chargeableWeight)} kg.
             </Tag>
           </div>
         </div>

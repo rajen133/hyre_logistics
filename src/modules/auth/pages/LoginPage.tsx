@@ -5,6 +5,7 @@ import {
   MyInput,
   NotFoundComponent,
   UserLoginIcon,
+  ViewFile,
   VendorIcon,
 } from "components";
 import { Form, Formik } from "formik";
@@ -14,8 +15,15 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiUrl, PageLinks } from "constant";
 import * as yup from "yup";
 import Logo from "assets/logo.jpg";
-import { clearVendorDomainSession, resolveVendorDomainSession, resolveAuthMode } from "utils";
+import {
+  getSanitizedReturnUrl,
+  clearVendorDomainSession,
+  resolveVendorDomainSession,
+  resolveAuthMode,
+} from "utils";
 import { Api } from "services";
+import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
+import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
 
 type VendorDomainDetail = {
   slug: string;
@@ -37,12 +45,15 @@ interface RequestOtpResponseData {
 }
 
 function LoginPage() {
-  const { loginHandler, googleSignInHandler } = useContext(AuthContext);
+  const authContext = useContext(AuthContext);
   const { getApi } = useMemo(() => Api(), []);
+  const { trackAuthLoginFailed, trackAuthLoginStarted, trackCtaClicked, trackFormSubmitted } =
+    useHyreAnalytics();
   const navigate = useNavigate();
   const [query] = useSearchParams();
   const queryEmail = query.get(QueryNames.EMAIL) || "";
   const queryUserType = query.get(QueryNames.USER_TYPE);
+  const queryReturnUrl = query.get(QueryNames.RETURN_URL);
   const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
   const domainContext = authMode.context;
 
@@ -55,6 +66,28 @@ function LoginPage() {
   const TermsUrl = import.meta.env.VITE_TERMS_CONDITION_URL || "";
   const shouldShowRoleSelector = authMode.shouldShowRoleSelector;
   const shouldShowVendorLogo = domainContext.mode === "vendor" && !!vendorDomainDetail?.vendorLogo;
+  const roleOptions = useMemo(() => {
+    if (domainContext.mode === "app") {
+      return [
+        { type: UserType.USER, label: "User", icon: "👤" },
+        {
+          type: UserType.INTERNATIONAL_CARGO_VENDOR,
+          label: "Courier",
+          icon: "🚚",
+        },
+      ];
+    }
+
+    return [
+      { type: UserType.USER, label: "User", icon: "👤" },
+      {
+        type: UserType.INTERNATIONAL_CARGO_VENDOR,
+        label: "Courier",
+        icon: "🚚",
+      },
+      { type: UserType.HYRE, label: "Admin", icon: "🛠" },
+    ];
+  }, [domainContext.mode]);
 
   const getLoginIcon = () => {
     if (userType === UserType.HYRE) {
@@ -73,10 +106,10 @@ function LoginPage() {
     }
     if (shouldShowVendorLogo) {
       return (
-        <img
-          src={vendorDomainDetail?.vendorLogo}
-          alt={vendorDomainDetail?.vendorName || "Vendor"}
-          className="w-[80px] h-[80px] rounded-full object-cover bg-white"
+        <ViewFile
+          name={[vendorDomainDetail?.vendorLogo || ""]}
+          canPreview={false}
+          className="w-[80px] h-[80px] min-w-[80px] min-h-[80px] max-w-[80px] max-h-[80px] rounded-full object-cover bg-white"
         />
       );
     }
@@ -88,6 +121,12 @@ function LoginPage() {
   };
 
   const onSubmitHandler = async (values: LoginFormValues) => {
+    const authMethod = values?.signWithGoogle ? "google" : "otp";
+    const sanitizedReturnUrl = getSanitizedReturnUrl(queryReturnUrl);
+
+    trackFormSubmitted({ formName: "login" });
+    trackAuthLoginStarted({ authMethod });
+
     const payload = {
       ...values,
       ...(domainContext.mode === "vendor"
@@ -98,15 +137,31 @@ function LoginPage() {
     };
 
     if (values?.signWithGoogle) {
-      localStorage.setItem("pendingGoogleLoginUserType", values?.userType);
-      await googleSignInHandler(values, {});
+      await authContext.googleSignInHandler(
+        {
+          ...payload,
+          ...(sanitizedReturnUrl ? { returnUrl: sanitizedReturnUrl } : {}),
+        },
+        {
+          onError: async (error) => {
+            trackAuthLoginFailed({
+              authMethod,
+              errorCode: error?.message || "google_login_init_failed",
+            });
+            await Promise.resolve();
+          },
+        }
+      );
     } else {
-      await loginHandler(payload, {
+      await authContext.loginHandler(payload, {
         onSuccess: async (res: RequestOtpResponseData) => {
           const workspaceQuery =
             domainContext.mode === "vendor" && payload.workspaceID
               ? `&${QueryNames.WORKSPACE_ID}=${payload.workspaceID}`
               : "";
+          const returnUrlQuery = sanitizedReturnUrl
+            ? `&${QueryNames.RETURN_URL}=${encodeURIComponent(sanitizedReturnUrl)}`
+            : "";
 
           navigate({
             pathname: PageLinks.auth.loginOtpVerification,
@@ -114,8 +169,16 @@ function LoginPage() {
               QueryNames.USER_TYPE
             }=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(
               res?.hash
-            )}${workspaceQuery}`,
+            )}${workspaceQuery}${returnUrlQuery}`,
           });
+          await Promise.resolve();
+        },
+        onError: async (error) => {
+          trackAuthLoginFailed({
+            authMethod,
+            errorCode: error?.message || "otp_request_failed",
+          });
+          await Promise.resolve();
         },
       });
     }
@@ -156,7 +219,7 @@ function LoginPage() {
       return;
     }
 
-    (async () => {
+    void (async () => {
       try {
         setVendorLoading(true);
         const resolved = await resolveVendorDomainSession(authMode, async (slug) => {
@@ -207,26 +270,18 @@ function LoginPage() {
           <div className="w-full max-w-[450px] mb-5 relative">
             <div className="flex justify-between items-center gap-2 bg-gray-100 p-2 rounded-full relative overflow-hidden">
               <div
-                className="absolute top-0 left-0 h-full w-1/3 bg-white rounded-full shadow-sm transition-transform duration-300 ease-in-out"
+                className="absolute top-0 left-0 h-full rounded-full bg-white shadow-sm transition-transform duration-300 ease-in-out"
                 style={{
+                  width: `${100 / roleOptions.length}%`,
                   transform: `translateX(${
-                    userType === UserType.USER
-                      ? "0%"
-                      : userType === UserType.INTERNATIONAL_CARGO_VENDOR
-                        ? "100%"
-                        : "200%"
-                  })`,
+                    Math.max(
+                      roleOptions.findIndex((role) => role.type === userType),
+                      0
+                    ) * 100
+                  }%)`,
                 }}
               />
-              {[
-                { type: UserType.USER, label: "User", icon: "👤" },
-                {
-                  type: UserType.INTERNATIONAL_CARGO_VENDOR,
-                  label: "Courier",
-                  icon: "🚚",
-                },
-                { type: UserType.HYRE, label: "Admin", icon: "🛠" },
-              ].map((role) => {
+              {roleOptions.map((role) => {
                 const isActive = userType === role.type;
                 return (
                   <div
@@ -264,7 +319,7 @@ function LoginPage() {
             })}
             onSubmit={onSubmitHandler}
           >
-            {({ setFieldValue, handleSubmit }) => (
+            {({ setFieldValue, handleSubmit, isSubmitting, values }) => (
               <Form className="relative flex flex-col gap-5 w-full max-w-[450px] bg-white border border-gray-300 rounded-md px-4 py-5">
                 {domainContext.mode === "vendor" && (
                   <div className="absolute -top-2 left-3 px-1 bg-bgPrimary text-[10px] tracking-[0.2em] text-gray-500">
@@ -282,18 +337,38 @@ function LoginPage() {
                 </div>
 
                 <div className="flex flex-col gap-4">
+                  <FormikValidationAnalytics formName="login" />
                   <MyInput autoFocus placeholder="Enter your email address" name="email" />
 
                   <div className="flex flex-col gap-2">
-                    <MyButton htmlType="submit" name="Get Started" />
+                    <MyButton
+                      htmlType="submit"
+                      name={
+                        isSubmitting && !values?.signWithGoogle
+                          ? "Getting started..."
+                          : "Get Started"
+                      }
+                      loading={isSubmitting && !values?.signWithGoogle}
+                      disabled={isSubmitting}
+                    />
                     <div className="text-center text-sm text-gray-500">OR</div>
                     <MyButton
                       onClick={async () => {
+                        trackCtaClicked({
+                          ctaName: "continue_with_google",
+                          ctaLocation: "login",
+                        });
                         await setFieldValue("signWithGoogle", true);
                         handleSubmit();
                       }}
                       variant="outlined"
-                      name="Continue with Google"
+                      name={
+                        isSubmitting && values?.signWithGoogle
+                          ? "Continuing..."
+                          : "Continue with Google"
+                      }
+                      loading={isSubmitting && values?.signWithGoogle}
+                      disabled={isSubmitting}
                     />
                   </div>
 

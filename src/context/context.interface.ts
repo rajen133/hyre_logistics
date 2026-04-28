@@ -2,6 +2,8 @@ import {
   IBadge,
   ICommodity,
   ICoupon,
+  DeliveryLocationTypeEnum,
+  IDeliveryLocation,
   IDeliveryType,
   ISetting,
   IUser,
@@ -38,6 +40,7 @@ export interface IOptionContext {
     deliveryPartner: IVendor[];
     carriers: CarrierInterface[];
     restrictedGroups: IRestrictedGroup[];
+    deliveryLocations: IDeliveryLocation[];
   };
   optionObject: {
     vendorObject: Record<string, IVendor>;
@@ -46,6 +49,7 @@ export interface IOptionContext {
     commodityObject: Record<string, ICommodity>;
     couponObject: Record<string, ICoupon>;
     restrictedGroupObject: Record<string, IRestrictedGroup>;
+    deliveryLocationObject: Record<string, IDeliveryLocation>;
   };
   handlers: {
     getVendorOptions(): Promise<void>;
@@ -56,6 +60,11 @@ export interface IOptionContext {
     getDeliveryTypeOptions(): Promise<void>;
     getCarrierOptions(): Promise<void>;
     getRestrictedGroupOptions(): Promise<void>;
+    getDeliveryLocationOptions(filters?: {
+      toggleStatus?: "on" | "off";
+      nodeType?: DeliveryLocationTypeEnum;
+      includeIDs?: string[];
+    }): Promise<void>;
   };
 }
 export interface IAppContext extends IAppState {
@@ -71,6 +80,7 @@ export interface IAppContext extends IAppState {
     getSettingsHandler(): Promise<void>;
     getCountHandler(): Promise<void>;
     logoutHandler(userRole?: UserType): Promise<any>;
+    confirmLogoutHandler(userRole?: UserType): void;
     clearError(): any;
     clearSuccess(): any;
   };

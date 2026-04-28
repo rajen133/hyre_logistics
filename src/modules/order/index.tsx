@@ -17,7 +17,6 @@ import "./style.css";
 function Index() {
   return (
     <Route path={"order/"} element={<ContextProvider />}>
-      <Route path={"track"} element={<WayBillDetailsPage />} />
       <Route
         path={"shipment-request"}
         element={
@@ -39,9 +38,7 @@ function Index() {
       <Route
         path={`edit-fit/:${ParamsNames.ID}`}
         element={
-          <AccessComponent
-            accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR, UserType.HYRE]}
-          >
+          <AccessComponent accessBy={[UserType.INTERNATIONAL_CARGO_VENDOR, UserType.HYRE]}>
             <EditFITPage />
           </AccessComponent>
         }
@@ -82,6 +79,14 @@ function Index() {
           </PageTransition>
         }
       />
+    </Route>
+  );
+}
+
+export function PublicOrderRoute() {
+  return (
+    <Route path={"order/"} element={<ContextProvider />}>
+      <Route path={"track"} element={<WayBillDetailsPage />} />
     </Route>
   );
 }

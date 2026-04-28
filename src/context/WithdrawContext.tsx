@@ -16,19 +16,12 @@ interface IAcceptRejectPayload {
   amount: number;
   proofOfPayment: string[];
 }
-interface IWithdrawContext
-  extends IContext<IPaginateData<IWithdraw>, IWithdraw> {
+interface IWithdrawContext extends IContext<IPaginateData<IWithdraw>, IWithdraw> {
   isWithdrawAccountLoading: boolean;
   withdrawAccount: IWithdrawAccount;
   getWithdrawAccountHandler(): Promise<void>;
-  saveWithdrawAccountHandler(
-    payload: any,
-    cb: ICallbackFunction,
-  ): Promise<void>;
-  acceptRejectHandler(
-    payload: IAcceptRejectPayload,
-    cb: ICallbackFunction,
-  ): Promise<void>;
+  saveWithdrawAccountHandler(payload: any, cb: ICallbackFunction): Promise<void>;
+  acceptRejectHandler(payload: IAcceptRejectPayload, cb: ICallbackFunction): Promise<void>;
 }
 export const WithdrawContext = createContext<IWithdrawContext>({
   isLoading: false,
@@ -54,6 +47,7 @@ export default function ContextProvider({ children }) {
     details,
     getListHandler,
     lists,
+    currentPage,
     saveHandler,
     editHandler,
   } = useContextData();
@@ -74,25 +68,18 @@ export default function ContextProvider({ children }) {
       return getWithdrawAccountHandler(ApiUrl.withdraw.get_account);
     },
     async saveWithdrawAccountHandler(payload: any, cb: ICallbackFunction) {
-      return saveWithdrawAccountHandler(
-        ApiUrl.withdraw.post_account,
-        payload,
-        cb,
-      );
+      return saveWithdrawAccountHandler(ApiUrl.withdraw.post_account, payload, cb);
     },
     async editHandler(value: any, cb: ICallbackFunction) {
       return saveHandler(ApiUrl.withdraw.post_requestWithdraw, value, cb);
     },
-    async acceptRejectHandler(
-      payload: IAcceptRejectPayload,
-      cb: ICallbackFunction,
-    ) {
+    async acceptRejectHandler(payload: IAcceptRejectPayload, cb: ICallbackFunction) {
       return editHandler(
         payload?.type === "accept"
           ? ApiUrl.withdraw.put_approve(payload?.id)
           : ApiUrl.withdraw.put_reject(payload?.id),
         payload,
-        cb,
+        cb
       );
     },
   };
@@ -105,6 +92,7 @@ export default function ContextProvider({ children }) {
         isLoading,
         lists,
         details,
+        currentPage,
         ...Handlers,
       }}
     >

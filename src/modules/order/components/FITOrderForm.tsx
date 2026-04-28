@@ -7,6 +7,7 @@ import {
   SourceDestinationCountryForm,
   PackageBulkForm,
   ExtraChargesForm,
+  ManageDocuments,
 } from "./Forms";
 import { MyButton, MyInput } from "components";
 import { useFormikContext } from "formik";
@@ -17,6 +18,18 @@ function FitOrderForm() {
   const { errors, values } = useFormikContext<IOrder>();
   const isConsigneeValid = !errors?.consignee;
   const isShipperValid = !errors?.shipper;
+  const uploadedDocumentCount = (values?.media || []).reduce((count, item) => {
+    if (typeof item === "string") return item ? count + 1 : count;
+    if (!item || typeof item !== "object") return count;
+
+    const documents = Array.isArray(item.documents)
+      ? item.documents
+      : Array.isArray((item as { document?: string[] }).document)
+        ? (item as { document?: string[] }).document || []
+        : [];
+
+    return count + documents.filter(Boolean).length;
+  }, 0);
 
   let { isConsigneeEditable, isShipperEditable, canEditPackages } = getEditableFields(
     values?.status
@@ -107,6 +120,15 @@ function FitOrderForm() {
                 <ManageConsigneeDetails />
               </div>
             )}
+            <div className={"flex flex-col gap-2"}>
+              <div className={"flex items-center gap-2"}>
+                <span className={"text-base font-semibold leading-none"}>Documents/Attachment</span>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-black text-base font-semibold text-black pr-[1px]">
+                  {uploadedDocumentCount}
+                </span>
+              </div>
+              <ManageDocuments />
+            </div>
           </div>
         )}
         {/*Extra charge form*/}

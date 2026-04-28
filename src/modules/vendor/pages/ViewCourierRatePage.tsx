@@ -5,7 +5,7 @@ import { Modal } from "antd";
 import { MyButton, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { CourierRateFormik } from "../helpers";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useQueryParams } from "hooks";
 import { EditCourierRateForm } from "../components";
 import { CourierRateContext } from "../context";
 import { ICourierRateForm, ICountryShippingRateForm } from "../interface";
@@ -47,6 +47,7 @@ export default ViewCourierRatePage;
 const CourierRateViewLayout = ({ isVendor }: { isVendor: boolean }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { getResponsiveBackLink } = useQueryParams();
   const { values } = useFormikContext<ICourierRateForm>();
   const hasSelectedCountry = values?.selectedCountryIndex !== "";
   const hasSelectedDelivery = values?.selectedDeliveryIndex !== "";
@@ -64,14 +65,18 @@ const CourierRateViewLayout = ({ isVendor }: { isVendor: boolean }) => {
 
   return (
     <PageTemplate
-      backLink={PageLinks.dashboard.more}
+      backLink={getResponsiveBackLink()}
       title={"Manage Courier Rate"}
       titleRightChildren={
-        !isVendor && canEdit ? (
-          <MyButton
-            name="Edit Rate"
-            onClick={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
-          />
+        !isVendor ? (
+          <div className="flex items-center gap-3">
+            {canEdit && (
+              <MyButton
+                name="Edit Rate"
+                onClick={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
+              />
+            )}
+          </div>
         ) : undefined
       }
     >

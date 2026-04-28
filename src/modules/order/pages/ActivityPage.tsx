@@ -34,7 +34,7 @@ enum OrderType {
 
 function ActivityPage() {
   const [activeTab, setActiveTab] = useState<ActivityType>(ActivityType.PENDING);
-  const [activeOrderType, setActiveOrderType] = useState<OrderType>(OrderType.ALL);
+  const [activeOrderType, setActiveOrderType] = useState<OrderType>(OrderType.HYRE);
   const [isListPaneCollapsed, setIsListPaneCollapsed] = useState(false);
   const { currentRole } = useAuthorization();
   const [query] = useSearchParams();
@@ -132,7 +132,7 @@ function ActivityPage() {
         console.error("Error fetching data:", error);
       }
     },
-    [activeTab, isUser, getActivityHandler, getPackageHandler, activeOrderType]
+    [activeOrderType, activeTab, from, getActivityHandler, getPackageHandler, isUser, status, to]
   );
 
   useEffect(() => {

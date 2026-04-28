@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:app": "vite --mode app --port 3000",
+    "dev:admin": "vite --mode admin --port 3001",
+    "dev:vendor": "vite --mode vendor --port 3002",
     "start:dev": "ES_LINT_NO_DEV_ERRORS=true BROWSER=none vite",
     "dev": "vite",
     "build": "tsc && vite build",
@@ -33,6 +36,7 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
+    "@sentry/react": "10.10.0",
     "@types/dot-object": "^2.1.6",
     "antd": "^5.24.2",
     "axios": "^1.7.9",

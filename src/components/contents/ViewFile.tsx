@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Image } from "antd";
 import { useApiManager } from "hooks";
 
@@ -18,40 +18,40 @@ const ViewFile: React.FC<ViewFileProps> = ({
   className = DEFAULT_CLASSES,
 }) => {
   const [files, setFiles] = useState<Array<Blob | string>>([]);
-  const [prevFile, setPrevFile] = useState<string>();
   const { getFilesHandler } = useApiManager();
-
-  const fetchFiles = useCallback(async (fileNames: string[]) => {
-    try {
-      const fileRes = await getFilesHandler(fileNames);
-      setFiles(fileRes);
-    } catch (error) {
-      console.log(error);
-      typeof onError === "function" && onError(true);
-      setFiles([]);
-    }
-  }, []);
+  const fileNames = useMemo(() => name?.filter(Boolean) || [], [name]);
+  const fileKey = useMemo(() => fileNames.join("|"), [fileNames]);
 
   useEffect(() => {
-    if (name?.length) {
-      if (name?.[0] == prevFile) return;
-      fetchFiles(name);
-      setPrevFile(name?.[0]);
-    } else {
-      setFiles([]);
-    }
-  }, [name, prevFile]);
+    let isActive = true;
 
-  // Clean up object URLs to avoid memory leaks
-  useEffect(() => {
-    return () => {
-      files.forEach((file) => {
-        if (typeof file !== "string") {
-          URL.revokeObjectURL(URL.createObjectURL(file));
+    if (!fileKey) {
+      setFiles([]);
+      return;
+    }
+
+    void (async () => {
+      try {
+        const fileRes = await getFilesHandler(fileNames);
+        if (isActive) {
+          setFiles(fileRes);
         }
-      });
+      } catch (error) {
+        console.log(error);
+        if (isActive) {
+          typeof onError === "function" && onError(true);
+          setFiles([]);
+        }
+      }
+    })();
+
+    return () => {
+      isActive = false;
     };
-  }, [files]);
+    // Only refetch when the actual file key changes.
+    // `getFilesHandler` identity changes across renders in the current hook setup.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fileKey]);
 
   if (!files.length) return null;
 

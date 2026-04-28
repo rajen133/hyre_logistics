@@ -1,19 +1,27 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Card, Input, Select, Skeleton } from "antd";
-import { EmptyMessageComponent, MyButton, MyTable, PageTemplate } from "components";
+import {
+  EmptyMessageComponent,
+  MyButton,
+  MyMoreOption,
+  MyTable,
+  PageTemplate,
+  MyConfirm,
+} from "components";
 import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
-import { AppIconType } from "interfaces";
+import { AppIconType, HumeActionMapping } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { HUME_CHANNEL_OPTIONS } from "../constants/humeOptions";
 
-const { getApi } = Api();
+const { getApi, deleteApi } = Api();
 
 function ActionsListPage() {
   const navigate = useNavigate();
-  const [actions, setActions] = useState<any[]>([]);
+  const [actions, setActions] = useState<HumeActionMapping[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState("");
   const [filters, setFilters] = useState({
     channel: "all",
     search: "",
@@ -22,7 +30,9 @@ function ActionsListPage() {
   const fetchActions = async () => {
     try {
       setIsLoading(true);
-      const res = await getApi(ApiUrl.hume.actionMappings);
+      const params: Record<string, unknown> = {};
+      if (filters.search.trim()) params.search = filters.search.trim();
+      const res = await getApi(ApiUrl.hume.actionMappings, params);
       const data = Array.isArray(res)
         ? res
         : Array.isArray(res?.data)
@@ -38,44 +48,62 @@ function ActionsListPage() {
   };
 
   useEffect(() => {
-    fetchActions();
-  }, []);
+    void fetchActions();
+  }, [filters.search]);
 
   const rows = useMemo(() => {
-    return actions.map((item) => {
-      if (typeof item === "string") {
-        return { action: item, channel: "—", sendTo: "—", templateCode: "—", service: "—" };
-      }
-      return {
-        action: item?.action || item?.name || "—",
-        channel: item?.channel || "—",
-        sendTo: item?.sendTo || "—",
-        templateCode: item?.templateCode || "—",
-        service: item?.service || "—",
-        entityType: item?.entityType || "—",
-      };
-    });
+    return actions.map((item) => ({
+      _id: item._id,
+      name: item.name || "—",
+      action: item.action || "—",
+      channel: item.channel || "—",
+      templateCode: item.templateCode || "—",
+      service: item.service || "—",
+      entityType: item.entityType || "—",
+      contactListId: item.contactListId || "—",
+      segmentId: item.segmentId || "—",
+    }));
   }, [actions]);
 
   const filteredRows = useMemo(() => {
-    return rows.filter((row) => {
-      const channelMatch = filters.channel === "all" || row.channel === filters.channel;
-      const searchMatch = filters.search
-        ? String(row.action || "")
-            .toLowerCase()
-            .includes(filters.search.toLowerCase())
-        : true;
-      return channelMatch && searchMatch;
-    });
-  }, [rows, filters]);
+    return rows.filter((row) => filters.channel === "all" || row.channel === filters.channel);
+  }, [rows, filters.channel]);
 
   const columns = [
+    { title: "Name", dataIndex: "name" },
     { title: "Action", dataIndex: "action" },
     { title: "Service", dataIndex: "service" },
     { title: "Entity", dataIndex: "entityType" },
     { title: "Channel", dataIndex: "channel" },
-    { title: "Send To", dataIndex: "sendTo" },
+    { title: "Contact List", dataIndex: "contactListId" },
+    { title: "Segment", dataIndex: "segmentId" },
     { title: "Template", dataIndex: "templateCode" },
+    {
+      title: "Actions",
+      render: (_: unknown, record: HumeActionMapping) => (
+        <MyMoreOption
+          items={[
+            {
+              label: "Edit",
+              onClick: () => navigate(PageLinks.hume.actionsEdit(record._id)),
+            },
+            {
+              label: "Delete",
+              onClick: () =>
+                MyConfirm({
+                  title: "Delete action mapping",
+                  content: "This mapping will no longer be available for campaigns.",
+                  okText: "Delete",
+                  onOk: async () => {
+                    await deleteApi(ApiUrl.hume.actionMappingDelete(record._id));
+                    await fetchActions();
+                  },
+                }),
+            },
+          ]}
+        />
+      ),
+    },
   ];
 
   return (
@@ -103,11 +131,25 @@ function ActionsListPage() {
               onChange={(value) => setFilters((prev) => ({ ...prev, channel: value }))}
               options={[{ label: "All Channels", value: "all" }, ...HUME_CHANNEL_OPTIONS]}
             />
-            <Input
+            <Input.Search
               size="large"
               placeholder="Search action"
-              value={filters.search}
-              onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))}
+              value={searchInput}
+              onChange={(event) => {
+                const next = event.target.value;
+                setSearchInput(next);
+                if (!next) {
+                  setFilters((prev) => ({ ...prev, search: "" }));
+                }
+              }}
+              onSearch={(value) => {
+                setFilters((prev) => ({ ...prev, search: value.trim() }));
+              }}
+              onPressEnter={() => {
+                setFilters((prev) => ({ ...prev, search: searchInput.trim() }));
+              }}
+              className="w-full"
+              allowClear
             />
           </div>
         </Card>

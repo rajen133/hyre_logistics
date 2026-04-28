@@ -7,8 +7,9 @@ import {
   ServiceEnum,
   SupportChatStatusEnum,
   UserType,
+  VendorUserTypeEnum,
+  WalletOwnerTypeEnum,
 } from "interfaces";
-import { PAGE_SIZE } from "constant";
 
 export function capitalizeFirstLetter(str: string) {
   if (!str) return ""; // Handle empty or undefined input
@@ -17,8 +18,10 @@ export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
-export const getSerialNumber = (index: number, currentPage: number) => {
-  return (currentPage - 1) * PAGE_SIZE + index + 1;
+export const getSerialNumber = (index: number, currentPage?: number, pageSize?: number) => {
+  const safePage = currentPage && currentPage > 0 ? currentPage : 1;
+  const safePageSize = pageSize && pageSize > 0 ? pageSize : 10;
+  return (safePage - 1) * safePageSize + index + 1;
 };
 export const StatusColor = {
   [GeneralStatusEnum.CANCELLED]: "#F44336",
@@ -66,16 +69,13 @@ export function getPackageStatusColor(status: PackageStatusEnum): string {
     // Rejections & Cancellations
     [PackageStatusEnum.REJECTED_HYRE]: "#F44336", // Red
     [PackageStatusEnum.REJECTED_VENDOR]: "#E91E63", // Pink
-    [PackageStatusEnum.CANCELLED]: "#9E9E9E", // Grey
+    [PackageStatusEnum.CANCELLED]: "#F44336", // Red
   };
 
   return statusColors[status] || "#000000"; // Default to black if status is unknown
 }
 
-const invalidTransitions: Record<
-  SupportChatStatusEnum,
-  SupportChatStatusEnum[]
-> = {
+const invalidTransitions: Record<SupportChatStatusEnum, SupportChatStatusEnum[]> = {
   [SupportChatStatusEnum.OPEN]: [
     SupportChatStatusEnum.COMPLETED,
     SupportChatStatusEnum.ARCHIVED,
@@ -96,6 +96,11 @@ const invalidTransitions: Record<
 
 export const commaSeparator = (number: number) => {
   return number?.toLocaleString("en-IN");
+};
+
+export const formatWeight = (value?: number | string, fallback = "0.00") => {
+  const numericValue = Number(value);
+  return Number.isFinite(numericValue) ? numericValue.toFixed(2) : fallback;
 };
 
 export const getAddressHandler = (address: IAddress) => {
@@ -263,10 +268,7 @@ export const ReviewLabel = {
   },
 };
 
-export const getPhoneWithCountryCode = (
-  phone: string,
-  country: CountryType,
-) => {
+export const getPhoneWithCountryCode = (phone: string, country: CountryType) => {
   if (!phone) return "";
   return `${CountryPhoneCodes[country || CountryType.NEPAL]} ${phone}`;
 };
@@ -470,3 +472,241 @@ export const CountryPhoneCodes: Record<CountryType, string> = {
   ZAMBIA: "+260",
   ZIMBABWE: "+263",
 };
+
+export const CountryIsoCodes: Record<CountryType, string> = {
+  [CountryType.AFGHANISTAN]: "AF",
+  [CountryType.ALBANIA]: "AL",
+  [CountryType.ALGERIA]: "DZ",
+  [CountryType.ANDORRA]: "AD",
+  [CountryType.ANGOLA]: "AO",
+  [CountryType.ANTIGUA_AND_BARBUDA]: "AG",
+  [CountryType.ARGENTINA]: "AR",
+  [CountryType.ARMENIA]: "AM",
+  [CountryType.AUSTRALIA]: "AU",
+  [CountryType.AUSTRIA]: "AT",
+  [CountryType.AZERBAIJAN]: "AZ",
+  [CountryType.BAHAMAS]: "BS",
+  [CountryType.BAHRAIN]: "BH",
+  [CountryType.BANGLADESH]: "BD",
+  [CountryType.BARBADOS]: "BB",
+  [CountryType.BELARUS]: "BY",
+  [CountryType.BELGIUM]: "BE",
+  [CountryType.BELIZE]: "BZ",
+  [CountryType.BENIN]: "BJ",
+  [CountryType.BHUTAN]: "BT",
+  [CountryType.BOLIVIA]: "BO",
+  [CountryType.BOSNIA_AND_HERZEGOVINA]: "BA",
+  [CountryType.BOTSWANA]: "BW",
+  [CountryType.BRAZIL]: "BR",
+  [CountryType.BRUNEI]: "BN",
+  [CountryType.BULGARIA]: "BG",
+  [CountryType.BURKINA_FASO]: "BF",
+  [CountryType.BURUNDI]: "BI",
+  [CountryType.CABO_VERDE]: "CV",
+  [CountryType.CAMBODIA]: "KH",
+  [CountryType.CAMEROON]: "CM",
+  [CountryType.CANADA]: "CA",
+  [CountryType.CENTRAL_AFRICAN_REPUBLIC]: "CF",
+  [CountryType.CHAD]: "TD",
+  [CountryType.CHILE]: "CL",
+  [CountryType.CHINA]: "CN",
+  [CountryType.COLOMBIA]: "CO",
+  [CountryType.COMOROS]: "KM",
+  [CountryType.CONGO]: "CG",
+  [CountryType.COSTA_RICA]: "CR",
+  [CountryType.CROATIA]: "HR",
+  [CountryType.CUBA]: "CU",
+  [CountryType.CYPRUS]: "CY",
+  [CountryType.CZECH_REPUBLIC]: "CZ",
+  [CountryType.DENMARK]: "DK",
+  [CountryType.DJIBOUTI]: "DJ",
+  [CountryType.DOMINICA]: "DM",
+  [CountryType.DOMINICAN_REPUBLIC]: "DO",
+  [CountryType.DR_CONGO]: "CD",
+  [CountryType.ECUADOR]: "EC",
+  [CountryType.EGYPT]: "EG",
+  [CountryType.EL_SALVADOR]: "SV",
+  [CountryType.EQUATORIAL_GUINEA]: "GQ",
+  [CountryType.ERITREA]: "ER",
+  [CountryType.ESTONIA]: "EE",
+  [CountryType.ESWATINI]: "SZ",
+  [CountryType.ETHIOPIA]: "ET",
+  [CountryType.FIJI]: "FJ",
+  [CountryType.FINLAND]: "FI",
+  [CountryType.FRANCE]: "FR",
+  [CountryType.GABON]: "GA",
+  [CountryType.GAMBIA]: "GM",
+  [CountryType.GEORGIA]: "GE",
+  [CountryType.GERMANY]: "DE",
+  [CountryType.GHANA]: "GH",
+  [CountryType.GREECE]: "GR",
+  [CountryType.GRENADA]: "GD",
+  [CountryType.GUATEMALA]: "GT",
+  [CountryType.GUINEA]: "GN",
+  [CountryType.GUINEA_BISSAU]: "GW",
+  [CountryType.GUYANA]: "GY",
+  [CountryType.HAITI]: "HT",
+  [CountryType.HONDURAS]: "HN",
+  [CountryType.HONG_KONG]: "HK",
+  [CountryType.HUNGARY]: "HU",
+  [CountryType.ICELAND]: "IS",
+  [CountryType.INDIA]: "IN",
+  [CountryType.INDONESIA]: "ID",
+  [CountryType.IRAN]: "IR",
+  [CountryType.IRAQ]: "IQ",
+  [CountryType.IRELAND]: "IE",
+  [CountryType.ISRAEL]: "IL",
+  [CountryType.ITALY]: "IT",
+  [CountryType.IVORY_COAST]: "CI",
+  [CountryType.JAMAICA]: "JM",
+  [CountryType.JAPAN]: "JP",
+  [CountryType.JORDAN]: "JO",
+  [CountryType.KAZAKHSTAN]: "KZ",
+  [CountryType.KENYA]: "KE",
+  [CountryType.KIRIBATI]: "KI",
+  [CountryType.KUWAIT]: "KW",
+  [CountryType.KYRGYZSTAN]: "KG",
+  [CountryType.LAOS]: "LA",
+  [CountryType.LATVIA]: "LV",
+  [CountryType.LEBANON]: "LB",
+  [CountryType.LESOTHO]: "LS",
+  [CountryType.LIBERIA]: "LR",
+  [CountryType.LIBYA]: "LY",
+  [CountryType.LIECHTENSTEIN]: "LI",
+  [CountryType.LITHUANIA]: "LT",
+  [CountryType.LUXEMBOURG]: "LU",
+  [CountryType.MACAU]: "MO",
+  [CountryType.MADAGASCAR]: "MG",
+  [CountryType.MALAWI]: "MW",
+  [CountryType.MALAYSIA]: "MY",
+  [CountryType.MALDIVES]: "MV",
+  [CountryType.MALI]: "ML",
+  [CountryType.MALTA]: "MT",
+  [CountryType.MARSHALL_ISLANDS]: "MH",
+  [CountryType.MAURITANIA]: "MR",
+  [CountryType.MAURITIUS]: "MU",
+  [CountryType.MEXICO]: "MX",
+  [CountryType.MICRONESIA]: "FM",
+  [CountryType.MOLDOVA]: "MD",
+  [CountryType.MONACO]: "MC",
+  [CountryType.MONGOLIA]: "MN",
+  [CountryType.MONTENEGRO]: "ME",
+  [CountryType.MOROCCO]: "MA",
+  [CountryType.MOZAMBIQUE]: "MZ",
+  [CountryType.MYANMAR]: "MM",
+  [CountryType.NAMIBIA]: "NA",
+  [CountryType.NAURU]: "NR",
+  [CountryType.NEPAL]: "NP",
+  [CountryType.NETHERLANDS]: "NL",
+  [CountryType.NEW_ZEALAND]: "NZ",
+  [CountryType.NICARAGUA]: "NI",
+  [CountryType.NIGER]: "NE",
+  [CountryType.NIGERIA]: "NG",
+  [CountryType.NORTH_KOREA]: "KP",
+  [CountryType.NORTH_MACEDONIA]: "MK",
+  [CountryType.NORWAY]: "NO",
+  [CountryType.OMAN]: "OM",
+  [CountryType.PAKISTAN]: "PK",
+  [CountryType.PALAU]: "PW",
+  [CountryType.PALESTINE]: "PS",
+  [CountryType.PANAMA]: "PA",
+  [CountryType.PAPUA_NEW_GUINEA]: "PG",
+  [CountryType.PARAGUAY]: "PY",
+  [CountryType.PERU]: "PE",
+  [CountryType.PHILIPPINES]: "PH",
+  [CountryType.POLAND]: "PL",
+  [CountryType.PORTUGAL]: "PT",
+  [CountryType.QATAR]: "QA",
+  [CountryType.ROMANIA]: "RO",
+  [CountryType.RUSSIA]: "RU",
+  [CountryType.RWANDA]: "RW",
+  [CountryType.SAINT_KITTS_AND_NEVIS]: "KN",
+  [CountryType.SAINT_LUCIA]: "LC",
+  [CountryType.SAINT_VINCENT_AND_THE_GRENADINES]: "VC",
+  [CountryType.SAMOA]: "WS",
+  [CountryType.SAN_MARINO]: "SM",
+  [CountryType.SAO_TOME_AND_PRINCIPE]: "ST",
+  [CountryType.SAUDI_ARABIA]: "SA",
+  [CountryType.SENEGAL]: "SN",
+  [CountryType.SERBIA]: "RS",
+  [CountryType.SEYCHELLES]: "SC",
+  [CountryType.SIERRA_LEONE]: "SL",
+  [CountryType.SINGAPORE]: "SG",
+  [CountryType.SLOVAKIA]: "SK",
+  [CountryType.SLOVENIA]: "SI",
+  [CountryType.SOLOMON_ISLANDS]: "SB",
+  [CountryType.SOMALIA]: "SO",
+  [CountryType.SOUTH_AFRICA]: "ZA",
+  [CountryType.SOUTH_KOREA]: "KR",
+  [CountryType.SOUTH_SUDAN]: "SS",
+  [CountryType.SPAIN]: "ES",
+  [CountryType.SRI_LANKA]: "LK",
+  [CountryType.SUDAN]: "SD",
+  [CountryType.SURINAME]: "SR",
+  [CountryType.SWEDEN]: "SE",
+  [CountryType.SWITZERLAND]: "CH",
+  [CountryType.SYRIA]: "SY",
+  [CountryType.TAIWAN]: "TW",
+  [CountryType.TAJIKISTAN]: "TJ",
+  [CountryType.TANZANIA]: "TZ",
+  [CountryType.THAILAND]: "TH",
+  [CountryType.TIMOR_LESTE]: "TL",
+  [CountryType.TOGO]: "TG",
+  [CountryType.TONGA]: "TO",
+  [CountryType.TRINIDAD_AND_TOBAGO]: "TT",
+  [CountryType.TUNISIA]: "TN",
+  [CountryType.TURKEY]: "TR",
+  [CountryType.TURKMENISTAN]: "TM",
+  [CountryType.TUVALU]: "TV",
+  [CountryType.UGANDA]: "UG",
+  [CountryType.UKRAINE]: "UA",
+  [CountryType.UNITED_ARAB_EMIRATES]: "AE",
+  [CountryType.UNITED_KINGDOM]: "GB",
+  [CountryType.UNITED_STATES]: "US",
+  [CountryType.URUGUAY]: "UY",
+  [CountryType.UZBEKISTAN]: "UZ",
+  [CountryType.VANUATU]: "VU",
+  [CountryType.VATICAN_CITY]: "VA",
+  [CountryType.VENEZUELA]: "VE",
+  [CountryType.VIETNAM]: "VN",
+  [CountryType.YEMEN]: "YE",
+  [CountryType.ZAMBIA]: "ZM",
+  [CountryType.ZIMBABWE]: "ZW",
+};
+
+export const getCountryFlag = (country?: CountryType | string) => {
+  const countryCode = CountryIsoCodes[country as CountryType];
+  if (!countryCode) return "";
+
+  return countryCode
+    .toUpperCase()
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
+};
+
+export function enumToObject<Type = string>(enumObject: object): Type[] {
+  return Object.values(enumObject) as Type[];
+}
+
+export const isVendor = (userType: UserType) => {
+  return enumToObject(VendorUserTypeEnum).includes(userType.toString());
+};
+
+export function toWalletType(userType: UserType): WalletOwnerTypeEnum {
+  if (isVendor(userType)) {
+    return WalletOwnerTypeEnum.VENDOR;
+  }
+  if (userType === UserType.HYRE) {
+    return WalletOwnerTypeEnum.HYRE;
+  }
+  return WalletOwnerTypeEnum.CUSTOMER;
+}
+
+export function walletToUserType(walletType: WalletOwnerTypeEnum): UserType {
+  if (walletType === WalletOwnerTypeEnum.HYRE) {
+    return UserType.HYRE;
+  }
+  if (walletType === WalletOwnerTypeEnum.CUSTOMER) {
+    return UserType.USER;
+  }
+  return UserType.INTERNATIONAL_CARGO_VENDOR;
+}

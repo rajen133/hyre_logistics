@@ -1,17 +1,33 @@
-import React, { createContext, useContext, useMemo, useReducer, useRef } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+} from "react";
 import { AppReducerActionEnum, IAppContext, IAppState } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl, PageLinks } from "constant";
 import {
+  addSessionExpiredListener,
   clearVendorDomainSession,
   getDomainUserTypeValidationError,
+  getSanitizedReturnUrl,
   getWorkspaceIdFromCurrentProfile,
   getVendorDomainSession,
   isWorkspaceAllowedForVendor,
   resolveAuthMode,
+  resolveVendorDomainSession,
 } from "utils";
-import { useNavigate } from "react-router-dom";
-import { UserType } from "interfaces";
+import { useLocation, useNavigate } from "react-router-dom";
+import { QueryNames, UserType } from "interfaces";
+import MyConfirm from "components/ui/MyConfirm";
+import {
+  resolveAnalyticsEnvironment,
+  trackHyreAnalyticsEvent,
+} from "../services/analytics/tracker";
 const InitialState: IAppState = {
   isLoading: false,
   isAuthenticating: true,
@@ -44,6 +60,7 @@ const AppStateContext = createContext<IAppContext>({
     async getSettingsHandler() {},
     async getCountHandler() {},
     logoutHandler: async (userRole) => {},
+    confirmLogoutHandler(userRole) {},
     clearError(): any {},
     clearSuccess(): any {},
   },
@@ -53,8 +70,66 @@ function AppContextProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, InitialState);
   const { getApi, deleteApi } = Api();
   const navigate = useNavigate();
+  const location = useLocation();
   const authMode = useMemo(() => resolveAuthMode(), []);
   const globalLoadingCountRef = useRef(0);
+
+  const getLogoutUserType = (userRole?: unknown): UserType | undefined => {
+    return userRole === UserType.HYRE ||
+      userRole === UserType.USER ||
+      userRole === UserType.INTERNATIONAL_CARGO_VENDOR
+      ? userRole
+      : undefined;
+  };
+
+  const getLogoutRedirect = (userRole?: unknown, returnUrl?: string | null) => {
+    const logoutUserType = getLogoutUserType(userRole);
+    const basePath = PageLinks.auth.login;
+    const search = new URLSearchParams();
+
+    if (logoutUserType) {
+      search.set(QueryNames.USER_TYPE, logoutUserType);
+    }
+
+    if (returnUrl) {
+      search.set(QueryNames.RETURN_URL, returnUrl);
+    }
+
+    const queryString = search.toString();
+    return queryString ? `${basePath}?${queryString}` : basePath;
+  };
+
+  const handleSessionExpired = useCallback(
+    (message?: string) => {
+      clearVendorDomainSession();
+      const hadActiveSession = Boolean(state.isAuthenticated || state.userDetails);
+      dispatch({ type: AppReducerActionEnum.LOGOUT });
+      if (message && hadActiveSession) {
+        dispatch({ type: AppReducerActionEnum.SET_ERROR, payload: message });
+      }
+      const currentReturnUrl = getSanitizedReturnUrl(
+        `${location.pathname}${location.search}${location.hash}`
+      );
+      navigate(
+        getLogoutRedirect(
+          state.userDetails?.userType || authMode.userType,
+          currentReturnUrl ?? undefined
+        ),
+        {
+          replace: true,
+        }
+      );
+    },
+    [
+      authMode.userType,
+      location.hash,
+      location.pathname,
+      location.search,
+      navigate,
+      state.isAuthenticated,
+      state.userDetails,
+    ]
+  );
   // Handlers
   const Handlers = {
     setLoading: (isLoading: boolean) => {
@@ -165,7 +240,24 @@ function AppContextProvider({ children }) {
         Handlers.setUserDetails(res?.data);
         Handlers.setAuthenticated(true);
       } catch (err) {
-        // Handlers?.setError(err?.message);
+        if (authMode.isVendorMode && authMode.slug) {
+          clearVendorDomainSession();
+          try {
+            await resolveVendorDomainSession(authMode, async (slug) => {
+              const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
+              return {
+                exists: Boolean(res?.data?.exists),
+                workspaceId: res?.data?.workspaceId,
+                vendorName: res?.data?.vendorName,
+                vendorLogo: res?.data?.vendorLogo,
+              };
+            });
+          } catch {
+            // Ignore vendor-domain bootstrap validation failures here.
+          }
+        } else {
+          clearVendorDomainSession();
+        }
         Handlers.setUserDetails(null);
         Handlers.setAuthenticated(false);
       } finally {
@@ -174,11 +266,24 @@ function AppContextProvider({ children }) {
     },
     logoutHandler: async (userRole?: UserType) => {
       try {
+        trackHyreAnalyticsEvent({
+          eventName: "auth_logout",
+          environment: resolveAnalyticsEnvironment(),
+          routePath:
+            typeof window !== "undefined"
+              ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+              : "",
+          routeTitle: typeof document !== "undefined" ? document.title : undefined,
+          userId: state.userDetails?._id,
+          vendorId: state.userDetails?.vendor?._id,
+          userType: state.userDetails?.userType,
+        });
+
         await Handlers.withLoading(async () => {
           await deleteApi(ApiUrl.auth.delete_logout);
         });
         Handlers?.logout();
-        navigate(PageLinks.auth.logout(userRole));
+        navigate(getLogoutRedirect(userRole), { replace: true });
       } catch (err) {
         Handlers?.setError(err?.message);
       } finally {
@@ -186,7 +291,25 @@ function AppContextProvider({ children }) {
         Handlers?.setAuthenticated(false);
       }
     },
+    confirmLogoutHandler: (userRole?: UserType) => {
+      MyConfirm({
+        title: "Confirm logout",
+        content: "Are you sure you want to logout?",
+        okText: "Logout",
+        cancelText: "Cancel",
+        okButtonProps: { danger: true },
+        onOk: async () => {
+          await Handlers.logoutHandler(userRole);
+        },
+      });
+    },
   };
+
+  useEffect(() => {
+    return addSessionExpiredListener((detail) => {
+      handleSessionExpired(detail?.message ?? "Login expired");
+    });
+  }, [handleSessionExpired]);
 
   return (
     <AppStateContext.Provider

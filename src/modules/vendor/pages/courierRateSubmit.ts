@@ -23,6 +23,8 @@ const applyRateResponse = async (
     estimatedDeliveryTimeMin: rate?.estimatedDeliveryTimeMin,
     estimatedDeliveryTimeMax: rate?.estimatedDeliveryTimeMax,
     perPackageMaxWeight: rate?.perPackageMaxWeight,
+    validUntil: rate?.validUntil || null,
+    validUntilTimezone: rate?.validUntilTimezone || null,
     rateSlab: rate?.rateSlab || [],
     benefits: rate?.benefits || [],
     isNew: false,
@@ -137,8 +139,8 @@ const createCourierRateSubmitHandler = ({
 
       await editHandler(payload, {
         onSuccess: async (res) => {
-          const mode = res?.mode as "create" | "update";
-          const rate = res?.data as ICourierRate;
+          const mode = res?.mode;
+          const rate = res?.data;
           if (rate && mode) {
             await applyRateResponse(rate, values, helpers, mode);
           }
@@ -164,6 +166,9 @@ const createCourierRateSubmitHandler = ({
           estimatedDeliveryTimeMin: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTimeMin`,
           estimatedDeliveryTimeMax: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.estimatedDeliveryTimeMax`,
           baseCharge: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.baseCharge`,
+          perPackageMaxWeight: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.perPackageMaxWeight`,
+          validUntil: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.validUntil`,
+          validUntilTimezone: `country.${selectedCountryIndex}.delivery.${selectedDeliveryIndex}.validUntilTimezone`,
         };
 
         const fieldPath =
@@ -174,6 +179,7 @@ const createCourierRateSubmitHandler = ({
 
         if (fieldPath) {
           helpers?.setFieldError(fieldPath, e?.message);
+          void helpers?.setFieldTouched(fieldPath, true, false);
         } else {
           console.warn("Error on courier rate form", e?.path, e?.message);
         }

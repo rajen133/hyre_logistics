@@ -6,6 +6,10 @@ import ReadOnlyField from "./ReadOnlyField";
 import RestrictedItemsDrawerTrigger from "./RestrictedItemsDrawerTrigger";
 import CourierRateRateSlabModalTrigger from "./CourierRateRateSlabModalTrigger";
 import CourierRateRateSlabViewTable from "./CourierRateRateSlabViewTable";
+import {
+  formatCourierRateValidityDateTime,
+  getCourierRateValidityState,
+} from "./courierRateFormUtils";
 
 type CourierRateViewDetailsProps = {
   countryIndex: string;
@@ -33,6 +37,7 @@ const CourierRateViewDetails = ({
   }, [carriers, selectedDeliveryDetail?.carrierId]);
   const deliveryTypeName = deliveryTypeObject?.[selectedDeliveryDetail?.deliveryType]?.name || "-";
   const rateSlab = selectedDeliveryDetail?.rateSlab || [];
+  const validityState = getCourierRateValidityState(selectedDeliveryDetail);
   const restrictedGroupNames = useMemo(() => {
     const ids = selectedDeliveryDetail?.restrictedGroupIds || [];
     if (!ids?.length) return "-";
@@ -69,6 +74,25 @@ const CourierRateViewDetails = ({
         <ReadOnlyField
           label="Max. weight per package (KG)"
           value={selectedDeliveryDetail?.perPackageMaxWeight ?? "-"}
+        />
+        <ReadOnlyField
+          label="Valid Until"
+          value={
+            selectedDeliveryDetail?.validUntil
+              ? formatCourierRateValidityDateTime(
+                  selectedDeliveryDetail.validUntil,
+                  selectedDeliveryDetail.validUntilTimezone
+                )
+              : "No expiry"
+          }
+        />
+        <ReadOnlyField
+          label="Validity Timezone"
+          value={
+            selectedDeliveryDetail?.validUntil
+              ? selectedDeliveryDetail?.validUntilTimezone || "-"
+              : "-"
+          }
         />
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">

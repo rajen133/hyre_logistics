@@ -1,15 +1,17 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useFormikContext } from "formik";
 import { Tooltip } from "antd";
-import { CourierIcon, MyMoreOption, ViewFile } from "components";
+import { CourierIcon, MyMoreOption, ViewFile, WarningIcon } from "components";
 import { OptionContext } from "context";
 import { useAppContext } from "context/AppContext";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik } from "../helpers";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
-import { AppIconType } from "interfaces";
+import { AppIconType, QueryNames } from "interfaces";
+import { useSearchParams } from "react-router-dom";
 import { getIconsHandler } from "utils";
 import CloneRateSlapModal from "./CloneRateSlapModal";
+import { getCourierRateValidityState } from "./courierRateFormUtils";
 
 type DeliveryTypeComponentProps = {
   delivery?: ICourierDeliveryRateForm[];
@@ -38,8 +40,10 @@ const DeliveryTypeComponent = ({
   } = useAppContext();
   const AddIcon = getIconsHandler(AppIconType.ADD);
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
+  const [searchParams] = useSearchParams();
   const [cloneRate, setCloneRate] = useState<string | undefined>(undefined);
   const [pendingRateId, setPendingRateId] = useState<string | undefined>(undefined);
+  const validityFilter = searchParams.get(QueryNames.RATE_VALIDITY) || undefined;
   const selectedCountry = values?.country?.[countryIndex] as ICountryShippingRateForm;
   const inactiveDelivery = useMemo(
     () => delivery?.filter((item) => item?.isActive === false),
@@ -101,7 +105,11 @@ const DeliveryTypeComponent = ({
         if (item?.isActive !== false) {
           setIsInactiveCollapsed(false);
         }
-        await getListHandler({ vendor: values?.vendor });
+        await getListHandler({
+          vendor: values?.vendor,
+          validityStatus: validityFilter,
+          forceRefresh: true,
+        });
       },
       onError: async (error: any) => {
         const message =
@@ -119,6 +127,7 @@ const DeliveryTypeComponent = ({
     const carrier = carriers?.find((carrierItem) => carrierItem?._id === item?.carrierId);
     const carrierName = carrier?.name;
     const isPending = pendingRateId === item?._id;
+    const validityState = getCourierRateValidityState(item);
 
     return (
       <div
@@ -154,6 +163,22 @@ const DeliveryTypeComponent = ({
             <span className="text-[11px] bg-red-200 font-medium text-red-900 border border-gray-200 rounded-full px-2 py-0.5">
               Inactive
             </span>
+          )}
+          {validityState.key && (
+            <Tooltip title={validityState.tooltip} placement="top">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                  validityState.key === "invalid"
+                    ? "border-red-200 bg-red-50 text-red-700"
+                    : "border-amber-200 bg-amber-50 text-amber-700"
+                }`}
+              >
+                <span className="inline-flex h-3.5 w-3.5 items-center justify-center overflow-hidden">
+                  <WarningIcon />
+                </span>
+                <span>{validityState.label}</span>
+              </span>
+            </Tooltip>
           )}
         </div>
         {item?.isNew && allowManage ? (
@@ -195,7 +220,11 @@ const DeliveryTypeComponent = ({
                     if (isPending) return;
                     await deleteHandler(item?._id, {
                       onSuccess: async () => {
-                        await getListHandler({ vendor: values?.vendor });
+                        await getListHandler({
+                          vendor: values?.vendor,
+                          validityStatus: validityFilter,
+                          forceRefresh: true,
+                        });
                       },
                     });
                   },
