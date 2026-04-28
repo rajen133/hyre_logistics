@@ -20,6 +20,7 @@ export enum LoadWalletServiceProvider {
 
 export enum PaymentThrough {
   "ESEWA" = "ESEWA",
+  "CONNECT_IPS" = "CONNECT_IPS",
   "HYRE_WALLET" = "HYRE_WALLET",
 }
 export enum TransactionCategoryEnum {

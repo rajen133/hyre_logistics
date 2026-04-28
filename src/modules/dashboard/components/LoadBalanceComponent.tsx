@@ -8,9 +8,8 @@ import {} from "../components";
 import * as yup from "yup";
 import EsewaIcon from "assets/esewa.png";
 import KhaltiIcon from "assets/khalti_icon.png";
-import HyreLogo from "assets/logo.jpg";
+import IpsLogo from "assets/connectips_logo.png";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
-
 function LoadBalanceComponent() {
   const [loading, setLoading] = useState(false);
   const [isOpen, setOpen] = useState(false);
@@ -124,7 +123,8 @@ function LoadBalanceComponent() {
 
                   <FormikRadio
                     value={LoadWalletServiceProvider.CONNECT_IPS}
-                    icon={HyreLogo}
+                    icon={IpsLogo}
+                    iconClassName="scale-125"
                     label="ConnectIPS"
                   />
                 </div>

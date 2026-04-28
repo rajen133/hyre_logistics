@@ -18,6 +18,7 @@ import { WalletContext, OrderContext } from "context";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import Esewa from "assets/esewa.png";
+import ConnectIpsLogo from "assets/connectips_logo.png";
 import moment from "moment";
 import { AiFillCloseCircle } from "react-icons/ai";
 
@@ -334,6 +335,20 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
   const RadioOnIcon = getIconsHandler(AppIconType.RADIO_ON);
   const RadioOffIcon = getIconsHandler(AppIconType.RADIO_OFF);
   const WalletIcon = getIconsHandler(AppIconType.WALLET);
+  const onlinePaymentOptions = [
+    {
+      alt: "esewa",
+      icon: Esewa,
+      label: "Esewa",
+      value: PaymentThrough.ESEWA,
+    },
+    {
+      alt: "connect ips",
+      icon: ConnectIpsLogo,
+      label: "Connect IPS",
+      value: PaymentThrough.CONNECT_IPS,
+    },
+  ] as const;
   return (
     <>
       {/*  remarks, proof of receipt*/}
@@ -360,7 +375,6 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
             {({ values, setFieldValue }) => {
               const selectedMedium = values?.paymentThrough;
               const isHyreWallet = selectedMedium === PaymentThrough.HYRE_WALLET;
-              const isEsewaWallet = selectedMedium === PaymentThrough.ESEWA;
               return (
                 <Form className={"mt-5 flex flex-col gap-4"}>
                   {/*Hyre  Wallet*/}
@@ -395,32 +409,42 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
                       </div>
                     </div>
                   </div>{" "}
-                  {/*Esewa  Wallet*/}
+                  {/*Online payment*/}
                   <div className={"flex flex-col gap-2"}>
                     <span className={"text-xs text-gray-500"}>
-                      Use Esewa to pay Rs. {commaSeparator(totalPayableAmount)}
+                      Use online payment to pay Rs. {commaSeparator(totalPayableAmount)}
                     </span>
-                    <div
-                      className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 ${
-                        isEsewaWallet ? "border-primary bg-ash-50" : "border-ash-200"
-                      }`}
-                      onClick={() => {
-                        canPayThroughWallet &&
-                          setFieldValue("paymentThrough", PaymentThrough.ESEWA);
-                      }}
-                    >
-                      <div className={"flex gap-2 items-center"}>
-                        <img src={Esewa} alt={"esewa"} className={"w-[30px] object-contain"} />
-                        <span className={"font-medium text-lg"}>Esewa</span>
-                      </div>
-                      <div className={"text-lg"}>
-                        {isEsewaWallet ? (
-                          <RadioOnIcon className={"text-blue-500"} />
-                        ) : (
-                          <RadioOffIcon />
-                        )}
-                      </div>
-                    </div>
+                    {onlinePaymentOptions.map((option) => {
+                      const isSelected = selectedMedium === option.value;
+
+                      return (
+                        <div
+                          key={option.value}
+                          className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 ${
+                            isSelected ? "border-primary bg-ash-50" : "border-ash-200"
+                          }`}
+                          onClick={() => {
+                            setFieldValue("paymentThrough", option.value);
+                          }}
+                        >
+                          <div className={"flex gap-2 items-center"}>
+                            <img
+                              src={option.icon}
+                              alt={option.alt}
+                              className={"w-[30px] object-contain"}
+                            />
+                            <span className={"font-medium text-lg"}>{option.label}</span>
+                          </div>
+                          <div className={"text-lg"}>
+                            {isSelected ? (
+                              <RadioOnIcon className={"text-blue-500"} />
+                            ) : (
+                              <RadioOffIcon />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                   <MyButton
                     name={`Pay Rs.${commaSeparator(totalPayableAmount)}`}

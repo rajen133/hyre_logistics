@@ -156,6 +156,21 @@ export default function ContextProvider({ children }) {
               },
             }
           );
+        case PaymentThrough.CONNECT_IPS:
+          return Handlers?.loadPaymentHandler(
+            {
+              activityId: payload?.activityId,
+              serviceProvider: LoadWalletServiceProvider.CONNECT_IPS,
+            },
+            {
+              onError: async (error) => {
+                await cb?.onError(error);
+              },
+              onSuccess: async (res) => {
+                await Promise.all([Handlers?.getMyWalletHandler(), cb?.onSuccess(res)]);
+              },
+            }
+          );
         case PaymentThrough.HYRE_WALLET:
           return makeWalletPaymentHandler(
             ApiUrl.wallet.put_payThroughWallet(payload?.activityId),
