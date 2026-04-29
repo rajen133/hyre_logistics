@@ -5,7 +5,7 @@ import App from "./app";
 import { ConfigProvider } from "antd";
 import SentryErrorBoundary from "./app/SentryErrorBoundary";
 
-const root = ReactDOM.createRoot(document.getElementById("root"));
+const root = ReactDOM.createRoot(document.getElementById("root")!);
 root.render(
   <BrowserRouter>
     <ConfigProvider>

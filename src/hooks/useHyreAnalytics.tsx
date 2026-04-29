@@ -9,7 +9,7 @@ import {
   setPendingPaymentContext,
   setPendingWalletLoadContext,
 } from "../services/analytics/tracker";
-import { HyreAnalyticsEvent, IAnalyticsBaseContext } from "../services/analytics/events";
+import { HyreAnalyticsEvent, IAnalyticsBaseContext } from "../services/analytics/eventCatalog";
 
 interface IPaymentAnalyticsContext extends IOrderContext {
   orderId?: string;

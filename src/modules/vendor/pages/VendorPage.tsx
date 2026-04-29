@@ -10,6 +10,7 @@ import {
 } from "components";
 import { PageLinks } from "constant";
 import {
+  AccessPolicyEnum,
   AppIconType,
   ITableColumns,
   IVendor,
@@ -18,7 +19,7 @@ import {
   VendorUserTypeEnum,
 } from "interfaces";
 import { VendorContext } from "context";
-import { usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams, useSearchQuery } from "hooks";
 import { useNavigate } from "react-router-dom";
 import { APP_DOMAIN_SUFFIX } from "configs";
 import { PAGE_SIZE_OPTIONS } from "constant";
@@ -28,6 +29,7 @@ function VendorPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler, updateDomainHandler } =
     useContext(VendorContext);
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery({
     pageSizeOptions: PAGE_SIZE_OPTIONS,
   });
@@ -41,6 +43,12 @@ function VendorPage() {
   });
   const [domainVendor, setDomainVendor] = useState<IVendor | null>(null);
   const [domainSlug, setDomainSlug] = useState("");
+  const canCreateVendor = canAccessRequirement(AccessPolicyEnum.CREATE_VENDOR);
+  const canReadVendorDetail = canAccessRequirement(AccessPolicyEnum.READ_VENDOR_DETAIL);
+  const canUpdateVendor = canAccessRequirement(AccessPolicyEnum.UPDATE_VENDOR);
+  const canDeleteVendor = canAccessRequirement(AccessPolicyEnum.DELETE_VENDOR);
+  const canToggleVendor = canAccessRequirement(AccessPolicyEnum.TOGGLE_VENDOR_ACTIVE);
+  const canManageVendorDomain = canAccessRequirement(AccessPolicyEnum.MANAGE_VENDOR_DOMAIN);
 
   const loginLinkPreview = useMemo(() => {
     const slug = domainSlug.trim().toLowerCase();
@@ -161,14 +169,16 @@ function VendorPage() {
         return (
           <div className="flex items-center gap-1.5">
             <span>{record.slug}</span>
-            <button
-              type="button"
-              title="Open vendor login"
-              onClick={() => window.open(link, "_blank", "noopener,noreferrer")}
-              className="text-blue-600 hover:text-blue-700 font-semibold text-sm"
-            >
-              ↗
-            </button>
+            {canManageVendorDomain ? (
+              <button
+                type="button"
+                title="Open vendor login"
+                onClick={() => window.open(link, "_blank", "noopener,noreferrer")}
+                className="text-blue-600 hover:text-blue-700 font-semibold text-sm"
+              >
+                ↗
+              </button>
+            ) : null}
           </div>
         );
       },
@@ -182,10 +192,9 @@ function VendorPage() {
     {
       title: "More",
       render: (value, record) => {
-        return (
-          <MyMoreOption
-            items={[
-              {
+        const items = [
+          canReadVendorDetail
+            ? {
                 label: "View",
                 onClick: () => {
                   goToWithReturnUrl(
@@ -195,8 +204,10 @@ function VendorPage() {
                     )
                   );
                 },
-              },
-              {
+              }
+            : null,
+          canToggleVendor
+            ? {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
@@ -205,21 +216,27 @@ function VendorPage() {
                     },
                   });
                 },
-              },
-              {
+              }
+            : null,
+          canUpdateVendor
+            ? {
                 label: "Edit",
                 onClick: () => {
                   navigate(PageLinks.vendor.edit(record?._id));
                 },
-              },
-              {
+              }
+            : null,
+          canManageVendorDomain
+            ? {
                 label: "Manage Domain",
                 onClick: () => {
                   setDomainVendor(record);
                   setDomainSlug(record?.slug || "");
                 },
-              },
-              {
+              }
+            : null,
+          canDeleteVendor
+            ? {
                 label: "Delete",
                 onClick: async () => {
                   await deleteHandler(record?._id, {
@@ -228,10 +245,15 @@ function VendorPage() {
                     },
                   });
                 },
-              },
-            ]}
-          />
-        );
+              }
+            : null,
+        ].filter(Boolean) as { label: React.ReactNode; onClick: () => any }[];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
       },
     },
   ];
@@ -262,13 +284,15 @@ function VendorPage() {
               updateSearch(value);
             }}
           />
-          <MyButton
-            variant={"outlined"}
-            name={"Add"}
-            size={"middle"}
-            onClick={() => navigate(PageLinks.vendor.create)}
-            iconType={AppIconType.ADD}
-          />
+          {canCreateVendor ? (
+            <MyButton
+              variant={"outlined"}
+              name={"Add"}
+              size={"middle"}
+              onClick={() => navigate(PageLinks.vendor.create)}
+              iconType={AppIconType.ADD}
+            />
+          ) : null}
         </div>
       }
     >
@@ -296,7 +320,7 @@ function VendorPage() {
           data={lists?.docs}
         />
       </div>
-      {domainVendor && (
+      {domainVendor && canManageVendorDomain ? (
         <MyModal
           width={560}
           onCancel={() => {
@@ -370,7 +394,7 @@ function VendorPage() {
             </div>
           </div>
         </MyModal>
-      )}
+      ) : null}
     </PageTemplate>
   );
 }

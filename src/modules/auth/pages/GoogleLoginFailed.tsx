@@ -15,7 +15,7 @@ function GoogleLoginFailed() {
   const { trackAuthLoginFailed } = useHyreAnalytics();
   const errorMessage = query.get("error") || "We couldn't complete your login. Please try again.";
   const userType = query.get(QueryNames.USER_TYPE);
-  const workspaceID = query.get(QueryNames.WORKSPACE_ID);
+  const loginSpace = query.get(QueryNames.LOGIN_SPACE);
   const returnUrl = getSanitizedReturnUrl(query.get(QueryNames.RETURN_URL));
 
   useEffect(() => {
@@ -30,7 +30,7 @@ function GoogleLoginFailed() {
       void authContext.googleSignInHandler(
         {
           userType,
-          ...(workspaceID ? { workspaceID } : {}),
+          ...(loginSpace ? { loginSpace } : {}),
           ...(returnUrl ? { returnUrl } : {}),
         },
         {}

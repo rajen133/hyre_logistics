@@ -7,7 +7,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import { PageLinks } from "constant";
-import { AppIconType, UserType } from "interfaces";
+import { AccessPolicyEnum, AppIconType } from "interfaces";
 import { getIconsHandler } from "utils";
 import { MyButton, NavProfileContent, ViewFile } from "components";
 import { useAuthorization } from "hooks";
@@ -49,8 +49,8 @@ function HumeLayout() {
   const DownIcon = getIconsHandler(AppIconType.DOWN);
   const SettingsIcon = getIconsHandler(AppIconType.CONFIGURE);
   const { userDetails } = useAppContext();
-  const { canAccess } = useAuthorization();
-  const canView = canAccess([UserType.HYRE]);
+  const { canAccessRequirement } = useAuthorization();
+  const canView = canAccessRequirement(AccessPolicyEnum.APPS);
   const sidebarDisplayPicture = userDetails?.displayPicture;
   const isSettingsRoute = pathname.startsWith(PageLinks.hume.settings);
   const [isSettingsExpanded, setIsSettingsExpanded] = useState(isSettingsRoute);

@@ -27,7 +27,8 @@ import FormikValidationAnalytics from "../../../components/analytics/FormikValid
 
 type VendorDomainDetail = {
   slug: string;
-  workspaceID?: string;
+  loginSpace?: string;
+  vendorId?: string;
   vendorName?: string;
   vendorLogo?: string;
 };
@@ -36,7 +37,7 @@ interface LoginFormValues {
   userType: UserType;
   email: string;
   signWithGoogle: boolean;
-  workspaceID?: string;
+  loginSpace?: string;
 }
 
 interface RequestOtpResponseData {
@@ -131,7 +132,7 @@ function LoginPage() {
       ...values,
       ...(domainContext.mode === "vendor"
         ? {
-            workspaceID: vendorDomainDetail?.workspaceID,
+            loginSpace: vendorDomainDetail?.loginSpace,
           }
         : {}),
     };
@@ -155,9 +156,9 @@ function LoginPage() {
     } else {
       await authContext.loginHandler(payload, {
         onSuccess: async (res: RequestOtpResponseData) => {
-          const workspaceQuery =
-            domainContext.mode === "vendor" && payload.workspaceID
-              ? `&${QueryNames.WORKSPACE_ID}=${payload.workspaceID}`
+          const loginSpaceQuery =
+            domainContext.mode === "vendor" && payload.loginSpace
+              ? `&${QueryNames.LOGIN_SPACE}=${payload.loginSpace}`
               : "";
           const returnUrlQuery = sanitizedReturnUrl
             ? `&${QueryNames.RETURN_URL}=${encodeURIComponent(sanitizedReturnUrl)}`
@@ -169,7 +170,7 @@ function LoginPage() {
               QueryNames.USER_TYPE
             }=${values?.userType}&${QueryNames.TOKEN}=${encodeURIComponent(
               res?.hash
-            )}${workspaceQuery}${returnUrlQuery}`,
+            )}${loginSpaceQuery}${returnUrlQuery}`,
           });
           await Promise.resolve();
         },
@@ -226,7 +227,8 @@ function LoginPage() {
           const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
           return {
             exists: Boolean(res?.data?.exists),
-            workspaceId: res?.data?.workspaceId,
+            loginSpace: res?.data?.loginSpace,
+            vendorId: res?.data?.vendorId,
             vendorName: res?.data?.vendorName,
             vendorLogo: res?.data?.vendorLogo,
           };
@@ -307,7 +309,7 @@ function LoginPage() {
               userType: userType,
               email: queryEmail,
               signWithGoogle: false,
-              workspaceID: vendorDomainDetail?.workspaceID,
+              loginSpace: vendorDomainDetail?.loginSpace,
             }}
             validationSchema={yup.object().shape({
               userType: yup.string().required(" "),

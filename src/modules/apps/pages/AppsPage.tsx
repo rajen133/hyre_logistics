@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { Card } from "antd";
 import { EmptyMessageComponent, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, UserType } from "interfaces";
+import { AccessPolicyEnum, AppIconType } from "interfaces";
 import { getIconsHandler } from "utils";
 import { useAuthorization } from "hooks";
 import { useNavigate } from "react-router-dom";
@@ -13,20 +13,20 @@ const apps = [
     description: "Hyre Unified Message Engine",
     path: PageLinks.hume.dashboard,
     icon: AppIconType.HUME,
-    canAccessBy: [UserType.HYRE],
+    accessRequirement: AccessPolicyEnum.APPS,
   },
 ];
 
 function AppsPage() {
-  const { canAccess } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const navigate = useNavigate();
 
   const availableApps = useMemo(() => {
     return apps.filter((app) => {
-      if (!app.canAccessBy) return true;
-      return canAccess(app.canAccessBy);
+      if (!app.accessRequirement) return true;
+      return canAccessRequirement(app.accessRequirement);
     });
-  }, [canAccess]);
+  }, [canAccessRequirement]);
 
   return (
     <PageTemplate title={"Apps"} backLink={PageLinks.dashboard.list} transparentPage>

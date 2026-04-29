@@ -14,10 +14,10 @@ import {
   addSessionExpiredListener,
   clearVendorDomainSession,
   getDomainUserTypeValidationError,
+  getVendorIdFromCurrentProfile,
   getSanitizedReturnUrl,
-  getWorkspaceIdFromCurrentProfile,
   getVendorDomainSession,
-  isWorkspaceAllowedForVendor,
+  isVendorAllowedForDomain,
   resolveAuthMode,
   resolveVendorDomainSession,
 } from "utils";
@@ -229,9 +229,9 @@ function AppContextProvider({ children }) {
         }
         if (authMode.isVendorMode) {
           const vendorSession = getVendorDomainSession();
-          const expectedWorkspaceId = vendorSession?.workspaceID;
-          const currentWorkspaceId = getWorkspaceIdFromCurrentProfile(res?.data);
-          if (!isWorkspaceAllowedForVendor(expectedWorkspaceId, currentWorkspaceId)) {
+          const expectedVendorId = vendorSession?.vendorId || vendorSession?.loginSpace;
+          const currentVendorId = getVendorIdFromCurrentProfile(res?.data);
+          if (!isVendorAllowedForDomain(expectedVendorId, currentVendorId)) {
             throw new Error("Session does not belong to this vendor domain.");
           }
         } else {
@@ -247,7 +247,8 @@ function AppContextProvider({ children }) {
               const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
               return {
                 exists: Boolean(res?.data?.exists),
-                workspaceId: res?.data?.workspaceId,
+                loginSpace: res?.data?.loginSpace,
+                vendorId: res?.data?.vendorId,
                 vendorName: res?.data?.vendorName,
                 vendorLogo: res?.data?.vendorLogo,
               };

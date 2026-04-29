@@ -16,6 +16,12 @@ interface TableActionMenuProps {
 
 function TableActionMenu({ items, className }: TableActionMenuProps) {
   const hoverItems = items.filter((item) => item.showOnHover);
+  const dropdownItems = items.filter((item) => !item.showOnHover);
+
+  if (!hoverItems.length && !dropdownItems.length) {
+    return null;
+  }
+
   return (
     <div className={`relative group flex items-center justify-end ${className ?? ""}`}>
       {hoverItems.length ? (
@@ -33,7 +39,7 @@ function TableActionMenu({ items, className }: TableActionMenuProps) {
           ))}
         </div>
       ) : null}
-      <MyMoreOption items={items.filter((item) => !item.showOnHover)} />
+      <MyMoreOption items={dropdownItems} />
     </div>
   );
 }

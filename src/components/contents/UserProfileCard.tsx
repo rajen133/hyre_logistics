@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Rate } from "antd";
 import { UserIconPlaceholder } from "components";
 import ViewFile from "./ViewFile";
-import { UserType } from "interfaces";
-import { useAppContext } from "context";
+import { AccessPolicyEnum, UserType } from "interfaces";
 import { useAuthorization, useQueryParams } from "hooks";
 import { PageLinks } from "constant";
 
@@ -27,12 +26,16 @@ export default function UserProfileCard({
     userId: string;
   };
 }) {
-  const { isAdmin, isVendor } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const [errorOnLoadingImage, setErrorLoadingImage] = useState(false);
 
   const fullName = `${name?.first || ""} ${name?.last || ""}`.trim();
 
-  const isLinkable = (isAdmin || isVendor) && link?.userId;
+  const isLinkable =
+    !!link?.userId &&
+    (link?.type === UserType.USER
+      ? canAccessRequirement(AccessPolicyEnum.READ_CUSTOMER_DETAIL)
+      : canAccessRequirement(AccessPolicyEnum.READ_VENDOR_DETAIL));
   const { goToWithReturnUrl } = useQueryParams();
   return (
     <div className=" flex items-center space-x-3">
@@ -52,11 +55,11 @@ export default function UserProfileCard({
         <span
           onClick={() =>
             isLinkable &&
-            goToWithReturnUrl(
-              PageLinks.dashboard.userProfile(link?.type, link?.userId),
-            )
+            goToWithReturnUrl(PageLinks.dashboard.userProfile(link?.type, link?.userId))
           }
-          className={`text-base font-medium ${textClassName} ${isLinkable && "cursor-pointer text-blue-500 hover:underline"}`}
+          className={`text-base font-medium ${textClassName} ${
+            isLinkable && "cursor-pointer text-blue-500 hover:underline"
+          }`}
         >
           {fullName}
         </span>

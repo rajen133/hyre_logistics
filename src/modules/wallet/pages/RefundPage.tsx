@@ -9,6 +9,7 @@ import {
   UserProfileCard,
 } from "components";
 import {
+  AccessPolicyEnum,
   AppIconType,
   GeneralStatusEnum,
   ITableColumns,
@@ -16,7 +17,7 @@ import {
 } from "interfaces";
 import moment from "moment";
 import { Outlet, useNavigate } from "react-router-dom";
-import { useQueryParams, useScreenSize } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { RefundContext } from "context";
 import { capitalizeFirstLetter, commaSeparator, getIconsHandler } from "utils";
 import { Form, Formik } from "formik";
@@ -26,9 +27,8 @@ import { Popover } from "antd";
 
 function RefundPage() {
   const { isLoading, lists, getListHandler } = useContext(RefundContext);
-  const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(
-    GeneralStatusEnum.PENDING,
-  );
+  const { canAccessRequirement } = useAuthorization();
+  const [activeTab, setActiveTab] = useState<GeneralStatusEnum>(GeneralStatusEnum.PENDING);
   const { getResponsiveBackLink } = useQueryParams();
   const fetchHandler = async () => {
     await getListHandler({ status: activeTab });
@@ -43,6 +43,9 @@ function RefundPage() {
   const navigate = useNavigate();
   const { goToActivityDetails } = useQueryParams();
   const InfoIcon = getIconsHandler(AppIconType.INFO);
+  const canApproveRefund = canAccessRequirement(AccessPolicyEnum.APPROVE_REFUND);
+  const canRejectRefund = canAccessRequirement(AccessPolicyEnum.REJECT_REFUND);
+  const canManageRefund = canApproveRefund || canRejectRefund;
 
   const TableColumns: ITableColumns<IWalletRefund>[] = [
     {
@@ -68,12 +71,8 @@ function RefundPage() {
       render: (value, record) => {
         const AmountDetails = {
           "Hyre Payment": commaSeparator(record?.paymentDetail?.hyrePayment),
-          "Vendor Payment": commaSeparator(
-            record?.paymentDetail?.vendorPayment,
-          ),
-          "Coupon discount": commaSeparator(
-            record?.paymentDetail?.couponDiscount,
-          ),
+          "Vendor Payment": commaSeparator(record?.paymentDetail?.vendorPayment),
+          "Coupon discount": commaSeparator(record?.paymentDetail?.couponDiscount),
           "Total Amount": commaSeparator(record?.paymentDetail?.orderAmount),
         };
         return (
@@ -84,10 +83,7 @@ function RefundPage() {
                   {Object.keys(AmountDetails)?.map((Key) => {
                     const Value = AmountDetails[Key];
                     return (
-                      <div
-                        className={"grid grid-cols-[auto_100px] gap-5 text-xs"}
-                        key={Key}
-                      >
+                      <div className={"grid grid-cols-[auto_100px] gap-5 text-xs"} key={Key}>
                         <span>{Key}</span>
                         <span className={"text-right"}>Rs. {Value}</span>
                       </div>
@@ -97,11 +93,7 @@ function RefundPage() {
               }
               title={"Amount Details"}
             >
-              <div
-                className={
-                  "flex items-center gap-1 text-blue-500 cursor-pointer"
-                }
-              >
+              <div className={"flex items-center gap-1 text-blue-500 cursor-pointer"}>
                 <span className={"text-sm text-gray-500"}>
                   Rs. {commaSeparator(record?.paymentDetail?.orderAmount)}
                 </span>
@@ -135,18 +127,18 @@ function RefundPage() {
                 name={"Transaction"}
                 variant={"outlined"}
                 onClick={() =>
-                  navigate(
-                    PageLinks.wallet.transactionDetails(
-                      record?.settlementTxnID,
-                    ),
-                  )
+                  navigate(PageLinks.wallet.transactionDetails(record?.settlementTxnID))
                 }
                 size={"middle"}
                 iconType={AppIconType.WALLET}
               />
             )}
-            {record?.status === GeneralStatusEnum.PENDING && (
-              <RefundRequestComponent record={record} />
+            {record?.status === GeneralStatusEnum.PENDING && canManageRefund && (
+              <RefundRequestComponent
+                record={record}
+                canApproveRefund={canApproveRefund}
+                canRejectRefund={canRejectRefund}
+              />
             )}
           </div>
         );
@@ -190,7 +182,15 @@ function RefundPage() {
   );
 }
 
-function RefundRequestComponent({ record }: { record: IWalletRefund }) {
+function RefundRequestComponent({
+  record,
+  canApproveRefund,
+  canRejectRefund,
+}: {
+  record: IWalletRefund;
+  canApproveRefund: boolean;
+  canRejectRefund: boolean;
+}) {
   const [isOpen, setOpen] = useState(false);
   const { acceptRejectHandler, getListHandler } = useContext(RefundContext);
 
@@ -207,7 +207,7 @@ function RefundRequestComponent({ record }: { record: IWalletRefund }) {
           await getListHandler();
           setOpen(false);
         },
-      },
+      }
     );
   };
   return (
@@ -238,8 +238,7 @@ function RefundRequestComponent({ record }: { record: IWalletRefund }) {
                 <Form className={"flex flex-col gap-2"}>
                   <div className={"text-red-500 pb-2 rounded-md"}>
                     <span>
-                      Requested amount: Rs.{" "}
-                      {commaSeparator(record?.paymentDetail?.orderAmount)}
+                      Requested amount: Rs. {commaSeparator(record?.paymentDetail?.orderAmount)}
                     </span>
                   </div>
 
@@ -258,16 +257,18 @@ function RefundRequestComponent({ record }: { record: IWalletRefund }) {
                     inputType={"text-area"}
                     label={"Remarks"}
                   />
-                  <MyButton name={"Approve"} htmlType={"submit"} />
-                  <MyButton
-                    name={"Reject"}
-                    color={"red"}
-                    variant={"text"}
-                    onClick={async () => {
-                      await setFieldValue("type", "reject");
-                      handleSubmit();
-                    }}
-                  />
+                  {canApproveRefund ? <MyButton name={"Approve"} htmlType={"submit"} /> : null}
+                  {canRejectRefund ? (
+                    <MyButton
+                      name={"Reject"}
+                      color={"red"}
+                      variant={"text"}
+                      onClick={async () => {
+                        await setFieldValue("type", "reject");
+                        handleSubmit();
+                      }}
+                    />
+                  ) : null}
                 </Form>
               );
             }}

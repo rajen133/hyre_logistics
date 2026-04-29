@@ -1,31 +1,31 @@
 import React from "react";
-import { UserType } from "interfaces";
+import { AccessPolicyEnum } from "interfaces";
 import { useAuthorization } from "hooks";
 
 function AccessComponent({
-  accessBy,
+  allowed,
+  requirement,
+  title = "Access Denied",
+  description = "You don't have permission to access this page.",
   children,
 }: {
-  children: any;
-  accessBy: UserType[];
+  children: React.ReactNode;
+  requirement?: AccessPolicyEnum;
+  allowed?: boolean;
+  title?: string;
+  description?: string;
 }) {
-  const { canAccess } = useAuthorization();
+  const { canAccessPolicy } = useAuthorization();
+  const hasAccess = typeof allowed === "boolean" ? allowed : canAccessPolicy(requirement);
 
-  if (!canAccess(accessBy)) {
+  if (!hasAccess) {
     return (
-      <div>
-        <div className="flex flex-col items-center justify-center min-h-screen">
-          <div className="text-center">
-            <h1 className="text-7xl font-extrabold text-red-500">403</h1>
-            <p className="text-2xl font-semibold text-gray-800 mt-4">
-              Access Denied
-            </p>
-            <p className="text-gray-500 mt-2">
-              You don't have permission to access this page.
-            </p>
-          </div>
+      <div className="flex min-h-screen flex-col items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-7xl font-extrabold text-red-500">403</h1>
+          <p className="mt-4 text-2xl font-semibold text-gray-800">{title}</p>
+          <p className="mt-2 text-gray-500">{description}</p>
         </div>
-        );
       </div>
     );
   }

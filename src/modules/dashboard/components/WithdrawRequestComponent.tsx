@@ -1,19 +1,27 @@
 import React, { useContext, useEffect, useState } from "react";
 import { MyButton, MyFormSubmitButton, MyInput, MyModal, Wallet } from "components";
-import { AppIconType, IWithdrawAccount, WithdrawMethodEnum } from "interfaces";
+import { AccessPolicyEnum, AppIconType, IWithdrawAccount, WithdrawMethodEnum } from "interfaces";
 import { Form, Formik } from "formik";
 import { WalletContext, WithdrawContext } from "context";
 import * as yup from "yup";
 import { Alert } from "antd";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
+import { useAuthorization } from "hooks";
 
 function WithdrawRequestComponent() {
   const [isOpen, setOpen] = useState(false);
+  const { canAccessRequirement } = useAuthorization();
   const { getWithdrawAccountHandler, isWithdrawAccountLoading, withdrawAccount, editHandler } =
     useContext(WithdrawContext);
   const { getMyWalletHandler, myWallet } = useContext(WalletContext);
   const navigate = useNavigate();
+  const canRequestWithdraw = canAccessRequirement(AccessPolicyEnum.REQUEST_WITHDRAW);
+  const canViewWithdrawRequests = canAccessRequirement(AccessPolicyEnum.WITHDRAW_REQUESTS);
+
+  if (!canRequestWithdraw) {
+    return null;
+  }
 
   useEffect(() => {
     (async () => {
@@ -51,13 +59,15 @@ function WithdrawRequestComponent() {
                   "Your withdrawal request is currently under review. Please wait for admin approval before making another request."
                 }
               />
-              <MyButton
-                onClick={() => navigate(PageLinks.wallet.withdrawRequest)}
-                color={"default"}
-                variant={"outlined"}
-                block
-                name={"View withdraw requests"}
-              />
+              {canViewWithdrawRequests ? (
+                <MyButton
+                  onClick={() => navigate(PageLinks.wallet.withdrawRequest)}
+                  color={"default"}
+                  variant={"outlined"}
+                  block
+                  name={"View withdraw requests"}
+                />
+              ) : null}
             </div>
           ) : (
             <Formik
