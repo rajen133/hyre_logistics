@@ -26,13 +26,18 @@ function EditUserForm() {
     ":"
   );
   const lastRoleFetchKeyRef = useRef<string | null>(null);
+  const lastDetailsFetchKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    (async () => {
-      if (editId) {
-        await getDetailsHandler(editId, workspaceID ? { workspaceID } : undefined);
-      }
-    })();
+    const detailsFetchKey = [editId || "", workspaceID || ""].join(":");
+    if (!editId) {
+      lastDetailsFetchKeyRef.current = null;
+      return;
+    }
+    if (lastDetailsFetchKeyRef.current === detailsFetchKey) return;
+    lastDetailsFetchKeyRef.current = detailsFetchKey;
+
+    void getDetailsHandler(editId, workspaceID ? { workspaceID } : undefined);
   }, [editId, getDetailsHandler, workspaceID]);
 
   useEffect(() => {
