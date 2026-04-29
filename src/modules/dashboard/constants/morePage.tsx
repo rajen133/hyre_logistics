@@ -152,6 +152,13 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
         iconBackground: "#FEF3C7",
       },
       {
+        label: "Rate Priority",
+        path: PageLinks.vendor.ratePriority,
+        accessRequirement: AccessPolicyEnum.COURIER_RATE,
+        icon: ManageCourierRateIcon,
+        iconBackground: "#E0F2FE",
+      },
+      {
         label: "Delivery Type",
         path: PageLinks.deliveryType.list,
         accessRequirement: AccessPolicyEnum.DELIVERY_TYPE,
