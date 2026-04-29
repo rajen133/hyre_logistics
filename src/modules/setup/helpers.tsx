@@ -107,6 +107,10 @@ export const SettingForm = {
         enabled: values?.packageAlertNotification?.enabled,
         slackWebhookUrl: values?.packageAlertNotification?.slackWebhookUrl,
       },
+      sms: {
+        shallSMSSendToCustomer: values?.sms?.shallSMSSendToCustomer,
+        shallSMSSendToVendor: values?.sms?.shallSMSSendToVendor,
+      },
       referral: {
         isActivated: values?.referral?.isActivated,
         isUnlimited: values?.referral?.isUnlimited,

@@ -65,7 +65,12 @@ function UseContextData() {
   );
 
   const getDetailsHandler = useCallback(
-    async (url: string, query?: any, cb?: ICallbackFunction) => {
+    async (
+      url: string,
+      query?: any,
+      cb?: ICallbackFunction,
+      config?: { hideErrorStatusCodes?: number[] }
+    ) => {
       try {
         setDetailsLoading(true);
         setDetails(undefined);
@@ -75,7 +80,10 @@ function UseContextData() {
           await cb.onSuccess(res?.data);
         }
       } catch (err) {
-        setError(getErrorMessage(err));
+        const shouldHideError = config?.hideErrorStatusCodes?.includes(err?.status);
+        if (!shouldHideError) {
+          setError(getErrorMessage(err));
+        }
         if (typeof cb?.onError === "function") {
           await cb.onError(err);
         }
