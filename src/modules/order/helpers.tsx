@@ -267,6 +267,17 @@ export const EditFITValidationSchemas = {
   INVOICE: EditInvoiceValidationSchema,
 };
 
+export const normalizeFitItemsPayload = (itemsVendor?: IOrder["itemsVendor"]) =>
+  itemsVendor?.map((item) => ({
+    ...item,
+    commodity:
+      item?.commodity?.flatMap((commodityItem) => {
+        if (typeof commodityItem === "string") return [commodityItem];
+        return commodityItem?._id ? [commodityItem._id] : [];
+      }) || [],
+    customCommodity: item?.customCommodity?.map((entry) => entry?.trim()).filter(Boolean) || [],
+  })) || [PackageItemsValues({ serialNumber: 1 })];
+
 export const buildTabPayload = (tab: FITTab, values: IOrder) => {
   const base = values?._id ? { _id: values._id } : {};
   switch (tab) {
@@ -308,10 +319,7 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
     case FITTab.PARCELS:
       return {
         ...base,
-        itemsVendor: values?.itemsVendor?.map((item) => ({
-          ...item,
-          commodity: item.commodity?.map((c) => (typeof c === "object" ? c._id : c)) || [],
-        })) || [PackageItemsValues({ serialNumber: 1 })],
+        itemsVendor: normalizeFitItemsPayload(values?.itemsVendor),
       };
 
     case FITTab.INVOICE:
