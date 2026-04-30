@@ -137,13 +137,15 @@ function Init({ children }) {
         if (hasAccessPolicy(AccessPolicyEnum.READ_COMMODITIES)) tasks.push(getCommodityOptions());
         if (hasAccessPolicy(AccessPolicyEnum.READ_COUPONS)) tasks.push(getCouponOptions());
         if (hasAccessPolicy(AccessPolicyEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
-        if (hasAccessPolicy(AccessPolicyEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
       } else if (hasAccessPolicy(AccessPolicyEnum.VENDOR_ONLY)) {
         tasks.push(getDeliveryPartnerOptions());
       } else if (hasAccessPolicy(AccessPolicyEnum.USER_ONLY)) {
         tasks.push(getConsigneeHandler());
         if (hasAccessPolicy(AccessPolicyEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
-        if (hasAccessPolicy(AccessPolicyEnum.READ_WALLET)) tasks.push(getMyWalletHandler());
+      }
+
+      if (hasAccessPolicy(AccessPolicyEnum.READ_WALLET)) {
+        tasks.push(getMyWalletHandler());
       }
 
       await Promise.allSettled(tasks);

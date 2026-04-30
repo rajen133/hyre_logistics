@@ -123,18 +123,25 @@ export default function ContextProvider({ children }) {
 
   const getOrderDetailsHandler = useCallback(
     async (id: string) => {
-      return getDetailsHandler(ApiUrl.package.get_details(id), undefined, {
-        onSuccess: async (res: IOrder) => {
-          const tempData: IOrder[] = [...(lists?.docs || [])];
-          const detailsIndex = tempData?.findIndex((e) => e?._id === res?._id);
-          if (detailsIndex === -1) return;
-          tempData[detailsIndex].status = res?.status;
-          setOrderLists((e) => {
-            e.docs = tempData;
-            return e;
-          });
+      return getDetailsHandler(
+        ApiUrl.package.get_details(id),
+        undefined,
+        {
+          onSuccess: async (res: IOrder) => {
+            const tempData: IOrder[] = [...(lists?.docs || [])];
+            const detailsIndex = tempData?.findIndex((e) => e?._id === res?._id);
+            if (detailsIndex === -1) return;
+            tempData[detailsIndex].status = res?.status;
+            setOrderLists((e) => {
+              e.docs = tempData;
+              return e;
+            });
+          },
         },
-      });
+        {
+          hideErrorStatusCodes: [404],
+        }
+      );
     },
     [getDetailsHandler, lists?.docs, setOrderLists]
   );

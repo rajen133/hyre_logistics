@@ -166,7 +166,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
         case FITTab.ORDER:
           return (
             <div className="flex flex-col gap-4">
-              <EditOrderForm />
+              <EditOrderForm isFIT />
               {(isShipperEditable || isConsigneeEditable) && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border flex gap-6">
                   {isShipperEditable && (

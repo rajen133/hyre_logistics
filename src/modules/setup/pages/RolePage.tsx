@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { PageTemplate, MySegmented } from "components";
 import { PageLinks } from "constant";
-import { useQueryParams } from "hooks";
+import { useAuthorization, useQueryParams } from "hooks";
 import { UserType } from "interfaces";
 import { useSearchParams } from "react-router-dom";
 import RoleManagementPanel from "modules/access-control/components/RoleManagementPanel";
@@ -15,6 +15,7 @@ const getValidServiceTab = (value: string | null): ServiceTab =>
 
 function RolePage() {
   const { getResponsiveBackLink } = useQueryParams();
+  const { currentVendorId, isVendor } = useAuthorization();
   const [searchParams, setSearchParams] = useSearchParams();
   const [service, setService] = useState<ServiceTab>(
     getValidServiceTab(searchParams.get("service"))
@@ -46,20 +47,29 @@ function RolePage() {
       backLink={getResponsiveBackLink() || PageLinks.dashboard.more}
       title="Roles & Permissions"
       titleInlineChildren={
-        <div className="flex flex-col gap-3">
-          <MySegmented
-            activeTab={service}
-            setActiveTab={(nextValue) => handleServiceChange(nextValue as ServiceTab)}
-            tabs={[
-              { key: UserType.HYRE, label: "Hyre" },
-              { key: UserType.INTERNATIONAL_CARGO_VENDOR, label: "International Vendors" },
-            ]}
-          />
-          <div className="text-sm text-gray-500">{helperText}</div>
-        </div>
+        !isVendor ? (
+          <div className="flex flex-col gap-3">
+            <MySegmented
+              activeTab={service}
+              setActiveTab={(nextValue) => handleServiceChange(nextValue as ServiceTab)}
+              tabs={[
+                { key: UserType.HYRE, label: "Hyre" },
+                { key: UserType.INTERNATIONAL_CARGO_VENDOR, label: "International Vendors" },
+              ]}
+            />
+            <div className="text-sm text-gray-500">{helperText}</div>
+          </div>
+        ) : undefined
       }
     >
-      {service === UserType.HYRE ? (
+      {isVendor ? (
+        <RoleManagementPanel
+          service={UserType.INTERNATIONAL_CARGO_VENDOR}
+          scope="vendor"
+          vendorId={currentVendorId}
+          emptyMessage="No vendor roles found for this workspace."
+        />
+      ) : service === UserType.HYRE ? (
         <RoleManagementPanel
           service={UserType.HYRE}
           scope="hyre"

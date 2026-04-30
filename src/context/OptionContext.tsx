@@ -70,7 +70,7 @@ export default function OptionContextProvider({ children }) {
     },
     async getDeliveryTypeOptions() {
       try {
-        const res = await getApi(ApiUrl.deliveryType.get_lists);
+        const res = await getApi(ApiUrl.deliveryType.get_fitLists);
         const lists = res?.data?.docs;
         setDeliveryTypes(lists);
 

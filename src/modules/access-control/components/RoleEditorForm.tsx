@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { CheckOutlined } from "@ant-design/icons";
 import { Checkbox } from "antd";
 import { Form, Formik } from "formik";
 import * as yup from "yup";
@@ -154,13 +155,15 @@ function PermissionSelector({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <div className="text-sm font-semibold text-gray-900">Permissions</div>
-        <Checkbox
-          checked={hasAllPermissions}
-          disabled={disabled || !availablePermissionSlugs.length}
-          onChange={() => toggleFeaturePermissions(availablePermissionSlugs, !hasAllPermissions)}
-        >
-          {hasAllPermissions ? "Deselect All" : "Select All"}
-        </Checkbox>
+        {!disabled ? (
+          <Checkbox
+            checked={hasAllPermissions}
+            disabled={!availablePermissionSlugs.length}
+            onChange={() => toggleFeaturePermissions(availablePermissionSlugs, !hasAllPermissions)}
+          >
+            {hasAllPermissions ? "Deselect All" : "Select All"}
+          </Checkbox>
+        ) : null}
       </div>
 
       {Object.entries(permissionsByFeature).map(([featureKey, permissions]) => {
@@ -172,7 +175,12 @@ function PermissionSelector({
         const isProtectedFeature = protectedFeatureKeys.some((entry) => entry === featureKey);
 
         return (
-          <div key={featureKey} className="rounded-2xl border border-gray-200 bg-white">
+          <div
+            key={featureKey}
+            className={`rounded-2xl border ${
+              disabled ? "border-green-100 bg-green-50/40" : "border-gray-200 bg-white"
+            }`}
+          >
             <div className="border-b border-gray-100 px-4 py-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -183,16 +191,18 @@ function PermissionSelector({
                     Permissions are resolved automatically with required dependencies.
                   </div>
                 </div>
-                <Checkbox
-                  checked={hasAllFeaturePermissions}
-                  disabled={disabled || isProtectedFeature}
-                  onChange={() => {
-                    if (isProtectedFeature) return;
-                    toggleFeaturePermissions(featurePermissionSlugs, !hasAllFeaturePermissions);
-                  }}
-                >
-                  {hasAllFeaturePermissions ? "Deselect All" : "Select All"}
-                </Checkbox>
+                {!disabled ? (
+                  <Checkbox
+                    checked={hasAllFeaturePermissions}
+                    disabled={isProtectedFeature}
+                    onChange={() => {
+                      if (isProtectedFeature) return;
+                      toggleFeaturePermissions(featurePermissionSlugs, !hasAllFeaturePermissions);
+                    }}
+                  >
+                    {hasAllFeaturePermissions ? "Deselect All" : "Select All"}
+                  </Checkbox>
+                ) : null}
               </div>
             </div>
 
@@ -206,16 +216,50 @@ function PermissionSelector({
                     (entry.implies || []).includes(permission.slug)
                 );
 
-                return (
+                return disabled ? (
+                  <div
+                    key={permission.slug}
+                    className={`flex gap-3 rounded-xl border p-3 ${
+                      checked ? "border-green-200 bg-white" : "border-gray-200 bg-gray-50/80"
+                    }`}
+                  >
+                    <div className="flex w-5 shrink-0 items-start pt-0.5">
+                      {checked ? <CheckOutlined className="text-green-600" /> : null}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-medium text-gray-900">{permission.name}</div>
+                      <div className="text-xs leading-5 text-gray-500">
+                        {permission.description}
+                      </div>
+                      {permission.implies?.length ? (
+                        <div className="mt-2 text-[11px] text-gray-500">
+                          Includes:{" "}
+                          {permission.implies
+                            .map(
+                              (entry) =>
+                                permissionDefinitions.find((item) => item.slug === entry)?.name ||
+                                entry
+                            )
+                            .join(", ")}
+                        </div>
+                      ) : null}
+                      {impliedBy.length ? (
+                        <div className="mt-2 text-[11px] text-blue-700">
+                          Required by: {impliedBy.map((entry) => entry.name).join(", ")}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : (
                   <label
                     key={permission.slug}
                     className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${
                       checked ? "border-blue-200 bg-blue-50" : "border-gray-200 bg-gray-50"
-                    } ${disabled ? "cursor-not-allowed opacity-70" : ""}`}
+                    }`}
                   >
                     <Checkbox
                       checked={checked}
-                      disabled={disabled || isProtectedPermission}
+                      disabled={isProtectedPermission}
                       onChange={(event) => {
                         if (isProtectedPermission) return;
                         onChange(

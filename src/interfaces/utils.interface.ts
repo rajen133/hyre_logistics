@@ -146,4 +146,8 @@ export interface ISetting {
     productKey: string;
     secretKey: string;
   };
+  sms: {
+    shallSMSSendToCustomer: boolean;
+    shallSMSSendToVendor: boolean;
+  };
 }
