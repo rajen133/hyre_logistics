@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
 import { PageTemplate, MyButton, MySegmented } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
-import { buildTabPayload, FITFormik } from "../helpers";
+import { buildTabPayload, FITFormik, normalizeFitItemsPayload } from "../helpers";
 import { FITEditContainer } from "../components";
 import { IOrder, ParamsNames, UserType } from "interfaces";
 import { useQueryParams, useAuthorization } from "hooks";
@@ -41,11 +41,17 @@ function EditFITPage() {
   const onSubmit = async (values: IOrder) => {
     try {
       if (!isEdit) {
-        await createFITOrderHandler(values, {
-          onSuccess: async (res) => {
-            goToActivityDetails(res?._id);
+        await createFITOrderHandler(
+          {
+            ...values,
+            itemsVendor: normalizeFitItemsPayload(values?.itemsVendor),
           },
-        });
+          {
+            onSuccess: async (res) => {
+              goToActivityDetails(res?._id);
+            },
+          }
+        );
       } else {
         await editHandler(buildTabPayload(activeTab, values), {
           onSuccess: async () => {

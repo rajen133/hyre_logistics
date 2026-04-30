@@ -165,4 +165,5 @@ export interface ICommodity extends IAuditMetadata {
   child: ICommodity[];
   position: number;
   isDox?: boolean;
+  temporary?: boolean;
 }
