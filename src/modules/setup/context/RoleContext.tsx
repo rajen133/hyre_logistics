@@ -11,6 +11,7 @@ export type RoleListQuery = {
   userType?: string;
   vendorID?: string;
   isTemplate?: boolean;
+  assignableOnly?: boolean;
   includeUserCount?: boolean;
   search?: string;
 };
@@ -29,6 +30,7 @@ export const RoleContext = createContext<{
   getListHandler(query?: RoleListQuery): Promise<void>;
   toggleVisibility(id: string, visibilityStatus: string, cb?: ICallbackFunction): Promise<void>;
   publishTemplateHandler(role: IRole, cb?: ICallbackFunction): Promise<void>;
+  syncTemplateHandler(role: IRole, cb?: ICallbackFunction): Promise<void>;
   unpublishTemplateHandler(role: IRole, cb?: ICallbackFunction): Promise<void>;
   deleteHandler(
     id: string,
@@ -46,6 +48,7 @@ export const RoleContext = createContext<{
   async toggleVisibility(id, visibilityStatus, cb) {},
   async deleteHandler(id, cb, options) {},
   async publishTemplateHandler(role, cb) {},
+  async syncTemplateHandler(role, cb) {},
   async unpublishTemplateHandler(role, cb) {},
 });
 
@@ -132,6 +135,17 @@ export default function RoleContextProvider({ children }) {
       ),
     [editHandler]
   );
+  const syncTemplateHandler = useCallback(
+    async (role: IRole, cb?: ICallbackFunction) => {
+      try {
+        const res = await putApi(ApiUrl.role.put_sync(role._id));
+        await cb?.onSuccess?.(res?.data);
+      } catch (error: any) {
+        await cb?.onError?.(error);
+      }
+    },
+    [putApi]
+  );
 
   const value = useMemo(
     () => ({
@@ -145,6 +159,7 @@ export default function RoleContextProvider({ children }) {
       toggleVisibility: toggleRoleVisibility,
       deleteHandler: deleteRoleHandler,
       publishTemplateHandler,
+      syncTemplateHandler,
       unpublishTemplateHandler,
     }),
     [
@@ -157,6 +172,7 @@ export default function RoleContextProvider({ children }) {
       isLoading,
       lists,
       publishTemplateHandler,
+      syncTemplateHandler,
       toggleRoleVisibility,
       unpublishTemplateHandler,
     ]

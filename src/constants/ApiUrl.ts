@@ -41,6 +41,7 @@ export default {
   },
   deliveryType: {
     get_lists: "/api/v1/delivery-type/",
+    get_fitLists: "/api/v1/delivery-type/fit",
     get_details: (id: string) => `/api/v1/delivery-type/detail/${id}`,
     post_save: "/api/v1/delivery-type/",
     put_update: "/api/v1/delivery-type/",
@@ -75,6 +76,7 @@ export default {
     get_details: (id: string) => `/api/v1/role/detail/${id}`,
     post_save: "/api/v1/role/",
     put_update: "/api/v1/role/",
+    put_sync: (id: string) => `/api/v1/role/sync/${id}`,
     put_toggleVisibility: (id: string, status: string) =>
       `/api/v1/role/toggle-visibility/${id}/${status}`,
     delete_remove: (id: string) => `/api/v1/role/delete/${id}`,
@@ -254,6 +256,7 @@ export default {
     get_homeActive: `/api/v1/package/home-active`,
     get_wayBillDetails: (id: string) => `/api/v1/package/track/${id}`,
     get_deliveryType: `/api/v1/delivery-type`,
+    get_fitDeliveryType: `/api/v1/delivery-type/fit`,
     get_courierCountry: `/api/v1/courier-rate/countries`,
     get_details: (id: string) => `/api/v1/package/detail/${id}`,
     put_edit: (id: string) => `/api/v1/package/edit/${id}`,

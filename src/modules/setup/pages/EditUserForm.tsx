@@ -26,13 +26,18 @@ function EditUserForm() {
     ":"
   );
   const lastRoleFetchKeyRef = useRef<string | null>(null);
+  const lastDetailsFetchKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
-    (async () => {
-      if (editId) {
-        await getDetailsHandler(editId, workspaceID ? { workspaceID } : undefined);
-      }
-    })();
+    const detailsFetchKey = [editId || "", workspaceID || ""].join(":");
+    if (!editId) {
+      lastDetailsFetchKeyRef.current = null;
+      return;
+    }
+    if (lastDetailsFetchKeyRef.current === detailsFetchKey) return;
+    lastDetailsFetchKeyRef.current = detailsFetchKey;
+
+    void getDetailsHandler(editId, workspaceID ? { workspaceID } : undefined);
   }, [editId, getDetailsHandler, workspaceID]);
 
   useEffect(() => {
@@ -46,6 +51,7 @@ function EditUserForm() {
         pageSize: 100,
         userType: currentRole || UserType.HYRE,
         vendorID: isVendor ? currentVendorId : undefined,
+        assignableOnly: true,
       } as any);
     })();
   }, [canReadRoles, currentRole, currentVendorId, isVendor, roleFetchKey]);
@@ -56,8 +62,18 @@ function EditUserForm() {
         label: role?.name,
         value: role?._id,
       })) || [];
+    const currentAssignedRole = routeUser?.role || details?.role;
+    if (
+      currentAssignedRole?._id &&
+      !options.some((option) => option.value === currentAssignedRole._id)
+    ) {
+      options.push({
+        label: `${currentAssignedRole.name || "Assigned Role"} (Unpublished)`,
+        value: currentAssignedRole._id,
+      });
+    }
     setRoleOptions(options);
-  }, [roleLists?.docs]);
+  }, [details?.role, roleLists?.docs, routeUser?.role]);
 
   const onSubmit = async (values: any) => {
     await editHandler(

@@ -41,6 +41,10 @@ export default function RoleManagementPanel({
     (...args: Parameters<typeof roleContext.unpublishTemplateHandler>) =>
       roleContext.unpublishTemplateHandler(...args)
   );
+  const syncTemplateHandlerRef = useRef(
+    (...args: Parameters<typeof roleContext.syncTemplateHandler>) =>
+      roleContext.syncTemplateHandler(...args)
+  );
   getListHandlerRef.current = (query?: Parameters<typeof roleContext.getListHandler>[0]) =>
     roleContext.getListHandler(query);
   deleteHandlerRef.current = (...args: Parameters<typeof roleContext.deleteHandler>) =>
@@ -48,6 +52,8 @@ export default function RoleManagementPanel({
   publishTemplateHandlerRef.current = (
     ...args: Parameters<typeof roleContext.publishTemplateHandler>
   ) => roleContext.publishTemplateHandler(...args);
+  syncTemplateHandlerRef.current = (...args: Parameters<typeof roleContext.syncTemplateHandler>) =>
+    roleContext.syncTemplateHandler(...args);
   unpublishTemplateHandlerRef.current = (
     ...args: Parameters<typeof roleContext.unpublishTemplateHandler>
   ) => roleContext.unpublishTemplateHandler(...args);
@@ -69,6 +75,7 @@ export default function RoleManagementPanel({
   });
 
   const isTemplateScope = scope === "template";
+  const isVendorScope = scope === "vendor";
   const canCreateRole = canAccessRequirement(AccessPolicyEnum.CREATE_ROLE);
   const canUpdateRole = canAccessRequirement(AccessPolicyEnum.UPDATE_ROLE);
   const canReadRoleDetail = canAccessRequirement(AccessPolicyEnum.READ_ROLE_DETAIL);
@@ -92,7 +99,7 @@ export default function RoleManagementPanel({
       };
       await getListHandlerRef.current(query);
     },
-    [canReadRoles, isTemplateScope, service, vendorId]
+    [canReadRoles, isTemplateScope, isVendorScope, service, vendorId]
   );
 
   useEffect(() => {
@@ -117,14 +124,14 @@ export default function RoleManagementPanel({
       render: (_, record) => (
         <div className="flex flex-wrap gap-1">
           <Tag color="blue">{record.privileges?.length || 0} selected</Tag>
-          {record.isTemplate ? <Tag color="purple">Template</Tag> : null}
-          {record.slug ? <Tag>{record.slug}</Tag> : null}
+          {!isVendorScope && record.isTemplate ? <Tag color="purple">Template</Tag> : null}
+          {!isVendorScope && record.slug ? <Tag>{record.slug}</Tag> : null}
         </div>
       ),
     },
     {
       title: "Users",
-      render: (_, record) => record.userCount ?? 0,
+      render: (_: unknown, record: IRole) => record.userCount ?? 0,
     },
     ...(isTemplateScope
       ? ([
@@ -153,6 +160,8 @@ export default function RoleManagementPanel({
             render: (_: unknown, record: IRole) =>
               record.isActive === false ? (
                 <Tag color="red">Inactive</Tag>
+              ) : record.isVisibleForAssignment === false ? (
+                <Tag color="orange">Unpublished</Tag>
               ) : (
                 <Tag color="green">Active</Tag>
               ),
@@ -232,6 +241,31 @@ export default function RoleManagementPanel({
                               },
                             });
                           }
+                        },
+                      });
+                    },
+                  },
+                ]
+              : []
+            : []),
+          ...(isTemplateScope
+            ? canPublishRoleTemplate
+              ? [
+                  {
+                    label: "Sync to Vendors",
+                    onClick: () => {
+                      MyConfirm({
+                        title: "Sync role template to vendor workspaces?",
+                        content:
+                          "This updates existing published vendor clones in place and restores assignment visibility for previously unpublished published clones.",
+                        okText: "Sync",
+                        cancelText: "Cancel",
+                        onOk: async () => {
+                          await syncTemplateHandlerRef.current?.(record, {
+                            onSuccess: async () => {
+                              await fetchRoles(page, pageSize, searchValue);
+                            },
+                          });
                         },
                       });
                     },
