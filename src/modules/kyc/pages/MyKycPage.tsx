@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
 import { getPhoneWithCountryCode } from "utils";
 import { Alert } from "antd";
+import { ClockCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
 import { Form, Formik } from "formik";
 import { KYCFormik, KYC_MESSAGE } from "../helpers";
 import moment from "moment";
@@ -59,6 +60,16 @@ function MyKycPage() {
   const { getResponsiveBackLink } = useQueryParams();
   const message = KYC_MESSAGE?.[myKyc?.status];
   const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const alertIcon =
+    myKyc?.status === KycStatusEnum.PENDING ? (
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FAAD14] !text-white">
+        <ClockCircleOutlined />
+      </span>
+    ) : myKyc?.status === KycStatusEnum.REJECTED ? (
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B91C1C]/80 !text-white">
+        <CloseCircleOutlined />
+      </span>
+    ) : undefined;
   const phoneCountry =
     (userDetails as { country?: CountryType } | undefined)?.country ?? CountryType.NEPAL;
   const onEditDetails = () => {
@@ -92,6 +103,7 @@ function MyKycPage() {
         <div className="mx-auto flex w-full max-w-[875px] min-h-[113px] flex-col items-stretch justify-start gap-5">
           <Alert
             showIcon
+            icon={alertIcon}
             className="w-full [&_.ant-alert-message]:!mb-0 [&_.ant-alert-description]:!mt-1"
             type={
               myKyc?.status === "VERIFIED"
@@ -229,7 +241,7 @@ export function KycReviewSummary({
           <ReviewField label="Full Name" value={kyc?.legalName} />
           <ReviewField label="Gender" value={formatReviewValue(kyc?.gender, true)} />
           <ReviewField
-            label="Date Of Birth (BS)"
+            label="Date Of Birth"
             value={kyc?.dateOfBirth ? moment(kyc.dateOfBirth).format("YYYY-MM-DD") : undefined}
           />
           <ReviewField label="Phone Number" value={displayPhone} />
@@ -254,7 +266,7 @@ export function KycReviewSummary({
             htmlType="button"
             variant="text"
             color="primary"
-            className="!h-auto !px-1 !py-0 !text-sm !font-semibold !text-[#004AC6] hover:!text-blue-700"
+            className="!h-auto !px-1 !py-0 !text-sm !font-semibold !text-[#004AC6] !hover:none"
             onClick={onEditDetails}
           />
           <MyButton

@@ -88,9 +88,11 @@ export const KYC_MESSAGE: Record<
   REJECTED: {
     title: "KYC Rejected",
     description: (
-      <div className="flex flex-col gap-2">
-        <p>Your KYC was rejected. Please review the reason and resubmit.</p>
-        <ul className="list-disc pl-5">
+      <div className="flex flex-col">
+        <span className="text-sm text-[#6B7280]">
+          Your KYC was rejected. Please review the reason and resubmit.
+        </span>
+        <ul className="list-disc pl-6 text-sm text-[#6B7280]">
           <li>Image is blurry</li>
           <li>Same ID used for multiple accounts</li>
           <li>Date of birth does not match</li>

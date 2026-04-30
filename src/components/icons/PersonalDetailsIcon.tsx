@@ -2,18 +2,16 @@ import { SVGProps } from "react";
 const PersonalDetailsIcon = (SVGProps: SVGProps<SVGSVGElement>) => {
   return (
     <svg
-      width="56"
-      height="56"
-      viewBox="0 0 56 56"
+      width="16"
+      height="20"
+      viewBox="0 0 16 20"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       {...SVGProps}
     >
-      <rect x="0.5" y="0.5" width="55" height="55" rx="27.5" fill="white" />
-      <rect x="0.5" y="0.5" width="55" height="55" rx="27.5" stroke="#E2E8F0" />
       <path
-        d="M32 23C32 25.2077 30.2077 27 28 27C25.7923 27 24 25.2077 24 23C24 20.7923 25.7923 19 28 19C30.2077 19 32 20.7923 32 23V23M28 30C24.1366 30 21 33.1366 21 37H35C35 33.1366 31.8634 30 28 30V30"
-        stroke="#94A3B8"
+        d="M11.75 4.75C11.75 6.95766 9.95766 8.75 7.75 8.75C5.54234 8.75 3.75 6.95766 3.75 4.75C3.75 2.54234 5.54234 0.75 7.75 0.75C9.95766 0.75 11.75 2.54234 11.75 4.75V4.75M7.75 11.75C3.88659 11.75 0.75 14.8866 0.75 18.75H14.75C14.75 14.8866 11.6134 11.75 7.75 11.75V11.75"
+        stroke="currentColor"
         stroke-width="1.5"
         stroke-linecap="round"
         stroke-linejoin="round"

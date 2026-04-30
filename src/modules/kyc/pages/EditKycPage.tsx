@@ -166,13 +166,16 @@ function KycUploadFile({ name, label, Icon }: KycUploadFileProps) {
 function OtpVerificationCard({
   phoneCountry,
   countdownSeconds,
-  onResend,
+  onOtpSent,
+  onHashReceived,
 }: {
   phoneCountry: CountryType;
   countdownSeconds: number;
-  onResend?: () => void;
+  onOtpSent: () => void;
+  onHashReceived?: (hash: string) => void;
 }) {
   const { values } = useFormikContext<IKycFormValues>();
+  const handleResendOtp = useSendOtpRequest({ onOtpSent, onHashReceived });
   const phone = values?.phone?.trim() || "";
   const displayPhone = phone
     ? phone.startsWith("+")
@@ -214,7 +217,7 @@ function OtpVerificationCard({
 
         <button
           type="button"
-          onClick={countdownSeconds <= 0 ? onResend : undefined}
+          onClick={countdownSeconds <= 0 ? handleResendOtp : undefined}
           disabled={countdownSeconds > 0}
           className={`flex items-center gap-[5px] font-semibold text-[#004AC6] ${
             countdownSeconds > 0 ? "cursor-not-allowed opacity-60" : ""
@@ -231,9 +234,11 @@ function OtpVerificationCard({
 function useSendOtpRequest({
   onProceed,
   onOtpSent,
+  onHashReceived,
 }: {
   onProceed?: () => void;
   onOtpSent: () => void;
+  onHashReceived?: (hash: string) => void;
 }) {
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
   const { putApi } = useMemo(() => Api(), []);
@@ -252,9 +257,13 @@ function useSendOtpRequest({
         });
       } else {
         await withLoading(async () => {
-          await putApi(ApiUrl.user.put_requestPhoneOTP, {
+          const res = await putApi(ApiUrl.user.put_requestPhoneOTP, {
             phone: values?.phone?.trim(),
           });
+          const hash = res?.data?.hash;
+          if (hash && typeof onHashReceived === "function") {
+            onHashReceived(hash);
+          }
         });
       }
       await setFieldTouched("phone", false, false);
@@ -273,8 +282,16 @@ function useSendOtpRequest({
   return handleSendOtp;
 }
 
-function SendOtpButton({ onProceed, onOtpSent }: { onProceed: () => void; onOtpSent: () => void }) {
-  const handleSendOtp = useSendOtpRequest({ onProceed, onOtpSent });
+function SendOtpButton({
+  onProceed,
+  onOtpSent,
+  onHashReceived,
+}: {
+  onProceed: () => void;
+  onOtpSent: () => void;
+  onHashReceived?: (hash: string) => void;
+}) {
+  const handleSendOtp = useSendOtpRequest({ onProceed, onOtpSent, onHashReceived });
 
   return (
     <MyButton
@@ -288,7 +305,7 @@ function SendOtpButton({ onProceed, onOtpSent }: { onProceed: () => void; onOtpS
   );
 }
 
-function VerifyOtpButton({ onProceed }: { onProceed: () => void }) {
+function VerifyOtpButton({ onProceed, hash }: { onProceed: () => void; hash: string }) {
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
   const { putApi } = useMemo(() => Api(), []);
   const {
@@ -309,6 +326,7 @@ function VerifyOtpButton({ onProceed }: { onProceed: () => void }) {
           await putApi(ApiUrl.user.put_validatePhoneOTP, {
             phone: values?.phone?.trim(),
             otp: values?.otp?.trim(),
+            hash,
           });
         });
       }
@@ -421,6 +439,7 @@ function EditKYC() {
   const didTrackKycStartRef = useRef(false);
   const getMyKycHandlerRef = useRef(kycContext.getMyKycHandler);
   const getDetailsHandlerRef = useRef(kycContext.getDetailsHandler);
+  const [phoneOtpHash, setPhoneOtpHash] = useState("");
 
   getMyKycHandlerRef.current = kycContext.getMyKycHandler;
   getDetailsHandlerRef.current = kycContext.getDetailsHandler;
@@ -561,16 +580,20 @@ function EditKYC() {
           <div className="m-auto mb-4 flex w-full max-w-[875px] min-h-[113px] sm:flex-row sm:items-center sm:justify-between p-4 ">
             <div className="flex flex-col items-center gap-[5px]">
               <div
-                className={`flex h-14 w-14 items-center justify-center rounded-full shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D] ${
-                  currentStepIndex >= 0 ? "bg-[#2563EB] text-white" : "bg-[#EFF6FF] text-[#94A3B8]"
+                className={`flex h-14 w-14 items-center justify-center rounded-full ${
+                  currentStepIndex >= 0
+                    ? "bg-[#2563EB] text-white shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]"
+                    : "bg-white text-[#94A3B8]"
                 }`}
               >
                 <PhoneIcon />
               </div>
 
               <span
-                className={`text-sm font-semibold ${
-                  currentStepIndex >= 0 ? "text-[#2563EB]" : "text-[#94A3B8]"
+                className={`text-sm ${
+                  currentStepIndex >= 0
+                    ? "text-[#2563EB] font-semibold"
+                    : "text-[#94A3B8] font-medium"
                 }`}
               >
                 Phone
@@ -582,14 +605,18 @@ function EditKYC() {
             <div className="flex flex-col items-center gap-[5px]">
               <div
                 className={`flex h-14 w-14 items-center justify-center rounded-full ${
-                  currentStepIndex >= 1 ? "bg-[#2563EB] text-white" : "bg-[#EFF6FF] text-[#94A3B8]"
+                  currentStepIndex >= 1
+                    ? "bg-[#2563EB] text-white shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]"
+                    : "bg-white text-[#94A3B8] border border-[#E2E8F0]"
                 }`}
               >
                 <PersonalDetailsIcon />
               </div>
               <span
                 className={`text-sm font-medium ${
-                  currentStepIndex >= 1 ? "text-[#2563EB]" : "text-[#94A3B8]"
+                  currentStepIndex >= 1
+                    ? "text-[#2563EB] font-semibold"
+                    : "text-[#94A3B8] font-medium"
                 }`}
               >
                 Personal Details
@@ -601,14 +628,18 @@ function EditKYC() {
             <div className="flex flex-col items-center gap-[5px]">
               <div
                 className={`flex h-14 w-14 items-center justify-center rounded-full ${
-                  currentStepIndex >= 2 ? "bg-[#2563EB] text-white" : "bg-[#EFF6FF] text-[#94A3B8]"
+                  currentStepIndex >= 2
+                    ? "bg-[#2563EB] text-white shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]"
+                    : "bg-white text-[#94A3B8] border border-[#E2E8F0]"
                 }`}
               >
                 <ReviewIcon />
               </div>
               <span
                 className={`text-sm font-medium ${
-                  currentStepIndex >= 2 ? "text-[#2563EB]" : "text-[#94A3B8]"
+                  currentStepIndex >= 2
+                    ? "text-[#2563EB] font-semibold"
+                    : "text-[#94A3B8] font-medium"
                 }`}
               >
                 Review
@@ -653,21 +684,6 @@ function EditKYC() {
                     placeholder="Enter your full name"
                     isRequired
                   />
-                  <VerifiedPhoneNumberCard
-                    phoneCountry={phoneCountry}
-                    canChange={canEdit}
-                    onChange={() => {
-                      setOtpCountdownSeconds(0);
-                      setKycFlowStep("phone");
-                    }}
-                  />
-                  <MyInput
-                    name="gender"
-                    radioOptions={getGenderOptions()}
-                    inputType="radio"
-                    label="Gender"
-                    isRequired
-                  />
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-sm text-black/90">
@@ -689,6 +705,7 @@ function EditKYC() {
                     <MyInput
                       name="dateOfBirth"
                       inputType="date"
+                      calendarType={dobCalendar}
                       label=""
                       maxDate={moment().subtract(16, "year").toISOString()}
                       isRequired
@@ -697,6 +714,21 @@ function EditKYC() {
                   <div className="-mt-3 text-xs text-gray-400">
                     You must be at least 16 years old.
                   </div>
+                  <MyInput
+                    name="gender"
+                    radioOptions={getGenderOptions()}
+                    inputType="radio"
+                    label="Gender"
+                    isRequired
+                  />
+                  <VerifiedPhoneNumberCard
+                    phoneCountry={phoneCountry}
+                    canChange={canEdit}
+                    onChange={() => {
+                      setOtpCountdownSeconds(0);
+                      setKycFlowStep("phone");
+                    }}
+                  />
                 </div>
 
                 <div className="flex flex-col gap-4">
@@ -769,16 +801,22 @@ function EditKYC() {
                     <OtpVerificationCard
                       phoneCountry={phoneCountry}
                       countdownSeconds={otpCountdownSeconds}
+                      onOtpSent={handleOtpSent}
+                      onHashReceived={setPhoneOtpHash}
                     />
                   )}
 
                   <div className="w-full max-w-sm">
                     {showOtpVerification ? (
-                      <VerifyOtpButton onProceed={() => setKycFlowStep("form")} />
+                      <VerifyOtpButton
+                        onProceed={() => setKycFlowStep("form")}
+                        hash={phoneOtpHash}
+                      />
                     ) : (
                       <SendOtpButton
                         onProceed={() => setKycFlowStep("otp")}
                         onOtpSent={handleOtpSent}
+                        onHashReceived={setPhoneOtpHash}
                       />
                     )}
                   </div>

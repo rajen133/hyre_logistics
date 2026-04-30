@@ -7,6 +7,8 @@ import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
 import { CountryType, LoadWalletServiceProvider } from "interfaces";
 import { CountryPhoneCodes } from "utils";
+import NepaliDatePicker from "@sbmdkl/nepali-datepicker-reactjs";
+import "@sbmdkl/nepali-datepicker-reactjs/dist/index.css";
 
 const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
 const MAX_NUMBER_VALUE = 1000000;
@@ -32,6 +34,16 @@ const normalizeSelectValue = (value: any) => {
   return value;
 };
 
+const formatFormikDateValue = (value?: string) => {
+  if (!value) return "";
+  return dayjs(value).format("YYYY-MM-DDTHH:mm");
+};
+
+const formatNepaliDateValue = (value?: string) => {
+  if (!value) return "";
+  return dayjs(value).format("YYYY-MM-DD");
+};
+
 function MyInput({
   isRequired,
   label,
@@ -54,6 +66,7 @@ function MyInput({
   const inputSize = props.inputSize ? props?.inputSize : "large";
   const variant = props.variant ? props?.variant : "outlined";
   const { isSmScreen } = useScreenSize();
+  const calendarType = props?.calendarType ?? "AD";
 
   const handleChange = (value: any) => {
     helpers.setTouched(true);
@@ -83,6 +96,36 @@ function MyInput({
   const InputComponent = () => {
     switch (inputType) {
       case "date":
+        if (calendarType === "BS") {
+          const selectedDate = field?.value ? dayjs(field.value) : null;
+          const canSeedDefaultDate =
+            Boolean(selectedDate?.isValid?.()) &&
+            (selectedDate?.year?.() ?? 0) >= 2000 &&
+            (selectedDate?.year?.() ?? 0) <= 2099;
+          const defaultDate = canSeedDefaultDate ? formatNepaliDateValue(field?.value) : undefined;
+          const minDate = formatNepaliDateValue(props?.minDate);
+          const maxDate = formatNepaliDateValue(props?.maxDate);
+
+          return (
+            <NepaliDatePicker
+              key={`bs-date-${field?.value || "empty"}`}
+              className="w-full"
+              style={{ width: "100%" }}
+              dateFormat="YYYY-MM-DD"
+              language="ne"
+              theme="default"
+              placeholder={props?.placeholder}
+              defaultDate={defaultDate}
+              hideDefaultValue={!canSeedDefaultDate}
+              minDate={minDate}
+              maxDate={maxDate}
+              onChange={({ adDate }) => {
+                handleChange(adDate ? formatFormikDateValue(adDate) : "");
+              }}
+            />
+          );
+        }
+
         return (
           <DatePicker
             disabledDate={(current) => {
@@ -106,10 +149,10 @@ function MyInput({
                 return;
               }
               if (typeof dateString === "string" && dateString) {
-                handleChange(dayjs(date).format("YYYY-MM-DDTHH:mm"));
+                handleChange(formatFormikDateValue(dateString));
                 return;
               }
-              handleChange(dayjs(date).format("YYYY-MM-DDTHH:mm"));
+              handleChange(formatFormikDateValue(dayjs(date).format("YYYY-MM-DDTHH:mm")));
             }}
           />
         );

@@ -31,6 +31,7 @@ export interface IInput extends FormikInputType {
     | "switch"
     | "checkbox"
     | "phone";
+  calendarType?: "AD" | "BS";
   phoneCountry?: CountryType;
   options?: ISelectOption[];
   multiple?: boolean;
