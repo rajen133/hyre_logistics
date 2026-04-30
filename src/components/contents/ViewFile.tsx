@@ -5,6 +5,8 @@ import { useApiManager } from "hooks";
 interface ViewFileProps {
   name: string[];
   className?: string;
+  wrapperClassName?: string;
+  wrapperStyle?: React.CSSProperties;
   canPreview?: boolean;
   onError?: (status?: boolean) => void;
 }
@@ -16,6 +18,8 @@ const ViewFile: React.FC<ViewFileProps> = ({
   canPreview,
   onError,
   className = DEFAULT_CLASSES,
+  wrapperClassName,
+  wrapperStyle,
 }) => {
   const [files, setFiles] = useState<Array<Blob | string>>([]);
   const { getFilesHandler } = useApiManager();
@@ -32,7 +36,7 @@ const ViewFile: React.FC<ViewFileProps> = ({
 
     void (async () => {
       try {
-        const fileRes = await getFilesHandler(fileNames);
+        const fileRes = (await getFilesHandler(fileNames)) as string[];
         if (isActive) {
           setFiles(fileRes);
         }
@@ -60,6 +64,9 @@ const ViewFile: React.FC<ViewFileProps> = ({
       {files.map((file, index) => (
         <Image
           className={className}
+          wrapperClassName={wrapperClassName ?? className}
+          wrapperStyle={wrapperStyle}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
           key={`file-${index}`}
           src={typeof file === "string" ? file : URL.createObjectURL(file)}
           alt={`file-preview-${index}`}

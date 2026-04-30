@@ -16,6 +16,36 @@ export enum KycDocumentTypeEnum {
   "VOTER_ID" = "VOTER_ID",
   "PAN" = "PAN",
 }
+
+type IKycFormBaseValues = Partial<
+  Pick<
+    IKyc,
+    | "phone"
+    | "legalName"
+    | "displayPicture"
+    | "gender"
+    | "dateOfBirth"
+    | "documentType"
+    | "documentNumber"
+    | "frontImage"
+    | "backImage"
+    | "issuedPlace"
+    | "issuedDate"
+    | "expiryDate"
+    | "customerID"
+  >
+>;
+
+export type IKycFormValues = Omit<
+  IKycFormBaseValues,
+  "dateOfBirth" | "issuedDate" | "expiryDate"
+> & {
+  otp: string;
+  dateOfBirth: string;
+  issuedDate: string;
+  expiryDate: string;
+};
+
 export interface IKyc extends IAuditMetadata {
   _id: string;
   phone: string;

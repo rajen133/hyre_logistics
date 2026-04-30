@@ -3,9 +3,10 @@ import { SVGProps } from "react";
 const FrontImageIcon = (props: SVGProps<SVGSVGElement>) => {
   return (
     <svg
-      width="348"
-      height="200"
+      width="100%"
+      height="100%"
       viewBox="0 0 348 200"
+      preserveAspectRatio="none"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       {...props}

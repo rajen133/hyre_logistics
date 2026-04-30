@@ -1,21 +1,32 @@
 import React, { useContext, useEffect, useRef } from "react";
-import { LoadingAnimation, MyButton, MyFormSubmitButton, PageTemplate, ViewFile } from "components";
+import { LoadingAnimation, MyButton, PageTemplate, ViewFile } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
-import { AppIconType, KycStatusEnum, type ICallbackFunction } from "interfaces";
+import { AppIconType, KycStatusEnum, type ICallbackFunction, type IKyc } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
+import { getPhoneWithCountryCode } from "utils";
 import { Alert } from "antd";
 import { Form, Formik } from "formik";
 import { KYCFormik, KYC_MESSAGE } from "../helpers";
 import moment from "moment";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
+import { CountryType } from "interfaces";
+
+type KycReviewSummaryProps = {
+  kyc?: Partial<IKyc>;
+  onEditDetails: () => void;
+  showActions?: boolean;
+  showStatusBadge?: boolean;
+  phoneCountry?: CountryType;
+  submitLabel?: string;
+};
 
 function MyKycPage() {
   const kycContext = useContext(KycContext);
   const { myKyc, isMyKycLoading } = kycContext;
-  const { kycStatus } = useAuthorization();
+  const { kycStatus, userDetails } = useAuthorization();
   const { trackKycStatusChanged } = useHyreAnalytics();
   const navigate = useNavigate();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
@@ -48,16 +59,19 @@ function MyKycPage() {
   const { getResponsiveBackLink } = useQueryParams();
   const message = KYC_MESSAGE?.[myKyc?.status];
   const EditIcon = getIconsHandler(AppIconType.EDIT);
-  const handleEditDetails = () => {
-    navigate(PageLinks.kyc.edit);
+  const phoneCountry =
+    (userDetails as { country?: CountryType } | undefined)?.country ?? CountryType.NEPAL;
+  const onEditDetails = () => {
+    navigate(PageLinks.kyc.edit, { state: { openKycForm: true } });
   };
 
   const handleFinalSubmit = async (values: Record<string, unknown>) => {
     if (!myKyc?._id) return;
+    const { otp, ...payloadValues } = values as Record<string, unknown> & { otp?: string };
 
     await editHandlerRef.current(
       {
-        ...values,
+        ...payloadValues,
         _id: myKyc._id,
       },
       {
@@ -68,24 +82,6 @@ function MyKycPage() {
     );
   };
 
-  const badgeColor =
-    {
-      VERIFIED: "bg-green-100 text-green-600",
-      PENDING: "bg-yellow-100 text-yellow-700",
-      FAILED: "bg-red-100 text-red-600",
-      REJECTED: "bg-red-100 text-red-600",
-    }[myKyc?.status as "VERIFIED" | "PENDING" | "FAILED" | "REJECTED"] ??
-    "bg-gray-100 text-gray-600";
-
-  const getInitials = (name = "") => {
-    const words = name.split(" ");
-    return words
-      .map((w) => w[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   return (
     <PageTemplate backLink={getResponsiveBackLink()} title="My KYC">
       {isMyKycLoading ? (
@@ -93,9 +89,10 @@ function MyKycPage() {
           <LoadingAnimation />
         </div>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="mx-auto flex w-full max-w-[875px] min-h-[113px] flex-col items-stretch justify-start gap-5">
           <Alert
             showIcon
+            className="w-full [&_.ant-alert-message]:!mb-0 [&_.ant-alert-description]:!mt-1"
             type={
               myKyc?.status === "VERIFIED"
                 ? "success"
@@ -104,8 +101,8 @@ function MyKycPage() {
                   : "warning"
             }
             description={
-              <div className="flex flex-col gap-1">
-                <span>{message?.description}</span>
+              <div className="flex flex-col gap-1 text-sm text-[#6B7280]">
+                <div>{message?.description}</div>
                 {myKyc?.status !== KycStatusEnum.VERIFIED && myKyc?.adminRemarks && (
                   <span className="text-red-500">Admin remarks: {myKyc?.adminRemarks}</span>
                 )}
@@ -113,9 +110,9 @@ function MyKycPage() {
             }
             message={
               <div className="flex items-center justify-between">
-                <span>{message?.title}</span>
+                <span className="text-black">{message?.title}</span>
                 {myKyc?.status !== KycStatusEnum.VERIFIED && (
-                  <div className="cursor-pointer hover:text-blue-600" onClick={handleEditDetails}>
+                  <div className="cursor-pointer hover:text-blue-600" onClick={onEditDetails}>
                     <EditIcon />
                   </div>
                 )}
@@ -123,91 +120,30 @@ function MyKycPage() {
             }
           />
 
-          <div className="rounded-xl border bg-white p-5 flex flex-col gap-6 animate-fade-in">
-            <div className="flex flex-col items-center gap-2 relative">
-              {myKyc?.displayPicture ? (
-                <ViewFile name={[myKyc.displayPicture]} />
-              ) : (
-                <div className="w-24 h-24 rounded-full border flex items-center justify-center bg-gray-100 text-gray-500 text-xl font-semibold">
-                  {getInitials(myKyc?.legalName)}
-                </div>
-              )}
-              <div className="font-medium text-lg">{myKyc?.legalName || "N/A"}</div>
-              {myKyc?.phone ? (
-                <div className="text-gray-500 text-sm">Phone: {myKyc.phone}</div>
-              ) : (
-                <div className="text-gray-400 text-sm italic">Phone: N/A</div>
-              )}
-              <div
-                className={`absolute top-0 right-0 px-3 py-1 text-xs rounded-full ${badgeColor}`}
-              >
-                {myKyc?.status || "STATUS"}
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <span className="font-semibold text-base border-b pb-1">Personal Information</span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Info label="Gender" value={myKyc?.gender} />
-                <Info
-                  label="Date of Birth"
-                  value={
-                    myKyc?.dateOfBirth ? moment(myKyc.dateOfBirth).format("YYYY-MM-DD") : undefined
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <span className="font-semibold text-base border-b pb-1">Document Details</span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Info label="Document Type" value={myKyc?.documentType} />
-                <div className="flex gap-4">
-                  <div className="flex-1">
-                    <span className="text-sm text-gray-500">Front Image</span>
-                    {myKyc?.frontImage ? (
-                      <ViewFile name={[myKyc.frontImage]} />
-                    ) : (
-                      <div className="rounded border mt-1 w-full h-32 flex items-center justify-center text-gray-400 text-sm">
-                        N/A
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <span className="text-sm text-gray-500">Back Image</span>
-                    {myKyc?.backImage ? (
-                      <ViewFile name={[myKyc.backImage]} />
-                    ) : (
-                      <div className="rounded border mt-1 w-full h-32 flex items-center justify-center text-gray-400 text-sm">
-                        N/A
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {myKyc?.status !== KycStatusEnum.VERIFIED && (
+          {myKyc?.status !== KycStatusEnum.VERIFIED ? (
             <Formik
               enableReinitialize
               initialValues={KYCFormik.initialValue(myKyc)}
               onSubmit={handleFinalSubmit}
             >
-              <Form className="flex flex-col gap-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <MyButton
-                    name="Edit details"
-                    variant="text"
-                    color="primary"
-                    htmlType="button"
-                    className="!px-0 !shadow-none !bg-transparent !border-0 !text-blue-600 hover:!text-blue-700"
-                    onClick={handleEditDetails}
-                  />
-                  <MyFormSubmitButton label="Submit" />
-                </div>
+              <Form className="flex w-full flex-col gap-3">
+                <KycReviewSummary
+                  kyc={myKyc as Partial<IKyc>}
+                  phoneCountry={phoneCountry}
+                  onEditDetails={onEditDetails}
+                  showActions={false}
+                  showStatusBadge
+                />
               </Form>
             </Formik>
+          ) : (
+            <KycReviewSummary
+              kyc={myKyc as Partial<IKyc>}
+              phoneCountry={phoneCountry}
+              onEditDetails={onEditDetails}
+              showActions={false}
+              showStatusBadge
+            />
           )}
         </div>
       )}
@@ -215,13 +151,178 @@ function MyKycPage() {
   );
 }
 
-function Info({ label, value }: { label: string; value: string | undefined }) {
+export function KycReviewSummary({
+  kyc,
+  onEditDetails,
+  showActions = true,
+  showStatusBadge = false,
+  phoneCountry,
+  submitLabel = "Submit",
+}: KycReviewSummaryProps) {
+  const initials = getInitials(kyc?.legalName);
+  const phone = kyc?.phone?.trim() || "";
+  const displayPhone =
+    phone && phoneCountry
+      ? phone.startsWith("+")
+        ? phone
+        : getPhoneWithCountryCode(phone, phoneCountry)
+      : phone || "N/A";
+  const badgeColor =
+    {
+      VERIFIED: "bg-green-100 text-green-600",
+      PENDING: "bg-yellow-100 text-yellow-700",
+      FAILED: "bg-red-100 text-red-600",
+      REJECTED: "bg-red-100 text-red-600",
+    }[kyc?.status as "VERIFIED" | "PENDING" | "FAILED" | "REJECTED"] ?? "bg-gray-100 text-gray-600";
+
   return (
-    <div className="flex flex-col">
-      <span className="text-sm text-gray-500">{label}</span>
-      <span className="text-base font-medium text-gray-800">{value || "N/A"}</span>
+    <div
+      className={`relative flex w-full max-w-[875px] flex-col rounded-2xl gap-6 border border-gray-200 bg-white px-5 py-6 shadow-[0px_12px_32px_0px_#191C1E0A] sm:px-6 ${
+        showActions ? "m-auto min-h-[804px]" : "mx-auto"
+      }`}
+    >
+      {showStatusBadge && (
+        <div className={`absolute right-5 top-5 px-3 py-1 text-xs rounded-full ${badgeColor}`}>
+          {kyc?.status || "STATUS"}
+        </div>
+      )}
+
+      <div className="flex flex-col items-center gap-2 text-center">
+        {showActions && (
+          <div className="flex flex-col gap-[5px]">
+            <span className="text-3xl font-semibold text-[#1F2937] sm:text-[28px]">
+              Review Details
+            </span>
+            <span className="text-base text-[#6B7280]">
+              Please review your information before final submission.
+            </span>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-col items-center gap-3">
+          <span className="text-sm text-black/88">Profile image</span>
+          {kyc?.displayPicture ? (
+            <div
+              className="h-[114px] w-[116px] overflow-hidden rounded-lg
+            [&_.ant-image]:!h-full [&_.ant-image]:!w-full
+            [&_.ant-image-img]:!h-full [&_.ant-image-img]:!w-full
+            [&_.ant-image-img]:!object-cover
+            "
+            >
+              <ViewFile
+                name={[kyc.displayPicture]}
+                canPreview
+                className="h-full w-full rounded-lg object-cover"
+              />
+            </div>
+          ) : (
+            <div className="flex h-[88px] w-[88px] items-center justify-center rounded-2xl bg-gray-100 text-xl font-semibold text-gray-500">
+              {initials || "N/A"}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <SectionTitle title="Personal Information" />
+        <div className="mt-4 grid w-full grid-cols-1 gap-x-12 gap-y-[32px] sm:grid-cols-2">
+          <ReviewField label="Full Name" value={kyc?.legalName} />
+          <ReviewField label="Gender" value={formatReviewValue(kyc?.gender, true)} />
+          <ReviewField
+            label="Date Of Birth (BS)"
+            value={kyc?.dateOfBirth ? moment(kyc.dateOfBirth).format("YYYY-MM-DD") : undefined}
+          />
+          <ReviewField label="Phone Number" value={displayPhone} />
+        </div>
+      </div>
+
+      <div>
+        <SectionTitle title="Document Details" />
+        <div className="mt-4 flex flex-col gap-5">
+          <ReviewField label="Document Type" value={formatReviewValue(kyc?.documentType, true)} />
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <DocumentPreview label="Front Image" src={kyc?.frontImage} />
+            <DocumentPreview label="Back Image" src={kyc?.backImage} />
+          </div>
+        </div>
+      </div>
+
+      {showActions && (
+        <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <MyButton
+            name="Edit Details"
+            htmlType="button"
+            variant="text"
+            color="primary"
+            className="!h-auto !px-1 !py-0 !text-sm !font-semibold !text-[#004AC6] hover:!text-blue-700"
+            onClick={onEditDetails}
+          />
+          <MyButton
+            name={submitLabel}
+            htmlType="submit"
+            className="!rounded-lg !border-[#111827] !bg-[#111827] !px-5 !text-white hover:!border-black hover:!bg-black"
+          />
+        </div>
+      )}
     </div>
   );
+}
+
+function SectionTitle({ title }: { title: string }) {
+  return (
+    <div className="flex items-center gap-3 border-b border-gray-300">
+      <span className="whitespace-nowrap text-base font-semibold">{title}</span>
+    </div>
+  );
+}
+
+function ReviewField({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-sm text-[#6B7280]">{label}</span>
+      <span className="text-base font-medium">{value || "N/A"}</span>
+    </div>
+  );
+}
+
+function DocumentPreview({ label, src }: { label: string; src?: string }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm text-[#6B7280]">{label}</span>
+      {src ? (
+        <div className="h-[200px] w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
+          <ViewFile
+            name={[src]}
+            canPreview
+            wrapperClassName="h-full w-full"
+            className="h-full w-full rounded-2xl object-cover"
+          />
+        </div>
+      ) : (
+        <div className="flex h-[200px] w-full items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400">
+          N/A
+        </div>
+      )}
+    </div>
+  );
+}
+
+function formatReviewValue(value?: string, uppercase = false) {
+  if (!value) return undefined;
+  return uppercase ? value.toUpperCase() : value;
+}
+
+function getInitials(name = "") {
+  const words = name
+    .split(" ")
+    .map((word) => word.trim())
+    .filter(Boolean);
+
+  return words
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 }
 
 export default MyKycPage;

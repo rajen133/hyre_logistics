@@ -1,11 +1,18 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { MyFile, MyInput, PageTemplate, MyButton, ViewFile } from "components";
-import { PageLinks } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import { Form, Formik, useField, useFormikContext } from "formik";
-import { KYCFormik } from "../helpers";
+import { Radio } from "antd";
+import { KYCFormik, otpValidation, phoneValidation } from "../helpers";
 import { getGenderOptions, getKycDocumentTypeOptions, getPhoneWithCountryCode } from "utils";
 import { useAuthorization, useApiManager, useQueryParams } from "hooks";
-import { AppIconType, CountryType, KycStatusEnum } from "interfaces";
+import {
+  AppIconType,
+  CountryType,
+  KycStatusEnum,
+  type IKyc,
+  type IKycFormValues,
+} from "interfaces";
 import { getIconsHandler } from "utils";
 import {
   PhoneIcon,
@@ -19,22 +26,39 @@ import {
 } from "components/icons";
 import { useNavigate } from "react-router-dom";
 import { useAppContext, KycContext } from "context";
+import { Api } from "services";
 import moment from "moment";
 import { useLocation } from "react-router-dom";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
+import { KycReviewSummary } from "./MyKycPage";
 import type { SVGProps } from "react";
 
-type KycFlowStep = "phone" | "otp" | "form";
+type KycFlowStep = "phone" | "otp" | "form" | "review";
+const USE_PHONE_OTP_MOCK = false;
+const OTP_COUNTDOWN_SECONDS = 2 * 60 + 45;
 
-type KycUploadTileProps = {
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function formatOtpCountdown(totalSeconds: number) {
+  const safeSeconds = Math.max(0, totalSeconds);
+  const minutes = Math.floor(safeSeconds / 60)
+    .toString()
+    .padStart(2, "0");
+  const seconds = (safeSeconds % 60).toString().padStart(2, "0");
+
+  return `${minutes}:${seconds}`;
+}
+
+type KycUploadFileProps = {
   name: "frontImage" | "backImage";
   label?: string;
   Icon: React.ComponentType<SVGProps<SVGSVGElement>>;
 };
 
-function KycUploadTile({ name, label, Icon }: KycUploadTileProps) {
+function KycUploadFile({ name, label, Icon }: KycUploadFileProps) {
   const [field, meta, helpers] = useField<string>(name);
+  const { submitCount } = useFormikContext<IKycFormValues>();
   const { uploadFileHandler, deleteFileHandler } = useApiManager();
   const {
     handler: { withLoading, setError },
@@ -42,7 +66,7 @@ function KycUploadTile({ name, label, Icon }: KycUploadTileProps) {
   const DeleteIcon = getIconsHandler(AppIconType.DELETE);
   const inputRef = useRef<HTMLInputElement>(null);
   const value = field?.value;
-  const isError = Boolean(meta?.error && meta?.touched);
+  const isError = Boolean(meta?.error && (meta?.touched || submitCount > 0));
 
   const openPicker = () => {
     inputRef.current?.click();
@@ -95,8 +119,8 @@ function KycUploadTile({ name, label, Icon }: KycUploadTileProps) {
             openPicker();
           }
         }}
-        className={`relative w-full overflow-hidden rounded-xl transition ${
-          isError ? "ring-2 ring-red-500" : "hover:opacity-95"
+        className={`relative w-full overflow-hidden rounded-xl transition hover:opacity-95 ${
+          value ? "" : isError ? "border border-red-500" : ""
         }`}
       >
         <input
@@ -109,7 +133,11 @@ function KycUploadTile({ name, label, Icon }: KycUploadTileProps) {
         />
 
         {value ? (
-          <div className="relative">
+          <div
+            className="relative"
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
             <ViewFile
               className="h-[200px] w-full rounded-xl object-cover"
               name={[value]}
@@ -124,7 +152,9 @@ function KycUploadTile({ name, label, Icon }: KycUploadTileProps) {
             </button>
           </div>
         ) : (
-          <Icon className="block h-auto w-full" />
+          <div className="flex h-[200px] w-full items-center justify-center rounded-xl bg-[#EFF6FF]">
+            <Icon className="block h-full w-full" />
+          </div>
         )}
       </div>
 
@@ -133,8 +163,16 @@ function KycUploadTile({ name, label, Icon }: KycUploadTileProps) {
   );
 }
 
-function OtpVerificationCard({ phoneCountry }: { phoneCountry: CountryType }) {
-  const { values } = useFormikContext<{ phone?: string }>();
+function OtpVerificationCard({
+  phoneCountry,
+  countdownSeconds,
+  onResend,
+}: {
+  phoneCountry: CountryType;
+  countdownSeconds: number;
+  onResend?: () => void;
+}) {
+  const { values } = useFormikContext<IKycFormValues>();
   const phone = values?.phone?.trim() || "";
   const displayPhone = phone
     ? phone.startsWith("+")
@@ -169,15 +207,136 @@ function OtpVerificationCard({ phoneCountry }: { phoneCountry: CountryType }) {
         <span className="flex items-center gap-[5px] text-[#6B7280]">
           <ClockIcon />
           <span className="whitespace-nowrap">Code expires in</span>
-          <span className="whitespace-nowrap font-semibold text-[#004AC6]">02:45</span>
+          <span className="whitespace-nowrap font-semibold text-[#004AC6]">
+            {formatOtpCountdown(countdownSeconds)}
+          </span>
         </span>
 
-        <button type="button" className="flex items-center gap-[5px] font-semibold text-[#004AC6]">
+        <button
+          type="button"
+          onClick={countdownSeconds <= 0 ? onResend : undefined}
+          disabled={countdownSeconds > 0}
+          className={`flex items-center gap-[5px] font-semibold text-[#004AC6] ${
+            countdownSeconds > 0 ? "cursor-not-allowed opacity-60" : ""
+          }`}
+        >
           <span>Didn&apos;t receive code?</span>
-          <span>Resend OTP</span>
+          <span className="hover:underline">Resend OTP</span>
         </button>
       </div>
     </div>
+  );
+}
+
+function useSendOtpRequest({
+  onProceed,
+  onOtpSent,
+}: {
+  onProceed?: () => void;
+  onOtpSent: () => void;
+}) {
+  const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
+  const { putApi } = useMemo(() => Api(), []);
+  const {
+    handler: { withLoading, setError },
+  } = useAppContext();
+
+  const handleSendOtp = async () => {
+    await setFieldTouched("phone", true, false);
+    try {
+      await phoneValidation.validate(values?.phone);
+      setFieldError("phone", undefined as unknown as string);
+      if (USE_PHONE_OTP_MOCK) {
+        await withLoading(async () => {
+          await sleep(500);
+        });
+      } else {
+        await withLoading(async () => {
+          await putApi(ApiUrl.user.put_requestPhoneOTP, {
+            phone: values?.phone?.trim(),
+          });
+        });
+      }
+      await setFieldTouched("phone", false, false);
+      onOtpSent();
+      onProceed?.();
+    } catch (error: any) {
+      const message = error?.message || "Enter a valid phone number (7-15 digits)";
+      if (message === "Enter a valid phone number (7-15 digits)") {
+        setFieldError("phone", message);
+      } else {
+        setError(message);
+      }
+    }
+  };
+
+  return handleSendOtp;
+}
+
+function SendOtpButton({ onProceed, onOtpSent }: { onProceed: () => void; onOtpSent: () => void }) {
+  const handleSendOtp = useSendOtpRequest({ onProceed, onOtpSent });
+
+  return (
+    <MyButton
+      name="Send OTP"
+      type="primary"
+      size="large"
+      className="w-full"
+      htmlType="button"
+      onClick={handleSendOtp}
+    />
+  );
+}
+
+function VerifyOtpButton({ onProceed }: { onProceed: () => void }) {
+  const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
+  const { putApi } = useMemo(() => Api(), []);
+  const {
+    handler: { withLoading, setError },
+  } = useAppContext();
+
+  const handleVerifyOtp = async () => {
+    await setFieldTouched("otp", true, false);
+    try {
+      await otpValidation.validate(values?.otp);
+      setFieldError("otp", undefined as unknown as string);
+      if (USE_PHONE_OTP_MOCK) {
+        await withLoading(async () => {
+          await sleep(400);
+        });
+      } else {
+        await withLoading(async () => {
+          await putApi(ApiUrl.user.put_validatePhoneOTP, {
+            phone: values?.phone?.trim(),
+            otp: values?.otp?.trim(),
+          });
+        });
+      }
+      await setFieldTouched("otp", false, false);
+      onProceed();
+    } catch (error: any) {
+      const message = error?.message || "OTP must be exactly 6 digits";
+      if (
+        message === "OTP must be exactly 6 digits" ||
+        message === "OTP is required" ||
+        message.startsWith("Use the mock OTP")
+      ) {
+        setFieldError("otp", message);
+      } else {
+        setError(message);
+      }
+    }
+  };
+
+  return (
+    <MyButton
+      name="Verify & Continue"
+      type="primary"
+      size="large"
+      className="w-full"
+      htmlType="button"
+      onClick={handleVerifyOtp}
+    />
   );
 }
 
@@ -225,10 +384,30 @@ function VerifiedPhoneNumberCard({
   );
 }
 
+function KycReviewStep({
+  phoneCountry,
+  onEditDetails,
+}: {
+  phoneCountry: CountryType;
+  onEditDetails: () => void;
+}) {
+  const { values } = useFormikContext<IKycFormValues>();
+
+  return (
+    <KycReviewSummary
+      kyc={values as unknown as Partial<IKyc>}
+      phoneCountry={phoneCountry}
+      onEditDetails={onEditDetails}
+      submitLabel="Submit"
+    />
+  );
+}
+
 function EditKYC() {
   const location = useLocation();
   const fromAdminKycDetails =
     ((location.state ?? {}) as { fromAdminDetails?: boolean }).fromAdminDetails === true;
+  const openKycForm = ((location.state ?? {}) as { openKycForm?: boolean }).openKycForm === true;
   const kycContext = useContext(KycContext);
   const { editId, goToKYCDetails, getKycPageLink } = useQueryParams();
   const {
@@ -253,9 +432,21 @@ function EditKYC() {
 
     return !isSubmitted || canEdit;
   });
-  const [kycFlowStep, setKycFlowStep] = useState<KycFlowStep>("phone");
+  const [kycFlowStep, setKycFlowStep] = useState<KycFlowStep>(openKycForm ? "form" : "phone");
+  const [otpCountdownSeconds, setOtpCountdownSeconds] = useState(0);
   const showOtpVerification = kycFlowStep === "otp";
   const showKycForm = kycFlowStep === "form";
+  const showReview = kycFlowStep === "review";
+  const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
+  const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("AD");
+  const validationSchema = KYCFormik.validationSchema(showOtpVerification);
+  const initialKycValues = useMemo(
+    () =>
+      KYCFormik.initialValue(
+        isAdmin ? kycContext.details : isSubmitted ? kycContext.myKyc : undefined
+      ),
+    [isAdmin, isSubmitted, kycContext.details, kycContext.myKyc]
+  );
 
   useEffect(() => {
     void (async () => {
@@ -275,8 +466,19 @@ function EditKYC() {
     trackKycStarted();
   }, [isUser, trackKycStarted]);
 
-  const onSubmit = async (values: Record<string, unknown>) => {
-    const payload = editId ? { ...values, _id: editId } : values;
+  useEffect(() => {
+    if (!showOtpVerification || otpCountdownSeconds <= 0) return;
+
+    const interval = setInterval(() => {
+      setOtpCountdownSeconds((currentSeconds) => Math.max(0, currentSeconds - 1));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [otpCountdownSeconds, showOtpVerification]);
+
+  const submitKyc = async (values: IKycFormValues) => {
+    const { otp, ...valuesWithoutOtp } = values;
+    const payload = editId ? { ...valuesWithoutOtp, _id: editId } : valuesWithoutOtp;
 
     trackFormSubmitted({ formName: "kyc_submit" });
     await kycContext.editHandler(payload, {
@@ -288,6 +490,21 @@ function EditKYC() {
         isUser ? navigate(PageLinks.kyc.my) : goToKYCDetails(editId);
       },
     });
+  };
+
+  const onSubmit = async (values: IKycFormValues) => {
+    if (showKycForm) {
+      setKycFlowStep("review");
+      return;
+    }
+
+    if (!showReview) return;
+
+    await submitKyc(values);
+  };
+
+  const handleOtpSent = () => {
+    setOtpCountdownSeconds(OTP_COUNTDOWN_SECONDS);
   };
 
   if (isAdmin && isSubmitted && !showEdit) {
@@ -333,48 +550,101 @@ function EditKYC() {
     >
       <Formik
         enableReinitialize
-        initialValues={KYCFormik.initialValue(isAdmin ? kycContext.details : kycContext.myKyc)}
-        validationSchema={KYCFormik.validationSchema}
+        initialValues={initialKycValues}
+        validationSchema={validationSchema}
         onSubmit={onSubmit}
       >
-        <Form className="mt-2 rounded-[24px] bg-white px-6 py-6">
+        <Form className="max-h-[calc(108dvh-220px)] overflow-y-auto rounded-[24px] bg-white px-6 py-2">
           <FormikValidationAnalytics formName="kyc_submit" />
 
           {/* Stepper */}
           <div className="m-auto mb-4 flex w-full max-w-[875px] min-h-[113px] sm:flex-row sm:items-center sm:justify-between p-4 ">
             <div className="flex flex-col items-center gap-[5px]">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]">
+              <div
+                className={`flex h-14 w-14 items-center justify-center rounded-full shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D] ${
+                  currentStepIndex >= 0 ? "bg-[#2563EB] text-white" : "bg-[#EFF6FF] text-[#94A3B8]"
+                }`}
+              >
                 <PhoneIcon />
               </div>
 
-              <span className="text-sm font-semibold text-[#2563EB] ">Phone</span>
+              <span
+                className={`text-sm font-semibold ${
+                  currentStepIndex >= 0 ? "text-[#2563EB]" : "text-[#94A3B8]"
+                }`}
+              >
+                Phone
+              </span>
             </div>
 
             <div className="h-[2px] w-28 bg-[#E2E8F0]" />
 
             <div className="flex flex-col items-center gap-[5px]">
-              <PersonalDetailsIcon />
-              <span className="text-sm font-medium text-[#94A3B8]">Personal Details</span>
+              <div
+                className={`flex h-14 w-14 items-center justify-center rounded-full ${
+                  currentStepIndex >= 1 ? "bg-[#2563EB] text-white" : "bg-[#EFF6FF] text-[#94A3B8]"
+                }`}
+              >
+                <PersonalDetailsIcon />
+              </div>
+              <span
+                className={`text-sm font-medium ${
+                  currentStepIndex >= 1 ? "text-[#2563EB]" : "text-[#94A3B8]"
+                }`}
+              >
+                Personal Details
+              </span>
             </div>
 
             <div className="h-[2px] w-28 bg-[#E2E8F0]" />
 
             <div className="flex flex-col items-center gap-[5px]">
-              <ReviewIcon />
-              <span className="text-sm font-medium text-[#94A3B8]">Review</span>
+              <div
+                className={`flex h-14 w-14 items-center justify-center rounded-full ${
+                  currentStepIndex >= 2 ? "bg-[#2563EB] text-white" : "bg-[#EFF6FF] text-[#94A3B8]"
+                }`}
+              >
+                <ReviewIcon />
+              </div>
+              <span
+                className={`text-sm font-medium ${
+                  currentStepIndex >= 2 ? "text-[#2563EB]" : "text-[#94A3B8]"
+                }`}
+              >
+                Review
+              </span>
             </div>
           </div>
 
           {/* Main Content */}
-          {showKycForm ? (
+          {showReview ? (
+            <KycReviewStep
+              phoneCountry={phoneCountry}
+              onEditDetails={() => setKycFlowStep("form")}
+            />
+          ) : showKycForm ? (
             <div className="mx-auto w-full max-w-[875px]">
-              <div className="flex flex-col gap-6 mt-2 border rounded-xl bg-white p-5">
-                <div className="flex flex-col items-center gap-4">
-                  <MyFile label="Profile Image" name="displayPicture" className="w-full max-w-xs" />
+              <div className="flex flex-col gap-6 border rounded-xl bg-white p-5">
+                <div
+                  className="flex flex-col items-center gap-4
+                     [&_label>div]:!h-[114px]
+                      [&_label>div]:!w-[116px]
+                      [&_label>div]:!rounded-xl
+                      [&_label>div]:!border
+                      [&_label>div]:!border-[#C3C6D780]
+                      [&_label>div]:!overflow-hidden
+                      [&_.ant-image]:!h-full
+                      [&_.ant-image]:!w-full
+                      [&_.ant-image-img]:!h-full
+                      [&_.ant-image-img]:!w-full
+                      [&_.ant-image-img]:!object-cover
+                  "
+                >
+                  <MyFile label="Profile Image" name="displayPicture" />
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <span className="font-semibold text-base border-b pb-1">
+                  <span className="border-b pb-1 text-base font-semibold">
                     Personal Information
                   </span>
                   <MyInput
@@ -383,18 +653,13 @@ function EditKYC() {
                     placeholder="Enter your full name"
                     isRequired
                   />
-                  {/* <MyInput
-                    name="phone"
-                    label="Phone Number"
-                    placeholder="+977-98XXXXXXX"
-                    isRequired
-                    inputType="phone"
-                    phoneCountry={phoneCountry}
-                  /> */}
                   <VerifiedPhoneNumberCard
                     phoneCountry={phoneCountry}
                     canChange={canEdit}
-                    onChange={() => setShowEdit(true)}
+                    onChange={() => {
+                      setOtpCountdownSeconds(0);
+                      setKycFlowStep("phone");
+                    }}
                   />
                   <MyInput
                     name="gender"
@@ -403,20 +668,39 @@ function EditKYC() {
                     label="Gender"
                     isRequired
                   />
-                  <MyInput
-                    name="dateOfBirth"
-                    inputType="date"
-                    label="Date of Birth"
-                    maxDate={moment().subtract(16, "year").toISOString()}
-                    isRequired
-                  />
-                  <div className="text-gray-400 text-xs -mt-3">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm text-black/90">
+                        Date of Birth <span className="text-red-500">*</span>
+                      </span>
+                      <Radio.Group
+                        optionType="button"
+                        buttonStyle="solid"
+                        size="small"
+                        value={dobCalendar}
+                        options={[
+                          { label: "AD", value: "AD" },
+                          { label: "BS", value: "BS" },
+                        ]}
+                        onChange={(e) => setDobCalendar(e.target.value as "AD" | "BS")}
+                        className="[&_.ant-radio-button-wrapper]:!h-5 [&_.ant-radio-button-wrapper]:!px-2 [&_.ant-radio-button-wrapper]:!text-xs"
+                      />
+                    </div>
+                    <MyInput
+                      name="dateOfBirth"
+                      inputType="date"
+                      label=""
+                      maxDate={moment().subtract(16, "year").toISOString()}
+                      isRequired
+                    />
+                  </div>
+                  <div className="-mt-3 text-xs text-gray-400">
                     You must be at least 16 years old.
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <span className="font-semibold text-base border-b pb-1">Document Details</span>
+                  <span className="border-b pb-1 text-base font-semibold">Document Details</span>
                   <MyInput
                     name="documentType"
                     options={getKycDocumentTypeOptions()}
@@ -425,28 +709,26 @@ function EditKYC() {
                     isRequired
                   />
                   <div className="flex flex-col gap-5 sm:flex-row">
-                    <KycUploadTile name="frontImage" Icon={FrontImageIcon} />
-                    <KycUploadTile name="backImage" Icon={BackImageIcon} />
+                    <KycUploadFile name="frontImage" Icon={FrontImageIcon} />
+                    <KycUploadFile name="backImage" Icon={BackImageIcon} />
                   </div>
                   {isAdmin && (
-                    <div className={"grid grid-cols-2 gap-5"}>
+                    <div className="grid grid-cols-2 gap-5">
                       <MyInput
-                        name={"documentNumber"}
-                        label={"Document Number"}
-                        placeholder={"Enter document number"}
+                        name="documentNumber"
+                        label="Document Number"
+                        placeholder="Enter document number"
                       />
                       <MyInput
-                        name={"issuedPlace"}
-                        label={"Issued place"}
-                        placeholder={"Enter issues place"}
+                        name="issuedPlace"
+                        label="Issued place"
+                        placeholder="Enter issues place"
                       />
-                      <MyInput name={"issuedDate"} label={"Issued Date"} inputType={"date"} />{" "}
-                      <MyInput name={"expiryDate"} label={"Expiry Date"} inputType={"date"} />
+                      <MyInput name="issuedDate" label="Issued Date" inputType="date" />
+                      <MyInput name="expiryDate" label="Expiry Date" inputType="date" />
                     </div>
                   )}
                 </div>
-
-                {/* <MyFormSubmitButton /> */}
                 <MyButton name="Save & Continue" htmlType="submit" />
               </div>
             </div>
@@ -464,7 +746,9 @@ function EditKYC() {
                     <PhoneIcon />
                   </div>
 
-                  <span className="text-2xl font-bold text-black">Phone Number Verification</span>
+                  <span className="font-inter text-[24px] font-bold text-black">
+                    Phone Number Verification
+                  </span>
 
                   <span className="max-w-sm text-sm leading-5 text-gray-500">
                     We'll send a one-time password (OTP) to verify your phone number and continue.
@@ -481,29 +765,22 @@ function EditKYC() {
                       phoneCountry={phoneCountry}
                     />
                   </div>
-                  {showOtpVerification && <OtpVerificationCard phoneCountry={phoneCountry} />}
+                  {showOtpVerification && (
+                    <OtpVerificationCard
+                      phoneCountry={phoneCountry}
+                      countdownSeconds={otpCountdownSeconds}
+                    />
+                  )}
 
                   <div className="w-full max-w-sm">
                     {showOtpVerification ? (
-                      <MyButton
-                        name="Verify & Continue"
-                        type="primary"
-                        size="large"
-                        className="w-full"
-                        htmlType="button"
-                        onClick={() => setKycFlowStep("form")}
-                      />
+                      <VerifyOtpButton onProceed={() => setKycFlowStep("form")} />
                     ) : (
-                      <MyButton
-                        name="Send OTP"
-                        type="primary"
-                        size="large"
-                        className="w-full"
-                        htmlType="button"
-                        onClick={() => setKycFlowStep("otp")}
+                      <SendOtpButton
+                        onProceed={() => setKycFlowStep("otp")}
+                        onOtpSent={handleOtpSent}
                       />
                     )}
-                    {/* <MyFormSubmitButton /> */}
                   </div>
 
                   <span className="text-xs font-medium text-gray-500">
