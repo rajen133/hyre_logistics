@@ -50,6 +50,7 @@ function RatePriorityPage() {
   const [activeDestination, setActiveDestination] = useState<CountryType | "">(destinationParam);
   const [eligibleVendors, setEligibleVendors] = useState<PriorityVendor[]>([]);
   const [selectedVendors, setSelectedVendors] = useState<PriorityVendor[]>([]);
+  const [vendorSearch, setVendorSearch] = useState("");
   const [isLoading, setLoading] = useState(false);
   const [isSaving, setSaving] = useState(false);
 
@@ -111,6 +112,7 @@ function RatePriorityPage() {
       setActiveDestination("");
       setEligibleVendors([]);
       setSelectedVendors([]);
+      setVendorSearch("");
       return;
     }
     void hydrateServiceArea(serviceAreaId);
@@ -118,12 +120,20 @@ function RatePriorityPage() {
 
   useEffect(() => {
     if (!serviceAreaId || !activeDestination) {
-      setEligibleVendors([]);
       setSelectedVendors([]);
       return;
     }
-    void hydrateDestination(serviceAreaId, activeDestination);
+    setVendorSearch("");
+    void hydratePriorityDetail(serviceAreaId, activeDestination);
   }, [serviceAreaId, activeDestination]);
+
+  useEffect(() => {
+    if (!serviceAreaId || !activeDestination) {
+      setEligibleVendors([]);
+      return;
+    }
+    void hydrateEligibleVendors(serviceAreaId, activeDestination, vendorSearch);
+  }, [serviceAreaId, activeDestination, vendorSearch]);
 
   const hydrateServiceArea = async (nextServiceAreaId: string) => {
     setLoading(true);
@@ -157,22 +167,17 @@ function RatePriorityPage() {
     }
   };
 
-  const hydrateDestination = async (nextServiceAreaId: string, destinationCountry: CountryType) => {
+  const hydratePriorityDetail = async (
+    nextServiceAreaId: string,
+    destinationCountry: CountryType
+  ) => {
     setLoading(true);
     try {
-      const [detailRes, vendorRes] = (await Promise.all([
-        getApi(ApiUrl.ratePriority.get_details, {
-          serviceArea: nextServiceAreaId,
-          destinationCountry,
-        }),
-        getApi(ApiUrl.ratePriority.get_eligibleVendors, {
-          serviceArea: nextServiceAreaId,
-          destinationCountry,
-        }),
-      ])) as [{ data?: IRatePriority | null }, { data?: PriorityVendor[] }];
+      const detailRes = (await getApi(ApiUrl.ratePriority.get_details, {
+        serviceArea: nextServiceAreaId,
+        destinationCountry,
+      })) as { data?: IRatePriority | null };
       const detail = detailRes?.data || null;
-      const vendors: PriorityVendor[] = vendorRes?.data || [];
-      setEligibleVendors(vendors);
       setSelectedVendors(
         (detail?.vendors || [])
           .map((item) => getVendorValue(item.vendor))
@@ -182,6 +187,28 @@ function RatePriorityPage() {
       setEligibleVendors([]);
       setSelectedVendors([]);
       void messageApi.error("Unable to load vendors for this country.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const hydrateEligibleVendors = async (
+    nextServiceAreaId: string,
+    destinationCountry: CountryType,
+    search: string
+  ) => {
+    setLoading(true);
+    try {
+      const vendorRes = (await getApi(ApiUrl.ratePriority.get_eligibleVendors, {
+        serviceArea: nextServiceAreaId,
+        destinationCountry,
+        ...(search.trim() ? { search: search.trim() } : {}),
+      })) as { data?: PriorityVendor[] };
+      const vendors: PriorityVendor[] = vendorRes?.data || [];
+      setEligibleVendors(vendors);
+    } catch (err) {
+      setEligibleVendors([]);
+      void messageApi.error("Unable to load eligible vendors.");
     } finally {
       setLoading(false);
     }
@@ -222,6 +249,7 @@ function RatePriorityPage() {
   const addDestination = (destinationCountry: CountryType) => {
     setActiveDestination(destinationCountry);
     updateQueryParams({ source: serviceAreaId, destination: destinationCountry });
+    setVendorSearch("");
     setPriorities((current) => {
       if (current.some((item) => item.destinationCountry === destinationCountry)) return current;
       return [
@@ -262,6 +290,7 @@ function RatePriorityPage() {
     setPriorities([]);
     setEligibleVendors([]);
     setSelectedVendors([]);
+    setVendorSearch("");
     setActiveDestination("");
     updateQueryParams({ source: nextServiceAreaId, destination: "" });
   };
@@ -270,6 +299,7 @@ function RatePriorityPage() {
     const vendor = eligibleVendors.find((item) => item._id === vendorId);
     if (!vendor || selectedVendorIds.has(vendorId)) return;
     setSelectedVendors((current) => [...current, vendor]);
+    setVendorSearch("");
   };
 
   const removeVendor = (vendorId: string) => {
@@ -378,10 +408,13 @@ function RatePriorityPage() {
                   <Select
                     value={undefined}
                     onChange={addVendor}
+                    onSearch={setVendorSearch}
                     placeholder="Search and add vendor"
                     options={vendorOptions}
                     showSearch
-                    optionFilterProp="label"
+                    searchValue={vendorSearch}
+                    filterOption={false}
+                    notFoundContent={isLoading ? "Loading vendors..." : "No vendors found"}
                     disabled={isLoading}
                   />
                   <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-500">
