@@ -44,6 +44,38 @@ const formatNepaliDateValue = (value?: string) => {
   return dayjs(value).format("YYYY-MM-DD");
 };
 
+const getDefaultDobPickerDate = () => {
+  const today = dayjs();
+  const year2010SameMonth = today.year(2010).date(1);
+  const safeDay = Math.min(today.date(), year2010SameMonth.daysInMonth());
+
+  return year2010SameMonth.date(safeDay);
+};
+
+const BS_DOB_MAX_DATE = "2067-01-17";
+
+const normalizePhoneInputValue = (value?: string, country: CountryType = CountryType.NEPAL) => {
+  if (!value) return "";
+
+  const countryCode = CountryPhoneCodes[country];
+  const compactValue = value.replace(/\s+/g, "");
+  const countryCodeDigits = countryCode.replace(/\D/g, "");
+
+  if (compactValue.startsWith(countryCode)) {
+    return compactValue.slice(countryCode.length);
+  }
+
+  if (compactValue.startsWith(`+${countryCodeDigits}`)) {
+    return compactValue.slice(countryCodeDigits.length + 1);
+  }
+
+  if (compactValue.startsWith(countryCodeDigits)) {
+    return compactValue.slice(countryCodeDigits.length);
+  }
+
+  return compactValue.startsWith("+") ? compactValue.slice(1) : compactValue;
+};
+
 function MyInput({
   isRequired,
   label,
@@ -102,17 +134,18 @@ function MyInput({
             Boolean(selectedDate?.isValid?.()) &&
             (selectedDate?.year?.() ?? 0) >= 2000 &&
             (selectedDate?.year?.() ?? 0) <= 2099;
-          const defaultDate = canSeedDefaultDate ? formatNepaliDateValue(field?.value) : undefined;
+          const defaultDate = canSeedDefaultDate
+            ? formatNepaliDateValue(field?.value)
+            : BS_DOB_MAX_DATE;
           const minDate = formatNepaliDateValue(props?.minDate);
-          const maxDate = formatNepaliDateValue(props?.maxDate);
+          const maxDate = BS_DOB_MAX_DATE;
 
           return (
             <NepaliDatePicker
-              key={`bs-date-${field?.value || "empty"}`}
               className="w-full"
               style={{ width: "100%" }}
               dateFormat="YYYY-MM-DD"
-              language="ne"
+              language="en"
               theme="default"
               placeholder={props?.placeholder}
               defaultDate={defaultDate}
@@ -140,7 +173,8 @@ function MyInput({
             size={inputSize}
             variant={variant}
             className={"bg-transparent"}
-            value={field?.value ? dayjs(field.value) : null} // Ensure correct value
+            value={field?.value ? dayjs(field.value) : null}
+            defaultPickerValue={!field?.value ? getDefaultDobPickerDate() : undefined}
             showTime={props?.showTime}
             format={typeof props?.showTime === "object" ? "YYYY-MM-DD HH:mm" : undefined}
             onChange={(date, dateString) => {
@@ -379,13 +413,18 @@ function MyInput({
           />
         );
       case "phone":
+        const phoneCountry = props?.phoneCountry || CountryType.NEPAL;
+        const displayPhoneValue = normalizePhoneInputValue(field?.value, phoneCountry);
+
         return (
           <Input
             {...field}
+            value={displayPhoneValue}
             inputMode="tel"
             disabled={props?.disabled}
             variant={variant}
-            addonBefore={CountryPhoneCodes[props?.phoneCountry || CountryType.NEPAL]}
+            addonBefore={CountryPhoneCodes[phoneCountry]}
+            suffix={props?.suffix}
             autoFocus={props?.autoFocus}
             status={inputStatus}
             placeholder={props?.placeholder}
@@ -404,12 +443,16 @@ function MyInput({
               e.preventDefault();
             }}
             onChange={(e) => {
+              const countryCode = CountryPhoneCodes[phoneCountry];
+              const countryCodeDigits = countryCode.replace(/\D/g, "");
               let cleaned = e.target.value.replace(/[^0-9+]/g, "");
-              if (cleaned.includes("+")) {
-                cleaned = "+" + cleaned.replace(/\+/g, "");
+              cleaned = cleaned.replace(/\+/g, "");
+
+              if (cleaned.startsWith(countryCodeDigits)) {
+                cleaned = cleaned.slice(countryCodeDigits.length);
               }
-              const digits = cleaned.replace(/[^0-9]/g, "");
-              if (digits.length > 15) return;
+
+              if (cleaned.length > 15) return;
               handleChange(cleaned);
             }}
           />

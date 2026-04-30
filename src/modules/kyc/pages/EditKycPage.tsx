@@ -2,7 +2,6 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { MyFile, MyInput, PageTemplate, MyButton, ViewFile } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import { Form, Formik, useField, useFormikContext } from "formik";
-import { Radio } from "antd";
 import { KYCFormik, otpValidation, phoneValidation } from "../helpers";
 import { getGenderOptions, getKycDocumentTypeOptions, getPhoneWithCountryCode } from "utils";
 import { useAuthorization, useApiManager, useQueryParams } from "hooks";
@@ -177,11 +176,7 @@ function OtpVerificationCard({
   const { values } = useFormikContext<IKycFormValues>();
   const handleResendOtp = useSendOtpRequest({ onOtpSent, onHashReceived });
   const phone = values?.phone?.trim() || "";
-  const displayPhone = phone
-    ? phone.startsWith("+")
-      ? phone
-      : getPhoneWithCountryCode(phone, phoneCountry)
-    : getPhoneWithCountryCode("", phoneCountry);
+  const displayPhone = phone ? getPhoneWithCountryCode(phone, phoneCountry) : "";
 
   return (
     <div className="flex w-full max-w-[520px] flex-col gap-6 overflow-hidden rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-4 text-left">
@@ -369,11 +364,7 @@ function VerifiedPhoneNumberCard({
 }) {
   const { values } = useFormikContext<{ phone?: string }>();
   const phone = values?.phone?.trim() || "";
-  const displayPhone = phone
-    ? phone.startsWith("+")
-      ? phone
-      : getPhoneWithCountryCode(phone, phoneCountry)
-    : "N/A";
+  const displayPhone = phone ? getPhoneWithCountryCode(phone, phoneCountry) : "N/A";
 
   return (
     <div className="flex w-full items-center justify-between min-h-[77px] rounded-[8px] bg-[#DCE9FF80] p-4">
@@ -421,6 +412,40 @@ function KycReviewStep({
   );
 }
 
+function DobCalendarToggle({
+  value,
+  onChange,
+}: {
+  value: "AD" | "BS";
+  onChange: (value: "AD" | "BS") => void;
+}) {
+  const options: Array<"AD" | "BS"> = ["AD", "BS"];
+
+  return (
+    <div className="flex items-center">
+      <div className="flex h-[22px] w-[57px] items-center justify-between rounded bg-[#EFEFEF] p-1">
+        {options.map((option) => {
+          const selected = value === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              onClick={() => onChange(option)}
+              className={`flex h-[14px] w-6 items-center justify-center rounded p-1 text-xs leading-none transition-colors ${
+                selected
+                  ? "bg-white text-[#111827] shadow-[0px_1px_2px_rgba(0,0,0,0.08)]"
+                  : "bg-transparent text-[#111827]/80 hover:bg-white/40"
+              }`}
+            >
+              {option}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function EditKYC() {
   const location = useLocation();
   const fromAdminKycDetails =
@@ -459,6 +484,9 @@ function EditKYC() {
   const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
   const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("AD");
   const validationSchema = KYCFormik.validationSchema(showOtpVerification);
+  const stepLabelBaseClass = "text-sm font-medium leading-none";
+  const stepLabelActiveClass = "text-[#2563EB] font-semibold";
+  const stepLabelInactiveClass = "text-[#94A3B8] font-medium";
   const initialKycValues = useMemo(
     () =>
       KYCFormik.initialValue(
@@ -526,6 +554,12 @@ function EditKYC() {
     setOtpCountdownSeconds(OTP_COUNTDOWN_SECONDS);
   };
 
+  const handleChangePhone = () => {
+    setOtpCountdownSeconds(0);
+    setPhoneOtpHash("");
+    setKycFlowStep("phone");
+  };
+
   if (isAdmin && isSubmitted && !showEdit) {
     return (
       <div className="flex flex-col gap-4 border rounded-xl p-4 bg-white">
@@ -590,10 +624,8 @@ function EditKYC() {
               </div>
 
               <span
-                className={`text-sm ${
-                  currentStepIndex >= 0
-                    ? "text-[#2563EB] font-semibold"
-                    : "text-[#94A3B8] font-medium"
+                className={`${stepLabelBaseClass} ${
+                  currentStepIndex >= 0 ? stepLabelActiveClass : stepLabelInactiveClass
                 }`}
               >
                 Phone
@@ -613,10 +645,8 @@ function EditKYC() {
                 <PersonalDetailsIcon />
               </div>
               <span
-                className={`text-sm font-medium ${
-                  currentStepIndex >= 1
-                    ? "text-[#2563EB] font-semibold"
-                    : "text-[#94A3B8] font-medium"
+                className={`${stepLabelBaseClass} ${
+                  currentStepIndex >= 1 ? stepLabelActiveClass : stepLabelInactiveClass
                 }`}
               >
                 Personal Details
@@ -636,10 +666,8 @@ function EditKYC() {
                 <ReviewIcon />
               </div>
               <span
-                className={`text-sm font-medium ${
-                  currentStepIndex >= 2
-                    ? "text-[#2563EB] font-semibold"
-                    : "text-[#94A3B8] font-medium"
+                className={`${stepLabelBaseClass} ${
+                  currentStepIndex >= 2 ? stepLabelActiveClass : stepLabelInactiveClass
                 }`}
               >
                 Review
@@ -689,18 +717,7 @@ function EditKYC() {
                       <span className="text-sm text-black/90">
                         Date of Birth <span className="text-red-500">*</span>
                       </span>
-                      <Radio.Group
-                        optionType="button"
-                        buttonStyle="solid"
-                        size="small"
-                        value={dobCalendar}
-                        options={[
-                          { label: "AD", value: "AD" },
-                          { label: "BS", value: "BS" },
-                        ]}
-                        onChange={(e) => setDobCalendar(e.target.value as "AD" | "BS")}
-                        className="[&_.ant-radio-button-wrapper]:!h-5 [&_.ant-radio-button-wrapper]:!px-2 [&_.ant-radio-button-wrapper]:!text-xs"
-                      />
+                      <DobCalendarToggle value={dobCalendar} onChange={setDobCalendar} />
                     </div>
                     <MyInput
                       name="dateOfBirth"
@@ -795,6 +812,17 @@ function EditKYC() {
                       isRequired
                       inputType="phone"
                       phoneCountry={phoneCountry}
+                      suffix={
+                        showOtpVerification ? (
+                          <button
+                            type="button"
+                            onClick={handleChangePhone}
+                            className="whitespace-nowrap text-sm font-semibold text-[#004AC6] hover:underline"
+                          >
+                            Change
+                          </button>
+                        ) : undefined
+                      }
                     />
                   </div>
                   {showOtpVerification && (

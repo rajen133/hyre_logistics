@@ -270,7 +270,23 @@ export const ReviewLabel = {
 
 export const getPhoneWithCountryCode = (phone: string, country: CountryType) => {
   if (!phone) return "";
-  return `${CountryPhoneCodes[country || CountryType.NEPAL]} ${phone}`;
+  const countryCode = CountryPhoneCodes[country || CountryType.NEPAL];
+  const compactPhone = phone.replace(/\s+/g, "");
+  const countryCodeDigits = countryCode.replace(/\D/g, "");
+
+  if (compactPhone.startsWith(countryCode)) {
+    return `${countryCode} ${compactPhone.slice(countryCode.length)}`;
+  }
+
+  if (compactPhone.startsWith(`+${countryCodeDigits}`)) {
+    return `+${countryCodeDigits} ${compactPhone.slice(countryCodeDigits.length + 1)}`;
+  }
+
+  if (compactPhone.startsWith(countryCodeDigits)) {
+    return `${countryCode} ${compactPhone.slice(countryCodeDigits.length)}`;
+  }
+
+  return `${countryCode} ${phone}`;
 };
 export const CountryPhoneCodes: Record<CountryType, string> = {
   [CountryType.AFGHANISTAN]: "+93",

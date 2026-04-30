@@ -24,6 +24,7 @@ import ClockIcon from "./ClockIcon";
 import KycTickIcon from "./KycTickIcon";
 import FrontImageIcon from "./FrontImageIcon";
 import BackImageIcon from "./BackImageIcon";
+import CloseCircleIcon from "./CloseCircleIcon";
 import {
   BadgeManagementIcon,
   AuditLogManagementIcon,
@@ -109,4 +110,5 @@ export {
   KycTickIcon,
   FrontImageIcon,
   BackImageIcon,
+  CloseCircleIcon,
 };

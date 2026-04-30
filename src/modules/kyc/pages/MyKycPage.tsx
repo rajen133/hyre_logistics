@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef } from "react";
-import { LoadingAnimation, MyButton, PageTemplate, ViewFile } from "components";
+import { CloseCircleIcon, LoadingAnimation, MyButton, PageTemplate, ViewFile } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
@@ -66,8 +66,8 @@ function MyKycPage() {
         <ClockCircleOutlined />
       </span>
     ) : myKyc?.status === KycStatusEnum.REJECTED ? (
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#B91C1C]/80 !text-white">
-        <CloseCircleOutlined />
+      <span className="flex h-6 w-6 items-center justify-center rounded-full">
+        <CloseCircleIcon />
       </span>
     ) : undefined;
   const phoneCountry =
@@ -174,11 +174,7 @@ export function KycReviewSummary({
   const initials = getInitials(kyc?.legalName);
   const phone = kyc?.phone?.trim() || "";
   const displayPhone =
-    phone && phoneCountry
-      ? phone.startsWith("+")
-        ? phone
-        : getPhoneWithCountryCode(phone, phoneCountry)
-      : phone || "N/A";
+    phone && phoneCountry ? getPhoneWithCountryCode(phone, phoneCountry) : phone || "N/A";
   const badgeColor =
     {
       VERIFIED: "bg-green-100 text-green-600",
@@ -241,7 +237,7 @@ export function KycReviewSummary({
           <ReviewField label="Full Name" value={kyc?.legalName} />
           <ReviewField label="Gender" value={formatReviewValue(kyc?.gender, true)} />
           <ReviewField
-            label="Date Of Birth"
+            label="Date Of Birth (AD)"
             value={kyc?.dateOfBirth ? moment(kyc.dateOfBirth).format("YYYY-MM-DD") : undefined}
           />
           <ReviewField label="Phone Number" value={displayPhone} />
@@ -266,7 +262,7 @@ export function KycReviewSummary({
             htmlType="button"
             variant="text"
             color="primary"
-            className="!h-auto !px-1 !py-0 !text-sm !font-semibold !text-[#004AC6] !hover:none"
+            className="!h-auto !px-1 !py-0 !text-sm !font-semibold !text-[#004AC6] hover:!bg-transparent hover:!border-transparent hover:!text-[#004AC6] focus:!bg-transparent active:!bg-transparent"
             onClick={onEditDetails}
           />
           <MyButton
