@@ -178,6 +178,8 @@ function RestrictedGroupPage() {
       content: "This will permanently delete the group.",
       okText: "Delete",
       cancelText: "Cancel",
+      okButtonProps: { danger: true },
+      cancelButtonProps: { type: "default" },
       onOk: async () => {
         await deleteHandler(record?._id, {
           onSuccess: async () => {
