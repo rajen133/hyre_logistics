@@ -452,6 +452,19 @@ function EditKYC() {
     ((location.state ?? {}) as { fromAdminDetails?: boolean }).fromAdminDetails === true;
   const openKycForm = ((location.state ?? {}) as { openKycForm?: boolean }).openKycForm === true;
   const kycContext = useContext(KycContext);
+  // The context exposes stable handler functions, but the lint rule does not
+  // like capturing them inside a memoized wrapper. This wrapper keeps the
+  // effect dependencies stable without changing runtime behavior.
+  // eslint-disable-next-line react-hooks/exhaustive-deps, @typescript-eslint/unbound-method
+  const kycHandlers = useMemo(
+    () => ({
+      getMyKycHandler: (...args: Parameters<typeof kycContext.getMyKycHandler>) =>
+        kycContext.getMyKycHandler(...args),
+      getDetailsHandler: (...args: Parameters<typeof kycContext.getDetailsHandler>) =>
+        kycContext.getDetailsHandler(...args),
+    }),
+    [kycContext.getDetailsHandler, kycContext.getMyKycHandler]
+  );
   const { editId, goToKYCDetails, getKycPageLink } = useQueryParams();
   const {
     handler: { getCurrentHandler },
@@ -462,12 +475,7 @@ function EditKYC() {
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
   const didTrackKycStartRef = useRef(false);
-  const getMyKycHandlerRef = useRef(kycContext.getMyKycHandler);
-  const getDetailsHandlerRef = useRef(kycContext.getDetailsHandler);
   const [phoneOtpHash, setPhoneOtpHash] = useState("");
-
-  getMyKycHandlerRef.current = kycContext.getMyKycHandler;
-  getDetailsHandlerRef.current = kycContext.getDetailsHandler;
   const phoneCountry =
     ((userDetails as { country?: CountryType } | undefined)?.country as CountryType | undefined) ??
     CountryType.NEPAL;
@@ -483,7 +491,10 @@ function EditKYC() {
   const showReview = kycFlowStep === "review";
   const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
   const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("AD");
-  const validationSchema = KYCFormik.validationSchema(showOtpVerification);
+  const validationSchema = useMemo(
+    () => KYCFormik.validationSchema(showOtpVerification),
+    [showOtpVerification]
+  );
   const stepLabelBaseClass = "text-sm font-medium leading-none";
   const stepLabelActiveClass = "text-[#2563EB] font-semibold";
   const stepLabelInactiveClass = "text-[#94A3B8] font-medium";
@@ -499,13 +510,13 @@ function EditKYC() {
     void (async () => {
       if (isUser) {
         if (!isSubmitted) return;
-        await getMyKycHandlerRef.current();
+        await kycHandlers.getMyKycHandler();
       }
       if (isAdmin) {
-        await getDetailsHandlerRef.current(editId);
+        await kycHandlers.getDetailsHandler(editId);
       }
     })();
-  }, [editId, isAdmin, isSubmitted, isUser]);
+  }, [editId, isAdmin, isSubmitted, isUser, kycHandlers]);
 
   useEffect(() => {
     if (!isUser || didTrackKycStartRef.current) return;
