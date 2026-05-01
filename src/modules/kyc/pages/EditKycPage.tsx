@@ -83,7 +83,7 @@ function FormikPersist({ uid, active }: { uid: string; active: boolean }) {
       prevValuesRef.current = values;
       saveKycFormValues(uid, values);
     }
-  });
+  }, [uid, active, values]);
   return null;
 }
 
@@ -615,7 +615,7 @@ function EditKYC() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [showOtpVerification, otpCountdownSeconds === 0]);
+  }, [showOtpVerification, otpCountdownSeconds]);
 
   const submitKyc = async (values: IKycFormValues) => {
     const { otp, ...valuesWithoutOtp } = values;
