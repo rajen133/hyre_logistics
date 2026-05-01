@@ -34,14 +34,23 @@ const normalizeSelectValue = (value: any) => {
   return value;
 };
 
+// Parse a date string safely in local time (avoids UTC-shift on date-only strings)
+const parseDateLocal = (value: string) => {
+  // If already has time component, parse normally
+  if (value.includes("T") || value.includes(" ")) return dayjs(value);
+  // Date-only "YYYY-MM-DD" — parse as local to avoid UTC midnight shift
+  const [y, m, d] = value.split("-").map(Number);
+  return dayjs(new Date(y, m - 1, d));
+};
+
 const formatFormikDateValue = (value?: string) => {
   if (!value) return "";
-  return dayjs(value).format("YYYY-MM-DDTHH:mm");
+  return parseDateLocal(value).format("YYYY-MM-DDTHH:mm");
 };
 
 const formatNepaliDateValue = (value?: string) => {
   if (!value) return "";
-  return dayjs(value).format("YYYY-MM-DD");
+  return parseDateLocal(value).format("YYYY-MM-DD");
 };
 
 const getDefaultDobPickerDate = () => {
@@ -53,6 +62,107 @@ const getDefaultDobPickerDate = () => {
 };
 
 const BS_DOB_MAX_DATE = "2067-01-17";
+
+// Minimal AD→BS conversion (mirrors the library's internal bsToAd in reverse)
+const BS_DATA: Record<number, number[]> = {
+  2000: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2001: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2002: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2003: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2004: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2005: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2006: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2007: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2008: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+  2009: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2010: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2011: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2012: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2013: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2014: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2015: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2016: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2017: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2018: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2019: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2020: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2021: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2022: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2023: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2024: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2025: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2026: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2027: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2028: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2029: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30],
+  2030: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2031: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2032: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2033: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2034: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2035: [30, 32, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+  2036: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2037: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2038: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2039: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2040: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2041: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2042: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2043: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2044: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2045: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2046: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2047: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2048: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2049: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2050: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2051: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2052: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2053: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2054: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2055: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2056: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30],
+  2057: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2058: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2059: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2060: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2061: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2062: [30, 32, 31, 32, 31, 31, 29, 30, 29, 30, 29, 31],
+  2063: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2064: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2065: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2066: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+  2067: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+};
+
+function adToBsDate(adDateStr: string): string | null {
+  try {
+    // Parse as local time to avoid UTC-shift
+    const parsed = parseDateLocal(adDateStr);
+    if (!parsed.isValid()) return null;
+    const ad = Date.UTC(parsed.year(), parsed.month(), parsed.date());
+    // Days from BS epoch start: 1943-04-14 AD = 2000-01-01 BS
+    const epoch = Date.UTC(1943, 3, 14);
+    const diffDays = Math.floor((ad - epoch) / 86400000);
+    if (diffDays < 0) return null;
+    let remaining = diffDays;
+    for (const bsYear of Object.keys(BS_DATA).map(Number)) {
+      const months = BS_DATA[bsYear];
+      for (let m = 0; m < 12; m++) {
+        if (remaining < months[m]) {
+          const y = bsYear.toString();
+          const mo = String(m + 1).padStart(2, "0");
+          const d = String(remaining + 1).padStart(2, "0");
+          return `${y}-${mo}-${d}`;
+        }
+        remaining -= months[m];
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 const normalizePhoneInputValue = (value?: string, country: CountryType = CountryType.NEPAL) => {
   if (!value) return "";
@@ -99,6 +209,11 @@ function MyInput({
   const variant = props.variant ? props?.variant : "outlined";
   const { isSmScreen } = useScreenSize();
   const calendarType = props?.calendarType ?? "AD";
+  const bsPickerMountedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    bsPickerMountedRef.current = false;
+  }, [calendarType]);
 
   const handleChange = (value: any) => {
     helpers.setTouched(true);
@@ -129,33 +244,39 @@ function MyInput({
     switch (inputType) {
       case "date":
         if (calendarType === "BS") {
-          const selectedDate = field?.value ? dayjs(field.value) : null;
-          const canSeedDefaultDate =
-            Boolean(selectedDate?.isValid?.()) &&
-            (selectedDate?.year?.() ?? 0) >= 2000 &&
-            (selectedDate?.year?.() ?? 0) <= 2099;
-          const defaultDate = canSeedDefaultDate
-            ? formatNepaliDateValue(field?.value)
-            : BS_DOB_MAX_DATE;
+          const adValue = field?.value || "";
+          const bsValue = adValue ? adToBsDate(adValue) : null;
+          const canSeedDefaultDate = Boolean(bsValue);
+          const defaultDate = bsValue ?? BS_DOB_MAX_DATE;
           const minDate = formatNepaliDateValue(props?.minDate);
           const maxDate = BS_DOB_MAX_DATE;
+          // Track whether the picker has mounted so we ignore the automatic
+          // onChange fired on componentDidMount (which would overwrite the value)
 
           return (
-            <NepaliDatePicker
-              className="w-full"
-              style={{ width: "100%" }}
-              dateFormat="YYYY-MM-DD"
-              language="en"
-              theme="default"
-              placeholder={props?.placeholder}
-              defaultDate={defaultDate}
-              hideDefaultValue={!canSeedDefaultDate}
-              minDate={minDate}
-              maxDate={maxDate}
-              onChange={({ adDate }) => {
-                handleChange(adDate ? formatFormikDateValue(adDate) : "");
-              }}
-            />
+            <div className="nepali-date-picker-wrapper">
+              <NepaliDatePicker
+                key={defaultDate}
+                className="w-full"
+                style={{ width: "100%" }}
+                dateFormat="YYYY-MM-DD"
+                language="en"
+                theme="default"
+                placeholder={props?.placeholder ?? "Select date"}
+                defaultDate={defaultDate}
+                hideDefaultValue={!canSeedDefaultDate}
+                minDate={minDate}
+                maxDate={maxDate}
+                onChange={({ adDate }) => {
+                  if (canSeedDefaultDate && !bsPickerMountedRef.current) {
+                    bsPickerMountedRef.current = true;
+                    return;
+                  }
+                  bsPickerMountedRef.current = true;
+                  handleChange(adDate ? formatFormikDateValue(adDate) : "");
+                }}
+              />
+            </div>
           );
         }
 

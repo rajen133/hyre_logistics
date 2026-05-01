@@ -34,10 +34,58 @@ import { KycReviewSummary } from "./MyKycPage";
 import type { SVGProps } from "react";
 
 type KycFlowStep = "phone" | "otp" | "form" | "review";
-const USE_PHONE_OTP_MOCK = false;
 const OTP_COUNTDOWN_SECONDS = 2 * 60 + 45;
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const kycFormKey = (uid: string) => `kycFormValues:${uid}`;
+const kycOtpKey = (uid: string) => `kycOtpSentAt:${uid}`;
+const kycStepKey = (uid: string) => `kycFlowStep:${uid}`;
+
+function saveOtpSentAt(uid: string) {
+  sessionStorage.setItem(kycOtpKey(uid), Date.now().toString());
+}
+
+function loadRemainingOtpSeconds(uid: string): number {
+  const raw = sessionStorage.getItem(kycOtpKey(uid));
+  if (!raw) return 0;
+  const elapsed = Math.floor((Date.now() - Number(raw)) / 1000);
+  return Math.max(0, OTP_COUNTDOWN_SECONDS - elapsed);
+}
+
+function saveKycFormValues(uid: string, values: IKycFormValues) {
+  const { otp, ...rest } = values;
+  sessionStorage.setItem(kycFormKey(uid), JSON.stringify(rest));
+}
+
+function loadKycFormValues(uid: string): Partial<IKycFormValues> | null {
+  try {
+    const raw = sessionStorage.getItem(kycFormKey(uid));
+    return raw ? (JSON.parse(raw) as Partial<IKycFormValues>) : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearKycStorage(uid: string) {
+  sessionStorage.removeItem(kycFormKey(uid));
+  sessionStorage.removeItem(kycOtpKey(uid));
+  sessionStorage.removeItem(kycStepKey(uid));
+}
+
+function FormikPersist({ uid, active }: { uid: string; active: boolean }) {
+  const { values } = useFormikContext<IKycFormValues>();
+  const prevValuesRef = useRef<IKycFormValues | null>(null);
+  useEffect(() => {
+    if (prevValuesRef.current === null) {
+      prevValuesRef.current = values;
+      return;
+    }
+    if (active && prevValuesRef.current !== values) {
+      prevValuesRef.current = values;
+      saveKycFormValues(uid, values);
+    }
+  });
+  return null;
+}
 
 function formatOtpCountdown(totalSeconds: number) {
   const safeSeconds = Math.max(0, totalSeconds);
@@ -246,21 +294,15 @@ function useSendOtpRequest({
     try {
       await phoneValidation.validate(values?.phone);
       setFieldError("phone", undefined as unknown as string);
-      if (USE_PHONE_OTP_MOCK) {
-        await withLoading(async () => {
-          await sleep(500);
+      await withLoading(async () => {
+        const res = await putApi(ApiUrl.user.put_requestPhoneOTP, {
+          phone: values?.phone?.trim(),
         });
-      } else {
-        await withLoading(async () => {
-          const res = await putApi(ApiUrl.user.put_requestPhoneOTP, {
-            phone: values?.phone?.trim(),
-          });
-          const hash = res?.data?.hash;
-          if (hash && typeof onHashReceived === "function") {
-            onHashReceived(hash);
-          }
-        });
-      }
+        const hash = res?.data?.hash;
+        if (hash && typeof onHashReceived === "function") {
+          onHashReceived(hash);
+        }
+      });
       await setFieldTouched("phone", false, false);
       onOtpSent();
       onProceed?.();
@@ -287,6 +329,16 @@ function SendOtpButton({
   onHashReceived?: (hash: string) => void;
 }) {
   const handleSendOtp = useSendOtpRequest({ onProceed, onOtpSent, onHashReceived });
+  const handleRef = useRef(handleSendOtp);
+  handleRef.current = handleSendOtp;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter") handleRef.current();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <MyButton
@@ -300,8 +352,18 @@ function SendOtpButton({
   );
 }
 
-function VerifyOtpButton({ onProceed, hash }: { onProceed: () => void; hash: string }) {
+function VerifyOtpButton({
+  onProceed,
+  hash,
+  uid,
+}: {
+  onProceed: () => void;
+  hash: string;
+  uid: string;
+}) {
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
   const { putApi } = useMemo(() => Api(), []);
   const {
     handler: { withLoading, setError },
@@ -312,34 +374,39 @@ function VerifyOtpButton({ onProceed, hash }: { onProceed: () => void; hash: str
     try {
       await otpValidation.validate(values?.otp);
       setFieldError("otp", undefined as unknown as string);
-      if (USE_PHONE_OTP_MOCK) {
-        await withLoading(async () => {
-          await sleep(400);
+      await withLoading(async () => {
+        await putApi(ApiUrl.user.put_validatePhoneOTP, {
+          phone: values?.phone?.trim(),
+          otp: values?.otp?.trim(),
+          hash,
         });
-      } else {
-        await withLoading(async () => {
-          await putApi(ApiUrl.user.put_validatePhoneOTP, {
-            phone: values?.phone?.trim(),
-            otp: values?.otp?.trim(),
-            hash,
-          });
-        });
-      }
+      });
       await setFieldTouched("otp", false, false);
+      saveKycFormValues(uid, {
+        ...valuesRef.current,
+        phone: valuesRef.current?.phone?.trim() ?? "",
+      });
       onProceed();
     } catch (error: any) {
       const message = error?.message || "OTP must be exactly 6 digits";
-      if (
-        message === "OTP must be exactly 6 digits" ||
-        message === "OTP is required" ||
-        message.startsWith("Use the mock OTP")
-      ) {
+      if (message === "OTP must be exactly 6 digits" || message === "OTP is required") {
         setFieldError("otp", message);
       } else {
         setError(message);
       }
     }
   };
+
+  const handleRef = useRef(handleVerifyOtp);
+  handleRef.current = handleVerifyOtp;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Enter") handleRef.current();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <MyButton
@@ -419,7 +486,7 @@ function DobCalendarToggle({
   value: "AD" | "BS";
   onChange: (value: "AD" | "BS") => void;
 }) {
-  const options: Array<"AD" | "BS"> = ["AD", "BS"];
+  const options: Array<"AD" | "BS"> = ["BS", "AD"];
 
   return (
     <div className="flex items-center">
@@ -470,7 +537,8 @@ function EditKYC() {
     handler: { getCurrentHandler },
   } = useAppContext();
   const navigate = useNavigate();
-  const { kycStatus, isUser, isAdmin, userDetails } = useAuthorization();
+  const { kycStatus, isUser, isAdmin, userDetails, currentUserId } = useAuthorization();
+  const uid = currentUserId ?? "guest";
   const { trackFormSubmitted, trackKycStarted, trackKycSubmitted } = useHyreAnalytics();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
@@ -484,13 +552,25 @@ function EditKYC() {
 
     return !isSubmitted || canEdit;
   });
-  const [kycFlowStep, setKycFlowStep] = useState<KycFlowStep>(openKycForm ? "form" : "phone");
-  const [otpCountdownSeconds, setOtpCountdownSeconds] = useState(0);
+  const [kycFlowStep, setKycFlowStepState] = useState<KycFlowStep>(() => {
+    const saved = sessionStorage.getItem(kycStepKey(uid)) as KycFlowStep | null;
+    if (saved === "otp") return openKycForm ? "form" : "phone";
+    if (saved && ["phone", "form", "review"].includes(saved)) return saved;
+    return openKycForm ? "form" : "phone";
+  });
+
+  const setKycFlowStep = (step: KycFlowStep) => {
+    sessionStorage.setItem(kycStepKey(uid), step);
+    setKycFlowStepState(step);
+  };
+  const [otpCountdownSeconds, setOtpCountdownSeconds] = useState(() =>
+    loadRemainingOtpSeconds(uid)
+  );
   const showOtpVerification = kycFlowStep === "otp";
   const showKycForm = kycFlowStep === "form";
   const showReview = kycFlowStep === "review";
   const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
-  const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("AD");
+  const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("BS");
   const validationSchema = useMemo(
     () => KYCFormik.validationSchema(showOtpVerification),
     [showOtpVerification]
@@ -498,13 +578,16 @@ function EditKYC() {
   const stepLabelBaseClass = "text-sm font-medium leading-none";
   const stepLabelActiveClass = "text-[#2563EB] font-semibold";
   const stepLabelInactiveClass = "text-[#94A3B8] font-medium";
-  const initialKycValues = useMemo(
-    () =>
-      KYCFormik.initialValue(
-        isAdmin ? kycContext.details : isSubmitted ? kycContext.myKyc : undefined
-      ),
-    [isAdmin, isSubmitted, kycContext.details, kycContext.myKyc]
-  );
+  const savedFormValues = useRef(loadKycFormValues(uid));
+
+  const initialKycValues = useMemo(() => {
+    const base = KYCFormik.initialValue(
+      isAdmin ? kycContext.details : isSubmitted ? kycContext.myKyc : undefined
+    );
+    const saved = savedFormValues.current;
+    if (!saved) return base;
+    return { ...base, ...saved, otp: "" };
+  }, [isAdmin, isSubmitted, kycContext.details, kycContext.myKyc]);
 
   useEffect(() => {
     void (async () => {
@@ -532,11 +615,16 @@ function EditKYC() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [otpCountdownSeconds, showOtpVerification]);
+  }, [showOtpVerification, otpCountdownSeconds === 0]);
 
   const submitKyc = async (values: IKycFormValues) => {
     const { otp, ...valuesWithoutOtp } = values;
-    const payload = editId ? { ...valuesWithoutOtp, _id: editId } : valuesWithoutOtp;
+    const dateOfBirth = valuesWithoutOtp.dateOfBirth
+      ? new Date(`${valuesWithoutOtp.dateOfBirth.slice(0, 10)}T12:00:00.000Z`).toISOString()
+      : valuesWithoutOtp.dateOfBirth;
+    const payload = editId
+      ? { ...valuesWithoutOtp, dateOfBirth, _id: editId }
+      : { ...valuesWithoutOtp, dateOfBirth };
 
     trackFormSubmitted({ formName: "kyc_submit" });
     await kycContext.editHandler(payload, {
@@ -545,6 +633,7 @@ function EditKYC() {
           trackKycSubmitted();
         }
         await getCurrentHandler();
+        clearKycStorage(uid);
         isUser ? navigate(PageLinks.kyc.my) : goToKYCDetails(editId);
       },
     });
@@ -562,11 +651,13 @@ function EditKYC() {
   };
 
   const handleOtpSent = () => {
+    saveOtpSentAt(uid);
     setOtpCountdownSeconds(OTP_COUNTDOWN_SECONDS);
   };
 
   const handleChangePhone = () => {
     setOtpCountdownSeconds(0);
+    sessionStorage.removeItem(kycOtpKey(uid));
     setPhoneOtpHash("");
     setKycFlowStep("phone");
   };
@@ -618,8 +709,12 @@ function EditKYC() {
         validationSchema={validationSchema}
         onSubmit={onSubmit}
       >
-        <Form className="max-h-[calc(108dvh-220px)] overflow-y-auto rounded-[24px] bg-white px-6 py-2">
+        <Form
+          autoComplete="off"
+          className="max-h-[calc(108dvh-220px)] overflow-y-auto rounded-[24px] bg-white px-6 py-2"
+        >
           <FormikValidationAnalytics formName="kyc_submit" />
+          <FormikPersist uid={uid} active={showKycForm || showReview} />
 
           {/* Stepper */}
           <div className="m-auto mb-4 flex w-full max-w-[875px] min-h-[113px] sm:flex-row sm:items-center sm:justify-between p-4 ">
@@ -737,6 +832,7 @@ function EditKYC() {
                       label=""
                       maxDate={moment().subtract(16, "year").toISOString()}
                       isRequired
+                      allowClear
                     />
                   </div>
                   <div className="-mt-3 text-xs text-gray-400">
@@ -822,6 +918,7 @@ function EditKYC() {
                       placeholder="Enter phone number"
                       isRequired
                       inputType="phone"
+                      autoComplete="off"
                       phoneCountry={phoneCountry}
                       suffix={
                         showOtpVerification ? (
@@ -850,6 +947,7 @@ function EditKYC() {
                       <VerifyOtpButton
                         onProceed={() => setKycFlowStep("form")}
                         hash={phoneOtpHash}
+                        uid={uid}
                       />
                     ) : (
                       <SendOtpButton

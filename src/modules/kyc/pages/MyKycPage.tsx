@@ -211,7 +211,7 @@ export function KycReviewSummary({
           <span className="text-sm text-black/88">Profile image</span>
           {kyc?.displayPicture ? (
             <div
-              className="h-[114px] w-[116px] overflow-hidden rounded-lg
+              className="h-[114px] w-[116px] overflow-hidden rounded-lg border border-[#C3C6D780]
             [&_.ant-image]:!h-full [&_.ant-image]:!w-full
             [&_.ant-image-img]:!h-full [&_.ant-image-img]:!w-full
             [&_.ant-image-img]:!object-cover

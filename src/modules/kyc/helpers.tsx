@@ -11,7 +11,13 @@ export function slugToLabel(slug: string): string {
 
 const normalizeDateValue = (value?: string | Date) => {
   if (!value) return "";
-  return new Date(value).toISOString();
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return "";
+  // Use UTC parts to avoid timezone shift (API stores dates as UTC midnight)
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}T00:00`;
 };
 
 const phoneValidation = yup
