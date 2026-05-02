@@ -188,7 +188,11 @@ function KycUploadFile({ name, label, Icon }: KycUploadFileProps) {
             <ViewFile
               className="h-[200px] w-full rounded-xl object-cover"
               name={[value]}
-              onError={() => helpers.setValue("")}
+              onError={() => {
+                if (value) {
+                  helpers.setValue("");
+                }
+              }}
             />
             <button
               type="button"
@@ -284,7 +288,7 @@ function useSendOtpRequest({
   onHashReceived?: (hash: string) => void;
 }) {
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
-  const { putApi } = useMemo(() => Api(), []);
+  const { putApi } = Api();
   const {
     handler: { withLoading, setError },
   } = useAppContext();
@@ -364,7 +368,7 @@ function VerifyOtpButton({
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
   const valuesRef = useRef(values);
   valuesRef.current = values;
-  const { putApi } = useMemo(() => Api(), []);
+  const { putApi } = Api();
   const {
     handler: { withLoading, setError },
   } = useAppContext();
@@ -519,19 +523,10 @@ function EditKYC() {
     ((location.state ?? {}) as { fromAdminDetails?: boolean }).fromAdminDetails === true;
   const openKycForm = ((location.state ?? {}) as { openKycForm?: boolean }).openKycForm === true;
   const kycContext = useContext(KycContext);
-  // The context exposes stable handler functions, but the lint rule does not
-  // like capturing them inside a memoized wrapper. This wrapper keeps the
-  // effect dependencies stable without changing runtime behavior.
-  // eslint-disable-next-line react-hooks/exhaustive-deps, @typescript-eslint/unbound-method
-  const kycHandlers = useMemo(
-    () => ({
-      getMyKycHandler: (...args: Parameters<typeof kycContext.getMyKycHandler>) =>
-        kycContext.getMyKycHandler(...args),
-      getDetailsHandler: (...args: Parameters<typeof kycContext.getDetailsHandler>) =>
-        kycContext.getDetailsHandler(...args),
-    }),
-    [kycContext.getDetailsHandler, kycContext.getMyKycHandler]
-  );
+  const getMyKycHandlerRef = useRef(kycContext.getMyKycHandler);
+  const getDetailsHandlerRef = useRef(kycContext.getDetailsHandler);
+  getMyKycHandlerRef.current = kycContext.getMyKycHandler;
+  getDetailsHandlerRef.current = kycContext.getDetailsHandler;
   const { editId, goToKYCDetails, getKycPageLink } = useQueryParams();
   const {
     handler: { getCurrentHandler },
@@ -593,13 +588,13 @@ function EditKYC() {
     void (async () => {
       if (isUser) {
         if (!isSubmitted) return;
-        await kycHandlers.getMyKycHandler();
+        await getMyKycHandlerRef.current();
       }
       if (isAdmin) {
-        await kycHandlers.getDetailsHandler(editId);
+        await getDetailsHandlerRef.current(editId);
       }
     })();
-  }, [editId, isAdmin, isSubmitted, isUser, kycHandlers]);
+  }, [editId, isAdmin, isSubmitted, isUser]);
 
   useEffect(() => {
     if (!isUser || didTrackKycStartRef.current) return;
