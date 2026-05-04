@@ -20,7 +20,7 @@ const BackImageIcon = (props: SVGProps<SVGSVGElement>) => {
         rx="7"
         stroke="#C3C6D7"
         stroke-opacity="0.5"
-        stroke-width="2"
+        stroke-width="1"
         stroke-dasharray="6 4"
       />
       <path

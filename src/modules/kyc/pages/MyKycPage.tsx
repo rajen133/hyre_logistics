@@ -70,6 +70,9 @@ function MyKycPage() {
         <CloseCircleIcon />
       </span>
     ) : undefined;
+  const showEditIcon =
+    myKyc?.status !== KycStatusEnum.VERIFIED && myKyc?.status !== KycStatusEnum.REJECTED;
+  const adminRemarkItems = getRemarkItems(myKyc?.adminRemarks);
   const phoneCountry =
     (userDetails as { country?: CountryType } | undefined)?.country ?? CountryType.NEPAL;
   const onEditDetails = () => {
@@ -115,15 +118,22 @@ function MyKycPage() {
             description={
               <div className="flex flex-col gap-1 text-sm text-[#6B7280]">
                 <div>{message?.description}</div>
-                {myKyc?.status !== KycStatusEnum.VERIFIED && myKyc?.adminRemarks && (
-                  <span className="text-red-500">Admin remarks: {myKyc?.adminRemarks}</span>
+                {myKyc?.status === KycStatusEnum.REJECTED && adminRemarkItems.length > 0 && (
+                  <div className="pt-1">
+                    <div className="text-red-500">Admin remarks:</div>
+                    <ul className="list-disc pl-6 text-sm text-[#6B7280]">
+                      {adminRemarkItems.map((remark, index) => (
+                        <li key={`${remark}-${index}`}>{remark}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </div>
             }
             message={
               <div className="flex items-center justify-between">
                 <span className="text-black">{message?.title}</span>
-                {myKyc?.status !== KycStatusEnum.VERIFIED && (
+                {showEditIcon && (
                   <div className="cursor-pointer hover:text-blue-600" onClick={onEditDetails}>
                     <EditIcon />
                   </div>
@@ -185,8 +195,8 @@ export function KycReviewSummary({
 
   return (
     <div
-      className={`relative flex w-full max-w-[875px] flex-col rounded-2xl gap-6 border border-gray-200 bg-white px-5 py-6 shadow-[0px_12px_32px_0px_#191C1E0A] sm:px-6 ${
-        showActions ? "m-auto min-h-[804px]" : "mx-auto"
+      className={`relative flex w-full max-w-[875px] flex-col rounded-2xl gap-6 border-0 bg-white px-5 py-6 shadow-[0px_12px_40px_0px_#0B1C300D] sm:border sm:border-[#D9D9D9] sm:px-6 ${
+        showActions ? "m-auto sm:min-h-[804px]" : "mx-auto"
       }`}
     >
       {showStatusBadge && (
@@ -197,11 +207,11 @@ export function KycReviewSummary({
 
       <div className="flex flex-col items-center gap-2 text-center">
         {showActions && (
-          <div className="flex flex-col gap-[5px]">
+          <div className="flex w-full flex-col items-start gap-[5px] text-left sm:items-center sm:text-center">
             <span className="text-3xl font-semibold text-[#1F2937] sm:text-[28px]">
               Review Details
             </span>
-            <span className="text-base text-[#6B7280]">
+            <span className="text-left text-base text-[#6B7280]">
               Please review your information before final submission.
             </span>
           </div>
@@ -211,7 +221,7 @@ export function KycReviewSummary({
           <span className="text-sm text-black/88">Profile image</span>
           {kyc?.displayPicture ? (
             <div
-              className="h-[114px] w-[116px] overflow-hidden rounded-lg border border-[#C3C6D780]
+              className="h-[92px] w-[92px] overflow-hidden rounded-lg border border-[#C3C6D780] sm:h-[114px] sm:w-[116px]
             [&_.ant-image]:!h-full [&_.ant-image]:!w-full
             [&_.ant-image-img]:!h-full [&_.ant-image-img]:!w-full
             [&_.ant-image-img]:!object-cover
@@ -224,7 +234,7 @@ export function KycReviewSummary({
               />
             </div>
           ) : (
-            <div className="flex h-[88px] w-[88px] items-center justify-center rounded-2xl bg-gray-100 text-xl font-semibold text-gray-500">
+            <div className="flex h-[92px] w-[92px] items-center justify-center rounded-2xl bg-gray-100 text-xl font-semibold text-gray-500 sm:h-[88px] sm:w-[88px]">
               {initials || "N/A"}
             </div>
           )}
@@ -233,7 +243,7 @@ export function KycReviewSummary({
 
       <div>
         <SectionTitle title="Personal Information" />
-        <div className="mt-4 grid w-full grid-cols-1 gap-x-12 gap-y-[32px] sm:grid-cols-2">
+        <div className="mt-4 grid w-full grid-cols-2 gap-x-6 gap-y-6 sm:gap-x-12 sm:gap-y-[32px]">
           <ReviewField label="Full Name" value={kyc?.legalName} />
           <ReviewField label="Gender" value={formatReviewValue(kyc?.gender, true)} />
           <ReviewField
@@ -248,7 +258,7 @@ export function KycReviewSummary({
         <SectionTitle title="Document Details" />
         <div className="mt-4 flex flex-col gap-5">
           <ReviewField label="Document Type" value={formatReviewValue(kyc?.documentType, true)} />
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
             <DocumentPreview label="Front Image" src={kyc?.frontImage} />
             <DocumentPreview label="Back Image" src={kyc?.backImage} />
           </div>
@@ -256,7 +266,7 @@ export function KycReviewSummary({
       </div>
 
       {showActions && (
-        <div className="flex flex-col-reverse gap-3 border-t border-gray-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-5">
           <MyButton
             name="Edit Details"
             htmlType="button"
@@ -287,8 +297,8 @@ function SectionTitle({ title }: { title: string }) {
 function ReviewField({ label, value }: { label: string; value?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-sm text-[#6B7280]">{label}</span>
-      <span className="text-base font-medium">{value || "N/A"}</span>
+      <span className="text-[13px] text-[#6B7280] sm:text-sm">{label}</span>
+      <span className="text-sm font-medium sm:text-base">{value || "N/A"}</span>
     </div>
   );
 }
@@ -296,9 +306,9 @@ function ReviewField({ label, value }: { label: string; value?: string }) {
 function DocumentPreview({ label, src }: { label: string; src?: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm text-[#6B7280]">{label}</span>
+      <span className="text-[13px] text-[#6B7280] sm:text-sm">{label}</span>
       {src ? (
-        <div className="h-[200px] w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50">
+        <div className="h-[132px] w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 sm:h-[200px]">
           <ViewFile
             name={[src]}
             canPreview
@@ -307,7 +317,7 @@ function DocumentPreview({ label, src }: { label: string; src?: string }) {
           />
         </div>
       ) : (
-        <div className="flex h-[200px] w-full items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400">
+        <div className="flex h-[132px] w-full items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400 sm:h-[200px]">
           N/A
         </div>
       )}
@@ -318,6 +328,15 @@ function DocumentPreview({ label, src }: { label: string; src?: string }) {
 function formatReviewValue(value?: string, uppercase = false) {
   if (!value) return undefined;
   return uppercase ? value.toUpperCase() : value;
+}
+
+function getRemarkItems(remarks?: string) {
+  return (
+    remarks
+      ?.split(/\r?\n/)
+      .map((line) => line.replace(/^(\d+[\).\s-]*|[-*•]\s*)/, "").trim())
+      .filter(Boolean) ?? []
+  );
 }
 
 function getInitials(name = "") {
