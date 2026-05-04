@@ -27,6 +27,7 @@ import { useNavigate } from "react-router-dom";
 import { useAppContext, KycContext } from "context";
 import { Api } from "services";
 import moment from "moment";
+import dayjs from "dayjs";
 import { useLocation } from "react-router-dom";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
@@ -35,6 +36,14 @@ import type { SVGProps } from "react";
 
 type KycFlowStep = "phone" | "otp" | "form" | "review";
 const OTP_COUNTDOWN_SECONDS = 2 * 60 + 45;
+
+const getKycDobDefaultPickerValue = () => {
+  const today = dayjs();
+  const year2010SameMonth = today.year(2010).date(1);
+  const safeDay = Math.min(today.date(), year2010SameMonth.daysInMonth());
+
+  return year2010SameMonth.date(safeDay);
+};
 
 const kycFormKey = (uid: string) => `kycFormValues:${uid}`;
 const kycOtpKey = (uid: string) => `kycOtpSentAt:${uid}`;
@@ -576,6 +585,7 @@ function EditKYC() {
   const showReview = kycFlowStep === "review";
   const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
   const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("BS");
+  const dobDefaultPickerValue = useMemo(() => getKycDobDefaultPickerValue(), []);
   const validationSchema = useMemo(
     () => KYCFormik.validationSchema(showOtpVerification),
     [showOtpVerification]
@@ -835,6 +845,7 @@ function EditKYC() {
                       inputType="date"
                       calendarType={dobCalendar}
                       label=""
+                      defaultPickerValue={dobDefaultPickerValue}
                       maxDate={moment().subtract(16, "year").toISOString()}
                       isRequired
                       allowClear

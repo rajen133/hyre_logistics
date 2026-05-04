@@ -188,7 +188,7 @@ export function KycReviewSummary({
   const badgeColor =
     {
       VERIFIED: "bg-green-100 text-green-600",
-      PENDING: "bg-yellow-100 text-yellow-700",
+      PENDING: "bg-[#FFF3D6] text-[#8E4B10]",
       FAILED: "bg-red-100 text-red-600",
       REJECTED: "bg-red-100 text-red-600",
     }[kyc?.status as "VERIFIED" | "PENDING" | "FAILED" | "REJECTED"] ?? "bg-gray-100 text-gray-600";

@@ -53,15 +53,9 @@ const formatNepaliDateValue = (value?: string) => {
   return parseDateLocal(value).format("YYYY-MM-DD");
 };
 
-const getDefaultDobPickerDate = () => {
-  const today = dayjs();
-  const year2010SameMonth = today.year(2010).date(1);
-  const safeDay = Math.min(today.date(), year2010SameMonth.daysInMonth());
-
-  return year2010SameMonth.date(safeDay);
+const getDefaultPickerDate = () => {
+  return dayjs();
 };
-
-const BS_DOB_MAX_DATE = "2067-01-17";
 
 // Minimal AD→BS conversion (mirrors the library's internal bsToAd in reverse)
 const BS_DATA: Record<number, number[]> = {
@@ -247,9 +241,12 @@ function MyInput({
           const adValue = field?.value || "";
           const bsValue = adValue ? adToBsDate(adValue) : null;
           const canSeedDefaultDate = Boolean(bsValue);
-          const defaultDate = bsValue ?? BS_DOB_MAX_DATE;
+          const currentBsDate = adToBsDate(dayjs().format("YYYY-MM-DD"));
+          const maxAdDate = props?.maxDate ? dayjs(props.maxDate).format("YYYY-MM-DD") : "";
+          const bsMaxDate = maxAdDate ? adToBsDate(maxAdDate) : currentBsDate;
+          const defaultDate = bsValue ?? bsMaxDate ?? currentBsDate;
           const minDate = formatNepaliDateValue(props?.minDate);
-          const maxDate = BS_DOB_MAX_DATE;
+          const maxDate = bsMaxDate ?? currentBsDate;
           // Track whether the picker has mounted so we ignore the automatic
           // onChange fired on componentDidMount (which would overwrite the value)
 
@@ -262,7 +259,7 @@ function MyInput({
                 dateFormat="YYYY-MM-DD"
                 language="en"
                 theme="default"
-                placeholder={props?.placeholder ?? "Select date"}
+                placeholder={props?.placeholder ?? "YYYY-MM-DD"}
                 defaultDate={defaultDate}
                 hideDefaultValue={!canSeedDefaultDate}
                 minDate={minDate}
@@ -294,8 +291,11 @@ function MyInput({
             size={inputSize}
             variant={variant}
             className={"bg-transparent"}
+            placeholder={props?.placeholder ?? "YYYY-MM-DD"}
             value={field?.value ? dayjs(field.value) : null}
-            defaultPickerValue={!field?.value ? getDefaultDobPickerDate() : undefined}
+            defaultPickerValue={
+              !field?.value ? props?.defaultPickerValue ?? getDefaultPickerDate() : undefined
+            }
             showTime={props?.showTime}
             format={typeof props?.showTime === "object" ? "YYYY-MM-DD HH:mm" : undefined}
             onChange={(date, dateString) => {

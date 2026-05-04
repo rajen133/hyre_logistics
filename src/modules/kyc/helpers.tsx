@@ -104,6 +104,6 @@ export const KYC_MESSAGE: Record<
   PENDING: {
     title: "KYC under review",
     description: "Your KYC is under review and notify you once process is complete.",
-    color: "#FFC107",
+    color: "#8E4B10",
   },
 };
