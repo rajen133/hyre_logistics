@@ -16,8 +16,14 @@ const EditOrderForm = ({
 }) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
 
-  const { courierCountry, getCourierCountryHandler, getDeliveryTypeHandler, deliveryTypes } =
-    useApiManager();
+  const {
+    courierCountry,
+    getCourierCountryHandler,
+    getDeliveryTypeHandler,
+    deliveryTypes,
+    carriers,
+    getCarriersHandler,
+  } = useApiManager();
   const shouldShowDeliveryType = !onlyCountry;
 
   const SourceCountry = useMemo(() => {
@@ -41,6 +47,7 @@ const EditOrderForm = ({
 
   useEffect(() => {
     getCourierCountryHandler();
+    getCarriersHandler();
   }, []);
 
   useEffect(() => {
@@ -87,7 +94,14 @@ const EditOrderForm = ({
           name="serviceProvider"
         />
 
-        <MyInput inputSize="middle" placeholder="Enter carrier" label="Carrier" name="carrier" />
+        <MyInput
+          inputSize="large"
+          inputType="select"
+          label="Carrier"
+          name="carrier"
+          placeholder="Select or type carrier"
+          options={carriers?.docs?.map((c) => ({ value: c.name, label: c.name }))}
+        />
 
         <MyInput
           allowClear={false}

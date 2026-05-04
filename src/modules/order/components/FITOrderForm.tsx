@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   FITReceiptDetails,
   InvoiceForm,
@@ -13,9 +13,11 @@ import { MyButton, MyInput } from "components";
 import { useFormikContext } from "formik";
 import { IOrder } from "interfaces";
 import { getEditableFields } from "../helpers";
+import { useApiManager } from "hooks";
 
 function FitOrderForm() {
   const { errors, values } = useFormikContext<IOrder>();
+  const { carriers, getCarriersHandler } = useApiManager();
   const isConsigneeValid = !errors?.consignee;
   const isShipperValid = !errors?.shipper;
   const uploadedDocumentCount = (values?.media || []).reduce((count, item) => {
@@ -39,6 +41,10 @@ function FitOrderForm() {
     isShipperEditable = true;
     isConsigneeEditable = true;
   }
+
+  useEffect(() => {
+    getCarriersHandler();
+  }, []);
 
   return (
     <div className={"grid grid-cols-3 gap-5 h-full w-full overflow-scroll "}>
@@ -84,10 +90,12 @@ function FitOrderForm() {
               name={"serviceProvider"}
             />
             <MyInput
-              inputSize={"large"}
-              placeholder={"Enter carrier"}
-              label={"Carrier"}
-              name={"carrier"}
+              inputSize="large"
+              inputType="select"
+              label="Carrier"
+              name="carrier"
+              placeholder="Select or type carrier"
+              options={carriers?.docs?.map((c) => ({ value: c.name, label: c.name }))}
             />
             <div className={"pt-8"}>
               <MyInput inputType={"checkbox"} label={"Is DOX?"} name={"isDox"} />
