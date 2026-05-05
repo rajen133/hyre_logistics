@@ -81,10 +81,29 @@ const TimelineComponent = ({
     return timelineEntries.find((item) => item?.isActive !== false)?._id;
   }, [timelineEntries]);
 
+  const visiblePackageNextCTA = useMemo(() => {
+    const nextCTA = [...(packageNextCTA ?? [])];
+
+    if (details?.status === PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE) {
+      const rejectCTA = nextCTA.find(
+        (item) => item?.status === PackageStatusEnum.REJECTED_HYRE
+      ) ?? {
+        description: "",
+        label: "Reject Shipment",
+        order: Number.MAX_SAFE_INTEGER,
+        status: PackageStatusEnum.REJECTED_HYRE,
+      };
+
+      return [{ ...rejectCTA, label: "Reject Shipment" }];
+    }
+
+    return nextCTA.sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0));
+  }, [details?.status, packageNextCTA]);
+
   const ctaDetails = useMemo(() => {
     if (!selectedAction) return;
-    return packageNextCTA?.find((e) => e?.status === selectedAction);
-  }, [selectedAction, packageNextCTA]);
+    return visiblePackageNextCTA?.find((e) => e?.status === selectedAction);
+  }, [selectedAction, visiblePackageNextCTA]);
 
   const onConfirm = async (values: any) => {
     await processOrderAction(
@@ -110,7 +129,7 @@ const TimelineComponent = ({
       </span>
 
       <div className="flex w-full gap-3 overflow-x-auto pb-1 hide-scrollbar">
-        {packageNextCTA?.map((e, key) => {
+        {visiblePackageNextCTA?.map((e, key) => {
           const isCancelType =
             e?.label.toLowerCase().includes("cancel") || e?.label.toLowerCase().includes("reject");
 
