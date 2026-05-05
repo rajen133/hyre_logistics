@@ -295,13 +295,9 @@ function EditCourierRateForm({
       return;
     }
     const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
-    const parsedSelectedDeliveryIndex = parseIndex(
-      selectedDeliveryIndex || "",
-      deliveryList?.length || 0
-    );
     const parsedDeliveryIndex = resolveDeliveryIndex(deliveryParam, deliveryList || []);
     if (parsedDeliveryIndex !== null) {
-      if (selectedDeliveryIndex !== String(parsedDeliveryIndex)) {
+      if (!selectedDeliveryIndex) {
         setDeliveryIndex(String(parsedDeliveryIndex));
       }
       setIsDeliveryInitialized(true);
@@ -314,11 +310,6 @@ function EditCourierRateForm({
       updateSearchParams({
         delivery: selectedDeliveryIndex || null,
       });
-      setIsDeliveryInitialized(true);
-      return;
-    }
-    if (parsedSelectedDeliveryIndex === null && selectedDeliveryIndex !== "") {
-      setDeliveryIndex(deliveryList?.length > 0 ? "0" : "");
       setIsDeliveryInitialized(true);
       return;
     }
