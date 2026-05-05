@@ -46,6 +46,7 @@ export const KYCFormik = {
       displayPicture: values?.displayPicture || "",
       gender: values?.gender || GenderEnum.MALE,
       dateOfBirth: normalizeDateValue(values?.dateOfBirth),
+      dateOfBirthBS: values?.dateOfBirthBS || "",
       documentNumber: values?.documentNumber || "",
       documentType: values?.documentType || KycDocumentTypeEnum.CITIZENSHIP,
       frontImage: values?.frontImage || "",

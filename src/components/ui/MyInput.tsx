@@ -1,5 +1,6 @@
 import React from "react";
 import { Input, DatePicker, Select, Radio, Checkbox, Switch } from "antd";
+import { CalendarOutlined, CloseCircleFilled } from "@ant-design/icons";
 import { useField, useFormikContext } from "formik";
 import { IInput } from "./ui.interface";
 import moment from "moment";
@@ -9,6 +10,8 @@ import { CountryType, LoadWalletServiceProvider } from "interfaces";
 import { CountryPhoneCodes } from "utils";
 import NepaliDatePicker from "@sbmdkl/nepali-datepicker-reactjs";
 import "@sbmdkl/nepali-datepicker-reactjs/dist/index.css";
+
+const NepaliDatePickerAny = NepaliDatePicker as any;
 
 const ALLOWED_KEYS = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
 const MAX_NUMBER_VALUE = 1000000;
@@ -129,7 +132,7 @@ const BS_DATA: Record<number, number[]> = {
   2067: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
 };
 
-function adToBsDate(adDateStr: string): string | null {
+export function adToBsDate(adDateStr: string): string | null {
   try {
     // Parse as local time to avoid UTC-shift
     const parsed = parseDateLocal(adDateStr);
@@ -158,6 +161,41 @@ function adToBsDate(adDateStr: string): string | null {
   }
 }
 
+export function bsToAdDate(bsDateStr: string): string | null {
+  try {
+    const [yearStr, monthStr, dayStr] = bsDateStr.split("-");
+    const year = Number(yearStr);
+    const month = Number(monthStr);
+    const day = Number(dayStr);
+
+    if (!year || !month || !day || !BS_DATA[year]) return null;
+
+    let daysDiff = 0;
+    for (let i = 2000; i <= year; i++) {
+      if (i === year) {
+        for (let j = 1; j < month; j++) {
+          daysDiff += BS_DATA[i][j - 1];
+        }
+        daysDiff += day - 1;
+      } else {
+        for (let j = 0; j < 12; j++) {
+          daysDiff += BS_DATA[i][j];
+        }
+      }
+    }
+
+    const result = new Date("1943-04-14T00:00:00.000Z");
+    result.setUTCDate(result.getUTCDate() + daysDiff);
+
+    const yearOut = result.getUTCFullYear();
+    const monthOut = String(result.getUTCMonth() + 1).padStart(2, "0");
+    const dayOut = String(result.getUTCDate()).padStart(2, "0");
+    return `${yearOut}-${monthOut}-${dayOut}`;
+  } catch {
+    return null;
+  }
+}
+
 const normalizePhoneInputValue = (value?: string, country: CountryType = CountryType.NEPAL) => {
   if (!value) return "";
 
@@ -179,6 +217,149 @@ const normalizePhoneInputValue = (value?: string, country: CountryType = Country
 
   return compactValue.startsWith("+") ? compactValue.slice(1) : compactValue;
 };
+
+type MyInputWithBSProps = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  allowClear?: boolean;
+  status?: "error" | "warning";
+  size?: "small" | "middle" | "large";
+  variant?: "borderless" | "outlined" | "filled" | "underlined";
+  minDate?: string;
+  maxDate?: string;
+  defaultDate: string;
+};
+
+function MyInputWithBS({
+  onChange,
+  value,
+  placeholder,
+  allowClear = true,
+  status,
+  size,
+  variant,
+  minDate,
+  maxDate,
+  defaultDate,
+}: MyInputWithBSProps) {
+  const [isCalendarVisible, setIsCalendarVisible] = React.useState(false);
+  const bsCalendarRef = React.useRef<any>(null);
+  const bsPickerMountedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    bsPickerMountedRef.current = false;
+  }, [defaultDate]);
+
+  const handleInputClick = () => {
+    if (!isCalendarVisible) {
+      openCalendar();
+    }
+  };
+
+  const handleClear = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    onChange("");
+    setIsCalendarVisible(false);
+  };
+
+  const handleDateChange = (bsDate?: string) => {
+    if (bsDate) {
+      onChange(bsDate);
+    }
+    setIsCalendarVisible(false);
+  };
+
+  const openCalendar = () => {
+    bsPickerMountedRef.current = false;
+    setIsCalendarVisible(true);
+    window.requestAnimationFrame(() => {
+      bsCalendarRef.current?.setState?.({ showCalendar: true });
+    });
+  };
+
+  return (
+    <div className="nepali-date-picker-wrapper relative">
+      <Input
+        value={value}
+        allowClear={false}
+        status={status}
+        size={size}
+        variant={variant}
+        className="bg-transparent"
+        placeholder={placeholder ?? "YYYY-MM-DD"}
+        inputMode="numeric"
+        onClick={handleInputClick}
+        suffix={
+          <span className="flex items-center gap-1">
+            {allowClear && value && (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={handleClear}
+                className="flex items-center text-[#00000040] transition hover:text-[#00000073]"
+                aria-label="Clear date"
+              >
+                <CloseCircleFilled />
+              </button>
+            )}
+            <button
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.stopPropagation();
+                openCalendar();
+              }}
+              className="text-[#64748B] transition hover:text-[#334155]"
+              aria-label="Open BS calendar"
+            >
+              <CalendarOutlined />
+            </button>
+          </span>
+        }
+        onKeyDown={(e) => {
+          const allowedKeys = ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"];
+          if (e.ctrlKey || e.metaKey) return;
+          if (allowedKeys.includes(e.key)) return;
+          if (/^[0-9]$/.test(e.key) || e.key === "-") return;
+          e.preventDefault();
+        }}
+        onChange={(e) => {
+          const nextValue = e.target.value.replace(/[^0-9-]/g, "").slice(0, 10);
+          onChange(nextValue);
+          if (isCalendarVisible) {
+            setIsCalendarVisible(false);
+          }
+        }}
+      />
+
+      {isCalendarVisible && (
+        <NepaliDatePickerAny
+          ref={bsCalendarRef}
+          key={defaultDate}
+          className="w-full absolute inset-0 opacity-0 pointer-events-none"
+          style={{ width: "100%" }}
+          dateFormat="YYYY-MM-DD"
+          language="en"
+          theme="default"
+          placeholder={placeholder ?? "YYYY-MM-DD"}
+          defaultDate={defaultDate}
+          hideDefaultValue={!Boolean(value)}
+          minDate={minDate}
+          maxDate={maxDate}
+          onChange={({ bsDate }: { bsDate?: string }) => {
+            if (Boolean(value) && !bsPickerMountedRef.current) {
+              bsPickerMountedRef.current = true;
+              return;
+            }
+            bsPickerMountedRef.current = true;
+            handleDateChange(bsDate || "");
+          }}
+        />
+      )}
+    </div>
+  );
+}
 
 function MyInput({
   isRequired,
@@ -203,11 +384,6 @@ function MyInput({
   const variant = props.variant ? props?.variant : "outlined";
   const { isSmScreen } = useScreenSize();
   const calendarType = props?.calendarType ?? "AD";
-  const bsPickerMountedRef = React.useRef(false);
-
-  React.useEffect(() => {
-    bsPickerMountedRef.current = false;
-  }, [calendarType]);
 
   const handleChange = (value: any) => {
     helpers.setTouched(true);
@@ -238,42 +414,27 @@ function MyInput({
     switch (inputType) {
       case "date":
         if (calendarType === "BS") {
-          const adValue = field?.value || "";
-          const bsValue = adValue ? adToBsDate(adValue) : null;
-          const canSeedDefaultDate = Boolean(bsValue);
-          const currentBsDate = adToBsDate(dayjs().format("YYYY-MM-DD"));
+          const bsValue = typeof field?.value === "string" ? field.value : "";
+          const currentBsDate = adToBsDate(dayjs().format("YYYY-MM-DD")) || "";
           const maxAdDate = props?.maxDate ? dayjs(props.maxDate).format("YYYY-MM-DD") : "";
           const bsMaxDate = maxAdDate ? adToBsDate(maxAdDate) : currentBsDate;
-          const defaultDate = bsValue ?? bsMaxDate ?? currentBsDate;
+          const defaultDate = bsValue && bsToAdDate(bsValue) ? bsValue : bsMaxDate || currentBsDate;
           const minDate = formatNepaliDateValue(props?.minDate);
           const maxDate = bsMaxDate ?? currentBsDate;
-          // Track whether the picker has mounted so we ignore the automatic
-          // onChange fired on componentDidMount (which would overwrite the value)
 
           return (
-            <div className="nepali-date-picker-wrapper">
-              <NepaliDatePicker
-                key={defaultDate}
-                className="w-full"
-                style={{ width: "100%" }}
-                dateFormat="YYYY-MM-DD"
-                language="en"
-                theme="default"
-                placeholder={props?.placeholder ?? "YYYY-MM-DD"}
-                defaultDate={defaultDate}
-                hideDefaultValue={!canSeedDefaultDate}
-                minDate={minDate}
-                maxDate={maxDate}
-                onChange={({ adDate }) => {
-                  if (canSeedDefaultDate && !bsPickerMountedRef.current) {
-                    bsPickerMountedRef.current = true;
-                    return;
-                  }
-                  bsPickerMountedRef.current = true;
-                  handleChange(adDate ? formatFormikDateValue(adDate) : "");
-                }}
-              />
-            </div>
+            <MyInputWithBS
+              value={bsValue}
+              onChange={handleChange}
+              placeholder={props?.placeholder}
+              allowClear={allowClear}
+              status={inputStatus}
+              size={inputSize}
+              variant={variant}
+              minDate={minDate}
+              maxDate={maxDate}
+              defaultDate={defaultDate}
+            />
           );
         }
 

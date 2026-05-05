@@ -25,6 +25,7 @@ type IKycFormBaseValues = Partial<
     | "displayPicture"
     | "gender"
     | "dateOfBirth"
+    | "dateOfBirthBS"
     | "documentType"
     | "documentNumber"
     | "frontImage"
@@ -38,12 +39,13 @@ type IKycFormBaseValues = Partial<
 
 export type IKycFormValues = Omit<
   IKycFormBaseValues,
-  "dateOfBirth" | "issuedDate" | "expiryDate"
+  "dateOfBirth" | "issuedDate" | "expiryDate" | "dateOfBirthBS"
 > & {
   otp: string;
   dateOfBirth: string;
   issuedDate: string;
   expiryDate: string;
+  dateOfBirthBS: string;
 };
 
 export interface IKyc extends IAuditMetadata {
@@ -58,6 +60,7 @@ export interface IKyc extends IAuditMetadata {
   customerID?: string;
   gender: GenderEnum;
   dateOfBirth: Date;
+  dateOfBirthBS: string;
   documentType: KycDocumentTypeEnum;
   frontImage: string;
   backImage: string;

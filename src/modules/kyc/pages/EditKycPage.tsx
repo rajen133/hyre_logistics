@@ -28,6 +28,8 @@ import { useAppContext, KycContext } from "context";
 import { Api } from "services";
 import moment from "moment";
 import dayjs from "dayjs";
+import * as yup from "yup";
+import { adToBsDate, bsToAdDate } from "../../../components/ui/MyInput";
 import { useLocation } from "react-router-dom";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
@@ -509,7 +511,30 @@ function DobCalendarToggle({
   value: "AD" | "BS";
   onChange: (value: "AD" | "BS") => void;
 }) {
+  const { values, setFieldValue } = useFormikContext<
+    IKycFormValues & { dateOfBirthBS?: string | null }
+  >();
   const options: Array<"AD" | "BS"> = ["BS", "AD"];
+
+  const handleChange = async (nextValue: "AD" | "BS") => {
+    if (nextValue === value) return;
+
+    if (nextValue === "BS") {
+      await setFieldValue(
+        "dateOfBirthBS",
+        adToBsDate(values?.dateOfBirth || "") || values?.dateOfBirthBS || ""
+      );
+      await setFieldValue("dateOfBirth", null);
+    } else {
+      await setFieldValue(
+        "dateOfBirth",
+        bsToAdDate(values?.dateOfBirthBS || "") || values?.dateOfBirth || ""
+      );
+      await setFieldValue("dateOfBirthBS", null);
+    }
+
+    onChange(nextValue);
+  };
 
   return (
     <div className="flex items-center">
@@ -520,7 +545,9 @@ function DobCalendarToggle({
             <button
               key={option}
               type="button"
-              onClick={() => onChange(option)}
+              onClick={() => {
+                void handleChange(option);
+              }}
               className={`flex h-[14px] w-6 items-center justify-center rounded p-1 text-xs leading-none transition-colors ${
                 selected
                   ? "bg-white text-[#111827] shadow-[0px_1px_2px_rgba(0,0,0,0.08)]"
@@ -586,10 +613,20 @@ function EditKYC() {
   const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
   const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("BS");
   const dobDefaultPickerValue = useMemo(() => getKycDobDefaultPickerValue(), []);
-  const validationSchema = useMemo(
-    () => KYCFormik.validationSchema(showOtpVerification),
-    [showOtpVerification]
-  );
+  const validationSchema = useMemo(() => {
+    const schema = KYCFormik.validationSchema(showOtpVerification);
+    return schema.shape({
+      dateOfBirth:
+        dobCalendar === "AD" ? yup.string().required(" ") : yup.string().notRequired().nullable(),
+      dateOfBirthBS:
+        dobCalendar === "BS"
+          ? yup
+              .string()
+              .required(" ")
+              .test("valid-bs-date", " ", (value) => !value || bsToAdDate(value) !== null)
+          : yup.string().notRequired().nullable(),
+    });
+  }, [dobCalendar, showOtpVerification]);
   const stepLabelBaseClass = "text-sm font-medium leading-none";
   const stepLabelActiveClass = "text-[#2563EB] font-semibold";
   const stepLabelInactiveClass = "text-[#94A3B8] font-medium";
@@ -600,8 +637,18 @@ function EditKYC() {
       isAdmin ? kycContext.details : isSubmitted ? kycContext.myKyc : undefined
     );
     const saved = savedFormValues.current;
-    if (!saved) return base;
-    return { ...base, ...saved, otp: "" };
+    if (!saved)
+      return {
+        ...base,
+        dateOfBirthBS: adToBsDate(base.dateOfBirth) || "",
+      };
+    return {
+      ...base,
+      ...saved,
+      otp: "",
+      dateOfBirthBS:
+        saved.dateOfBirthBS ?? (adToBsDate(saved.dateOfBirth || base.dateOfBirth) || ""),
+    };
   }, [isAdmin, isSubmitted, kycContext.details, kycContext.myKyc]);
 
   useEffect(() => {
@@ -633,10 +680,15 @@ function EditKYC() {
   }, [showOtpVerification, otpCountdownSeconds]);
 
   const submitKyc = async (values: IKycFormValues) => {
-    const { otp, ...valuesWithoutOtp } = values;
-    const dateOfBirth = valuesWithoutOtp.dateOfBirth
-      ? new Date(`${valuesWithoutOtp.dateOfBirth.slice(0, 10)}T12:00:00.000Z`).toISOString()
-      : valuesWithoutOtp.dateOfBirth;
+    const { otp, dateOfBirthBS, ...valuesWithoutOtp } = values;
+    const convertedBsDate = dateOfBirthBS ? bsToAdDate(dateOfBirthBS) : null;
+    const dateOfBirth = dateOfBirthBS
+      ? convertedBsDate
+        ? new Date(`${convertedBsDate.slice(0, 10)}T12:00:00.000Z`).toISOString()
+        : ""
+      : valuesWithoutOtp.dateOfBirth
+        ? new Date(`${valuesWithoutOtp.dateOfBirth.slice(0, 10)}T12:00:00.000Z`).toISOString()
+        : "";
     const payload = editId
       ? { ...valuesWithoutOtp, dateOfBirth, _id: editId }
       : { ...valuesWithoutOtp, dateOfBirth };
@@ -840,16 +892,29 @@ function EditKYC() {
                       </span>
                       <DobCalendarToggle value={dobCalendar} onChange={setDobCalendar} />
                     </div>
-                    <MyInput
-                      name="dateOfBirth"
-                      inputType="date"
-                      calendarType={dobCalendar}
-                      label=""
-                      defaultPickerValue={dobDefaultPickerValue}
-                      maxDate={moment().subtract(16, "year").toISOString()}
-                      isRequired
-                      allowClear
-                    />
+                    {dobCalendar === "AD" ? (
+                      <MyInput
+                        name="dateOfBirth"
+                        inputType="date"
+                        calendarType="AD"
+                        label=""
+                        defaultPickerValue={dobDefaultPickerValue}
+                        maxDate={moment().subtract(16, "year").toISOString()}
+                        isRequired
+                        allowClear
+                      />
+                    ) : (
+                      <MyInput
+                        name="dateOfBirthBS"
+                        inputType="date"
+                        calendarType="BS"
+                        label=""
+                        defaultPickerValue={dobDefaultPickerValue}
+                        maxDate={moment().subtract(16, "year").toISOString()}
+                        isRequired
+                        allowClear
+                      />
+                    )}
                   </div>
                   <div className="-mt-3 text-xs text-gray-400">
                     You must be at least 16 years old.
