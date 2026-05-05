@@ -9,6 +9,55 @@ export const PageLinks = {
   setup: {
     setting: "/setup/settings",
     auditLog: "/setup/audit-log",
+    roles: "/setup/roles",
+    roleCreate: (params?: {
+      service?: string;
+      scope?: string;
+      vendorID?: string;
+      returnUrl?: string;
+    }) => {
+      const query = new URLSearchParams();
+      if (params?.service) query.set("service", params.service);
+      if (params?.scope) query.set("scope", params.scope);
+      if (params?.vendorID) query.set("vendorID", params.vendorID);
+      if (params?.returnUrl) query.set(QueryNames.RETURN_URL, params.returnUrl);
+      const queryString = query.toString();
+      return `/setup/roles/create${queryString ? `?${queryString}` : ""}`;
+    },
+    roleEdit: (
+      id: string,
+      params?: {
+        service?: string;
+        scope?: string;
+        vendorID?: string;
+        returnUrl?: string;
+      }
+    ) => {
+      const query = new URLSearchParams();
+      if (params?.service) query.set("service", params.service);
+      if (params?.scope) query.set("scope", params.scope);
+      if (params?.vendorID) query.set("vendorID", params.vendorID);
+      if (params?.returnUrl) query.set(QueryNames.RETURN_URL, params.returnUrl);
+      const queryString = query.toString();
+      return `/setup/roles/edit/${id}${queryString ? `?${queryString}` : ""}`;
+    },
+    roleDetail: (
+      id: string,
+      params?: {
+        service?: string;
+        scope?: string;
+        vendorID?: string;
+        returnUrl?: string;
+      }
+    ) => {
+      const query = new URLSearchParams();
+      if (params?.service) query.set("service", params.service);
+      if (params?.scope) query.set("scope", params.scope);
+      if (params?.vendorID) query.set("vendorID", params.vendorID);
+      if (params?.returnUrl) query.set(QueryNames.RETURN_URL, params.returnUrl);
+      const queryString = query.toString();
+      return `/setup/roles/view/${id}${queryString ? `?${queryString}` : ""}`;
+    },
     users: "/setup/users",
     create: "/setup/users/create",
     edit: (id: string) => `/setup/users/edit/${id}`,

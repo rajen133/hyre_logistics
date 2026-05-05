@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   MyButton,
   MyTable,
@@ -7,33 +7,58 @@ import {
   MyMoreOption,
   MyConfirm,
 } from "components";
-import { IAdminUser, ITableColumns, AppIconType } from "interfaces";
+import {
+  AccessPolicyEnum,
+  IAdminUser,
+  ITableColumns,
+  AppIconType,
+  QueryNames,
+  UserType,
+} from "interfaces";
 import { UserContext } from "../context";
-import { usePaginationQuery, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 
-import { PageLinks } from "constant";
+import { ApiUrl, PageLinks } from "constant";
 import { useNavigate } from "react-router-dom";
+import { Input } from "antd";
+import { Api } from "services";
 function UserPage() {
-  const { isLoading, lists, getListHandler, deleteHandler } = useContext(UserContext);
+  // eslint-disable-next-line @typescript-eslint/unbound-method
+  const { isLoading, lists, getListHandler } = useContext(UserContext);
   const { isActiveList, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
+  const { putApi } = Api();
+  const { currentRole, isVendor, canAccessRequirement } = useAuthorization();
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const [search, setSearch] = useState("");
+  const canReadUsers = canAccessRequirement(AccessPolicyEnum.USER_MANAGEMENT);
+  const canCreateUser = canAccessRequirement(AccessPolicyEnum.CREATE_USER);
+  const canManageUsers = canAccessRequirement(AccessPolicyEnum.MANAGE_USERS);
+  const canToggleUserActive = canAccessRequirement(AccessPolicyEnum.TOGGLE_USER_ACTIVE);
 
   useEffect(() => {
     resetPagination();
   }, [isActiveList]);
 
   const fetchHandler = async (nextPage = page, nextPageSize = pageSize) => {
+    if (!canReadUsers) return;
+
     await getListHandler({
       toggleStatus: isActiveList ? "on" : "off",
       page: nextPage,
       pageSize: nextPageSize,
       havePagination: true,
+      userType: currentRole || UserType.HYRE,
+      search: search || undefined,
     });
   };
   useEffect(() => {
     void fetchHandler(page, pageSize);
-  }, [isActiveList, page, pageSize]);
+  }, [canReadUsers, currentRole, isActiveList, page, pageSize]);
+
+  const tableData = (lists?.docs || []).filter((record: IAdminUser) =>
+    isActiveList ? record?.isActive !== false : record?.isActive === false
+  );
 
   const TableColumns: ITableColumns<IAdminUser>[] = [
     {
@@ -48,39 +73,74 @@ function UserPage() {
         return record?.customer?.email;
       },
     },
-
+    {
+      title: "Role",
+      render: (_, record) => record?.role?.name || "-",
+    },
     {
       title: "More",
-      render: (_, record) => (
-        <MyMoreOption
-          items={[
-            {
-              label: "Edit",
-              onClick: () => navigate(PageLinks.setup.edit(record?.customer?._id)),
-            },
-            {
-              label: "Delete",
-              onClick: () => {
-                MyConfirm({
-                  title: "Delete user?",
-                  content: "This action cannot be undone.",
-                  okText: "Delete",
-                  cancelText: "Cancel",
-                  okButtonProps: { danger: true },
-                  cancelButtonProps: { type: "default" },
-                  onOk: async () => {
-                    await deleteHandler(record?.customer?._id, {
-                      onSuccess: async () => {
+      render: (_, record) => {
+        if (isVendor && record?.isPrimaryUser) {
+          return <span className="text-sm text-gray-400">Protected</span>;
+        }
+
+        const items = [
+          ...(canManageUsers
+            ? [
+                {
+                  label: "Edit",
+                  onClick: () =>
+                    navigate(
+                      `${PageLinks.setup.edit(record?.customer?._id)}?${
+                        QueryNames.WORKSPACE_ID
+                      }=${record?._id}`,
+                      {
+                        state: { user: record },
+                      }
+                    ),
+                },
+              ]
+            : []),
+          ...(canToggleUserActive
+            ? [
+                {
+                  label: record?.isActive === false ? "Activate" : "Deactivate",
+                  onClick: () => {
+                    MyConfirm({
+                      title: record?.isActive === false ? "Activate user?" : "Deactivate user?",
+                      content:
+                        record?.isActive === false
+                          ? isVendor
+                            ? "This user will regain vendor workspace access."
+                            : "This user will regain Hyre admin access."
+                          : isVendor
+                            ? "This user will no longer be able to access the vendor workspace."
+                            : "This user will no longer be able to access the Hyre admin workspace.",
+                      okText: record?.isActive === false ? "Activate" : "Deactivate",
+                      cancelText: "Cancel",
+                      onOk: async () => {
+                        const nextStatus = record?.isActive === false ? "on" : "off";
+                        const customerId = String(record?.customer?._id ?? "");
+                        const workspaceId = String(record?._id ?? "");
+                        const url =
+                          `${ApiUrl.user.put_toggleVisibility(customerId, nextStatus)}` +
+                          `?workspaceID=${workspaceId}`;
+                        await putApi(url);
                         await fetchHandler(page, pageSize);
                       },
                     });
                   },
-                });
-              },
-            },
-          ]}
-        />
-      ),
+                },
+              ]
+            : []),
+        ];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
+      },
     },
   ];
 
@@ -88,17 +148,29 @@ function UserPage() {
     <PageTemplate
       haveActiveInactiveSwitch
       backLink={getResponsiveBackLink()}
-      title={"Users"}
+      title={isVendor ? "User Management" : "Users"}
       titleRightChildren={
-        <>
-          <MyButton
-            variant={"outlined"}
-            name={"Add"}
-            size={"middle"}
-            onClick={() => navigate(PageLinks.setup.create)}
-            iconType={AppIconType.ADD}
+        <div className="flex items-center gap-3">
+          <Input.Search
+            allowClear
+            value={search}
+            placeholder="Search user"
+            onChange={(event) => setSearch(event.target.value)}
+            onSearch={() => {
+              resetPagination();
+              void fetchHandler(1, pageSize);
+            }}
           />
-        </>
+          {canCreateUser ? (
+            <MyButton
+              variant={"outlined"}
+              name={"Add"}
+              size={"middle"}
+              onClick={() => navigate(PageLinks.setup.create)}
+              iconType={AppIconType.ADD}
+            />
+          ) : null}
+        </div>
       }
     >
       <div className="h-full min-h-0 flex flex-col">
@@ -106,7 +178,7 @@ function UserPage() {
           isLoading={isLoading}
           showSerialNumber
           columns={TableColumns}
-          data={lists?.docs}
+          data={tableData}
           pagination={{
             currentPage: page,
             totalDocs: lists?.totalDocs,

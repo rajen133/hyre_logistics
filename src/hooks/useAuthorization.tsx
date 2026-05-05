@@ -1,5 +1,6 @@
 import { useAppContext } from "context";
-import { UserType } from "interfaces";
+import { AccessPolicyEnum, UserType } from "interfaces";
+import { hasAccessPolicy } from "utils";
 
 function UseAuthorization() {
   const { userDetails } = useAppContext();
@@ -8,20 +9,15 @@ function UseAuthorization() {
   const currentVendorId = userDetails?.vendor?._id;
   const isUser = currentRole === UserType.USER;
   const isAdmin = currentRole === UserType.HYRE;
-  const isVendor = currentRole === UserType.INTERNATIONAL_CARGO_VENDOR;
+  const isVendor =
+    currentRole === UserType.INTERNATIONAL_CARGO_VENDOR ||
+    currentRole === UserType.DOMESTIC_LOGISTIC_VENDOR;
   const kycStatus = userDetails?.kycStatus;
 
   const isDevelopmentMode = import.meta.env.DEV;
 
-  const canAccess = (role: UserType[] | UserType) => {
-    if (role?.length < 1) return true;
-
-    if (typeof role == "string") {
-      return role === userDetails?.userType;
-    } else {
-      return role.some((e) => e === userDetails?.userType);
-    }
-  };
+  const canAccessPolicy = (policy?: AccessPolicyEnum | null) =>
+    hasAccessPolicy(userDetails, policy);
 
   return {
     currentVendorId,
@@ -33,7 +29,9 @@ function UseAuthorization() {
     isAdmin,
     isUser,
     isVendor,
-    canAccess,
+    accessPolicies: userDetails?.accessPolicies ?? {},
+    canAccessPolicy,
+    canAccessRequirement: canAccessPolicy,
   };
 }
 

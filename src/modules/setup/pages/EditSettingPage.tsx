@@ -96,6 +96,25 @@ function EditSettingPage() {
               value={setting?.systemOn}
             />
             <div className={"flex flex-col gap-2"}>
+              <Title label={"SMS Settings"} />
+              <div className={"flex flex-col gap-2"}>
+                <ViewContent
+                  title={"Send Order SMS to Customers"}
+                  description={
+                    "Control SMS notifications sent to customers for order lifecycle events such as Booked, Cancelled, and Delivered."
+                  }
+                  value={setting?.sms?.shallSMSSendToCustomer}
+                />
+                <ViewContent
+                  title={"Send Order SMS to Vendors"}
+                  description={
+                    "Control SMS notifications sent to vendors when a new order is created in the system."
+                  }
+                  value={setting?.sms?.shallSMSSendToVendor}
+                />
+              </div>
+            </div>
+            <div className={"flex flex-col gap-2"}>
               <Title label={"Package Alert & Notification"} />
               <div className={"flex flex-col gap-2"}>
                 <ViewContent
@@ -247,6 +266,39 @@ function EditSettingPage() {
                 contentClassName={"w-auto lg:w-auto"}
                 content={<MyInput inputSize={"large"} name={"systemOn"} inputType={"switch"} />}
               />
+              <div className={"flex flex-col gap-2"}>
+                <Title label={"SMS Settings"} />
+                <div className={"flex flex-col gap-2"}>
+                  <Content
+                    title={"Send Order SMS to Customers"}
+                    description={
+                      "Control SMS notifications sent to customers for order lifecycle events such as Booked, Cancelled, and Delivered."
+                    }
+                    contentClassName={"w-auto lg:w-auto"}
+                    content={
+                      <MyInput
+                        inputSize={"large"}
+                        name={"sms.shallSMSSendToCustomer"}
+                        inputType={"switch"}
+                      />
+                    }
+                  />
+                  <Content
+                    title={"Send Order SMS to Vendors"}
+                    description={
+                      "Control SMS notifications sent to vendors when a new order is created in the system."
+                    }
+                    contentClassName={"w-auto lg:w-auto"}
+                    content={
+                      <MyInput
+                        inputSize={"large"}
+                        name={"sms.shallSMSSendToVendor"}
+                        inputType={"switch"}
+                      />
+                    }
+                  />
+                </div>
+              </div>
               <div className={"flex flex-col gap-2"}>
                 <Title label={"Package Alert & Notification"} />
                 <div className={"flex flex-col gap-2"}>

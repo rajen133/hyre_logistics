@@ -174,17 +174,6 @@ const getAuthSurfaceNamespace = (context: DomainHostContext): string => {
   return context.mode === "vendor" && context.slug ? `vendor_${context.slug}` : context.mode;
 };
 
-const extractWorkspaceId = (payload: {
-  workspace?: string | { _id?: string };
-  workspaceID?: string;
-  workspaceId?: string;
-}): string | undefined => {
-  if (typeof payload.workspace === "string") return payload.workspace;
-  if (payload.workspace && typeof payload.workspace === "object") return payload.workspace._id;
-
-  return payload.workspaceID || payload.workspaceId;
-};
-
 export const getDomainHostContext = (hostname?: string): DomainHostContext => {
   return getForcedHostContext() ?? getHostContextFromHostname(hostname);
 };
@@ -242,32 +231,22 @@ export const getDomainUserTypeValidationError = (
   return null;
 };
 
-export const isWorkspaceAllowedForVendor = (
-  expectedWorkspaceID?: string,
-  actualWorkspaceID?: string
+export const isVendorAllowedForDomain = (
+  expectedVendorId?: string,
+  actualVendorId?: string
 ): boolean => {
-  if (!expectedWorkspaceID || !actualWorkspaceID) return true;
-  return expectedWorkspaceID === actualWorkspaceID;
+  if (!expectedVendorId || !actualVendorId) return true;
+  return expectedVendorId === actualVendorId;
 };
 
-export const getWorkspaceIdFromCurrentProfile = (profile: unknown): string | undefined => {
+export const getVendorIdFromCurrentProfile = (profile: unknown): string | undefined => {
   const payload = (profile ?? {}) as {
-    workspace?: string | { _id?: string };
-    workspaceID?: string;
-    workspaceId?: string;
+    vendor?: { _id?: string } | string;
   };
 
-  return extractWorkspaceId(payload);
-};
-
-export const getWorkspaceIdFromValidateOtp = (otpPayload: unknown): string | undefined => {
-  const payload = (otpPayload ?? {}) as {
-    workspace?: string | { _id?: string };
-    workspaceID?: string;
-    workspaceId?: string;
-  };
-
-  return extractWorkspaceId(payload);
+  if (typeof payload.vendor === "string") return payload.vendor;
+  if (payload.vendor && typeof payload.vendor === "object") return payload.vendor._id;
+  return undefined;
 };
 
 export const resolveVendorDomainSession = async (
@@ -292,7 +271,8 @@ export const resolveVendorDomainSession = async (
 
   const detail: VendorDomainSession = {
     slug: authMode.slug,
-    workspaceID: response.workspaceId,
+    loginSpace: response.loginSpace,
+    vendorId: response.vendorId ?? response.loginSpace,
     vendorName: response.vendorName,
     vendorLogo: response.vendorLogo,
   };

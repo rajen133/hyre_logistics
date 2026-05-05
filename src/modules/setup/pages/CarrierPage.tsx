@@ -2,26 +2,29 @@ import React, { useContext, useEffect, useState } from "react";
 import {
   EmptyMessageComponent,
   MyButton,
-  MyInput,
   MyMoreOption,
   MyTable,
   PageTemplate,
   UserProfileCard,
 } from "components";
 import { PageLinks } from "constant";
-import { AppIconType, CarrierInterface, ITableColumns } from "interfaces";
+import { AccessPolicyEnum, AppIconType, CarrierInterface, ITableColumns } from "interfaces";
 import { CarrierContext } from "../context";
-import { usePaginationQuery, useQueryParams } from "hooks";
+import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
 import { useNavigate } from "react-router-dom";
-import { Form, Formik } from "formik";
 
 function CarrierPage() {
   const { isLoading, lists, getListHandler, toggleVisibility, deleteHandler } =
     useContext(CarrierContext);
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
   const navigate = useNavigate();
+  const { canAccessRequirement } = useAuthorization();
   const [searchValue, setSearchValue] = useState("");
   const { page, pageSize, handlePaginationChange, resetPagination } = usePaginationQuery();
+  const canCreateCarrier = canAccessRequirement(AccessPolicyEnum.CREATE_CARRIER);
+  const canUpdateCarrier = canAccessRequirement(AccessPolicyEnum.UPDATE_CARRIER);
+  const canDeleteCarrier = canAccessRequirement(AccessPolicyEnum.DELETE_CARRIER);
+  const canToggleCarrier = canAccessRequirement(AccessPolicyEnum.TOGGLE_CARRIER_ACTIVE);
 
   useEffect(() => {
     resetPagination();
@@ -57,10 +60,9 @@ function CarrierPage() {
     {
       title: "More",
       render: (value, record) => {
-        return (
-          <MyMoreOption
-            items={[
-              {
+        const items = [
+          canToggleCarrier
+            ? {
                 label: record?.isActive ? "Inactive" : "Active",
                 onClick: async () => {
                   await toggleVisibility(record?._id, record?.isActive ? "off" : "on", {
@@ -69,14 +71,18 @@ function CarrierPage() {
                     },
                   });
                 },
-              },
-              {
+              }
+            : null,
+          canUpdateCarrier
+            ? {
                 label: "Edit",
                 onClick: () => {
                   navigate(PageLinks.carrier.edit(record?._id));
                 },
-              },
-              {
+              }
+            : null,
+          canDeleteCarrier
+            ? {
                 label: "Delete",
                 onClick: async () => {
                   await deleteHandler(record?._id, {
@@ -85,10 +91,15 @@ function CarrierPage() {
                     },
                   });
                 },
-              },
-            ]}
-          />
-        );
+              }
+            : null,
+        ].filter(Boolean) as { label: React.ReactNode; onClick: () => any }[];
+
+        if (!items.length) {
+          return <span className="text-sm text-gray-400">No access</span>;
+        }
+
+        return <MyMoreOption items={items} />;
       },
     },
   ];
@@ -99,13 +110,15 @@ function CarrierPage() {
       title={"Carrier"}
       titleRightChildren={
         <div className={"flex items-center gap-3"}>
-          <MyButton
-            name={"Add"}
-            size={"middle"}
-            variant={"outlined"}
-            onClick={() => navigate(PageLinks.carrier.create)}
-            iconType={AppIconType.ADD}
-          />
+          {canCreateCarrier ? (
+            <MyButton
+              name={"Add"}
+              size={"middle"}
+              variant={"outlined"}
+              onClick={() => navigate(PageLinks.carrier.create)}
+              iconType={AppIconType.ADD}
+            />
+          ) : null}
         </div>
       }
     >

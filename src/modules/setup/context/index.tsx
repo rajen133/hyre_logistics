@@ -9,29 +9,32 @@ import DeliveryLocationContextProvider, {
   DeliveryLocationContext,
 } from "./DeliveryLocationContext";
 import RestrictedGroupContextProvider, { RestrictedGroupContext } from "./RestrictedGroupContext";
+import RoleContextProvider, { RoleContext } from "./RoleContext";
 import { Outlet } from "react-router-dom";
 
 export default function () {
   return (
-    <DeliveryTypeContextProvider>
-      <CouponContextProvider>
-        <BadgeContextProvider>
-          <CarrierContextProvider>
-            <ReferralContextProvider>
-              <UserContextProvider>
-                <CommodityContextProvider>
-                  <DeliveryLocationContextProvider>
-                    <RestrictedGroupContextProvider>
-                      <Outlet />
-                    </RestrictedGroupContextProvider>
-                  </DeliveryLocationContextProvider>
-                </CommodityContextProvider>
-              </UserContextProvider>
-            </ReferralContextProvider>
-          </CarrierContextProvider>
-        </BadgeContextProvider>
-      </CouponContextProvider>
-    </DeliveryTypeContextProvider>
+    <RoleContextProvider>
+      <DeliveryTypeContextProvider>
+        <CouponContextProvider>
+          <BadgeContextProvider>
+            <CarrierContextProvider>
+              <ReferralContextProvider>
+                <UserContextProvider>
+                  <CommodityContextProvider>
+                    <DeliveryLocationContextProvider>
+                      <RestrictedGroupContextProvider>
+                        <Outlet />
+                      </RestrictedGroupContextProvider>
+                    </DeliveryLocationContextProvider>
+                  </CommodityContextProvider>
+                </UserContextProvider>
+              </ReferralContextProvider>
+            </CarrierContextProvider>
+          </BadgeContextProvider>
+        </CouponContextProvider>
+      </DeliveryTypeContextProvider>
+    </RoleContextProvider>
   );
 }
 
@@ -43,6 +46,7 @@ export {
   CarrierContext,
   CouponContext,
   ReferralContext,
+  RoleContext,
   UserContext,
   RestrictedGroupContext,
 };

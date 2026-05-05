@@ -6,7 +6,7 @@ import {
   getAnalyticsRoutePath,
   getAnalyticsRouteTitle,
 } from "services/analytics/context";
-import { HyreAnalyticsEvent, IAnalyticsBaseContext } from "services/analytics/events";
+import { HyreAnalyticsEvent, IAnalyticsBaseContext } from "services/analytics/eventCatalog";
 import { resolveAnalyticsEnvironment, trackHyreAnalyticsEvent } from "services/analytics/tracker";
 
 export function useAnalytics() {

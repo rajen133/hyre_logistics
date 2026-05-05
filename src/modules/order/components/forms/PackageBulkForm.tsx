@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import { FieldArray, useField, useFormikContext } from "formik";
 import { Select } from "antd";
 
@@ -117,8 +117,15 @@ const VendorCommoditySelect = ({
 const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const {
+    handlers: { getCommodityOptions: fetchCommodityOptions },
     options: { commodity },
   } = useContext(OptionContext);
+
+  useEffect(() => {
+    if (commodity?.length) return;
+    void fetchCommodityOptions();
+  }, [commodity?.length, fetchCommodityOptions]);
+
   const headers = [
     "S.N.",
     "Description",

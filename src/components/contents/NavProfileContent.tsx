@@ -27,19 +27,22 @@ function NavProfileContent({
   const [isEditProfile, setEditProfile] = useState(false);
   const [isInstallModalOpen, setInstallModalOpen] = useState(false);
   const MoreLink = NavLink.filter((e) => !e?.showInMenu);
-  const { canAccess } = useAuthorization();
+  const { canAccessRequirement } = useAuthorization();
   const AccessMoreLink = MoreLink?.filter((e) => {
-    if (!e?.canAccessBy) {
+    if (!e?.accessRequirement) {
       return true;
     }
-    return canAccess(e?.canAccessBy);
+    return canAccessRequirement(e.accessRequirement);
   });
   const isVerified = userDetails?.kycStatus === KycStatusEnum.VERIFIED;
   const fullName = `${userDetails?.name?.first || ""} ${userDetails?.name?.last || ""}`.trim();
-  const isVendor = userDetails?.userType === UserType.INTERNATIONAL_CARGO_VENDOR;
+  const isVendor =
+    userDetails?.userType === UserType.INTERNATIONAL_CARGO_VENDOR ||
+    userDetails?.userType === UserType.DOMESTIC_LOGISTIC_VENDOR;
   const vendorName = userDetails?.vendor?.name?.trim() || "Vendor";
   const personalName = fullName || "User";
   const primaryName = isVendor ? vendorName : personalName;
+  const roleLabel = userDetails?.role?.name?.trim() || "";
   const handleInstallApp = useCallback(async () => {
     if (!canInstall) return;
     const result = await promptInstall();
@@ -93,6 +96,16 @@ function NavProfileContent({
             </span>
           )}
           <span className={"text-sm text-gray-500"}>{userDetails?.email}</span>
+          {roleLabel && (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <span
+                title={roleLabel}
+                className="max-w-[180px] truncate rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700"
+              >
+                {roleLabel}
+              </span>
+            </div>
+          )}
           <div
             onClick={() => setEditProfile(true)}
             className={"flex cursor-pointer items-center gap-1 text-sm text-blue-600 mt-1"}

@@ -8,14 +8,17 @@ import { IOrder } from "interfaces";
 const EditOrderForm = ({
   onlyCountry,
   hideLabel,
+  isFIT,
 }: {
   onlyCountry?: boolean;
   hideLabel?: boolean;
+  isFIT?: boolean;
 }) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
 
   const { courierCountry, getCourierCountryHandler, getDeliveryTypeHandler, deliveryTypes } =
     useApiManager();
+  const shouldShowDeliveryType = !onlyCountry;
 
   const SourceCountry = useMemo(() => {
     return Object.keys(courierCountry || {});
@@ -41,9 +44,10 @@ const EditOrderForm = ({
   }, []);
 
   useEffect(() => {
+    if (!shouldShowDeliveryType) return;
     if (!(values?.sourceCountry && values?.destinationCountry)) return;
-    getDeliveryTypeHandler(values.sourceCountry, values.destinationCountry);
-  }, [values?.sourceCountry, values?.destinationCountry]);
+    void getDeliveryTypeHandler(values.sourceCountry, values.destinationCountry, { isFIT });
+  }, [isFIT, shouldShowDeliveryType, values?.sourceCountry, values?.destinationCountry]);
 
   return (
     <div className="bg-white p-4 flex flex-col gap-4 rounded-3xl">
@@ -114,7 +118,7 @@ const EditOrderForm = ({
             label: capitalizeFirstLetter(e),
           }))}
         />
-        {!onlyCountry && (
+        {shouldShowDeliveryType && (
           <MyInput
             inputSize={"middle"}
             label={!hideLabel && "Delivery type"}

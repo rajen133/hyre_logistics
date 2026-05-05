@@ -1,4 +1,4 @@
-import { AppIconType, PackageStatusEnum, UserType } from "interfaces";
+import { AccessPolicyEnum, AppIconType, PackageStatusEnum } from "interfaces";
 import type { TableColumnProps } from "antd";
 import * as React from "react";
 
@@ -8,7 +8,7 @@ export interface INavigationItem {
   icon?: AppIconType;
   showInMenu?: boolean; // show in tab; not inside more
   hideFromMenuInSmScreen?: boolean;
-  canAccessBy?: UserType[] | UserType; // User role required for access
+  accessRequirement?: AccessPolicyEnum;
 }
 
 export type ITableColumns<Type> = TableColumnProps<Type>;
@@ -45,6 +45,8 @@ export interface ICallbackResponse {
   workspace?: string | { _id?: string };
   workspaceID?: string;
   workspaceId?: string;
+  loginSpace?: string;
+  vendorId?: string;
   config?: {
     payment_url?: string;
   };
@@ -87,7 +89,7 @@ export interface IContext<TList, TDetails> {
   isLoading?: boolean;
   isDetailsLoading?: boolean;
   getListHandler?(query?: IGetApiQuery): Promise<void>;
-  getDetailsHandler?(id: string | Record<string, string>): Promise<void>;
+  getDetailsHandler?(id: string | Record<string, string>, query?: IGetApiQuery): Promise<void>;
   editHandler?(payload: unknown, cb?: ICallbackFunction): Promise<void>;
   deleteHandler?(id: string, cb?: ICallbackFunction): Promise<void>;
   toggleVisibility?(id: string, visibilityStatus: unknown, cb?: ICallbackFunction): Promise<void>;
@@ -143,5 +145,9 @@ export interface ISetting {
   esewa: {
     productKey: string;
     secretKey: string;
+  };
+  sms: {
+    shallSMSSendToCustomer: boolean;
+    shallSMSSendToVendor: boolean;
   };
 }

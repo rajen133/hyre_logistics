@@ -3,7 +3,7 @@ import {
   IAnalyticsBaseContext,
   AnalyticsEnvironment,
   AnalyticsPaymentProvider,
-} from "./events";
+} from "./eventCatalog";
 import { CountryType } from "interfaces";
 import { hasAnalyticsConsent } from "./privacy";
 import { getAnalyticsRouteTitle, sanitizeAnalyticsRoutePath } from "./context";

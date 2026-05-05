@@ -8,8 +8,8 @@ import {
   ViewCourierRatePage,
 } from "./pages";
 import ContextProvider from "./context";
-import { ParamsNames, UserType } from "interfaces";
-import { AccessComponent } from "components";
+import { AccessPolicyEnum, ParamsNames } from "interfaces";
+import { CanAccessPage } from "components";
 
 function Index() {
   return (
@@ -17,49 +17,49 @@ function Index() {
       <Route
         path={""}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.VENDOR_MANAGEMENT}>
             <VendorPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={"create"}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.VENDOR_MANAGEMENT}>
             <EditVendorPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`edit/:${ParamsNames.ID}`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.VENDOR_MANAGEMENT}>
             <EditVendorPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`courier-rate`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
             <ViewCourierRatePage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`courier-rate/edit`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
             <EditCourierRatePage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
       <Route
         path={`courier-rate/validity-alert`}
         element={
-          <AccessComponent accessBy={[UserType.HYRE]}>
+          <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
             <CourierRateValidityAlertPage />
-          </AccessComponent>
+          </CanAccessPage>
         }
       />
     </Route>
