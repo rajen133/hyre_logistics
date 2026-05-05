@@ -295,9 +295,13 @@ function EditCourierRateForm({
       return;
     }
     const deliveryList = countryList?.[parsedCountryIndex]?.delivery || [];
+    const parsedSelectedDeliveryIndex = parseIndex(
+      selectedDeliveryIndex || "",
+      deliveryList?.length || 0
+    );
     const parsedDeliveryIndex = resolveDeliveryIndex(deliveryParam, deliveryList || []);
     if (parsedDeliveryIndex !== null) {
-      if (!selectedDeliveryIndex) {
+      if (selectedDeliveryIndex !== String(parsedDeliveryIndex)) {
         setDeliveryIndex(String(parsedDeliveryIndex));
       }
       setIsDeliveryInitialized(true);
@@ -310,6 +314,11 @@ function EditCourierRateForm({
       updateSearchParams({
         delivery: selectedDeliveryIndex || null,
       });
+      setIsDeliveryInitialized(true);
+      return;
+    }
+    if (parsedSelectedDeliveryIndex === null && selectedDeliveryIndex !== "") {
+      setDeliveryIndex(deliveryList?.length > 0 ? "0" : "");
       setIsDeliveryInitialized(true);
       return;
     }
@@ -360,6 +369,11 @@ function EditCourierRateForm({
   const selectedCountryDetails = useMemo(() => {
     return countryList?.[selectedCountryIndex] as ICountryShippingRateForm;
   }, [selectedCountryIndex, countryList]);
+  const selectedDeliveryDetails = useMemo(() => {
+    return selectedCountryDetails?.delivery?.[selectedDeliveryIndex] as
+      | ICourierDeliveryRateForm
+      | undefined;
+  }, [selectedCountryDetails?.delivery, selectedDeliveryIndex]);
   const hasNewCountry = useMemo(
     () => values?.country?.some((country) => country?.isNew),
     [values?.country]
@@ -596,7 +610,7 @@ function EditCourierRateForm({
                   />
                 </div>
 
-                {selectedDeliveryIndex !== "" && (
+                {selectedDeliveryIndex !== "" && selectedDeliveryDetails && (
                   <div className="flex flex-col gap-4">
                     {isViewMode ? (
                       <CourierRateViewDetails
