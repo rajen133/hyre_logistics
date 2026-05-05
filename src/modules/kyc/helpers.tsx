@@ -2,12 +2,16 @@ import type { ReactNode } from "react";
 import { GenderEnum, IKyc, IKycFormValues, KycDocumentTypeEnum, KycStatusEnum } from "interfaces";
 import * as yup from "yup";
 
+export type DobCalendar = "AD" | "BS";
+
 export function slugToLabel(slug: string): string {
   return slug
     .replace(/[-_]+/g, " ") // Replace hyphens and underscores with spaces
     .toLowerCase() // Convert the whole string to lowercase
     .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize each word
 }
+
+const kycDobCalendarKey = (uid: string) => `kycDobCalendar:${uid}`;
 
 const normalizeDateValue = (value?: string | Date) => {
   if (!value) return "";
@@ -36,6 +40,26 @@ const otpValidation = yup
   .matches(/^[0-9]+$/, "OTP must contain only numbers (0-9)")
   .length(6, "OTP must be exactly 6 digits");
 
+export function saveKycDobCalendar(uid: string, value: DobCalendar) {
+  sessionStorage.setItem(kycDobCalendarKey(uid), value);
+}
+
+export function loadKycDobCalendar(uid: string): DobCalendar | null {
+  const value = sessionStorage.getItem(kycDobCalendarKey(uid));
+  return value === "AD" || value === "BS" ? value : null;
+}
+
+export function clearKycDobCalendar(uid: string) {
+  sessionStorage.removeItem(kycDobCalendarKey(uid));
+}
+
+export function inferKycDobCalendar(values?: {
+  dateOfBirth?: string | Date | null;
+  dateOfBirthBS?: string | null;
+}) {
+  return values?.dateOfBirthBS && !values?.dateOfBirth ? "BS" : "AD";
+}
+
 export const KYCFormik = {
   initialValue: (values?: Partial<IKyc>): IKycFormValues => {
     return {
@@ -63,6 +87,7 @@ export const KYCFormik = {
       // displayPicture: yup.string().required(" "),
       gender: yup.string().required(" "),
       dateOfBirth: yup.string().required(" "),
+      dateOfBirthBS: yup.string().required(" "),
       documentType: yup.string().required(" "),
       frontImage: yup.string().required(" "),
       backImage: yup.string().required(" "),

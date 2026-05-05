@@ -300,7 +300,7 @@ function MyInputWithBS({
                 className="flex items-center text-[#00000040] transition hover:text-[#00000073]"
                 aria-label="Clear date"
               >
-                <CloseCircleFilled />
+                <CloseCircleFilled className="!w-3.5 !h-3.5" />
               </button>
             )}
             <button

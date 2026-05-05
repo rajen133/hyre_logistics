@@ -2,15 +2,22 @@ import React, { useContext, useEffect, useRef } from "react";
 import { CloseCircleIcon, LoadingAnimation, MyButton, PageTemplate, ViewFile } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
-import { useAuthorization, useQueryParams } from "hooks";
+import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
 import { AppIconType, KycStatusEnum, type ICallbackFunction, type IKyc } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
 import { getPhoneWithCountryCode } from "utils";
 import { Alert } from "antd";
-import { ClockCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
+import { ClockCircleOutlined } from "@ant-design/icons";
 import { Form, Formik } from "formik";
-import { KYCFormik, KYC_MESSAGE } from "../helpers";
+import {
+  KYCFormik,
+  KYC_MESSAGE,
+  clearKycDobCalendar,
+  inferKycDobCalendar,
+  loadKycDobCalendar,
+  type DobCalendar,
+} from "../helpers";
 import moment from "moment";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import { CountryType } from "interfaces";
@@ -22,12 +29,13 @@ type KycReviewSummaryProps = {
   showStatusBadge?: boolean;
   phoneCountry?: CountryType;
   submitLabel?: string;
+  dateOfBirthCalendar?: DobCalendar;
 };
 
 function MyKycPage() {
   const kycContext = useContext(KycContext);
   const { myKyc, isMyKycLoading } = kycContext;
-  const { kycStatus, userDetails } = useAuthorization();
+  const { kycStatus, userDetails, currentUserId } = useAuthorization();
   const { trackKycStatusChanged } = useHyreAnalytics();
   const navigate = useNavigate();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
@@ -60,6 +68,7 @@ function MyKycPage() {
   const { getResponsiveBackLink } = useQueryParams();
   const message = KYC_MESSAGE?.[myKyc?.status];
   const EditIcon = getIconsHandler(AppIconType.EDIT);
+  const { isSmScreen } = useScreenSize();
   const alertIcon =
     myKyc?.status === KycStatusEnum.PENDING ? (
       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FAAD14] !text-white">
@@ -75,17 +84,44 @@ function MyKycPage() {
   const adminRemarkItems = getRemarkItems(myKyc?.adminRemarks);
   const phoneCountry =
     (userDetails as { country?: CountryType } | undefined)?.country ?? CountryType.NEPAL;
+  const storedDobCalendar = currentUserId ? loadKycDobCalendar(currentUserId) : null;
+
+  useEffect(() => {
+    if (isMyKycLoading || !currentUserId || !storedDobCalendar) return;
+    clearKycDobCalendar(currentUserId);
+  }, [currentUserId, isMyKycLoading, storedDobCalendar]);
+
   const onEditDetails = () => {
     navigate(PageLinks.kyc.edit, { state: { openKycForm: true } });
   };
 
   const handleFinalSubmit = async (values: Record<string, unknown>) => {
     if (!myKyc?._id) return;
-    const { otp, ...payloadValues } = values as Record<string, unknown> & { otp?: string };
+    const payloadValues = { ...(values as Record<string, unknown>) };
+    delete payloadValues.otp;
+    const dobCalendar =
+      storedDobCalendar ??
+      inferKycDobCalendar({
+        dateOfBirth:
+          typeof payloadValues.dateOfBirth === "string" ? payloadValues.dateOfBirth : null,
+        dateOfBirthBS:
+          typeof payloadValues.dateOfBirthBS === "string" ? payloadValues.dateOfBirthBS : null,
+      });
+    const normalizedPayload =
+      dobCalendar === "BS"
+        ? {
+            ...payloadValues,
+            dateOfBirth: null,
+            dateOfBirthBS: (payloadValues.dateOfBirthBS as string) || null,
+          }
+        : {
+            ...payloadValues,
+            dateOfBirthBS: null,
+          };
 
     await editHandlerRef.current(
       {
-        ...payloadValues,
+        ...normalizedPayload,
         _id: myKyc._id,
       },
       {
@@ -97,7 +133,7 @@ function MyKycPage() {
   };
 
   return (
-    <PageTemplate backLink={getResponsiveBackLink()} title="My KYC">
+    <PageTemplate backLink={isSmScreen ? undefined : getResponsiveBackLink()} title="My KYC">
       {isMyKycLoading ? (
         <div className="flex items-center justify-center h-full">
           <LoadingAnimation />
@@ -155,6 +191,7 @@ function MyKycPage() {
                   onEditDetails={onEditDetails}
                   showActions={false}
                   showStatusBadge
+                  dateOfBirthCalendar={storedDobCalendar ?? undefined}
                 />
               </Form>
             </Formik>
@@ -165,6 +202,7 @@ function MyKycPage() {
               onEditDetails={onEditDetails}
               showActions={false}
               showStatusBadge
+              dateOfBirthCalendar={storedDobCalendar ?? undefined}
             />
           )}
         </div>
@@ -180,11 +218,19 @@ export function KycReviewSummary({
   showStatusBadge = false,
   phoneCountry,
   submitLabel = "Submit",
+  dateOfBirthCalendar,
 }: KycReviewSummaryProps) {
   const initials = getInitials(kyc?.legalName);
   const phone = kyc?.phone?.trim() || "";
   const displayPhone =
     phone && phoneCountry ? getPhoneWithCountryCode(phone, phoneCountry) : phone || "N/A";
+  const dobCalendar = dateOfBirthCalendar ?? inferKycDobCalendar(kyc);
+  const dobValue =
+    dobCalendar === "BS"
+      ? kyc?.dateOfBirthBS
+      : kyc?.dateOfBirth
+        ? moment(kyc.dateOfBirth).format("YYYY-MM-DD")
+        : undefined;
   const badgeColor =
     {
       VERIFIED: "bg-green-100 text-green-600",
@@ -247,8 +293,8 @@ export function KycReviewSummary({
           <ReviewField label="Full Name" value={kyc?.legalName} />
           <ReviewField label="Gender" value={formatReviewValue(kyc?.gender, true)} />
           <ReviewField
-            label="Date Of Birth (AD)"
-            value={kyc?.dateOfBirth ? moment(kyc.dateOfBirth).format("YYYY-MM-DD") : undefined}
+            label={dobCalendar === "BS" ? "Date Of Birth (BS)" : "Date Of Birth (AD)"}
+            value={dobValue}
           />
           <ReviewField label="Phone Number" value={displayPhone} />
         </div>
@@ -308,16 +354,16 @@ function DocumentPreview({ label, src }: { label: string; src?: string }) {
     <div className="flex flex-col gap-2">
       <span className="text-[13px] text-[#6B7280] sm:text-sm">{label}</span>
       {src ? (
-        <div className="h-[132px] w-full overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 sm:h-[200px]">
+        <div className="h-[132px] w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-50 sm:h-[200px] sm:rounded-2xl">
           <ViewFile
             name={[src]}
             canPreview
             wrapperClassName="h-full w-full"
-            className="h-full w-full rounded-2xl object-cover"
+            className="h-full w-full rounded-lg object-cover sm:rounded-2xl"
           />
         </div>
       ) : (
-        <div className="flex h-[132px] w-full items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400 sm:h-[200px]">
+        <div className="flex h-[132px] w-full items-center justify-center rounded-lg border border-dashed border-gray-200 bg-gray-50 text-sm text-gray-400 sm:h-[200px] sm:rounded-2xl">
           N/A
         </div>
       )}

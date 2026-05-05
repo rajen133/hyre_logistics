@@ -4,7 +4,7 @@ import { ApiUrl, PageLinks } from "constant";
 import { Form, Formik, useField, useFormikContext } from "formik";
 import { KYCFormik, otpValidation, phoneValidation } from "../helpers";
 import { getGenderOptions, getKycDocumentTypeOptions, getPhoneWithCountryCode } from "utils";
-import { useAuthorization, useApiManager, useQueryParams } from "hooks";
+import { useAuthorization, useApiManager, useQueryParams, useScreenSize } from "hooks";
 import {
   AppIconType,
   CountryType,
@@ -29,11 +29,11 @@ import { Api } from "services";
 import moment from "moment";
 import dayjs from "dayjs";
 import * as yup from "yup";
-import { adToBsDate, bsToAdDate } from "../../../components/ui/MyInput";
 import { useLocation } from "react-router-dom";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
 import { KycReviewSummary } from "./MyKycPage";
+import { inferKycDobCalendar, loadKycDobCalendar, saveKycDobCalendar } from "../helpers";
 import type { SVGProps } from "react";
 
 type KycFlowStep = "phone" | "otp" | "form" | "review";
@@ -252,11 +252,11 @@ function OtpVerificationCard({
   const displayPhone = phone ? getPhoneWithCountryCode(phone, phoneCountry) : "";
 
   return (
-    <div className="flex w-full max-w-[520px] flex-col gap-6 overflow-hidden rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-4 text-left">
+    <div className="flex w-full max-w-full flex-col gap-4 overflow-hidden rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-4 text-left sm:max-w-[520px] sm:gap-6">
       <div className="flex flex-col gap-1">
         <span className="block text-sm font-semibold text-[#6B7280]">Enter Verification Code</span>
 
-        <span className="block whitespace-nowrap text-sm leading-5 text-[#6B7280]">
+        <span className="block text-sm leading-5 text-[#6B7280] sm:whitespace-nowrap">
           We&apos;ve sent 6- digit OTP to {displayPhone}
         </span>
       </div>
@@ -274,7 +274,7 @@ function OtpVerificationCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[10px] leading-4">
+      <div className="flex flex-col gap-2 text-[10px] leading-4 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <span className="flex items-center gap-[5px] text-[#6B7280]">
           <ClockIcon />
           <span className="whitespace-nowrap">Code expires in</span>
@@ -488,9 +488,11 @@ function VerifiedPhoneNumberCard({
 function KycReviewStep({
   phoneCountry,
   onEditDetails,
+  dateOfBirthCalendar,
 }: {
   phoneCountry: CountryType;
   onEditDetails: () => void;
+  dateOfBirthCalendar: "AD" | "BS";
 }) {
   const { values } = useFormikContext<IKycFormValues>();
 
@@ -500,6 +502,7 @@ function KycReviewStep({
       phoneCountry={phoneCountry}
       onEditDetails={onEditDetails}
       submitLabel="Submit"
+      dateOfBirthCalendar={dateOfBirthCalendar}
     />
   );
 }
@@ -511,30 +514,7 @@ function DobCalendarToggle({
   value: "AD" | "BS";
   onChange: (value: "AD" | "BS") => void;
 }) {
-  const { values, setFieldValue } = useFormikContext<
-    IKycFormValues & { dateOfBirthBS?: string | null }
-  >();
   const options: Array<"AD" | "BS"> = ["BS", "AD"];
-
-  const handleChange = async (nextValue: "AD" | "BS") => {
-    if (nextValue === value) return;
-
-    if (nextValue === "BS") {
-      await setFieldValue(
-        "dateOfBirthBS",
-        adToBsDate(values?.dateOfBirth || "") || values?.dateOfBirthBS || ""
-      );
-      await setFieldValue("dateOfBirth", null);
-    } else {
-      await setFieldValue(
-        "dateOfBirth",
-        bsToAdDate(values?.dateOfBirthBS || "") || values?.dateOfBirth || ""
-      );
-      await setFieldValue("dateOfBirthBS", null);
-    }
-
-    onChange(nextValue);
-  };
 
   return (
     <div className="flex items-center">
@@ -546,7 +526,9 @@ function DobCalendarToggle({
               key={option}
               type="button"
               onClick={() => {
-                void handleChange(option);
+                if (option !== value) {
+                  onChange(option);
+                }
               }}
               className={`flex h-[14px] w-6 items-center justify-center rounded p-1 text-xs leading-none transition-colors ${
                 selected
@@ -574,6 +556,7 @@ function EditKYC() {
   getMyKycHandlerRef.current = kycContext.getMyKycHandler;
   getDetailsHandlerRef.current = kycContext.getDetailsHandler;
   const { editId, goToKYCDetails, getKycPageLink } = useQueryParams();
+  const { isSmScreen } = useScreenSize();
   const {
     handler: { getCurrentHandler },
   } = useAppContext();
@@ -611,7 +594,18 @@ function EditKYC() {
   const showKycForm = kycFlowStep === "form";
   const showReview = kycFlowStep === "review";
   const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
-  const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">("BS");
+  const savedFormValues = useRef(loadKycFormValues(uid));
+  const initialKycSource = isAdmin
+    ? kycContext.details
+    : isSubmitted
+      ? kycContext.myKyc
+      : undefined;
+  const [dobCalendar, setDobCalendar] = useState<"AD" | "BS">(
+    () =>
+      loadKycDobCalendar(uid) ??
+      inferKycDobCalendar(savedFormValues.current || initialKycSource || undefined)
+  );
+  const hasManualDobSelectionRef = useRef(false);
   const dobDefaultPickerValue = useMemo(() => getKycDobDefaultPickerValue(), []);
   const validationSchema = useMemo(() => {
     const schema = KYCFormik.validationSchema(showOtpVerification);
@@ -619,18 +613,21 @@ function EditKYC() {
       dateOfBirth:
         dobCalendar === "AD" ? yup.string().required(" ") : yup.string().notRequired().nullable(),
       dateOfBirthBS:
-        dobCalendar === "BS"
-          ? yup
-              .string()
-              .required(" ")
-              .test("valid-bs-date", " ", (value) => !value || bsToAdDate(value) !== null)
-          : yup.string().notRequired().nullable(),
+        dobCalendar === "BS" ? yup.string().required(" ") : yup.string().notRequired().nullable(),
     });
   }, [dobCalendar, showOtpVerification]);
   const stepLabelBaseClass = "text-sm font-medium leading-none";
   const stepLabelActiveClass = "text-[#2563EB] font-semibold";
   const stepLabelInactiveClass = "text-[#94A3B8] font-medium";
-  const savedFormValues = useRef(loadKycFormValues(uid));
+
+  useEffect(() => {
+    saveKycDobCalendar(uid, dobCalendar);
+  }, [dobCalendar, uid]);
+
+  useEffect(() => {
+    if (loadKycDobCalendar(uid) || hasManualDobSelectionRef.current) return;
+    setDobCalendar(inferKycDobCalendar(savedFormValues.current || initialKycSource || undefined));
+  }, [initialKycSource, uid]);
 
   const initialKycValues = useMemo(() => {
     const base = KYCFormik.initialValue(
@@ -640,14 +637,11 @@ function EditKYC() {
     if (!saved)
       return {
         ...base,
-        dateOfBirthBS: adToBsDate(base.dateOfBirth) || "",
       };
     return {
       ...base,
       ...saved,
       otp: "",
-      dateOfBirthBS:
-        saved.dateOfBirthBS ?? (adToBsDate(saved.dateOfBirth || base.dateOfBirth) || ""),
     };
   }, [isAdmin, isSubmitted, kycContext.details, kycContext.myKyc]);
 
@@ -680,18 +674,24 @@ function EditKYC() {
   }, [showOtpVerification, otpCountdownSeconds]);
 
   const submitKyc = async (values: IKycFormValues) => {
-    const { otp, dateOfBirthBS, ...valuesWithoutOtp } = values;
-    const convertedBsDate = dateOfBirthBS ? bsToAdDate(dateOfBirthBS) : null;
-    const dateOfBirth = dateOfBirthBS
-      ? convertedBsDate
-        ? new Date(`${convertedBsDate.slice(0, 10)}T12:00:00.000Z`).toISOString()
-        : ""
-      : valuesWithoutOtp.dateOfBirth
-        ? new Date(`${valuesWithoutOtp.dateOfBirth.slice(0, 10)}T12:00:00.000Z`).toISOString()
-        : "";
-    const payload = editId
-      ? { ...valuesWithoutOtp, dateOfBirth, _id: editId }
-      : { ...valuesWithoutOtp, dateOfBirth };
+    const valuesWithoutOtp = { ...values };
+    delete valuesWithoutOtp.otp;
+    const payload =
+      dobCalendar === "BS"
+        ? {
+            ...valuesWithoutOtp,
+            dateOfBirth: null,
+            dateOfBirthBS: valuesWithoutOtp.dateOfBirthBS || null,
+            ...(editId ? { _id: editId } : {}),
+          }
+        : {
+            ...valuesWithoutOtp,
+            dateOfBirth: valuesWithoutOtp.dateOfBirth
+              ? new Date(`${valuesWithoutOtp.dateOfBirth.slice(0, 10)}T12:00:00.000Z`).toISOString()
+              : null,
+            dateOfBirthBS: null,
+            ...(editId ? { _id: editId } : {}),
+          };
 
     trackFormSubmitted({ formName: "kyc_submit" });
     await kycContext.editHandler(payload, {
@@ -762,11 +762,13 @@ function EditKYC() {
   return (
     <PageTemplate
       backLink={
-        isUser
-          ? !isSubmitted
-            ? PageLinks?.dashboard?.list
-            : PageLinks.kyc.my
-          : getKycPageLink(editId)
+        isSmScreen
+          ? undefined
+          : isUser
+            ? !isSubmitted
+              ? PageLinks?.dashboard?.list
+              : PageLinks.kyc.my
+            : getKycPageLink(editId)
       }
       title={"Submit KYC"}
     >
@@ -778,7 +780,7 @@ function EditKYC() {
       >
         <Form
           autoComplete="off"
-          className="max-h-[calc(108dvh-220px)] overflow-y-auto rounded-[24px] bg-white px-6 py-2"
+          className="max-h-[calc(108dvh-220px)] overflow-y-auto rounded-[24px] bg-white px-0 py-0 sm:px-6 sm:py-2"
         >
           <FormikValidationAnalytics formName="kyc_submit" />
           <FormikPersist uid={uid} active={showKycForm || showReview} />
@@ -853,6 +855,7 @@ function EditKYC() {
             <KycReviewStep
               phoneCountry={phoneCountry}
               onEditDetails={() => setKycFlowStep("form")}
+              dateOfBirthCalendar={dobCalendar}
             />
           ) : showKycForm ? (
             <div className="mx-auto w-full max-w-[875px] rounded-2xl border-0 shadow-none md:shadow-[0px_4px_4px_0px_#0000001A]">
@@ -890,7 +893,13 @@ function EditKYC() {
                       <span className="text-sm text-black/90">
                         Date of Birth <span className="text-red-500">*</span>
                       </span>
-                      <DobCalendarToggle value={dobCalendar} onChange={setDobCalendar} />
+                      <DobCalendarToggle
+                        value={dobCalendar}
+                        onChange={(nextCalendar) => {
+                          hasManualDobSelectionRef.current = true;
+                          setDobCalendar(nextCalendar);
+                        }}
+                      />
                     </div>
                     {dobCalendar === "AD" ? (
                       <MyInput
@@ -950,13 +959,13 @@ function EditKYC() {
                       name="frontImage"
                       label="Front of Document"
                       Icon={FrontImageIcon}
-                      previewBoxClassName="h-[131px] w-full sm:h-[200px]"
+                      previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px] sm:rounded-xl"
                     />
                     <KycUploadFile
                       name="backImage"
                       label="Back of Document"
                       Icon={BackImageIcon}
-                      previewBoxClassName="h-[131px] w-full sm:h-[200px]"
+                      previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px] sm:rounded-xl"
                     />
                   </div>
                   {isAdmin && (
@@ -980,30 +989,30 @@ function EditKYC() {
               </div>
             </div>
           ) : (
-            <div className="mx-auto grid w-full max-w-[875px] min-h-[580px] overflow-hidden rounded-2xl border-0 bg-white shadow-[0px_12px_32px_0px_#191C1E0A] md:grid-cols-2 md:gap-0 md:border md:border-[#D9D9D9]">
+            <div className="mx-auto grid w-full max-w-[875px] min-h-[580px] overflow-visible rounded-2xl border-0 bg-white shadow-[0px_12px_32px_0px_#191C1E0A] md:grid-cols-2 md:gap-0 md:overflow-hidden md:border md:border-[#D9D9D9]">
               {/* Left Info */}
               <div className="hidden h-full w-full md:block">
                 <PhoneVerificationIcon className="block h-full w-full" />
               </div>
 
               {/* Right Form */}
-              <div className="flex h-full w-full flex-col items-center justify-start gap-5 border-0 p-6 text-center md:border-l md:border-gray-200 md:rounded-tr-2xl md:rounded-br-2xl">
-                <div className="flex flex-col items-center gap-6">
+              <div className="flex h-full w-full flex-col items-center justify-start gap-4 border-0 p-4 text-center md:gap-5 md:border-l md:border-gray-200 md:rounded-tr-2xl md:rounded-br-2xl md:p-6">
+                <div className="flex flex-col items-center gap-4 sm:gap-6">
                   <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#2563EB] shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]">
                     <PhoneIcon />
                   </div>
 
-                  <span className="font-inter text-[24px] font-bold text-black">
+                  <span className="font-inter text-[20px] font-bold text-black sm:text-[24px]">
                     Phone Number Verification
                   </span>
 
-                  <span className="max-w-sm text-sm leading-5 text-gray-500">
+                  <span className="max-w-full text-sm leading-5 text-gray-500 sm:max-w-sm">
                     We'll send a one-time password (OTP) to verify your phone number and continue.
                   </span>
                 </div>
 
-                <div className="flex w-full flex-col items-center gap-6">
-                  <div className="w-full max-w-sm">
+                <div className="flex w-full flex-col items-center gap-4 sm:gap-6">
+                  <div className="w-full max-w-full sm:max-w-sm">
                     <MyInput
                       name="phone"
                       placeholder="Enter phone number"
@@ -1033,7 +1042,7 @@ function EditKYC() {
                     />
                   )}
 
-                  <div className="w-full max-w-sm">
+                  <div className="w-full max-w-full sm:max-w-sm">
                     {showOtpVerification ? (
                       <VerifyOtpButton
                         onProceed={() => setKycFlowStep("form")}
