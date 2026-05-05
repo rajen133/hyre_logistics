@@ -7,7 +7,6 @@ import { toWords } from "number-to-words";
 import { formatWeight, getAddressHandler, getPhoneWithCountryCode } from "utils";
 import { FloatButton, Switch } from "antd";
 import { FileExcelOutlined } from "@ant-design/icons";
-import { handleExcelExport } from "./exportExcelInvoice";
 
 function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -49,6 +48,7 @@ function InvoiceReport({ order, onClose }: { order: IOrder; onClose: any }) {
   })();
 
   const handleExportClick = async () => {
+    const { handleExcelExport } = await import("./exportExcelInvoice");
     await handleExcelExport({
       setIsExporting,
       invoiceDetails,
