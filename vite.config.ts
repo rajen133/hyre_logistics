@@ -1,7 +1,19 @@
 import { defineConfig } from "vite";
 import * as path from "node:path";
-import react from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react-swc";
 import { VitePWA } from "vite-plugin-pwa";
+
+const HEAVY_ASSET_LIMIT = 768 * 1024;
+
+const getNodeModulePackageName = (id: string) => {
+  const nodeModulesIndex = id.lastIndexOf("node_modules/");
+  if (nodeModulesIndex === -1) return "";
+
+  const packagePath = id.slice(nodeModulesIndex + "node_modules/".length);
+  const [first, second] = packagePath.split("/");
+
+  return first?.startsWith("@") ? `${first}/${second}` : first;
+};
 
 export default defineConfig({
   server: {
@@ -10,16 +22,63 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 2000,
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ["react", "react-dom", "react-router", "react-router-dom"],
-          antd: ["antd", "@ant-design/icons"],
-          motion: ["framer-motion", "motion"],
-          documents: ["exceljs", "html2canvas"],
-          dates: ["dayjs", "moment"],
-          monitoring: ["@sentry/react"],
-          utilities: ["axios", "formik", "yup", "query-string", "dot-object"],
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+
+          const packageName = getNodeModulePackageName(id);
+
+          if (packageName === "react" || packageName === "react-dom") {
+            return "react";
+          }
+
+          if (packageName === "react-router" || packageName === "react-router-dom") {
+            return "router";
+          }
+
+          if (packageName.startsWith("@sentry/")) {
+            return "monitoring";
+          }
+
+          if (packageName === "grapesjs") {
+            return "editor-grapes-core";
+          }
+
+          if (packageName === "grapesjs-mjml") {
+            return "editor-grapes-mjml";
+          }
+
+          if (packageName === "grapesjs-preset-newsletter") {
+            return "editor-grapes-newsletter";
+          }
+
+          if (packageName === "exceljs") {
+            return "export-excel";
+          }
+
+          if (packageName === "html2canvas") {
+            return "export-canvas";
+          }
+
+          if (packageName === "framer-motion" || packageName === "motion") {
+            return "motion";
+          }
+
+          if (packageName === "moment" || packageName === "dayjs") {
+            return "dates";
+          }
+
+          if (
+            packageName === "axios" ||
+            packageName === "formik" ||
+            packageName === "yup" ||
+            packageName === "query-string" ||
+            packageName === "dot-object"
+          ) {
+            return "utilities";
+          }
         },
       },
     },
@@ -30,23 +89,45 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: "auto",
       workbox: {
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: HEAVY_ASSET_LIMIT,
+        globPatterns: ["**/*.{html,css,png,svg,jpg,jpeg,webp,webmanifest,ico}"],
+        globIgnores: ["**/assets/editor-grapes-*.css"],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallback: null as unknown as string,
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.mode === "navigate",
             handler: "NetworkOnly",
           },
+          {
+            urlPattern: ({ request, sameOrigin }) =>
+              sameOrigin &&
+              (request.destination === "script" ||
+                request.destination === "style" ||
+                request.destination === "image" ||
+                request.destination === "font"),
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "hyre-static-assets",
+              expiration: {
+                maxEntries: 80,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
         ],
       },
       manifest: {
+        id: "/",
         name: "Hyre – Send Love, Not Just Packages",
         short_name: "Hyre",
         start_url: "/",
+        scope: "/",
         display: "standalone",
         background_color: "#ffffff",
         theme_color: "#ffffff",
