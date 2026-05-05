@@ -155,6 +155,7 @@ const TimelineComponent = ({
                 PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN,
                 PackageStatusEnum.SHIPMENT_DROPPED,
                 PackageStatusEnum.SHIPMENT_BOOKED,
+                PackageStatusEnum.REJECTED_HYRE,
                 PackageStatusEnum.SHIPMENT_DELIVERED,
               ];
 
