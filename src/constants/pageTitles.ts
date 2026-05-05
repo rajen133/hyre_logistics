@@ -78,8 +78,6 @@ export const PageTitles = {
   "/wallet/withdraw-requests/details/:id": "Withdraw Request Details | Hyre",
   [PageLinks.wallet.refund]: "Refunds | Hyre",
   "/wallet/payment/status": "Payment Status | Hyre",
-  "/wallet/load/connectips/success": "ConnectIPS Status | Hyre",
-  "/wallet/load/connectips/failure": "ConnectIPS Status | Hyre",
 
   // Auth
   [PageLinks.auth.login]: "Hyre",

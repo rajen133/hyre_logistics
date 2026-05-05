@@ -7,7 +7,6 @@ import {
   TransactionPage,
   WithdrawRequestDetailsPage,
   WithdrawRequestPage,
-  ConnectIpsStatusPage,
 } from "./pages";
 import { ParamsNames } from "interfaces";
 import { PageTransition } from "components";
@@ -32,8 +31,6 @@ function Index() {
         }
       />
       <Route path={`payment/status`} element={<PaymentStatusPage />} />
-      <Route path={`load/connectips/success`} element={<ConnectIpsStatusPage />} />
-      <Route path={`load/connectips/failure`} element={<ConnectIpsStatusPage />} />
       <Route
         path={`withdraw-requests`}
         element={
