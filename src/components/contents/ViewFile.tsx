@@ -10,6 +10,8 @@ interface ViewFileProps {
 }
 
 const DEFAULT_CLASSES = "rounded-md max-h-[120px] max-w-[120px] min-h-[120px] min-w-[120px]";
+const filePreviewCache = new Map<string, Array<Blob | string>>();
+const filePreviewRequestCache = new Map<string, Promise<Array<Blob | string>>>();
 
 const ViewFile: React.FC<ViewFileProps> = ({
   name,
@@ -17,10 +19,12 @@ const ViewFile: React.FC<ViewFileProps> = ({
   onError,
   className = DEFAULT_CLASSES,
 }) => {
-  const [files, setFiles] = useState<Array<Blob | string>>([]);
-  const { getFilesHandler } = useApiManager();
   const fileNames = useMemo(() => name?.filter(Boolean) || [], [name]);
   const fileKey = useMemo(() => fileNames.join("|"), [fileNames]);
+  const [files, setFiles] = useState<Array<Blob | string>>(() => {
+    return fileKey ? filePreviewCache.get(fileKey) || [] : [];
+  });
+  const { getFilesHandler } = useApiManager();
 
   useEffect(() => {
     let isActive = true;
@@ -30,14 +34,25 @@ const ViewFile: React.FC<ViewFileProps> = ({
       return;
     }
 
+    const cachedFiles = filePreviewCache.get(fileKey);
+    if (cachedFiles?.length) {
+      setFiles(cachedFiles);
+      return;
+    }
+
     void (async () => {
       try {
-        const fileRes = await getFilesHandler(fileNames);
+        const pendingRequest = filePreviewRequestCache.get(fileKey) || getFilesHandler(fileNames);
+        filePreviewRequestCache.set(fileKey, pendingRequest);
+        const fileRes = await pendingRequest;
+        filePreviewCache.set(fileKey, fileRes);
+        filePreviewRequestCache.delete(fileKey);
         if (isActive) {
           setFiles(fileRes);
         }
       } catch (error) {
         console.log(error);
+        filePreviewRequestCache.delete(fileKey);
         if (isActive) {
           typeof onError === "function" && onError(true);
           setFiles([]);
