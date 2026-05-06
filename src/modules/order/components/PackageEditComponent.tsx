@@ -2,12 +2,7 @@ import React, { useContext, useState } from "react";
 import { IOrder } from "interfaces";
 import { MyButton, MyModal } from "components";
 import { Form, Formik } from "formik";
-import {
-  ConsigneeForm,
-  PickupAgentForm,
-  PickupDetailsForm,
-  ShipperForm,
-} from "./Forms";
+import { ConsigneeForm, PickupAgentForm, PickupDetailsForm, ShipperForm } from "./Forms";
 import { getEditableFields } from "../helpers";
 import { OrderContext, useAppContext } from "context";
 import {
@@ -22,12 +17,7 @@ import {
 } from "../formikValues";
 
 interface IProps {
-  editType:
-    | "pickupDetails"
-    | "consignee"
-    | "shipper"
-    | "vendorPackages"
-    | "pickupAgent";
+  editType: "pickupDetails" | "consignee" | "shipper" | "vendorPackages" | "pickupAgent";
   details: IOrder;
 }
 function PackageEditComponent({ details, editType }: IProps) {
@@ -44,7 +34,7 @@ function PackageEditComponent({ details, editType }: IProps) {
     switch (editType) {
       case "consignee":
         return {
-          Element: <ConsigneeForm />,
+          Element: <ConsigneeForm country={details?.destinationCountry} />,
           title: "Edit Receiver",
           isEditable: isConsigneeEditable && isAuthenticated,
           initialValue: ConsigneeValues(details?.consignee),
@@ -52,7 +42,7 @@ function PackageEditComponent({ details, editType }: IProps) {
         };
       case "shipper":
         return {
-          Element: <ShipperForm />,
+          Element: <ShipperForm country={details?.sourceCountry} />,
           title: "Edit Sender",
           isEditable: isShipperEditable && isAuthenticated,
           initialValue: ShipperValues(details?.shipper),
@@ -99,8 +89,7 @@ function PackageEditComponent({ details, editType }: IProps) {
     });
   };
 
-  const { isEditable, initialValue, Element, title, validationSchema } =
-    CurrentFormDetails();
+  const { isEditable, initialValue, Element, title, validationSchema } = CurrentFormDetails();
   if (!isEditable) return <></>;
   return (
     <div>
