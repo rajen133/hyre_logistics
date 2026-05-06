@@ -4,14 +4,12 @@ import { useFormikContext } from "formik";
 import { useSearchParams } from "react-router-dom";
 import { MyButton, MyInput, MyTab } from "components";
 import { ICountryShippingRateForm, ICourierDeliveryRateForm, ICourierRateForm } from "../interface";
-import { OptionContext, useAppContext } from "context";
-import { ApiUrl } from "constant";
+import { OptionContext } from "context";
 import { capitalizeFirstLetter, getCountryOptions, getIconsHandler, getVendorOptions } from "utils";
 import { CourierRateContext } from "../context";
 import { CourierRateFormik, mapCourierRatesToPayload } from "../helpers";
 import { AppIconType, VendorUserTypeEnum } from "interfaces";
 import { useAuthorization } from "hooks";
-import { Api } from "services";
 import DeliveryTypeComponent from "./CourierRateDeliveryTypeList";
 import CourierRateInputForm from "./CourierRateInputForm";
 import CourierRateViewDetails from "./CourierRateViewDetails";
@@ -33,11 +31,7 @@ function EditCourierRateForm({
 }) {
   const { values, setFieldValue } = useFormikContext<ICourierRateForm>();
   const { isVendor } = useAuthorization();
-  const {
-    handler: { withLoading, setError },
-  } = useAppContext();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { getApi } = useMemo(() => Api(), []);
   const selectedCountryIndex = values?.selectedCountryIndex;
   const selectedDeliveryIndex = values?.selectedDeliveryIndex;
 
@@ -57,12 +51,6 @@ function EditCourierRateForm({
     await setFieldValue("activeDeliveryTypeId", "");
     await setFieldValue("mode", "view");
     resetCourierRateSearchParams(vendor || undefined);
-  };
-  const getFetchErrorMessage = (error: any) => {
-    if (Array.isArray(error?.data) && error.data.length > 0) {
-      return error.data.join(", ");
-    }
-    return error?.message || "Failed to load courier rates.";
   };
 
   const {
@@ -152,36 +140,6 @@ function EditCourierRateForm({
     const byType = deliveryList?.findIndex((delivery) => delivery?.deliveryType === value);
     return byType >= 0 ? byType : null;
   };
-  const hydrateVendorRateSelection = async (vendor: string, docs: any[] = []) => {
-    const courierRateCountry = mapCourierRatesToPayload(docs || []);
-    const nextKey = `${vendor}-${docs?.length || 0}-${docs?.[0]?._id || ""}`;
-    lastHydratedKeyRef.current = nextKey;
-    lastListFetchKeyRef.current = vendor;
-    await setFieldValue("country", courierRateCountry);
-
-    const firstCountry = courierRateCountry?.[0];
-    const firstDelivery = firstCountry?.delivery?.[0];
-    const nextCountryIndex = firstCountry ? "0" : "";
-    const nextDeliveryIndex = firstDelivery ? "0" : "";
-
-    await setCountryIndex(nextCountryIndex);
-    await setDeliveryIndex(nextDeliveryIndex);
-    await setFieldValue("activeCountryId", getCountryId(firstCountry));
-    await setFieldValue("activeDeliveryTypeId", getDeliveryId(firstDelivery));
-    await setFieldValue("mode", "view");
-
-    updateSearchParams({
-      vendor,
-      country: getCountryId(firstCountry) || null,
-      delivery: getDeliveryId(firstDelivery) || null,
-      mode: "view",
-    });
-
-    setIsCountryInitialized(true);
-    setIsDeliveryInitialized(true);
-    setIsHydrated(true);
-    vendorChangedRef.current = false;
-  };
   const handleVendorChange = async (nextVendor?: string | null) => {
     await resetVendorScopedState(nextVendor);
     if (!nextVendor) {
@@ -191,26 +149,11 @@ function EditCourierRateForm({
       vendorChangedRef.current = false;
       return;
     }
-
-    try {
-      const response: any = await withLoading(() =>
-        getApi(ApiUrl.courierRate.get_lists(nextVendor), {})
-      );
-      const docs = Array.isArray(response?.data?.docs) ? response.data.docs : [];
-      await hydrateVendorRateSelection(nextVendor, docs);
-    } catch (error) {
-      setError(getFetchErrorMessage(error));
-      setIsCountryInitialized(true);
-      setIsDeliveryInitialized(true);
-      setIsHydrated(false);
-      vendorChangedRef.current = false;
-    }
   };
 
   useEffect(() => {
     (async () => {
       if (!values?.vendor) return;
-      if (vendorChangedRef.current) return;
       const fetchKey = values.vendor;
       if (lastListFetchKeyRef.current === fetchKey) return;
       lastListFetchKeyRef.current = fetchKey;
