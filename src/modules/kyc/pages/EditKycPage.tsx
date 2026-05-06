@@ -22,6 +22,8 @@ import {
   KycTickIcon,
   FrontImageIcon,
   BackImageIcon,
+  FrontImageMobile,
+  BackImageMobile,
 } from "components/icons";
 import { useNavigate } from "react-router-dom";
 import { useAppContext, KycContext } from "context";
@@ -123,6 +125,7 @@ function KycUploadFile({
 }: KycUploadFileProps) {
   const [field, meta, helpers] = useField<string>(name);
   const { submitCount } = useFormikContext<IKycFormValues>();
+  const { isSmScreen } = useScreenSize();
   const { uploadFileHandler, deleteFileHandler } = useApiManager();
   const {
     handler: { withLoading, setError },
@@ -219,6 +222,8 @@ function KycUploadFile({
               <DeleteIcon />
             </button>
           </div>
+        ) : isSmScreen ? (
+          <Icon className="block h-full w-full" />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center sm:px-0">
             <Icon className="block h-7 w-7 sm:h-full sm:w-full" />
@@ -571,6 +576,8 @@ function EditKYC() {
   const phoneCountry =
     ((userDetails as { country?: CountryType } | undefined)?.country as CountryType | undefined) ??
     CountryType.NEPAL;
+  const FrontDocumentIcon = isSmScreen ? FrontImageMobile : FrontImageIcon;
+  const BackDocumentIcon = isSmScreen ? BackImageMobile : BackImageIcon;
   const [showEdit, setShowEdit] = useState(() => {
     if (fromAdminKycDetails) return false;
 
@@ -780,16 +787,16 @@ function EditKYC() {
       >
         <Form
           autoComplete="off"
-          className="max-h-[calc(108dvh-220px)] overflow-y-auto rounded-[24px] bg-white px-0 py-0 sm:px-6 sm:py-2"
+          className="max-h-[calc(108dvh-220px)] overflow-y-auto rounded-[24px] bg-white px-0 py-0 max-sm:[-ms-overflow-style:none] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden sm:px-6 sm:py-2"
         >
           <FormikValidationAnalytics formName="kyc_submit" />
           <FormikPersist uid={uid} active={showKycForm || showReview} />
 
           {/* Stepper */}
-          <div className="m-auto mb-4 flex w-full max-w-[875px] min-h-[113px] items-center justify-between p-4">
+          <div className="mx-0 mb-4 flex w-full max-w-[875px] min-h-[113px] items-center justify-between px-0 py-4 sm:m-auto sm:p-4">
             <div className="flex flex-col items-center gap-[5px]">
               <div
-                className={`flex h-14 w-14 items-center justify-center rounded-full ${
+                className={`flex h-12 w-12 items-center justify-center rounded-full sm:h-14 sm:w-14 ${
                   currentStepIndex >= 0
                     ? "bg-[#2563EB] text-white shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]"
                     : "bg-white text-[#94A3B8]"
@@ -807,11 +814,11 @@ function EditKYC() {
               </span>
             </div>
 
-            <div className="mx-3 h-[2px] w-28 self-center bg-[#E2E8F0] sm:mx-0" />
+            <div className="mx-3 h-[50px] w-[2px] -rotate-90 self-center bg-[#E2E8F0] opacity-100 sm:mx-0 sm:h-[2px] sm:w-28 sm:rotate-0" />
 
             <div className="flex flex-col items-center gap-[5px]">
               <div
-                className={`flex h-14 w-14 items-center justify-center rounded-full ${
+                className={`flex h-12 w-12 items-center justify-center rounded-full sm:h-14 sm:w-14 ${
                   currentStepIndex >= 1
                     ? "bg-[#2563EB] text-white shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]"
                     : "bg-white text-[#94A3B8] border border-[#E2E8F0]"
@@ -828,11 +835,11 @@ function EditKYC() {
               </span>
             </div>
 
-            <div className="mx-3 h-[2px] w-28 self-center bg-[#E2E8F0] sm:mx-0" />
+            <div className="mx-3 h-[50px] w-[2px] -rotate-90 self-center bg-[#E2E8F0] opacity-100 sm:mx-0 sm:h-[2px] sm:w-28 sm:rotate-0" />
 
             <div className="flex flex-col items-center gap-[5px]">
               <div
-                className={`flex h-14 w-14 items-center justify-center rounded-full ${
+                className={`flex h-12 w-12 items-center justify-center rounded-full sm:h-14 sm:w-14 ${
                   currentStepIndex >= 2
                     ? "bg-[#2563EB] text-white shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]"
                     : "bg-white text-[#94A3B8] border border-[#E2E8F0]"
@@ -858,8 +865,8 @@ function EditKYC() {
               dateOfBirthCalendar={dobCalendar}
             />
           ) : showKycForm ? (
-            <div className="mx-auto w-full max-w-[875px] rounded-2xl border-0 shadow-none md:shadow-[0px_4px_4px_0px_#0000001A]">
-              <div className="flex flex-col gap-6 rounded-xl border-0 bg-white p-5 md:border">
+            <div className="mx-0 w-full max-w-[875px] rounded-2xl border-0 shadow-none sm:mx-auto md:shadow-[0px_4px_4px_0px_#0000001A]">
+              <div className="flex flex-col gap-6 rounded-xl border-0 bg-white px-0 py-5 sm:px-5 md:border">
                 <div
                   className="flex flex-col items-center gap-4
                      [&_label>div]:!h-[114px]
@@ -958,13 +965,13 @@ function EditKYC() {
                     <KycUploadFile
                       name="frontImage"
                       label="Front of Document"
-                      Icon={FrontImageIcon}
+                      Icon={FrontDocumentIcon}
                       previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px] sm:rounded-xl"
                     />
                     <KycUploadFile
                       name="backImage"
                       label="Back of Document"
-                      Icon={BackImageIcon}
+                      Icon={BackDocumentIcon}
                       previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px] sm:rounded-xl"
                     />
                   </div>
@@ -989,16 +996,16 @@ function EditKYC() {
               </div>
             </div>
           ) : (
-            <div className="mx-auto grid w-full max-w-[875px] min-h-[580px] overflow-visible rounded-2xl border-0 bg-white shadow-[0px_12px_32px_0px_#191C1E0A] md:grid-cols-2 md:gap-0 md:overflow-hidden md:border md:border-[#D9D9D9]">
+            <div className="mx-0 grid w-full max-w-[875px] min-h-[580px] overflow-visible rounded-2xl border-0 bg-white shadow-[0px_12px_32px_0px_#191C1E0A] sm:mx-auto md:grid-cols-2 md:gap-0 md:overflow-hidden md:border md:border-[#D9D9D9]">
               {/* Left Info */}
               <div className="hidden h-full w-full md:block">
                 <PhoneVerificationIcon className="block h-full w-full" />
               </div>
 
               {/* Right Form */}
-              <div className="flex h-full w-full flex-col items-center justify-start gap-4 border-0 p-4 text-center md:gap-5 md:border-l md:border-gray-200 md:rounded-tr-2xl md:rounded-br-2xl md:p-6">
+              <div className="flex h-full w-full flex-col items-center justify-start gap-4 border-0 px-0 py-4 text-center md:gap-5 md:border-l md:border-gray-200 md:rounded-tr-2xl md:rounded-br-2xl md:px-6 md:py-6">
                 <div className="flex flex-col items-center gap-4 sm:gap-6">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#2563EB] shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D]">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#2563EB] shadow-[0px_4px_6px_-4px_#2563EB4D,0px_10px_15px_-3px_#2563EB4D] sm:h-14 sm:w-14">
                     <PhoneIcon />
                   </div>
 

@@ -241,8 +241,8 @@ export function KycReviewSummary({
 
   return (
     <div
-      className={`relative flex w-full max-w-[875px] flex-col rounded-2xl gap-6 border-0 bg-white px-5 py-6 shadow-[0px_12px_40px_0px_#0B1C300D] sm:border sm:border-[#D9D9D9] sm:px-6 ${
-        showActions ? "m-auto sm:min-h-[804px]" : "mx-auto"
+      className={`relative flex w-full max-w-[875px] flex-col rounded-2xl gap-6 border-0 bg-white px-0 py-6 shadow-[0px_12px_40px_0px_#0B1C300D] sm:border sm:border-[#D9D9D9] sm:px-6 ${
+        showActions ? "m-0 sm:m-auto sm:min-h-[804px]" : "mx-0 sm:mx-auto"
       }`}
     >
       {showStatusBadge && (
@@ -289,7 +289,7 @@ export function KycReviewSummary({
 
       <div>
         <SectionTitle title="Personal Information" />
-        <div className="mt-4 grid w-full grid-cols-2 gap-x-6 gap-y-6 sm:gap-x-12 sm:gap-y-[32px]">
+        <div className="mt-4 grid w-full grid-cols-2 gap-x-6 gap-y-8 sm:gap-x-12 sm:gap-y-[32px]">
           <ReviewField label="Full Name" value={kyc?.legalName} />
           <ReviewField label="Gender" value={formatReviewValue(kyc?.gender, true)} />
           <ReviewField
