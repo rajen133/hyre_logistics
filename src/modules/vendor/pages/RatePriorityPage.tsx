@@ -30,6 +30,8 @@ type PriorityVendor = Pick<
   "_id" | "name" | "legalName" | "logo" | "primaryEmail" | "phone"
 >;
 
+const VENDOR_PAGE_SIZE = 50;
+
 const getVendorValue = (vendor: string | IVendor): PriorityVendor | null => {
   if (!vendor || typeof vendor === "string") return null;
   return vendor as PriorityVendor;
@@ -50,7 +52,9 @@ function RatePriorityPage() {
   const [activeDestination, setActiveDestination] = useState<CountryType | "">(destinationParam);
   const [eligibleVendors, setEligibleVendors] = useState<PriorityVendor[]>([]);
   const [selectedVendors, setSelectedVendors] = useState<PriorityVendor[]>([]);
-  const [vendorSearch, setVendorSearch] = useState("");
+  const [vendorQuery, setVendorQuery] = useState("");
+  const [vendorPage, setVendorPage] = useState(1);
+  const [isVendorDropdownOpen, setVendorDropdownOpen] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [isSaving, setSaving] = useState(false);
 
@@ -81,15 +85,34 @@ function RatePriorityPage() {
     () => new Set(selectedVendors.map((vendor) => vendor._id)),
     [selectedVendors]
   );
-  const vendorOptions = useMemo(
+  const filteredVendorOptions = useMemo(
     () =>
       eligibleVendors
         .filter((vendor) => !selectedVendorIds.has(vendor._id))
+        .filter((vendor) => {
+          const searchValue = vendorQuery.trim().toLowerCase();
+          if (!searchValue) return true;
+          return [vendor.name, vendor.legalName, vendor.primaryEmail, vendor.phone]
+            .filter(Boolean)
+            .some((value) => String(value).toLowerCase().includes(searchValue));
+        })
         .map((vendor) => ({
           value: vendor._id,
           label: vendor.name || vendor.legalName,
         })),
-    [eligibleVendors, selectedVendorIds]
+    [eligibleVendors, selectedVendorIds, vendorQuery]
+  );
+  const totalVendorPages = useMemo(
+    () => Math.max(1, Math.ceil(filteredVendorOptions.length / VENDOR_PAGE_SIZE)),
+    [filteredVendorOptions.length]
+  );
+  const paginatedVendorOptions = useMemo(
+    () =>
+      filteredVendorOptions.slice(
+        (vendorPage - 1) * VENDOR_PAGE_SIZE,
+        vendorPage * VENDOR_PAGE_SIZE
+      ),
+    [filteredVendorOptions, vendorPage]
   );
 
   useEffect(() => {
@@ -112,7 +135,9 @@ function RatePriorityPage() {
       setActiveDestination("");
       setEligibleVendors([]);
       setSelectedVendors([]);
-      setVendorSearch("");
+      setVendorQuery("");
+      setVendorPage(1);
+      setVendorDropdownOpen(false);
       return;
     }
     void hydrateServiceArea(serviceAreaId);
@@ -123,7 +148,9 @@ function RatePriorityPage() {
       setSelectedVendors([]);
       return;
     }
-    setVendorSearch("");
+    setVendorQuery("");
+    setVendorPage(1);
+    setVendorDropdownOpen(false);
     void hydratePriorityDetail(serviceAreaId, activeDestination);
   }, [serviceAreaId, activeDestination]);
 
@@ -132,8 +159,18 @@ function RatePriorityPage() {
       setEligibleVendors([]);
       return;
     }
-    void hydrateEligibleVendors(serviceAreaId, activeDestination, vendorSearch);
-  }, [serviceAreaId, activeDestination, vendorSearch]);
+    void hydrateEligibleVendors(serviceAreaId, activeDestination);
+  }, [serviceAreaId, activeDestination]);
+
+  useEffect(() => {
+    setVendorPage(1);
+  }, [vendorQuery, activeDestination, serviceAreaId]);
+
+  useEffect(() => {
+    if (vendorPage > totalVendorPages) {
+      setVendorPage(totalVendorPages);
+    }
+  }, [vendorPage, totalVendorPages]);
 
   const hydrateServiceArea = async (nextServiceAreaId: string) => {
     setLoading(true);
@@ -194,15 +231,13 @@ function RatePriorityPage() {
 
   const hydrateEligibleVendors = async (
     nextServiceAreaId: string,
-    destinationCountry: CountryType,
-    search: string
+    destinationCountry: CountryType
   ) => {
     setLoading(true);
     try {
       const vendorRes = (await getApi(ApiUrl.ratePriority.get_eligibleVendors, {
         serviceArea: nextServiceAreaId,
         destinationCountry,
-        ...(search.trim() ? { search: search.trim() } : {}),
       })) as { data?: PriorityVendor[] };
       const vendors: PriorityVendor[] = vendorRes?.data || [];
       setEligibleVendors(vendors);
@@ -249,7 +284,9 @@ function RatePriorityPage() {
   const addDestination = (destinationCountry: CountryType) => {
     setActiveDestination(destinationCountry);
     updateQueryParams({ source: serviceAreaId, destination: destinationCountry });
-    setVendorSearch("");
+    setVendorQuery("");
+    setVendorPage(1);
+    setVendorDropdownOpen(false);
     setPriorities((current) => {
       if (current.some((item) => item.destinationCountry === destinationCountry)) return current;
       return [
@@ -290,7 +327,9 @@ function RatePriorityPage() {
     setPriorities([]);
     setEligibleVendors([]);
     setSelectedVendors([]);
-    setVendorSearch("");
+    setVendorQuery("");
+    setVendorPage(1);
+    setVendorDropdownOpen(false);
     setActiveDestination("");
     updateQueryParams({ source: nextServiceAreaId, destination: "" });
   };
@@ -299,7 +338,8 @@ function RatePriorityPage() {
     const vendor = eligibleVendors.find((item) => item._id === vendorId);
     if (!vendor || selectedVendorIds.has(vendorId)) return;
     setSelectedVendors((current) => [...current, vendor]);
-    setVendorSearch("");
+    setVendorQuery("");
+    setVendorDropdownOpen(true);
   };
 
   const removeVendor = (vendorId: string) => {
@@ -406,15 +446,55 @@ function RatePriorityPage() {
                 <div className="flex flex-col gap-3">
                   <span className="text-sm font-medium">Add Vendors</span>
                   <Select
+                    key={`${serviceAreaId || "no-service-area"}-${
+                      activeDestination || "no-destination"
+                    }`}
+                    open={isVendorDropdownOpen}
                     value={undefined}
                     onChange={addVendor}
-                    onSearch={setVendorSearch}
+                    onSearch={setVendorQuery}
+                    onFocus={() => setVendorDropdownOpen(true)}
+                    onClick={() => setVendorDropdownOpen(true)}
+                    onDropdownVisibleChange={setVendorDropdownOpen}
                     placeholder="Search and add vendor"
-                    options={vendorOptions}
+                    options={paginatedVendorOptions}
                     showSearch
-                    searchValue={vendorSearch}
+                    searchValue={vendorQuery}
                     filterOption={false}
+                    autoClearSearchValue={false}
                     notFoundContent={isLoading ? "Loading vendors..." : "No vendors found"}
+                    dropdownRender={(menu) => (
+                      <div>
+                        {menu}
+                        {filteredVendorOptions.length > VENDOR_PAGE_SIZE && (
+                          <div className="flex items-center justify-between border-t border-gray-100 px-3 py-2">
+                            <button
+                              type="button"
+                              className="rounded-md px-2 py-1 text-xs text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              disabled={vendorPage === 1}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => setVendorPage((current) => Math.max(1, current - 1))}
+                            >
+                              Previous
+                            </button>
+                            <span className="text-xs text-gray-500">
+                              Page {vendorPage} of {totalVendorPages}
+                            </span>
+                            <button
+                              type="button"
+                              className="rounded-md px-2 py-1 text-xs text-gray-600 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                              disabled={vendorPage === totalVendorPages}
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() =>
+                                setVendorPage((current) => Math.min(totalVendorPages, current + 1))
+                              }
+                            >
+                              Next
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     disabled={isLoading}
                   />
                   <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-500">

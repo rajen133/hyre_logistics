@@ -351,6 +351,62 @@ export const ManageCourierRateIcon = ({ className }: MoreIconProps) => {
   );
 };
 
+export const RatePriorityManagementIcon = ({ className }: MoreIconProps) => {
+  return (
+    <svg
+      className={className}
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M5 6.75H14"
+        stroke="#2563EB"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 12H11"
+        stroke="#2563EB"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 17.25H9"
+        stroke="#2563EB"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17.75 5.25L20.75 8.25L17.75 11.25"
+        stroke="#2563EB"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M20.5 8.25H15.5C14.9696 8.25 14.4609 8.46071 14.0858 8.83579C13.7107 9.21086 13.5 9.71957 13.5 10.25V13.75C13.5 14.2804 13.7107 14.7891 14.0858 15.1642C14.4609 15.5393 14.9696 15.75 15.5 15.75H18"
+        stroke="#2563EB"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M18 13.25L21 16.25L18 19.25"
+        stroke="#2563EB"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};
+
 export const DeliveryTypeManagementIcon = ({ className }: MoreIconProps) => {
   return (
     <svg
