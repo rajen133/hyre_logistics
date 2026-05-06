@@ -35,6 +35,8 @@ export interface IInput extends FormikInputType {
     | "phone";
   calendarType?: "AD" | "BS";
   phoneCountry?: CountryType;
+  phoneCountryOptions?: CountryType[];
+  onPhoneCountryChange?: (country: CountryType) => void;
   options?: ISelectOption[];
   multiple?: boolean;
   addonBefore?: React.ReactNode;

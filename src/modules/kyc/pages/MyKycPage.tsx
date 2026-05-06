@@ -22,6 +22,16 @@ import moment from "moment";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import { CountryType } from "interfaces";
 
+const kycPhoneCountryKey = (uid: string) => `kycPhoneCountry:${uid}`;
+
+function loadKycPhoneCountry(uid?: string | null): CountryType | null {
+  if (!uid) return null;
+  const raw = sessionStorage.getItem(kycPhoneCountryKey(uid));
+  return raw && Object.values(CountryType).includes(raw as CountryType)
+    ? (raw as CountryType)
+    : null;
+}
+
 type KycReviewSummaryProps = {
   kyc?: Partial<IKyc>;
   onEditDetails: () => void;
@@ -83,7 +93,9 @@ function MyKycPage() {
     myKyc?.status !== KycStatusEnum.VERIFIED && myKyc?.status !== KycStatusEnum.REJECTED;
   const adminRemarkItems = getRemarkItems(myKyc?.adminRemarks);
   const phoneCountry =
-    (userDetails as { country?: CountryType } | undefined)?.country ?? CountryType.NEPAL;
+    loadKycPhoneCountry(currentUserId) ??
+    (userDetails as { country?: CountryType } | undefined)?.country ??
+    CountryType.NEPAL;
   const storedDobCalendar = currentUserId ? loadKycDobCalendar(currentUserId) : null;
 
   useEffect(() => {
@@ -267,7 +279,7 @@ export function KycReviewSummary({
           <span className="text-sm text-black/88">Profile image</span>
           {kyc?.displayPicture ? (
             <div
-              className="h-[92px] w-[92px] overflow-hidden rounded-lg border border-[#C3C6D780] sm:h-[114px] sm:w-[116px]
+              className="h-[92px] w-[92px] overflow-hidden rounded-xl border border-[#C3C6D780] sm:h-[114px] sm:w-[116px]
             [&_.ant-image]:!h-full [&_.ant-image]:!w-full
             [&_.ant-image-img]:!h-full [&_.ant-image-img]:!w-full
             [&_.ant-image-img]:!object-cover
@@ -276,7 +288,7 @@ export function KycReviewSummary({
               <ViewFile
                 name={[kyc.displayPicture]}
                 canPreview
-                className="h-full w-full rounded-lg object-cover"
+                className="h-full w-full rounded-xl object-cover"
               />
             </div>
           ) : (
@@ -354,12 +366,12 @@ function DocumentPreview({ label, src }: { label: string; src?: string }) {
     <div className="flex flex-col gap-2">
       <span className="text-[13px] text-[#6B7280] sm:text-sm">{label}</span>
       {src ? (
-        <div className="h-[132px] w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-50 sm:h-[200px] sm:rounded-2xl">
+        <div className="h-[132px] w-full overflow-hidden rounded-lg border border-gray-200 bg-gray-50 sm:h-[200px]">
           <ViewFile
             name={[src]}
             canPreview
             wrapperClassName="h-full w-full"
-            className="h-full w-full rounded-lg object-cover sm:rounded-2xl"
+            className="h-full w-full rounded-lg object-cover"
           />
         </div>
       ) : (

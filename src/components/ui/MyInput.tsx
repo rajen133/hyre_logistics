@@ -7,7 +7,7 @@ import moment from "moment";
 import dayjs from "dayjs";
 import { useScreenSize } from "hooks";
 import { CountryType, LoadWalletServiceProvider } from "interfaces";
-import { CountryPhoneCodes } from "utils";
+import { CountryPhoneCodes, stripPhoneCountryCode } from "utils";
 import NepaliDatePicker from "@sbmdkl/nepali-datepicker-reactjs";
 import "@sbmdkl/nepali-datepicker-reactjs/dist/index.css";
 
@@ -197,26 +197,117 @@ export function bsToAdDate(bsDateStr: string): string | null {
 }
 
 const normalizePhoneInputValue = (value?: string, country: CountryType = CountryType.NEPAL) => {
-  if (!value) return "";
-
-  const countryCode = CountryPhoneCodes[country];
-  const compactValue = value.replace(/\s+/g, "");
-  const countryCodeDigits = countryCode.replace(/\D/g, "");
-
-  if (compactValue.startsWith(countryCode)) {
-    return compactValue.slice(countryCode.length);
-  }
-
-  if (compactValue.startsWith(`+${countryCodeDigits}`)) {
-    return compactValue.slice(countryCodeDigits.length + 1);
-  }
-
-  if (compactValue.startsWith(countryCodeDigits)) {
-    return compactValue.slice(countryCodeDigits.length);
-  }
-
-  return compactValue.startsWith("+") ? compactValue.slice(1) : compactValue;
+  return stripPhoneCountryCode(value || "", country);
 };
+
+type PhoneInputFieldProps = {
+  field: ReturnType<typeof useField>[0];
+  inputStatus?: "error" | "warning";
+  inputSize: "small" | "middle" | "large";
+  variant: "borderless" | "outlined" | "filled" | "underlined";
+  phoneCountry: CountryType;
+  phoneCountryOptions: CountryType[];
+  hasPhoneCountryPicker: boolean;
+  suffix?: React.ReactNode;
+  autoFocus?: boolean;
+  disabled?: boolean;
+  placeholder?: string;
+  handleChange: (value: any) => void;
+  onPhoneCountryChange?: (country: CountryType) => void;
+};
+
+function PhoneInputField({
+  field,
+  inputStatus,
+  inputSize,
+  variant,
+  phoneCountry,
+  phoneCountryOptions,
+  hasPhoneCountryPicker,
+  suffix,
+  autoFocus,
+  disabled,
+  placeholder,
+  handleChange,
+  onPhoneCountryChange,
+}: PhoneInputFieldProps) {
+  const [phoneDraft, setPhoneDraft] = React.useState(() =>
+    normalizePhoneInputValue(String(field?.value ?? ""), phoneCountry)
+  );
+  const skipSyncRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (skipSyncRef.current) {
+      skipSyncRef.current = false;
+      return;
+    }
+
+    setPhoneDraft(normalizePhoneInputValue(String(field?.value ?? ""), phoneCountry));
+  }, [field?.value, phoneCountry]);
+
+  const countrySelectOptions = hasPhoneCountryPicker
+    ? phoneCountryOptions
+        .map((country) => ({
+          label: `${country.replace(/_/g, " ")} (${CountryPhoneCodes[country]})`,
+          value: country,
+        }))
+        .sort((left, right) => String(left.label).localeCompare(String(right.label)))
+    : [];
+
+  return (
+    <Input
+      {...field}
+      value={phoneDraft}
+      inputMode="tel"
+      disabled={disabled}
+      variant={variant}
+      addonBefore={
+        hasPhoneCountryPicker ? (
+          <Select
+            value={phoneCountry}
+            variant="borderless"
+            showSearch
+            optionFilterProp="label"
+            options={countrySelectOptions}
+            labelRender={({ value }) => CountryPhoneCodes[value as CountryType]}
+            style={{ minWidth: 82 }}
+            popupMatchSelectWidth={false}
+            onChange={(country) => {
+              onPhoneCountryChange?.(country as CountryType);
+            }}
+          />
+        ) : (
+          CountryPhoneCodes[phoneCountry]
+        )
+      }
+      suffix={suffix}
+      autoFocus={autoFocus}
+      status={inputStatus}
+      placeholder={placeholder}
+      size={inputSize}
+      className={` bg-transparent w-full`}
+      onKeyDown={(e) => {
+        if (e.ctrlKey || e.metaKey) return;
+        if (ALLOWED_KEYS.includes(e.key)) return;
+        if (/^[0-9]$/.test(e.key)) return;
+        if (
+          e.key === "+" &&
+          (e.target as HTMLInputElement).selectionStart === 0 &&
+          !(e.target as HTMLInputElement).value.startsWith("+")
+        )
+          return;
+        e.preventDefault();
+      }}
+      onChange={(e) => {
+        const cleaned = e.target.value.replace(/[^0-9]/g, "");
+        if (cleaned.length > 15) return;
+        skipSyncRef.current = true;
+        setPhoneDraft(cleaned);
+        handleChange(cleaned);
+      }}
+    />
+  );
+}
 
 type MyInputWithBSProps = {
   value: string;
@@ -279,7 +370,7 @@ function MyInputWithBS({
   };
 
   return (
-    <div className="nepali-date-picker-wrapper relative">
+    <div className="nepali-date-picker-wrapper group relative">
       <Input
         value={value}
         allowClear={false}
@@ -297,7 +388,7 @@ function MyInputWithBS({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleClear}
-                className="flex items-center text-[#00000040] transition hover:text-[#00000073]"
+                className="flex items-center text-[#00000040] opacity-0 transition-all duration-200 group-hover:opacity-100 hover:text-[#00000073]"
                 aria-label="Clear date"
               >
                 <CloseCircleFilled className="!w-3.5 !h-3.5" />
@@ -696,49 +787,26 @@ function MyInput({
         );
       case "phone":
         const phoneCountry = props?.phoneCountry || CountryType.NEPAL;
-        const displayPhoneValue = normalizePhoneInputValue(field?.value, phoneCountry);
-
+        const phoneCountryOptions = props?.phoneCountryOptions || [];
+        const hasPhoneCountryPicker = phoneCountryOptions.length > 0;
         return (
-          <Input
-            {...field}
-            value={displayPhoneValue}
-            inputMode="tel"
-            disabled={props?.disabled}
+          <PhoneInputField
+            field={field}
+            inputStatus={inputStatus}
+            inputSize={inputSize}
             variant={variant}
-            addonBefore={CountryPhoneCodes[phoneCountry]}
+            phoneCountry={phoneCountry}
+            phoneCountryOptions={phoneCountryOptions}
+            hasPhoneCountryPicker={hasPhoneCountryPicker}
             suffix={props?.suffix}
             autoFocus={props?.autoFocus}
-            status={inputStatus}
+            disabled={props?.disabled}
             placeholder={props?.placeholder}
-            size={inputSize}
-            className={` bg-transparent w-full`}
-            onKeyDown={(e) => {
-              if (e.ctrlKey || e.metaKey) return;
-              if (ALLOWED_KEYS.includes(e.key)) return;
-              if (/^[0-9]$/.test(e.key)) return;
-              if (
-                e.key === "+" &&
-                (e.target as HTMLInputElement).selectionStart === 0 &&
-                !(e.target as HTMLInputElement).value.startsWith("+")
-              )
-                return;
-              e.preventDefault();
-            }}
-            onChange={(e) => {
-              const countryCode = CountryPhoneCodes[phoneCountry];
-              const countryCodeDigits = countryCode.replace(/\D/g, "");
-              let cleaned = e.target.value.replace(/[^0-9+]/g, "");
-              cleaned = cleaned.replace(/\+/g, "");
-
-              if (cleaned.startsWith(countryCodeDigits)) {
-                cleaned = cleaned.slice(countryCodeDigits.length);
-              }
-
-              if (cleaned.length > 15) return;
-              handleChange(cleaned);
-            }}
+            handleChange={handleChange}
+            onPhoneCountryChange={props?.onPhoneCountryChange}
           />
         );
+
       default:
         return (
           <Input

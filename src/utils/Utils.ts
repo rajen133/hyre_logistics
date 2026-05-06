@@ -271,22 +271,51 @@ export const ReviewLabel = {
 export const getPhoneWithCountryCode = (phone: string, country: CountryType) => {
   if (!phone) return "";
   const countryCode = CountryPhoneCodes[country || CountryType.NEPAL];
-  const compactPhone = phone.replace(/\s+/g, "");
-  const countryCodeDigits = countryCode.replace(/\D/g, "");
+  const compactPhone = stripPhoneCountryCode(phone, country);
 
-  if (compactPhone.startsWith(countryCode)) {
-    return `${countryCode} ${compactPhone.slice(countryCode.length)}`;
+  return `${countryCode} ${compactPhone}`;
+};
+
+const getNormalizedCountryCallingCode = (code: string) =>
+  code.replace(/\s+/g, "").replace(/-/g, "");
+
+const getCountryCallingCodeDigits = (code: string) =>
+  getNormalizedCountryCallingCode(code).replace(/\D/g, "");
+
+const getAllCountryCallingCodeDigits = () =>
+  Array.from(new Set(Object.values(CountryPhoneCodes).map(getCountryCallingCodeDigits))).sort(
+    (left, right) => right.length - left.length
+  );
+
+export const stripPhoneCountryCode = (phone: string, country?: CountryType) => {
+  const compactPhone = String(phone || "").replace(/\s+/g, "");
+  if (!compactPhone) return "";
+
+  const currentCountry = country || CountryType.NEPAL;
+  const currentCode = CountryPhoneCodes[currentCountry];
+  const currentDigits = getCountryCallingCodeDigits(currentCode);
+
+  const stripMatchingPrefix = (digits: string, value: string) => {
+    if (!digits) return value;
+    if (value.startsWith(`+${digits}`)) return value.slice(digits.length + 1);
+    if (value.startsWith(digits)) return value.slice(digits.length);
+    return value;
+  };
+
+  let normalized = stripMatchingPrefix(currentDigits, compactPhone);
+  if (normalized !== compactPhone) {
+    return normalized.startsWith("+") ? normalized.slice(1) : normalized;
   }
 
-  if (compactPhone.startsWith(`+${countryCodeDigits}`)) {
-    return `+${countryCodeDigits} ${compactPhone.slice(countryCodeDigits.length + 1)}`;
+  const otherDigits = getAllCountryCallingCodeDigits().filter((digits) => digits !== currentDigits);
+  for (const digits of otherDigits) {
+    const stripped = stripMatchingPrefix(digits, compactPhone);
+    if (stripped !== compactPhone) {
+      return stripped.startsWith("+") ? stripped.slice(1) : stripped;
+    }
   }
 
-  if (compactPhone.startsWith(countryCodeDigits)) {
-    return `${countryCode} ${compactPhone.slice(countryCodeDigits.length)}`;
-  }
-
-  return `${countryCode} ${phone}`;
+  return compactPhone.startsWith("+") ? compactPhone.slice(1) : compactPhone;
 };
 export const CountryPhoneCodes: Record<CountryType, string> = {
   [CountryType.AFGHANISTAN]: "+93",

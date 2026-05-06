@@ -41,6 +41,8 @@ import type { SVGProps } from "react";
 type KycFlowStep = "phone" | "otp" | "form" | "review";
 const OTP_COUNTDOWN_SECONDS = 2 * 60 + 45;
 
+const getPhoneCountryOptions = () => Object.values(CountryType);
+
 const getKycDobDefaultPickerValue = () => {
   const today = dayjs();
   const year2010SameMonth = today.year(2010).date(1);
@@ -52,6 +54,7 @@ const getKycDobDefaultPickerValue = () => {
 const kycFormKey = (uid: string) => `kycFormValues:${uid}`;
 const kycOtpKey = (uid: string) => `kycOtpSentAt:${uid}`;
 const kycStepKey = (uid: string) => `kycFlowStep:${uid}`;
+const kycPhoneCountryKey = (uid: string) => `kycPhoneCountry:${uid}`;
 
 function saveOtpSentAt(uid: string) {
   sessionStorage.setItem(kycOtpKey(uid), Date.now().toString());
@@ -76,6 +79,17 @@ function loadKycFormValues(uid: string): Partial<IKycFormValues> | null {
   } catch {
     return null;
   }
+}
+
+function saveKycPhoneCountry(uid: string, country: CountryType) {
+  sessionStorage.setItem(kycPhoneCountryKey(uid), country);
+}
+
+function loadKycPhoneCountry(uid: string): CountryType | null {
+  const raw = sessionStorage.getItem(kycPhoneCountryKey(uid));
+  return raw && Object.values(CountryType).includes(raw as CountryType)
+    ? (raw as CountryType)
+    : null;
 }
 
 function clearKycStorage(uid: string) {
@@ -576,6 +590,12 @@ function EditKYC() {
   const phoneCountry =
     ((userDetails as { country?: CountryType } | undefined)?.country as CountryType | undefined) ??
     CountryType.NEPAL;
+  const savedPhoneCountry = useMemo(() => loadKycPhoneCountry(uid), [uid]);
+  const [selectedPhoneCountry, setSelectedPhoneCountry] = useState<CountryType>(
+    savedPhoneCountry || phoneCountry
+  );
+  const hasManualPhoneCountryRef = useRef(Boolean(savedPhoneCountry));
+  const phoneCountryOptions = useMemo(() => getPhoneCountryOptions(), []);
   const FrontDocumentIcon = isSmScreen ? FrontImageMobile : FrontImageIcon;
   const BackDocumentIcon = isSmScreen ? BackImageMobile : BackImageIcon;
   const [showEdit, setShowEdit] = useState(() => {
@@ -630,6 +650,15 @@ function EditKYC() {
   useEffect(() => {
     saveKycDobCalendar(uid, dobCalendar);
   }, [dobCalendar, uid]);
+
+  useEffect(() => {
+    if (hasManualPhoneCountryRef.current) return;
+    setSelectedPhoneCountry(phoneCountry);
+  }, [phoneCountry]);
+
+  useEffect(() => {
+    saveKycPhoneCountry(uid, selectedPhoneCountry);
+  }, [selectedPhoneCountry, uid]);
 
   useEffect(() => {
     if (loadKycDobCalendar(uid) || hasManualDobSelectionRef.current) return;
@@ -860,7 +889,7 @@ function EditKYC() {
           {/* Main Content */}
           {showReview ? (
             <KycReviewStep
-              phoneCountry={phoneCountry}
+              phoneCountry={selectedPhoneCountry}
               onEditDetails={() => setKycFlowStep("form")}
               dateOfBirthCalendar={dobCalendar}
             />
@@ -943,7 +972,7 @@ function EditKYC() {
                     isRequired
                   />
                   <VerifiedPhoneNumberCard
-                    phoneCountry={phoneCountry}
+                    phoneCountry={selectedPhoneCountry}
                     canChange={canEdit}
                     onChange={() => {
                       setOtpCountdownSeconds(0);
@@ -966,13 +995,13 @@ function EditKYC() {
                       name="frontImage"
                       label="Front of Document"
                       Icon={FrontDocumentIcon}
-                      previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px] sm:rounded-xl"
+                      previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px]"
                     />
                     <KycUploadFile
                       name="backImage"
                       label="Back of Document"
                       Icon={BackDocumentIcon}
-                      previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px] sm:rounded-xl"
+                      previewBoxClassName="h-[131px] w-full rounded-lg sm:h-[200px]"
                     />
                   </div>
                   {isAdmin && (
@@ -1026,7 +1055,12 @@ function EditKYC() {
                       isRequired
                       inputType="phone"
                       autoComplete="off"
-                      phoneCountry={phoneCountry}
+                      phoneCountry={selectedPhoneCountry}
+                      phoneCountryOptions={phoneCountryOptions}
+                      onPhoneCountryChange={(country) => {
+                        hasManualPhoneCountryRef.current = true;
+                        setSelectedPhoneCountry(country);
+                      }}
                       suffix={
                         showOtpVerification ? (
                           <button
@@ -1042,7 +1076,7 @@ function EditKYC() {
                   </div>
                   {showOtpVerification && (
                     <OtpVerificationCard
-                      phoneCountry={phoneCountry}
+                      phoneCountry={selectedPhoneCountry}
                       countdownSeconds={otpCountdownSeconds}
                       onOtpSent={handleOtpSent}
                       onHashReceived={setPhoneOtpHash}
