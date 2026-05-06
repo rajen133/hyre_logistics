@@ -177,11 +177,6 @@ export const ItemValidationSchema = yup.object().shape({
 
 export const PickupDetailsValidationSchema = yup.object().shape({
   isSelfDrop: yup.boolean(),
-  pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema) => {
-    if (isSelfDrop) {
-      return schema;
-    }
-    return schema.required(" ");
-  }),
+  pickupTimeSlot: yup.string(),
   itemsCustomer: yup.array().of(ItemValidationSchema),
 });

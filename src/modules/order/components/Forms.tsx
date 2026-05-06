@@ -1,6 +1,7 @@
 export {
   PickupDetailsForm,
   DeliveryDescriptionField,
+  ShipperPhoneSuggestions,
   ConsigneeForm,
   ShipperForm,
   PickupAgentForm,

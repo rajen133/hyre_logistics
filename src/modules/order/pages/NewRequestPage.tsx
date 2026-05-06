@@ -27,6 +27,7 @@ import {
   DeliveryDescriptionField,
   ManageConsigneeDetails,
   PickupDetailsForm,
+  ShipperPhoneSuggestions,
   SourceDestinationCountryForm,
   RestrictedItemsDrawer,
 } from "../components";
@@ -378,8 +379,10 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
     trackShipperFilled,
     trackShipperFilledStarted,
   } = useHyreAnalytics();
+  const { currentRole } = useAuthorization();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
+  const isUser = currentRole === UserType.USER;
   const hasTrackedConsigneeStartRef = useRef(false);
   const hasTrackedShipperStartRef = useRef(false);
   const filledReceiverDetails = ConsigneeValidationSchema.isValidSync(
@@ -431,9 +434,11 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
                 isRequired
                 inputType={"phone"}
                 name={"shipper.phone"}
+                phoneCountry={values?.sourceCountry}
                 label={"Phone number"}
                 placeholder={"Phone number"}
               />{" "}
+              <ShipperPhoneSuggestions country={values?.sourceCountry} enabled={isUser} />
               <MyInput
                 isRequired
                 name={"shipper.address"}

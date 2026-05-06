@@ -1,8 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useField, useFormikContext } from "formik";
 import moment from "moment";
 import { MyInput } from "components";
-import { IUserPackageOrderPayload } from "interfaces";
+import { CountryType, IUserPackageOrderPayload } from "interfaces";
+import { ApiUrl } from "constant";
+import { Api } from "services";
+import { CountryPhoneCodes } from "utils";
 import { getAvailableDeliveryDescriptionSuggestions } from "../../helpers";
 
 export function PickupDetailsForm({
@@ -34,12 +37,12 @@ export function PickupDetailsForm({
         <MyInput label={"Shipment Includes Document?"} inputType={"checkbox"} name={`isDox`} />
       </div>
       {!values?.isSelfDrop && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 my-1">
           <MyInput
             minDate={new Date().toDateString()}
+            maxDate={moment().add(30, "days").endOf("day").toDate().toDateString()}
             name={`pickupTimeSlot`}
             inputType={"date"}
-            isRequired
             label={"Pickup time slot"}
           />
           <div className="flex flex-wrap gap-2 pt-1">
@@ -52,7 +55,7 @@ export function PickupDetailsForm({
                   onClick={() => {
                     void setFieldValue("pickupTimeSlot", option.value);
                   }}
-                  className={`rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
+                  className={`rounded-full border px-3 py-0.5 text-[10px] font-medium transition ${
                     isActive
                       ? "border-primary bg-primary/5 text-primary"
                       : "border-ash-200 bg-white text-ash-600 hover:border-ash-300 hover:bg-ash-50"
@@ -160,6 +163,93 @@ export function DeliveryDescriptionField() {
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function ShipperPhoneSuggestions({
+  country,
+  enabled = true,
+}: {
+  country?: CountryType;
+  enabled?: boolean;
+}) {
+  const { getApi } = Api();
+  const [field, , helpers] = useField<string | undefined>("shipper.phone");
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const countryCode = CountryPhoneCodes[country || CountryType.NEPAL];
+
+  const normalizeComparablePhone = (value?: string) => {
+    const normalized = String(value || "")
+      .trim()
+      .replace(/\s+/g, "")
+      .replace(/-/g, "");
+
+    if (normalized.startsWith(countryCode)) {
+      return normalized.slice(countryCode.length);
+    }
+
+    return normalized;
+  };
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    let isMounted = true;
+
+    const fetchPhoneSuggestions = async () => {
+      try {
+        const res = await getApi(ApiUrl.userOrder.get_phoneSuggestions);
+        const nextSuggestions = Array.isArray(res?.data)
+          ? res.data.filter((value: unknown): value is string => typeof value === "string")
+          : [];
+
+        if (isMounted) {
+          setSuggestions(nextSuggestions);
+        }
+      } catch {
+        if (isMounted) {
+          setSuggestions([]);
+        }
+      }
+    };
+
+    void fetchPhoneSuggestions();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [enabled]);
+
+  const visibleSuggestions = useMemo(() => {
+    const currentValue = normalizeComparablePhone(field.value);
+
+    return suggestions.filter((suggestion, index, arr) => {
+      const normalized = normalizeComparablePhone(suggestion);
+      return normalized && normalized !== currentValue && arr.indexOf(suggestion) === index;
+    });
+  }, [field.value, suggestions]);
+
+  if (!visibleSuggestions.length) return null;
+
+  return (
+    <div className="flex flex-wrap gap-2 pt-1">
+      {visibleSuggestions.map((suggestion) => {
+        const normalized = normalizeComparablePhone(suggestion);
+        return (
+          <button
+            key={suggestion}
+            type="button"
+            onClick={() => {
+              void helpers.setTouched(true);
+              void helpers.setValue(normalized);
+            }}
+            className="rounded-full border border-ash-200 bg-ash-50 px-3 py-1.5 text-[11px] font-medium text-primary transition hover:bg-ash-100"
+          >
+            {`${countryCode}-${normalized}`}
+          </button>
+        );
+      })}
     </div>
   );
 }
