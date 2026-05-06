@@ -84,21 +84,23 @@ const TimelineComponent = ({
   const visiblePackageNextCTA = useMemo(() => {
     const nextCTA = [...(packageNextCTA ?? [])];
 
-    if (details?.status === PackageStatusEnum.SHIPMENT_ACCEPTED_HYRE) {
-      const rejectCTA = nextCTA.find(
-        (item) => item?.status === PackageStatusEnum.REJECTED_HYRE
-      ) ?? {
-        description: "",
-        label: "Reject Shipment",
-        order: Number.MAX_SAFE_INTEGER,
-        status: PackageStatusEnum.REJECTED_HYRE,
-      };
-
-      return [{ ...rejectCTA, label: "Reject Shipment" }];
-    }
-
     return nextCTA.sort((a, b) => (a?.order ?? 0) - (b?.order ?? 0));
-  }, [details?.status, packageNextCTA]);
+  }, [packageNextCTA]);
+
+  const orderedPackageNextCTA = useMemo(() => {
+    const getPriority = (label?: string) => {
+      const normalizedLabel = label?.toLowerCase() ?? "";
+
+      if (normalizedLabel.includes("accept shipment")) return 0;
+      if (normalizedLabel.includes("reject shipment")) return 1;
+
+      return 99;
+    };
+
+    return [...visiblePackageNextCTA].sort(
+      (a, b) => getPriority(a?.label) - getPriority(b?.label) || (a?.order ?? 0) - (b?.order ?? 0)
+    );
+  }, [visiblePackageNextCTA]);
 
   const ctaDetails = useMemo(() => {
     if (!selectedAction) return;
@@ -129,7 +131,7 @@ const TimelineComponent = ({
       </span>
 
       <div className="flex w-full gap-3 overflow-x-auto pb-1 hide-scrollbar">
-        {visiblePackageNextCTA?.map((e, key) => {
+        {orderedPackageNextCTA?.map((e, key) => {
           const isCancelType =
             e?.label.toLowerCase().includes("cancel") || e?.label.toLowerCase().includes("reject");
 
