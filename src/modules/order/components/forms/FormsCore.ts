@@ -2,6 +2,7 @@ export {
   PickupDetailsForm,
   DeliveryDescriptionField,
   ShipperPhoneSuggestions,
+  usePhoneSuggestions,
 } from "./PickupDetailsForm";
 export { ConsigneeForm } from "./ConsigneeForm";
 export { ShipperForm } from "./ShipperForm";

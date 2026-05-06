@@ -8,6 +8,42 @@ import { Api } from "services";
 import { CountryPhoneCodes } from "utils";
 import { getAvailableDeliveryDescriptionSuggestions } from "../../helpers";
 
+const softChipClassName =
+  "shrink-0 rounded-full border border-[#E5E7EB] bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FAFC_100%)] px-3 py-1 text-[11px] font-semibold tracking-[0.01em] text-[#1F2937] shadow-[0_1px_2px_rgba(15,23,42,0.06)] transition duration-200 hover:-translate-y-[1px] hover:border-[#D1D5DB] hover:shadow-[0_8px_20px_rgba(15,23,42,0.08)] active:translate-y-0";
+const accentChipClassName =
+  "shrink-0 rounded-full border border-[#BFDBFE] bg-[linear-gradient(180deg,#FFFFFF_0%,#EFF6FF_100%)] px-3.5 py-2 text-[11px] font-semibold tracking-[0.01em] text-[#1D4ED8] shadow-[0_1px_2px_rgba(37,99,235,0.08)] transition duration-200 hover:-translate-y-[1px] hover:border-[#93C5FD] hover:bg-[linear-gradient(180deg,#FFFFFF_0%,#DBEAFE_100%)] hover:shadow-[0_10px_24px_rgba(37,99,235,0.14)] active:translate-y-0";
+
+let cachedPhoneSuggestions: string[] | null = null;
+let phoneSuggestionsRequest: Promise<string[]> | null = null;
+
+const normalizePhoneSuggestionsResponse = (data: unknown) =>
+  Array.isArray(data)
+    ? data.filter((value: unknown): value is string => typeof value === "string")
+    : [];
+
+const getPhoneSuggestionsRequest = async (getApi: (url: string) => Promise<any>) => {
+  if (cachedPhoneSuggestions) {
+    return cachedPhoneSuggestions;
+  }
+
+  if (phoneSuggestionsRequest === null) {
+    phoneSuggestionsRequest = getApi(ApiUrl.userOrder.get_phoneSuggestions)
+      .then((res) => {
+        cachedPhoneSuggestions = normalizePhoneSuggestionsResponse(res?.data);
+        return cachedPhoneSuggestions;
+      })
+      .catch(() => {
+        cachedPhoneSuggestions = [];
+        return [];
+      })
+      .finally(() => {
+        phoneSuggestionsRequest = null;
+      });
+  }
+
+  return phoneSuggestionsRequest;
+};
+
 export function PickupDetailsForm({
   hideSelfDropField,
   hidePackageDetails,
@@ -94,6 +130,42 @@ export function PickupDetailsForm({
   );
 }
 
+export function usePhoneSuggestions({
+  enabled = true,
+  autoFetch = false,
+}: {
+  enabled?: boolean;
+  autoFetch?: boolean;
+} = {}) {
+  const { getApi } = Api();
+  const [suggestions, setSuggestions] = useState<string[]>(() => cachedPhoneSuggestions || []);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const preload = async () => {
+    if (!enabled) return cachedPhoneSuggestions || [];
+
+    if (cachedPhoneSuggestions) {
+      setSuggestions(cachedPhoneSuggestions);
+      setIsLoading(false);
+      return cachedPhoneSuggestions;
+    }
+
+    setIsLoading(true);
+    const nextSuggestions = await getPhoneSuggestionsRequest(getApi);
+    setSuggestions(nextSuggestions);
+    setIsLoading(false);
+    return nextSuggestions;
+  };
+
+  useEffect(() => {
+    if (!enabled || !autoFetch) return;
+
+    void preload();
+  }, [enabled, autoFetch]);
+
+  return { suggestions, isLoading, preload };
+}
+
 export function DeliveryDescriptionField() {
   const [field, meta, helpers] = useField<string>("itemsCustomer.0.description");
   const getSelectedItems = () =>
@@ -157,7 +229,7 @@ export function DeliveryDescriptionField() {
             key={suggestion}
             type="button"
             onClick={() => appendSuggestion(suggestion)}
-            className="shrink-0 rounded-full border border-ash-200 bg-ash-50 px-2.5 py-0.5 text-[11px] font-medium text-primary transition hover:bg-ash-100"
+            className={accentChipClassName}
           >
             {suggestion}
           </button>
@@ -170,13 +242,14 @@ export function DeliveryDescriptionField() {
 export function ShipperPhoneSuggestions({
   country,
   enabled = true,
+  showSkeletonWhileLoading = false,
 }: {
   country?: CountryType;
   enabled?: boolean;
+  showSkeletonWhileLoading?: boolean;
 }) {
-  const { getApi } = Api();
+  const { suggestions, isLoading } = usePhoneSuggestions({ enabled, autoFetch: true });
   const [field, , helpers] = useField<string | undefined>("shipper.phone");
-  const [suggestions, setSuggestions] = useState<string[]>([]);
   const countryCode = CountryPhoneCodes[country || CountryType.NEPAL];
 
   const normalizeComparablePhone = (value?: string) => {
@@ -192,35 +265,6 @@ export function ShipperPhoneSuggestions({
     return normalized;
   };
 
-  useEffect(() => {
-    if (!enabled) return;
-
-    let isMounted = true;
-
-    const fetchPhoneSuggestions = async () => {
-      try {
-        const res = await getApi(ApiUrl.userOrder.get_phoneSuggestions);
-        const nextSuggestions = Array.isArray(res?.data)
-          ? res.data.filter((value: unknown): value is string => typeof value === "string")
-          : [];
-
-        if (isMounted) {
-          setSuggestions(nextSuggestions);
-        }
-      } catch {
-        if (isMounted) {
-          setSuggestions([]);
-        }
-      }
-    };
-
-    void fetchPhoneSuggestions();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [enabled]);
-
   const visibleSuggestions = useMemo(() => {
     const currentValue = normalizeComparablePhone(field.value);
 
@@ -229,6 +273,19 @@ export function ShipperPhoneSuggestions({
       return normalized && normalized !== currentValue && arr.indexOf(suggestion) === index;
     });
   }, [field.value, suggestions]);
+
+  if (showSkeletonWhileLoading && isLoading && !visibleSuggestions.length) {
+    return (
+      <div className="flex flex-wrap gap-2 pt-1">
+        {[0, 1, 2].map((item) => (
+          <div
+            key={item}
+            className="h-7 w-[104px] animate-pulse rounded-full border border-[#E5E7EB] bg-[linear-gradient(90deg,#F8FAFC_0%,#EEF2F7_50%,#F8FAFC_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+          />
+        ))}
+      </div>
+    );
+  }
 
   if (!visibleSuggestions.length) return null;
 
@@ -244,7 +301,7 @@ export function ShipperPhoneSuggestions({
               void helpers.setTouched(true);
               void helpers.setValue(normalized);
             }}
-            className="rounded-full border border-ash-200 bg-ash-50 px-3 py-1.5 text-[11px] font-medium text-primary transition hover:bg-ash-100"
+            className={softChipClassName}
           >
             {`${countryCode}-${normalized}`}
           </button>
