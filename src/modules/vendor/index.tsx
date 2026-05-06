@@ -4,6 +4,7 @@ import {
   CourierRateValidityAlertPage,
   EditCourierRatePage,
   EditVendorPage,
+  RatePriorityPage,
   VendorPage,
   ViewCourierRatePage,
 } from "./pages";
@@ -43,6 +44,14 @@ function Index() {
         element={
           <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
             <ViewCourierRatePage />
+          </CanAccessPage>
+        }
+      />
+      <Route
+        path={`rate-priority`}
+        element={
+          <CanAccessPage requirement={AccessPolicyEnum.COURIER_RATE}>
+            <RatePriorityPage />
           </CanAccessPage>
         }
       />
