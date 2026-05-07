@@ -33,6 +33,7 @@ export interface ICoupon extends IAuditMetadata {
     minimumSpendCondition: number; // only applicable if customer spend minimum X
     onlyOnFirstOrder: boolean; // only applicable if the customer applied for the first order
   };
+  isExpired: boolean;
 }
 
 export type ICarrier = {

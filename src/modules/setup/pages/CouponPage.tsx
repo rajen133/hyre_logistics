@@ -41,11 +41,32 @@ function CouponPage() {
     void fetchHandler(page, pageSize);
   }, [isActiveList, page, pageSize]);
 
+  const isExpiredCoupon = (record: ICoupon) => moment(record?.validUntil).isBefore(moment());
+
+  const getInactiveCouponLabel = (record: ICoupon) => {
+    return isExpiredCoupon(record) ? "Expired" : "Archived";
+  };
+
   const TableColumns: ITableColumns<ICoupon>[] = [
     {
       title: "Code",
       render: (value, record, index) => {
-        return <span className={"uppercase whitespace-nowrap"}>{record?.code}</span>;
+        return (
+          <div className="flex items-start gap-2">
+            <span className={"uppercase whitespace-nowrap"}>{record?.code}</span>
+            {!isActiveList ? (
+              <div
+                className={`min-h-w-16 h-[22px] rounded-xl px-[5px] py-[3px] gap-[10px] text-xs font-medium leading-4 uppercase ${
+                  isExpiredCoupon(record)
+                    ? "bg-[#FDE8E8] text-[#C81E1E]"
+                    : "bg-[#FFF3D6] text-[#997700]"
+                }`}
+              >
+                <span>{getInactiveCouponLabel(record)}</span>
+              </div>
+            ) : null}
+          </div>
+        );
       },
     },
     {
