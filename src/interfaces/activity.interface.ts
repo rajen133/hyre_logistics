@@ -34,6 +34,7 @@ export interface IPickupAgent {
 export interface IOrder {
   _id: string;
   activity: string;
+  rateID?: string;
   pickupTimeSlot?: string;
   shipper: Partial<IShipper>;
   consignee: IConsignee;

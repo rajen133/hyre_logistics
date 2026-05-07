@@ -34,10 +34,12 @@ export const FITFormik = {
       bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
       trackingID: values?.trackingID,
       vendor: values?.vendor?._id,
+      rateID: values?.rateID,
       forwardingNumber: values?.forwardingNumber,
       forwardingLink: values?.forwardingLink,
       serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
       carrier: values?.carrier,
+      isFIT: values?.isFIT ?? true,
       isDox: values?.isDox || false,
 
       sourceCountry: values?.sourceCountry,
@@ -63,7 +65,16 @@ export const FITFormik = {
       .shape({
         sourceCountry: yup.string().required(" "),
         destinationCountry: yup.string().required(" "),
-        deliveryType: yup.string().nullable().notRequired(),
+        rateID: yup
+          .string()
+          .when("isFIT", ([isFIT], schema) =>
+            isFIT ? schema.notRequired() : schema.required(" ")
+          ),
+        deliveryType: yup
+          .string()
+          .when("isFIT", ([isFIT], schema) =>
+            isFIT ? schema.required(" ") : schema.notRequired()
+          ),
         itemsVendor: yup.array().of(ItemValidationSchema),
       })
       .concat(ShipperValidationSchema)
@@ -232,7 +243,12 @@ export const EditOrderValidationSchema = yup
   .shape({
     sourceCountry: yup.string().required(" "),
     destinationCountry: yup.string().required(" "),
-    deliveryType: yup.string().required(" "),
+    rateID: yup
+      .string()
+      .when("isFIT", ([isFIT], schema) => (isFIT ? schema.notRequired() : schema.required(" "))),
+    deliveryType: yup
+      .string()
+      .when("isFIT", ([isFIT], schema) => (isFIT ? schema.required(" ") : schema.notRequired())),
     vendor: yup.string().required(" "),
     isDox: yup.boolean(),
   })
@@ -280,6 +296,8 @@ export const normalizeFitItemsPayload = (itemsVendor?: IOrder["itemsVendor"]) =>
 
 export const buildTabPayload = (tab: FITTab, values: IOrder) => {
   const base = values?._id ? { _id: values._id } : {};
+  const resolvedDeliveryType =
+    typeof values?.deliveryType === "string" ? values.deliveryType : values?.deliveryType?._id;
   switch (tab) {
     case FITTab.ORDER:
       return {
@@ -291,7 +309,8 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
         forwardingLink: values?.forwardingLink,
         serviceProvider: values?.serviceProvider,
         carrier: values?.carrier,
-        deliveryType: values?.deliveryType?._id ?? null,
+        rateID: values?.rateID,
+        deliveryType: resolvedDeliveryType ?? null,
         sourceCountry: values.sourceCountry,
         destinationCountry: values.destinationCountry,
         isDox: values.isDox,

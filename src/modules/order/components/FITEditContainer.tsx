@@ -17,12 +17,14 @@ import {
   ExtraChargesForm,
 } from "./Forms";
 import { useFormikContext } from "formik";
-import { FITTabProps, IOrder } from "interfaces";
-import { getEditableFields, buildTabPayload } from "../helpers";
+import { FITTabProps, IOrder, IOrderCourierRateOption } from "interfaces";
+import { getEditableFields, buildTabPayload, calculatePackageWeight } from "../helpers";
 import { FITTab } from "constant";
 import EditOrderForm from "./EditOrderForm";
 import { MyButton } from "components";
 import FitPackageViewForm from "./FitPackageViewForm";
+import { Api } from "services";
+import { ApiUrl } from "constant";
 
 export interface FITEditContainerRef {
   requestTabChange: (tab: FITTab) => void;
@@ -86,15 +88,113 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
     const { values, setValues } = useFormikContext<IOrder>();
     const currentTab = activeTab || FITTab.ORDER;
     const valuesRef = useRef(values);
+    const { getApi } = useMemo(() => Api(), []);
 
     const [tabSnapshots, setTabSnapshots] = useState<TabSnapshots>(createInitialTabSnapshots);
 
     const [nextTab, setNextTab] = useState<FITTab | null>(null);
     const [showUnsavedModal, setShowUnsavedModal] = useState(false);
+    const [eligibleCourierRates, setEligibleCourierRates] = useState<IOrderCourierRateOption[]>([]);
+    const [isEligibleCourierRatesLoading, setEligibleCourierRatesLoading] = useState(false);
+    const [courierRateErrorMessage, setCourierRateErrorMessage] = useState<string>("");
+    const lastEligibleRateQueryRef = useRef("");
+
+    const totalWeight = useMemo(
+      () => calculatePackageWeight(values?.itemsVendor || values?.itemsCustomer || []),
+      [values?.itemsCustomer, values?.itemsVendor]
+    );
+    const totalPackages = values?.itemsVendor?.length || values?.itemsCustomer?.length || 1;
+    const vendorId = useMemo(() => {
+      if (!values?.vendor) return "";
+      return typeof values.vendor === "string" ? values.vendor : values.vendor?._id || "";
+    }, [values?.vendor]);
+    const isNonFitOrder = values?.isFIT === false;
+    const isCourierRateSelectionReady = Boolean(
+      isNonFitOrder &&
+        vendorId &&
+        values?.sourceCountry &&
+        values?.destinationCountry &&
+        totalWeight?.chargeableWeight > 0
+    );
 
     useEffect(() => {
       valuesRef.current = values;
     }, [values]);
+
+    useEffect(() => {
+      if (!isNonFitOrder) {
+        setEligibleCourierRates([]);
+        setCourierRateErrorMessage("");
+        lastEligibleRateQueryRef.current = "";
+        return;
+      }
+
+      if (!vendorId || !values?.sourceCountry || !values?.destinationCountry) {
+        setEligibleCourierRates([]);
+        setCourierRateErrorMessage(
+          "Select source and destination countries to load available courier rates."
+        );
+        lastEligibleRateQueryRef.current = "";
+        return;
+      }
+
+      if (!(totalWeight?.chargeableWeight > 0)) {
+        setEligibleCourierRates([]);
+        setCourierRateErrorMessage(
+          "Add parcel details with a valid total chargeable weight to load courier rates."
+        );
+        lastEligibleRateQueryRef.current = "";
+        return;
+      }
+
+      const queryKey = [
+        vendorId,
+        values.sourceCountry,
+        values.destinationCountry,
+        totalWeight.chargeableWeight,
+        totalPackages,
+      ].join("__");
+
+      if (lastEligibleRateQueryRef.current === queryKey) return;
+      lastEligibleRateQueryRef.current = queryKey;
+
+      setEligibleCourierRatesLoading(true);
+      setCourierRateErrorMessage("");
+
+      void (async () => {
+        try {
+          const response: any = await getApi(ApiUrl.package.get_eligibleCourierRates, {
+            vendor: vendorId,
+            sourceCountry: values.sourceCountry,
+            destinationCountry: values.destinationCountry,
+            weight: totalWeight.chargeableWeight,
+            totalPackages,
+          });
+          const nextRates = Array.isArray(response?.data) ? response.data : [];
+          setEligibleCourierRates(nextRates);
+          setCourierRateErrorMessage(
+            nextRates.length
+              ? ""
+              : "No active courier rates match this vendor, route, and total chargeable weight."
+          );
+        } catch (error: any) {
+          setEligibleCourierRates([]);
+          setCourierRateErrorMessage(
+            error?.message || "Unable to load courier rates for the selected route."
+          );
+        } finally {
+          setEligibleCourierRatesLoading(false);
+        }
+      })();
+    }, [
+      getApi,
+      isNonFitOrder,
+      totalPackages,
+      totalWeight?.chargeableWeight,
+      values?.destinationCountry,
+      values?.sourceCountry,
+      vendorId,
+    ]);
 
     useEffect(() => {
       setTabSnapshots((prev) => ({
@@ -166,7 +266,13 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
         case FITTab.ORDER:
           return (
             <div className="flex flex-col gap-4">
-              <EditOrderForm isFIT />
+              <EditOrderForm
+                isFIT
+                eligibleCourierRates={eligibleCourierRates}
+                isEligibleCourierRatesLoading={isEligibleCourierRatesLoading}
+                courierRateErrorMessage={courierRateErrorMessage}
+                isCourierRateSelectionReady={isCourierRateSelectionReady}
+              />
               {(isShipperEditable || isConsigneeEditable) && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border flex gap-6">
                   {isShipperEditable && (
@@ -211,7 +317,13 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
         <div className="grid h-full min-h-0 w-full grid-cols-3 gap-5 overflow-auto">
           <div className="col-span-2 min-h-0">{renderTabContent()}</div>
           <div className="flex min-h-0 flex-col gap-6">
-            <FITReceiptDetails isEdit={isEdit} />
+            <FITReceiptDetails
+              isEdit={isEdit}
+              eligibleCourierRates={eligibleCourierRates}
+              isEligibleCourierRatesLoading={isEligibleCourierRatesLoading}
+              courierRateErrorMessage={courierRateErrorMessage}
+              isCourierRateSelectionReady={isCourierRateSelectionReady}
+            />
             {lastSavedTab === currentTab && onConfirm && (
               <MyButton block className="rounded-full" name="Confirm" onClick={onConfirm} />
             )}

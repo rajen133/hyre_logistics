@@ -2,12 +2,13 @@ import { useCallback } from "react";
 import {
   CountryType,
   IDeliveryType,
+  IOrderCourierRateOption,
   IPaginateData,
   IRating,
   IWallet,
   PackageStatusEnum,
 } from "interfaces";
-import { useContextData } from "./index";
+import useContextData from "./useContextData";
 import { ApiUrl } from "constant";
 import { Api } from "services";
 
@@ -49,6 +50,11 @@ function UseApiManager() {
     getListHandler: getDeliveryType,
     isLoading: isDeliveryTypeLoading,
   } = useContextData();
+  const {
+    lists: eligibleCourierRates,
+    getListHandler: getEligibleCourierRates,
+    isLoading: isEligibleCourierRatesLoading,
+  } = useContextData();
   const getNextPackageCTAHandler = useCallback(
     (packageId: string) => {
       return getPackageCTAHandler(ApiUrl.package.get_nextCTA(packageId));
@@ -77,6 +83,18 @@ function UseApiManager() {
   const getCourierCountryHandler = useCallback(() => {
     return getCourierCountry(ApiUrl.package.get_courierCountry, {});
   }, [getCourierCountry]);
+  const getEligibleCourierRatesHandler = useCallback(
+    (query: {
+      vendor?: string;
+      sourceCountry: string;
+      destinationCountry: string;
+      weight: number;
+      totalPackages?: number;
+    }) => {
+      return getEligibleCourierRates(ApiUrl.package.get_eligibleCourierRates, query);
+    },
+    [getEligibleCourierRates]
+  );
 
   const uploadToPresigned = async (presign: any, file: File) => {
     const formData = new FormData();
@@ -146,6 +164,8 @@ function UseApiManager() {
     packageNextCTA: packageNextCTA as INextCTA[],
     isDeliveryTypeLoading,
     deliveryTypes: deliveryTypes as IPaginateData<IDeliveryType>,
+    isEligibleCourierRatesLoading,
+    eligibleCourierRates: (eligibleCourierRates || []) as IOrderCourierRateOption[],
     isCourierCountryLoading,
     courierCountry: courierCountry as Record<CountryType, CountryType[]>,
     customerWalletDetails: customerWalletDetails as IWallet,
@@ -155,6 +175,7 @@ function UseApiManager() {
     getCustomerWalletDetailsHandler,
     getRatingDetailsHandler,
     getCourierCountryHandler,
+    getEligibleCourierRatesHandler,
     getNextPackageCTAHandler,
     getDeliveryTypeHandler,
     uploadFileHandler,

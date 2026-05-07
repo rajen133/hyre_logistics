@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { Alert, Popover } from "antd";
+import { Alert, Popover, Skeleton } from "antd";
 import { MyButton, MyFile, MyInput, MyModal, ViewFile } from "components";
 import {
   AppIconType,
@@ -24,9 +24,11 @@ import { AiFillCloseCircle } from "react-icons/ai";
 export const BillingAmountDetails = ({
   additionalCharge,
   charge,
+  isLoading = false,
 }: {
   additionalCharge: IPackageCharge[];
   charge: Partial<IFreightCharge>;
+  isLoading?: boolean;
 }) => {
   const AmountDetails = (() => {
     let subTotal = charge?.baseCharge + charge?.freightCharge;
@@ -65,13 +67,19 @@ export const BillingAmountDetails = ({
     ...chargesObject,
   };
 
+  const AmountSkeleton = ({ width }: { width: string }) => (
+    <span className="flex justify-end">
+      <Skeleton.Button active size="small" shape="round" className={`!h-4 ${width}`} />
+    </span>
+  );
+
   return (
     <div className={"flex flex-col gap-2 text-sm text-gray-600"}>
       {Object.keys(BillDetails)?.map((e) => {
         return (
           <div key={e} className={"grid grid-cols-[1fr_auto] gap-3"}>
             <span className={""}>{e}</span>
-            {BillDetails?.[e]}
+            {isLoading ? <AmountSkeleton width="!w-24" /> : BillDetails?.[e]}
           </div>
         );
       })}
@@ -81,11 +89,21 @@ export const BillingAmountDetails = ({
         }
       >
         <span>Subtotal</span>
-        <span className={"text-right"}>Rs. {commaSeparator(AmountDetails?.subTotal)}</span>
+        {isLoading ? (
+          <AmountSkeleton width="!w-24" />
+        ) : (
+          <span className={"text-right"}>Rs. {commaSeparator(AmountDetails?.subTotal)}</span>
+        )}
       </div>{" "}
       <div className={"grid grid-cols-[1fr_auto] gap-3"}>
         <span className={""}>Discount</span>
-        <span className={"text-right"}>- Rs. {commaSeparator(AmountDetails?.discountAmount)}</span>
+        {isLoading ? (
+          <AmountSkeleton width="!w-20" />
+        ) : (
+          <span className={"text-right"}>
+            - Rs. {commaSeparator(AmountDetails?.discountAmount)}
+          </span>
+        )}
       </div>
       <div
         className={
@@ -93,7 +111,11 @@ export const BillingAmountDetails = ({
         }
       >
         <span className={""}>Net Amount</span>
-        <span className={"text-right"}>Rs. {commaSeparator(charge?.orderAmount || 0)}</span>
+        {isLoading ? (
+          <AmountSkeleton width="!w-28" />
+        ) : (
+          <span className={"text-right"}>Rs. {commaSeparator(charge?.orderAmount || 0)}</span>
+        )}
       </div>
     </div>
   );
