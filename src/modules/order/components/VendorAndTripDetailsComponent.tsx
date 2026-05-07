@@ -169,6 +169,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                     ? "KYC verified"
                     : "KYC unverified"
                 }
+                profile={details?.customer?.displayPicture}
               />
             </div>
           )}

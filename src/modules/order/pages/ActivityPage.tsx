@@ -385,43 +385,46 @@ const ActivityCard = ({
     >
       <div className={"flex items-start mb-1 justify-between"}>
         <div className={"flex items-center gap-2"}>
-          {!isUser && (
-            <div
-              className={`${
-                details?.isFIT ? "bg-gray-300" : "bg-black"
-              }  text-white text-center text-xs  p-1 px-2`}
-            >
-              {details?.isFIT ? "Manual" : "Hyre"}
-            </div>
-          )}
           <MyButton
-            onClick={() => {
-              navigator.clipboard.writeText(details?.wayBillNumber);
-              setSuccess("Copied");
-            }}
+            // onClick={() => {
+            //   navigator.clipboard.writeText(details?.wayBillNumber);
+            //   setSuccess("Copied");
+            // }}
             name={details?.wayBillNumber}
             size={"small"}
             variant={"outlined"}
           />
         </div>
-        <div className={"flex items-end flex-col"}>
-          <span
-            style={isCancelled ? undefined : { color: statusColor }}
-            className={`text-xs ${
-              isCancelled
-                ? "bg-red-100 text-red-700 border border-red-200 px-1.5 py-[1px] rounded-full font-medium"
-                : ""
-            }`}
-          >
-            {statusLabel}
-          </span>
-          <span className={"text-xs font-medium"}>
-            {moment(details?.bookedDate).format("DD MMM, YYYY")}
-          </span>
+        <div className={"flex items-center gap-2"}>
+          <div className={"flex items-end flex-col"}>
+            <span
+              style={isCancelled ? undefined : { color: statusColor }}
+              className={`text-xs ${
+                isCancelled
+                  ? "bg-red-100 text-red-700 border border-red-200 px-1.5 py-[1px] rounded-full font-medium"
+                  : ""
+              }`}
+            >
+              {statusLabel}
+            </span>
+            <span className={"text-xs font-medium"}>
+              {moment(details?.bookedDate).format("DD MMM, YYYY")}
+            </span>
+          </div>
+          {!isUser && (
+            <div
+              className={`${
+                details?.isFIT ? "bg-gray-400" : "bg-black"
+              }  text-white text-center text-xs  p-1 px-2`}
+            >
+              {details?.isFIT ? "FIT" : "HYRE"}
+            </div>
+          )}
         </div>
       </div>
       <UserProfileCard
-        // hideProfile={isUser}
+        hideProfile={isUser}
+        profile={details?.customer?.displayPicture}
         title={isUser ? details?.deliveryType?.name : details?.vendor?.legalName}
         name={{
           first: isUser
