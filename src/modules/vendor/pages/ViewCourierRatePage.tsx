@@ -64,30 +64,24 @@ const CourierRateViewLayout = ({ isVendor }: { isVendor: boolean }) => {
     !selectedDelivery?.isNew;
 
   return (
-    <PageTemplate
-      backLink={getResponsiveBackLink()}
-      title={"Manage Courier Rate"}
-      titleRightChildren={
-        !isVendor ? (
-          <div className="flex items-center gap-3">
-            {canEdit && (
+    <PageTemplate backLink={getResponsiveBackLink()} title={"Manage Courier Rate"}>
+      <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
+        <CourierRateViewContent
+          topRightAction={
+            !isVendor && canEdit ? (
               <MyButton
                 name="Edit Rate"
                 onClick={() => navigate(`${PageLinks.vendor.courierRateEdit}${location.search}`)}
               />
-            )}
-          </div>
-        ) : undefined
-      }
-    >
-      <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-        <CourierRateViewContent />
+            ) : undefined
+          }
+        />
       </Form>
     </PageTemplate>
   );
 };
 
-const CourierRateViewContent = () => {
+const CourierRateViewContent = ({ topRightAction }: { topRightAction?: React.ReactNode }) => {
   const { values } = useFormikContext<ICourierRateForm>();
   const mode = values?.mode || "view";
   const forceView = mode === "view";
@@ -98,6 +92,7 @@ const CourierRateViewContent = () => {
       showVendorInput
       allowCreate
       allowManage={mode !== "update"}
+      topRightAction={topRightAction}
     />
   );
 };

@@ -36,17 +36,6 @@ function EditCourierRatePage() {
     <PageTemplate
       backLink={isVendor ? PageLinks.vendor.courierRate : undefined}
       title={"Manage Courier Rate"}
-      titleRightChildren={
-        !isVendor ? (
-          <div className="flex items-center gap-3">
-            <MyButton
-              name="Cancel"
-              variant="outlined"
-              onClick={() => navigate(`${PageLinks.vendor.courierRate}${location.search}`)}
-            />
-          </div>
-        ) : undefined
-      }
     >
       <Formik
         enableReinitialize
@@ -57,7 +46,17 @@ function EditCourierRatePage() {
         onSubmit={onSubmit}
       >
         <Form className={"h-full overflow-y-scroll hide-scrollbar"}>
-          <EditCourierRateForm />
+          <EditCourierRateForm
+            topRightAction={
+              !isVendor ? (
+                <MyButton
+                  name="Cancel"
+                  variant="outlined"
+                  onClick={() => navigate(`${PageLinks.vendor.courierRate}${location.search}`)}
+                />
+              ) : undefined
+            }
+          />
         </Form>
       </Formik>
     </PageTemplate>

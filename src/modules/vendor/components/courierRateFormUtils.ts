@@ -59,7 +59,7 @@ export const getCourierRateValidityState = ({
   isActive?: boolean;
   validUntil?: string | null;
   validUntilTimezone?: string | null;
-}): CourierRateValidityState => {
+} = {}): CourierRateValidityState => {
   if (isActive === false || !validUntil) {
     return {
       key: null,
