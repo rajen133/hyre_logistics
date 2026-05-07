@@ -21,6 +21,57 @@ const normalizePhoneSuggestionsResponse = (data: unknown) =>
     ? data.filter((value: unknown): value is string => typeof value === "string")
     : [];
 
+const getPhoneDigits = (value: string) => value.replace(/\D/g, "");
+
+const allCountryDialCodeDigits = Array.from(
+  new Set(Object.values(CountryPhoneCodes).map(getPhoneDigits).filter(Boolean))
+).sort((left, right) => right.length - left.length);
+
+export const normalizeSuggestedPhoneForCountry = (
+  value: string | undefined,
+  countryCode: string
+) => {
+  const normalized = String(value || "")
+    .trim()
+    .replace(/\s+/g, "")
+    .replace(/-/g, "");
+
+  if (!normalized) return "";
+
+  if (normalized.startsWith(countryCode)) {
+    return normalized.slice(countryCode.length);
+  }
+
+  const countryDigits = getPhoneDigits(countryCode);
+  if (normalized.startsWith(`+${countryDigits}`)) {
+    return normalized.slice(countryDigits.length + 1);
+  }
+
+  if (normalized.startsWith("00")) {
+    const digitsAfterInternationalPrefix = normalized.slice(2).replace(/\D/g, "");
+    const matchedDialCode = allCountryDialCodeDigits.find((dialCode) =>
+      digitsAfterInternationalPrefix.startsWith(dialCode)
+    );
+
+    if (matchedDialCode) {
+      return digitsAfterInternationalPrefix.slice(matchedDialCode.length);
+    }
+  }
+
+  if (normalized.startsWith("+")) {
+    const digitsAfterInternationalPrefix = normalized.slice(1).replace(/\D/g, "");
+    const matchedDialCode = allCountryDialCodeDigits.find((dialCode) =>
+      digitsAfterInternationalPrefix.startsWith(dialCode)
+    );
+
+    if (matchedDialCode) {
+      return digitsAfterInternationalPrefix.slice(matchedDialCode.length);
+    }
+  }
+
+  return normalized;
+};
+
 const getPhoneSuggestionsRequest = async (getApi: (url: string) => Promise<any>) => {
   if (cachedPhoneSuggestions) {
     return cachedPhoneSuggestions;
@@ -252,27 +303,14 @@ export function ShipperPhoneSuggestions({
   const [field, , helpers] = useField<string | undefined>("shipper.phone");
   const countryCode = CountryPhoneCodes[country || CountryType.NEPAL];
 
-  const normalizeComparablePhone = (value?: string) => {
-    const normalized = String(value || "")
-      .trim()
-      .replace(/\s+/g, "")
-      .replace(/-/g, "");
-
-    if (normalized.startsWith(countryCode)) {
-      return normalized.slice(countryCode.length);
-    }
-
-    return normalized;
-  };
-
   const visibleSuggestions = useMemo(() => {
-    const currentValue = normalizeComparablePhone(field.value);
+    const currentValue = normalizeSuggestedPhoneForCountry(field.value, countryCode);
 
     return suggestions.filter((suggestion, index, arr) => {
-      const normalized = normalizeComparablePhone(suggestion);
+      const normalized = normalizeSuggestedPhoneForCountry(suggestion, countryCode);
       return normalized && normalized !== currentValue && arr.indexOf(suggestion) === index;
     });
-  }, [field.value, suggestions]);
+  }, [countryCode, field.value, suggestions]);
 
   if (showSkeletonWhileLoading && isLoading && !visibleSuggestions.length) {
     return (
@@ -292,7 +330,7 @@ export function ShipperPhoneSuggestions({
   return (
     <div className="flex flex-wrap gap-2 pt-1">
       {visibleSuggestions.map((suggestion) => {
-        const normalized = normalizeComparablePhone(suggestion);
+        const normalized = normalizeSuggestedPhoneForCountry(suggestion, countryCode);
         return (
           <button
             key={suggestion}
