@@ -219,7 +219,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className={"font-bold text-center"}>{order?.serviceProvider || "N/A"}</td>
+                  <td className={"font-bold text-center"}>{order?.carrier || "N/A"}</td>
                   <td></td>
                 </tr>
                 <tr>
