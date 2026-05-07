@@ -71,6 +71,7 @@ const EditOrderForm = ({
     useApiManager();
   const shouldShowDeliveryType = !onlyCountry;
   const isNonFitOrder = values?.isFIT === false;
+  const isPaymentLocked = !!values?.payment?.hasPaid;
 
   const SourceCountry = useMemo(() => {
     return Object.keys(courierCountry || {});
@@ -119,7 +120,10 @@ const EditOrderForm = ({
     if (isEligibleCourierRatesLoading) return;
 
     if (!eligibleCourierRates?.length) {
-      if (values?.rateID || values?.deliveryType || values?.carrier) {
+      if (
+        isCourierRateSelectionReady &&
+        (values?.rateID || values?.deliveryType || values?.carrier)
+      ) {
         void applySelectedCourierRate(undefined, setFieldValue);
       }
       return;
@@ -205,6 +209,7 @@ const EditOrderForm = ({
           inputSize={onlyCountry ? "large" : "middle"}
           label={!hideLabel && "Source country"}
           isRequired
+          disabled={isPaymentLocked}
           onChange={async () => {
             await setFieldValue("destinationCountry", "");
             if (isNonFitOrder) {
@@ -225,6 +230,12 @@ const EditOrderForm = ({
           inputType={"select"}
           placeholder={"Destination country"}
           isRequired
+          disabled={isPaymentLocked}
+          onChange={async () => {
+            if (isNonFitOrder) {
+              await applySelectedCourierRate(undefined, setFieldValue);
+            }
+          }}
           options={DestinationCountry?.map((e) => ({
             value: e,
             label: capitalizeFirstLetter(e),
@@ -240,15 +251,19 @@ const EditOrderForm = ({
             allowClear={false}
             optionLabelProp="selectedLabel"
             placeholder={
-              isEligibleCourierRatesLoading
-                ? "Loading courier rates"
-                : !isCourierRateSelectionReady
-                  ? "Complete route and parcel details first"
-                  : eligibleCourierRates?.length
-                    ? "Select courier rate"
-                    : "No eligible courier rates found"
+              isPaymentLocked
+                ? "Payment completed; courier rate is locked"
+                : isEligibleCourierRatesLoading
+                  ? "Loading courier rates"
+                  : !isCourierRateSelectionReady
+                    ? "Complete route and parcel details first"
+                    : eligibleCourierRates?.length
+                      ? "Select courier rate"
+                      : "No eligible courier rates found"
             }
-            disabled={!isCourierRateSelectionReady || isEligibleCourierRatesLoading}
+            disabled={
+              isPaymentLocked || !isCourierRateSelectionReady || isEligibleCourierRatesLoading
+            }
             options={eligibleCourierRates?.map((rate) => ({
               value: rate?.courierRateId,
               label: getCourierRateLabel(rate),

@@ -95,7 +95,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
     const [nextTab, setNextTab] = useState<FITTab | null>(null);
     const [showUnsavedModal, setShowUnsavedModal] = useState(false);
     const [eligibleCourierRates, setEligibleCourierRates] = useState<IOrderCourierRateOption[]>([]);
-    const [isEligibleCourierRatesLoading, setEligibleCourierRatesLoading] = useState(false);
+    const [isEligibleCourierRatesLoading, setEligibleCourierRatesLoading] = useState(true);
     const [courierRateErrorMessage, setCourierRateErrorMessage] = useState<string>("");
     const lastEligibleRateQueryRef = useRef("");
 
@@ -125,6 +125,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
       if (!isNonFitOrder) {
         setEligibleCourierRates([]);
         setCourierRateErrorMessage("");
+        setEligibleCourierRatesLoading(false);
         lastEligibleRateQueryRef.current = "";
         return;
       }
@@ -134,6 +135,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
         setCourierRateErrorMessage(
           "Select source and destination countries to load available courier rates."
         );
+        setEligibleCourierRatesLoading(false);
         lastEligibleRateQueryRef.current = "";
         return;
       }
@@ -143,6 +145,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
         setCourierRateErrorMessage(
           "Add parcel details with a valid total chargeable weight to load courier rates."
         );
+        setEligibleCourierRatesLoading(false);
         lastEligibleRateQueryRef.current = "";
         return;
       }
