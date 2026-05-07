@@ -160,7 +160,7 @@ function sanitizeStringValue(key: string, value: string) {
 
 function warnAnalyticsGuardrail(message: string, details: Record<string, unknown>) {
   if (!DEV_ANALYTICS_DEBUG) return;
-  console.warn(`[analytics-guardrail] ${message}`, details);
+  // console.warn(`[analytics-guardrail] ${message}`, details);
 }
 
 function sanitizeEventParams(event: HyreAnalyticsEvent) {

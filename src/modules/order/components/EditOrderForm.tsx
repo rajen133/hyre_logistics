@@ -69,8 +69,14 @@ const EditOrderForm = ({
   isPriceFieldsLocked?: boolean;
 }) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
-  const { courierCountry, getCourierCountryHandler, getDeliveryTypeHandler, deliveryTypes } =
-    useApiManager();
+  const {
+    courierCountry,
+    getCourierCountryHandler,
+    getDeliveryTypeHandler,
+    deliveryTypes,
+    carriers,
+    getCarriersHandler,
+  } = useApiManager();
   const shouldShowDeliveryType = !onlyCountry;
   const isNonFitOrder = values?.isFIT === false;
   const isPaymentLocked = !!values?.payment?.hasPaid;
@@ -102,7 +108,8 @@ const EditOrderForm = ({
 
   useEffect(() => {
     void getCourierCountryHandler();
-  }, [getCourierCountryHandler]);
+    void getCarriersHandler();
+  }, [getCarriersHandler, getCourierCountryHandler]);
 
   useEffect(() => {
     if (isNonFitOrder) return;
@@ -201,9 +208,14 @@ const EditOrderForm = ({
           name="serviceProvider"
         />
 
-        {!isNonFitOrder && (
-          <MyInput inputSize="middle" placeholder="Enter carrier" label="Carrier" name="carrier" />
-        )}
+        <MyInput
+          inputSize="large"
+          inputType="select"
+          label="Carrier"
+          name="carrier"
+          placeholder="Select or type carrier"
+          options={carriers?.docs?.map((c) => ({ value: c.name, label: c.name }))}
+        />
 
         <MyInput
           allowClear={false}

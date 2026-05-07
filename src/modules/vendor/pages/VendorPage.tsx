@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Input, Tooltip } from "antd";
 import {
   MyButton,
+  MyConfirm,
   MyMoreOption,
   MyModal,
   MyTable,
@@ -239,9 +240,19 @@ function VendorPage() {
             ? {
                 label: "Delete",
                 onClick: async () => {
-                  await deleteHandler(record?._id, {
-                    onSuccess: async () => {
-                      await fetchHandler(1, searchValue, isActiveList);
+                  MyConfirm({
+                    title: "Delete vendor?",
+                    content: "This action cannot be undone.",
+                    okText: "Delete",
+                    cancelText: "Cancel",
+                    okButtonProps: { danger: true },
+                    cancelButtonProps: { type: "default" },
+                    onOk: async () => {
+                      await deleteHandler(record?._id, {
+                        onSuccess: async () => {
+                          await fetchHandler(1, searchValue, isActiveList);
+                        },
+                      });
                     },
                   });
                 },
