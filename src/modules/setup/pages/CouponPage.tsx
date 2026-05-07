@@ -122,6 +122,10 @@ function CouponPage() {
     {
       title: "More",
       render: (value, record) => {
+        if (!isActiveList && isExpiredCoupon(record)) {
+          return null;
+        }
+
         const items = [
           canToggleCoupon
             ? {
