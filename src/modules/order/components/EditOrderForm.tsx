@@ -57,6 +57,7 @@ const EditOrderForm = ({
   isEligibleCourierRatesLoading,
   courierRateErrorMessage,
   isCourierRateSelectionReady,
+  isPriceFieldsLocked,
 }: {
   onlyCountry?: boolean;
   hideLabel?: boolean;
@@ -65,6 +66,7 @@ const EditOrderForm = ({
   isEligibleCourierRatesLoading?: boolean;
   courierRateErrorMessage?: string;
   isCourierRateSelectionReady?: boolean;
+  isPriceFieldsLocked?: boolean;
 }) => {
   const { values, setFieldValue } = useFormikContext<IOrder>();
   const { courierCountry, getCourierCountryHandler, getDeliveryTypeHandler, deliveryTypes } =
@@ -72,6 +74,7 @@ const EditOrderForm = ({
   const shouldShowDeliveryType = !onlyCountry;
   const isNonFitOrder = values?.isFIT === false;
   const isPaymentLocked = !!values?.payment?.hasPaid;
+  const isRouteLocked = isPaymentLocked || !!isPriceFieldsLocked;
 
   const SourceCountry = useMemo(() => {
     return Object.keys(courierCountry || {});
@@ -209,7 +212,7 @@ const EditOrderForm = ({
           inputSize={onlyCountry ? "large" : "middle"}
           label={!hideLabel && "Source country"}
           isRequired
-          disabled={isPaymentLocked}
+          disabled={isRouteLocked}
           onChange={async () => {
             await setFieldValue("destinationCountry", "");
             if (isNonFitOrder) {
@@ -230,7 +233,7 @@ const EditOrderForm = ({
           inputType={"select"}
           placeholder={"Destination country"}
           isRequired
-          disabled={isPaymentLocked}
+          disabled={isRouteLocked}
           onChange={async () => {
             if (isNonFitOrder) {
               await applySelectedCourierRate(undefined, setFieldValue);
@@ -253,16 +256,18 @@ const EditOrderForm = ({
             placeholder={
               isPaymentLocked
                 ? "Payment completed; courier rate is locked"
-                : isEligibleCourierRatesLoading
-                  ? "Loading courier rates"
-                  : !isCourierRateSelectionReady
-                    ? "Complete route and parcel details first"
-                    : eligibleCourierRates?.length
-                      ? "Select courier rate"
-                      : "No eligible courier rates found"
+                : isPriceFieldsLocked
+                  ? "Shipment already booked; courier rate is locked"
+                  : isEligibleCourierRatesLoading
+                    ? "Loading courier rates"
+                    : !isCourierRateSelectionReady
+                      ? "Complete route and parcel details first"
+                      : eligibleCourierRates?.length
+                        ? "Select courier rate"
+                        : "No eligible courier rates found"
             }
             disabled={
-              isPaymentLocked || !isCourierRateSelectionReady || isEligibleCourierRatesLoading
+              isRouteLocked || !isCourierRateSelectionReady || isEligibleCourierRatesLoading
             }
             options={eligibleCourierRates?.map((rate) => ({
               value: rate?.courierRateId,

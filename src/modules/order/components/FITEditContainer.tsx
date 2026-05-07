@@ -17,7 +17,13 @@ import {
   ExtraChargesForm,
 } from "./Forms";
 import { useFormikContext } from "formik";
-import { FITTabProps, IOrder, IOrderCourierRateOption } from "interfaces";
+import {
+  FITTabProps,
+  IOrder,
+  IOrderCourierRateOption,
+  PackageStatusEnum,
+  VALID_STATUS_TRANSITIONS,
+} from "interfaces";
 import { getEditableFields, buildTabPayload, calculatePackageWeight } from "../helpers";
 import { FITTab } from "constant";
 import EditOrderForm from "./EditOrderForm";
@@ -25,6 +31,7 @@ import { MyButton } from "components";
 import FitPackageViewForm from "./FitPackageViewForm";
 import { Api } from "services";
 import { ApiUrl } from "constant";
+import { useAuthorization } from "hooks";
 
 export interface FITEditContainerRef {
   requestTabChange: (tab: FITTab) => void;
@@ -86,6 +93,7 @@ const restoreValuesFromSnapshot = (
 const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
   ({ activeTab, setActiveTab, isEdit, onConfirm, lastSavedTab }, ref) => {
     const { values, setValues } = useFormikContext<IOrder>();
+    const { isAdmin, isVendor } = useAuthorization();
     const currentTab = activeTab || FITTab.ORDER;
     const valuesRef = useRef(values);
     const { getApi } = useMemo(() => Api(), []);
@@ -109,6 +117,11 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
       return typeof values.vendor === "string" ? values.vendor : values.vendor?._id || "";
     }, [values?.vendor]);
     const isNonFitOrder = values?.isFIT === false;
+    const isPriceFieldsLocked =
+      isNonFitOrder &&
+      (isAdmin || isVendor) &&
+      (VALID_STATUS_TRANSITIONS?.[values?.status]?.order || 0) >=
+        VALID_STATUS_TRANSITIONS[PackageStatusEnum.SHIPMENT_BOOKED].order;
     const isCourierRateSelectionReady = Boolean(
       isNonFitOrder &&
         vendorId &&
@@ -275,6 +288,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
                 isEligibleCourierRatesLoading={isEligibleCourierRatesLoading}
                 courierRateErrorMessage={courierRateErrorMessage}
                 isCourierRateSelectionReady={isCourierRateSelectionReady}
+                isPriceFieldsLocked={isPriceFieldsLocked}
               />
               {(isShipperEditable || isConsigneeEditable) && (
                 <div className="bg-white p-5 rounded-2xl shadow-sm border flex gap-6">
@@ -297,7 +311,11 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
 
         case FITTab.PARCELS:
           return canEditPackages ? (
-            <PackageBulkForm fieldName="itemsVendor" isEdit={isEdit} />
+            <PackageBulkForm
+              fieldName="itemsVendor"
+              isEdit={isEdit}
+              isPriceFieldsLocked={isPriceFieldsLocked}
+            />
           ) : (
             <FitPackageViewForm />
           );

@@ -114,7 +114,13 @@ const VendorCommoditySelect = ({
   );
 };
 
-const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
+const VendorPackageTable = ({
+  insert,
+  remove,
+  isPriceFieldsLocked,
+}: PackageTableActions & {
+  isPriceFieldsLocked?: boolean;
+}) => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const {
     handlers: { getCommodityOptions: fetchCommodityOptions },
@@ -179,6 +185,7 @@ const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
                 name={`itemsVendor.${index}.length`}
                 placeholder={"0.00"}
                 max={maxDimension}
+                disabled={isPriceFieldsLocked}
               />
             </td>
             <td className={"min-w-[100px]"}>
@@ -188,6 +195,7 @@ const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
                 name={`itemsVendor.${index}.breadth`}
                 placeholder={"0.00"}
                 max={maxDimension}
+                disabled={isPriceFieldsLocked}
               />
             </td>
             <td className={"min-w-[100px]"}>
@@ -197,6 +205,7 @@ const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
                 name={`itemsVendor.${index}.height`}
                 placeholder={"0.00"}
                 max={maxDimension}
+                disabled={isPriceFieldsLocked}
               />
             </td>
             <td className={"min-w-[100px]"}>
@@ -206,6 +215,7 @@ const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
                 inputType={"number"}
                 placeholder={"0.00"}
                 max={maxWeight}
+                disabled={isPriceFieldsLocked}
               />
             </td>
             <td>
@@ -215,6 +225,7 @@ const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
                   variant={"outlined"}
                   color={"red"}
                   iconType={AppIconType.DELETE}
+                  disabled={isPriceFieldsLocked}
                   onClick={() => remove(index)}
                 />
                 <MyButton
@@ -222,6 +233,7 @@ const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
                   variant={"outlined"}
                   color={"blue"}
                   iconType={AppIconType.ADD}
+                  disabled={isPriceFieldsLocked}
                   onClick={() =>
                     insert(
                       index + 1,
@@ -243,9 +255,11 @@ const VendorPackageTable = ({ insert, remove }: PackageTableActions) => {
 export function PackageBulkForm({
   fieldName = "itemsVendor",
   isEdit,
+  isPriceFieldsLocked,
 }: {
   fieldName?: "itemsVendor";
   isEdit?: boolean;
+  isPriceFieldsLocked?: boolean;
 }) {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const packageItems = values?.itemsVendor;
@@ -303,7 +317,11 @@ export function PackageBulkForm({
             </div>
           </div>
           <div className={`overflow-x-scroll ${isEdit ? "h-[450px]" : "h-[200px]"}`}>
-            <VendorPackageTable insert={insert} remove={remove} />
+            <VendorPackageTable
+              insert={insert}
+              remove={remove}
+              isPriceFieldsLocked={isPriceFieldsLocked}
+            />
           </div>
           {!packageItems?.length && (
             <div>
@@ -313,6 +331,7 @@ export function PackageBulkForm({
                 size={"middle"}
                 name={"Add"}
                 iconType={AppIconType.ADD}
+                disabled={isPriceFieldsLocked}
                 onClick={() =>
                   push(
                     PackageItemsValues({
