@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useMemo, useState } from "react";
 import { IOptionContext } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl } from "constant";
@@ -56,7 +56,57 @@ export default function OptionContextProvider({ children }) {
   const [deliveryLocations, setDeliveryLocations] = useState([]);
   const [deliveryLocationObject, setDeliveryLocationObject] = useState({});
 
-  const { getApi } = Api();
+  const { getApi } = useMemo(() => Api(), []);
+  const getDeliveryLocationOptions = useCallback(
+    async (filters?: {
+      toggleStatus?: "on" | "off";
+      nodeType?: DeliveryLocationTypeEnum;
+      includeIDs?: string[];
+    }) => {
+      try {
+        const params = new URLSearchParams();
+        if (filters?.toggleStatus) {
+          params.set("toggleStatus", filters.toggleStatus);
+        }
+        if (filters?.nodeType) {
+          params.set("nodeType", filters.nodeType);
+        }
+        const queryString = params.toString();
+        const res = await getApi(
+          queryString
+            ? `${ApiUrl.deliveryLocation.get_lists}?${queryString}`
+            : ApiUrl.deliveryLocation.get_lists
+        );
+        const lists = res?.data || [];
+        const includeIDs = [...new Set((filters?.includeIDs || []).filter(Boolean))];
+        const missingIDs = includeIDs.filter(
+          (id) => !lists.some((location) => location?._id === id)
+        );
+        const includedLocations = await Promise.all(
+          missingIDs.map(async (id) => {
+            try {
+              const detailRes = await getApi(ApiUrl.deliveryLocation.get_details(id));
+              return detailRes?.data || null;
+            } catch (err) {
+              return null;
+            }
+          })
+        );
+        const mergedLists = [...lists, ...includedLocations.filter(Boolean)];
+        setDeliveryLocations(mergedLists);
+
+        const object = {};
+        mergedLists?.forEach((e) => {
+          object[e?._id] = e;
+        });
+        setDeliveryLocationObject(object);
+      } catch (err) {
+      } finally {
+      }
+    },
+    [getApi]
+  );
+
   // Handlers
   const handlers = {
     async getDeliveryPartnerOptions() {
@@ -167,52 +217,7 @@ export default function OptionContextProvider({ children }) {
       } finally {
       }
     },
-    async getDeliveryLocationOptions(filters?: {
-      toggleStatus?: "on" | "off";
-      nodeType?: DeliveryLocationTypeEnum;
-      includeIDs?: string[];
-    }) {
-      try {
-        const params = new URLSearchParams();
-        if (filters?.toggleStatus) {
-          params.set("toggleStatus", filters.toggleStatus);
-        }
-        if (filters?.nodeType) {
-          params.set("nodeType", filters.nodeType);
-        }
-        const queryString = params.toString();
-        const res = await getApi(
-          queryString
-            ? `${ApiUrl.deliveryLocation.get_lists}?${queryString}`
-            : ApiUrl.deliveryLocation.get_lists
-        );
-        const lists = res?.data || [];
-        const includeIDs = [...new Set((filters?.includeIDs || []).filter(Boolean))];
-        const missingIDs = includeIDs.filter(
-          (id) => !lists.some((location) => location?._id === id)
-        );
-        const includedLocations = await Promise.all(
-          missingIDs.map(async (id) => {
-            try {
-              const detailRes = await getApi(ApiUrl.deliveryLocation.get_details(id));
-              return detailRes?.data || null;
-            } catch (err) {
-              return null;
-            }
-          })
-        );
-        const mergedLists = [...lists, ...includedLocations.filter(Boolean)];
-        setDeliveryLocations(mergedLists);
-
-        let object = {};
-        mergedLists?.forEach((e) => {
-          object[e?._id] = e;
-        });
-        setDeliveryLocationObject(object);
-      } catch (err) {
-      } finally {
-      }
-    },
+    getDeliveryLocationOptions,
   };
 
   return (

@@ -121,6 +121,20 @@ export interface IVendor extends IAuditMetadata {
   taxClearance: string[];
 }
 
+export interface IRatePriorityVendor {
+  vendor: string | IVendor;
+  priority: number;
+}
+
+export interface IRatePriority extends IAuditMetadata {
+  _id: string;
+  serviceArea: string | IDeliveryLocation;
+  sourceCountry: CountryType;
+  destinationCountry: CountryType;
+  vendors: IRatePriorityVendor[];
+  isDeleted?: boolean;
+}
+
 export enum CourierRateType {
   "FLAT" = "FLAT",
   "PER_KG" = "PER_KG",

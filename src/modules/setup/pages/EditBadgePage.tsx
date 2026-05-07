@@ -1,10 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import {
-  MyButton,
-  MyFormSubmitButton,
-  MyInput,
-  PageTemplate,
-} from "components";
+import { MyButton, MyFormSubmitButton, MyInput, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { BadgeContext } from "../context";
 import { useQueryParams } from "hooks";
@@ -56,18 +51,13 @@ function EditBadgePage() {
         {({ values }) => {
           return (
             <Form className={"flex flex-col gap-5"}>
-              <MyInput
-                label={"Name"}
-                name={"name"}
-                isRequired
-                placeholder={"eg: Premium"}
-              />
+              <MyInput label={"Name"} name={"name"} isRequired placeholder={"eg: Premium"} />
               <MyInput
                 label={"Description"}
                 name={"description"}
                 isRequired
                 inputType={"text-area"}
-                placeholder={"Write about delivery type"}
+                placeholder={"Description of badge type"}
               />
               <div className={"flex flex-col gap-2"}>
                 <span>Benchmark</span>
@@ -77,10 +67,7 @@ function EditBadgePage() {
                       <div className={"flex flex-col gap-1"}>
                         {values?.benchmark?.map((e, key) => {
                           return (
-                            <div
-                              key={key}
-                              className={"grid grid-cols-[auto_100px] gap-4"}
-                            >
+                            <div key={key} className={"grid grid-cols-[auto_100px] gap-4"}>
                               <div className={"flex items-center gap-2 w-full"}>
                                 <span>{key + 1}.</span>
                                 <div className={"w-full"}>

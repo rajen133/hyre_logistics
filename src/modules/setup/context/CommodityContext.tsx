@@ -45,7 +45,7 @@ export default function ContextProvider({ children }) {
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
         return editHandler(ApiUrl.commodity.put_update, payload, {
-          ...cb?.onError,
+          onError: cb?.onError,
           onSuccess: async (res) => {
             await getCommodityOptions();
             typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
@@ -53,7 +53,7 @@ export default function ContextProvider({ children }) {
         });
       } else {
         return saveHandler(ApiUrl.commodity.post_save, payload, {
-          ...cb?.onError,
+          onError: cb?.onError,
           onSuccess: async (res) => {
             await getCommodityOptions();
             typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
@@ -69,7 +69,7 @@ export default function ContextProvider({ children }) {
     },
     async deleteHandler(id: string, cb: ICallbackFunction) {
       return deleteHandler(ApiUrl.commodity.delete_remove(id), {
-        ...cb?.onError,
+        onError: cb?.onError,
         onSuccess: async (res) => {
           await getCommodityOptions();
           typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
