@@ -180,6 +180,7 @@ export default {
     get_destinations: "/api/v1/rate-priority/destinations",
     get_eligibleVendors: "/api/v1/rate-priority/eligible-vendors",
     put_save: "/api/v1/rate-priority",
+    delete_remove: (id: string) => `/api/v1/rate-priority/delete/${id}`,
   },
   restrictedGroup: {
     post_save: "/api/v1/restricted/groups",

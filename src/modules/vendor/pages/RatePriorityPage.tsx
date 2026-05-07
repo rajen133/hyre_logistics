@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useContext, useEffect, useMemo, useState } from "react";
-import { Cascader, Dropdown, Empty, Select, Tabs, message } from "antd";
+import { Cascader, Dropdown, Empty, Modal, Select, Tabs, message } from "antd";
 import type { CascaderProps, MenuProps } from "antd";
 import { Reorder } from "framer-motion";
 import { FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
@@ -38,7 +38,7 @@ const getVendorValue = (vendor: string | IVendor): PriorityVendor | null => {
 };
 
 function RatePriorityPage() {
-  const { getApi, putApi } = Api();
+  const { getApi, putApi, deleteApi } = Api();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     options: { deliveryLocations },
@@ -57,6 +57,7 @@ function RatePriorityPage() {
   const [isVendorDropdownOpen, setVendorDropdownOpen] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [isSaving, setSaving] = useState(false);
+  const [deletingPriorityId, setDeletingPriorityId] = useState<string | null>(null);
 
   const serviceAreaId = sourceParam;
   const selectedPath = useMemo(
@@ -346,6 +347,38 @@ function RatePriorityPage() {
     setSelectedVendors((current) => current.filter((vendor) => vendor._id !== vendorId));
   };
 
+  const removePriority = async (priority: IRatePriority) => {
+    if (!priority?._id || deletingPriorityId === priority._id) return;
+
+    setDeletingPriorityId(priority._id);
+    try {
+      await deleteApi(ApiUrl.ratePriority.delete_remove(priority._id));
+      setPriorities((current) => {
+        const remainingPriorities = current.filter((item) => item._id !== priority._id);
+
+        if (activeDestination === priority.destinationCountry) {
+          const nextDestination = remainingPriorities[0]?.destinationCountry || "";
+          setActiveDestination(nextDestination);
+          setSelectedVendors([]);
+          setVendorQuery("");
+          setVendorPage(1);
+          setVendorDropdownOpen(false);
+          updateQueryParams({
+            source: serviceAreaId,
+            destination: nextDestination,
+          });
+        }
+
+        return remainingPriorities;
+      });
+      void messageApi.success("Rate priority deleted.");
+    } catch (err) {
+      void messageApi.error("Unable to delete rate priority.");
+    } finally {
+      setDeletingPriorityId(null);
+    }
+  };
+
   const moveVendor = (vendorId: string, direction: "top" | "up" | "down" | "bottom") => {
     setSelectedVendors((current) => {
       const currentIndex = current.findIndex((vendor) => vendor._id === vendorId);
@@ -370,9 +403,36 @@ function RatePriorityPage() {
 
   const tabItems = priorities.map((priority) => ({
     key: priority.destinationCountry,
-    label: `${capitalizeFirstLetter(priority.sourceCountry)} to ${capitalizeFirstLetter(
-      priority.destinationCountry
-    )}`,
+    label: (
+      <div className="flex items-center gap-2">
+        <span>
+          {capitalizeFirstLetter(priority.sourceCountry)} to{" "}
+          {capitalizeFirstLetter(priority.destinationCountry)}
+        </span>
+        <button
+          type="button"
+          className="flex h-5 w-5 items-center justify-center rounded-sm text-gray-400 transition hover:bg-red-50 hover:text-red-600"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            Modal.confirm({
+              title: "Delete rate priority",
+              content: `Delete priority for ${capitalizeFirstLetter(
+                priority.sourceCountry
+              )} to ${capitalizeFirstLetter(priority.destinationCountry)}?`,
+              okText: "Delete",
+              okButtonProps: { danger: true, loading: deletingPriorityId === priority._id },
+              onOk: async () => {
+                await removePriority(priority);
+              },
+            });
+          }}
+          aria-label={`Delete ${capitalizeFirstLetter(priority.destinationCountry)} priority`}
+        >
+          <FiTrash2 className="text-sm" />
+        </button>
+      </div>
+    ),
   }));
 
   return (
