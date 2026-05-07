@@ -174,6 +174,13 @@ export default {
     delete_remove: (id: string) => `/api/v1/courier-rate/delete/${id}`,
     get_restrictedItems: (id: string) => `/api/v1/courier-rate/${id}/restricted-items`,
   },
+  ratePriority: {
+    get_lists: "/api/v1/rate-priority",
+    get_details: "/api/v1/rate-priority/detail",
+    get_destinations: "/api/v1/rate-priority/destinations",
+    get_eligibleVendors: "/api/v1/rate-priority/eligible-vendors",
+    put_save: "/api/v1/rate-priority",
+  },
   restrictedGroup: {
     post_save: "/api/v1/restricted/groups",
     get_lists: "/api/v1/restricted/groups",

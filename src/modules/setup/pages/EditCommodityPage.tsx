@@ -11,7 +11,7 @@ function EditCommodityPage() {
   const { editId, getResponsiveBackLink } = useQueryParams();
   const navigate = useNavigate();
   const { editHandler, details, getDetailsHandler } = useContext(CommodityContext);
-  console.log(details);
+
   useEffect(() => {
     (async () => {
       if (editId) {
@@ -46,7 +46,7 @@ function EditCommodityPage() {
                 name={"description"}
                 isRequired
                 inputType={"text-area"}
-                placeholder={"Write about delivery type"}
+                placeholder={"Description of commodity type"}
               />{" "}
               <MyInput label={"Fragile?"} name={"isFragile"} isRequired inputType={"checkbox"} />
               <MyFormSubmitButton />

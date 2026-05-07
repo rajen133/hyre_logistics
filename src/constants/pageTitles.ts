@@ -30,6 +30,7 @@ export const PageTitles = {
   [PageLinks.vendor.list]: "Vendors | Hyre",
   [PageLinks.vendor.create]: "Create Vendor | Vendor | Hyre",
   [PageLinks.vendor.courierRate]: "Edit Courier Rate | Vendor | Hyre",
+  [PageLinks.vendor.ratePriority]: "Rate Priority | Vendor | Hyre",
   "/vendor/edit/:id": "Edit Vendor | Settings | Hyre",
 
   // Coupon
