@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import { MyButton, MyConfirm, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import { AccessPolicyEnum, AppIconType, IBadge, ITableColumns } from "interfaces";
 import { BadgeContext } from "../context";
@@ -67,9 +67,19 @@ function BadgePage() {
             ? {
                 label: "Delete",
                 onClick: async () => {
-                  await deleteHandler(record?._id, {
-                    onSuccess: async () => {
-                      await fetchHandler(page, pageSize);
+                  MyConfirm({
+                    title: "Delete badge?",
+                    content: "This action cannot be undone.",
+                    okText: "Delete",
+                    cancelText: "Cancel",
+                    okButtonProps: { danger: true },
+                    cancelButtonProps: { type: "default" },
+                    onOk: async () => {
+                      await deleteHandler(record?._id, {
+                        onSuccess: async () => {
+                          await fetchHandler(page, pageSize);
+                        },
+                      });
                     },
                   });
                 },

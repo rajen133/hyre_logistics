@@ -95,6 +95,7 @@ export const PageLinks = {
     list: "/vendor",
     create: "/vendor/create",
     courierRate: "/vendor/courier-rate",
+    ratePriority: "/vendor/rate-priority",
     courierRateEdit: "/vendor/courier-rate/edit",
     courierRateValidityAlert: "/vendor/courier-rate/validity-alert",
     edit: (id: string) => `/vendor/edit/${id}`,

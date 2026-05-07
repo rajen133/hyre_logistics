@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import { MyButton, MyConfirm, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import {
   AccessPolicyEnum,
@@ -130,9 +130,19 @@ function CouponPage() {
             ? {
                 label: "Delete",
                 onClick: async () => {
-                  await couponContext.deleteHandler(record?._id, {
-                    onSuccess: async () => {
-                      await fetchHandler(page, pageSize);
+                  MyConfirm({
+                    title: "Delete coupon?",
+                    content: "This action cannot be undone.",
+                    okText: "Delete",
+                    cancelText: "Cancel",
+                    okButtonProps: { danger: true },
+                    cancelButtonProps: { type: "default" },
+                    onOk: async () => {
+                      await couponContext.deleteHandler(record?._id, {
+                        onSuccess: async () => {
+                          await fetchHandler(page, pageSize);
+                        },
+                      });
                     },
                   });
                 },

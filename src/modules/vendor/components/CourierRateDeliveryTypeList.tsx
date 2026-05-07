@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { useFormikContext } from "formik";
 import { Tooltip } from "antd";
-import { CourierIcon, MyMoreOption, ViewFile, WarningIcon } from "components";
+import { CourierIcon, MyConfirm, MyMoreOption, ViewFile, WarningIcon } from "components";
 import { OptionContext } from "context";
 import { useAppContext } from "context/AppContext";
 import { CourierRateContext } from "../context";
@@ -218,12 +218,22 @@ const DeliveryTypeComponent = ({
                   color: "red",
                   onClick: async () => {
                     if (isPending) return;
-                    await deleteHandler(item?._id, {
-                      onSuccess: async () => {
-                        await getListHandler({
-                          vendor: values?.vendor,
-                          validityStatus: validityFilter,
-                          forceRefresh: true,
+                    MyConfirm({
+                      title: "Delete courier rate?",
+                      content: "This action cannot be undone.",
+                      okText: "Delete",
+                      cancelText: "Cancel",
+                      okButtonProps: { danger: true },
+                      cancelButtonProps: { type: "default" },
+                      onOk: async () => {
+                        await deleteHandler(item?._id, {
+                          onSuccess: async () => {
+                            await getListHandler({
+                              vendor: values?.vendor,
+                              validityStatus: validityFilter,
+                              forceRefresh: true,
+                            });
+                          },
                         });
                       },
                     });

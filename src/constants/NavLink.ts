@@ -85,6 +85,12 @@ export const NavLink: INavigationItem[] = [
     icon: AppIconType.COURIER_RATE,
   },
   {
+    name: "Rate Priority",
+    path: PageLinks.vendor.ratePriority,
+    accessRequirement: AccessPolicyEnum.COURIER_RATE,
+    icon: AppIconType.COURIER_RATE,
+  },
+  {
     name: "Manage Roles",
     path: PageLinks.setup.roles,
     accessRequirement: AccessPolicyEnum.ROLE_MANAGEMENT,
