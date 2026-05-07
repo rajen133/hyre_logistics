@@ -92,9 +92,13 @@ const TimelineComponent = ({
       const normalizedLabel = label?.toLowerCase() ?? "";
 
       if (normalizedLabel.includes("accept shipment")) return 0;
-      if (normalizedLabel.includes("reject shipment")) return 1;
+      if (
+        normalizedLabel.includes("reject shipment") ||
+        normalizedLabel.includes("cancel shipment")
+      )
+        return 2;
 
-      return 99;
+      return 1;
     };
 
     return [...visiblePackageNextCTA].sort(
