@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import {
+  CarrierInterface,
   CountryType,
   IDeliveryType,
   IPaginateData,
@@ -49,6 +50,11 @@ function UseApiManager() {
     getListHandler: getDeliveryType,
     isLoading: isDeliveryTypeLoading,
   } = useContextData();
+  const {
+    lists: carriers,
+    getListHandler: getCarriers,
+    isLoading: isCarriersLoading,
+  } = useContextData();
   const getNextPackageCTAHandler = useCallback(
     (packageId: string) => {
       return getPackageCTAHandler(ApiUrl.package.get_nextCTA(packageId));
@@ -77,6 +83,14 @@ function UseApiManager() {
   const getCourierCountryHandler = useCallback(() => {
     return getCourierCountry(ApiUrl.package.get_courierCountry, {});
   }, [getCourierCountry]);
+
+  const getCarriersHandler = useCallback(() => {
+    return getCarriers(ApiUrl.carrier.get_lists, {
+      toggleStatus: "on",
+      havePagination: true,
+      pageSize: 100,
+    });
+  }, [getCarriers]);
 
   const uploadToPresigned = async (presign: any, file: File) => {
     const formData = new FormData();
@@ -148,6 +162,8 @@ function UseApiManager() {
     deliveryTypes: deliveryTypes as IPaginateData<IDeliveryType>,
     isCourierCountryLoading,
     courierCountry: courierCountry as Record<CountryType, CountryType[]>,
+    carriers: carriers as IPaginateData<CarrierInterface>,
+    isCarriersLoading,
     customerWalletDetails: customerWalletDetails as IWallet,
     ratingDetails: ratingDetails as IPackageRating,
     isCustomerWalletDetailsLoading,
@@ -155,6 +171,7 @@ function UseApiManager() {
     getCustomerWalletDetailsHandler,
     getRatingDetailsHandler,
     getCourierCountryHandler,
+    getCarriersHandler,
     getNextPackageCTAHandler,
     getDeliveryTypeHandler,
     uploadFileHandler,

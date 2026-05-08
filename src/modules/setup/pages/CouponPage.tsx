@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { MyButton, MyMoreOption, MyTable, PageTemplate } from "components";
+import { MyButton, MyConfirm, MyMoreOption, MyTable, PageTemplate } from "components";
 import { PageLinks } from "constant";
 import {
   AccessPolicyEnum,
@@ -41,11 +41,32 @@ function CouponPage() {
     void fetchHandler(page, pageSize);
   }, [isActiveList, page, pageSize]);
 
+  const isExpiredCoupon = (record: ICoupon) => moment(record?.validUntil).isBefore(moment());
+
+  const getInactiveCouponLabel = (record: ICoupon) => {
+    return isExpiredCoupon(record) ? "Expired" : "Archived";
+  };
+
   const TableColumns: ITableColumns<ICoupon>[] = [
     {
       title: "Code",
       render: (value, record, index) => {
-        return <span className={"uppercase whitespace-nowrap"}>{record?.code}</span>;
+        return (
+          <div className="flex items-start gap-2">
+            <span className={"uppercase whitespace-nowrap"}>{record?.code}</span>
+            {!isActiveList ? (
+              <div
+                className={`min-h-w-16 h-[22px] rounded-xl px-[5px] py-[3px] gap-[10px] text-xs font-medium leading-4 tracking-[0.6px] uppercase ${
+                  isExpiredCoupon(record)
+                    ? "bg-[#FDE8E8] text-[#C81E1E]"
+                    : "bg-[#FFF3D6] text-[#997700]"
+                }`}
+              >
+                <span>{getInactiveCouponLabel(record)}</span>
+              </div>
+            ) : null}
+          </div>
+        );
       },
     },
     {
@@ -101,6 +122,10 @@ function CouponPage() {
     {
       title: "More",
       render: (value, record) => {
+        if (!isActiveList && isExpiredCoupon(record)) {
+          return null;
+        }
+
         const items = [
           canToggleCoupon
             ? {
@@ -130,9 +155,19 @@ function CouponPage() {
             ? {
                 label: "Delete",
                 onClick: async () => {
-                  await couponContext.deleteHandler(record?._id, {
-                    onSuccess: async () => {
-                      await fetchHandler(page, pageSize);
+                  MyConfirm({
+                    title: "Delete coupon?",
+                    content: "This action cannot be undone.",
+                    okText: "Delete",
+                    cancelText: "Cancel",
+                    okButtonProps: { danger: true },
+                    cancelButtonProps: { type: "default" },
+                    onOk: async () => {
+                      await couponContext.deleteHandler(record?._id, {
+                        onSuccess: async () => {
+                          await fetchHandler(page, pageSize);
+                        },
+                      });
                     },
                   });
                 },

@@ -18,6 +18,7 @@ import {
   ManageCourierRateIcon,
   ManageUsersIcon,
   OperationsManagementIcon,
+  RatePriorityManagementIcon,
   RefundManagementIcon,
   RestrictedGroupsManagementIcon,
   ServiceZoneManagementIcon,
@@ -150,6 +151,13 @@ export const MORE_SECTION_CONFIGS: MoreSection[] = [
         accessRequirement: AccessPolicyEnum.COURIER_RATE,
         icon: AlertIcon,
         iconBackground: "#FEF3C7",
+      },
+      {
+        label: "Rate Priority",
+        path: PageLinks.vendor.ratePriority,
+        accessRequirement: AccessPolicyEnum.COURIER_RATE,
+        icon: RatePriorityManagementIcon,
+        iconBackground: "#E0F2FE",
       },
       {
         label: "Delivery Type",
