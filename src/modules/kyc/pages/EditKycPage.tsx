@@ -751,18 +751,6 @@ function VerifiedPhoneNumberCard({
           <span className="text-base text-black">{displayPhone}</span>
         </div>
       </div>
-
-      {canChange ? (
-        <button
-          type="button"
-          onClick={onChange}
-          className="text-sm font-medium text-[#004AC6] hover:underline"
-        >
-          Change
-        </button>
-      ) : (
-        <span className="text-sm font-medium text-[#004AC6]">Verified</span>
-      )}
     </div>
   );
 }
@@ -1085,7 +1073,7 @@ function EditKYC() {
           <FormikPersist uid={uid} active={showKycForm || showReview} />
 
           {/* Stepper */}
-          <div className="mx-0 mb-4 flex w-full max-w-[875px] min-h-[113px] items-center justify-between px-0 py-4 sm:m-auto sm:p-4">
+          <div className="mx-0 mb-4 flex w-full max-w-[875px] min-h-[113px] items-center justify-between px-0 py-4 sm:m-auto sm:p-4 sm:mb-4">
             <div className="flex flex-col items-center gap-[5px]">
               <div
                 className={`flex h-12 w-12 items-center justify-center rounded-full sm:h-14 sm:w-14 ${
@@ -1316,6 +1304,7 @@ function EditKYC() {
                       name="phone"
                       placeholder="Enter phone number"
                       isRequired
+                      disabled={showOtpVerification}
                       inputType="phone"
                       autoComplete="off"
                       phoneCountry={selectedPhoneCountry}
