@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "antd";
 import {
   EmptyMessageComponent,
@@ -78,6 +78,16 @@ function ActivityPage() {
     paramKey: QueryNames.SEARCH,
   });
   const pageType = isUser ? "activity" : "package";
+  const activityListHandlerRef = useRef(getActivityHandler);
+  const packageListHandlerRef = useRef(getPackageHandler);
+
+  useEffect(() => {
+    activityListHandlerRef.current = getActivityHandler;
+  }, [getActivityHandler]);
+
+  useEffect(() => {
+    packageListHandlerRef.current = getPackageHandler;
+  }, [getPackageHandler]);
 
   const goToActivityDetails = useCallback(
     (id: string) => {
@@ -109,7 +119,7 @@ function ActivityPage() {
 
   const totalDocs = orderLists?.totalDocs ?? (orderLists as any)?.total;
 
-  const getListHandler = useCallback(
+  const fetchListHandler = useCallback(
     async ({
       page,
       savePrevState,
@@ -133,7 +143,7 @@ function ActivityPage() {
         };
 
         if (isUser) {
-          await getActivityHandler(baseQuery);
+          await activityListHandlerRef.current(baseQuery);
           return;
         }
 
@@ -144,30 +154,22 @@ function ActivityPage() {
           ...(effectiveActiveTab !== ActivityType.ALL ? { category: effectiveActiveTab } : {}),
         };
 
-        await getPackageHandler(packageQuery);
+        await packageListHandlerRef.current(packageQuery);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
     },
-    [
-      activeOrderType,
-      effectiveActiveTab,
-      from,
-      getActivityHandler,
-      getPackageHandler,
-      isUser,
-      status,
-      to,
-    ]
+    [activeOrderType, effectiveActiveTab, from, isUser, status, to]
   );
+
   useEffect(() => {
-    (async () => {
-      await getListHandler({
+    void (async () => {
+      await fetchListHandler({
         page: 1,
         search: searchQuery,
       });
     })();
-  }, [activeOrderType, effectiveActiveTab, from, getListHandler, searchQuery, status, to]);
+  }, [fetchListHandler, searchQuery]);
   useEffect(() => {
     if (!selectedId) {
       setIsListPaneCollapsed(false);
@@ -271,7 +273,7 @@ function ActivityPage() {
                 totalDocs={orderLists?.totalDocs}
                 totalLength={orderLists?.docs?.length}
                 fetchHandler={async () => {
-                  await getListHandler({
+                  await fetchListHandler({
                     page: currentPage + 1,
                     savePrevState: true,
                   });
