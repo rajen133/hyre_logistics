@@ -307,11 +307,15 @@ export const stripPhoneCountryCode = (phone: string, country?: CountryType) => {
     return normalized.startsWith("+") ? normalized.slice(1) : normalized;
   }
 
-  const otherDigits = getAllCountryCallingCodeDigits().filter((digits) => digits !== currentDigits);
-  for (const digits of otherDigits) {
-    const stripped = stripMatchingPrefix(digits, compactPhone);
-    if (stripped !== compactPhone) {
-      return stripped.startsWith("+") ? stripped.slice(1) : stripped;
+  if (compactPhone.startsWith("+")) {
+    const otherDigits = getAllCountryCallingCodeDigits().filter(
+      (digits) => digits !== currentDigits
+    );
+    for (const digits of otherDigits) {
+      const stripped = stripMatchingPrefix(digits, compactPhone);
+      if (stripped !== compactPhone) {
+        return stripped.startsWith("+") ? stripped.slice(1) : stripped;
+      }
     }
   }
 
