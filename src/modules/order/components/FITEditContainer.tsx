@@ -324,7 +324,7 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
           return (
             <div className="flex h-full min-h-0 flex-col gap-4">
               <InvoiceForm />
-              {canEditPackages && <ExtraChargesForm />}
+              {canEditPackages && <ExtraChargesForm isPriceFieldsLocked={isPriceFieldsLocked} />}
             </div>
           );
 

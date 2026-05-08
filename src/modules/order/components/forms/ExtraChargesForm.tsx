@@ -11,7 +11,7 @@ import {
 
 import { ChargesValues } from "../../formikValues";
 
-export const ExtraChargesForm = () => {
+export const ExtraChargesForm = ({ isPriceFieldsLocked }: { isPriceFieldsLocked?: boolean }) => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
 
   return (
@@ -27,6 +27,7 @@ export const ExtraChargesForm = () => {
                 name={`charges.${index}.title`}
                 isRequired
                 placeholder={"Enter title"}
+                disabled={isPriceFieldsLocked}
               />
             ),
           },
@@ -39,6 +40,7 @@ export const ExtraChargesForm = () => {
                   placeholder={"Enter description"}
                   inputSize={"large"}
                   name={`charges.${index}.description`}
+                  disabled={isPriceFieldsLocked}
                 />
               </div>
             ),
@@ -53,6 +55,7 @@ export const ExtraChargesForm = () => {
                   inputType={"number"}
                   inputSize={"large"}
                   name={`charges.${index}.amount`}
+                  disabled={isPriceFieldsLocked}
                 />
               </div>
             ),
@@ -66,6 +69,7 @@ export const ExtraChargesForm = () => {
                   variant={"outlined"}
                   color={"red"}
                   iconType={AppIconType.DELETE}
+                  disabled={isPriceFieldsLocked}
                   onClick={() => remove(index)}
                 />
                 <MyButton
@@ -73,6 +77,7 @@ export const ExtraChargesForm = () => {
                   variant={"outlined"}
                   color={"blue"}
                   iconType={AppIconType.ADD}
+                  disabled={isPriceFieldsLocked}
                   onClick={() => insert(index + 1, ChargesValues())}
                 />
               </div>
@@ -89,6 +94,7 @@ export const ExtraChargesForm = () => {
                 size={"middle"}
                 name={"Additional Charges"}
                 iconType={AppIconType.ADD}
+                disabled={isPriceFieldsLocked}
                 onClick={() => push(ChargesValues())}
               />
             </div>

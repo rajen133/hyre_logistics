@@ -14,6 +14,7 @@ import moment from "moment/moment";
 import { useAppContext, OptionContext } from "context";
 import { PackageEditComponent } from "./index";
 import OrderDetailItem from "./OrderDetailItem";
+import { getOrderCarrierName, getOrderDeliveryTypeName } from "../helpers";
 
 const SectionHeader = ({ title, action }: { title: string; action?: React.ReactNode }) => {
   return (
@@ -33,18 +34,9 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   const { isUser, isAdmin } = useAuthorization();
   const {
     optionObject: { deliveryTypeObject },
-    options: { carriers },
   } = useContext(OptionContext);
-
-  const deliveryTypeName =
-    typeof details?.deliveryType === "string"
-      ? deliveryTypeObject[details.deliveryType]?.name
-      : details?.deliveryType?.name;
-
-  const carrierName =
-    typeof details?.carrier === "string"
-      ? carriers.find((c) => c._id === details.carrier)?.name ?? details.carrier
-      : details?.carrier;
+  const deliveryTypeName = getOrderDeliveryTypeName(details, deliveryTypeObject);
+  const carrierName = getOrderCarrierName(details);
 
   const showUserDetails = !isUser && !details?.isFIT && isAuthenticated;
   const showParcelInfo = !details?.isFIT && isAuthenticated;

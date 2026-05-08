@@ -1,5 +1,7 @@
 import {
+  CarrierInterface,
   CountryType,
+  IDeliveryType,
   IOrder,
   IOrderItems,
   IUserPackageOrderPayload,
@@ -25,6 +27,49 @@ import {
   ItemValidationSchema,
   ShipperValidationSchema,
 } from "./formikValues";
+
+type OrderRateReference =
+  | string
+  | {
+      carrierId?: string | CarrierInterface | null;
+      deliveryType?: string | IDeliveryType | null;
+    }
+  | null
+  | undefined;
+
+const getOrderRateReference = (rateID?: OrderRateReference) =>
+  rateID && typeof rateID === "object" ? rateID : undefined;
+
+export const getOrderCarrier = (order?: Pick<IOrder, "carrier" | "rateID" | "isFIT">) => {
+  if (!order) return undefined;
+  if (order.isFIT) return order.carrier;
+
+  return getOrderRateReference(order.rateID)?.carrierId ?? order.carrier;
+};
+
+export const getOrderCarrierName = (order?: Pick<IOrder, "carrier" | "rateID" | "isFIT">) => {
+  const carrier = getOrderCarrier(order);
+  return typeof carrier === "string" ? carrier : carrier?.name;
+};
+
+export const getOrderDeliveryType = (order?: Pick<IOrder, "deliveryType" | "rateID" | "isFIT">) => {
+  if (!order) return undefined;
+  if (order.isFIT) return order.deliveryType;
+
+  return getOrderRateReference(order.rateID)?.deliveryType ?? order.deliveryType;
+};
+
+export const getOrderDeliveryTypeName = (
+  order?: Pick<IOrder, "deliveryType" | "rateID" | "isFIT">,
+  deliveryTypeObject?: Record<string, IDeliveryType>
+) => {
+  const deliveryType = getOrderDeliveryType(order);
+  if (typeof deliveryType === "string") {
+    return deliveryTypeObject?.[deliveryType]?.name;
+  }
+
+  return deliveryType?.name;
+};
 
 export const FITFormik = {
   initialValues: (values?: Partial<IOrder>): any => {

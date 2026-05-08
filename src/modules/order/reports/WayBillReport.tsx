@@ -13,9 +13,11 @@ import {
 } from "utils";
 import Barcode from "react-barcode";
 import { VITE_TRACKING_URL } from "../../../configs/ApiConfig";
+import { getOrderCarrierName } from "../helpers";
 
 function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
   const contentRef = useRef<HTMLDivElement>(null);
+  const carrierName = getOrderCarrierName(order);
   const reactToPrintFn = useReactToPrint({
     contentRef,
   });
@@ -62,7 +64,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   <td className={"w-1/2"}>
                     <div className={"flex flex-col"}>
                       <span className={"font-bold text-xl"}>{order?.vendor?.legalName}</span>
-                      <span>Website: {order?.vendor?.website || "N/A"}</span>
+                      {/* <span>Website: {order?.vendor?.website || "N/A"}</span> */}
                     </div>
                   </td>
                   <td colSpan={2}>
@@ -219,7 +221,7 @@ function WayBillReport({ order, onClose }: { order: IOrder; onClose: any }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className={"font-bold text-center"}>{order?.carrier || "N/A"}</td>
+                  <td className={"font-bold text-center"}>{carrierName || "N/A"}</td>
                   <td></td>
                 </tr>
                 <tr>
