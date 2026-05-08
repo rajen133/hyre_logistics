@@ -80,6 +80,7 @@ function ActivityPage() {
   const pageType = isUser ? "activity" : "package";
   const activityListHandlerRef = useRef(getActivityHandler);
   const packageListHandlerRef = useRef(getPackageHandler);
+  const lastFetchKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     activityListHandlerRef.current = getActivityHandler;
@@ -130,6 +131,23 @@ function ActivityPage() {
       search?: string;
     }) => {
       try {
+        const fetchKey = JSON.stringify({
+          isUser,
+          page: page ?? 1,
+          savePrevState: !!savePrevState,
+          search: search || "",
+          activeOrderType,
+          effectiveActiveTab,
+          from: from || "",
+          to: to || "",
+          status: status || "",
+        });
+
+        if (lastFetchKeyRef.current === fetchKey) {
+          return;
+        }
+        lastFetchKeyRef.current = fetchKey;
+
         const baseQuery: any = {
           page,
           savePrevState,
