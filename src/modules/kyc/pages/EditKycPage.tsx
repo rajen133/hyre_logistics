@@ -40,6 +40,7 @@ import type { SVGProps } from "react";
 
 type KycFlowStep = "phone" | "otp" | "form" | "review";
 const OTP_COUNTDOWN_SECONDS = 2 * 60 + 45;
+const PHONE_CONFIRMATION_TRANSITION_MS = 280;
 
 const getPhoneCountryOptions = () => Object.values(CountryType);
 
@@ -122,6 +123,17 @@ function formatOtpCountdown(totalSeconds: number) {
   const seconds = (safeSeconds % 60).toString().padStart(2, "0");
 
   return `${minutes}:${seconds}`;
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+function focusPhoneInput() {
+  const phoneInput = document.querySelector<HTMLInputElement>('input[name="phone"]');
+  if (!phoneInput) return;
+  phoneInput.focus();
+  phoneInput.select();
 }
 
 type KycUploadFileProps = {
@@ -330,7 +342,7 @@ function useSendOtpRequest({
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
   const { putApi } = Api();
   const {
-    handler: { withLoading, setError },
+    handler: { setError },
   } = useAppContext();
 
   const handleSendOtp = async () => {
@@ -338,18 +350,17 @@ function useSendOtpRequest({
     try {
       await phoneValidation.validate(values?.phone);
       setFieldError("phone", undefined as unknown as string);
-      await withLoading(async () => {
-        const res = await putApi(ApiUrl.user.put_requestPhoneOTP, {
-          phone: values?.phone?.trim(),
-        });
-        const hash = res?.data?.hash;
-        if (hash && typeof onHashReceived === "function") {
-          onHashReceived(hash);
-        }
+      const res = await putApi(ApiUrl.user.put_requestPhoneOTP, {
+        phone: values?.phone?.trim(),
       });
+      const hash = res?.data?.hash;
+      if (hash && typeof onHashReceived === "function") {
+        onHashReceived(hash);
+      }
       await setFieldTouched("phone", false, false);
       onOtpSent();
       onProceed?.();
+      return true;
     } catch (error: any) {
       const message = error?.message || "Enter a valid phone number (7-15 digits)";
       if (message === "Enter a valid phone number (7-15 digits)") {
@@ -357,42 +368,267 @@ function useSendOtpRequest({
       } else {
         setError(message);
       }
+      return false;
     }
   };
 
   return handleSendOtp;
 }
 
+function PhoneOtpConfirmationDialog({
+  open,
+  phone,
+  phoneCountry,
+  onClose,
+  onEditNumber,
+  onConfirm,
+}: {
+  open: boolean;
+  phone: string;
+  phoneCountry: CountryType;
+  onClose: () => void;
+  onEditNumber: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const { isSmScreen } = useScreenSize();
+  const [shouldRender, setShouldRender] = useState(open);
+  const [isEntered, setIsEntered] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const displayPhone = phone ? getPhoneWithCountryCode(phone, phoneCountry) : "";
+
+  useEffect(() => {
+    if (open) {
+      setShouldRender(true);
+      const frameId = window.requestAnimationFrame(() => {
+        setIsEntered(true);
+      });
+
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    setIsEntered(false);
+    const timeoutId = window.setTimeout(() => {
+      setShouldRender(false);
+      setIsEntered(false);
+      setIsSubmitting(false);
+    }, PHONE_CONFIRMATION_TRANSITION_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [open]);
+
+  if (!shouldRender) return null;
+
+  const handleConfirm = async () => {
+    setIsSubmitting(true);
+    await onConfirm();
+    setIsSubmitting(false);
+  };
+
+  return (
+    <div className="fixed inset-0 z-[1200]">
+      <button
+        type="button"
+        aria-label="Close phone confirmation"
+        className={`absolute inset-0 bg-[#0F172A]/45 backdrop-blur-[3px] transition-opacity duration-300 ${
+          isEntered ? "opacity-100" : "opacity-0"
+        }`}
+        onClick={isSubmitting ? undefined : onClose}
+      />
+
+      <div
+        className={`absolute inset-x-0 flex justify-center px-3 pointer-events-none ${
+          isSmScreen ? "bottom-0 pb-0" : "top-1/2 -translate-y-1/2 sm:px-4"
+        }`}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="phone-otp-confirmation-title"
+          className={`pointer-events-auto relative w-full overflow-hidden border border-[#DBEAFE] bg-white shadow-[0px_24px_80px_0px_#0F172A26] transition-all duration-300 ${
+            isSmScreen
+              ? `rounded-t-[28px] px-5 pb-5 pt-3 ${
+                  isEntered ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
+                }`
+              : `max-w-[460px] rounded-[28px] p-6 ${
+                  isEntered
+                    ? "translate-y-0 scale-100 opacity-100"
+                    : "translate-y-4 scale-[0.98] opacity-0"
+                }`
+          }`}
+        >
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#2563EB]/10 blur-3xl" />
+            <div className="absolute -left-8 bottom-0 h-32 w-32 rounded-full bg-[#93C5FD]/20 blur-3xl" />
+          </div>
+
+          <div className="relative z-10 flex flex-col gap-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2563EB] shadow-[0px_8px_24px_0px_#2563EB33]">
+                  <PhoneIcon />
+                </div>
+                <div className="text-left">
+                  <div
+                    id="phone-otp-confirmation-title"
+                    className="text-lg font-semibold leading-6 text-[#0F172A]"
+                  >
+                    Confirm phone number
+                  </div>
+                  <div className="text-sm leading-5 text-[#64748B]">
+                    We&apos;ll send a 6-digit OTP to this number.
+                  </div>
+                </div>
+              </div>
+
+              {!isSmScreen ? (
+                <button
+                  type="button"
+                  onClick={isSubmitting ? undefined : onClose}
+                  className="rounded-full p-2 text-[#94A3B8] transition hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+                >
+                  <span className="block text-lg leading-none">&times;</span>
+                </button>
+              ) : null}
+            </div>
+
+            {isSmScreen ? <div className="mx-auto h-1.5 w-12 rounded-full bg-[#CBD5E1]" /> : null}
+
+            <div className="rounded-[24px] border border-[#DBEAFE] bg-[linear-gradient(135deg,#EFF6FF_0%,#FFFFFF_65%)] p-4 shadow-[inset_0_1px_0_0_#FFFFFF]">
+              <div className="mb-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#2563EB]">
+                OTP Destination
+              </div>
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-[0px_10px_30px_0px_#2563EB14]">
+                <div>
+                  <div className="text-xs text-[#64748B]">Phone number</div>
+                  <div className="text-[22px] font-semibold tracking-[0.01em] text-[#0F172A]">
+                    {displayPhone}
+                  </div>
+                </div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#DCFCE7] text-[#16A34A]">
+                  <KycTickIcon />
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-left text-sm leading-5 text-[#475569]">
+              Make sure you can receive SMS on this number right now. If it&apos;s wrong, edit it
+              before continuing.
+            </div>
+
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={isSubmitting ? undefined : onEditNumber}
+                className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-[#CBD5E1] bg-white px-5 text-sm font-semibold text-[#0F172A] transition hover:border-[#94A3B8] hover:bg-[#F8FAFC]"
+              >
+                Edit number
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  void handleConfirm();
+                }}
+                disabled={isSubmitting}
+                className={`inline-flex min-h-12 min-w-[156px] items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold text-white shadow-[0px_12px_30px_0px_#0F172A33] transition ${
+                  isSubmitting
+                    ? "cursor-wait bg-[#1E293B]/70"
+                    : "bg-[#0F172A] hover:-translate-y-0.5 hover:bg-black"
+                }`}
+              >
+                {isSubmitting ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />
+                ) : null}
+                {isSubmitting ? "Sending OTP..." : "Yes, send OTP"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SendOtpButton({
   onProceed,
   onOtpSent,
+  phoneCountry,
   onHashReceived,
 }: {
   onProceed: () => void;
   onOtpSent: () => void;
+  phoneCountry: CountryType;
   onHashReceived?: (hash: string) => void;
 }) {
+  const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
   const handleSendOtp = useSendOtpRequest({ onProceed, onOtpSent, onHashReceived });
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const phone = values?.phone?.trim() || "";
+
+  const handleEditNumber = () => {
+    setIsConfirmOpen(false);
+    window.setTimeout(() => {
+      focusPhoneInput();
+    }, PHONE_CONFIRMATION_TRANSITION_MS);
+  };
+
+  const openConfirmation = async () => {
+    await setFieldTouched("phone", true, false);
+    try {
+      await phoneValidation.validate(phone);
+      setFieldError("phone", undefined as unknown as string);
+      setIsConfirmOpen(true);
+    } catch (error: unknown) {
+      const message = getErrorMessage(error, "Enter a valid phone number (7-15 digits)");
+      setFieldError("phone", message);
+    }
+  };
+
+  const handleConfirmedSendOtp = async () => {
+    const didSendOtp = await handleSendOtp();
+    if (didSendOtp) {
+      setIsConfirmOpen(false);
+    }
+  };
+
   const handleRef = useRef(handleSendOtp);
-  handleRef.current = handleSendOtp;
+  handleRef.current = async () => {
+    if (isConfirmOpen) {
+      await handleConfirmedSendOtp();
+      return;
+    }
+    await openConfirmation();
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter") handleRef.current();
+      if (e.key === "Enter") void handleRef.current();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isConfirmOpen, phone]);
 
   return (
-    <MyButton
-      name="Send OTP"
-      type="primary"
-      size="large"
-      className="w-full"
-      htmlType="button"
-      onClick={handleSendOtp}
-    />
+    <>
+      <MyButton
+        name="Send OTP"
+        type="primary"
+        size="large"
+        className="w-full"
+        htmlType="button"
+        onClick={() => {
+          void openConfirmation();
+        }}
+      />
+      <PhoneOtpConfirmationDialog
+        open={isConfirmOpen}
+        phone={phone}
+        phoneCountry={phoneCountry}
+        onClose={() => setIsConfirmOpen(false)}
+        onEditNumber={handleEditNumber}
+        onConfirm={handleConfirmedSendOtp}
+      />
+    </>
   );
 }
 
@@ -412,8 +648,14 @@ function VerifyOtpButton({
   const {
     handler: { withLoading, setError },
   } = useAppContext();
+  const [isVerifying, setIsVerifying] = useState(false);
+  const autoSubmittedOtpRef = useRef<string | null>(null);
+  const otpValue = values?.otp?.trim() ?? "";
 
   const handleVerifyOtp = async () => {
+    if (isVerifying || !hash) return false;
+
+    setIsVerifying(true);
     await setFieldTouched("otp", true, false);
     try {
       await otpValidation.validate(values?.otp);
@@ -431,6 +673,7 @@ function VerifyOtpButton({
         phone: valuesRef.current?.phone?.trim() ?? "",
       });
       onProceed();
+      return true;
     } catch (error: any) {
       const message = error?.message || "OTP must be exactly 6 digits";
       if (message === "OTP must be exactly 6 digits" || message === "OTP is required") {
@@ -438,6 +681,9 @@ function VerifyOtpButton({
       } else {
         setError(message);
       }
+      return false;
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -446,11 +692,25 @@ function VerifyOtpButton({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter") handleRef.current();
+      if (e.key === "Enter") void handleRef.current();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (otpValue.length !== 6) {
+      autoSubmittedOtpRef.current = null;
+      return;
+    }
+
+    if (!hash || isVerifying || autoSubmittedOtpRef.current === otpValue) {
+      return;
+    }
+
+    autoSubmittedOtpRef.current = otpValue;
+    void handleRef.current();
+  }, [hash, isVerifying, otpValue]);
 
   return (
     <MyButton
@@ -459,7 +719,10 @@ function VerifyOtpButton({
       size="large"
       className="w-full"
       htmlType="button"
-      onClick={handleVerifyOtp}
+      loading={isVerifying}
+      onClick={() => {
+        void handleVerifyOtp();
+      }}
     />
   );
 }
@@ -1094,6 +1357,7 @@ function EditKYC() {
                       <SendOtpButton
                         onProceed={() => setKycFlowStep("otp")}
                         onOtpSent={handleOtpSent}
+                        phoneCountry={selectedPhoneCountry}
                         onHashReceived={setPhoneOtpHash}
                       />
                     )}
