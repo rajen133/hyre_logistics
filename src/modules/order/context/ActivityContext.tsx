@@ -71,9 +71,15 @@ export default function ContextProvider({ children }) {
             );
             if (detailsIndex === -1) return;
             tempData[detailsIndex].courier.order.status = res?.courier?.order?.status;
-            setLists((e: any) => {
-              e.docs = tempData;
-              return e;
+            setLists((prev: any) => {
+              if (!prev) {
+                return prev;
+              }
+
+              return {
+                ...prev,
+                docs: tempData,
+              };
             });
           },
         },
