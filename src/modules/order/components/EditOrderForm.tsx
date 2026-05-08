@@ -208,14 +208,16 @@ const EditOrderForm = ({
           name="serviceProvider"
         />
 
-        <MyInput
-          inputSize="large"
-          inputType="select"
-          label="Carrier"
-          name="carrier"
-          placeholder="Select or type carrier"
-          options={carriers?.docs?.map((c) => ({ value: c.name, label: c.name }))}
-        />
+        {!isNonFitOrder && (
+          <MyInput
+            inputSize="large"
+            inputType="select"
+            label="Carrier"
+            name="carrier"
+            placeholder="Select or type carrier"
+            options={carriers?.docs?.map((c) => ({ value: c.name, label: c.name }))}
+          />
+        )}
 
         <MyInput
           allowClear={false}

@@ -106,6 +106,7 @@ export interface IGetApiQuery {
   pageSize?: number;
   page?: number;
   savePrevState?: boolean;
+  resetOnLoad?: boolean;
   [Key: string]: unknown;
 }
 
