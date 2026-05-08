@@ -264,6 +264,7 @@ function PhoneInputField({
       addonBefore={
         hasPhoneCountryPicker ? (
           <Select
+            disabled={disabled}
             value={phoneCountry}
             variant="borderless"
             showSearch

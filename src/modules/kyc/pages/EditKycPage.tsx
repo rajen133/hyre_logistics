@@ -488,18 +488,6 @@ function VerifiedPhoneNumberCard({
           <span className="text-base text-black">{displayPhone}</span>
         </div>
       </div>
-
-      {canChange ? (
-        <button
-          type="button"
-          onClick={onChange}
-          className="text-sm font-medium text-[#004AC6] hover:underline"
-        >
-          Change
-        </button>
-      ) : (
-        <span className="text-sm font-medium text-[#004AC6]">Verified</span>
-      )}
     </div>
   );
 }
@@ -1053,6 +1041,7 @@ function EditKYC() {
                       name="phone"
                       placeholder="Enter phone number"
                       isRequired
+                      disabled={showOtpVerification}
                       inputType="phone"
                       autoComplete="off"
                       phoneCountry={selectedPhoneCountry}
