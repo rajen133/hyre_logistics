@@ -302,15 +302,30 @@ export function ShipperPhoneSuggestions({
   const { suggestions, isLoading } = usePhoneSuggestions({ enabled, autoFetch: true });
   const [field, , helpers] = useField<string | undefined>("shipper.phone");
   const countryCode = CountryPhoneCodes[country || CountryType.NEPAL];
+  const normalizedCurrentValue = useMemo(
+    () => normalizeSuggestedPhoneForCountry(field.value, countryCode),
+    [countryCode, field.value]
+  );
+
+  useEffect(() => {
+    const currentValue = String(field.value || "");
+    if (!currentValue || currentValue === normalizedCurrentValue) return;
+    void helpers.setValue(normalizedCurrentValue);
+  }, [field.value, helpers, normalizedCurrentValue]);
 
   const visibleSuggestions = useMemo(() => {
-    const currentValue = normalizeSuggestedPhoneForCountry(field.value, countryCode);
+    const seen = new Set<string>();
 
-    return suggestions.filter((suggestion, index, arr) => {
+    return suggestions.filter((suggestion) => {
       const normalized = normalizeSuggestedPhoneForCountry(suggestion, countryCode);
-      return normalized && normalized !== currentValue && arr.indexOf(suggestion) === index;
+      if (!normalized || normalized === normalizedCurrentValue || seen.has(normalized)) {
+        return false;
+      }
+
+      seen.add(normalized);
+      return true;
     });
-  }, [countryCode, field.value, suggestions]);
+  }, [countryCode, normalizedCurrentValue, suggestions]);
 
   if (showSkeletonWhileLoading && isLoading && !visibleSuggestions.length) {
     return (

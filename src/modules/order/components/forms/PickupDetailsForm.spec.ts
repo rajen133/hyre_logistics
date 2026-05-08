@@ -21,4 +21,8 @@ describe("normalizeSuggestedPhoneForCountry", () => {
   it("does not truncate already-local Nepal numbers", () => {
     expect(normalizeSuggestedPhoneForCountry("9858041401", "+977")).toBe("9858041401");
   });
+
+  it("normalizes formatted international numbers into the local phone value", () => {
+    expect(normalizeSuggestedPhoneForCountry("+977-985 804 1401", "+977")).toBe("9858041401");
+  });
 });

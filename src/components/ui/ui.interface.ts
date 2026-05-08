@@ -32,6 +32,7 @@ export interface IInput extends FormikInputType {
     | "checkbox"
     | "phone";
   phoneCountry?: CountryType;
+  allowPhoneCountryPrefix?: boolean;
   options?: ISelectOption[];
   multiple?: boolean;
   addonBefore?: React.ReactNode;

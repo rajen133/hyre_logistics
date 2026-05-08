@@ -438,6 +438,7 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
                 inputType={"phone"}
                 name={"shipper.phone"}
                 phoneCountry={values?.sourceCountry}
+                allowPhoneCountryPrefix={false}
                 label={"Phone number"}
                 placeholder={"Phone number"}
               />{" "}
