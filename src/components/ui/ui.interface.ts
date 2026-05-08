@@ -37,6 +37,7 @@ export interface IInput extends FormikInputType {
   phoneCountry?: CountryType;
   phoneCountryOptions?: CountryType[];
   onPhoneCountryChange?: (country: CountryType) => void;
+  allowPhoneCountryPrefix?: boolean;
   options?: ISelectOption[];
   multiple?: boolean;
   addonBefore?: React.ReactNode;

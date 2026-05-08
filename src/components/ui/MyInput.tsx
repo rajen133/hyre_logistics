@@ -200,6 +200,78 @@ const normalizePhoneInputValue = (value?: string, country: CountryType = Country
   return stripPhoneCountryCode(value || "", country);
 };
 
+const getPhoneDigits = (value: string) => value.replace(/\D/g, "");
+
+const getPhoneMaxDigits = (country: CountryType) => (country === CountryType.NEPAL ? 10 : 15);
+
+const isValidNepalPhonePrefix = (digits: string) => {
+  if (!digits) return true;
+  if (digits.length === 1) return digits === "9";
+  return digits.startsWith("97") || digits.startsWith("98");
+};
+
+const hasSelectedCountryInternationalPrefix = (
+  value: string,
+  country: CountryType = CountryType.NEPAL
+) => {
+  const countryDigits = getPhoneDigits(CountryPhoneCodes[country] || "");
+  if (!countryDigits) return false;
+
+  return value.startsWith(`+${countryDigits}`) || value.startsWith(`00${countryDigits}`);
+};
+
+const normalizePhoneFieldValue = (
+  value: string | undefined,
+  country: CountryType = CountryType.NEPAL
+) => {
+  const normalized = String(value || "")
+    .trim()
+    .replace(/\s+/g, "")
+    .replace(/-/g, "");
+
+  if (!normalized) return "";
+
+  const countryDigits = getPhoneDigits(CountryPhoneCodes[country] || "");
+  if (countryDigits && normalized.startsWith(`00${countryDigits}`)) {
+    return normalized.slice(countryDigits.length + 2).replace(/\D/g, "");
+  }
+
+  return normalizePhoneInputValue(normalized, country).replace(/\D/g, "");
+};
+
+export const sanitizePhoneInputChange = ({
+  rawValue,
+  country = CountryType.NEPAL,
+  allowPhoneCountryPrefix = true,
+}: {
+  rawValue: string;
+  country?: CountryType;
+  allowPhoneCountryPrefix?: boolean;
+}) => {
+  let cleaned = rawValue.replace(allowPhoneCountryPrefix ? /[^0-9+]/g : /[^0-9]/g, "");
+  if (allowPhoneCountryPrefix && cleaned.includes("+")) {
+    cleaned = `+${cleaned.replace(/\+/g, "")}`;
+  }
+
+  const rawDigits = cleaned.replace(/\D/g, "");
+  const normalizedValue = normalizePhoneFieldValue(cleaned, country);
+  const maxDigits = getPhoneMaxDigits(country);
+
+  if (country === CountryType.NEPAL) {
+    const isInternationalNepalNumber = hasSelectedCountryInternationalPrefix(cleaned, country);
+    if (!isInternationalNepalNumber && !isValidNepalPhonePrefix(normalizedValue)) {
+      return null;
+    }
+    if (rawDigits.length > maxDigits && !isInternationalNepalNumber) {
+      return null;
+    }
+  }
+
+  if (normalizedValue.length > maxDigits) return null;
+
+  return normalizedValue;
+};
+
 type PhoneInputFieldProps = {
   field: ReturnType<typeof useField>[0];
   inputStatus?: "error" | "warning";
@@ -213,6 +285,7 @@ type PhoneInputFieldProps = {
   disabled?: boolean;
   placeholder?: string;
   handleChange: (value: any) => void;
+  allowPhoneCountryPrefix?: boolean;
   onPhoneCountryChange?: (country: CountryType) => void;
 };
 
@@ -229,6 +302,7 @@ function PhoneInputField({
   disabled,
   placeholder,
   handleChange,
+  allowPhoneCountryPrefix,
   onPhoneCountryChange,
 }: PhoneInputFieldProps) {
   const [phoneDraft, setPhoneDraft] = React.useState(() =>
@@ -291,6 +365,10 @@ function PhoneInputField({
         if (e.ctrlKey || e.metaKey) return;
         if (ALLOWED_KEYS.includes(e.key)) return;
         if (/^[0-9]$/.test(e.key)) return;
+        if (e.key === "+" && allowPhoneCountryPrefix === false) {
+          e.preventDefault();
+          return;
+        }
         if (
           e.key === "+" &&
           (e.target as HTMLInputElement).selectionStart === 0 &&
@@ -300,11 +378,16 @@ function PhoneInputField({
         e.preventDefault();
       }}
       onChange={(e) => {
-        const cleaned = e.target.value.replace(/[^0-9]/g, "");
-        if (cleaned.length > 15) return;
+        const normalizedValue = sanitizePhoneInputChange({
+          rawValue: e.target.value,
+          country: phoneCountry,
+          allowPhoneCountryPrefix: allowPhoneCountryPrefix !== false,
+        });
+        if (normalizedValue === null) return;
+
         skipSyncRef.current = true;
-        setPhoneDraft(cleaned);
-        handleChange(cleaned);
+        setPhoneDraft(normalizedValue);
+        handleChange(normalizedValue);
       }}
     />
   );
@@ -804,6 +887,7 @@ function MyInput({
             disabled={props?.disabled}
             placeholder={props?.placeholder}
             handleChange={handleChange}
+            allowPhoneCountryPrefix={props?.allowPhoneCountryPrefix}
             onPhoneCountryChange={props?.onPhoneCountryChange}
           />
         );

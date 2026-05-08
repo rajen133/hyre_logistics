@@ -129,6 +129,23 @@ function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+function getPhoneValidationMessage(country: CountryType) {
+  return country === CountryType.NEPAL
+    ? "Enter a valid Nepali phone number starting with 97 or 98"
+    : "Enter a valid phone number (7-15 digits)";
+}
+
+async function validatePhoneForCountry(value: string | undefined, country: CountryType) {
+  await phoneValidation.validate(value);
+
+  if (country !== CountryType.NEPAL) return;
+
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.length !== 10 || !/^9[78]/.test(digits)) {
+    throw new Error(getPhoneValidationMessage(country));
+  }
+}
+
 function focusPhoneInput() {
   const phoneInput = document.querySelector<HTMLInputElement>('input[name="phone"]');
   if (!phoneInput) return;
@@ -278,7 +295,7 @@ function OtpVerificationCard({
   onHashReceived?: (hash: string) => void;
 }) {
   const { values } = useFormikContext<IKycFormValues>();
-  const handleResendOtp = useSendOtpRequest({ onOtpSent, onHashReceived });
+  const handleResendOtp = useSendOtpRequest({ onOtpSent, phoneCountry, onHashReceived });
   const phone = values?.phone?.trim() || "";
   const displayPhone = phone ? getPhoneWithCountryCode(phone, phoneCountry) : "";
 
@@ -333,10 +350,12 @@ function OtpVerificationCard({
 function useSendOtpRequest({
   onProceed,
   onOtpSent,
+  phoneCountry,
   onHashReceived,
 }: {
   onProceed?: () => void;
   onOtpSent: () => void;
+  phoneCountry: CountryType;
   onHashReceived?: (hash: string) => void;
 }) {
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
@@ -348,7 +367,7 @@ function useSendOtpRequest({
   const handleSendOtp = async () => {
     await setFieldTouched("phone", true, false);
     try {
-      await phoneValidation.validate(values?.phone);
+      await validatePhoneForCountry(values?.phone, phoneCountry);
       setFieldError("phone", undefined as unknown as string);
       const res = await putApi(ApiUrl.user.put_requestPhoneOTP, {
         phone: values?.phone?.trim(),
@@ -362,8 +381,9 @@ function useSendOtpRequest({
       onProceed?.();
       return true;
     } catch (error: any) {
-      const message = error?.message || "Enter a valid phone number (7-15 digits)";
-      if (message === "Enter a valid phone number (7-15 digits)") {
+      const defaultMessage = getPhoneValidationMessage(phoneCountry);
+      const message = error?.message || defaultMessage;
+      if (message === defaultMessage || message === "Enter a valid phone number (7-15 digits)") {
         setFieldError("phone", message);
       } else {
         setError(message);
@@ -388,7 +408,7 @@ function PhoneOtpConfirmationDialog({
   phoneCountry: CountryType;
   onClose: () => void;
   onEditNumber: () => void;
-  onConfirm: () => Promise<void>;
+  onConfirm: () => Promise<boolean>;
 }) {
   const { isSmScreen } = useScreenSize();
   const [shouldRender, setShouldRender] = useState(open);
@@ -561,7 +581,7 @@ function SendOtpButton({
   onHashReceived?: (hash: string) => void;
 }) {
   const { values, setFieldError, setFieldTouched } = useFormikContext<IKycFormValues>();
-  const handleSendOtp = useSendOtpRequest({ onProceed, onOtpSent, onHashReceived });
+  const handleSendOtp = useSendOtpRequest({ onProceed, onOtpSent, phoneCountry, onHashReceived });
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const phone = values?.phone?.trim() || "";
 
@@ -575,11 +595,11 @@ function SendOtpButton({
   const openConfirmation = async () => {
     await setFieldTouched("phone", true, false);
     try {
-      await phoneValidation.validate(phone);
+      await validatePhoneForCountry(phone, phoneCountry);
       setFieldError("phone", undefined as unknown as string);
       setIsConfirmOpen(true);
     } catch (error: unknown) {
-      const message = getErrorMessage(error, "Enter a valid phone number (7-15 digits)");
+      const message = getErrorMessage(error, getPhoneValidationMessage(phoneCountry));
       setFieldError("phone", message);
     }
   };
@@ -589,15 +609,16 @@ function SendOtpButton({
     if (didSendOtp) {
       setIsConfirmOpen(false);
     }
+    return didSendOtp;
   };
 
   const handleRef = useRef(handleSendOtp);
   handleRef.current = async () => {
     if (isConfirmOpen) {
-      await handleConfirmedSendOtp();
-      return;
+      return handleConfirmedSendOtp();
     }
     await openConfirmation();
+    return false;
   };
 
   useEffect(() => {
