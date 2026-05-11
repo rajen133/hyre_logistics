@@ -384,7 +384,7 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
   const isUser = currentRole === UserType.USER;
-  usePhoneSuggestions({ enabled: isUser, autoFetch: isUser });
+  const { preload } = usePhoneSuggestions({ enabled: isUser, autoFetch: false });
   const hasTrackedConsigneeStartRef = useRef(false);
   const hasTrackedShipperStartRef = useRef(false);
   const filledReceiverDetails = ConsigneeValidationSchema.isValidSync(
@@ -393,13 +393,16 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   );
   const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
 
-  const openCheckoutModal = () => {
+  const openCheckoutModal = async () => {
     if (!hasTrackedShipperStartRef.current) {
       trackShipperFilledStarted({
         sourceCountry: values?.sourceCountry,
         destinationCountry: values?.destinationCountry,
       });
       hasTrackedShipperStartRef.current = true;
+    }
+    if (isUser) {
+      await preload({ forceRefresh: true });
     }
     setCheckout(true);
   };
@@ -419,7 +422,14 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
     <>
       <MyButton
         disabled={!canContinue}
-        onClick={() => (filledReceiverDetails ? openCheckoutModal() : openReceiverModal())}
+        onClick={() => {
+          if (filledReceiverDetails) {
+            void openCheckoutModal();
+            return;
+          }
+
+          openReceiverModal();
+        }}
         name="Continue"
         color="default"
       />
@@ -484,7 +494,7 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
                   destinationCountry: values?.destinationCountry,
                 });
                 setReceiver(false);
-                openCheckoutModal();
+                void openCheckoutModal();
               }}
             />
           </div>

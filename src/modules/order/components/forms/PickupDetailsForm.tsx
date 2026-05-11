@@ -22,6 +22,11 @@ const normalizePhoneSuggestionsResponse = (data: unknown) =>
     ? data.filter((value: unknown): value is string => typeof value === "string")
     : [];
 
+export const resetPhoneSuggestionsCache = () => {
+  cachedPhoneSuggestions = null;
+  phoneSuggestionsRequest = null;
+};
+
 export const normalizeSuggestedPhoneForCountry = (
   value: string | undefined,
   countryCode: string
@@ -40,7 +45,14 @@ export const normalizeSuggestedPhoneForCountry = (
   return normalized;
 };
 
-const getPhoneSuggestionsRequest = async (getApi: (url: string) => Promise<any>) => {
+const getPhoneSuggestionsRequest = async (
+  getApi: (url: string) => Promise<any>,
+  { forceRefresh = false }: { forceRefresh?: boolean } = {}
+) => {
+  if (forceRefresh) {
+    resetPhoneSuggestionsCache();
+  }
+
   if (cachedPhoneSuggestions) {
     return cachedPhoneSuggestions;
   }
@@ -160,17 +172,17 @@ export function usePhoneSuggestions({
   const [suggestions, setSuggestions] = useState<string[]>(() => cachedPhoneSuggestions || []);
   const [isLoading, setIsLoading] = useState(false);
 
-  const preload = async () => {
+  const preload = async ({ forceRefresh = false }: { forceRefresh?: boolean } = {}) => {
     if (!enabled) return cachedPhoneSuggestions || [];
 
-    if (cachedPhoneSuggestions) {
+    if (!forceRefresh && cachedPhoneSuggestions) {
       setSuggestions(cachedPhoneSuggestions);
       setIsLoading(false);
       return cachedPhoneSuggestions;
     }
 
     setIsLoading(true);
-    const nextSuggestions = await getPhoneSuggestionsRequest(getApi);
+    const nextSuggestions = await getPhoneSuggestionsRequest(getApi, { forceRefresh });
     setSuggestions(nextSuggestions);
     setIsLoading(false);
     return nextSuggestions;
