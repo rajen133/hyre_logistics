@@ -7,6 +7,7 @@ import {
   CouponDiscountTypeEnum,
   ICoupon,
   ITableColumns,
+  CouponStatusEnum,
 } from "interfaces";
 import { CouponContext } from "../context";
 import { useAuthorization, usePaginationQuery, useQueryParams } from "hooks";
@@ -41,10 +42,8 @@ function CouponPage() {
     void fetchHandler(page, pageSize);
   }, [isActiveList, page, pageSize]);
 
-  const isExpiredCoupon = (record: ICoupon) => moment(record?.validUntil).isBefore(moment());
-
   const getInactiveCouponLabel = (record: ICoupon) => {
-    return isExpiredCoupon(record) ? "Expired" : "Archived";
+    return record?.status === CouponStatusEnum.EXPIRED ? "Expired" : "Archived";
   };
 
   const TableColumns: ITableColumns<ICoupon>[] = [
@@ -57,7 +56,7 @@ function CouponPage() {
             {!isActiveList ? (
               <div
                 className={`min-h-w-16 h-[22px] rounded-xl px-[5px] py-[3px] gap-[10px] text-xs font-medium leading-4 tracking-[0.6px] uppercase ${
-                  isExpiredCoupon(record)
+                  record?.status === CouponStatusEnum.EXPIRED
                     ? "bg-[#FDE8E8] text-[#C81E1E]"
                     : "bg-[#FFF3D6] text-[#997700]"
                 }`}
@@ -122,7 +121,7 @@ function CouponPage() {
     {
       title: "More",
       render: (value, record) => {
-        if (!isActiveList && isExpiredCoupon(record)) {
+        if (!isActiveList && record?.status === CouponStatusEnum.EXPIRED) {
           return null;
         }
 

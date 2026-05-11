@@ -1,11 +1,12 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { OptionContext, useAppContext } from "context";
 import moment from "moment";
 import { MyButton } from "components";
-import { CouponDiscountTypeEnum } from "interfaces";
+import { CouponDiscountTypeEnum, CouponStatusEnum } from "interfaces";
 
 function CouponComponent() {
   const {
+    handlers: { getCouponOptions },
     options: { coupons },
   } = useContext(OptionContext);
   const {
@@ -15,6 +16,16 @@ function CouponComponent() {
     navigator.clipboard.writeText(text);
     setSuccess("Coupon copied!");
   };
+
+  useEffect(() => {
+    void getCouponOptions({
+      toggleStatus: "on",
+      status: CouponStatusEnum.ACTIVE,
+      page: 1,
+      pageSize: 100,
+    });
+  }, [getCouponOptions]);
+
   return (
     <div className={"mt-4 flex flex-col gap-2"}>
       {coupons?.map((coupon, key) => {

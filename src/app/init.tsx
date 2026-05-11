@@ -113,7 +113,6 @@ function Init({ children }) {
         getBadgeOptions,
         getCarrierOptions,
         getCommodityOptions,
-        getCouponOptions,
         getCountHandler,
         getConsigneeHandler,
         getDeliveryPartnerOptions,
@@ -135,7 +134,6 @@ function Init({ children }) {
         if (hasAccessPolicy(AccessPolicyEnum.READ_SYSTEM_SETTINGS))
           tasks.push(getSettingsHandler());
         if (hasAccessPolicy(AccessPolicyEnum.READ_COMMODITIES)) tasks.push(getCommodityOptions());
-        if (hasAccessPolicy(AccessPolicyEnum.READ_COUPONS)) tasks.push(getCouponOptions());
         if (hasAccessPolicy(AccessPolicyEnum.READ_NOTIFICATIONS)) tasks.push(getCountHandler());
       } else if (hasAccessPolicy(AccessPolicyEnum.VENDOR_ONLY)) {
         tasks.push(getDeliveryPartnerOptions());
