@@ -27,20 +27,16 @@ import {
 import { getEditableFields, buildTabPayload, calculatePackageWeight } from "../helpers";
 import { FITTab } from "constant";
 import EditOrderForm from "./EditOrderForm";
-import { MyButton } from "components";
 import FitPackageViewForm from "./FitPackageViewForm";
 import { Api } from "services";
 import { ApiUrl } from "constant";
-import { useAuthorization } from "hooks";
+import { useAuthorization, useScreenSize } from "hooks";
 
 export interface FITEditContainerRef {
   requestTabChange: (tab: FITTab) => void;
 }
 
-interface FITEditContainerProps extends FITTabProps {
-  onConfirm?: () => void;
-  lastSavedTab?: FITTab | null;
-}
+interface FITEditContainerProps extends FITTabProps {}
 
 type TabSnapshot = ReturnType<typeof buildTabPayload>;
 type TabSnapshots = Record<FITTab, TabSnapshot | null>;
@@ -91,9 +87,11 @@ const restoreValuesFromSnapshot = (
 };
 
 const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
-  ({ activeTab, setActiveTab, isEdit, onConfirm, lastSavedTab }, ref) => {
+  ({ activeTab, setActiveTab, isEdit }, ref) => {
+    const RECEIPT_SIDE_LAYOUT_MIN_WIDTH = 720;
     const { values, setValues } = useFormikContext<IOrder>();
     const { isAdmin, isVendor } = useAuthorization();
+    const { size } = useScreenSize();
     const currentTab = activeTab || FITTab.ORDER;
     const valuesRef = useRef(values);
     const { getApi } = useMemo(() => Api(), []);
@@ -112,6 +110,9 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
       [values?.itemsCustomer, values?.itemsVendor]
     );
     const totalPackages = values?.itemsVendor?.length || values?.itemsCustomer?.length || 1;
+    const screenWidth = size?.width || 0;
+    const showSideReceipt = screenWidth >= RECEIPT_SIDE_LAYOUT_MIN_WIDTH;
+    const showDrawerReceipt = !showSideReceipt;
     const vendorId = useMemo(() => {
       if (!values?.vendor) return "";
       return typeof values.vendor === "string" ? values.vendor : values.vendor?._id || "";
@@ -291,15 +292,15 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
                 isPriceFieldsLocked={isPriceFieldsLocked}
               />
               {(isShipperEditable || isConsigneeEditable) && (
-                <div className="bg-white p-5 rounded-2xl shadow-sm border flex gap-6">
+                <div className="flex flex-col gap-6 rounded-2xl border bg-white p-5 shadow-sm xl:flex-row">
                   {isShipperEditable && (
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                       <span className="text-sm font-semibold">Shipper/Sender</span>
                       <ManageShipperDetails />
                     </div>
                   )}
                   {isConsigneeEditable && (
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1">
                       <span className="text-sm font-semibold">Consignee/Receiver</span>
                       <ManageConsigneeDetails />
                     </div>
@@ -335,19 +336,44 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
 
     return (
       <>
-        <div className="grid h-full min-h-0 w-full grid-cols-3 gap-5 overflow-auto">
-          <div className="col-span-2 min-h-0">{renderTabContent()}</div>
-          <div className="flex min-h-0 flex-col gap-6">
+        <div className="flex h-full min-h-0 w-full flex-col gap-5 overflow-auto">
+          {showDrawerReceipt && (
             <FITReceiptDetails
               isEdit={isEdit}
               eligibleCourierRates={eligibleCourierRates}
               isEligibleCourierRatesLoading={isEligibleCourierRatesLoading}
               courierRateErrorMessage={courierRateErrorMessage}
               isCourierRateSelectionReady={isCourierRateSelectionReady}
+              isMobileView
             />
-            {lastSavedTab === currentTab && onConfirm && (
-              <MyButton block className="rounded-full" name="Confirm" onClick={onConfirm} />
-            )}
+          )}
+          <div
+            className={`grid min-h-0 w-full gap-5 ${
+              showSideReceipt ? "grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]" : "grid-cols-1"
+            }`}
+          >
+            <div className="min-h-0">{renderTabContent()}</div>
+            {showSideReceipt ? (
+              <div className="flex min-h-0 flex-col gap-6">
+                <FITReceiptDetails
+                  isEdit={isEdit}
+                  eligibleCourierRates={eligibleCourierRates}
+                  isEligibleCourierRatesLoading={isEligibleCourierRatesLoading}
+                  courierRateErrorMessage={courierRateErrorMessage}
+                  isCourierRateSelectionReady={isCourierRateSelectionReady}
+                />
+              </div>
+            ) : !showDrawerReceipt ? (
+              <div className="flex min-h-0 flex-col gap-6">
+                <FITReceiptDetails
+                  isEdit={isEdit}
+                  eligibleCourierRates={eligibleCourierRates}
+                  isEligibleCourierRatesLoading={isEligibleCourierRatesLoading}
+                  courierRateErrorMessage={courierRateErrorMessage}
+                  isCourierRateSelectionReady={isCourierRateSelectionReady}
+                />
+              </div>
+            ) : null}
           </div>
         </div>
 

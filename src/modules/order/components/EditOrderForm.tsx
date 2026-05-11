@@ -174,7 +174,7 @@ const EditOrderForm = ({
     <div className="bg-white p-4 flex flex-col gap-4 rounded-3xl">
       <span className="text-base font-semibold">Order Details</span>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <MyInput inputSize="middle" inputType="date" label="Booked Date" name="bookedDate" />
 
         <MyInput
@@ -309,7 +309,7 @@ const EditOrderForm = ({
           )
         )}
 
-        <div className="pt-8">
+        <div className="pt-0 md:pt-8">
           <MyInput inputType="checkbox" label="Is DOX?" name="isDox" />
         </div>
       </div>

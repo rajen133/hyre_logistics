@@ -38,6 +38,7 @@ export interface IOrder {
   rateID?:
     | string
     | (Partial<ICourierRate> & {
+        _id?: string;
         carrierId?: string | CarrierInterface | null;
         deliveryType?: string | IDeliveryType | null;
       });

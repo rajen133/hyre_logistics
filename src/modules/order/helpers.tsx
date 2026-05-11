@@ -28,17 +28,27 @@ import {
   ShipperValidationSchema,
 } from "./formikValues";
 
-type OrderRateReference =
+export type OrderRateReference =
   | string
   | {
+      _id?: string;
       carrierId?: string | CarrierInterface | null;
       deliveryType?: string | IDeliveryType | null;
     }
   | null
   | undefined;
 
+const FORWARDING_LINK_REGEX =
+  /^https?:\/\/(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?::\d+)?(?:\/[^\s]*)?$/;
+
 const getOrderRateReference = (rateID?: OrderRateReference) =>
   rateID && typeof rateID === "object" ? rateID : undefined;
+
+export const getOrderRateId = (rateID?: OrderRateReference) => {
+  if (!rateID) return "";
+  if (typeof rateID === "string") return rateID;
+  return rateID?._id || "";
+};
 
 export const getOrderCarrier = (order?: Pick<IOrder, "carrier" | "rateID" | "isFIT">) => {
   if (!order) return undefined;
@@ -79,7 +89,7 @@ export const FITFormik = {
       bookedDate: values?.bookedDate || moment().format("YYYY-MM-DD"),
       trackingID: values?.trackingID,
       vendor: values?.vendor?._id,
-      rateID: values?.rateID,
+      rateID: getOrderRateId(values?.rateID),
       forwardingNumber: values?.forwardingNumber,
       forwardingLink: values?.forwardingLink,
       serviceProvider: values?.serviceProvider, // like DHL - DHL EXPRESS-EX LHR
@@ -110,6 +120,13 @@ export const FITFormik = {
       .shape({
         sourceCountry: yup.string().required(" "),
         destinationCountry: yup.string().required(" "),
+        forwardingLink: yup
+          .string()
+          .nullable()
+          .test("valid-forwarding-link", "Enter a valid URL", (value) => {
+            if (!value) return true;
+            return FORWARDING_LINK_REGEX.test(value.trim());
+          }),
         rateID: yup
           .string()
           .when("isFIT", ([isFIT], schema) =>
@@ -343,6 +360,7 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
   const base = values?._id ? { _id: values._id } : {};
   const resolvedDeliveryType =
     typeof values?.deliveryType === "string" ? values.deliveryType : values?.deliveryType?._id;
+  const resolvedRateId = getOrderRateId(values?.rateID) || undefined;
   switch (tab) {
     case FITTab.ORDER:
       return {
@@ -354,7 +372,7 @@ export const buildTabPayload = (tab: FITTab, values: IOrder) => {
         forwardingLink: values?.forwardingLink,
         serviceProvider: values?.serviceProvider,
         carrier: values?.carrier,
-        rateID: values?.rateID,
+        rateID: resolvedRateId,
         deliveryType: resolvedDeliveryType ?? null,
         sourceCountry: values.sourceCountry,
         destinationCountry: values.destinationCountry,

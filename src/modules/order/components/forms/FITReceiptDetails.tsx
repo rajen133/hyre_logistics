@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Spin } from "antd";
+import { Drawer, Spin } from "antd";
 import { useFormikContext } from "formik";
 
 import {
@@ -11,6 +11,7 @@ import {
 import { OrderContext } from "context";
 import { useAuthorization } from "hooks";
 import { getIconsHandler } from "utils";
+import { MyButton } from "components";
 
 import { calculatePackageWeight } from "../../helpers";
 import { BillingAmountDetails } from "../BillingDetailsComponent";
@@ -21,12 +22,16 @@ export const FITReceiptDetails = ({
   isEligibleCourierRatesLoading,
   courierRateErrorMessage,
   isCourierRateSelectionReady,
+  isMobileView,
+  triggerOnly,
 }: {
   isEdit?: boolean;
   eligibleCourierRates?: IOrderCourierRateOption[];
   isEligibleCourierRatesLoading?: boolean;
   courierRateErrorMessage?: string;
   isCourierRateSelectionReady?: boolean;
+  isMobileView?: boolean;
+  triggerOnly?: boolean;
 }) => {
   const { values } = useFormikContext<IUserPackageOrderPayload>();
   const [freightCharge, setFreightCharge] = useState<Partial<IFreightCharge>>({});
@@ -36,13 +41,20 @@ export const FITReceiptDetails = ({
   const { currentVendorId } = useAuthorization();
   const orderContext = useContext(OrderContext);
   const latestReceiptRequestRef = useRef(0);
+  const formVendor = values?.vendor as string | { _id?: string } | undefined;
+  const resolvedVendorId =
+    currentVendorId || (typeof formVendor === "string" ? formVendor : formVendor?._id) || undefined;
 
   const totalWeight = useMemo(
     () => calculatePackageWeight(values?.itemsVendor),
     [values?.itemsVendor]
   );
+  const chargeAmountSignature = useMemo(
+    () => (values?.charges || []).map((charge) => Number(charge?.amount) || 0).join("|"),
+    [values?.charges]
+  );
 
-  const showReceiptForEdit = isEdit ? true : showReceipt;
+  const showReceiptForEdit = isEdit ? !isMobileView || showReceipt : showReceipt;
   const shouldGateReceipt = values?.isFIT === false;
   const isReceiptBlocked =
     shouldGateReceipt &&
@@ -81,12 +93,12 @@ export const FITReceiptDetails = ({
     void (async () => {
       try {
         const data = await orderContext.getBillDetailsHandler({
+          vendor: resolvedVendorId,
           ...(values?.rateID
             ? {
                 rateID: values.rateID,
               }
             : {
-                vendor: currentVendorId || values?.vendor,
                 deliveryType: values?.deliveryType,
                 sourceCountry: values?.sourceCountry,
                 destinationCountry: values?.destinationCountry,
@@ -111,10 +123,10 @@ export const FITReceiptDetails = ({
       }
     })();
   }, [
-    currentVendorId,
     orderContext,
+    resolvedVendorId,
     showReceiptForEdit,
-    values?.charges,
+    chargeAmountSignature,
     values?.rateID,
     totalWeight?.chargeableWeight,
     values?.deliveryType,
@@ -129,6 +141,39 @@ export const FITReceiptDetails = ({
     values?.vendor,
   ]);
 
+  const receiptContent = (
+    <div className={`relative overflow-hidden bg-white rounded-3xl p-4 flex flex-col gap-4`}>
+      <div className={"font-semibold text-base"}>Receipt</div>
+      <div className={isReceiptBlocked ? "pointer-events-none blur-[2px] opacity-50" : ""}>
+        <BillingAmountDetails
+          charge={freightCharge}
+          additionalCharge={values?.charges}
+          isLoading={isReceiptLoading}
+        />
+      </div>
+      {isReceiptBlocked && (
+        <div className="absolute inset-0 flex items-center justify-center rounded-3xl bg-[linear-gradient(180deg,rgba(255,255,255,0.78),rgba(248,250,252,0.94))] p-4 backdrop-blur-sm">
+          {isEligibleCourierRatesLoading ? (
+            <div className="flex w-full max-w-[360px] min-w-0 flex-col items-center gap-3 rounded-2xl border border-white/80 bg-white/85 px-5 py-5 text-sm text-[#4b5563] shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
+              <Spin size="small" />
+              <span className="text-center">
+                Checking live courier rates for this route and chargeable weight.
+              </span>
+            </div>
+          ) : (
+            <div className="flex w-full max-w-[360px] min-w-0 flex-col gap-2 rounded-2xl border border-white/80 bg-white/88 px-5 py-5 shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
+              <span className="text-sm font-semibold text-[#111827]">Pricing unavailable</span>
+              <span className="break-words text-sm leading-6 text-[#6b7280]">
+                {courierRateErrorMessage ||
+                  "Choose a matching courier rate to preview the updated pricing."}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <>
       {!isEdit && (
@@ -140,37 +185,30 @@ export const FITReceiptDetails = ({
           <span>View receipt</span>
         </div>
       )}
-      {showReceiptForEdit && (
-        <div className={`relative overflow-hidden bg-white rounded-3xl p-4 flex flex-col gap-4`}>
-          <div className={"font-semibold text-base"}>Receipt</div>
-          <div className={isReceiptBlocked ? "pointer-events-none blur-[2px] opacity-50" : ""}>
-            <BillingAmountDetails
-              charge={freightCharge}
-              additionalCharge={values?.charges}
-              isLoading={isReceiptLoading}
-            />
-          </div>
-          {isReceiptBlocked && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-3xl bg-[linear-gradient(180deg,rgba(255,255,255,0.78),rgba(248,250,252,0.94))] p-4 backdrop-blur-sm">
-              {isEligibleCourierRatesLoading ? (
-                <div className="flex w-full max-w-[360px] min-w-0 flex-col items-center gap-3 rounded-2xl border border-white/80 bg-white/85 px-5 py-5 text-sm text-[#4b5563] shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
-                  <Spin size="small" />
-                  <span className="text-center">
-                    Checking live courier rates for this route and chargeable weight.
-                  </span>
-                </div>
-              ) : (
-                <div className="flex w-full max-w-[360px] min-w-0 flex-col gap-2 rounded-2xl border border-white/80 bg-white/88 px-5 py-5 shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
-                  <span className="text-sm font-semibold text-[#111827]">Pricing unavailable</span>
-                  <span className="break-words text-sm leading-6 text-[#6b7280]">
-                    {courierRateErrorMessage ||
-                      "Choose a matching courier rate to preview the updated pricing."}
-                  </span>
-                </div>
-              )}
-            </div>
+      {isEdit && isMobileView ? (
+        <>
+          <MyButton
+            name={showReceipt ? "Hide Receipt" : "View Receipt"}
+            variant="outlined"
+            className="w-full rounded-2xl py-3"
+            size="small"
+            onClick={() => setReceipt((current) => !current)}
+          />
+          {!triggerOnly && (
+            <Drawer
+              placement="bottom"
+              height="78vh"
+              open={showReceipt}
+              onClose={() => setReceipt(false)}
+              title="Receipt"
+              className="[&_.ant-drawer-content]:rounded-t-[28px] [&_.ant-drawer-header]:border-b-0 [&_.ant-drawer-body]:bg-[#f7f7f5] [&_.ant-drawer-body]:p-4"
+            >
+              {receiptContent}
+            </Drawer>
           )}
-        </div>
+        </>
+      ) : (
+        showReceiptForEdit && receiptContent
       )}
     </>
   );

@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
 import { PageTemplate, MyButton, MySegmented } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
-import { buildTabPayload, FITFormik, normalizeFitItemsPayload } from "../helpers";
+import { buildTabPayload, FITFormik, getOrderRateId, normalizeFitItemsPayload } from "../helpers";
 import { FITEditContainer } from "../components";
 import {
   IOrder,
@@ -11,7 +11,7 @@ import {
   UserType,
   VALID_STATUS_TRANSITIONS,
 } from "interfaces";
-import { useQueryParams, useAuthorization } from "hooks";
+import { useQueryParams, useAuthorization, useScreenSize } from "hooks";
 import { useParams } from "react-router-dom";
 import { useAppContext, OrderContext } from "context";
 import { FITEditContainerRef } from "../components/FITEditContainer";
@@ -25,6 +25,7 @@ function EditFITPage() {
 
   const { goToActivityDetails, getActivityPageLink } = useQueryParams();
   const { currentRole, isAdmin, isVendor } = useAuthorization();
+  const { isSmScreen } = useScreenSize();
   const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
   const [isLockAlertVisible, setLockAlertVisible] = useState(true);
   const [lockAlertRemainingMs, setLockAlertRemainingMs] = useState(LOCK_ALERT_DURATION_MS);
@@ -38,12 +39,6 @@ function EditFITPage() {
   const ID = params?.ID;
   const isEdit = !!ID;
 
-  const [lastSavedTab, setLastSavedTab] = useState<FITTab | null>(() => {
-    if (!ID) return null;
-    const saved = sessionStorage.getItem(`lastSavedTab_${ID}`);
-    return saved as FITTab | null;
-  });
-
   const {
     handler: { withLoading },
   } = useAppContext();
@@ -54,6 +49,7 @@ function EditFITPage() {
         await createFITOrderHandler(
           {
             ...values,
+            rateID: getOrderRateId(values?.rateID) || undefined,
             itemsVendor: normalizeFitItemsPayload(values?.itemsVendor),
           },
           {
@@ -63,34 +59,18 @@ function EditFITPage() {
           }
         );
       } else {
-        await editHandler(buildTabPayload(activeTab, values), {
+        const mergedPayload = {
+          ...buildTabPayload(FITTab.ORDER, values),
+          ...buildTabPayload(FITTab.PARCELS, values),
+          ...buildTabPayload(FITTab.INVOICE, values),
+        };
+
+        await editHandler(mergedPayload, {
           onSuccess: async () => {
             await getDetailsHandler(values?._id);
-            setLastSavedTab(activeTab);
-            sessionStorage.setItem(`lastSavedTab_${values?._id}`, activeTab);
           },
         });
       }
-    } catch (err) {}
-  };
-
-  const handleConfirm = async () => {
-    const currentValues = formikRef.current?.values;
-    if (!currentValues) return;
-
-    const mergedPayload = {
-      ...buildTabPayload(FITTab.ORDER, currentValues),
-      ...buildTabPayload(FITTab.PARCELS, currentValues),
-      ...buildTabPayload(FITTab.INVOICE, currentValues),
-    };
-
-    try {
-      await editHandler(mergedPayload, {
-        onSuccess: async () => {
-          sessionStorage.removeItem(`lastSavedTab_${currentValues?._id}`);
-          goToActivityDetails(currentValues?._id);
-        },
-      });
     } catch (err) {}
   };
 
@@ -152,25 +132,26 @@ function EditFITPage() {
     handleTabChangeRef.current?.requestTabChange(tab);
   };
 
-  const actionButtons =
-    isEdit && lastSavedTab !== activeTab ? (
-      <div className="flex items-center gap-4">
-        <MyButton
-          name="Cancel"
-          variant="outlined"
-          onClick={() => {
-            formikRef.current?.resetForm();
-          }}
-        />
+  const actionButtons = isEdit ? (
+    <div className={`flex gap-3 ${isSmScreen ? "w-full flex-wrap" : "items-center justify-end"}`}>
+      <MyButton
+        name="Cancel"
+        variant="outlined"
+        className={isSmScreen ? "min-w-[140px] flex-1" : ""}
+        onClick={() => {
+          if (ID) goToActivityDetails(ID);
+        }}
+      />
 
-        <MyButton
-          name="Save"
-          onClick={() => {
-            formikRef.current?.submitForm();
-          }}
-        />
-      </div>
-    ) : undefined;
+      <MyButton
+        name="Save"
+        className={isSmScreen ? "min-w-[140px] flex-1" : ""}
+        onClick={() => {
+          formikRef.current?.submitForm();
+        }}
+      />
+    </div>
+  ) : undefined;
 
   const showInlineLockAlert = isEdit && isPriceFieldsLocked && isLockAlertVisible;
   const lockAlertSecondsLeft = Math.max(1, Math.ceil(lockAlertRemainingMs / 1000));
@@ -183,7 +164,7 @@ function EditFITPage() {
       title={isEdit ? "Edit Order" : "Create FIT"}
       titleInlineChildren={
         showInlineLockAlert ? (
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div className="min-w-0 flex-1 overflow-hidden rounded-[20px] border border-amber-200/70 bg-[linear-gradient(135deg,rgba(255,251,235,0.92)_0%,rgba(255,247,237,0.82)_100%)] px-4 py-2.5 shadow-[0_8px_24px_rgba(15,23,42,0.04)] backdrop-blur-sm">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
@@ -240,8 +221,6 @@ function EditFITPage() {
                 setActiveTab={setActiveTab}
                 isEdit={isEdit}
                 ref={handleTabChangeRef}
-                onConfirm={handleConfirm}
-                lastSavedTab={lastSavedTab}
               />
             ) : (
               <FitOrderForm />

@@ -244,7 +244,7 @@ export function InvoiceForm() {
         </Popconfirm>
       </div>
       <div className={"flex flex-col gap-2 w-full"}>
-        <div className={"grid grid-cols-3 gap-x-5 gap-y-2"}>
+        <div className={"grid grid-cols-1 gap-x-5 gap-y-2 md:grid-cols-2 xl:grid-cols-3"}>
           <MyInput
             inputSize={"large"}
             name={`invoice.invoiceNumber`}
@@ -304,7 +304,7 @@ export function InvoiceForm() {
             name={`invoice.INCOTerms`}
             label={"INCO Terms"}
           />
-          <div className={"col-span-2"}>
+          <div className={"md:col-span-2"}>
             <MyInput
               inputSize={"large"}
               placeholder={"Enter invoice note"}

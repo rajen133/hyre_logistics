@@ -80,7 +80,7 @@ function PageTemplate({
             titleExtra ||
             titleRightChildren ||
             haveActiveInactiveSwitch) && (
-            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 {titleInlineChildren && <div className="min-w-0">{titleInlineChildren}</div>}
                 {titleExtra && (
@@ -90,7 +90,7 @@ function PageTemplate({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 xl:flex-none xl:justify-end">
+              <div className="flex flex-wrap items-center gap-3 md:flex-none md:justify-end">
                 {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
                 {titleRightChildren}
               </div>
