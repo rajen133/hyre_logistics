@@ -15,17 +15,12 @@ const accentChipClassName =
 
 let cachedPhoneSuggestions: string[] | null = null;
 let phoneSuggestionsRequest: Promise<string[]> | null = null;
+const phoneSuggestionSkeletonItems = [0, 1, 2];
 
 const normalizePhoneSuggestionsResponse = (data: unknown) =>
   Array.isArray(data)
     ? data.filter((value: unknown): value is string => typeof value === "string")
     : [];
-
-const getPhoneDigits = (value: string) => value.replace(/\D/g, "");
-
-const allCountryDialCodeDigits = Array.from(
-  new Set(Object.values(CountryPhoneCodes).map(getPhoneDigits).filter(Boolean))
-).sort((left, right) => right.length - left.length);
 
 export const normalizeSuggestedPhoneForCountry = (
   value: string | undefined,
@@ -40,33 +35,6 @@ export const normalizeSuggestedPhoneForCountry = (
 
   if (normalized.startsWith(countryCode)) {
     return normalized.slice(countryCode.length);
-  }
-
-  const countryDigits = getPhoneDigits(countryCode);
-  if (normalized.startsWith(`+${countryDigits}`)) {
-    return normalized.slice(countryDigits.length + 1);
-  }
-
-  if (normalized.startsWith("00")) {
-    const digitsAfterInternationalPrefix = normalized.slice(2).replace(/\D/g, "");
-    const matchedDialCode = allCountryDialCodeDigits.find((dialCode) =>
-      digitsAfterInternationalPrefix.startsWith(dialCode)
-    );
-
-    if (matchedDialCode) {
-      return digitsAfterInternationalPrefix.slice(matchedDialCode.length);
-    }
-  }
-
-  if (normalized.startsWith("+")) {
-    const digitsAfterInternationalPrefix = normalized.slice(1).replace(/\D/g, "");
-    const matchedDialCode = allCountryDialCodeDigits.find((dialCode) =>
-      digitsAfterInternationalPrefix.startsWith(dialCode)
-    );
-
-    if (matchedDialCode) {
-      return digitsAfterInternationalPrefix.slice(matchedDialCode.length);
-    }
   }
 
   return normalized;
@@ -307,30 +275,25 @@ export function ShipperPhoneSuggestions({
     [countryCode, field.value]
   );
 
-  useEffect(() => {
-    const currentValue = String(field.value || "");
-    if (!currentValue || currentValue === normalizedCurrentValue) return;
-    void helpers.setValue(normalizedCurrentValue);
-  }, [field.value, helpers, normalizedCurrentValue]);
-
   const visibleSuggestions = useMemo(() => {
     const seen = new Set<string>();
+    const nextSuggestions: { key: string; value: string }[] = [];
 
-    return suggestions.filter((suggestion) => {
+    suggestions.forEach((suggestion) => {
       const normalized = normalizeSuggestedPhoneForCountry(suggestion, countryCode);
-      if (!normalized || normalized === normalizedCurrentValue || seen.has(normalized)) {
-        return false;
-      }
+      if (!normalized || normalized === normalizedCurrentValue || seen.has(normalized)) return;
 
       seen.add(normalized);
-      return true;
+      nextSuggestions.push({ key: suggestion, value: normalized });
     });
+
+    return nextSuggestions;
   }, [countryCode, normalizedCurrentValue, suggestions]);
 
   if (showSkeletonWhileLoading && isLoading && !visibleSuggestions.length) {
     return (
       <div className="flex flex-wrap gap-2 pt-1">
-        {[0, 1, 2].map((item) => (
+        {phoneSuggestionSkeletonItems.map((item) => (
           <div
             key={item}
             className="h-7 w-[104px] animate-pulse rounded-full border border-[#E5E7EB] bg-[linear-gradient(90deg,#F8FAFC_0%,#EEF2F7_50%,#F8FAFC_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
@@ -344,22 +307,19 @@ export function ShipperPhoneSuggestions({
 
   return (
     <div className="flex flex-wrap gap-2 pt-1">
-      {visibleSuggestions.map((suggestion) => {
-        const normalized = normalizeSuggestedPhoneForCountry(suggestion, countryCode);
-        return (
-          <button
-            key={suggestion}
-            type="button"
-            onClick={() => {
-              void helpers.setTouched(true);
-              void helpers.setValue(normalized);
-            }}
-            className={softChipClassName}
-          >
-            {`${countryCode}-${normalized}`}
-          </button>
-        );
-      })}
+      {visibleSuggestions.map((suggestion) => (
+        <button
+          key={suggestion.key}
+          type="button"
+          onClick={() => {
+            void helpers.setTouched(true);
+            void helpers.setValue(suggestion.value);
+          }}
+          className={softChipClassName}
+        >
+          {`${countryCode}-${suggestion.value}`}
+        </button>
+      ))}
     </div>
   );
 }

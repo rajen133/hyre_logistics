@@ -1,20 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useField, useFormikContext } from "formik";
+import React, { useMemo, useState } from "react";
+import { useField } from "formik";
 
 import { MyInput } from "components";
-import { CountryType, IUserPackageOrderPayload } from "interfaces";
+import { CountryType } from "interfaces";
 
 import { getSampleAddressPlaceholder } from "../../helpers";
-import { usePhoneSuggestions } from "./PickupDetailsForm";
 
-export function ConsigneeForm({
-  country,
-  shouldPrefetchPhoneSuggestions,
-}: {
-  country?: CountryType;
-  shouldPrefetchPhoneSuggestions?: boolean;
-}) {
-  const { values } = useFormikContext<IUserPackageOrderPayload>();
+export function ConsigneeForm({ country }: { country?: CountryType }) {
   const [secondaryPhoneField, , secondaryPhoneHelpers] = useField<string | undefined>(
     "consignee.secondaryPhone"
   );
@@ -27,42 +19,15 @@ export function ConsigneeForm({
   const [isSecondaryPhoneExpanded, setIsSecondaryPhoneExpanded] = useState(false);
   const [isAddressExpanded, setIsAddressExpanded] = useState(false);
   const [isAddressClosing, setIsAddressClosing] = useState(false);
-  const hasPrefetchedPhoneSuggestionsRef = useRef(false);
-  const { preload: preloadPhoneSuggestions } = usePhoneSuggestions({
-    enabled: shouldPrefetchPhoneSuggestions,
-  });
 
   const hasSecondaryPhone = Boolean(secondaryPhoneField.value);
   const hasDetailedAddress =
     Boolean(cityField.value) || Boolean(countyField.value) || Boolean(postalCodeField.value);
-  const hasStartedFillingReceiverDetails = Boolean(
-    values?.consignee?.name ||
-      values?.consignee?.phone ||
-      values?.consignee?.email ||
-      values?.consignee?.secondaryPhone ||
-      values?.consignee?.address?.street ||
-      values?.consignee?.address?.city ||
-      values?.consignee?.address?.county ||
-      values?.consignee?.address?.postalCode
-  );
 
   const showSecondaryPhone = hasSecondaryPhone || isSecondaryPhoneExpanded;
   const showFullAddress = hasDetailedAddress || isAddressExpanded;
   const showCollapsedAddress = !showFullAddress && !isAddressClosing;
   const addressPlaceholder = useMemo(() => getSampleAddressPlaceholder(country), [country]);
-
-  useEffect(() => {
-    if (
-      !shouldPrefetchPhoneSuggestions ||
-      !hasStartedFillingReceiverDetails ||
-      hasPrefetchedPhoneSuggestionsRef.current
-    ) {
-      return;
-    }
-
-    hasPrefetchedPhoneSuggestionsRef.current = true;
-    void preloadPhoneSuggestions();
-  }, [hasStartedFillingReceiverDetails, preloadPhoneSuggestions, shouldPrefetchPhoneSuggestions]);
 
   const removeSecondaryPhone = () => {
     void secondaryPhoneHelpers.setValue(undefined);
@@ -103,6 +68,7 @@ export function ConsigneeForm({
           name={`consignee.phone`}
           isRequired
           phoneCountry={country}
+          allowPhoneCountryPrefix={false}
           inputType={"phone"}
           placeholder={"Enter phone"}
           label={"Phone"}
@@ -122,6 +88,7 @@ export function ConsigneeForm({
             <MyInput
               inputType={"phone"}
               phoneCountry={country}
+              allowPhoneCountryPrefix={false}
               name={`consignee.secondaryPhone`}
               placeholder={"Enter secondary phone"}
             />

@@ -384,7 +384,7 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
   const isUser = currentRole === UserType.USER;
-  const { preload: preloadPhoneSuggestions } = usePhoneSuggestions({ enabled: isUser });
+  usePhoneSuggestions({ enabled: isUser, autoFetch: isUser });
   const hasTrackedConsigneeStartRef = useRef(false);
   const hasTrackedShipperStartRef = useRef(false);
   const filledReceiverDetails = ConsigneeValidationSchema.isValidSync(
@@ -394,7 +394,6 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
 
   const openCheckoutModal = () => {
-    void preloadPhoneSuggestions();
     if (!hasTrackedShipperStartRef.current) {
       trackShipperFilledStarted({
         sourceCountry: values?.sourceCountry,
@@ -474,16 +473,12 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
       {openReceiver && (
         <MyModal title={"Receiver Details"} onCancel={() => setReceiver(false)}>
           <div className={"flex flex-col gap-2"}>
-            <ConsigneeForm
-              country={destinationCountry ?? CountryType.NEPAL}
-              shouldPrefetchPhoneSuggestions={isUser}
-            />
+            <ConsigneeForm country={destinationCountry ?? CountryType.NEPAL} />
             <MyButton
               disabled={!filledReceiverDetails}
               name={"Continue"}
               htmlType={"button"}
               onClick={() => {
-                void preloadPhoneSuggestions();
                 trackConsigneeFilled({
                   sourceCountry: values?.sourceCountry,
                   destinationCountry: values?.destinationCountry,

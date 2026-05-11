@@ -10,12 +10,12 @@ describe("normalizeSuggestedPhoneForCountry", () => {
     expect(normalizeSuggestedPhoneForCountry("+9779858041401", "+977")).toBe("9858041401");
   });
 
-  it("strips 00-prefixed international numbers for any known country code", () => {
-    expect(normalizeSuggestedPhoneForCountry("009779823119554", "+977")).toBe("9823119554");
+  it("does not guess 00-prefixed values into a local number", () => {
+    expect(normalizeSuggestedPhoneForCountry("009779823119554", "+977")).toBe("009779823119554");
   });
 
-  it("strips +-prefixed international numbers for any known country code", () => {
-    expect(normalizeSuggestedPhoneForCountry("+919823119554", "+977")).toBe("9823119554");
+  it("does not strip other country codes", () => {
+    expect(normalizeSuggestedPhoneForCountry("+919823119554", "+977")).toBe("+919823119554");
   });
 
   it("does not truncate already-local Nepal numbers", () => {
