@@ -19,7 +19,6 @@ import FileIcon from "./FileIcon";
 import PhoneIcon from "./PhoneIcon";
 import PersonalDetailsIcon from "./PersonalDetailsIcon";
 import ReviewIcon from "./ReviewIcon";
-import PhoneVerificationIcon from "./PhoneVerificationIcon";
 import ClockIcon from "./ClockIcon";
 import KycTickIcon from "./KycTickIcon";
 import FrontImageIcon from "./FrontImageIcon";
@@ -27,6 +26,7 @@ import BackImageIcon from "./BackImageIcon";
 import CloseCircleIcon from "./CloseCircleIcon";
 import FrontImageMobile from "./FrontImageMobile";
 import BackImageMobile from "./BackImageMobile";
+import PhoneVerificationTick from "./PhoneVerificationTick";
 import {
   BadgeManagementIcon,
   AuditLogManagementIcon,
@@ -107,7 +107,6 @@ export {
   PhoneIcon,
   PersonalDetailsIcon,
   ReviewIcon,
-  PhoneVerificationIcon,
   ClockIcon,
   KycTickIcon,
   FrontImageIcon,
@@ -115,4 +114,5 @@ export {
   CloseCircleIcon,
   FrontImageMobile,
   BackImageMobile,
+  PhoneVerificationTick,
 };

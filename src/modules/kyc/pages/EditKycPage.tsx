@@ -17,13 +17,13 @@ import {
   PhoneIcon,
   PersonalDetailsIcon,
   ReviewIcon,
-  PhoneVerificationIcon,
   ClockIcon,
   KycTickIcon,
   FrontImageIcon,
   BackImageIcon,
   FrontImageMobile,
   BackImageMobile,
+  PhoneVerificationTick,
 } from "components/icons";
 import { useNavigate } from "react-router-dom";
 import { useAppContext, KycContext } from "context";
@@ -37,10 +37,17 @@ import FormikValidationAnalytics from "../../../components/analytics/FormikValid
 import { KycReviewSummary } from "./MyKycPage";
 import { inferKycDobCalendar, loadKycDobCalendar, saveKycDobCalendar } from "../helpers";
 import type { SVGProps } from "react";
+import PhoneVerificationImage from "assets/phone_verification.png";
 
 type KycFlowStep = "phone" | "otp" | "form" | "review";
 const OTP_COUNTDOWN_SECONDS = 2 * 60 + 45;
 const PHONE_CONFIRMATION_TRANSITION_MS = 280;
+const phoneVerificationItems = [
+  "Activity Tracking & Transparency",
+  "Enhanced Security",
+  "Access wallet and transactions",
+  "Receive important security alerts",
+];
 
 const getPhoneCountryOptions = () => Object.values(CountryType);
 
@@ -1297,10 +1304,37 @@ function EditKYC() {
               </div>
             </div>
           ) : (
-            <div className="mx-0 grid w-full max-w-[875px] min-h-[580px] overflow-visible rounded-2xl border-0 bg-white shadow-[0px_12px_32px_0px_#191C1E0A] sm:mx-auto md:grid-cols-2 md:gap-0 md:overflow-hidden md:border md:border-[#D9D9D9]">
+            <div className="mx-0 grid w-full max-w-[875px] min-h-[690px] overflow-visible rounded-2xl border-0 bg-white shadow-[0px_12px_32px_0px_#191C1E0A] sm:mx-auto md:grid-cols-2 md:gap-0 md:overflow-hidden md:border md:border-[#D9D9D9]">
               {/* Left Info */}
-              <div className="hidden h-full w-full md:block">
-                <PhoneVerificationIcon className="block h-full w-full" />
+              <div className="relative hidden h-full min-h-[690px] w-full overflow-hidden md:flex md:self-stretch">
+                <img
+                  src={PhoneVerificationImage}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-multiply"
+                />
+                <div className="absolute inset-0 min-h-[690px] bg-[#DDE1FF40]" />
+
+                <div className="relative z-10 flex h-full min-h-[690px] w-full flex-col gap-4 px-6 py-10">
+                  <span className="h-8 text-[24px] font-bold leading-5 text-[#191C1E]">
+                    Why Phone Verification ?
+                  </span>
+                  <div>
+                    <span className="text-sm font-normal leading-5 text-[#434656]">
+                      Verifying your phone number keeps your account secure and unlocks full access
+                      to the platform.
+                    </span>
+                  </div>
+
+                  <div className="flex min-h-[128px] w-full flex-col gap-4">
+                    {phoneVerificationItems.map((item) => (
+                      <div key={item} className="flex gap-3">
+                        <PhoneVerificationTick />
+                        <span className="text-sm font-medium leading-5 text-[#434656]">{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               {/* Right Form */}
