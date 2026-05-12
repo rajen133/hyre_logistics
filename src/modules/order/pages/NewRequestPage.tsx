@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
+import { Select } from "antd";
 import {
   TransitTimeIcon,
   StarIcon,
@@ -38,6 +39,11 @@ import { ApiUrl, PageLinks } from "constant";
 import { useSearchParams } from "react-router-dom";
 import { Api } from "services";
 import { ConsigneeValidationSchema } from "../formikValues";
+
+const BID_SORT_OPTIONS = [
+  { label: "Cheapest", value: "PRICE" },
+  { label: "Fastest", value: "FASTEST" },
+] as const;
 
 function FormContent({
   isSearched,
@@ -153,6 +159,7 @@ function BiddingList({
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
   const [searchParams, setSearchParams] = useSearchParams();
   const rateParam = searchParams.get(QueryNames.RATE) || "";
+  const sortingBy = searchParams.get(QueryNames.SORTING_BY) || "PRICE";
   const prevCountryRef = useRef<{ source?: string; destination?: string }>({});
   const [restrictedGroups, setRestrictedGroups] = useState<
     {
@@ -245,10 +252,11 @@ function BiddingList({
   useEffect(() => {
     const weight = values?.itemsCustomer?.[0]?.weight;
     if (isSearched && weight > 0) {
-      getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
+      getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight, { sortingBy });
     }
   }, [
     isSearched,
+    sortingBy,
     values?.sourceCountry,
     values?.destinationCountry,
     values?.itemsCustomer?.[0]?.weight,
@@ -321,7 +329,23 @@ function BiddingList({
 
   return (
     <div className="relative flex h-full flex-col gap-2 overflow-y-scroll hide-scrollbar">
-      <span className={"font-bold text-2xl"}>Choose Courier Company</span>
+      <div className="flex items-center justify-between gap-3">
+        <span className={"font-bold text-2xl"}>Choose Courier Company</span>
+        <Select
+          className="min-w-[140px]"
+          size="middle"
+          value={sortingBy}
+          options={BID_SORT_OPTIONS.map((option) => ({
+            label: option.label,
+            value: option.value,
+          }))}
+          onChange={(value) => {
+            updateSearchParams({
+              [QueryNames.SORTING_BY]: value,
+            });
+          }}
+        />
+      </div>
       <div
         className={`flex h-full flex-col gap-2 overflow-y-scroll ${
           selectedBid ? "pb-[220px] sm:pb-6" : ""
@@ -518,7 +542,11 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
       destinationCountry: values?.destinationCountry,
     });
     setSearch(true);
-    await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight);
+    const sortingBy =
+      new URLSearchParams(window.location.search).get(QueryNames.SORTING_BY) || "PRICE";
+    await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight, {
+      sortingBy,
+    });
   };
   const canSearch =
     values?.itemsCustomer?.length > 0 && values?.itemsCustomer?.[0]?.description && weight;

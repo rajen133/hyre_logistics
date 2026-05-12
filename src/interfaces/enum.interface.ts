@@ -75,6 +75,7 @@ export enum QueryNames {
   "MESSAGE" = "message",
   "SEARCH" = "search",
   "RATE" = "rate",
+  SORTING_BY = "sortingBy",
   RATE_VALIDITY = "rateValidity",
   ACTIVITY_ID = "activity_id",
   ORDER_ID = "order_id",

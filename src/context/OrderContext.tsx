@@ -18,7 +18,12 @@ interface IOrderContext extends IContext<IPaginateData<IOrder>, IOrder> {
   biddingLists: Partial<IBidding>[];
   waybillDetails?: IOrder;
   getWaybillDetails(waybill: string, cb?: ICallbackFunction): Promise<void>;
-  getBiddingHandler(srcCountry: string, destCountry: string, weight: number): Promise<any>;
+  getBiddingHandler(
+    srcCountry: string,
+    destCountry: string,
+    weight: number,
+    query?: Record<string, unknown>
+  ): Promise<any>;
   getBillDetailsHandler(query?: any): Promise<Partial<IFreightCharge>>;
   requestOrderHandler?(payload: any, cb?: ICallbackFunction): Promise<void>;
   receiveCashPayment?(payload: any, cb?: ICallbackFunction): Promise<void>;
@@ -42,7 +47,7 @@ export const OrderContext = createContext<IOrderContext>({
   waybillDetails: undefined,
   currentPage: 1,
   async getWaybillDetails(waybill) {},
-  async getBiddingHandler(srcCountry, destCountry, weight) {},
+  async getBiddingHandler(srcCountry, destCountry, weight, query) {},
   async editHandler(payload, cb) {},
   async requestOrderHandler(payload, cb) {},
   async getDetailsHandler(id) {},
@@ -115,8 +120,16 @@ export default function ContextProvider({ children }) {
   );
 
   const getBiddingListHandler = useCallback(
-    async (srcCountry: string, destCountry: string, weight: number) => {
-      return getBiddingHandler(ApiUrl.userOrder.get_bidList(srcCountry, destCountry, weight));
+    async (
+      srcCountry: string,
+      destCountry: string,
+      weight: number,
+      query?: Record<string, unknown>
+    ) => {
+      return getBiddingHandler(
+        ApiUrl.userOrder.get_bidList(srcCountry, destCountry, weight),
+        query
+      );
     },
     [getBiddingHandler]
   );
