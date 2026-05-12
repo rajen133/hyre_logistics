@@ -546,13 +546,9 @@ function RatePriorityPage() {
   };
 
   return (
-    <PageTemplate
-      backLink={PageLinks.dashboard.more}
-      title="Rate Priority"
-      contentScrollable={false}
-    >
+    <PageTemplate backLink={PageLinks.dashboard.more} title="Rate Priority">
       {contextHolder}
-      <div className="flex h-full flex-col gap-3 overflow-hidden">
+      <div className="flex flex-col gap-3 pb-4">
         <div className="rounded-xl bg-white">
           <div className="h-[380px] overflow-hidden rounded-xl border border-gray-100">
             <MyTable
@@ -628,7 +624,7 @@ function RatePriorityPage() {
           </div>
 
           {activeDestination ? (
-            <div className="flex min-h-0 flex-1 flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4">
+            <div className="flex flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4">
               <div className="grid min-h-0 grid-cols-1 gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
                 <div className="flex flex-col gap-3">
                   <span className="text-sm font-medium">Add Vendors</span>
