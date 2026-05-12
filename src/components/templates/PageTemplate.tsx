@@ -16,6 +16,7 @@ interface IProps {
   showNav?: boolean;
   isMobileView?: boolean;
   transparentPage?: boolean;
+  contentScrollable?: boolean;
 }
 function PageTemplate({
   titleInlineChildren,
@@ -28,6 +29,7 @@ function PageTemplate({
   backLink,
   transparentPage,
   breadcrumb,
+  contentScrollable = true,
 }: IProps) {
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
@@ -98,7 +100,13 @@ function PageTemplate({
           )}
         </div>
       )}
-      <div className={`h-full min-h-0 overflow-y-auto sm:pb-0 pb-2 hide-scrollbar`}>{children}</div>
+      <div
+        className={`h-full min-h-0 ${
+          contentScrollable ? "overflow-y-auto sm:pb-0 pb-2 hide-scrollbar" : "overflow-hidden"
+        }`}
+      >
+        {children}
+      </div>
     </div>
   );
 }

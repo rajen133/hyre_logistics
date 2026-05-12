@@ -1,4 +1,4 @@
-import { IAuditMetadata } from "./utils.interface";
+import { IAuditMetadata, IPaginateData } from "./utils.interface";
 import { CountryType, DeliveryLocationTypeEnum, KycStatusEnum } from "./enum.interface";
 import { IAddress } from "./user.interface";
 
@@ -128,12 +128,27 @@ export interface IRatePriorityVendor {
 
 export interface IRatePriority extends IAuditMetadata {
   _id: string;
-  serviceArea: string | IDeliveryLocation;
+  serviceArea?: string | IDeliveryLocation | null;
   sourceCountry: CountryType;
   destinationCountry: CountryType;
   vendors: IRatePriorityVendor[];
   isDeleted?: boolean;
 }
+
+export interface IRatePrioritySummary {
+  _id: string;
+  sourceCountry: CountryType;
+  destinationCountry: CountryType;
+  serviceArea?: {
+    _id: string;
+    name: string;
+  } | null;
+  vendorCount: number;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export type IRatePrioritySummaryPaginated = IPaginateData<IRatePrioritySummary>;
 
 export enum CourierRateType {
   "FLAT" = "FLAT",

@@ -176,8 +176,10 @@ export default {
   },
   ratePriority: {
     get_lists: "/api/v1/rate-priority",
+    get_summary: "/api/v1/rate-priority/summary",
     get_details: "/api/v1/rate-priority/detail",
     get_destinations: "/api/v1/rate-priority/destinations",
+    get_serviceRegions: "/api/v1/rate-priority/service-regions",
     get_eligibleVendors: "/api/v1/rate-priority/eligible-vendors",
     put_save: "/api/v1/rate-priority",
     delete_remove: (id: string) => `/api/v1/rate-priority/delete/${id}`,
