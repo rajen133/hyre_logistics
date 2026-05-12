@@ -264,6 +264,7 @@ function MyInput({
             options={props?.options}
             className={"bg-transparent"}
             optionFilterProp="label"
+            optionLabelProp={props?.optionLabelProp}
             allowClear={allowClear}
             filterOption={(input, option) => {
               const label =

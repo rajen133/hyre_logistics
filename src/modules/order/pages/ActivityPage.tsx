@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "antd";
 import {
   EmptyMessageComponent,
@@ -32,15 +32,32 @@ enum OrderType {
   FIT = "FIT",
 }
 
+const ORDER_TYPE_TABS = [
+  { key: OrderType.ALL, label: "All" },
+  { key: OrderType.HYRE, label: "Hyre" },
+  { key: OrderType.FIT, label: "FIT" },
+];
+
+const STATUS_TABS = [
+  { key: ActivityType.ALL, label: "All" },
+  { key: ActivityType.PENDING, label: "Pending" },
+  { key: ActivityType.ON_GOING, label: "On going" },
+  { key: ActivityType.COMPLETED, label: "Completed" },
+  { key: ActivityType.CANCELLED, label: "Cancelled" },
+];
+
 function ActivityPage() {
-  const [activeTab, setActiveTab] = useState<ActivityType>(ActivityType.PENDING);
+  const { status, from, to, getActivityPageLink } = useQueryParams();
+  const [activeTab, setActiveTab] = useState<ActivityType>(
+    status ? ActivityType.ALL : ActivityType.PENDING
+  );
   const [activeOrderType, setActiveOrderType] = useState<OrderType>(OrderType.HYRE);
   const [isListPaneCollapsed, setIsListPaneCollapsed] = useState(false);
   const { currentRole } = useAuthorization();
   const [query] = useSearchParams();
   const selectedId = query.get(QueryNames.ID); // can be activity id or package id
+  const searchQuery = query.get(QueryNames.SEARCH) || "";
   const { isSmScreen } = useScreenSize();
-  const { status, from, to } = useQueryParams();
   const {
     getListHandler: getActivityHandler,
     lists: activityList,
@@ -54,45 +71,56 @@ function ActivityPage() {
     currentPage: orderCurrentPage,
   } = useContext(OrderContext);
   const navigate = useNavigate();
-  const { getActivityPageLink } = useQueryParams();
-  const goToActivityDetails = (id: string) => {
-    if (isSmScreen) {
-      navigate(getActivityPageLink(id));
-    } else {
+  const isUser = currentRole === UserType.USER;
+  const effectiveActiveTab = status ? ActivityType.ALL : activeTab;
+  const currentPage = isUser ? activityCurrentPage : orderCurrentPage;
+  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
+    paramKey: QueryNames.SEARCH,
+  });
+  const pageType = isUser ? "activity" : "package";
+  const activityListHandlerRef = useRef(getActivityHandler);
+  const packageListHandlerRef = useRef(getPackageHandler);
+  const lastFetchKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    activityListHandlerRef.current = getActivityHandler;
+  }, [getActivityHandler]);
+
+  useEffect(() => {
+    packageListHandlerRef.current = getPackageHandler;
+  }, [getPackageHandler]);
+
+  const goToActivityDetails = useCallback(
+    (id: string) => {
+      if (isSmScreen) {
+        navigate(getActivityPageLink(id));
+        return;
+      }
+
       const next = new URLSearchParams(query);
       next.set(QueryNames.ID, id);
       navigate({ search: next.toString() });
-    }
-  };
-  const currentPage = currentRole === UserType.USER ? activityCurrentPage : orderCurrentPage;
-  // Memoized values
-  const isUser = useMemo(() => currentRole === UserType.USER, [currentRole]);
-  const pageType = useMemo(() => (isUser ? "activity" : "package"), [isUser]);
-  const { searchValue, setSearchValue, updateSearch } = useSearchQuery({
-    paramKey: QueryNames.SEARCH,
-    onSearchChange: (value) => {
-      getListHandler({ page: 1, search: value });
     },
-  });
+    [getActivityPageLink, isSmScreen, navigate, query]
+  );
 
-  const orderLists: IPaginateData<IOrder> = (() => {
-    let data: IPaginateData<IOrder>;
-    if (currentRole === UserType.USER) {
-      data = {
+  const orderLists: IPaginateData<IOrder> = useMemo(() => {
+    if (isUser) {
+      return {
         ...activityList,
         docs: activityList?.docs?.map((e) => e?.courier?.order),
       };
-    } else {
-      data = {
-        ...packageList,
-        docs: packageList?.docs,
-      };
     }
-    return data;
-  })();
+
+    return {
+      ...packageList,
+      docs: packageList?.docs,
+    };
+  }, [activityList, isUser, packageList]);
+
   const totalDocs = orderLists?.totalDocs ?? (orderLists as any)?.total;
-  // Fetch data handler
-  const getListHandler = useCallback(
+
+  const fetchListHandler = useCallback(
     async ({
       page,
       savePrevState,
@@ -103,10 +131,27 @@ function ActivityPage() {
       search?: string;
     }) => {
       try {
-        const paginateQuery: any = {
+        const fetchKey = JSON.stringify({
+          isUser,
+          page: page ?? 1,
+          savePrevState: !!savePrevState,
+          search: search || "",
+          activeOrderType,
+          effectiveActiveTab,
+          from: from || "",
+          to: to || "",
+          status: status || "",
+        });
+
+        if (lastFetchKeyRef.current === fetchKey) {
+          return;
+        }
+        lastFetchKeyRef.current = fetchKey;
+
+        const baseQuery: any = {
           page,
           savePrevState,
-
+          resetOnLoad: !savePrevState,
           havePagination: true,
           ...(search ? { search } : {}),
           ...(activeOrderType !== OrderType.ALL
@@ -116,39 +161,33 @@ function ActivityPage() {
         };
 
         if (isUser) {
-          await getActivityHandler({
-            ...paginateQuery,
-          });
-        } else {
-          paginateQuery.startDate = from;
-          paginateQuery.endDate = to;
-          await getPackageHandler(
-            activeTab == ActivityType.ALL
-              ? { ...paginateQuery }
-              : { category: activeTab, ...paginateQuery }
-          );
+          await activityListHandlerRef.current(baseQuery);
+          return;
         }
+
+        const packageQuery = {
+          ...baseQuery,
+          startDate: from,
+          endDate: to,
+          ...(effectiveActiveTab !== ActivityType.ALL ? { category: effectiveActiveTab } : {}),
+        };
+
+        await packageListHandlerRef.current(packageQuery);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
     },
-    [activeOrderType, activeTab, from, getActivityHandler, getPackageHandler, isUser, status, to]
+    [activeOrderType, effectiveActiveTab, from, isUser, status, to]
   );
 
   useEffect(() => {
-    // Switch to All tab, on filter.
-    if (status) {
-      setActiveTab(ActivityType.ALL);
-    }
-  }, [status]);
-  useEffect(() => {
-    (async () => {
-      await getListHandler({
+    void (async () => {
+      await fetchListHandler({
         page: 1,
-        search: searchValue,
+        search: searchQuery,
       });
     })();
-  }, [activeTab, activeOrderType, status, from, to]);
+  }, [fetchListHandler, searchQuery]);
   useEffect(() => {
     if (!selectedId) {
       setIsListPaneCollapsed(false);
@@ -201,20 +240,7 @@ function ActivityPage() {
                 <MySegmented
                   activeTab={activeOrderType}
                   setActiveTab={(value: any) => setActiveOrderType(value)}
-                  tabs={[
-                    {
-                      key: OrderType.ALL,
-                      label: "All",
-                    },
-                    {
-                      key: OrderType.HYRE,
-                      label: "Hyre",
-                    },
-                    {
-                      key: OrderType.FIT,
-                      label: "FIT",
-                    },
-                  ]}
+                  tabs={ORDER_TYPE_TABS}
                 />
                 <FilterComponent
                   fields={{
@@ -233,30 +259,9 @@ function ActivityPage() {
               <div className={"flex flex-col justify-center"}>
                 <div>
                   <MySegmented
-                    activeTab={activeTab}
+                    activeTab={effectiveActiveTab}
                     setActiveTab={(value: any) => setActiveTab(value)}
-                    tabs={[
-                      {
-                        key: "",
-                        label: "All",
-                      },
-                      {
-                        key: ActivityType.PENDING,
-                        label: "Pending",
-                      },
-                      {
-                        key: ActivityType.ON_GOING,
-                        label: "On going",
-                      },
-                      {
-                        key: ActivityType.COMPLETED,
-                        label: "Completed",
-                      },
-                      {
-                        key: ActivityType.CANCELLED,
-                        label: "Cancelled",
-                      },
-                    ]}
+                    tabs={STATUS_TABS}
                   />
                 </div>
                 <div className="mt-3">
@@ -286,7 +291,7 @@ function ActivityPage() {
                 totalDocs={orderLists?.totalDocs}
                 totalLength={orderLists?.docs?.length}
                 fetchHandler={async () => {
-                  await getListHandler({
+                  await fetchListHandler({
                     page: currentPage + 1,
                     savePrevState: true,
                   });
@@ -385,43 +390,46 @@ const ActivityCard = ({
     >
       <div className={"flex items-start mb-1 justify-between"}>
         <div className={"flex items-center gap-2"}>
-          {!isUser && (
-            <div
-              className={`${
-                details?.isFIT ? "bg-gray-300" : "bg-black"
-              }  text-white text-center text-xs  p-1 px-2`}
-            >
-              {details?.isFIT ? "Manual" : "Hyre"}
-            </div>
-          )}
           <MyButton
-            onClick={() => {
-              navigator.clipboard.writeText(details?.wayBillNumber);
-              setSuccess("Copied");
-            }}
+            // onClick={() => {
+            //   navigator.clipboard.writeText(details?.wayBillNumber);
+            //   setSuccess("Copied");
+            // }}
             name={details?.wayBillNumber}
             size={"small"}
             variant={"outlined"}
           />
         </div>
-        <div className={"flex items-end flex-col"}>
-          <span
-            style={isCancelled ? undefined : { color: statusColor }}
-            className={`text-xs ${
-              isCancelled
-                ? "bg-red-100 text-red-700 border border-red-200 px-1.5 py-[1px] rounded-full font-medium"
-                : ""
-            }`}
-          >
-            {statusLabel}
-          </span>
-          <span className={"text-xs font-medium"}>
-            {moment(details?.bookedDate).format("DD MMM, YYYY")}
-          </span>
+        <div className={"flex items-center gap-2"}>
+          <div className={"flex items-end flex-col"}>
+            <span
+              style={isCancelled ? undefined : { color: statusColor }}
+              className={`text-xs ${
+                isCancelled
+                  ? "bg-red-100 text-red-700 border border-red-200 px-1.5 py-[1px] rounded-full font-medium"
+                  : ""
+              }`}
+            >
+              {statusLabel}
+            </span>
+            <span className={"text-xs font-medium"}>
+              {moment(details?.bookedDate).format("DD MMM, YYYY")}
+            </span>
+          </div>
+          {!isUser && (
+            <div
+              className={`${
+                details?.isFIT ? "bg-gray-400" : "bg-black"
+              }  text-white text-center text-xs  p-1 px-2`}
+            >
+              {details?.isFIT ? "FIT" : "HYRE"}
+            </div>
+          )}
         </div>
       </div>
       <UserProfileCard
-        // hideProfile={isUser}
+        hideProfile={isUser}
+        profile={details?.customer?.displayPicture}
         title={isUser ? details?.deliveryType?.name : details?.vendor?.legalName}
         name={{
           first: isUser

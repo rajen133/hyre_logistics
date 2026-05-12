@@ -1,18 +1,22 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React, { useContext, useEffect, useMemo, useState } from "react";
-import { Cascader, Dropdown, Empty, Select, Tabs, message } from "antd";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Cascader, Dropdown, Empty, Modal, Select, message } from "antd";
 import type { CascaderProps, MenuProps } from "antd";
 import { Reorder } from "framer-motion";
 import { FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
-import { MyButton, PageTemplate, ViewFile } from "components";
-import { ApiUrl, PageLinks } from "constant";
+import { MyButton, MyTable, PageTemplate, ViewFile } from "components";
+import { ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
 import { OptionContext } from "context";
+import { usePaginationQuery } from "hooks";
 import {
   CountryType,
   DeliveryLocationTypeEnum,
   IDeliveryLocation,
   IRatePriority,
+  IRatePrioritySummary,
+  IRatePrioritySummaryPaginated,
+  ITableColumns,
   QueryNames,
   IVendor,
 } from "interfaces";
@@ -38,18 +42,24 @@ const getVendorValue = (vendor: string | IVendor): PriorityVendor | null => {
 };
 
 function RatePriorityPage() {
-  const { getApi, putApi } = Api();
+  const { getApi, putApi, deleteApi } = Api();
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     options: { deliveryLocations },
     handlers: { getDeliveryLocationOptions },
   } = useContext(OptionContext);
+  const { page, pageSize, handlePaginationChange } = usePaginationQuery({
+    pageSizeOptions: PAGE_SIZE_OPTIONS,
+  });
   const [messageApi, contextHolder] = message.useMessage();
   const sourceParam = searchParams.get(QueryNames.SOURCE) || "";
   const destinationParam = getValidCountryType(searchParams.get(QueryNames.DESTINATION));
   const [destinationCountries, setDestinationCountries] = useState<CountryType[]>([]);
-  const [priorities, setPriorities] = useState<IRatePriority[]>([]);
+  const [availableServiceRegionIds, setAvailableServiceRegionIds] = useState<string[]>([]);
+  const [prioritySummaries, setPrioritySummaries] = useState<IRatePrioritySummary[]>([]);
+  const [summaryTotalDocs, setSummaryTotalDocs] = useState(0);
   const [activeDestination, setActiveDestination] = useState<CountryType | "">(destinationParam);
+  const [activePriority, setActivePriority] = useState<IRatePriority | null>(null);
   const [eligibleVendors, setEligibleVendors] = useState<PriorityVendor[]>([]);
   const [selectedVendors, setSelectedVendors] = useState<PriorityVendor[]>([]);
   const [vendorQuery, setVendorQuery] = useState("");
@@ -57,6 +67,8 @@ function RatePriorityPage() {
   const [isVendorDropdownOpen, setVendorDropdownOpen] = useState(false);
   const [isLoading, setLoading] = useState(false);
   const [isSaving, setSaving] = useState(false);
+  const [deletingPriorityId, setDeletingPriorityId] = useState<string | null>(null);
+  const editorSectionRef = useRef<HTMLDivElement | null>(null);
 
   const serviceAreaId = sourceParam;
   const selectedPath = useMemo(
@@ -67,7 +79,7 @@ function RatePriorityPage() {
     () => deliveryLocations?.find((location) => location?._id === serviceAreaId),
     [deliveryLocations, serviceAreaId]
   );
-  const sourceCountry = serviceArea?.resolvedHierarchy?.country?.country || serviceArea?.country;
+  const sourceCountry = CountryType.NEPAL;
   const countryOptions = useMemo(() => getCountryOptions(), []);
   const countryLabelMap = useMemo(
     () =>
@@ -80,6 +92,10 @@ function RatePriorityPage() {
   const locationOptions = useMemo(
     () => buildLocationOptions(deliveryLocations || [], countryLabelMap),
     [deliveryLocations, countryLabelMap]
+  );
+  const filteredLocationOptions = useMemo(
+    () => filterLocationOptionsByLeafIds(locationOptions, new Set(availableServiceRegionIds)),
+    [availableServiceRegionIds, locationOptions]
   );
   const selectedVendorIds = useMemo(
     () => new Set(selectedVendors.map((vendor) => vendor._id)),
@@ -123,16 +139,21 @@ function RatePriorityPage() {
   }, [getDeliveryLocationOptions, sourceParam]);
 
   useEffect(() => {
-    if (destinationParam !== activeDestination) {
-      setActiveDestination(destinationParam);
-    }
+    void hydrateDestinations();
+  }, []);
+
+  useEffect(() => {
+    void hydratePrioritySummaries(page, pageSize);
+  }, [page, pageSize]);
+
+  useEffect(() => {
+    if (destinationParam !== activeDestination) setActiveDestination(destinationParam);
   }, [activeDestination, destinationParam]);
 
   useEffect(() => {
-    if (!serviceAreaId) {
-      setDestinationCountries([]);
-      setPriorities([]);
-      setActiveDestination("");
+    if (!activeDestination) {
+      setAvailableServiceRegionIds([]);
+      setActivePriority(null);
       setEligibleVendors([]);
       setSelectedVendors([]);
       setVendorQuery("");
@@ -140,11 +161,13 @@ function RatePriorityPage() {
       setVendorDropdownOpen(false);
       return;
     }
-    void hydrateServiceArea(serviceAreaId);
-  }, [serviceAreaId]);
+    void hydrateServiceRegions(activeDestination);
+  }, [activeDestination]);
 
   useEffect(() => {
-    if (!serviceAreaId || !activeDestination) {
+    if (!activeDestination) {
+      setActivePriority(null);
+      setEligibleVendors([]);
       setSelectedVendors([]);
       return;
     }
@@ -155,7 +178,7 @@ function RatePriorityPage() {
   }, [serviceAreaId, activeDestination]);
 
   useEffect(() => {
-    if (!serviceAreaId || !activeDestination) {
+    if (!activeDestination) {
       setEligibleVendors([]);
       return;
     }
@@ -172,33 +195,67 @@ function RatePriorityPage() {
     }
   }, [vendorPage, totalVendorPages]);
 
-  const hydrateServiceArea = async (nextServiceAreaId: string) => {
+  const hydrateDestinations = async () => {
     setLoading(true);
     try {
-      const [destinationRes, prioritiesRes] = (await Promise.all([
-        getApi(ApiUrl.ratePriority.get_destinations, { serviceArea: nextServiceAreaId }),
-        getApi(ApiUrl.ratePriority.get_lists, { serviceArea: nextServiceAreaId }),
-      ])) as [{ data?: CountryType[] }, { data?: IRatePriority[] }];
+      const destinationRes = (await getApi(ApiUrl.ratePriority.get_destinations)) as {
+        data?: CountryType[];
+      };
       const nextDestinations: CountryType[] = destinationRes?.data || [];
-      const nextPriorities: IRatePriority[] = prioritiesRes?.data || [];
       setDestinationCountries(nextDestinations);
-      setPriorities(nextPriorities);
       const nextDestination =
-        (destinationParam && nextDestinations.includes(destinationParam) && destinationParam) ||
-        (activeDestination && nextDestinations.includes(activeDestination) && activeDestination) ||
-        nextPriorities?.[0]?.destinationCountry ||
-        nextDestinations?.[0] ||
+        (destinationParam && nextDestinations.includes(destinationParam) ? destinationParam : "") ||
+        nextDestinations[0] ||
         "";
       setActiveDestination(nextDestination);
-      updateQueryParams({
-        source: nextServiceAreaId,
-        destination: nextDestination,
-      });
+      updateQueryParams({ source: serviceAreaId, destination: nextDestination });
     } catch (err) {
       setDestinationCountries([]);
-      setPriorities([]);
       setActiveDestination("");
       void messageApi.error("Unable to load rate priorities.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const hydratePrioritySummaries = async (nextPage = page, nextPageSize = pageSize) => {
+    try {
+      const summaryRes = (await getApi(ApiUrl.ratePriority.get_summary, {
+        page: nextPage,
+        pageSize: nextPageSize,
+      })) as { data?: IRatePrioritySummaryPaginated };
+      setPrioritySummaries(summaryRes?.data?.docs || []);
+      setSummaryTotalDocs(summaryRes?.data?.totalDocs || 0);
+    } catch (err) {
+      setPrioritySummaries([]);
+      setSummaryTotalDocs(0);
+      void messageApi.error("Unable to load saved priority combinations.");
+    }
+  };
+
+  const hydrateServiceRegions = async (destinationCountry: CountryType) => {
+    setLoading(true);
+    try {
+      const serviceRegionRes = (await getApi(ApiUrl.ratePriority.get_serviceRegions, {
+        destinationCountry,
+      })) as { data?: IDeliveryLocation[] };
+      const nextServiceRegionIds = (serviceRegionRes?.data || []).map((location) => location._id);
+      setAvailableServiceRegionIds(nextServiceRegionIds);
+      const hasSelectedServiceArea = serviceAreaId && nextServiceRegionIds.includes(serviceAreaId);
+      const nextServiceAreaId = hasSelectedServiceArea ? serviceAreaId : "";
+
+      if (nextServiceAreaId !== serviceAreaId) {
+        setEligibleVendors([]);
+        setSelectedVendors([]);
+        setActivePriority(null);
+      }
+      updateQueryParams({ source: nextServiceAreaId, destination: destinationCountry });
+    } catch (err) {
+      setAvailableServiceRegionIds([]);
+      setActivePriority(null);
+      setEligibleVendors([]);
+      setSelectedVendors([]);
+      void messageApi.error("Unable to load service regions.");
     } finally {
       setLoading(false);
     }
@@ -211,19 +268,21 @@ function RatePriorityPage() {
     setLoading(true);
     try {
       const detailRes = (await getApi(ApiUrl.ratePriority.get_details, {
-        serviceArea: nextServiceAreaId,
+        ...(nextServiceAreaId ? { serviceArea: nextServiceAreaId } : {}),
         destinationCountry,
       })) as { data?: IRatePriority | null };
       const detail = detailRes?.data || null;
+      setActivePriority(detail);
       setSelectedVendors(
         (detail?.vendors || [])
           .map((item) => getVendorValue(item.vendor))
           .filter((vendor): vendor is PriorityVendor => Boolean(vendor))
       );
     } catch (err) {
+      setActivePriority(null);
       setEligibleVendors([]);
       setSelectedVendors([]);
-      void messageApi.error("Unable to load vendors for this country.");
+      void messageApi.error("Unable to load priority for this route.");
     } finally {
       setLoading(false);
     }
@@ -236,7 +295,7 @@ function RatePriorityPage() {
     setLoading(true);
     try {
       const vendorRes = (await getApi(ApiUrl.ratePriority.get_eligibleVendors, {
-        serviceArea: nextServiceAreaId,
+        ...(nextServiceAreaId ? { serviceArea: nextServiceAreaId } : {}),
         destinationCountry,
       })) as { data?: PriorityVendor[] };
       const vendors: PriorityVendor[] = vendorRes?.data || [];
@@ -250,11 +309,11 @@ function RatePriorityPage() {
   };
 
   const savePriority = async () => {
-    if (!serviceAreaId || !activeDestination) return;
+    if (!activeDestination || !selectedVendors.length || isLoading) return;
     setSaving(true);
     try {
       const res = await putApi(ApiUrl.ratePriority.put_save, {
-        serviceArea: serviceAreaId,
+        ...(serviceAreaId ? { serviceArea: serviceAreaId } : {}),
         destinationCountry: activeDestination,
         vendors: selectedVendors.map((vendor, index) => ({
           vendor: vendor._id,
@@ -262,17 +321,8 @@ function RatePriorityPage() {
         })),
       });
       const savedPriority = res?.data as IRatePriority;
-      setPriorities((current) => {
-        const exists = current.some((item) => item.destinationCountry === activeDestination);
-        if (exists) {
-          return current.map((item) =>
-            item.destinationCountry === activeDestination ? savedPriority : item
-          );
-        }
-        return [...current, savedPriority].sort((a, b) =>
-          a.destinationCountry.localeCompare(b.destinationCountry)
-        );
-      });
+      setActivePriority(savedPriority);
+      void hydratePrioritySummaries(page, pageSize);
       void messageApi.success("Rate priority saved.");
     } catch (err) {
       void messageApi.error("Unable to save rate priority.");
@@ -281,25 +331,12 @@ function RatePriorityPage() {
     }
   };
 
-  const addDestination = (destinationCountry: CountryType) => {
+  const handleDestinationChange = (destinationCountry: CountryType) => {
     setActiveDestination(destinationCountry);
     updateQueryParams({ source: serviceAreaId, destination: destinationCountry });
     setVendorQuery("");
     setVendorPage(1);
     setVendorDropdownOpen(false);
-    setPriorities((current) => {
-      if (current.some((item) => item.destinationCountry === destinationCountry)) return current;
-      return [
-        ...current,
-        {
-          _id: destinationCountry,
-          serviceArea: serviceAreaId,
-          sourceCountry: sourceCountry || CountryType.NEPAL,
-          destinationCountry,
-          vendors: [],
-        },
-      ];
-    });
   };
 
   const updateQueryParams = ({
@@ -323,15 +360,13 @@ function RatePriorityPage() {
   const handleServiceAreaChange = (value: string[]) => {
     const nextPath = Array.isArray(value) ? value.map((item) => String(item)) : [];
     const nextServiceAreaId = nextPath[nextPath.length - 1] || "";
-    setDestinationCountries([]);
-    setPriorities([]);
     setEligibleVendors([]);
     setSelectedVendors([]);
+    setActivePriority(null);
     setVendorQuery("");
     setVendorPage(1);
     setVendorDropdownOpen(false);
-    setActiveDestination("");
-    updateQueryParams({ source: nextServiceAreaId, destination: "" });
+    updateQueryParams({ source: nextServiceAreaId, destination: activeDestination });
   };
 
   const addVendor = (vendorId: string) => {
@@ -344,6 +379,54 @@ function RatePriorityPage() {
 
   const removeVendor = (vendorId: string) => {
     setSelectedVendors((current) => current.filter((vendor) => vendor._id !== vendorId));
+  };
+
+  const removePriority = async (priority: IRatePriority) => {
+    if (!priority?._id || deletingPriorityId === priority._id) return;
+
+    setDeletingPriorityId(priority._id);
+    try {
+      await deleteApi(ApiUrl.ratePriority.delete_remove(priority._id));
+      setActivePriority(null);
+      setSelectedVendors([]);
+      setVendorQuery("");
+      setVendorPage(1);
+      setVendorDropdownOpen(false);
+      void hydratePrioritySummaries(page, pageSize);
+      void messageApi.success("Rate priority deleted.");
+    } catch (err) {
+      void messageApi.error("Unable to delete rate priority.");
+    } finally {
+      setDeletingPriorityId(null);
+    }
+  };
+
+  const removePrioritySummary = async (priority: IRatePrioritySummary) => {
+    if (!priority?._id || deletingPriorityId === priority._id) return;
+
+    setDeletingPriorityId(priority._id);
+    try {
+      await deleteApi(ApiUrl.ratePriority.delete_remove(priority._id));
+
+      const isActiveSelection =
+        activeDestination === priority.destinationCountry &&
+        (serviceAreaId || "") === (priority.serviceArea?._id || "");
+
+      if (isActiveSelection) {
+        setActivePriority(null);
+        setSelectedVendors([]);
+        setVendorQuery("");
+        setVendorPage(1);
+        setVendorDropdownOpen(false);
+      }
+
+      void hydratePrioritySummaries(page, pageSize);
+      void messageApi.success("Rate priority deleted.");
+    } catch (err) {
+      void messageApi.error("Unable to delete rate priority.");
+    } finally {
+      setDeletingPriorityId(null);
+    }
   };
 
   const moveVendor = (vendorId: string, direction: "top" | "up" | "down" | "bottom") => {
@@ -368,85 +451,185 @@ function RatePriorityPage() {
     });
   };
 
-  const tabItems = priorities.map((priority) => ({
-    key: priority.destinationCountry,
-    label: `${capitalizeFirstLetter(priority.sourceCountry)} to ${capitalizeFirstLetter(
-      priority.destinationCountry
-    )}`,
-  }));
+  const prioritySummaryColumns: ITableColumns<IRatePrioritySummary>[] = [
+    {
+      title: "Route",
+      key: "route",
+      render: (_value, record) => (
+        <button
+          type="button"
+          className="text-left"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            handleSummaryRowClick(record);
+          }}
+        >
+          <div className="font-medium text-gray-900 transition group-hover:text-black">
+            {capitalizeFirstLetter(record.sourceCountry)} to{" "}
+            {capitalizeFirstLetter(record.destinationCountry)}
+          </div>
+          <div className="text-xs text-gray-500">
+            {record.serviceArea?.name || "All Nepal service regions"}
+          </div>
+        </button>
+      ),
+    },
+    {
+      title: "Scope",
+      key: "scope",
+      render: (_value, record) => (record.serviceArea?.name ? "Service region" : "Default route"),
+    },
+    {
+      title: "Vendors",
+      dataIndex: "vendorCount",
+      width: 120,
+      render: (value) => value || 0,
+    },
+    {
+      title: "Updated",
+      dataIndex: "updatedAt",
+      width: 180,
+      render: (value) => (value ? new Date(value).toLocaleString() : "-"),
+    },
+    {
+      title: "Action",
+      key: "action",
+      width: 96,
+      render: (_value, record) => (
+        <button
+          type="button"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-red-50 hover:text-red-600"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            Modal.confirm({
+              title: "Delete rate priority",
+              content: `Delete priority for ${capitalizeFirstLetter(
+                record.sourceCountry
+              )} to ${capitalizeFirstLetter(record.destinationCountry)}${
+                record.serviceArea?.name ? ` in ${record.serviceArea.name}` : ""
+              }?`,
+              okText: "Delete",
+              okButtonProps: { danger: true, loading: deletingPriorityId === record._id },
+              onOk: async () => {
+                await removePrioritySummary(record);
+              },
+            });
+          }}
+          aria-label="Delete rate priority"
+        >
+          <FiTrash2 />
+        </button>
+      ),
+    },
+  ];
+
+  const handleSummaryRowClick = (record: IRatePrioritySummary) => {
+    setActiveDestination(record.destinationCountry);
+    setAvailableServiceRegionIds((current) =>
+      record.serviceArea?._id && !current.includes(record.serviceArea._id)
+        ? [...current, record.serviceArea._id]
+        : current
+    );
+    updateQueryParams({
+      source: record.serviceArea?._id || "",
+      destination: record.destinationCountry,
+    });
+
+    window.setTimeout(() => {
+      editorSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 80);
+  };
 
   return (
     <PageTemplate backLink={PageLinks.dashboard.more} title="Rate Priority">
       {contextHolder}
-      <div className="flex h-full flex-col gap-6 overflow-y-auto hide-scrollbar">
-        <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-100 bg-white p-5 md:grid-cols-[minmax(280px,420px)_minmax(220px,320px)]">
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">
-              Service Region <span className="text-red-500">*</span>
-            </span>
-            <Cascader
-              options={locationOptions}
-              value={selectedPath}
-              onChange={(value) => handleServiceAreaChange(value as string[])}
-              placeholder="Select country / region / sub-zone"
-              changeOnSelect={false}
-              showSearch
-              className="w-full"
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">
-              Destination Country <span className="text-red-500">*</span>
-            </span>
-            <Select
-              disabled={!serviceAreaId || !destinationCountries.length}
-              value={activeDestination || undefined}
-              onChange={addDestination}
-              placeholder="Select destination country"
-              options={destinationCountries.map((country) => ({
-                value: country,
-                label: countryLabelMap[country] || capitalizeFirstLetter(country),
-              }))}
-              showSearch
-              optionFilterProp="label"
+      <div className="flex flex-col gap-3 pb-4">
+        <div className="rounded-xl bg-white">
+          <div className="h-[380px] overflow-hidden rounded-xl border border-gray-100">
+            <MyTable
+              columns={prioritySummaryColumns}
+              data={prioritySummaries.map((item) => ({ ...item, key: item._id }))}
+              isLoading={isLoading}
+              scrollY={270}
+              onRowClickHandler={(record) => handleSummaryRowClick(record as IRatePrioritySummary)}
+              pagination={{
+                currentPage: page,
+                totalDocs: summaryTotalDocs,
+                pageSize,
+                pageSizeOptions: PAGE_SIZE_OPTIONS,
+                onChange: handlePaginationChange,
+              }}
             />
           </div>
         </div>
 
-        {serviceAreaId ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-5 rounded-xl border border-gray-100 bg-white p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-lg font-semibold">
-                  {serviceArea?.name || "Selected service region"}
-                </div>
-                <div className="text-sm text-gray-500">
-                  Source country: {capitalizeFirstLetter(sourceCountry || "-")}
-                </div>
-              </div>
+        <div ref={editorSectionRef} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-gray-100 bg-white p-4 md:grid-cols-[minmax(220px,320px)_minmax(280px,420px)_auto] md:items-end">
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium">
+                Destination Country <span className="text-red-500">*</span>
+              </span>
+              <Select
+                disabled={!destinationCountries.length}
+                value={activeDestination || undefined}
+                onChange={handleDestinationChange}
+                placeholder="Select destination country"
+                options={destinationCountries.map((country) => ({
+                  value: country,
+                  label: countryLabelMap[country] || capitalizeFirstLetter(country),
+                }))}
+                showSearch
+                optionFilterProp="label"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-medium">
+                Service Region <span className="text-gray-400">(Optional)</span>
+              </span>
+              <Cascader
+                options={filteredLocationOptions}
+                value={selectedPath}
+                onChange={(value) => handleServiceAreaChange(value as string[])}
+                placeholder={
+                  activeDestination
+                    ? "Select service region for this destination"
+                    : "Select destination country first"
+                }
+                changeOnSelect={false}
+                showSearch
+                className="w-full"
+                disabled={!activeDestination || !filteredLocationOptions?.length}
+              />
+            </div>
+            <div className="flex justify-start md:justify-end">
               <MyButton
                 name="Save Priority"
-                disabled={!activeDestination || isLoading}
+                disabled={
+                  !activeDestination ||
+                  !selectedVendors.length ||
+                  isLoading ||
+                  isSaving ||
+                  deletingPriorityId !== null
+                }
                 loading={isSaving}
                 onClick={() => void savePriority()}
                 size={"middle"}
               />
             </div>
+          </div>
 
-            {tabItems.length > 0 && (
-              <Tabs
-                activeKey={activeDestination}
-                onChange={(key) => addDestination(key as CountryType)}
-                items={tabItems}
-              />
-            )}
-
-            {activeDestination ? (
+          {activeDestination ? (
+            <div className="flex flex-col gap-4 rounded-xl border border-gray-100 bg-white p-4">
               <div className="grid min-h-0 grid-cols-1 gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
                 <div className="flex flex-col gap-3">
                   <span className="text-sm font-medium">Add Vendors</span>
                   <Select
-                    key={`${serviceAreaId || "no-service-area"}-${
+                    key={`${serviceAreaId || "all-service-regions"}-${
                       activeDestination || "no-destination"
                     }`}
                     open={isVendorDropdownOpen}
@@ -456,7 +639,11 @@ function RatePriorityPage() {
                     onFocus={() => setVendorDropdownOpen(true)}
                     onClick={() => setVendorDropdownOpen(true)}
                     onDropdownVisibleChange={setVendorDropdownOpen}
-                    placeholder="Search and add vendor"
+                    placeholder={
+                      serviceAreaId
+                        ? "Search and add vendor for this service region"
+                        : "Search and add vendor for all Nepal service regions"
+                    }
                     options={paginatedVendorOptions}
                     showSearch
                     searchValue={vendorQuery}
@@ -510,15 +697,13 @@ function RatePriorityPage() {
                   onRemove={removeVendor}
                 />
               </div>
-            ) : (
-              <Empty description="Select a destination country to manage priority." />
-            )}
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-gray-200 bg-white p-10">
-            <Empty description="Select a service region to begin." />
-          </div>
-        )}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-gray-200 bg-white p-8">
+              <Empty description="Select a destination country to begin." />
+            </div>
+          )}
+        </div>
       </div>
     </PageTemplate>
   );
@@ -544,12 +729,12 @@ function PriorityList({
   }
 
   return (
-    <div className="min-h-0 overflow-y-auto pr-1">
+    <div className="min-h-0 overflow-y-auto pr-1 pb-8">
       <Reorder.Group
         axis="y"
         values={vendors}
         onReorder={onReorder}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-4 pb-6"
       >
         {vendors.map((vendor, index) => {
           const isFirst = index === 0;
@@ -686,6 +871,30 @@ const buildLocationOptions = (
       };
     })
     .filter(Boolean) as CascaderProps["options"];
+};
+
+const filterLocationOptionsByLeafIds = (
+  options: CascaderProps["options"],
+  allowedLeafIds: Set<string>
+): CascaderProps["options"] => {
+  if (!allowedLeafIds.size) return [];
+
+  const filterOptions = (items: CascaderProps["options"]): CascaderProps["options"] =>
+    (items || [])
+      .map((item) => {
+        const currentValue = String(item?.value || "");
+        const children = filterOptions(item?.children);
+        if (allowedLeafIds.has(currentValue) || children.length) {
+          return {
+            ...item,
+            children: children.length ? children : undefined,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean) as CascaderProps["options"];
+
+  return filterOptions(options);
 };
 
 const getValidCountryType = (value: string | null): CountryType | "" => {

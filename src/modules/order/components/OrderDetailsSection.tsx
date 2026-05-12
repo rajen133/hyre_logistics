@@ -2,8 +2,11 @@ import React from "react";
 import { IOrder } from "interfaces";
 import moment from "moment/moment";
 import OrderDetailItem from "./OrderDetailItem";
+import { getOrderCarrierName } from "../helpers";
 
 function OrderDetailsSection({ details }: { details: IOrder }) {
+  const carrierName = getOrderCarrierName(details);
+
   return (
     <div className={"rounded-3xl border border-ash-200 bg-white p-5"}>
       <div className={"mb-4 text-base font-semibold text-primary"}>Order Details</div>
@@ -33,7 +36,7 @@ function OrderDetailsSection({ details }: { details: IOrder }) {
           copyableValue={details?.forwardingNumber || "N/A"}
         />
         <OrderDetailItem label={"Service Provider"} value={details?.serviceProvider || "N/A"} />
-        <OrderDetailItem label={"Carrier"} value={details?.carrier || "N/A"} />
+        <OrderDetailItem label={"Carrier"} value={carrierName || "N/A"} />
       </div>
     </div>
   );

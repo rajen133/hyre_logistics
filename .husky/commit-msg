@@ -6,7 +6,7 @@ commit_msg_file=$1
 commit_msg=$(head -n 1 "$commit_msg_file")
 
 # Allowed conventional commit prefixes
-ALLOWED_PREFIXES="feat|fix|chore|docs|style|refactor|perf|test|ci|build|config"
+ALLOWED_PREFIXES="feat|fix|chore|docs|style|refactor|perf|test|ci|build|config|enhance"
 
 # Pattern for conventional commits:
 # - type(scope): description

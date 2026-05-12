@@ -8,7 +8,7 @@ import {
   IWallet,
   PackageStatusEnum,
 } from "interfaces";
-import { useContextData } from "./index";
+import useContextData from "./useContextData";
 import { ApiUrl } from "constant";
 import { Api } from "services";
 
