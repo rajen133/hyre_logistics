@@ -42,6 +42,7 @@ export interface IInput extends FormikInputType {
   integerOnly?: boolean; // restrict number input to integers
   radioOptions?: { label: string; value: any }[];
   allowClear?: boolean; // for select input, allow clearing the selection
+  optionLabelProp?: string;
   hideErrorState?: boolean;
   showCount?: boolean;
   customStatus?: InputStatus;

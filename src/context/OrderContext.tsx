@@ -145,9 +145,15 @@ export default function ContextProvider({ children }) {
             const detailsIndex = tempData?.findIndex((e) => e?._id === res?._id);
             if (detailsIndex === -1) return;
             tempData[detailsIndex].status = res?.status;
-            setOrderLists((e) => {
-              e.docs = tempData;
-              return e;
+            setOrderLists((prev) => {
+              if (!prev) {
+                return prev;
+              }
+
+              return {
+                ...prev,
+                docs: tempData,
+              };
             });
           },
         },

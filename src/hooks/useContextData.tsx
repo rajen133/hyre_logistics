@@ -1,8 +1,37 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useAppContext } from "context";
 import { Api } from "services";
 import { ICallbackFunction, IGetApiQuery } from "interfaces";
 import { PAGE_SIZE } from "constant";
+
+const getPaginatedQuery = (query?: IGetApiQuery) => {
+  const { havePagination, pageSize, page, ...restQuery } = query || {};
+
+  return {
+    havePagination,
+    requestQuery: {
+      ...restQuery,
+      ...(havePagination
+        ? {
+            pageSize: pageSize || PAGE_SIZE,
+            page: page || 1,
+          }
+        : {}),
+    },
+    resolvedPage: havePagination ? Number(page || 1) : 1,
+  };
+};
+
+const mergePaginatedDocs = (prev: any, next: any) => {
+  const prevDocs = Array.isArray(prev?.docs) ? prev.docs : [];
+  const nextDocs = Array.isArray(next?.docs) ? next.docs : [];
+
+  return {
+    ...prev,
+    ...next,
+    docs: [...prevDocs, ...nextDocs],
+  };
+};
 
 function UseContextData() {
   const {
@@ -14,6 +43,7 @@ function UseContextData() {
   const [details, setDetails] = useState<any>(undefined);
 
   const [currentPage, setCurrentPage] = useState(1);
+  const latestListRequestIdRef = useRef(0);
 
   const { getApi, getPublicApi, putApi, deleteApi, postApi } = useMemo(() => Api(), []);
   const getErrorMessage = useCallback((err?: any): string => {
@@ -27,38 +57,41 @@ function UseContextData() {
   const getListHandler = useCallback(
     async (url: string, query?: IGetApiQuery) => {
       const hideLoading = query?.savePrevState;
+      const shouldPreservePreviousState = !!query?.savePrevState;
+      const shouldResetOnLoad = !shouldPreservePreviousState && !!query?.resetOnLoad;
+      const requestId = latestListRequestIdRef.current + 1;
+      latestListRequestIdRef.current = requestId;
+
+      const isLatestRequest = () => requestId === latestListRequestIdRef.current;
       try {
         !hideLoading && setLoading(true);
-        const { havePagination, savePrevState, ...restQuery } = query || {};
-        const res = await getApi(url, {
-          ...restQuery,
-          ...(havePagination
-            ? {
-                pageSize: restQuery?.pageSize || PAGE_SIZE,
-                page: restQuery?.page || 1,
-              }
-            : {}),
-        });
+        const { requestQuery, resolvedPage } = getPaginatedQuery(query);
 
-        setCurrentPage(havePagination ? Number(restQuery?.page || 1) : 1);
+        if (shouldResetOnLoad) {
+          setLists(undefined);
+          setCurrentPage(1);
+        }
+
+        const res = await getApi(url, requestQuery);
+
+        if (!isLatestRequest()) return;
+
+        setCurrentPage(resolvedPage);
         setLists((prev) => {
-          if (!prev || !savePrevState) {
+          if (!prev || !shouldPreservePreviousState) {
             return res?.data;
           }
 
-          const prevDocs = Array.isArray(prev?.docs) ? prev.docs : [];
-          const nextDocs = Array.isArray(res?.data?.docs) ? res.data.docs : [];
-
-          return {
-            ...prev,
-            ...res?.data,
-            docs: [...prevDocs, ...nextDocs],
-          };
+          return mergePaginatedDocs(prev, res?.data);
         });
       } catch (err) {
-        setError(getErrorMessage(err));
+        if (isLatestRequest()) {
+          setError(getErrorMessage(err));
+        }
       } finally {
-        setLoading(false);
+        if (!hideLoading && isLatestRequest()) {
+          setLoading(false);
+        }
       }
     },
     [getApi, getErrorMessage, setError]
