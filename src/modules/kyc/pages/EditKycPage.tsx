@@ -1077,13 +1077,11 @@ function EditKYC() {
   return (
     <PageTemplate
       backLink={
-        isSmScreen
-          ? undefined
-          : isUser
-            ? !isSubmitted
-              ? PageLinks?.dashboard?.list
-              : PageLinks.kyc.my
-            : getKycPageLink(editId)
+        isUser
+          ? !isSubmitted
+            ? PageLinks?.dashboard?.list
+            : PageLinks.kyc.my
+          : getKycPageLink(editId)
       }
       title={"Submit KYC"}
     >

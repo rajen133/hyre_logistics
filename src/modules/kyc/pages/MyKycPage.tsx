@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef } from "react";
 import { CloseCircleIcon, LoadingAnimation, MyButton, PageTemplate, ViewFile } from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
-import { useAuthorization, useQueryParams, useScreenSize } from "hooks";
+import { useAuthorization, useQueryParams } from "hooks";
 import { AppIconType, KycStatusEnum, type ICallbackFunction, type IKyc } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { getIconsHandler } from "utils";
@@ -78,7 +78,6 @@ function MyKycPage() {
   const { getResponsiveBackLink } = useQueryParams();
   const message = KYC_MESSAGE?.[myKyc?.status];
   const EditIcon = getIconsHandler(AppIconType.EDIT);
-  const { isSmScreen } = useScreenSize();
   const alertIcon =
     myKyc?.status === KycStatusEnum.PENDING ? (
       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FAAD14] !text-white">
@@ -145,7 +144,7 @@ function MyKycPage() {
   };
 
   return (
-    <PageTemplate backLink={isSmScreen ? undefined : getResponsiveBackLink()} title="My KYC">
+    <PageTemplate backLink={getResponsiveBackLink()} title="My KYC">
       {isMyKycLoading ? (
         <div className="flex items-center justify-center h-full">
           <LoadingAnimation />
