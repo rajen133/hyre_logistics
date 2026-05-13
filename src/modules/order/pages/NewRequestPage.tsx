@@ -177,6 +177,7 @@ function BiddingList({
     EMPTY_SERVICE_REGION_SELECTION
   );
   const [isServiceRegionLoading, setIsServiceRegionLoading] = useState(false);
+  const [hasResolvedServiceRegions, setHasResolvedServiceRegions] = useState(false);
   const [expandedRegionId, setExpandedRegionId] = useState<string | null>(null);
   const [isServiceRegionPickerOpen, setIsServiceRegionPickerOpen] = useState(false);
   const [isPermissionPromptOpen, setIsPermissionPromptOpen] = useState(false);
@@ -329,12 +330,14 @@ function BiddingList({
           setServiceRegionGroups([]);
           setExpandedRegionId(null);
           setSelectedServiceRegion(EMPTY_SERVICE_REGION_SELECTION);
+          setHasResolvedServiceRegions(false);
         }
         return;
       }
 
       try {
         if (isMounted) {
+          setHasResolvedServiceRegions(false);
           setIsServiceRegionLoading(true);
         }
         const res = await getApi(ApiUrl.ratePriority.get_serviceRegions, {
@@ -373,6 +376,7 @@ function BiddingList({
       } finally {
         if (isMounted) {
           setIsServiceRegionLoading(false);
+          setHasResolvedServiceRegions(true);
         }
       }
     };
@@ -407,7 +411,7 @@ function BiddingList({
         return;
       }
 
-      if (isServiceRegionLoading) return;
+      if (!hasResolvedServiceRegions || isServiceRegionLoading) return;
 
       const matchedGroup = serviceRegionGroups.find((group) =>
         group.zones.some((zone) => zone._id === locationIdParam)
@@ -440,6 +444,7 @@ function BiddingList({
     shouldUseLocationContext,
     locationModeParam,
     locationIdParam,
+    hasResolvedServiceRegions,
     isServiceRegionLoading,
     serviceRegionGroups,
     selectedServiceRegion,
