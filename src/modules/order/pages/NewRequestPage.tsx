@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { Select } from "antd";
+import { Drawer } from "antd";
 import {
   TransitTimeIcon,
   StarIcon,
@@ -11,6 +11,15 @@ import {
   ViewFile,
   CourierIcon,
 } from "components";
+import {
+  FiCheck,
+  FiChevronDown,
+  FiChevronRight,
+  FiMapPin,
+  FiNavigation,
+  FiTarget,
+  FiZap,
+} from "react-icons/fi";
 import { Form, Formik, useFormikContext } from "formik";
 import { getDeliveryDaysLabel, OrderFormik } from "../helpers";
 import { useHyreAnalytics, useAuthorization, useQueryParams, useScreenSize } from "hooks";
@@ -18,6 +27,8 @@ import {
   AppIconType,
   CountryType,
   IBidding,
+  IRatePriorityServiceRegionGroup,
+  IRatePriorityServiceRegionZone,
   IUserPackageOrderPayload,
   QueryNames,
   UserType,
@@ -40,10 +51,43 @@ import { useSearchParams } from "react-router-dom";
 import { Api } from "services";
 import { ConsigneeValidationSchema } from "../formikValues";
 
-const BID_SORT_OPTIONS = [
-  { label: "Cheapest", value: "PRICE" },
-  { label: "Fastest", value: "FASTEST" },
-] as const;
+type ServiceRegionSelection =
+  | {
+      mode: "none";
+      label: "";
+      locationID?: undefined;
+      userLatitude?: undefined;
+      userLongitude?: undefined;
+    }
+  | {
+      mode: "manual";
+      label: string;
+      locationID: string;
+      regionId: string;
+      regionName: string;
+      subZoneName: string;
+      userLatitude?: undefined;
+      userLongitude?: undefined;
+    }
+  | {
+      mode: "my-location";
+      label: "My Location";
+      locationID?: undefined;
+      userLatitude: number;
+      userLongitude: number;
+    };
+
+const buildManualServiceRegionSelection = (
+  group: IRatePriorityServiceRegionGroup,
+  item: IRatePriorityServiceRegionZone
+): ServiceRegionSelection => ({
+  mode: "manual",
+  label: item.name,
+  locationID: item._id,
+  regionId: group._id,
+  regionName: group.name,
+  subZoneName: item.name,
+});
 
 function FormContent({
   isSearched,
@@ -156,11 +200,34 @@ function BiddingList({
 }) {
   const { values, setFieldValue } = useFormikContext<IUserPackageOrderPayload>();
   const { trackOrderCourierSelected } = useHyreAnalytics();
+  const { isSmScreen } = useScreenSize();
   const { getBiddingHandler, isBiddingLoading, biddingLists } = useContext(OrderContext);
   const [searchParams, setSearchParams] = useSearchParams();
   const rateParam = searchParams.get(QueryNames.RATE) || "";
   const sortingBy = searchParams.get(QueryNames.SORTING_BY) || "PRICE";
+  const locationModeParam = searchParams.get(QueryNames.LOCATION_MODE) || "";
+  const locationIdParam = searchParams.get(QueryNames.LOCATION_ID) || "";
   const prevCountryRef = useRef<{ source?: string; destination?: string }>({});
+  const isRestoringMyLocationRef = useRef(false);
+  const api = useRef(Api()).current;
+  const { getApi } = api;
+  const [serviceRegionGroups, setServiceRegionGroups] = useState<IRatePriorityServiceRegionGroup[]>(
+    []
+  );
+  const [selectedServiceRegion, setSelectedServiceRegion] = useState<ServiceRegionSelection>({
+    mode: "none",
+    label: "",
+  });
+  const [isServiceRegionLoading, setIsServiceRegionLoading] = useState(false);
+  const [expandedRegionId, setExpandedRegionId] = useState<string | null>(null);
+  const [isServiceRegionPickerOpen, setIsServiceRegionPickerOpen] = useState(false);
+  const [isPermissionPromptOpen, setIsPermissionPromptOpen] = useState(false);
+  const [locationModalState, setLocationModalState] = useState<{
+    mode: "permission" | "error";
+    title: string;
+    description: string;
+  } | null>(null);
+  const [isResolvingMyLocation, setIsResolvingMyLocation] = useState(false);
   const [restrictedGroups, setRestrictedGroups] = useState<
     {
       groupId?: string;
@@ -170,7 +237,6 @@ function BiddingList({
     }[]
   >([]);
   const [restrictedDrawerOpen, setRestrictedDrawerOpen] = useState(false);
-  const { getApi } = Api();
 
   const getBidKey = (bid?: Partial<IBidding>) => {
     if (!bid) return "";
@@ -249,17 +315,192 @@ function BiddingList({
     );
   };
 
+  const clearLocationQueryState = (nextSortingBy?: string) => {
+    updateSearchParams({
+      [QueryNames.SORTING_BY]: nextSortingBy,
+      [QueryNames.LOCATION_MODE]: null,
+      [QueryNames.LOCATION_ID]: null,
+    });
+  };
+
+  const shouldUseLocationContext = sortingBy === "LOCATION";
+  const isLocationContextResolved =
+    !shouldUseLocationContext ||
+    selectedServiceRegion.mode === "manual" ||
+    selectedServiceRegion.mode === "my-location";
+
   useEffect(() => {
     const weight = values?.itemsCustomer?.[0]?.weight;
-    if (isSearched && weight > 0) {
-      getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight, { sortingBy });
+    if (isSearched && weight > 0 && isLocationContextResolved) {
+      getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight, {
+        sortingBy,
+        locationID:
+          shouldUseLocationContext && selectedServiceRegion.mode === "manual"
+            ? selectedServiceRegion.locationID
+            : undefined,
+        userLatitude:
+          shouldUseLocationContext && selectedServiceRegion.mode === "my-location"
+            ? selectedServiceRegion.userLatitude
+            : undefined,
+        userLongitude:
+          shouldUseLocationContext && selectedServiceRegion.mode === "my-location"
+            ? selectedServiceRegion.userLongitude
+            : undefined,
+      });
     }
   }, [
     isSearched,
     sortingBy,
+    selectedServiceRegion,
     values?.sourceCountry,
     values?.destinationCountry,
     values?.itemsCustomer?.[0]?.weight,
+    isLocationContextResolved,
+  ]);
+  useEffect(() => {
+    if (sortingBy === "LOCATION") return;
+    isRestoringMyLocationRef.current = false;
+    setIsServiceRegionPickerOpen(false);
+    setIsPermissionPromptOpen(false);
+    setLocationModalState(null);
+    setSelectedServiceRegion({
+      mode: "none",
+      label: "",
+    });
+  }, [sortingBy]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadServiceRegions = async () => {
+      if (!values?.destinationCountry) {
+        if (isMounted) {
+          setServiceRegionGroups([]);
+          setExpandedRegionId(null);
+          setSelectedServiceRegion({
+            mode: "none",
+            label: "",
+          });
+        }
+        return;
+      }
+
+      try {
+        if (isMounted) {
+          setIsServiceRegionLoading(true);
+        }
+        const res = await getApi(ApiUrl.ratePriority.get_serviceRegions, {
+          destinationCountry: values.destinationCountry,
+        });
+        const regions = (
+          Array.isArray(res?.data) ? res.data : []
+        ) as IRatePriorityServiceRegionGroup[];
+
+        if (!isMounted) return;
+
+        setServiceRegionGroups(regions);
+        setExpandedRegionId((prev) => prev || regions[0]?._id || null);
+        setSelectedServiceRegion((prev) => {
+          if (prev.mode === "manual") {
+            const matchedGroup = regions.find((group) =>
+              group.zones.some((zone) => zone._id === prev.locationID)
+            );
+            const matchedZone = matchedGroup?.zones.find((zone) => zone._id === prev.locationID);
+
+            if (matchedGroup && matchedZone) {
+              return buildManualServiceRegionSelection(matchedGroup, matchedZone);
+            }
+          }
+          if (prev.mode === "my-location") {
+            return prev;
+          }
+          return {
+            mode: "none",
+            label: "",
+          };
+        });
+      } catch (error) {
+        if (isMounted) {
+          setServiceRegionGroups([]);
+          setExpandedRegionId(null);
+          setSelectedServiceRegion({
+            mode: "none",
+            label: "",
+          });
+        }
+      } finally {
+        if (isMounted) {
+          setIsServiceRegionLoading(false);
+        }
+      }
+    };
+
+    void loadServiceRegions();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [values?.destinationCountry]);
+  useEffect(() => {
+    if (!shouldUseLocationContext) return;
+
+    if (locationModeParam === "my-location") {
+      if (selectedServiceRegion.mode === "my-location" || isRestoringMyLocationRef.current) {
+        return;
+      }
+      isRestoringMyLocationRef.current = true;
+      void openMyLocationPermission(true);
+      return;
+    }
+
+    if (locationModeParam === "manual") {
+      if (!locationIdParam) {
+        clearLocationQueryState("PRICE");
+        setLocationModalState({
+          mode: "error",
+          title: "Location selection missing",
+          description:
+            "The selected service region is missing from the URL. Choose a service zone again to sort by location.",
+        });
+        return;
+      }
+
+      if (isServiceRegionLoading) return;
+
+      const matchedGroup = serviceRegionGroups.find((group) =>
+        group.zones.some((zone) => zone._id === locationIdParam)
+      );
+      const matchedZone = matchedGroup?.zones.find((zone) => zone._id === locationIdParam);
+
+      if (!matchedGroup || !matchedZone) {
+        clearLocationQueryState("PRICE");
+        setLocationModalState({
+          mode: "error",
+          title: "Service region unavailable",
+          description: serviceRegionGroups.length
+            ? "The saved service zone is no longer available for this destination. Choose another zone or use My Location."
+            : "No service zones are available for this destination right now. Try My Location or switch back to Cheapest/Fastest.",
+        });
+        return;
+      }
+
+      if (
+        selectedServiceRegion.mode !== "manual" ||
+        selectedServiceRegion.locationID !== matchedZone._id
+      ) {
+        setSelectedServiceRegion(buildManualServiceRegionSelection(matchedGroup, matchedZone));
+      }
+      return;
+    }
+
+    clearLocationQueryState("PRICE");
+  }, [
+    shouldUseLocationContext,
+    locationModeParam,
+    locationIdParam,
+    isServiceRegionLoading,
+    serviceRegionGroups,
+    selectedServiceRegion,
   ]);
   useEffect(() => {
     if (!selectedRateId && values?.vendor && values?.deliveryType) {
@@ -327,25 +568,524 @@ function BiddingList({
     fetchRestrictedItems();
   }, [selectedCourierRateId]);
 
-  return (
-    <div className="relative flex h-full flex-col gap-2 overflow-y-scroll hide-scrollbar">
-      <div className="flex items-center justify-between gap-3">
-        <span className={"font-bold text-2xl"}>Choose Courier Company</span>
-        <Select
-          className="min-w-[140px]"
-          size="middle"
-          value={sortingBy}
-          options={BID_SORT_OPTIONS.map((option) => ({
-            label: option.label,
-            value: option.value,
-          }))}
-          onChange={(value) => {
-            updateSearchParams({
-              [QueryNames.SORTING_BY]: value,
-            });
+  const visibleGroups = serviceRegionGroups;
+  const isLocationSortActive = sortingBy === "LOCATION";
+  const isLocationButtonActive =
+    isLocationSortActive ||
+    isServiceRegionPickerOpen ||
+    isPermissionPromptOpen ||
+    !!locationModalState;
+
+  const showLocationErrorModal = (description: string) => {
+    setIsPermissionPromptOpen(false);
+    setLocationModalState({
+      mode: "error",
+      title: "Location access unavailable",
+      description,
+    });
+  };
+
+  const requestMyLocation = (fromRestore = false) => {
+    if (!navigator.geolocation) {
+      if (fromRestore) {
+        clearLocationQueryState("PRICE");
+      }
+      isRestoringMyLocationRef.current = false;
+      showLocationErrorModal("This device or browser does not support location access.");
+      return;
+    }
+
+    setIsResolvingMyLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setSelectedServiceRegion({
+          mode: "my-location",
+          label: "My Location",
+          userLatitude: position.coords.latitude,
+          userLongitude: position.coords.longitude,
+        });
+        updateSearchParams({
+          [QueryNames.SORTING_BY]: "LOCATION",
+          [QueryNames.LOCATION_MODE]: "my-location",
+          [QueryNames.LOCATION_ID]: null,
+        });
+        setIsPermissionPromptOpen(false);
+        setLocationModalState(null);
+        setIsResolvingMyLocation(false);
+        isRestoringMyLocationRef.current = false;
+      },
+      (error) => {
+        setIsResolvingMyLocation(false);
+        if (fromRestore) {
+          clearLocationQueryState("PRICE");
+        }
+        isRestoringMyLocationRef.current = false;
+        if (error.code === error.PERMISSION_DENIED) {
+          showLocationErrorModal(
+            "Location permission is blocked. Enable location access for this site in your browser settings and try again."
+          );
+          return;
+        }
+        showLocationErrorModal("Unable to access your current location. Please try again.");
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 300000,
+      }
+    );
+  };
+
+  const openMyLocationPermission = async (fromRestore = false) => {
+    if (isSmScreen) {
+      setIsServiceRegionPickerOpen(false);
+    }
+
+    if (!navigator.geolocation) {
+      if (fromRestore) {
+        clearLocationQueryState("PRICE");
+      }
+      isRestoringMyLocationRef.current = false;
+      showLocationErrorModal("This device or browser does not support location access.");
+      return;
+    }
+
+    if (!navigator.permissions?.query) {
+      if (fromRestore) {
+        clearLocationQueryState("PRICE");
+        isRestoringMyLocationRef.current = false;
+        showLocationErrorModal(
+          "Location must be fetched again after refresh. Tap My Location to continue sorting by your current position."
+        );
+        return;
+      }
+      setLocationModalState({
+        mode: "permission",
+        title: "Use your current location?",
+        description:
+          "Allow location access to use My Location in shipment results. Your device will show the browser permission prompt after this step.",
+      });
+      setIsPermissionPromptOpen(true);
+      return;
+    }
+
+    try {
+      const permissionStatus = await navigator.permissions.query({
+        name: "geolocation" as PermissionName,
+      });
+
+      if (permissionStatus.state === "granted") {
+        requestMyLocation(fromRestore);
+        return;
+      }
+
+      if (permissionStatus.state === "denied") {
+        if (fromRestore) {
+          clearLocationQueryState("PRICE");
+          isRestoringMyLocationRef.current = false;
+        }
+        showLocationErrorModal(
+          "Location permission is blocked. Enable location access for this site in your browser settings and try again."
+        );
+        return;
+      }
+
+      if (fromRestore) {
+        clearLocationQueryState("PRICE");
+        isRestoringMyLocationRef.current = false;
+        showLocationErrorModal(
+          "Location must be confirmed again after refresh. Tap My Location to continue sorting by your current position."
+        );
+        return;
+      }
+
+      setLocationModalState({
+        mode: "permission",
+        title: "Use your current location?",
+        description:
+          "Allow location access to use My Location in shipment results. Your device will show the browser permission prompt after this step.",
+      });
+      setIsPermissionPromptOpen(true);
+    } catch (error) {
+      if (fromRestore) {
+        clearLocationQueryState("PRICE");
+        isRestoringMyLocationRef.current = false;
+        showLocationErrorModal(
+          "Location status could not be verified after refresh. Tap My Location to continue sorting by your current position."
+        );
+        return;
+      }
+      setLocationModalState({
+        mode: "permission",
+        title: "Use your current location?",
+        description:
+          "Allow location access to use My Location in shipment results. Your device will show the browser permission prompt after this step.",
+      });
+      setIsPermissionPromptOpen(true);
+    }
+  };
+
+  const selectManualRegion = (
+    group: IRatePriorityServiceRegionGroup,
+    item: IRatePriorityServiceRegionZone
+  ) => {
+    setSelectedServiceRegion(buildManualServiceRegionSelection(group, item));
+    updateSearchParams({
+      [QueryNames.SORTING_BY]: "LOCATION",
+      [QueryNames.LOCATION_MODE]: "manual",
+      [QueryNames.LOCATION_ID]: item._id,
+    });
+    setIsServiceRegionPickerOpen(false);
+  };
+
+  const toggleLocationPanel = () => {
+    setIsServiceRegionPickerOpen((prev) => !prev);
+  };
+
+  const selectSortOption = (value: string) => {
+    if (value === "LOCATION") {
+      updateSearchParams({
+        [QueryNames.SORTING_BY]: value,
+      });
+      return;
+    }
+
+    clearLocationQueryState(value);
+  };
+
+  const locationButtonLabel = selectedServiceRegion.label || "Location";
+
+  const pickerPanel = (
+    <div
+      className={`overflow-hidden bg-white ${
+        isSmScreen
+          ? "w-full"
+          : "absolute right-0 top-[calc(100%+8px)] z-30 w-[80%] rounded-[20px] border border-slate-200 shadow-[0_14px_32px_rgba(15,23,42,0.10)]"
+      }`}
+    >
+      <div
+        className={`border-b border-slate-100 px-4 py-4 ${
+          isSmScreen ? "px-0 pt-4" : "px-3.5 py-3.5"
+        }`}
+      >
+        {/* {selectedServiceRegion.mode === "manual" ? <div className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500">
+          Service Region
+        </div>: null}
+        {selectedServiceRegion.mode === "manual" ? (
+          <div
+            className={`mt-2 rounded-lg px-3 py-2 ${
+              isSmScreen ? "bg-white" : "bg-slate-50"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="truncate text-sm font-semibold text-slate-700">
+                {selectedServiceRegion.regionName}
+                <span className="mx-2 text-slate-400">›</span>
+                <span className="text-blue-600">{selectedServiceRegion.subZoneName}</span>
+              </div>
+              <FiCheck className="shrink-0 text-base text-blue-600" />
+            </div>
+          </div>
+        ) : null} */}
+        <button
+          type="button"
+          onClick={() => {
+            void openMyLocationPermission();
           }}
+          className={`mt-1 flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition-all duration-200 ${
+            selectedServiceRegion.mode === "my-location"
+              ? isSmScreen
+                ? "bg-white text-blue-700"
+                : "bg-blue-50/70 text-blue-700"
+              : isSmScreen
+                ? "bg-white text-slate-900 hover:bg-slate-50"
+                : "bg-slate-50 text-slate-900 hover:bg-slate-100"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm text-blue-600 ${
+                isSmScreen ? "bg-slate-50" : "bg-white shadow-sm"
+              }`}
+            >
+              <FiNavigation />
+            </span>
+            <div>
+              <div className="text-xs font-semibold">My Location</div>
+              <div className="text-[11px] text-slate-500">Use current device location</div>
+            </div>
+          </div>
+          {selectedServiceRegion.mode === "my-location" ? (
+            <FiCheck className="text-sm text-blue-600" />
+          ) : (
+            <FiChevronRight className="text-xs text-slate-400" />
+          )}
+        </button>
+      </div>
+
+      <div className={`max-h-[360px] overflow-y-auto bg-white ${isSmScreen ? "py-2" : "py-1.5"}`}>
+        {isServiceRegionLoading ? (
+          <div className={`space-y-2 ${isSmScreen ? "px-4 py-4" : "px-3.5 py-3.5"}`}>
+            {new Array(4).fill("").map((_, index) => (
+              <div key={index} className="h-11 animate-pulse rounded-xl bg-slate-100" />
+            ))}
+          </div>
+        ) : visibleGroups.length ? (
+          visibleGroups.map((group) => {
+            const isExpanded = expandedRegionId === group._id;
+            const zoneCountLabel = `${group.zones.length} zone${
+              group.zones.length === 1 ? "" : "s"
+            }`;
+
+            return (
+              <div key={group._id} className="border-t border-slate-100 first:border-t-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpandedRegionId((prev) => (prev === group._id ? null : group._id))
+                  }
+                  className={`flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors duration-200 ${
+                    isExpanded ? "bg-slate-50" : "bg-white hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    {isExpanded ? (
+                      <FiChevronDown className="text-sm text-blue-600" />
+                    ) : (
+                      <FiChevronRight className="text-sm text-slate-400" />
+                    )}
+                    <span className="text-sm font-semibold text-slate-900">{group.name}</span>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-400">{zoneCountLabel}</span>
+                </button>
+
+                {isExpanded ? (
+                  <div className="bg-slate-50 px-3.5 pb-3">
+                    <div className="space-y-1 pt-1">
+                      {group.zones.map((item) => {
+                        const isSelected =
+                          selectedServiceRegion.mode === "manual" &&
+                          selectedServiceRegion.locationID === item._id;
+
+                        return (
+                          <button
+                            type="button"
+                            key={item._id}
+                            onClick={() => selectManualRegion(group, item)}
+                            className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-1 text-left transition-all duration-200 ${
+                              isSelected
+                                ? "bg-blue-100 text-blue-700"
+                                : "text-slate-700 hover:bg-white"
+                            }`}
+                          >
+                            <div className="flex min-w-0 items-start gap-2.5">
+                              <span
+                                className={`mt-1 block w-[2px] rounded-full ${
+                                  isSelected ? "bg-blue-300" : "bg-slate-200"
+                                }`}
+                              />
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-medium">
+                                  {item.name}
+                                </span>
+                              </span>
+                            </div>
+                            {isSelected ? (
+                              <span className="flex h-3 w-3 items-center justify-center rounded-full bg-blue-600 text-[9px] text-white">
+                                <FiCheck />
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })
+        ) : (
+          <div className="px-5 py-8 text-sm text-slate-500">No service regions available.</div>
+        )}
+      </div>
+    </div>
+  );
+
+  const permissionContent = (
+    <div className="flex flex-col gap-5 p-1">
+      <div
+        className={`mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] text-2xl shadow-[0_18px_30px_rgba(59,130,246,0.18)] ${
+          locationModalState?.mode === "error"
+            ? "bg-rose-100 text-rose-600 shadow-[0_18px_30px_rgba(244,63,94,0.18)]"
+            : "bg-blue-100 text-blue-600"
+        }`}
+      >
+        <FiMapPin />
+      </div>
+      <div className="space-y-2 text-center">
+        <h3 className="text-xl font-semibold text-textPrimary">
+          {locationModalState?.title || "Use your current location?"}
+        </h3>
+        <p className="text-sm leading-6 text-textSecondary">
+          {locationModalState?.description ||
+            "Allow location access to use My Location in shipment results. Your device will show the browser permission prompt after this step."}
+        </p>
+      </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <MyButton
+          name={
+            locationModalState?.mode === "error"
+              ? "Try again"
+              : isResolvingMyLocation
+                ? "Checking location..."
+                : "Allow location access"
+          }
+          onClick={() => {
+            if (locationModalState?.mode === "error") {
+              void openMyLocationPermission();
+              return;
+            }
+            requestMyLocation();
+          }}
+          disabled={isResolvingMyLocation}
+          iconType={AppIconType.LOCATION}
+          className="sm:flex-1"
+        />
+        <MyButton
+          name={locationModalState?.mode === "error" ? "Close" : "Not now"}
+          onClick={() => {
+            setIsPermissionPromptOpen(false);
+            setLocationModalState(null);
+          }}
+          disabled={isResolvingMyLocation}
+          variant="outlined"
+          className="sm:flex-1"
         />
       </div>
+    </div>
+  );
+
+  return (
+    <div className="relative flex h-full flex-col gap-2 overflow-y-scroll hide-scrollbar">
+      <div className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <span className={"font-bold text-2xl"}>Choose Courier Company</span>
+        <div className="relative w-full shrink-0 sm:ml-auto sm:max-w-[380px]">
+          <div className="flex flex-wrap items-stretch gap-1 rounded-[18px] border border-slate-200 bg-white p-1 shadow-[0_8px_20px_rgba(15,23,42,0.06)]">
+            <button
+              type="button"
+              onClick={() => selectSortOption("PRICE")}
+              className={`flex min-w-[88px] flex-1 items-center justify-center gap-1.5 rounded-[14px] px-2.5 py-1.5 text-[13px] font-semibold transition-all duration-200 ${
+                sortingBy === "PRICE"
+                  ? "bg-blue-500 text-white shadow-[0_6px_14px_rgba(59,130,246,0.24)]"
+                  : "text-slate-900 hover:bg-slate-50"
+              }`}
+            >
+              <FiTarget
+                className={`text-[15px] ${sortingBy === "PRICE" ? "text-white" : "text-slate-400"}`}
+              />
+              <span>Cheapest</span>
+              {sortingBy === "PRICE" ? <FiCheck className="text-sm" /> : null}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => selectSortOption("FASTEST")}
+              className={`flex min-w-[88px] flex-1 items-center justify-center gap-1.5 rounded-[14px] px-2.5 py-1.5 text-[13px] font-semibold transition-all duration-200 ${
+                sortingBy === "FASTEST"
+                  ? "bg-blue-500 text-white shadow-[0_6px_14px_rgba(59,130,246,0.24)]"
+                  : "text-slate-900 hover:bg-slate-50"
+              }`}
+            >
+              <FiZap
+                className={`text-[15px] ${
+                  sortingBy === "FASTEST" ? "text-white" : "text-slate-400"
+                }`}
+              />
+              <span>Fastest</span>
+              {sortingBy === "FASTEST" ? <FiCheck className="text-sm" /> : null}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleLocationPanel}
+              className={`flex min-w-[140px] flex-[1.05] items-center justify-center gap-1.5 rounded-[14px] px-2.5 py-1.5 text-[13px] font-semibold transition-all duration-200 ${
+                isLocationButtonActive
+                  ? "bg-blue-500 text-white shadow-[0_6px_14px_rgba(59,130,246,0.24)]"
+                  : "text-slate-900 hover:bg-slate-50"
+              }`}
+            >
+              <FiMapPin
+                className={`shrink-0 text-[15px] ${
+                  isLocationButtonActive ? "text-white" : "text-slate-400"
+                }`}
+              />
+              <span className="truncate">{locationButtonLabel}</span>
+              <FiChevronDown
+                className={`shrink-0 text-xs transition-transform duration-200 ${
+                  isServiceRegionPickerOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+          </div>
+          {isServiceRegionPickerOpen && (
+            <>
+              {!isSmScreen && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Close service region dropdown"
+                    className="fixed inset-0 z-20 cursor-default bg-transparent"
+                    onClick={() => setIsServiceRegionPickerOpen(false)}
+                  />
+                  {!isSmScreen ? pickerPanel : null}
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      {!isSmScreen && (isPermissionPromptOpen || !!locationModalState) && (
+        <MyModal
+          title={null}
+          onCancel={() => {
+            setIsPermissionPromptOpen(false);
+            setLocationModalState(null);
+          }}
+          width={480}
+        >
+          {permissionContent}
+        </MyModal>
+      )}
+
+      {isSmScreen && (
+        <>
+          <Drawer
+            open={isServiceRegionPickerOpen}
+            onClose={() => setIsServiceRegionPickerOpen(false)}
+            placement="bottom"
+            height={560}
+            title={null}
+            styles={{ body: { padding: 0 } }}
+          >
+            <div className="relative">{pickerPanel}</div>
+          </Drawer>
+          <Drawer
+            open={isPermissionPromptOpen || !!locationModalState}
+            onClose={() => {
+              setIsPermissionPromptOpen(false);
+              setLocationModalState(null);
+            }}
+            placement="bottom"
+            height={410}
+            title={null}
+            styles={{ body: { padding: 20, paddingBottom: 28 } }}
+          >
+            {permissionContent}
+          </Drawer>
+        </>
+      )}
+
       <div
         className={`flex h-full flex-col gap-2 overflow-y-scroll ${
           selectedBid ? "pb-[220px] sm:pb-6" : ""
@@ -542,10 +1282,16 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
       destinationCountry: values?.destinationCountry,
     });
     setSearch(true);
-    const sortingBy =
-      new URLSearchParams(window.location.search).get(QueryNames.SORTING_BY) || "PRICE";
+    const query = new URLSearchParams(window.location.search);
+    const sortingBy = query.get(QueryNames.SORTING_BY) || "PRICE";
+    const locationMode = query.get(QueryNames.LOCATION_MODE) || "";
+    const locationID = query.get(QueryNames.LOCATION_ID) || undefined;
+    if (sortingBy === "LOCATION" && locationMode === "my-location") {
+      return;
+    }
     await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight, {
       sortingBy,
+      locationID: sortingBy === "LOCATION" && locationMode === "manual" ? locationID : undefined,
     });
   };
   const canSearch =

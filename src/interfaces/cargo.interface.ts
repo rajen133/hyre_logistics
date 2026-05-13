@@ -60,6 +60,19 @@ export interface IDeliveryLocation extends IAuditMetadata {
   };
 }
 
+export interface IRatePriorityServiceRegionZone {
+  _id: string;
+  name: string;
+  nodeType: DeliveryLocationTypeEnum.SUB_ZONE;
+}
+
+export interface IRatePriorityServiceRegionGroup {
+  _id: string;
+  name: string;
+  nodeType: DeliveryLocationTypeEnum.REGION;
+  zones: IRatePriorityServiceRegionZone[];
+}
+
 export interface IServiceAreaVendorBlocker {
   _id: string;
   name: string;
