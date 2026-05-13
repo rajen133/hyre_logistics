@@ -263,7 +263,7 @@ const LocationSortControl = ({
           <button
             type="button"
             onClick={() => onSelectSortOption("PRICE")}
-            className={`flex min-w-[88px] flex-1 items-center justify-center gap-1.5 rounded-[14px] px-2.5 py-1.5 text-[13px] font-semibold transition-all duration-200 ${
+            className={`flex min-w-[90px] flex-1 items-center justify-center gap-1.5 rounded-[14px] px-2.5 py-2 text-[13px] font-semibold transition-all duration-200 ${
               sortingBy === "PRICE"
                 ? "bg-blue-500 text-white shadow-[0_6px_14px_rgba(59,130,246,0.24)]"
                 : "text-slate-900 hover:bg-slate-50"

@@ -715,7 +715,7 @@ function BiddingList({
 
   return (
     <div className="relative flex h-full flex-col gap-2 overflow-y-scroll hide-scrollbar">
-      <div className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex w-full flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
         <span className={"font-bold text-2xl"}>Choose Courier Company</span>
         <LocationSortControl
           sortingBy={sortingBy}
@@ -1104,22 +1104,24 @@ const VendorCard = ({
       </div>
       <div className="flex w-full flex-wrap items-start justify-between gap-3">
         <div className="flex w-full flex-wrap items-center gap-3 pl-[56px] text-xs font-semibold text-gray-600 sm:w-auto min-w-0">
-          <div className="text-xs text-gray-500 mt-1 flex items-center gap-2 min-w-0">
-            <div className="flex h-6 w-6 shrink-0 items-center justify-center">
-              {carrierLogo ? (
-                <ViewFile
-                  canPreview={false}
-                  name={[carrierLogo]}
-                  className={
-                    "flex h-6 w-6 items-center justify-center !max-h-6 !max-w-6 !min-h-6 !min-w-6 rounded-sm object-contain"
-                  }
-                />
-              ) : (
-                <CourierIcon />
-              )}
+          {carrierName && (
+            <div className="text-xs text-gray-500 mt-1 flex items-center gap-2 min-w-0">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center">
+                {carrierLogo ? (
+                  <ViewFile
+                    canPreview={false}
+                    name={[carrierLogo]}
+                    className={
+                      "flex h-6 w-6 items-center justify-center !max-h-6 !max-w-6 !min-h-6 !min-w-6 rounded-sm object-contain"
+                    }
+                  />
+                ) : (
+                  <CourierIcon />
+                )}
+              </div>
+              <span className="break-words min-w-0">{carrierName || "Carrier N/A"}</span>
             </div>
-            <span className="break-words min-w-0">{carrierName || "Carrier N/A"}</span>
-          </div>
+          )}
           {deliveryDaysLabel && (
             <div className="flex items-center gap-2 text-gray-700">
               <TransitTimeIcon />
