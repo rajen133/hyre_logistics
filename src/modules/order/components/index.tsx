@@ -6,6 +6,7 @@ import VendorAndTripDetailsComponent from "./VendorAndTripDetailsComponent";
 import RestrictedItemsDrawer from "./RestrictedItemsDrawer";
 import FITEditContainer from "./FITEditContainer";
 import FitPackageViewForm from "./FitPackageViewForm";
+import LocationSortControl from "./LocationSortControl";
 
 export * from "./Forms";
 export {
@@ -18,4 +19,5 @@ export {
   FITEditContainer,
   RestrictedItemsDrawer,
   FitPackageViewForm,
+  LocationSortControl,
 };
