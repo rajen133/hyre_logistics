@@ -27,6 +27,7 @@ import CloseCircleIcon from "./CloseCircleIcon";
 import FrontImageMobile from "./FrontImageMobile";
 import BackImageMobile from "./BackImageMobile";
 import PhoneVerificationTick from "./PhoneVerificationTick";
+import ClockCircleIcon from "./ClockCircleIcon";
 import {
   BadgeManagementIcon,
   AuditLogManagementIcon,
@@ -115,4 +116,5 @@ export {
   FrontImageMobile,
   BackImageMobile,
   PhoneVerificationTick,
+  ClockCircleIcon,
 };

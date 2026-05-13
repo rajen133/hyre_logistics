@@ -1,5 +1,12 @@
 import React, { useContext, useEffect, useRef } from "react";
-import { CloseCircleIcon, LoadingAnimation, MyButton, PageTemplate, ViewFile } from "components";
+import {
+  ClockCircleIcon,
+  CloseCircleIcon,
+  LoadingAnimation,
+  MyButton,
+  PageTemplate,
+  ViewFile,
+} from "components";
 import { PageLinks } from "constant";
 import { KycContext } from "context";
 import { useAuthorization, useQueryParams } from "hooks";
@@ -80,8 +87,8 @@ function MyKycPage() {
   const EditIcon = getIconsHandler(AppIconType.EDIT);
   const alertIcon =
     myKyc?.status === KycStatusEnum.PENDING ? (
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FAAD14] !text-white">
-        <ClockCircleOutlined />
+      <span className="flex items-center justify-center">
+        <ClockCircleIcon />
       </span>
     ) : myKyc?.status === KycStatusEnum.REJECTED ? (
       <span className="flex h-6 w-6 items-center justify-center rounded-full">
@@ -154,7 +161,7 @@ function MyKycPage() {
           <Alert
             showIcon
             icon={alertIcon}
-            className="w-full [&_.ant-alert-message]:!mb-0 [&_.ant-alert-description]:!mt-1"
+            className="w-full rounded-xl [&_.ant-alert-message]:!mb-0 [&_.ant-alert-description]:!mt-1"
             type={
               myKyc?.status === "VERIFIED"
                 ? "success"
@@ -252,12 +259,14 @@ export function KycReviewSummary({
 
   return (
     <div
-      className={`relative flex w-full max-w-[875px] flex-col rounded-2xl gap-6 border-0 bg-white px-0 py-6 shadow-[0px_12px_40px_0px_#0B1C300D] sm:border sm:border-[#D9D9D9] sm:px-6 ${
+      className={`relative flex w-full max-w-[875px] flex-col rounded-2xl gap-6 border-0 bg-white px-0 pt-1 pb-6 shadow-[0px_12px_40px_0px_#0B1C300D] sm:border sm:border-[#D9D9D9] sm:px-6 sm:py-6 ${
         showActions ? "m-0 sm:m-auto sm:min-h-[804px]" : "mx-0 sm:mx-auto"
       }`}
     >
       {showStatusBadge && (
-        <div className={`absolute right-5 top-5 px-3 py-1 text-xs rounded-full ${badgeColor}`}>
+        <div
+          className={`absolute right-0 px-3 py-1 text-xs rounded-full sm:top-5 sm:right-5 ${badgeColor}`}
+        >
           {kyc?.status || "STATUS"}
         </div>
       )}
@@ -274,7 +283,7 @@ export function KycReviewSummary({
           </div>
         )}
 
-        <div className="mt-4 flex flex-col items-center gap-3">
+        <div className="mt-12 flex flex-col items-center gap-3 sm:mt-4">
           <span className="text-sm text-black/88">Profile image</span>
           {kyc?.displayPicture ? (
             <div
