@@ -927,9 +927,10 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
   const { trackOrderFlowStarted } = useHyreAnalytics();
 
   const weight = values?.itemsCustomer?.[0]?.weight;
+  const normalizedWeight = typeof weight === "number" ? weight : Number(weight);
 
   const onSearch = async () => {
-    if (!weight || weight <= 0) return;
+    if (!Number.isFinite(normalizedWeight) || normalizedWeight <= 0) return;
     trackOrderFlowStarted({
       sourceCountry: values?.sourceCountry,
       destinationCountry: values?.destinationCountry,
@@ -942,13 +943,16 @@ function OrderDetails({ isSearched, setSearch }: { isSearched?: boolean; setSear
     if (sortingBy === "LOCATION" && locationMode === "my-location") {
       return;
     }
-    await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, weight, {
+    await getBiddingHandler(values?.sourceCountry, values?.destinationCountry, normalizedWeight, {
       sortingBy,
       locationID: sortingBy === "LOCATION" && locationMode === "manual" ? locationID : undefined,
     });
   };
   const canSearch =
-    values?.itemsCustomer?.length > 0 && values?.itemsCustomer?.[0]?.description && weight;
+    values?.itemsCustomer?.length > 0 &&
+    values?.itemsCustomer?.[0]?.description &&
+    Number.isFinite(normalizedWeight) &&
+    normalizedWeight > 0;
 
   return (
     <div className={"flex flex-col gap-4"}>
