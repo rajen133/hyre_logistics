@@ -546,7 +546,7 @@ function PhoneOtpConfirmationDialog({
               <button
                 type="button"
                 onClick={isSubmitting ? undefined : onEditNumber}
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-[#CBD5E1] bg-white px-5 text-sm font-semibold text-[#0F172A] transition hover:border-[#94A3B8] hover:bg-[#F8FAFC]"
+                className="inline-flex h-8 items-center justify-center rounded-2xl border border-[#CBD5E1] bg-white px-5 py-4 text-sm font-semibold text-[#0F172A] transition hover:border-[#94A3B8] hover:bg-[#F8FAFC]"
               >
                 Edit number
               </button>
@@ -557,7 +557,7 @@ function PhoneOtpConfirmationDialog({
                   void handleConfirm();
                 }}
                 disabled={isSubmitting}
-                className={`inline-flex min-h-12 min-w-[156px] items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold text-white shadow-[0px_12px_30px_0px_#0F172A33] transition ${
+                className={`inline-flex h-8 min-w-[156px] items-center justify-center gap-2 rounded-2xl px-5 py-4 text-sm font-semibold text-white shadow-[0px_12px_30px_0px_#0F172A33] transition ${
                   isSubmitting
                     ? "cursor-wait bg-[#1E293B]/70"
                     : "bg-[#0F172A] hover:-translate-y-0.5 hover:bg-black"
