@@ -464,7 +464,7 @@ function PhoneOtpConfirmationDialog({
 
       <div
         className={`absolute inset-x-0 flex justify-center px-3 pointer-events-none ${
-          isSmScreen ? "bottom-0 pb-0" : "top-1/2 -translate-y-1/2 sm:px-4"
+          isSmScreen ? "inset-y-0 items-center" : "top-1/2 -translate-y-1/2 sm:px-4"
         }`}
       >
         <div
