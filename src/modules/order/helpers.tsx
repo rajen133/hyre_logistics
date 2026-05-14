@@ -99,12 +99,7 @@ export const OrderFormik = {
       deliveryType: yup.string().required(" "),
       sourceCountry: yup.string().required(" "),
       destinationCountry: yup.string().required(" "),
-      pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema, options) => {
-        if (isSelfDrop) {
-          return schema;
-        }
-        return schema.required(" ");
-      }),
+      pickupTimeSlot: yup.string(),
       itemsCustomer: yup.array().of(
         yup.object().shape({
           description: yup?.string().required(" "),

@@ -352,6 +352,10 @@ function MyInput({
               if (e.ctrlKey || e.metaKey) return;
               if (ALLOWED_KEYS.includes(e.key)) return;
               if (/^[0-9]$/.test(e.key)) return;
+              if (e.key === "+" && props?.allowPhoneCountryPrefix === false) {
+                e.preventDefault();
+                return;
+              }
               if (
                 e.key === "+" &&
                 (e.target as HTMLInputElement).selectionStart === 0 &&
@@ -361,8 +365,12 @@ function MyInput({
               e.preventDefault();
             }}
             onChange={(e) => {
-              let cleaned = e.target.value.replace(/[^0-9+]/g, "");
-              if (cleaned.includes("+")) {
+              const allowPhoneCountryPrefix = props?.allowPhoneCountryPrefix !== false;
+              let cleaned = e.target.value.replace(
+                allowPhoneCountryPrefix ? /[^0-9+]/g : /[^0-9]/g,
+                ""
+              );
+              if (allowPhoneCountryPrefix && cleaned.includes("+")) {
                 cleaned = "+" + cleaned.replace(/\+/g, "");
               }
               const digits = cleaned.replace(/[^0-9]/g, "");

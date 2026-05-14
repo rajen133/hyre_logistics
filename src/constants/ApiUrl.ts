@@ -206,6 +206,7 @@ export default {
     get_bidList: (srcCountry: string, destCountry: string, weight: number) =>
       `/api/v1/package/bid-list/${srcCountry}/${destCountry}/${weight}`,
     post_requestOrder: `/api/v1/package/`,
+    get_phoneSuggestions: `/api/v1/package/phone-suggestions`,
     get_calculateCourierRate: `/api/v1/courier-rate/calculate-courier-rate`,
   },
   activity: {

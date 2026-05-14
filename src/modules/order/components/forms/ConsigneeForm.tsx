@@ -68,6 +68,7 @@ export function ConsigneeForm({ country }: { country?: CountryType }) {
           name={`consignee.phone`}
           isRequired
           phoneCountry={country}
+          allowPhoneCountryPrefix={false}
           inputType={"phone"}
           placeholder={"Enter phone"}
           label={"Phone"}
@@ -87,6 +88,7 @@ export function ConsigneeForm({ country }: { country?: CountryType }) {
             <MyInput
               inputType={"phone"}
               phoneCountry={country}
+              allowPhoneCountryPrefix={false}
               name={`consignee.secondaryPhone`}
               placeholder={"Enter secondary phone"}
             />

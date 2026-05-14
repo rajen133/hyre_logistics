@@ -27,8 +27,10 @@ import {
   DeliveryDescriptionField,
   ManageConsigneeDetails,
   PickupDetailsForm,
+  ShipperPhoneSuggestions,
   SourceDestinationCountryForm,
   RestrictedItemsDrawer,
+  usePhoneSuggestions,
 } from "../components";
 import { commaSeparator, getAddressHandler } from "utils";
 import { OrderContext, useAppContext } from "context";
@@ -378,8 +380,11 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
     trackShipperFilled,
     trackShipperFilledStarted,
   } = useHyreAnalytics();
+  const { currentRole } = useAuthorization();
   const [openCheckout, setCheckout] = useState(false);
   const [openReceiver, setReceiver] = useState(false);
+  const isUser = currentRole === UserType.USER;
+  const { preload } = usePhoneSuggestions({ enabled: isUser, autoFetch: false });
   const hasTrackedConsigneeStartRef = useRef(false);
   const hasTrackedShipperStartRef = useRef(false);
   const filledReceiverDetails = ConsigneeValidationSchema.isValidSync(
@@ -388,13 +393,16 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
   );
   const canContinue = !errors?.itemsCustomer || errors?.itemsCustomer?.length == 0;
 
-  const openCheckoutModal = () => {
+  const openCheckoutModal = async () => {
     if (!hasTrackedShipperStartRef.current) {
       trackShipperFilledStarted({
         sourceCountry: values?.sourceCountry,
         destinationCountry: values?.destinationCountry,
       });
       hasTrackedShipperStartRef.current = true;
+    }
+    if (isUser) {
+      await preload({ forceRefresh: true });
     }
     setCheckout(true);
   };
@@ -414,7 +422,14 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
     <>
       <MyButton
         disabled={!canContinue}
-        onClick={() => (filledReceiverDetails ? openCheckoutModal() : openReceiverModal())}
+        onClick={() => {
+          if (filledReceiverDetails) {
+            void openCheckoutModal();
+            return;
+          }
+
+          openReceiverModal();
+        }}
         name="Continue"
         color="default"
       />
@@ -431,9 +446,16 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
                 isRequired
                 inputType={"phone"}
                 name={"shipper.phone"}
+                phoneCountry={values?.sourceCountry}
+                allowPhoneCountryPrefix={false}
                 label={"Phone number"}
                 placeholder={"Phone number"}
               />{" "}
+              <ShipperPhoneSuggestions
+                country={values?.sourceCountry}
+                enabled={isUser}
+                showSkeletonWhileLoading
+              />
               <MyInput
                 isRequired
                 name={"shipper.address"}
@@ -472,7 +494,7 @@ function RequestCheckoutModal({ destinationCountry }: { destinationCountry: Coun
                   destinationCountry: values?.destinationCountry,
                 });
                 setReceiver(false);
-                openCheckoutModal();
+                void openCheckoutModal();
               }}
             />
           </div>

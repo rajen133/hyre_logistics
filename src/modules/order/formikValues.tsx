@@ -1,4 +1,5 @@
 import {
+  CountryType,
   IConsignee,
   IOrderItems,
   IPackageCharge,
@@ -12,11 +13,26 @@ import moment from "moment/moment";
 import * as yup from "yup";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_DIGITS_REGEX = /^[0-9]+$/;
+const NEPALI_MOBILE_REGEX = /^(97|98)\d{8}$/;
+const MIN_PHONE_LENGTH = 7;
+const MAX_PHONE_LENGTH = 15;
 
 const optionalEmailValidation = yup
   .string()
   .trim()
   .test("strict-email", " ", (value) => !value || EMAIL_REGEX.test(value));
+
+const isValidGenericPhoneNumber = (value?: string) =>
+  Boolean(
+    value &&
+      PHONE_DIGITS_REGEX.test(value) &&
+      value.length >= MIN_PHONE_LENGTH &&
+      value.length <= MAX_PHONE_LENGTH
+  );
+
+const isValidNepaliMobileNumber = (value?: string) =>
+  Boolean(value && NEPALI_MOBILE_REGEX.test(value));
 
 export const AssignRiderValues = (values?: Partial<IPickupAgent>) => ({
   name: values?.name,
@@ -110,17 +126,32 @@ export const InvoiceValues = (values?: Partial<IPackageInvoice>) => ({
 const phoneValidation = yup
   .string()
   .required(" ")
-  .test("phone-valid", "Enter a valid phone number (7–15 digits)", (value) => {
-    if (!value) return false;
-    if (!/^\+?[0-9]+$/.test(value)) return false;
-    const digits = value.replace(/[^0-9]/g, "");
-    return digits.length >= 7 && digits.length <= 15;
+  .test("phone-valid", "Enter a valid phone number without the country code", (value) => {
+    return isValidGenericPhoneNumber(value);
   });
+
+const getRootOrderValues = (context: yup.TestContext) => {
+  const lastAncestor = context.from?.[context.from.length - 1];
+  return (lastAncestor?.value || {}) as Partial<IUserPackageOrderPayload>;
+};
 
 export const ShipperValidationSchema = yup.object().shape({
   shipper: yup.object().shape({
     name: yup?.string().required(" "),
-    phone: phoneValidation,
+    phone: phoneValidation.test(
+      "nepal-shipper-phone",
+      "Enter a valid Nepali mobile number starting with 97 or 98",
+      function (value) {
+        if (!value) return false;
+
+        const rootValues = getRootOrderValues(this);
+        if (rootValues?.sourceCountry !== CountryType.NEPAL) {
+          return true;
+        }
+
+        return isValidNepaliMobileNumber(value);
+      }
+    ),
     address: yup?.string().required(" "),
     email: optionalEmailValidation,
   }),
@@ -177,11 +208,6 @@ export const ItemValidationSchema = yup.object().shape({
 
 export const PickupDetailsValidationSchema = yup.object().shape({
   isSelfDrop: yup.boolean(),
-  pickupTimeSlot: yup.string().when("isSelfDrop", ([isSelfDrop], schema) => {
-    if (isSelfDrop) {
-      return schema;
-    }
-    return schema.required(" ");
-  }),
+  pickupTimeSlot: yup.string(),
   itemsCustomer: yup.array().of(ItemValidationSchema),
 });
