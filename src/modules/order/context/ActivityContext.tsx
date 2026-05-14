@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useCallback, useMemo } from "react";
 import { ICallbackFunction, IContext, IPaginateData, IActivity, IGetApiQuery } from "interfaces";
 import { useContextData } from "hooks";
 import { ApiUrl } from "constant";
@@ -47,15 +47,18 @@ export default function ContextProvider({ children }) {
     deleteHandler,
   } = useContextData();
 
-  const Handlers = {
-    async getListHandler(query: IGetApiQuery) {
+  const getActivityListHandler = useCallback(
+    async (query: IGetApiQuery) => {
       return getListHandler(ApiUrl.activity.get_list, {
         ...query,
         havePagination: true,
       });
     },
+    [getListHandler]
+  );
 
-    async getDetailsHandler(id: string) {
+  const getActivityDetailsHandler = useCallback(
+    async (id: string) => {
       return getDetailsHandler(
         ApiUrl.activity.get_details(id),
         undefined,
@@ -68,9 +71,15 @@ export default function ContextProvider({ children }) {
             );
             if (detailsIndex === -1) return;
             tempData[detailsIndex].courier.order.status = res?.courier?.order?.status;
-            setLists((e: any) => {
-              e.docs = tempData;
-              return e;
+            setLists((prev: any) => {
+              if (!prev) {
+                return prev;
+              }
+
+              return {
+                ...prev,
+                docs: tempData,
+              };
             });
           },
         },
@@ -79,47 +88,87 @@ export default function ContextProvider({ children }) {
         }
       );
     },
-    async applyCouponHandler(activityId: string, couponCode: string, cb: ICallbackFunction) {
+    [getDetailsHandler, lists?.docs, setLists]
+  );
+
+  const applyCouponHandler = useCallback(
+    async (activityId: string, couponCode: string, cb: ICallbackFunction) => {
       return editHandler(ApiUrl.activity.put_applyCoupon(activityId, couponCode), undefined, cb);
     },
-    async revokeCouponHandler(activityId: string, cb: ICallbackFunction) {
+    [editHandler]
+  );
+
+  const revokeCouponHandler = useCallback(
+    async (activityId: string, cb: ICallbackFunction) => {
       return deleteHandler(ApiUrl.activity.delete_revokeCoupon(activityId), cb);
     },
-    async editTimelineHandler(
-      activityId: string,
-      timelineId: string,
-      payload: any,
-      cb: ICallbackFunction
-    ) {
+    [deleteHandler]
+  );
+
+  const editActivityTimelineHandler = useCallback(
+    async (activityId: string, timelineId: string, payload: any, cb: ICallbackFunction) => {
       return editHandler(ApiUrl.activity.put_timeline(activityId, timelineId), payload, cb);
     },
-    async rollbackTimelineHandler(packageID: string, cb: ICallbackFunction) {
+    [editHandler]
+  );
+
+  const rollbackTimelineHandler = useCallback(
+    async (packageID: string, cb: ICallbackFunction) => {
       return saveHandler(ApiUrl.activity.post_rollback(packageID), undefined, cb);
     },
-    async editHandler(payload: any, cb: ICallbackFunction) {
+    [saveHandler]
+  );
+
+  const editActivityHandler = useCallback(
+    async (payload: any, cb: ICallbackFunction) => {
       if (payload?._id) {
         return editHandler(ApiUrl.courierRate.put_update, payload, cb);
       } else {
         return saveHandler(ApiUrl.courierRate.post_save, payload, cb);
       }
     },
+    [editHandler, saveHandler]
+  );
 
-    async deleteHandler(id: string, cb: ICallbackFunction) {
+  const deleteActivityHandler = useCallback(
+    async (id: string, cb: ICallbackFunction) => {
       return deleteHandler(ApiUrl.courierRate.delete_remove(id), cb);
     },
-  };
-  return (
-    <ActivityContext.Provider
-      value={{
-        isDetailsLoading,
-        isLoading,
-        lists,
-        details,
-        currentPage,
-        ...Handlers,
-      }}
-    >
-      {children}
-    </ActivityContext.Provider>
+    [deleteHandler]
   );
+
+  const value = useMemo(
+    () => ({
+      isDetailsLoading,
+      isLoading,
+      lists,
+      details,
+      currentPage,
+      getListHandler: getActivityListHandler,
+      getDetailsHandler: getActivityDetailsHandler,
+      applyCouponHandler,
+      revokeCouponHandler,
+      editTimelineHandler: editActivityTimelineHandler,
+      rollbackTimelineHandler,
+      editHandler: editActivityHandler,
+      deleteHandler: deleteActivityHandler,
+    }),
+    [
+      applyCouponHandler,
+      currentPage,
+      deleteActivityHandler,
+      details,
+      editActivityHandler,
+      editActivityTimelineHandler,
+      getActivityDetailsHandler,
+      getActivityListHandler,
+      isDetailsLoading,
+      isLoading,
+      lists,
+      revokeCouponHandler,
+      rollbackTimelineHandler,
+    ]
+  );
+
+  return <ActivityContext.Provider value={value}>{children}</ActivityContext.Provider>;
 }

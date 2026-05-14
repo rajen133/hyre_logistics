@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useMemo, useState } from "react";
 import { IOptionContext } from "./context.interface";
 import { Api } from "services";
 import { ApiUrl } from "constant";
-import { DeliveryLocationTypeEnum } from "interfaces";
+import { CouponStatusEnum, DeliveryLocationTypeEnum } from "interfaces";
 
 export const OptionContext = createContext<IOptionContext>({
   optionObject: {
@@ -107,6 +107,46 @@ export default function OptionContextProvider({ children }) {
     [getApi]
   );
 
+  const getCouponOptions = useCallback(
+    async (filters?: {
+      toggleStatus?: "on" | "off";
+      page?: number;
+      pageSize?: number;
+      status?: CouponStatusEnum;
+    }) => {
+      try {
+        const params = new URLSearchParams();
+        if (filters?.toggleStatus) {
+          params.set("toggleStatus", filters.toggleStatus);
+        }
+        if (filters?.page) {
+          params.set("page", String(filters.page));
+        }
+        if (filters?.pageSize) {
+          params.set("pageSize", String(filters.pageSize));
+        }
+        if (filters?.status) {
+          params.set("status", filters.status);
+        }
+        const queryString = params.toString();
+        const res = await getApi(
+          queryString ? `${ApiUrl.coupon.get_lists}?${queryString}` : ApiUrl.coupon.get_lists
+        );
+        const lists = res?.data?.docs || res?.data || [];
+        setCoupons(lists);
+
+        const object = {};
+        lists?.forEach((e) => {
+          object[e?._id] = e;
+        });
+        setCouponObject(object);
+      } catch (err) {
+      } finally {
+      }
+    },
+    [getApi]
+  );
+
   // Handlers
   const handlers = {
     async getDeliveryPartnerOptions() {
@@ -148,21 +188,7 @@ export default function OptionContextProvider({ children }) {
       } finally {
       }
     },
-    async getCouponOptions() {
-      try {
-        const res = await getApi(ApiUrl.coupon.get_lists);
-        const lists = res?.data?.docs;
-        setCoupons(lists);
-
-        const object = {};
-        lists?.forEach((e) => {
-          object[e?._id] = e;
-        });
-        setCouponObject(object);
-      } catch (err) {
-      } finally {
-      }
-    },
+    getCouponOptions,
     async getVendorOptions() {
       try {
         const res = await getApi(ApiUrl.vendor.get_lists);

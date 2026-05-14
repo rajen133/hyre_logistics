@@ -5,8 +5,9 @@ import {
   IPackageInvoice,
   IShipper,
 } from "./orders.interface";
+import { CarrierInterface } from "./carrier.interface";
 import { IConsignee, IUser } from "./user.interface";
-import { IDeliveryType, IVendor } from "./cargo.interface";
+import { ICourierRate, IDeliveryType, IVendor } from "./cargo.interface";
 import { CountryType, PackageStatusEnum, MediaTypeEnum } from "./enum.interface";
 import { FITTab } from "constant";
 
@@ -34,6 +35,13 @@ export interface IPickupAgent {
 export interface IOrder {
   _id: string;
   activity: string;
+  rateID?:
+    | string
+    | (Partial<ICourierRate> & {
+        _id?: string;
+        carrierId?: string | CarrierInterface | null;
+        deliveryType?: string | IDeliveryType | null;
+      });
   pickupTimeSlot?: string;
   shipper: Partial<IShipper>;
   consignee: IConsignee;
@@ -81,7 +89,7 @@ export interface IOrder {
   forwardingNumber?: string;
   forwardingLink?: string;
   serviceProvider?: string; // like DHL - DHL EXPRESS-EX LHR
-  carrier?: string;
+  carrier?: string | CarrierInterface;
 }
 
 export interface IActivity {

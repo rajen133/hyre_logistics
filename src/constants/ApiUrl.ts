@@ -176,10 +176,13 @@ export default {
   },
   ratePriority: {
     get_lists: "/api/v1/rate-priority",
+    get_summary: "/api/v1/rate-priority/summary",
     get_details: "/api/v1/rate-priority/detail",
     get_destinations: "/api/v1/rate-priority/destinations",
+    get_serviceRegions: "/api/v1/rate-priority/service-regions",
     get_eligibleVendors: "/api/v1/rate-priority/eligible-vendors",
     put_save: "/api/v1/rate-priority",
+    delete_remove: (id: string) => `/api/v1/rate-priority/delete/${id}`,
   },
   restrictedGroup: {
     post_save: "/api/v1/restricted/groups",
@@ -263,6 +266,7 @@ export default {
     get_list: `/api/v1/package/`,
     get_homeActive: `/api/v1/package/home-active`,
     get_wayBillDetails: (id: string) => `/api/v1/package/track/${id}`,
+    get_eligibleCourierRates: `/api/v1/package/eligible-courier-rates`,
     get_deliveryType: `/api/v1/delivery-type`,
     get_fitDeliveryType: `/api/v1/delivery-type/fit`,
     get_courierCountry: `/api/v1/courier-rate/countries`,

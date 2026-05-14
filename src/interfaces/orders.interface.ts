@@ -71,6 +71,7 @@ export interface IUserPackageOrderPayload
   > {
   vendor?: string;
   weight?: number;
+  rateID?: string;
   deliveryType: string;
   copyPackageToInvoice?: boolean; // copy value of invoice to package;
 }
@@ -93,6 +94,22 @@ export interface IBidding {
   minCharge: number;
   estimatedDeliveryTimeMin?: number;
   estimatedDeliveryTimeMax?: number;
+}
+
+export interface IOrderCourierRateOption {
+  courierRateId: string;
+  vendor: string;
+  sourceCountry: CountryType;
+  destinationCountry: CountryType;
+  deliveryType: IDeliveryType;
+  carrier?: CarrierInterface | null;
+  rateSlab: ICourierRateCharge;
+  baseCharge: number;
+  freightCharge: number;
+  totalCharge: number;
+  estimatedDeliveryTimeMin?: number;
+  estimatedDeliveryTimeMax?: number;
+  perPackageMaxWeight: number;
 }
 
 export interface IUniversalOrderPayment {

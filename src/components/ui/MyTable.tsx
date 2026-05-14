@@ -7,6 +7,7 @@ interface IProps {
   columns: ITableColumns<any>[];
   data: any[];
   virtual?: boolean;
+  scrollY?: number;
   isLoading?: boolean;
   hideHeader?: boolean;
   showSerialNumber?: boolean;
@@ -24,6 +25,7 @@ function MyTable({
   columns,
   data,
   virtual,
+  scrollY,
   isLoading,
   onRowClickHandler,
   hideHeader,
@@ -53,13 +55,22 @@ function MyTable({
         <Table
           virtual={virtual}
           rowHoverable
-          rowClassName={() => "group"}
+          rowClassName={() =>
+            onRowClickHandler ? "group cursor-pointer transition-colors hover:bg-gray-50" : "group"
+          }
           onRow={(data, index) => {
             return {
               onClick: () => onRowClick(data, index),
             };
           }}
-          scroll={virtual ? { x: "max-content", y: 400 } : undefined}
+          scroll={
+            virtual || scrollY
+              ? {
+                  x: "max-content",
+                  y: scrollY || 400,
+                }
+              : undefined
+          }
           showHeader={!hideHeader}
           loading={isLoading}
           columns={columnsWithSerialNumber}

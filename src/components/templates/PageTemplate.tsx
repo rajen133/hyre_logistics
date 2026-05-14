@@ -16,6 +16,7 @@ interface IProps {
   showNav?: boolean;
   isMobileView?: boolean;
   transparentPage?: boolean;
+  contentScrollable?: boolean;
 }
 function PageTemplate({
   titleInlineChildren,
@@ -28,6 +29,7 @@ function PageTemplate({
   backLink,
   transparentPage,
   breadcrumb,
+  contentScrollable = true,
 }: IProps) {
   const navigate = useNavigate();
   const BackIcon = getIconsHandler(AppIconType.BACK);
@@ -80,7 +82,7 @@ function PageTemplate({
             titleExtra ||
             titleRightChildren ||
             haveActiveInactiveSwitch) && (
-            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="flex min-w-0 flex-1 flex-col gap-3">
                 {titleInlineChildren && <div className="min-w-0">{titleInlineChildren}</div>}
                 {titleExtra && (
@@ -90,7 +92,7 @@ function PageTemplate({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 xl:flex-none xl:justify-end">
+              <div className="flex flex-wrap items-center gap-3 md:flex-none md:justify-end">
                 {haveActiveInactiveSwitch && <ActiveInactiveSwitchComponent />}
                 {titleRightChildren}
               </div>
@@ -98,7 +100,13 @@ function PageTemplate({
           )}
         </div>
       )}
-      <div className={`h-full min-h-0 overflow-y-auto sm:pb-0 pb-2 hide-scrollbar`}>{children}</div>
+      <div
+        className={`h-full min-h-0 ${
+          contentScrollable ? "overflow-y-auto sm:pb-0 pb-2 hide-scrollbar" : "overflow-hidden"
+        }`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
