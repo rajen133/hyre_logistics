@@ -15,6 +15,10 @@ import {
   ShipperValidationSchema,
   ShipperValues,
 } from "../formikValues";
+import { useAuthorization } from "hooks";
+import { useParams, useSearchParams } from "react-router-dom";
+import { QueryNames, ParamsNames } from "interfaces";
+import { ActivityContext } from "../context";
 
 interface IProps {
   editType: "pickupDetails" | "consignee" | "shipper" | "vendorPackages" | "pickupAgent";
@@ -22,8 +26,13 @@ interface IProps {
 }
 function PackageEditComponent({ details, editType }: IProps) {
   const [isOpen, setOpen] = useState(false);
-  const { editHandler, getDetailsHandler } = useContext(OrderContext);
+  const { editHandler, getDetailsHandler: getOrderDetailsHandler } = useContext(OrderContext);
+  const { getDetailsHandler: getActivityDetailsHandler } = useContext(ActivityContext);
   const { isAuthenticated } = useAppContext();
+  const { isUser } = useAuthorization();
+  const params = useParams<ParamsNames>();
+  const [query] = useSearchParams();
+  const detailsId = params?.ID || query?.get(QueryNames.ID);
   const {
     isConsigneeEditable,
     isShipperEditable,
@@ -83,7 +92,11 @@ function PackageEditComponent({ details, editType }: IProps) {
   const onSubmit = async (values: any) => {
     await editHandler(values, {
       onSuccess: async () => {
-        await getDetailsHandler(values?._id);
+        if (isUser && detailsId) {
+          await getActivityDetailsHandler(detailsId);
+        } else {
+          await getOrderDetailsHandler(details?._id);
+        }
         setOpen(false);
       },
     });
@@ -102,6 +115,7 @@ function PackageEditComponent({ details, editType }: IProps) {
       {isOpen && (
         <MyModal onCancel={() => setOpen(false)} title={title}>
           <Formik
+            enableReinitialize
             validationSchema={validationSchema}
             initialValues={{
               _id: details?._id,
