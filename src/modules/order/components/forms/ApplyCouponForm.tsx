@@ -1,8 +1,14 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { Form, Formik } from "formik";
 
 import { MyButton, MyInput } from "components";
-import { AppIconType, CouponDiscountTypeEnum, IOrder, PackageStatusEnum } from "interfaces";
+import {
+  AppIconType,
+  CouponDiscountTypeEnum,
+  CouponStatusEnum,
+  IOrder,
+  PackageStatusEnum,
+} from "interfaces";
 import { OptionContext } from "context";
 import { useAuthorization } from "hooks";
 import { getIconsHandler } from "utils";
@@ -24,6 +30,7 @@ export const ApplyCouponForm = ({
   const DiscountIcon = getIconsHandler(AppIconType.DISCOUNT);
   const CloseIcon = getIconsHandler(AppIconType.CLOSE);
   const {
+    handlers: { getCouponOptions },
     options: { coupons },
   } = useContext(OptionContext);
   const activityContext = useContext(ActivityContext);
@@ -45,6 +52,16 @@ export const ApplyCouponForm = ({
       },
     });
   };
+
+  useEffect(() => {
+    if (!isUser) return;
+    void getCouponOptions({
+      toggleStatus: "on",
+      status: CouponStatusEnum.ACTIVE,
+      page: 1,
+      pageSize: 100,
+    });
+  }, [getCouponOptions, isUser]);
 
   if (details?.payment?.appliedCouponId?.code) {
     return (

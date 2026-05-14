@@ -6,6 +6,13 @@ export enum CouponDiscountTypeEnum {
   FLAT = "FLAT",
   PERCENTAGE = "PERCENTAGE",
 }
+
+export enum CouponStatusEnum {
+  ACTIVE = "active",
+  ARCHIVED = "archived",
+  EXPIRED = "expired",
+}
+
 export interface ICoupon extends IAuditMetadata {
   _id: string;
   title: string;
@@ -34,6 +41,7 @@ export interface ICoupon extends IAuditMetadata {
     onlyOnFirstOrder: boolean; // only applicable if the customer applied for the first order
   };
   isExpired: boolean;
+  status: CouponStatusEnum;
 }
 
 export type ICarrier = {
