@@ -1,13 +1,12 @@
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { getIconsHandler } from "utils";
 import { AppIconType, IOrder } from "interfaces";
-import {
-  AddressLabelReport,
-  BarcodeLabelReport,
-  BoxLabelReport,
-  InvoiceReport,
-  WayBillReport,
-} from "../../reports";
+
+const AddressLabelReport = lazy(() => import("../../reports/AddressLabelReport"));
+const BarcodeLabelReport = lazy(() => import("../../reports/BarcodeLabelReport"));
+const BoxLabelReport = lazy(() => import("../../reports/BoxLabelReport"));
+const InvoiceReport = lazy(() => import("../../reports/InvoiceReport"));
+const WayBillReport = lazy(() => import("../../reports/WayBillReport"));
 
 type ReportsCardsProps = {
   details: IOrder;
@@ -93,15 +92,17 @@ const ReportsCards = ({ details }: ReportsCardsProps) => {
           })}
         </div>
       </div>
-      {showInvoice && <InvoiceReport order={details} onClose={() => setInvoice(false)} />}
-      {showWaybill && <WayBillReport order={details} onClose={() => setWaybill(false)} />}
-      {showBoxLabel && <BoxLabelReport order={details} onClose={() => setBoxLabel(false)} />}
-      {showAddressLabel && (
-        <AddressLabelReport order={details} onClose={() => setAddressLabel(false)} />
-      )}
-      {showBarcodeLabel && (
-        <BarcodeLabelReport order={details} onClose={() => setBarcodeLabel(false)} />
-      )}
+      <Suspense fallback={null}>
+        {showInvoice && <InvoiceReport order={details} onClose={() => setInvoice(false)} />}
+        {showWaybill && <WayBillReport order={details} onClose={() => setWaybill(false)} />}
+        {showBoxLabel && <BoxLabelReport order={details} onClose={() => setBoxLabel(false)} />}
+        {showAddressLabel && (
+          <AddressLabelReport order={details} onClose={() => setAddressLabel(false)} />
+        )}
+        {showBarcodeLabel && (
+          <BarcodeLabelReport order={details} onClose={() => setBarcodeLabel(false)} />
+        )}
+      </Suspense>
     </>
   );
 };

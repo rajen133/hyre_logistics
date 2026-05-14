@@ -1,7 +1,9 @@
 import { defineConfig } from "vite";
 import * as path from "node:path";
-import react from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react-swc";
 import { VitePWA } from "vite-plugin-pwa";
+
+const HEAVY_ASSET_LIMIT = 768 * 1024;
 
 export default defineConfig({
   server: {
@@ -10,19 +12,7 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 2000,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          react: ["react", "react-dom", "react-router", "react-router-dom"],
-          antd: ["antd", "@ant-design/icons"],
-          motion: ["framer-motion", "motion"],
-          documents: ["exceljs", "html2canvas"],
-          dates: ["dayjs", "moment"],
-          monitoring: ["@sentry/react"],
-          utilities: ["axios", "formik", "yup", "query-string", "dot-object"],
-        },
-      },
-    },
+    reportCompressedSize: false,
   },
   plugins: [
     react(),
@@ -30,23 +20,45 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: "auto",
       workbox: {
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: HEAVY_ASSET_LIMIT,
+        globPatterns: ["**/*.{html,css,png,svg,jpg,jpeg,webp,webmanifest,ico}"],
+        globIgnores: ["**/assets/editor-grapes-*.css"],
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallback: null as unknown as string,
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.mode === "navigate",
             handler: "NetworkOnly",
           },
+          {
+            urlPattern: ({ request, sameOrigin }) =>
+              sameOrigin &&
+              (request.destination === "script" ||
+                request.destination === "style" ||
+                request.destination === "image" ||
+                request.destination === "font"),
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "hyre-static-assets",
+              expiration: {
+                maxEntries: 80,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
         ],
       },
       manifest: {
+        id: "/",
         name: "Hyre – Send Love, Not Just Packages",
         short_name: "Hyre",
         start_url: "/",
+        scope: "/",
         display: "standalone",
         background_color: "#ffffff",
         theme_color: "#ffffff",
