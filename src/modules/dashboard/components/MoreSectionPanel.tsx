@@ -5,7 +5,7 @@ import { MoreSection, MoreSectionItem } from "../constants/morePage";
 
 type Props = {
   section: MoreSection;
-  onItemClick: (item: MoreSectionItem) => void;
+  onItemClick: (item: MoreSectionItem, sectionKey: MoreSection["key"]) => void;
 };
 
 function MoreSectionPanel({ section, onItemClick }: Props) {
@@ -37,7 +37,7 @@ function MoreSectionPanel({ section, onItemClick }: Props) {
           <button
             key={item.label}
             type="button"
-            onClick={() => onItemClick(item)}
+            onClick={() => onItemClick(item, section.key)}
             disabled={item.disabled}
             className={`flex min-h-[64px] items-center justify-between rounded-[16px] border px-[14px] py-[14px] text-left shadow-[0px_12px_30px_rgba(15,23,42,0.04)] transition-all ${
               item.disabled

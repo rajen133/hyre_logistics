@@ -19,7 +19,7 @@ import {
   PAGE_SIZE_OPTIONS,
 } from "constant";
 import { ICourierRate, ITableColumns, QueryNames } from "interfaces";
-import { usePaginationQuery } from "hooks";
+import { usePaginationQuery, useQueryParams } from "hooks";
 import { getVendorOptions } from "utils";
 import { useLocation, useSearchParams } from "react-router-dom";
 import {
@@ -113,6 +113,8 @@ const getDueDaysLabel = (validUntil?: string | null) => {
 
 function CourierRateValidityAlertPage() {
   const location = useLocation();
+  const { getResponsiveBackLink } = useQueryParams();
+
   const [searchParams, setSearchParams] = useSearchParams();
   const { isLoading, lists, getListHandler, editHandler, toggleVisibility, deleteHandler } =
     useContext(CourierRateContext);
@@ -426,10 +428,7 @@ function CourierRateValidityAlertPage() {
   ];
 
   return (
-    <PageTemplate
-      backLink={`${PageLinks.vendor.courierRate}${location.search}`}
-      title="Validity Alert"
-    >
+    <PageTemplate backLink={getResponsiveBackLink()} title="Validity Alert">
       <div className="flex h-full min-h-0 flex-col gap-4">
         <MyTab
           activeTab={activeTab}
