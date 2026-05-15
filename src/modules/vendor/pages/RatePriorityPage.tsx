@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Cascader, Dropdown, Empty, Modal, Select, Tooltip, message } from "antd";
 import type { CascaderProps, MenuProps } from "antd";
 import { Reorder } from "framer-motion";
-import { FiAlertTriangle, FiMapPin, FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
+import { FiAlertTriangle, FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import { MyButton, MyTable, PageTemplate, ViewFile } from "components";
 import { ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
@@ -30,8 +30,6 @@ type LocationCascaderOption = {
   value: string;
   children?: LocationCascaderOption[];
 };
-
-const MY_LOCATION_CASCADER_VALUE = "__my_location__";
 
 type PriorityVendor = Pick<
   IVendor,
@@ -97,10 +95,7 @@ function RatePriorityPage() {
     [deliveryLocations]
   );
   const filteredLocationOptions = useMemo(
-    () =>
-      addMyLocationOption(
-        filterLocationOptionsByLeafIds(locationOptions, new Set(availableServiceRegionIds))
-      ),
+    () => filterLocationOptionsByLeafIds(locationOptions, new Set(availableServiceRegionIds)),
     [availableServiceRegionIds, locationOptions]
   );
   const selectedVendorIds = useMemo(
@@ -394,7 +389,7 @@ function RatePriorityPage() {
   const handleServiceAreaChange = (value: string[]) => {
     const nextPath = Array.isArray(value) ? value.map((item) => String(item)) : [];
     const nextValue = nextPath[nextPath.length - 1] || "";
-    const nextServiceAreaId = nextValue === MY_LOCATION_CASCADER_VALUE ? "" : nextValue;
+    const nextServiceAreaId = nextValue;
     setEligibleVendors([]);
     setSelectedVendors([]);
     setActivePriority(null);
@@ -908,19 +903,6 @@ const buildLocationOptions = (locations: IDeliveryLocation[]): CascaderProps["op
     })
     .filter(Boolean) as CascaderProps["options"];
 };
-
-const addMyLocationOption = (options: CascaderProps["options"]): CascaderProps["options"] => [
-  {
-    label: (
-      <span className="inline-flex items-center gap-2">
-        <FiMapPin className="text-blue-500" />
-        <span>My Location</span>
-      </span>
-    ),
-    value: MY_LOCATION_CASCADER_VALUE,
-  },
-  ...(options || []),
-];
 
 const filterLocationOptionsByLeafIds = (
   options: CascaderProps["options"],
