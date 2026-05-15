@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState, useRef } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState, useRef } from "react";
 import { PageTemplate, MyButton, MySegmented } from "components";
 import { PageLinks, FITTab } from "constant";
 import { Form, Formik } from "formik";
@@ -8,11 +8,12 @@ import {
   IOrder,
   PackageStatusEnum,
   ParamsNames,
+  QueryNames,
   UserType,
   VALID_STATUS_TRANSITIONS,
 } from "interfaces";
 import { useQueryParams, useAuthorization, useScreenSize } from "hooks";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAppContext, OrderContext } from "context";
 import { FITEditContainerRef } from "../components/FITEditContainer";
 import FitOrderForm from "../components/FITOrderForm";
@@ -36,12 +37,32 @@ function EditFITPage() {
   const handleTabChangeRef = useRef<FITEditContainerRef>(null);
 
   const params = useParams<ParamsNames>();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const ID = params?.ID;
   const isEdit = !!ID;
+  const returnUrl = searchParams.get(QueryNames.RETURN_URL);
 
   const {
     handler: { withLoading },
   } = useAppContext();
+
+  const goBackToOrigin = useCallback(
+    (id?: string) => {
+      if (returnUrl) {
+        navigate(returnUrl, { replace: true });
+        return;
+      }
+
+      if (id) {
+        goToActivityDetails(id);
+        return;
+      }
+
+      navigate(PageLinks.dashboard.list, { replace: true });
+    },
+    [goToActivityDetails, navigate, returnUrl]
+  );
 
   const onSubmit = async (values: IOrder) => {
     try {
@@ -67,7 +88,7 @@ function EditFITPage() {
 
         await editHandler(mergedPayload, {
           onSuccess: async () => {
-            await getDetailsHandler(values?._id);
+            goBackToOrigin(values?._id);
           },
         });
       }
@@ -139,7 +160,7 @@ function EditFITPage() {
         variant="outlined"
         className={isSmScreen ? "min-w-[140px] flex-1" : ""}
         onClick={() => {
-          if (ID) goToActivityDetails(ID);
+          goBackToOrigin(ID);
         }}
       />
 
@@ -160,7 +181,7 @@ function EditFITPage() {
   return (
     <PageTemplate
       transparentPage
-      backLink={isEdit ? getActivityPageLink(ID) : PageLinks.dashboard.list}
+      backLink={isEdit ? returnUrl || getActivityPageLink(ID) : PageLinks.dashboard.list}
       title={isEdit ? "Edit Order" : "Create FIT"}
       titleInlineChildren={
         showInlineLockAlert ? (

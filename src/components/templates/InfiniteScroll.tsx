@@ -7,12 +7,14 @@ interface IInfiniteScroll {
   totalDocs: number;
   totalLength: number;
   fetchHandler: () => Promise<void>;
+  isLoading?: boolean;
 }
 function InfiniteScroll({
   children,
   fetchHandler,
   totalLength,
   totalDocs,
+  isLoading = false,
 }: IInfiniteScroll) {
   const [disabled, setDisabled] = useState(false);
   const hasNext = totalLength < totalDocs;
@@ -28,7 +30,8 @@ function InfiniteScroll({
             className={"rounded-full"}
             variant={"outlined"}
             color={"default"}
-            disabled={disabled}
+            disabled={disabled || isLoading}
+            loading={isLoading}
             iconType={AppIconType.ADD}
             onClick={async () => {
               setDisabled(true);

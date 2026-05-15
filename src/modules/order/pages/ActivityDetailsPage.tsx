@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import { EmptyMessageComponent, MyButton, PageTemplate } from "components";
 import { ActivityContext } from "../context";
 import { OrderContext } from "context";
@@ -61,6 +61,16 @@ function ActivityDetailsPage() {
     return getOrderDetailsHandler(id);
   };
   const { goToSupportDetails } = useQueryParams();
+  const activityListReturnLink = useMemo(() => {
+    const next = new URLSearchParams(query);
+
+    if (ID) {
+      next.set(QueryNames.ID, ID);
+    }
+
+    const search = next.toString();
+    return `${PageLinks.activity.list}${search ? `?${search}` : ""}`;
+  }, [ID, query]);
 
   const { showVerifiedPackage, canEditOrdersByVendor } = getEditableFields(details?.status);
 
@@ -76,7 +86,7 @@ function ActivityDetailsPage() {
   return (
     <PageTemplate
       transparentPage
-      backLink={isSmScreen && PageLinks.activity.list}
+      backLink={isSmScreen ? activityListReturnLink : undefined}
       title={
         <div className={"flex items-center gap-2"}>
           {paneToggle?.showPaneToggle && (
@@ -150,7 +160,15 @@ function ActivityDetailsPage() {
             >
               {!isUser && canEditOrdersByVendor && (
                 <ManagePackagesCard
-                  onEdit={() => navigate(PageLinks.order.editFIT(details?._id))}
+                  onEdit={() => {
+                    const next = new URLSearchParams();
+                    next.set(QueryNames.RETURN_URL, activityListReturnLink);
+
+                    navigate({
+                      pathname: PageLinks.order.editFIT(details?._id),
+                      search: next.toString(),
+                    });
+                  }}
                 />
               )}
               {!isUser && isOngoingActivity(details.status) && <ReportsCards details={details} />}
