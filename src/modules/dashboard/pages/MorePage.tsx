@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { NavProfileContent, PageTemplate, PwaInstallModal } from "components";
 import { useAppContext } from "context";
-import { useAuthorization, usePWAInstallPrompt, useQueryParams, useScreenSize } from "hooks";
+import { useAuthorization, usePWAInstallPrompt, useScreenSize } from "hooks";
 import { PageLinks } from "constant";
 import { QueryNames } from "interfaces";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import MoreSectionPanel from "../components/MoreSectionPanel";
 import { MORE_SECTION_CONFIGS, shouldUseNewMoreDesign } from "../constants/morePage";
 import type { MoreSection, MoreSectionItem, MoreSectionKey } from "../constants/morePage";
@@ -15,9 +15,9 @@ function MorePage() {
     handler: { confirmLogoutHandler },
   } = useAppContext();
   const { canAccessRequirement } = useAuthorization();
-  const { goToWithReturnUrl } = useQueryParams();
   const { promptInstall, canInstall, isInstalled } = usePWAInstallPrompt();
   const { isSmScreen } = useScreenSize();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isInstallModalOpen, setInstallModalOpen] = useState(false);
   const selectedSectionKey = searchParams.get(QueryNames.TAB) as MoreSectionKey | null;
@@ -34,7 +34,7 @@ function MorePage() {
   }, [canInstall, promptInstall]);
 
   const onItemClick = useCallback(
-    (item: MoreSectionItem) => {
+    (item: MoreSectionItem, sectionKey: MoreSectionKey) => {
       if (item.disabled) return;
       if (item.action === "install") {
         if (!isInstalled && canInstall) setInstallModalOpen(true);
@@ -45,10 +45,20 @@ function MorePage() {
         return;
       }
       if (item.path) {
-        goToWithReturnUrl(item.path);
+        const [pathname, existingSearch = ""] = item.path.split("?");
+        const nextQuery = new URLSearchParams(existingSearch);
+        nextQuery.set(
+          QueryNames.RETURN_URL,
+          `${PageLinks.dashboard.more}?${QueryNames.TAB}=${sectionKey}`
+        );
+
+        navigate({
+          pathname,
+          search: `?${nextQuery.toString()}`,
+        });
       }
     },
-    [canInstall, confirmLogoutHandler, goToWithReturnUrl, isInstalled, userDetails?.userType]
+    [canInstall, confirmLogoutHandler, isInstalled, navigate, userDetails?.userType]
   );
 
   const isNewDesignUser = shouldUseNewMoreDesign(userDetails?.userType);
