@@ -1,9 +1,13 @@
 import React, { useRef } from "react";
-import html2canvas from "html2canvas";
-import { ITransaction, TransactionTypeEnum, GeneralStatusEnum, TransactionCategoryEnum } from "interfaces";
+import {
+  ITransaction,
+  TransactionTypeEnum,
+  GeneralStatusEnum,
+  TransactionCategoryEnum,
+} from "interfaces";
 import { commaSeparator } from "utils";
 import moment from "moment";
-import { BsDownload as  DownloadIcon} from "react-icons/bs";
+import { BsDownload as DownloadIcon } from "react-icons/bs";
 
 const readableLabels = {
   [GeneralStatusEnum.DONE]: "Completed",
@@ -27,6 +31,7 @@ function TransactionDetails({ details }: { details: ITransaction }) {
 
   const downloadScreenshot = async () => {
     if (!ref.current) return;
+    const { default: html2canvas } = await import("html2canvas");
     const canvas = await html2canvas(ref.current);
     const link = document.createElement("a");
     link.download = `Transaction-${details.transactionID}.jpg`;
@@ -82,11 +87,17 @@ function TransactionDetails({ details }: { details: ITransaction }) {
         <div className="flex sm:flex-row flex-col gap-5 sm:justify-between sm:items-center mb-2">
           <div className={"flex flex-col gap-2"}>
             <div className="text-gray-500 text-sm">Transaction Type:</div>
-            <div className="font-medium">{readableLabels[details?.transactionType] || details?.transactionType || "N/A"}</div>
+            <div className="font-medium">
+              {readableLabels[details?.transactionType] || details?.transactionType || "N/A"}
+            </div>
           </div>
           <div className={"flex flex-col gap-2"}>
             <div className="text-gray-500 text-sm">Category:</div>
-            <div className="font-medium">{readableLabels[details?.transactionCategory] || details?.transactionCategory || "N/A"}</div>
+            <div className="font-medium">
+              {readableLabels[details?.transactionCategory] ||
+                details?.transactionCategory ||
+                "N/A"}
+            </div>
           </div>
           <div className={"flex flex-col gap-2"}>
             <div className="text-gray-500 text-sm">Service:</div>
@@ -96,19 +107,21 @@ function TransactionDetails({ details }: { details: ITransaction }) {
 
         <div className="flex flex-col gap-2">
           <div className="text-gray-500 text-sm">Transaction At:</div>
-          <div className="font-medium">{moment(details?.updatedAt).format("YYYY-MM-DD hh:mm A")}</div>
+          <div className="font-medium">
+            {moment(details?.updatedAt).format("YYYY-MM-DD hh:mm A")}
+          </div>
         </div>
         <div className="flex flex-col gap-2">
           <div className="text-gray-500 text-sm">Created At:</div>
-          <div className="font-medium">{moment(details?.createdAt).format("YYYY-MM-DD hh:mm A")}</div>
+          <div className="font-medium">
+            {moment(details?.createdAt).format("YYYY-MM-DD hh:mm A")}
+          </div>
         </div>
 
         <div className="border-t border-gray-100 pt-2 flex flex-col gap-5">
           <div className="flex flex-col gap-2 w-full">
             <div className="text-gray-500 text-sm">Description:</div>
-            <div className="font-medium w-full break-words">
-              {details?.description || "N/A"}
-            </div>
+            <div className="font-medium w-full break-words">{details?.description || "N/A"}</div>
           </div>
           <div className={"flex flex-col gap-2"}>
             <div className="text-gray-500 text-sm">Remarks:</div>

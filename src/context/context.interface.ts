@@ -2,6 +2,7 @@ import {
   IBadge,
   ICommodity,
   ICoupon,
+  CouponStatusEnum,
   DeliveryLocationTypeEnum,
   IDeliveryLocation,
   IDeliveryType,
@@ -54,7 +55,12 @@ export interface IOptionContext {
   handlers: {
     getVendorOptions(): Promise<void>;
     getDeliveryPartnerOptions(): Promise<void>;
-    getCouponOptions(): Promise<void>;
+    getCouponOptions(filters?: {
+      toggleStatus?: "on" | "off";
+      page?: number;
+      pageSize?: number;
+      status?: CouponStatusEnum;
+    }): Promise<void>;
     getCommodityOptions(): Promise<void>;
     getBadgeOptions(): Promise<void>;
     getDeliveryTypeOptions(): Promise<void>;

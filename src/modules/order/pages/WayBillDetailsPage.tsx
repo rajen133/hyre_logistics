@@ -376,7 +376,7 @@ function PublicTrackingDetails({ details }: { details: IOrder }) {
             </div>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-5 lg:grid-cols-2">
             <div className="rounded-2xl bg-[#f7fafc] p-5">
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7b8798]">
                 Route
@@ -397,7 +397,7 @@ function PublicTrackingDetails({ details }: { details: IOrder }) {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#f7fafc] p-5">
+            {/* <div className="rounded-2xl bg-[#f7fafc] p-5">
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7b8798]">
                 Courier company
               </span>
@@ -422,7 +422,7 @@ function PublicTrackingDetails({ details }: { details: IOrder }) {
                   </span>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             <div className="rounded-2xl bg-[#f7fafc] p-5">
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7b8798]">

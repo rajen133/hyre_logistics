@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import "grapesjs/dist/css/grapes.min.css";
 import { Modal } from "antd";
 
 interface TemplateEditorProps {
@@ -35,8 +34,9 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({ value, onChange, height
 
     const initializeEditor = async () => {
       try {
-        const [{ default: grapesjs }, grapesjsMjmlModule, presetNewsletterModule] =
+        const [, { default: grapesjs }, grapesjsMjmlModule, presetNewsletterModule] =
           await Promise.all([
+            import("grapesjs/dist/css/grapes.min.css"),
             import("grapesjs"),
             import("grapesjs-mjml"),
             import("grapesjs-preset-newsletter"),

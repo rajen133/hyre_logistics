@@ -1,5 +1,8 @@
 version: 0.2
 
+env:
+  shell: bash
+
 phases:
   install:
     commands:
@@ -21,12 +24,11 @@ phases:
       - npm install -g pnpm
       - pnpm -v
 
-      # Persist environment for later phases
-      - echo "export NVM_DIR=\"$HOME/.nvm\"" >> $BASH_ENV
+      - echo 'export NVM_DIR="$HOME/.nvm"' >> $BASH_ENV
       - echo '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"' >> $BASH_ENV
       - echo 'nvm use 20' >> $BASH_ENV
-      - echo 'export NODE_OPTIONS="--max-old-space-size=2048"' >> $BASH_ENV
-      - echo 'export PATH=$PATH:$(npm bin -g)' >> $BASH_ENV
+      - echo 'export NODE_OPTIONS="--max-old-space-size=4096"' >> $BASH_ENV
+      - echo 'export PATH="$PATH:$(npm config get prefix)/bin"' >> $BASH_ENV
 
   pre_build:
     commands:
