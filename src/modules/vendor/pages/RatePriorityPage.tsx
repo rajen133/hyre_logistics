@@ -1,9 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Cascader, Dropdown, Empty, Modal, Select, message } from "antd";
+import { Cascader, Dropdown, Empty, Modal, Select, Tooltip, message } from "antd";
 import type { CascaderProps, MenuProps } from "antd";
 import { Reorder } from "framer-motion";
-import { FiMapPin, FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
+import { FiAlertTriangle, FiMapPin, FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import { MyButton, MyTable, PageTemplate, ViewFile } from "components";
 import { ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
@@ -20,6 +20,7 @@ import {
   ITableColumns,
   QueryNames,
   IVendor,
+  AppIconType,
 } from "interfaces";
 import { Api } from "services";
 import { capitalizeFirstLetter, getCountryOptions } from "utils";
@@ -34,7 +35,7 @@ const MY_LOCATION_CASCADER_VALUE = "__my_location__";
 
 type PriorityVendor = Pick<
   IVendor,
-  "_id" | "name" | "legalName" | "logo" | "primaryEmail" | "phone"
+  "_id" | "name" | "legalName" | "logo" | "primaryEmail" | "phone" | "serviceArea"
 >;
 
 const VENDOR_PAGE_SIZE = 50;
@@ -62,7 +63,7 @@ function RatePriorityPage() {
   const [prioritySummaries, setPrioritySummaries] = useState<IRatePrioritySummary[]>([]);
   const [summaryTotalDocs, setSummaryTotalDocs] = useState(0);
   const [activeDestination, setActiveDestination] = useState<CountryType | "">(destinationParam);
-  const [activePriority, setActivePriority] = useState<IRatePriority | null>(null);
+  const [, setActivePriority] = useState<IRatePriority | null>(null);
   const [eligibleVendors, setEligibleVendors] = useState<PriorityVendor[]>([]);
   const [selectedVendors, setSelectedVendors] = useState<PriorityVendor[]>([]);
   const [vendorQuery, setVendorQuery] = useState("");
@@ -82,7 +83,6 @@ function RatePriorityPage() {
     () => deliveryLocations?.find((location) => location?._id === serviceAreaId),
     [deliveryLocations, serviceAreaId]
   );
-  const sourceCountry = CountryType.NEPAL;
   const countryOptions = useMemo(() => getCountryOptions(), []);
   const countryLabelMap = useMemo(
     () =>
@@ -107,6 +107,19 @@ function RatePriorityPage() {
     () => new Set(selectedVendors.map((vendor) => vendor._id)),
     [selectedVendors]
   );
+  const eligibleVendorIds = useMemo(
+    () => new Set(eligibleVendors.map((vendor) => vendor._id)),
+    [eligibleVendors]
+  );
+  const invalidSelectedVendors = useMemo(() => {
+    if (!serviceAreaId) return [];
+    return selectedVendors.filter((vendor) => !eligibleVendorIds.has(vendor._id));
+  }, [eligibleVendorIds, selectedVendors, serviceAreaId]);
+  const invalidSelectedVendorIds = useMemo(
+    () => new Set(invalidSelectedVendors.map((vendor) => vendor._id)),
+    [invalidSelectedVendors]
+  );
+  const hasInvalidSelectedVendors = invalidSelectedVendors.length > 0;
   const filteredVendorOptions = useMemo(
     () =>
       eligibleVendors
@@ -316,8 +329,21 @@ function RatePriorityPage() {
     }
   };
 
+  const refreshEditorState = async () => {
+    if (!activeDestination || isLoading || isSaving || deletingPriorityId !== null) return;
+
+    setVendorQuery("");
+    setVendorPage(1);
+    setVendorDropdownOpen(false);
+
+    await hydratePriorityDetail(serviceAreaId, activeDestination);
+    await hydrateEligibleVendors(serviceAreaId, activeDestination);
+  };
+
   const savePriority = async () => {
-    if (!activeDestination || !selectedVendors.length || isLoading) return;
+    if (!activeDestination || !selectedVendors.length || isLoading || hasInvalidSelectedVendors) {
+      return;
+    }
     setSaving(true);
     try {
       const res = await putApi(ApiUrl.ratePriority.put_save, {
@@ -388,26 +414,6 @@ function RatePriorityPage() {
 
   const removeVendor = (vendorId: string) => {
     setSelectedVendors((current) => current.filter((vendor) => vendor._id !== vendorId));
-  };
-
-  const removePriority = async (priority: IRatePriority) => {
-    if (!priority?._id || deletingPriorityId === priority._id) return;
-
-    setDeletingPriorityId(priority._id);
-    try {
-      await deleteApi(ApiUrl.ratePriority.delete_remove(priority._id));
-      setActivePriority(null);
-      setSelectedVendors([]);
-      setVendorQuery("");
-      setVendorPage(1);
-      setVendorDropdownOpen(false);
-      void hydratePrioritySummaries(page, pageSize);
-      void messageApi.success("Rate priority deleted.");
-    } catch (err) {
-      void messageApi.error("Unable to delete rate priority.");
-    } finally {
-      setDeletingPriorityId(null);
-    }
   };
 
   const removePrioritySummary = async (priority: IRatePrioritySummary) => {
@@ -493,13 +499,14 @@ function RatePriorityPage() {
       title: "Vendors",
       dataIndex: "vendorCount",
       width: 120,
-      render: (value) => value || 0,
+      render: (value: number | undefined) => value || 0,
     },
     {
       title: "Updated",
       dataIndex: "updatedAt",
       width: 180,
-      render: (value) => (value ? new Date(value).toLocaleString() : "-"),
+      render: (value: string | number | Date | undefined) =>
+        value ? new Date(value).toLocaleString() : "-",
     },
     {
       title: "Action",
@@ -615,7 +622,20 @@ function RatePriorityPage() {
                 disabled={!activeDestination || !filteredLocationOptions?.length}
               />
             </div>
-            <div className="flex justify-start md:justify-end">
+            <div className="flex justify-start gap-2 md:justify-end">
+              <MyButton
+                name=""
+                variant="outlined"
+                iconType={AppIconType.REFRESH}
+                disabled={
+                  !activeDestination || isLoading || isSaving || deletingPriorityId !== null
+                }
+                onClick={() => void refreshEditorState()}
+                size={"middle"}
+                className="min-w-[42px] rounded-xl border-gray-200 bg-white text-gray-600 shadow-none hover:border-gray-300 hover:text-gray-900"
+                aria-label="Refresh rate priority"
+                title="Refresh rate priority"
+              />
               <MyButton
                 name="Save Priority"
                 disabled={
@@ -623,7 +643,8 @@ function RatePriorityPage() {
                   !selectedVendors.length ||
                   isLoading ||
                   isSaving ||
-                  deletingPriorityId !== null
+                  deletingPriorityId !== null ||
+                  hasInvalidSelectedVendors
                 }
                 loading={isSaving}
                 onClick={() => void savePriority()}
@@ -697,10 +718,33 @@ function RatePriorityPage() {
                     Selected vendors are used only when customer-facing courier rates have the same
                     calculated price.
                   </div>
+                  {hasInvalidSelectedVendors ? (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+                      <div className="flex items-start gap-2.5">
+                        <FiAlertTriangle className="mt-0.5 shrink-0 text-base text-amber-600" />
+                        <div>
+                          <div className="font-medium text-amber-900">
+                            Resolve vendor region mismatch before saving
+                          </div>
+                          <div className="mt-1 text-amber-700">
+                            {invalidSelectedVendors.length} vendor
+                            {invalidSelectedVendors.length === 1 ? " is" : "s are"} outside{" "}
+                            {serviceArea?.name
+                              ? `the selected service region ${serviceArea.name}`
+                              : "the selected service region"}
+                            . Remove or replace the flagged vendor
+                            {invalidSelectedVendors.length === 1 ? "" : "s"} to continue.
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
 
                 <PriorityList
                   vendors={selectedVendors}
+                  invalidVendorIds={invalidSelectedVendorIds}
+                  serviceAreaName={serviceArea?.name}
                   onReorder={setSelectedVendors}
                   onMove={moveVendor}
                   onRemove={removeVendor}
@@ -720,11 +764,15 @@ function RatePriorityPage() {
 
 function PriorityList({
   vendors,
+  invalidVendorIds,
+  serviceAreaName,
   onReorder,
   onMove,
   onRemove,
 }: {
   vendors: PriorityVendor[];
+  invalidVendorIds: Set<string>;
+  serviceAreaName?: string;
   onReorder(vendors: PriorityVendor[]): void;
   onMove(vendorId: string, direction: "top" | "up" | "down" | "bottom"): void;
   onRemove(vendorId: string): void;
@@ -748,6 +796,7 @@ function PriorityList({
         {vendors.map((vendor, index) => {
           const isFirst = index === 0;
           const isLast = index === vendors.length - 1;
+          const isInvalid = invalidVendorIds.has(vendor._id);
           const menuItems: MenuProps["items"] = [
             {
               key: "top",
@@ -779,7 +828,11 @@ function PriorityList({
             <Reorder.Item
               key={vendor._id}
               value={vendor}
-              className="rounded-lg border border-gray-100 bg-white shadow-sm"
+              className={`rounded-lg border bg-white shadow-sm ${
+                isInvalid
+                  ? "border-yellow-300 bg-yellow-50/40 shadow-[0_10px_24px_rgba(234,179,8,0.12)]"
+                  : "border-gray-100"
+              }`}
               whileDrag={{ scale: 1.01, boxShadow: "0 18px 42px rgba(15,23,42,0.14)" }}
             >
               <div className="grid grid-cols-[32px_40px_44px_minmax(0,1fr)_84px] items-center gap-3 p-3">
@@ -801,7 +854,15 @@ function PriorityList({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate font-medium">{vendor.name || vendor.legalName}</div>
+                  <div className="flex items-center gap-2">
+                    <div className="truncate font-medium">{vendor.name || vendor.legalName}</div>
+                    {isInvalid ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-100  ml-2 px-2 py-0.5 text-[11px] font-medium text-yellow-800">
+                        <FiAlertTriangle className="text-[11px]" />
+                        Region mismatch
+                      </span>
+                    ) : null}
+                  </div>
                   <div className="truncate text-xs text-gray-500">{vendor.legalName || "-"}</div>
                   <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
                     <span className="truncate">{vendor.primaryEmail || "-"}</span>
@@ -809,6 +870,17 @@ function PriorityList({
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
+                  {isInvalid ? (
+                    <Tooltip
+                      title={`This vendor does not belong to ${
+                        serviceAreaName || "the selected service region"
+                      } and must be removed before saving.`}
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg text-yellow-700 transition hover:bg-yellow-100 hover:text-yellow-800">
+                        <FiAlertTriangle />
+                      </span>
+                    </Tooltip>
+                  ) : null}
                   <button
                     type="button"
                     className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-red-50 hover:text-red-600"
