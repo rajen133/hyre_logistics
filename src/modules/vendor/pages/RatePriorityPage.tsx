@@ -718,27 +718,6 @@ function RatePriorityPage() {
                     Selected vendors are used only when customer-facing courier rates have the same
                     calculated price.
                   </div>
-                  {hasInvalidSelectedVendors ? (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
-                      <div className="flex items-start gap-2.5">
-                        <FiAlertTriangle className="mt-0.5 shrink-0 text-base text-amber-600" />
-                        <div>
-                          <div className="font-medium text-amber-900">
-                            Resolve vendor region mismatch before saving
-                          </div>
-                          <div className="mt-1 text-amber-700">
-                            {invalidSelectedVendors.length} vendor
-                            {invalidSelectedVendors.length === 1 ? " is" : "s are"} outside{" "}
-                            {serviceArea?.name
-                              ? `the selected service region ${serviceArea.name}`
-                              : "the selected service region"}
-                            . Remove or replace the flagged vendor
-                            {invalidSelectedVendors.length === 1 ? "" : "s"} to continue.
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ) : null}
                 </div>
 
                 <PriorityList
@@ -855,13 +834,19 @@ function PriorityList({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <div className="truncate font-medium">{vendor.name || vendor.legalName}</div>
                     {isInvalid ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-100  ml-2 px-2 py-0.5 text-[11px] font-medium text-yellow-800">
-                        <FiAlertTriangle className="text-[11px]" />
-                        Region mismatch
-                      </span>
+                      <Tooltip
+                        title={`This vendor does not belong to ${
+                          serviceAreaName || "the selected service region"
+                        } and must be removed before saving.`}
+                      >
+                        <span className="ml-0 inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-100 px-2 py-0.5 text-[11px] font-medium text-yellow-800 md:ml-2">
+                          <FiAlertTriangle className="text-[11px]" />
+                          Region mismatch
+                        </span>
+                      </Tooltip>
                     ) : null}
+                    <div className="truncate font-medium">{vendor.name || vendor.legalName}</div>
                   </div>
                   <div className="truncate text-xs text-gray-500">{vendor.legalName || "-"}</div>
                   <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-500">
@@ -870,17 +855,6 @@ function PriorityList({
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
-                  {isInvalid ? (
-                    <Tooltip
-                      title={`This vendor does not belong to ${
-                        serviceAreaName || "the selected service region"
-                      } and must be removed before saving.`}
-                    >
-                      <span className="flex h-9 w-9 items-center justify-center rounded-lg text-yellow-700 transition hover:bg-yellow-100 hover:text-yellow-800">
-                        <FiAlertTriangle />
-                      </span>
-                    </Tooltip>
-                  ) : null}
                   <button
                     type="button"
                     className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-red-50 hover:text-red-600"
