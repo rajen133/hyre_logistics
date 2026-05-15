@@ -44,6 +44,12 @@ function MyInput({
 }: IInput) {
   const [field, meta, helpers] = useField(props);
   const isError = !hideErrorState && meta.touched && typeof meta?.error === "string";
+  const isIntermediateNumberInput =
+    inputType === "number" &&
+    typeof field?.value === "string" &&
+    field.value.trim() !== "" &&
+    Number.isNaN(Number(field.value));
+  const shouldHideErrorMessage = isIntermediateNumberInput;
   const inputStatus = isError ? "error" : props?.customStatus;
   const { values } = useFormikContext<{
     serviceProvider: LoadWalletServiceProvider;
@@ -407,7 +413,9 @@ function MyInput({
       )}
       <div className="flex flex-col gap-1">
         {InputComponent()}
-        {isError && <span className="text-red-500 text-[0.8rem]">{meta.error}</span>}
+        {isError && !shouldHideErrorMessage && (
+          <span className="text-red-500 text-[0.8rem]">{meta.error}</span>
+        )}
       </div>
     </div>
   );

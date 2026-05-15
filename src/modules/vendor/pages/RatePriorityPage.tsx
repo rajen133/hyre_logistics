@@ -3,7 +3,7 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Cascader, Dropdown, Empty, Modal, Select, message } from "antd";
 import type { CascaderProps, MenuProps } from "antd";
 import { Reorder } from "framer-motion";
-import { FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
+import { FiMapPin, FiMenu, FiMoreVertical, FiTrash2 } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import { MyButton, MyTable, PageTemplate, ViewFile } from "components";
 import { ApiUrl, PAGE_SIZE_OPTIONS, PageLinks } from "constant";
@@ -14,6 +14,7 @@ import {
   DeliveryLocationTypeEnum,
   IDeliveryLocation,
   IRatePriority,
+  IRatePriorityServiceRegionGroup,
   IRatePrioritySummary,
   IRatePrioritySummaryPaginated,
   ITableColumns,
@@ -24,10 +25,12 @@ import { Api } from "services";
 import { capitalizeFirstLetter, getCountryOptions } from "utils";
 
 type LocationCascaderOption = {
-  label: string;
+  label: React.ReactNode;
   value: string;
   children?: LocationCascaderOption[];
 };
+
+const MY_LOCATION_CASCADER_VALUE = "__my_location__";
 
 type PriorityVendor = Pick<
   IVendor,
@@ -90,11 +93,14 @@ function RatePriorityPage() {
     [countryOptions]
   );
   const locationOptions = useMemo(
-    () => buildLocationOptions(deliveryLocations || [], countryLabelMap),
-    [deliveryLocations, countryLabelMap]
+    () => buildLocationOptions(deliveryLocations || []),
+    [deliveryLocations]
   );
   const filteredLocationOptions = useMemo(
-    () => filterLocationOptionsByLeafIds(locationOptions, new Set(availableServiceRegionIds)),
+    () =>
+      addMyLocationOption(
+        filterLocationOptionsByLeafIds(locationOptions, new Set(availableServiceRegionIds))
+      ),
     [availableServiceRegionIds, locationOptions]
   );
   const selectedVendorIds = useMemo(
@@ -238,8 +244,10 @@ function RatePriorityPage() {
     try {
       const serviceRegionRes = (await getApi(ApiUrl.ratePriority.get_serviceRegions, {
         destinationCountry,
-      })) as { data?: IDeliveryLocation[] };
-      const nextServiceRegionIds = (serviceRegionRes?.data || []).map((location) => location._id);
+      })) as { data?: IRatePriorityServiceRegionGroup[] };
+      const nextServiceRegionIds = (serviceRegionRes?.data || []).flatMap((group) =>
+        (group.zones || []).map((zone) => zone._id)
+      );
       setAvailableServiceRegionIds(nextServiceRegionIds);
       const hasSelectedServiceArea = serviceAreaId && nextServiceRegionIds.includes(serviceAreaId);
       const nextServiceAreaId = hasSelectedServiceArea ? serviceAreaId : "";
@@ -359,7 +367,8 @@ function RatePriorityPage() {
 
   const handleServiceAreaChange = (value: string[]) => {
     const nextPath = Array.isArray(value) ? value.map((item) => String(item)) : [];
-    const nextServiceAreaId = nextPath[nextPath.length - 1] || "";
+    const nextValue = nextPath[nextPath.length - 1] || "";
+    const nextServiceAreaId = nextValue === MY_LOCATION_CASCADER_VALUE ? "" : nextValue;
     setEligibleVendors([]);
     setSelectedVendors([]);
     setActivePriority(null);
@@ -828,13 +837,7 @@ function PriorityList({
   );
 }
 
-const buildLocationOptions = (
-  locations: IDeliveryLocation[],
-  countryLabelMap: Record<string, string>
-): CascaderProps["options"] => {
-  const countries = locations.filter(
-    (location) => location.nodeType === DeliveryLocationTypeEnum.COUNTRY
-  );
+const buildLocationOptions = (locations: IDeliveryLocation[]): CascaderProps["options"] => {
   const regions = locations.filter(
     (location) => location.nodeType === DeliveryLocationTypeEnum.REGION
   );
@@ -842,36 +845,36 @@ const buildLocationOptions = (
     (location) => location.nodeType === DeliveryLocationTypeEnum.SUB_ZONE
   );
 
-  return countries
-    .map<LocationCascaderOption | null>((country) => {
-      const regionOptions = regions
-        .filter((region) => region.parent === country._id)
-        .map<LocationCascaderOption | null>((region) => {
-          const subZoneOptions = subZones
-            .filter((subZone) => subZone.parent === region._id)
-            .map((subZone) => ({
-              label: subZone.name,
-              value: subZone._id,
-            }));
-          if (!subZoneOptions.length) return null;
-          return {
-            label: region.name,
-            value: region._id,
-            children: subZoneOptions,
-          };
-        })
-        .filter((item): item is LocationCascaderOption => Boolean(item));
-      if (!regionOptions.length) return null;
+  return regions
+    .map<LocationCascaderOption | null>((region) => {
+      const subZoneOptions = subZones
+        .filter((subZone) => subZone.parent === region._id)
+        .map((subZone) => ({
+          label: subZone.name,
+          value: subZone._id,
+        }));
+      if (!subZoneOptions.length) return null;
       return {
-        label:
-          countryLabelMap[country.country || ""] ||
-          capitalizeFirstLetter(country.country || country.name),
-        value: country._id,
-        children: regionOptions,
+        label: region.name,
+        value: region._id,
+        children: subZoneOptions,
       };
     })
     .filter(Boolean) as CascaderProps["options"];
 };
+
+const addMyLocationOption = (options: CascaderProps["options"]): CascaderProps["options"] => [
+  {
+    label: (
+      <span className="inline-flex items-center gap-2">
+        <FiMapPin className="text-blue-500" />
+        <span>My Location</span>
+      </span>
+    ),
+    value: MY_LOCATION_CASCADER_VALUE,
+  },
+  ...(options || []),
+];
 
 const filterLocationOptionsByLeafIds = (
   options: CascaderProps["options"],
@@ -907,11 +910,9 @@ const buildSelectedPath = (serviceAreaId: string, locations: IDeliveryLocation[]
   const serviceArea = deliveryLocationMap.get(serviceAreaId);
   if (!serviceArea) return [];
 
-  const hierarchyPath = [
-    serviceArea.resolvedHierarchy?.country?._id,
-    serviceArea.resolvedHierarchy?.region?._id,
-    serviceArea._id,
-  ].filter((value): value is string => Boolean(value));
+  const hierarchyPath = [serviceArea.resolvedHierarchy?.region?._id, serviceArea._id].filter(
+    (value): value is string => Boolean(value)
+  );
   const dedupedHierarchyPath = hierarchyPath.filter(
     (value, index) => hierarchyPath.indexOf(value) === index
   );
