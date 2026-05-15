@@ -40,11 +40,18 @@ interface FITEditContainerProps extends FITTabProps {}
 
 type TabSnapshot = ReturnType<typeof buildTabPayload>;
 type TabSnapshots = Record<FITTab, TabSnapshot | null>;
+type TabInteractionState = Record<FITTab, boolean>;
 
 const createInitialTabSnapshots = (): TabSnapshots => ({
   [FITTab.ORDER]: null,
   [FITTab.PARCELS]: null,
   [FITTab.INVOICE]: null,
+});
+
+const createInitialTabInteractionState = (): TabInteractionState => ({
+  [FITTab.ORDER]: false,
+  [FITTab.PARCELS]: false,
+  [FITTab.INVOICE]: false,
 });
 
 const restoreValuesFromSnapshot = (
@@ -89,7 +96,7 @@ const restoreValuesFromSnapshot = (
 const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
   ({ activeTab, setActiveTab, isEdit }, ref) => {
     const RECEIPT_SIDE_LAYOUT_MIN_WIDTH = 720;
-    const { values, setValues } = useFormikContext<IOrder>();
+    const { values, setValues, initialValues } = useFormikContext<IOrder>();
     const { isAdmin, isVendor } = useAuthorization();
     const { size } = useScreenSize();
     const currentTab = activeTab || FITTab.ORDER;
@@ -97,6 +104,9 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
     const { getApi } = useMemo(() => Api(), []);
 
     const [tabSnapshots, setTabSnapshots] = useState<TabSnapshots>(createInitialTabSnapshots);
+    const [tabInteractionState, setTabInteractionState] = useState<TabInteractionState>(
+      createInitialTabInteractionState
+    );
 
     const [nextTab, setNextTab] = useState<FITTab | null>(null);
     const [showUnsavedModal, setShowUnsavedModal] = useState(false);
@@ -214,17 +224,31 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
     ]);
 
     useEffect(() => {
-      setTabSnapshots((prev) => ({
-        ...prev,
-        [currentTab]: buildTabPayload(currentTab, valuesRef.current),
-      }));
-    }, [currentTab]);
+      setTabSnapshots({
+        [FITTab.ORDER]: buildTabPayload(FITTab.ORDER, initialValues as IOrder),
+        [FITTab.PARCELS]: buildTabPayload(FITTab.PARCELS, initialValues as IOrder),
+        [FITTab.INVOICE]: buildTabPayload(FITTab.INVOICE, initialValues as IOrder),
+      });
+      setTabInteractionState(createInitialTabInteractionState());
+    }, [initialValues]);
 
     const activeTabDirty = useMemo(() => {
       const snapshot = tabSnapshots[currentTab];
       if (!snapshot) return false;
+      if (!tabInteractionState[currentTab]) return false;
       return JSON.stringify(snapshot) !== JSON.stringify(buildTabPayload(currentTab, values));
-    }, [currentTab, tabSnapshots, values]);
+    }, [currentTab, tabInteractionState, tabSnapshots, values]);
+
+    const markCurrentTabAsInteracted = useCallback(() => {
+      setTabInteractionState((prev) =>
+        prev[currentTab]
+          ? prev
+          : {
+              ...prev,
+              [currentTab]: true,
+            }
+      );
+    }, [currentTab]);
 
     const handleTabChange = useCallback(
       (tab: FITTab) => {
@@ -250,6 +274,10 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
         const restoredValues = restoreValuesFromSnapshot(valuesRef.current, snapshot, currentTab);
         void setValues(restoredValues);
       }
+      setTabInteractionState((prev) => ({
+        ...prev,
+        [currentTab]: false,
+      }));
       setShowUnsavedModal(false);
       if (nextTab) {
         setActiveTab?.(nextTab);
@@ -352,7 +380,14 @@ const FITEditContainer = forwardRef<FITEditContainerRef, FITEditContainerProps>(
               showSideReceipt ? "grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]" : "grid-cols-1"
             }`}
           >
-            <div className="min-h-0">{renderTabContent()}</div>
+            <div
+              className="min-h-0"
+              onChangeCapture={markCurrentTabAsInteracted}
+              onInputCapture={markCurrentTabAsInteracted}
+              onKeyDownCapture={markCurrentTabAsInteracted}
+            >
+              {renderTabContent()}
+            </div>
             {showSideReceipt ? (
               <div className="flex min-h-0 flex-col gap-6">
                 <FITReceiptDetails
