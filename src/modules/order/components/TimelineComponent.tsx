@@ -179,7 +179,7 @@ const TimelineComponent = ({
                 PackageStatusEnum.SHIPMENT_ACCEPTED_VENDOR,
                 PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN,
                 PackageStatusEnum.SHIPMENT_DROPPED,
-                PackageStatusEnum.SHIPMENT_BOOKED,
+                // PackageStatusEnum.SHIPMENT_BOOKED,
                 PackageStatusEnum.REJECTED_HYRE,
                 PackageStatusEnum.REJECTED_VENDOR,
                 PackageStatusEnum.SHIPMENT_DELIVERED,
