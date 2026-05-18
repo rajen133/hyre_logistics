@@ -57,6 +57,7 @@ function LoginPage() {
   const queryReturnUrl = query.get(QueryNames.RETURN_URL);
   const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
   const domainContext = authMode.context;
+  const shouldBlockAuthSurface = authMode.isInvalidHost;
 
   const [isVendorLoading, setVendorLoading] = useState(domainContext.mode === "vendor");
   const [invalidVendorDomain, setInvalidVendorDomain] = useState(false);
@@ -257,7 +258,7 @@ function LoginPage() {
     );
   }
 
-  if (invalidVendorDomain) {
+  if (shouldBlockAuthSurface || invalidVendorDomain) {
     return <NotFoundComponent />;
   }
 

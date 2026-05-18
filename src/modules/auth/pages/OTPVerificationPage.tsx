@@ -46,6 +46,7 @@ function OTPVerificationPage() {
   const queryUserType = query.get(QueryNames.USER_TYPE);
   const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
   const domainContext = authMode.context;
+  const shouldBlockAuthSurface = authMode.isInvalidHost;
 
   const token = decodeURIComponent(query.get(QueryNames.TOKEN) || "");
   const loginSpaceQuery = query.get(QueryNames.LOGIN_SPACE) || "";
@@ -172,7 +173,7 @@ function OTPVerificationPage() {
     return <MyLoader />;
   }
 
-  if (invalidVendorDomain) {
+  if (shouldBlockAuthSurface || invalidVendorDomain) {
     return <NotFoundComponent />;
   }
 

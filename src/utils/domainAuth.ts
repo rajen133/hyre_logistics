@@ -73,12 +73,7 @@ const normalizeMode = (value?: string): DomainLoginMode | undefined => {
 
   if (!normalized || normalized === "auto") return undefined;
 
-  if (
-    normalized === "admin" ||
-    normalized === "app" ||
-    normalized === "vendor" ||
-    normalized === "unknown"
-  ) {
+  if (normalized === "admin" || normalized === "app" || normalized === "vendor") {
     return normalized;
   }
 
@@ -118,9 +113,12 @@ const getForcedHostContext = (): DomainHostContext | null => {
   if (!forcedMode) return null;
 
   if (forcedMode === "vendor") {
+    const slug = normalizeVendorSlug(import.meta.env.VITE_AUTH_VENDOR_SLUG as string);
+
     return {
       mode: "vendor",
-      slug: normalizeVendorSlug(import.meta.env.VITE_AUTH_VENDOR_SLUG as string),
+      slug,
+      isInvalidHost: !slug,
     };
   }
 
@@ -133,8 +131,7 @@ const getHostContextFromHostname = (hostname?: string): DomainHostContext => {
   if (!host) return { mode: "unknown" };
 
   if (LOCAL_HOSTS.has(host)) {
-    // Local development default: allow role selection without host switching.
-    return { mode: "unknown" };
+    return { mode: "unknown", isInvalidHost: true };
   }
 
   const labels = host.split(".");
@@ -147,6 +144,9 @@ const getHostContextFromHostname = (hostname?: string): DomainHostContext => {
   if (subdomain === "admin") return { mode: "admin" };
   if (subdomain === "app") return { mode: "app" };
   if (RESERVED_SUBDOMAINS.has(subdomain)) return { mode: "unknown" };
+  if (subdomain.length < 3) {
+    return { mode: "unknown", isInvalidHost: true };
+  }
   if (VENDOR_SLUG_REGEX.test(subdomain)) return { mode: "vendor", slug: subdomain };
 
   return { mode: "unknown" };
@@ -188,15 +188,21 @@ export const resolveAuthMode = (input?: {
 }): AuthModeResolution => {
   const context = getDomainHostContext(input?.hostname);
   const queryUserType = normalizeQueryUserType(input?.queryUserType);
-  const userType = getDefaultUserTypeForContext(context) || queryUserType || UserType.USER;
+  const userType =
+    getDefaultUserTypeForContext(context) ||
+    (context.mode === "unknown" ? undefined : queryUserType) ||
+    UserType.USER;
+  const isInvalidHost = context.mode === "unknown" || Boolean(context.isInvalidHost);
 
   return {
     context,
     mode: context.mode,
     slug: context.slug,
     userType,
-    shouldShowRoleSelector: !isRoleLockedForContext(context) && context.mode !== "vendor",
+    shouldShowRoleSelector:
+      !isInvalidHost && !isRoleLockedForContext(context) && context.mode !== "vendor",
     isVendorMode: context.mode === "vendor",
+    isInvalidHost,
   };
 };
 
