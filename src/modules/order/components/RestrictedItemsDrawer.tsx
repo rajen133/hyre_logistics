@@ -18,11 +18,7 @@ type RestrictedItemsDrawerProps = {
   restrictedGroups: RestrictedGroup[];
 };
 
-const RestrictedItemsDrawer = ({
-  open,
-  onClose,
-  restrictedGroups,
-}: RestrictedItemsDrawerProps) => {
+const RestrictedItemsDrawer = ({ open, onClose, restrictedGroups }: RestrictedItemsDrawerProps) => {
   const InfoIcon = getIconsHandler(AppIconType.INFO);
   const restrictedItems = useMemo(() => {
     const allItems = restrictedGroups.flatMap((group) =>
@@ -80,9 +76,7 @@ const RestrictedItemsDrawer = ({
                             </div>
                           )}
                           <div className="flex flex-col">
-                            <div className="text-sm font-semibold text-gray-800">
-                              {item?.name}
-                            </div>
+                            <div className="text-sm font-semibold text-gray-800">{item?.name}</div>
                             <div
                               className="text-xs text-gray-500"
                               style={{
