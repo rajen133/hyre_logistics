@@ -419,3 +419,4 @@ function getInitials(name = "") {
 }
 
 export default MyKycPage;
+//
