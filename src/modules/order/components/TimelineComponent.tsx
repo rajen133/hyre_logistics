@@ -74,7 +74,12 @@ const TimelineComponent = ({
   const timelineEntries = useMemo(() => {
     const sourceTimeline = showTimelineLog ? details?.timelineLog : details?.timeline;
 
-    return [...(sourceTimeline ?? [])].sort(sortTimelineEntries);
+    return [...(sourceTimeline ?? [])].sort(sortTimelineEntries).map((e) => ({
+      ...e,
+      hasBeenRevertedFromWarehouse:
+        e?.status === PackageStatusEnum.SHIPMENT_BOOKED &&
+        e?.previousStatus === PackageStatusEnum.IN_WAREHOUSE_FACILITY,
+    }));
   }, [showTimelineLog, details?.timeline, details?.timelineLog]);
 
   const latestActiveTimelineId = useMemo(() => {
@@ -222,6 +227,7 @@ const TimelineComponent = ({
                           <EditTimeLineModal
                             orderDetails={details}
                             timelineDetails={e}
+                            hasBeenRevertedFromWarehouse={e?.hasBeenRevertedFromWarehouse}
                             getDetailsHandler={getDetailsHandler}
                             isFirstEligible={isRollbackEligible}
                             currentStatus={e?.status}
@@ -323,6 +329,7 @@ const EditTimeLineModal = ({
   isFirstEligible,
   currentStatus,
   revertStatus,
+  hasBeenRevertedFromWarehouse,
 }: {
   orderDetails?: Partial<IOrder>;
   timelineDetails: IActivityTimeline;
@@ -330,6 +337,7 @@ const EditTimeLineModal = ({
   isFirstEligible?: boolean;
   currentStatus: PackageStatusEnum;
   revertStatus?: PackageStatusEnum;
+  hasBeenRevertedFromWarehouse?: boolean;
 }) => {
   const [isOpen, setOpen] = useState(false);
   const [isRollback, setIsRollback] = useState(false);
@@ -354,6 +362,13 @@ const EditTimeLineModal = ({
       },
     });
   };
+  const isRevertVisible =
+    isAdmin &&
+    isFirstEligible &&
+    (currentStatus === PackageStatusEnum.SHIPMENT_BOOKED ||
+      currentStatus === PackageStatusEnum.IN_WAREHOUSE_FACILITY) &&
+    !hasBeenRevertedFromWarehouse &&
+    !timelineDetails?.hasRolledBack;
 
   return (
     <div className="flex items-center gap-4 cursor-pointer text-ash-500 transition-colors hover:text-primary">
@@ -383,7 +398,7 @@ const EditTimeLineModal = ({
         </MyModal>
       )}
 
-      {isAdmin && isFirstEligible && (
+      {isRevertVisible && (
         <>
           <Tooltip title="Revert status">
             <RollbackIcon onClick={() => setIsRollback(true)} />
