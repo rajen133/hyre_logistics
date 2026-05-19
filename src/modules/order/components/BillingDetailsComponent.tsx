@@ -367,6 +367,12 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
   const WalletIcon = getIconsHandler(AppIconType.WALLET);
   const onlinePaymentOptions = [
     {
+      alt: "connect ips",
+      icon: ConnectIpsLogo,
+      label: "Connect IPS",
+      value: PaymentThrough.CONNECT_IPS,
+    },
+    {
       alt: "esewa",
       icon: Esewa,
       label: "Esewa",
@@ -377,12 +383,6 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
       icon: KhaltiIcon,
       label: "Khalti",
       value: PaymentThrough.KHALTI,
-    },
-    {
-      alt: "connect ips",
-      icon: ConnectIpsLogo,
-      label: "Connect IPS",
-      value: PaymentThrough.CONNECT_IPS,
     },
   ] as const;
   return (

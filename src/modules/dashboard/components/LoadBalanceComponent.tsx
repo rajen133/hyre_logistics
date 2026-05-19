@@ -80,7 +80,7 @@ function LoadBalanceComponent() {
           <Formik
             initialValues={{
               amount: "",
-              serviceProvider: LoadWalletServiceProvider.ESEWA,
+              serviceProvider: LoadWalletServiceProvider.CONNECT_IPS,
             }}
             validationSchema={yup.object().shape({
               amount: yup
@@ -110,6 +110,13 @@ function LoadBalanceComponent() {
 
                 <div className="flex flex-col gap-3 p-3 border-blue-500 border rounded-md">
                   <FormikRadio
+                    value={LoadWalletServiceProvider.CONNECT_IPS}
+                    icon={IpsLogo}
+                    iconClassName="scale-125"
+                    label="ConnectIPS"
+                  />
+
+                  <FormikRadio
                     value={LoadWalletServiceProvider.ESEWA}
                     icon={EsewaIcon}
                     label="eSewa - Mobile Wallet"
@@ -119,13 +126,6 @@ function LoadBalanceComponent() {
                     value={LoadWalletServiceProvider.KHALTI}
                     icon={KhaltiIcon}
                     label="Khalti - Digital Wallet"
-                  />
-
-                  <FormikRadio
-                    value={LoadWalletServiceProvider.CONNECT_IPS}
-                    icon={IpsLogo}
-                    iconClassName="scale-125"
-                    label="ConnectIPS"
                   />
                 </div>
               </div>
