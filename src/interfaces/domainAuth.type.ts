@@ -5,6 +5,7 @@ export type DomainLoginMode = "admin" | "app" | "vendor" | "unknown";
 export interface DomainHostContext {
   mode: DomainLoginMode;
   slug?: string;
+  isInvalidHost?: boolean;
 }
 
 export interface VendorDomainSession {
@@ -27,6 +28,7 @@ export interface AuthModeResolution {
   userType: SupportedAuthUserType;
   shouldShowRoleSelector: boolean;
   isVendorMode: boolean;
+  isInvalidHost: boolean;
 }
 
 export interface VendorDomainLookupResponse {
