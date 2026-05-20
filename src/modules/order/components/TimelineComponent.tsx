@@ -367,10 +367,21 @@ const EditTimeLineModal = ({
       },
     });
   };
+  const hasFitReachedForwarderDispatch =
+    orderDetails?.isFIT &&
+    [...(orderDetails?.timeline ?? []), ...(orderDetails?.timelineLog ?? [])].some(
+      (entry) => entry?.status === PackageStatusEnum.SHIPMENT_DISPATCHED_TO_FORWARDER
+    );
+
   const isRevertVisible =
     isAdmin &&
     !isTimelineLogView &&
     isFirstEligible &&
+    !(
+      orderDetails?.isFIT &&
+      hasFitReachedForwarderDispatch &&
+      currentStatus === PackageStatusEnum.IN_WAREHOUSE_FACILITY
+    ) &&
     [
       PackageStatusEnum.SHIPMENT_BOOKED,
       PackageStatusEnum.IN_WAREHOUSE_FACILITY,
