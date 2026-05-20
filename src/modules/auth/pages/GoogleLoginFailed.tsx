@@ -2,10 +2,10 @@ import React, { useContext, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Logo from "assets/logo.jpg";
 import { PageLinks } from "constant";
-import { MyButton, LoginFailedIcon } from "components";
+import { MyButton, LoginFailedIcon, NotFoundComponent } from "components";
 import { AuthContext } from "../context";
 import { QueryNames } from "interfaces";
-import { getSanitizedReturnUrl } from "utils";
+import { getSanitizedReturnUrl, resolveAuthMode } from "utils";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 
 function GoogleLoginFailed() {
@@ -15,8 +15,13 @@ function GoogleLoginFailed() {
   const { trackAuthLoginFailed } = useHyreAnalytics();
   const errorMessage = query.get("error") || "We couldn't complete your login. Please try again.";
   const userType = query.get(QueryNames.USER_TYPE);
+  const authMode = resolveAuthMode({ queryUserType: userType });
   const loginSpace = query.get(QueryNames.LOGIN_SPACE);
   const returnUrl = getSanitizedReturnUrl(query.get(QueryNames.RETURN_URL));
+
+  if (authMode.isInvalidHost) {
+    return <NotFoundComponent />;
+  }
 
   useEffect(() => {
     trackAuthLoginFailed({
