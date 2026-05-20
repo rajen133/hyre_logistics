@@ -68,8 +68,10 @@ const TimelineComponent = ({
   };
 
   const activeTimeline = useMemo(() => {
-    return [...(details?.timeline ?? [])].sort(sortTimelineEntries);
-  }, [details?.timeline]);
+    const sourceTimeline = showTimelineLog ? details?.timelineLog : details?.timeline;
+
+    return [...(sourceTimeline ?? [])].sort(sortTimelineEntries);
+  }, [showTimelineLog, details?.timeline, details?.timelineLog]);
 
   const timelineEntries = useMemo(() => {
     const sourceTimeline = showTimelineLog ? details?.timelineLog : details?.timeline;
@@ -232,6 +234,7 @@ const TimelineComponent = ({
                             isFirstEligible={isRollbackEligible}
                             currentStatus={e?.status}
                             revertStatus={revertStatus}
+                            isTimelineLogView={showTimelineLog}
                           />
                         )}
                       </div>
@@ -330,6 +333,7 @@ const EditTimeLineModal = ({
   currentStatus,
   revertStatus,
   hasBeenRevertedFromWarehouse,
+  isTimelineLogView,
 }: {
   orderDetails?: Partial<IOrder>;
   timelineDetails: IActivityTimeline;
@@ -338,6 +342,7 @@ const EditTimeLineModal = ({
   currentStatus: PackageStatusEnum;
   revertStatus?: PackageStatusEnum;
   hasBeenRevertedFromWarehouse?: boolean;
+  isTimelineLogView?: boolean;
 }) => {
   const [isOpen, setOpen] = useState(false);
   const [isRollback, setIsRollback] = useState(false);
@@ -364,11 +369,25 @@ const EditTimeLineModal = ({
   };
   const isRevertVisible =
     isAdmin &&
+    !isTimelineLogView &&
     isFirstEligible &&
-    (currentStatus === PackageStatusEnum.SHIPMENT_BOOKED ||
-      currentStatus === PackageStatusEnum.IN_WAREHOUSE_FACILITY) &&
-    !hasBeenRevertedFromWarehouse &&
-    !timelineDetails?.hasRolledBack;
+    [
+      PackageStatusEnum.SHIPMENT_BOOKED,
+      PackageStatusEnum.IN_WAREHOUSE_FACILITY,
+      PackageStatusEnum.SHIPMENT_DISPATCHED_TO_FORWARDER,
+      PackageStatusEnum.SHIPMENT_UNDER_CUSTOM_CLEARANCE,
+      PackageStatusEnum.SHIPMENT_IN_CUSTOMS_WAREHOUSE,
+      PackageStatusEnum.SHIPMENT_DEPARTED,
+      PackageStatusEnum.SHIPMENT_IN_TRANSIT,
+      PackageStatusEnum.SHIPMENT_DEPARTED_TRANSIT,
+      PackageStatusEnum.SHIPMENT_ARRIVED_DESTINATION,
+      PackageStatusEnum.SHIPMENT_UNDER_DESTINATION_CUSTOMS_CLEARANCE,
+      PackageStatusEnum.SHIPMENT_IN_DESTINATION_WAREHOUSE,
+      PackageStatusEnum.OUT_FOR_DELIVERY,
+    ].includes(currentStatus) &&
+    (currentStatus === PackageStatusEnum.SHIPMENT_BOOKED
+      ? !hasBeenRevertedFromWarehouse && !timelineDetails?.hasRolledBack
+      : true);
 
   return (
     <div className="flex items-center gap-4 cursor-pointer text-ash-500 transition-colors hover:text-primary">
