@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppContext } from "context";
 import { PageLinks } from "constant";
+import { NotFoundComponent } from "components";
 import { QueryNames, UserType } from "interfaces";
 import { resolveAuthMode, setVendorDomainSession } from "utils";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
@@ -25,6 +26,10 @@ function GoogleVerifyPage() {
     isAuthenticating,
     handler: { getCurrentHandler },
   } = useAppContext();
+
+  if (authMode.isInvalidHost) {
+    return <NotFoundComponent />;
+  }
 
   useEffect(() => {
     if (didStartAuthRestoreRef.current) return;
