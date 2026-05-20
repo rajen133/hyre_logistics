@@ -1,27 +1,31 @@
 import React from "react";
 import { MyButton } from "components";
-import { useLocation, useNavigate } from "react-router-dom";
-import { PageLinks } from "constant";
+import { useNavigate } from "react-router-dom";
+import { HYRE_HOME_URL, PageLinks } from "constant";
 import { getDomainHostContext } from "utils";
 
-const HYRE_HOME_URL = "https://hyre.com.np/";
+interface NotFoundComponentProps {
+  redirectToHome?: boolean;
+}
 
-function NotFoundComponent() {
+function NotFoundComponent({ redirectToHome = false }: NotFoundComponentProps) {
   const navigate = useNavigate();
   const hostContext = getDomainHostContext();
+  const shouldRedirectToHome = redirectToHome || Boolean(hostContext.isInvalidHost);
+  const homeUrl: string = HYRE_HOME_URL;
 
   const handleBackToHome = () => {
-    if (hostContext.mode === "vendor" && hostContext.slug !== "track") {
+    if (shouldRedirectToHome) {
+      window.location.assign(homeUrl);
+      return;
+    }
+
+    if (["vendor", "admin", "app"].includes(hostContext.mode)) {
       navigate(PageLinks.dashboard.list);
       return;
     }
 
-    if (hostContext.mode === "admin" || hostContext.mode === "app") {
-      navigate(PageLinks.dashboard.list);
-      return;
-    }
-
-    window.location.assign(HYRE_HOME_URL);
+    window.location.assign(homeUrl);
   };
 
   return (
@@ -36,11 +40,9 @@ function NotFoundComponent() {
       <div className="text-center">
         <h1 className="text-9xl font-extrabold text-gray-800">404</h1>
         <p className="text-2xl font-semibold text-gray-600 mt-4">Oops! Page not found.</p>
-        <p className="text-2xl font-semibold text-gray-600 mt-4">Oops! Page not found.</p>
         <p className="text-gray-500 mt-2">
           The page you're looking for doesn't exist or has been moved.
         </p>
-        <MyButton variant={"outlined"} name={"Back to home"} onClick={handleBackToHome} />
         <MyButton variant={"outlined"} name={"Back to home"} onClick={handleBackToHome} />
       </div>
     </div>

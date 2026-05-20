@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo } from "react";
 import { Form, Formik, FormikHelpers, useFormikContext } from "formik";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -14,20 +14,12 @@ import {
 } from "components";
 import { AuthContext } from "../context";
 import Logo from "assets/logo.jpg";
-import { ApiUrl, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import { QueryNames, UserType } from "interfaces";
 import { OtpFormik } from "../helpers";
-import { Api } from "services";
-import { getSanitizedReturnUrl, resolveAuthMode, resolveVendorDomainSession } from "utils";
+import { getSanitizedReturnUrl, resolveAuthMode } from "utils";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
-
-type VendorDomainDetail = {
-  slug: string;
-  loginSpace?: string;
-  vendorId?: string;
-  vendorName?: string;
-  vendorLogo?: string;
-};
+import { useVendorDomainAccess } from "../hooks/useVendorDomainAccess";
 
 interface OtpFormValues {
   hash: string;
@@ -36,82 +28,22 @@ interface OtpFormValues {
 
 function OTPVerificationPage() {
   const authContext = useContext(AuthContext);
-  const { getApi } = useMemo(() => Api(), []);
   const { trackAuthLoginFailed, trackAuthLoginSucceeded } = useHyreAnalytics();
   const [query] = useSearchParams();
 
   const email = (query.get(QueryNames.EMAIL) || "").replace(/\s/g, "+");
-  const userType = query.get(QueryNames.USER_TYPE);
   const navigate = useNavigate();
   const queryUserType = query.get(QueryNames.USER_TYPE);
   const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
-  const domainContext = authMode.context;
-  const shouldBlockAuthSurface = authMode.isInvalidHost;
+  const { domainContext, isVendorDomainLoading, shouldShowNotFound, vendorDomainDetail } =
+    useVendorDomainAccess(authMode);
 
   const token = decodeURIComponent(query.get(QueryNames.TOKEN) || "");
   const loginSpaceQuery = query.get(QueryNames.LOGIN_SPACE) || "";
   const queryReturnUrl = query.get(QueryNames.RETURN_URL);
   const sanitizedReturnUrl = getSanitizedReturnUrl(queryReturnUrl);
 
-  const [vendorDomainDetail, setVendorDomainDetail] = useState<VendorDomainDetail | null>(null);
-  const [invalidVendorDomain, setInvalidVendorDomain] = useState(false);
-  const [isPreparing, setIsPreparing] = useState(domainContext.mode === "vendor");
-
-  const otpUserType = authMode.userType as UserType;
-
-  useEffect(() => {
-    if (!authMode.isVendorMode) {
-      setVendorDomainDetail(null);
-      setInvalidVendorDomain(false);
-      setIsPreparing(false);
-      return;
-    }
-
-    if (!domainContext.slug) {
-      setVendorDomainDetail(null);
-      setInvalidVendorDomain(true);
-      setIsPreparing(false);
-      return;
-    }
-
-    let alive = true;
-
-    const prepareUI = async () => {
-      try {
-        const resolved = await resolveVendorDomainSession(authMode, async (slug) => {
-          const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
-          return {
-            exists: Boolean(res?.data?.exists),
-            loginSpace: res?.data?.loginSpace,
-            vendorId: res?.data?.vendorId,
-            vendorName: res?.data?.vendorName,
-            vendorLogo: res?.data?.vendorLogo,
-          };
-        });
-
-        if (!alive) return;
-        setVendorDomainDetail(resolved.detail as VendorDomainDetail | null);
-        setInvalidVendorDomain(resolved.invalid);
-        if (!authMode.isVendorMode) {
-          setVendorDomainDetail(null);
-          setInvalidVendorDomain(false);
-        }
-      } catch {
-        if (!alive) return;
-        setVendorDomainDetail(null);
-        setInvalidVendorDomain(domainContext.mode === "vendor");
-      } finally {
-        if (!alive) return;
-        setIsPreparing(false);
-      }
-    };
-
-    void prepareUI();
-
-    return () => {
-      alive = false;
-    };
-  }, [authMode, domainContext.mode, domainContext.slug, getApi]);
+  const otpUserType = authMode.userType;
 
   const effectiveLoginSpace = loginSpaceQuery || vendorDomainDetail?.loginSpace || "";
 
@@ -169,12 +101,12 @@ function OTPVerificationPage() {
     );
   };
 
-  if (isPreparing) {
+  if (isVendorDomainLoading) {
     return <MyLoader />;
   }
 
-  if (shouldBlockAuthSurface || invalidVendorDomain) {
-    return <NotFoundComponent />;
+  if (shouldShowNotFound) {
+    return <NotFoundComponent redirectToHome={shouldShowNotFound} />;
   }
 
   return (
@@ -262,7 +194,7 @@ function OTPVerificationPage() {
 }
 
 function FormListener() {
-  const { values, submitForm, isValid, isSubmitting } = useFormikContext<any>();
+  const { values, submitForm, isValid, isSubmitting } = useFormikContext<OtpFormValues>();
 
   useEffect(() => {
     if (values?.otp?.length === 6 && isValid && !isSubmitting) {

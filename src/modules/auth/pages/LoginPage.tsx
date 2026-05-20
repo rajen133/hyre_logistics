@@ -12,26 +12,13 @@ import { Form, Formik } from "formik";
 import { QueryNames, UserType } from "interfaces";
 import { AuthContext } from "../context";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ApiUrl, PageLinks } from "constant";
+import { PageLinks } from "constant";
 import * as yup from "yup";
 import Logo from "assets/logo.jpg";
-import {
-  getSanitizedReturnUrl,
-  clearVendorDomainSession,
-  resolveVendorDomainSession,
-  resolveAuthMode,
-} from "utils";
-import { Api } from "services";
+import { getSanitizedReturnUrl, resolveAuthMode } from "utils";
 import { useHyreAnalytics } from "../../../hooks/useHyreAnalytics";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
-
-type VendorDomainDetail = {
-  slug: string;
-  loginSpace?: string;
-  vendorId?: string;
-  vendorName?: string;
-  vendorLogo?: string;
-};
+import { useVendorDomainAccess } from "../hooks/useVendorDomainAccess";
 
 interface LoginFormValues {
   userType: UserType;
@@ -47,7 +34,6 @@ interface RequestOtpResponseData {
 
 function LoginPage() {
   const authContext = useContext(AuthContext);
-  const { getApi } = useMemo(() => Api(), []);
   const { trackAuthLoginFailed, trackAuthLoginStarted, trackCtaClicked, trackFormSubmitted } =
     useHyreAnalytics();
   const navigate = useNavigate();
@@ -56,16 +42,12 @@ function LoginPage() {
   const queryUserType = query.get(QueryNames.USER_TYPE);
   const queryReturnUrl = query.get(QueryNames.RETURN_URL);
   const authMode = useMemo(() => resolveAuthMode({ queryUserType }), [queryUserType]);
-  const domainContext = authMode.context;
-  const shouldBlockAuthSurface = authMode.isInvalidHost;
+  const { domainContext, isVendorDomainLoading, shouldShowNotFound, vendorDomainDetail } =
+    useVendorDomainAccess(authMode);
 
-  const [isVendorLoading, setVendorLoading] = useState(domainContext.mode === "vendor");
-  const [invalidVendorDomain, setInvalidVendorDomain] = useState(false);
-  const [vendorDomainDetail, setVendorDomainDetail] = useState<VendorDomainDetail | null>(null);
+  const [userType, setUserType] = useState<UserType>(authMode.userType);
 
-  const [userType, setUserType] = useState<UserType>(authMode.userType as UserType);
-
-  const TermsUrl = import.meta.env.VITE_TERMS_CONDITION_URL || "";
+  const TermsUrl = String(import.meta.env.VITE_TERMS_CONDITION_URL || "");
   const shouldShowRoleSelector = authMode.shouldShowRoleSelector;
   const shouldShowVendorLogo = domainContext.mode === "vendor" && !!vendorDomainDetail?.vendorLogo;
   const roleOptions = useMemo(() => {
@@ -198,59 +180,19 @@ function LoginPage() {
 
   useEffect(() => {
     if (domainContext.mode === "admin") {
-      clearVendorDomainSession();
-      setVendorDomainDetail(null);
-      setInvalidVendorDomain(false);
       setUserType(UserType.HYRE);
-      setVendorLoading(false);
       return;
     }
     if (domainContext.mode === "app") {
-      clearVendorDomainSession();
-      setVendorDomainDetail(null);
-      setInvalidVendorDomain(false);
       setUserType(UserType.USER);
-      setVendorLoading(false);
       return;
     }
-    if (domainContext.mode !== "vendor" || !domainContext.slug) {
-      clearVendorDomainSession();
-      setVendorDomainDetail(null);
-      setInvalidVendorDomain(false);
-      setVendorLoading(false);
-      return;
+    if (domainContext.mode === "vendor" && vendorDomainDetail) {
+      setUserType(UserType.INTERNATIONAL_CARGO_VENDOR);
     }
+  }, [domainContext.mode, vendorDomainDetail]);
 
-    void (async () => {
-      try {
-        setVendorLoading(true);
-        const resolved = await resolveVendorDomainSession(authMode, async (slug) => {
-          const res = await getApi(ApiUrl.vendor.get_validateSlug(slug));
-          return {
-            exists: Boolean(res?.data?.exists),
-            loginSpace: res?.data?.loginSpace,
-            vendorId: res?.data?.vendorId,
-            vendorName: res?.data?.vendorName,
-            vendorLogo: res?.data?.vendorLogo,
-          };
-        });
-
-        setVendorDomainDetail(resolved.detail as VendorDomainDetail | null);
-        setInvalidVendorDomain(resolved.invalid);
-        if (resolved.detail) {
-          setUserType(UserType.INTERNATIONAL_CARGO_VENDOR);
-        }
-      } catch {
-        clearVendorDomainSession();
-        setVendorDomainDetail(null);
-        setInvalidVendorDomain(true);
-      } finally {
-        setVendorLoading(false);
-      }
-    })();
-  }, [authMode, domainContext.mode, domainContext.slug, getApi]);
-
-  if (isVendorLoading) {
+  if (isVendorDomainLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-bgPrimary">
         <div className="text-sm text-gray-600">Validating vendor domain...</div>
@@ -258,8 +200,8 @@ function LoginPage() {
     );
   }
 
-  if (shouldBlockAuthSurface || invalidVendorDomain) {
-    return <NotFoundComponent />;
+  if (shouldShowNotFound) {
+    return <NotFoundComponent redirectToHome={shouldShowNotFound} />;
   }
 
   return (
@@ -356,13 +298,14 @@ function LoginPage() {
                     />
                     <div className="text-center text-sm text-gray-500">OR</div>
                     <MyButton
-                      onClick={async () => {
+                      onClick={() => {
                         trackCtaClicked({
                           ctaName: "continue_with_google",
                           ctaLocation: "login",
                         });
-                        await setFieldValue("signWithGoogle", true);
-                        handleSubmit();
+                        void setFieldValue("signWithGoogle", true).then(() => {
+                          handleSubmit();
+                        });
                       }}
                       variant="outlined"
                       name={
