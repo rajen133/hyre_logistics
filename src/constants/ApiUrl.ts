@@ -155,6 +155,7 @@ export default {
   },
   coupon: {
     get_lists: "/api/v1/coupon",
+    get_eligible_lists: (activityID: string) => `/api/v1/coupon/eligible/${activityID}`,
     get_details: (id: string) => `/api/v1/coupon/detail/${id}`,
     post_save: "/api/v1/coupon",
     put_update: "/api/v1/coupon",

@@ -5,7 +5,7 @@ import { PageLinks } from "constant";
 import { CouponContext } from "../context";
 import { useQueryParams } from "hooks";
 import { Form, Formik } from "formik";
-import { CouponFormik } from "../helpers";
+import { CouponFormik, normalizeCouponPayload } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
@@ -13,6 +13,7 @@ import { CouponDiscountTypeEnum, ServiceEnum } from "interfaces";
 import { CopyOutlined } from "@ant-design/icons";
 import CourierRateContextProvider from "../../vendor/context/CourierRateContext";
 import { useAppContext } from "context/AppContext";
+import moment from "moment";
 
 const formatCouponDate = (date?: string) => {
   if (!date) return "N/A";
@@ -42,11 +43,71 @@ function EditCouponPage() {
     })();
   }, [editId]);
   const onSubmit = async (values: any) => {
-    await editHandler(values, {
+    await editHandler(normalizeCouponPayload(values), {
       onSuccess: async () => {
         navigate(PageLinks.coupon.list);
       },
     });
+  };
+
+  const clearCourierRateIds = async (
+    setFieldValue: (field: string, value: any, shouldValidate?: boolean) => Promise<any>
+  ) => {
+    await setFieldValue("courierOffer.courierRateIds", []);
+  };
+
+  const getQuickDateOptions = (type: "from" | "until") => {
+    const formatDateValue = (value: moment.Moment) => value.format("YYYY-MM-DDTHH:mm");
+
+    return [
+      {
+        label: "Today",
+        value: formatDateValue(moment().startOf("day")),
+      },
+      {
+        label: "Tomorrow",
+        value: formatDateValue(moment().add(1, "day").startOf("day")),
+      },
+      {
+        label: "Next Week",
+        value: formatDateValue(moment().add(7, "days").startOf("day")),
+      },
+      {
+        label: "One Month",
+        value: formatDateValue(moment().add(1, "month").startOf("day")),
+      },
+      ...(type === "until"
+        ? [
+            {
+              label: "Three Months",
+              value: formatDateValue(moment().add(3, "months").startOf("day")),
+            },
+          ]
+        : []),
+    ];
+  };
+
+  const renderQuickDateOptions = (
+    fieldName: "validFrom" | "validUntil",
+    type: "from" | "until",
+    setFieldValue: (field: string, value: any, shouldValidate?: boolean) => Promise<any>
+  ) => {
+    const options = getQuickDateOptions(type);
+
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        {options.map((option) => (
+          <button
+            key={`${fieldName}-${option.label}`}
+            type="button"
+            className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:bg-gray-100"
+            onClick={() => void setFieldValue(fieldName, option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    );
   };
 
   return (
@@ -108,6 +169,15 @@ function EditCouponPage() {
                           label={"Apply to all vendors under this service"}
                           name={"forAllVendorUnderService"}
                           inputType={"checkbox"}
+                          onChange={(checked: boolean) => {
+                            void (async () => {
+                              await setFieldValue("forAllVendorUnderService", checked);
+                              if (checked) {
+                                await setFieldValue("vendor", []);
+                                await clearCourierRateIds(setFieldValue);
+                              }
+                            })();
+                          }}
                         />{" "}
                         <MyInput
                           label={"Vendor is liable to burn the cash"}
@@ -117,22 +187,28 @@ function EditCouponPage() {
                       </div>
                     </div>
                     <div className={"col-span-2 grid grid-cols-2 gap-5"}>
-                      <MyInput
-                        label={"Valid From"}
-                        name={"validFrom"}
-                        isRequired
-                        minDate={new Date().toDateString()}
-                        inputType={"date"}
-                        placeholder={"Select start date"}
-                      />{" "}
-                      <MyInput
-                        label={"Valid Until"}
-                        name={"validUntil"}
-                        minDate={new Date().toDateString()}
-                        isRequired
-                        inputType={"date"}
-                        placeholder={"Select end date"}
-                      />{" "}
+                      <div className="flex flex-col gap-2">
+                        <MyInput
+                          label={"Valid From"}
+                          name={"validFrom"}
+                          isRequired
+                          minDate={new Date().toDateString()}
+                          inputType={"date"}
+                          placeholder={"Select start date"}
+                        />
+                        {renderQuickDateOptions("validFrom", "from", setFieldValue)}
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <MyInput
+                          label={"Valid Until"}
+                          name={"validUntil"}
+                          minDate={new Date().toDateString()}
+                          isRequired
+                          inputType={"date"}
+                          placeholder={"Select end date"}
+                        />
+                        {renderQuickDateOptions("validUntil", "until", setFieldValue)}
+                      </div>
                     </div>
                   </div>
 
@@ -206,6 +282,14 @@ function EditCouponPage() {
                           inputType={"select"}
                           placeholder={"Select vendor(s)"}
                           allowClear={false}
+                          onChange={(selectedVendors: string[]) => {
+                            void (async () => {
+                              await setFieldValue("vendor", selectedVendors || []);
+                              if (!Array.isArray(selectedVendors) || selectedVendors.length !== 1) {
+                                await clearCourierRateIds(setFieldValue);
+                              }
+                            })();
+                          }}
                         />
                       </div>
                     )}
@@ -224,6 +308,11 @@ function EditCouponPage() {
 
                   <div className={"col-span-2 rounded-2xl"}>
                     <CourierRateContextProvider>
+                      <div className="rounded-2xl bg-white px-4 py-3 text-sm text-gray-500">
+                        Leave courier rates unselected to apply this coupon to all courier rates
+                        within the selected vendor scope. Select specific courier rates only when
+                        you want to restrict the coupon.
+                      </div>
                       {!values?.forAllVendorUnderService &&
                         Array.isArray(values?.vendor) &&
                         values?.vendor?.length === 1 && <CouponDestinationSelector />}

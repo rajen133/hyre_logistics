@@ -12,7 +12,72 @@ import {
   IUserFormValues,
   ServiceEnum,
 } from "interfaces";
+import moment from "moment";
 import * as yup from "yup";
+
+export const normalizeCouponDateRange = <T extends { validFrom?: unknown; validUntil?: unknown }>(
+  values: T
+): T => {
+  const nextValues = { ...values };
+
+  if (nextValues.validFrom) {
+    nextValues.validFrom = moment(nextValues.validFrom as moment.MomentInput)
+      .startOf("day")
+      .toISOString() as T["validFrom"];
+  }
+
+  if (nextValues.validUntil) {
+    nextValues.validUntil = moment(nextValues.validUntil as moment.MomentInput)
+      .endOf("day")
+      .toISOString() as T["validUntil"];
+  }
+
+  return nextValues;
+};
+
+export const normalizeCouponPayload = <
+  T extends {
+    validFrom?: unknown;
+    validUntil?: unknown;
+    service?: unknown;
+    vendor?: unknown;
+    forAllVendorUnderService?: unknown;
+    courierOffer?: {
+      courierRateIds?: unknown;
+      excludeHandlingCharge?: unknown;
+    } | null;
+  },
+>(
+  values: T
+): T => {
+  const nextValues = normalizeCouponDateRange(values);
+  const vendorIds = Array.isArray(nextValues.vendor) ? nextValues.vendor.filter(Boolean) : [];
+  const hasSingleVendorScope =
+    !Boolean(nextValues.forAllVendorUnderService) && vendorIds.length === 1;
+  const courierRateIds = (
+    hasSingleVendorScope && Array.isArray(nextValues.courierOffer?.courierRateIds)
+      ? nextValues.courierOffer?.courierRateIds.filter(Boolean)
+      : []
+  ) as unknown[];
+  const excludeHandlingCharge = Boolean(nextValues.courierOffer?.excludeHandlingCharge);
+
+  if (nextValues.service !== ServiceEnum.HYRE_CARGO) {
+    delete (nextValues as T & { courierOffer?: unknown }).courierOffer;
+    return nextValues;
+  }
+
+  if (!courierRateIds.length && !excludeHandlingCharge) {
+    delete (nextValues as T & { courierOffer?: unknown }).courierOffer;
+    return nextValues;
+  }
+
+  nextValues.courierOffer = {
+    courierRateIds,
+    excludeHandlingCharge,
+  } as T["courierOffer"];
+
+  return nextValues;
+};
 
 export const DeliveryTypeFormik = {
   initialValue: (values?: Partial<IDeliveryType>) => {
@@ -205,6 +270,11 @@ export const CouponFormik = {
   validationSchema: yup.object().shape({
     title: yup.string().required(" "),
     code: yup.string().required(" "),
+    vendor: yup.array().when("forAllVendorUnderService", {
+      is: false,
+      then: (schema) => schema.of(yup.string().required(" ")).min(1, " ").required(" "),
+      otherwise: (schema) => schema.optional(),
+    }),
     validFrom: yup.string().required(" "),
     validUntil: yup.string().required(" "),
     totalQuantity: yup.number().min(0, "").required(" "),

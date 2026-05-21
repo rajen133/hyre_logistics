@@ -56,6 +56,7 @@ export interface IOptionContext {
     getVendorOptions(): Promise<void>;
     getDeliveryPartnerOptions(): Promise<void>;
     getCouponOptions(filters?: {
+      activityID?: string;
       toggleStatus?: "on" | "off";
       page?: number;
       pageSize?: number;
