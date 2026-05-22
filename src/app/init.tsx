@@ -4,7 +4,6 @@ import { MyLoader } from "components";
 import { message } from "antd";
 import { AccessPolicyEnum } from "interfaces";
 import { useLocation } from "react-router-dom";
-import { PageLinks } from "constant";
 
 function Init({ children }) {
   const {
@@ -21,7 +20,7 @@ function Init({ children }) {
     .sort()
     .join("|");
   const bootstrapKey = [userDetails?._id, accessPolicyKey].filter(Boolean).join(":");
-  const isPublicOrderTrackPage = pathname === PageLinks.activity.waybillDetails;
+  const isPublicOrderTrackPage = /^\/orders?\/track\/?$/.test(pathname);
   const authBootstrapRef = useRef({ getCurrentHandler, setAuthenticating });
   const appBootstrapKeyRef = useRef<string | null>(null);
   const {
