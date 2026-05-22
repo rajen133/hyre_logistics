@@ -8,8 +8,8 @@ import {} from "../components";
 import * as yup from "yup";
 import EsewaIcon from "assets/esewa.png";
 import KhaltiIcon from "assets/khalti_icon.png";
+import IpsLogo from "assets/connectips_logo.png";
 import FormikValidationAnalytics from "../../../components/analytics/FormikValidationAnalytics";
-
 function LoadBalanceComponent() {
   const [loading, setLoading] = useState(false);
   const [isOpen, setOpen] = useState(false);
@@ -80,11 +80,9 @@ function LoadBalanceComponent() {
           <Formik
             initialValues={{
               amount: "",
-              serviceProvider: LoadWalletServiceProvider.ESEWA,
+              serviceProvider: LoadWalletServiceProvider.CONNECT_IPS,
             }}
             validationSchema={yup.object().shape({
-              serviceProvider: yup.string().required(""),
-
               amount: yup
                 .number()
                 .typeError("Amount must be number")
@@ -92,14 +90,9 @@ function LoadBalanceComponent() {
                   originalValue === "" ? NaN : Number(originalValue)
                 )
                 .min(10, " Amount (NPR) must be greater or equal to 10")
-                .when("serviceProvider", {
-                  is: LoadWalletServiceProvider.KHALTI,
-                  then: (Schema) =>
-                    Schema.max(25000, "Amount (NPR) must be less or equal to 25000"),
-                  otherwise: (schema) =>
-                    schema.max(25000, "Amount (NPR) must be less or equal to 25000"),
-                })
+                .max(100000, "Amount (NPR) must be less or equal to 100000")
                 .required(" "),
+              serviceProvider: yup.string().required(" "),
             })}
             onSubmit={onSubmitHandler}
           >
@@ -117,6 +110,13 @@ function LoadBalanceComponent() {
 
                 <div className="flex flex-col gap-3 p-3 border-blue-500 border rounded-md">
                   <FormikRadio
+                    value={LoadWalletServiceProvider.CONNECT_IPS}
+                    icon={IpsLogo}
+                    iconClassName="scale-125"
+                    label="ConnectIPS"
+                  />
+
+                  <FormikRadio
                     value={LoadWalletServiceProvider.ESEWA}
                     icon={EsewaIcon}
                     label="eSewa - Mobile Wallet"
@@ -130,7 +130,11 @@ function LoadBalanceComponent() {
                 </div>
               </div>
 
-              <MyButton name={loading ? "Processing..." : "Confirm"} htmlType="submit" />
+              <MyButton
+                name={loading ? "Processing..." : "Confirm"}
+                htmlType="submit"
+                disabled={loading}
+              />
             </Form>
           </Formik>
         </MyModal>

@@ -16,6 +16,18 @@ import DocumentIcon from "./DocumentIcon";
 import PreviewIcon from "./PreviewIcon";
 import TickIcon from "./TickIcon";
 import FileIcon from "./FileIcon";
+import PhoneIcon from "./PhoneIcon";
+import PersonalDetailsIcon from "./PersonalDetailsIcon";
+import ReviewIcon from "./ReviewIcon";
+import ClockIcon from "./ClockIcon";
+import KycTickIcon from "./KycTickIcon";
+import FrontImageIcon from "./FrontImageIcon";
+import BackImageIcon from "./BackImageIcon";
+import CloseCircleIcon from "./CloseCircleIcon";
+import FrontImageMobile from "./FrontImageMobile";
+import BackImageMobile from "./BackImageMobile";
+import PhoneVerificationTick from "./PhoneVerificationTick";
+import ClockCircleIcon from "./ClockCircleIcon";
 import {
   BadgeManagementIcon,
   AuditLogManagementIcon,
@@ -95,4 +107,16 @@ export {
   DocumentDeleteIcon,
   WarningIcon,
   InfoIcon,
+  PhoneIcon,
+  PersonalDetailsIcon,
+  ReviewIcon,
+  ClockIcon,
+  KycTickIcon,
+  FrontImageIcon,
+  BackImageIcon,
+  CloseCircleIcon,
+  FrontImageMobile,
+  BackImageMobile,
+  PhoneVerificationTick,
+  ClockCircleIcon,
 };

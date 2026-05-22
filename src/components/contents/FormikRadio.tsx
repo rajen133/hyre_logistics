@@ -2,7 +2,7 @@ import { useFormikContext } from "formik";
 import { getIconsHandler } from "utils";
 import { AppIconType } from "interfaces";
 
-function FormikRadio({ value, icon, label }: any) {
+function FormikRadio({ value, icon, label, iconClassName = "" }: any) {
   const { values, setFieldValue } = useFormikContext<any>();
 
   const isSelected = values.serviceProvider === value;
@@ -21,7 +21,10 @@ function FormikRadio({ value, icon, label }: any) {
       <Icon className="text-lg text-blue-500" />
 
       <div className="flex items-center gap-4">
-        <img src={icon} className="w-10 rounded-full shadow-sm" />
+        <img
+          src={icon}
+          className={`h-10 w-10 shrink-0 object-contain shadow-sm ${iconClassName}`.trim()}
+        />
         <div className="text-md font-medium">{label}</div>
       </div>
     </div>

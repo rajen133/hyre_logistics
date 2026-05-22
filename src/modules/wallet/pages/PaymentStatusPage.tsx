@@ -38,7 +38,8 @@ const PaymentStatusPage = () => {
 
     if (
       details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_ESEWA ||
-      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI
+      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_KHALTI ||
+      details.transactionCategory === TransactionCategoryEnum.WALLET_LOAD_CONNECTIPS
     ) {
       trackPendingWalletLoadCompleted();
       return;

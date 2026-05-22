@@ -16,11 +16,7 @@ interface IRestrictedGroupContext
   isItemsLoading?: boolean;
   itemsMeta?: IPaginateData<IRestrictedItem> | IRestrictedItem[];
   getItemsHandler(groupId: string, query?: any): Promise<void>;
-  createItemHandler(
-    groupId: string,
-    payload: any,
-    cb?: ICallbackFunction,
-  ): Promise<void>;
+  createItemHandler(groupId: string, payload: any, cb?: ICallbackFunction): Promise<void>;
   editItemHandler(payload: any, cb?: ICallbackFunction): Promise<void>;
   deleteItemHandler(id: string, cb?: ICallbackFunction): Promise<void>;
 }
@@ -70,17 +66,13 @@ export default function ContextProvider({ children }) {
     },
     async editHandler(payload: any, cb: ICallbackFunction) {
       if (payload?._id) {
-        return editHandler(
-          ApiUrl.restrictedGroup.put_update(payload?._id),
-          payload,
-          {
-            ...cb?.onError,
-            onSuccess: async (res) => {
-              await getRestrictedGroupOptions();
-              typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
-            },
+        return editHandler(ApiUrl.restrictedGroup.put_update(payload?._id), payload, {
+          ...cb?.onError,
+          onSuccess: async (res) => {
+            await getRestrictedGroupOptions();
+            typeof cb?.onSuccess == "function" && (await cb?.onSuccess(res));
           },
-        );
+        });
       }
       return saveHandler(ApiUrl.restrictedGroup.post_save, payload, {
         ...cb?.onError,
@@ -100,28 +92,13 @@ export default function ContextProvider({ children }) {
       });
     },
     async getItemsHandler(groupId: string, query?: any) {
-      return itemsContext.getListHandler(
-        ApiUrl.restrictedGroup.get_items(groupId),
-        query,
-      );
+      return itemsContext.getListHandler(ApiUrl.restrictedGroup.get_items(groupId), query);
     },
-    async createItemHandler(
-      groupId: string,
-      payload: any,
-      cb?: ICallbackFunction,
-    ) {
-      return itemsContext.saveHandler(
-        ApiUrl.restrictedGroup.post_items(groupId),
-        payload,
-        cb,
-      );
+    async createItemHandler(groupId: string, payload: any, cb?: ICallbackFunction) {
+      return itemsContext.saveHandler(ApiUrl.restrictedGroup.post_items(groupId), payload, cb);
     },
     async editItemHandler(payload: any, cb?: ICallbackFunction) {
-      return itemsContext.editHandler(
-        ApiUrl.restrictedItem.put_update(payload?._id),
-        payload,
-        cb,
-      );
+      return itemsContext.editHandler(ApiUrl.restrictedItem.put_update(payload?._id), payload, cb);
     },
     async deleteItemHandler(id: string, cb?: ICallbackFunction) {
       return itemsContext.deleteHandler(ApiUrl.restrictedItem.delete_remove(id), cb);
