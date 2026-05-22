@@ -18,6 +18,8 @@ import { WalletContext, OrderContext } from "context";
 import { useNavigate } from "react-router-dom";
 import { PageLinks } from "constant";
 import Esewa from "assets/esewa.png";
+import KhaltiIcon from "assets/khalti_icon.png";
+import ConnectIpsLogo from "assets/connectips_logo.png";
 import moment from "moment";
 import { AiFillCloseCircle } from "react-icons/ai";
 
@@ -321,6 +323,34 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
       },
       {
         onSuccess: async (res) => {
+          if (values?.paymentThrough === PaymentThrough.KHALTI) {
+            const url = res?.config?.payment_url;
+
+            if (!url) {
+              trackPaymentFailed({
+                vendorId: details?.vendor?._id,
+                sourceCountry: details?.sourceCountry,
+                destinationCountry: details?.destinationCountry,
+                orderId: activityId,
+                paymentProvider: values?.paymentThrough,
+                errorCode: "payment_url_missing",
+              });
+              navigate(
+                PageLinks.wallet.paymentStatus({
+                  message: "Payment URL not found.",
+                  status: 0,
+                })
+              );
+              return;
+            }
+
+            setOpen(false);
+            setTimeout(() => {
+              window.location.href = url;
+            }, 300);
+            return;
+          }
+
           navigate(
             PageLinks.wallet.paymentStatus({
               id: res?.transaction?._id,
@@ -351,11 +381,32 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
 
   const totalPayableAmount = details?.payment?.orderAmount;
   const availableBalanceInWallet = myWallet?.availableBalance;
+  const requiresWalletOnly = Number(totalPayableAmount) < 10;
 
   const canPayThroughWallet = totalPayableAmount <= availableBalanceInWallet;
   const RadioOnIcon = getIconsHandler(AppIconType.RADIO_ON);
   const RadioOffIcon = getIconsHandler(AppIconType.RADIO_OFF);
   const WalletIcon = getIconsHandler(AppIconType.WALLET);
+  const onlinePaymentOptions = [
+    {
+      alt: "connect ips",
+      icon: ConnectIpsLogo,
+      label: "Connect IPS",
+      value: PaymentThrough.CONNECT_IPS,
+    },
+    {
+      alt: "esewa",
+      icon: Esewa,
+      label: "Esewa",
+      value: PaymentThrough.ESEWA,
+    },
+    {
+      alt: "khalti",
+      icon: KhaltiIcon,
+      label: "Khalti",
+      value: PaymentThrough.KHALTI,
+    },
+  ] as const;
   return (
     <>
       {/*  remarks, proof of receipt*/}
@@ -374,15 +425,15 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
             onSubmit={onSubmit}
             initialValues={{
               _id: activityId,
-              paymentThrough: canPayThroughWallet
-                ? PaymentThrough.HYRE_WALLET
-                : PaymentThrough.ESEWA,
+              paymentThrough:
+                requiresWalletOnly || canPayThroughWallet
+                  ? PaymentThrough.HYRE_WALLET
+                  : PaymentThrough.ESEWA,
             }}
           >
             {({ values, setFieldValue }) => {
               const selectedMedium = values?.paymentThrough;
               const isHyreWallet = selectedMedium === PaymentThrough.HYRE_WALLET;
-              const isEsewaWallet = selectedMedium === PaymentThrough.ESEWA;
               return (
                 <Form className={"mt-5 flex flex-col gap-4"}>
                   {/*Hyre  Wallet*/}
@@ -417,32 +468,56 @@ const WalletPayment = ({ details, activityId }: { details: IOrder; activityId: s
                       </div>
                     </div>
                   </div>{" "}
-                  {/*Esewa  Wallet*/}
+                  {/*Online payment*/}
                   <div className={"flex flex-col gap-2"}>
                     <span className={"text-xs text-gray-500"}>
-                      Use Esewa to pay Rs. {commaSeparator(totalPayableAmount)}
+                      Use online payment to pay Rs. {commaSeparator(totalPayableAmount)}
                     </span>
-                    <div
-                      className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 ${
-                        isEsewaWallet ? "border-primary bg-ash-50" : "border-ash-200"
-                      }`}
-                      onClick={() => {
-                        canPayThroughWallet &&
-                          setFieldValue("paymentThrough", PaymentThrough.ESEWA);
-                      }}
-                    >
-                      <div className={"flex gap-2 items-center"}>
-                        <img src={Esewa} alt={"esewa"} className={"w-[30px] object-contain"} />
-                        <span className={"font-medium text-lg"}>Esewa</span>
+                    {requiresWalletOnly ? (
+                      <div
+                        className={
+                          "rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
+                        }
+                      >
+                        Amounts below Rs. 10 cannot be paid via eSewa, Khalti, or ConnectIPS. Please
+                        use Hyre Wallet for this payment.
                       </div>
-                      <div className={"text-lg"}>
-                        {isEsewaWallet ? (
-                          <RadioOnIcon className={"text-blue-500"} />
-                        ) : (
-                          <RadioOffIcon />
-                        )}
-                      </div>
-                    </div>
+                    ) : null}
+                    {onlinePaymentOptions.map((option) => {
+                      const isSelected = selectedMedium === option.value;
+                      const isDisabled = requiresWalletOnly;
+
+                      return (
+                        <div
+                          key={option.value}
+                          className={`flex items-center justify-between rounded-xl border p-3 ${
+                            isDisabled
+                              ? "cursor-not-allowed border-ash-100 bg-ash-50 opacity-60"
+                              : "cursor-pointer"
+                          } ${isSelected ? "border-primary bg-ash-50" : "border-ash-200"}`}
+                          onClick={() => {
+                            if (isDisabled) return;
+                            setFieldValue("paymentThrough", option.value);
+                          }}
+                        >
+                          <div className={"flex gap-2 items-center"}>
+                            <img
+                              src={option.icon}
+                              alt={option.alt}
+                              className={"w-[30px] object-contain"}
+                            />
+                            <span className={"font-medium text-lg"}>{option.label}</span>
+                          </div>
+                          <div className={"text-lg"}>
+                            {isSelected ? (
+                              <RadioOnIcon className={"text-blue-500"} />
+                            ) : (
+                              <RadioOffIcon />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                   <MyButton
                     name={`Pay Rs.${commaSeparator(totalPayableAmount)}`}

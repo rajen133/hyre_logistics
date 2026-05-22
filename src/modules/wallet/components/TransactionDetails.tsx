@@ -19,6 +19,7 @@ const readableLabels = {
   [TransactionCategoryEnum.SETTLEMENT]: "Settlement",
   [TransactionCategoryEnum.WALLET_LOAD_ESEWA]: "Wallet Load (eSewa)",
   [TransactionCategoryEnum.WALLET_LOAD_KHALTI]: "Wallet Load (Khalti)",
+  [TransactionCategoryEnum.WALLET_LOAD_CONNECTIPS]: "Wallet Load (ConnectIPS)",
   [TransactionCategoryEnum.REFER_EARN]: "Referral Earning",
   [TransactionCategoryEnum.REFUND]: "Refund",
   [TransactionCategoryEnum.CARGO_FREIGHT_CHARGE]: "Freight Charge",

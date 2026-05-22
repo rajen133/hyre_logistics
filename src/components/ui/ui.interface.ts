@@ -1,6 +1,7 @@
 import type { FieldConfig } from "formik";
 import type { TextAreaProps } from "antd/es/input";
 import type { DatePickerProps } from "antd";
+import type { Dayjs } from "dayjs";
 import React from "react";
 import { CountryType, ISelectOption } from "interfaces";
 type InputStatus = "error" | "warning";
@@ -15,6 +16,7 @@ export interface IInput extends FormikInputType {
   otpLength?: number;
   minDate?: string;
   maxDate?: string;
+  defaultPickerValue?: Dayjs;
   autoSize?: TextAreaProps["autoSize"]; // text area input to adjust its height.
   variant?: "borderless" | "outlined" | "filled" | "underlined";
   inputType?:
@@ -31,7 +33,10 @@ export interface IInput extends FormikInputType {
     | "switch"
     | "checkbox"
     | "phone";
+  calendarType?: "AD" | "BS";
   phoneCountry?: CountryType;
+  phoneCountryOptions?: CountryType[];
+  onPhoneCountryChange?: (country: CountryType) => void;
   allowPhoneCountryPrefix?: boolean;
   options?: ISelectOption[];
   multiple?: boolean;

@@ -53,9 +53,9 @@ export default function MyFile({ ...props }: IFile) {
     return field?.value;
   }, [field?.value]);
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-center gap-2">
       {shouldShowLabel && (
-        <label className="text-sm">
+        <label className="w-full text-center text-sm">
           {props?.label} {props?.isRequired && <span className="text-red-500">*</span>}
         </label>
       )}

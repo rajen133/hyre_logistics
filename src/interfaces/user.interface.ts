@@ -7,6 +7,7 @@ export interface IUser {
   email: string;
   isActive: boolean;
   isEmailVerified: boolean;
+  isPhoneVerified: boolean;
   isSeed: boolean;
   kycStatus: KycStatusEnum;
   hasProfileSetup: boolean;
