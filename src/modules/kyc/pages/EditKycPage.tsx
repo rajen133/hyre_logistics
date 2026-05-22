@@ -861,6 +861,8 @@ function EditKYC() {
   const navigate = useNavigate();
   const { kycStatus, isUser, isAdmin, userDetails, currentUserId } = useAuthorization();
   const uid = currentUserId ?? "guest";
+  const isPhoneVerified = Boolean(userDetails?.isPhoneVerified);
+  const requiresPhoneVerification = isUser && !isPhoneVerified;
   const { trackFormSubmitted, trackKycStarted, trackKycSubmitted } = useHyreAnalytics();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
@@ -884,9 +886,12 @@ function EditKYC() {
   });
   const [kycFlowStep, setKycFlowStepState] = useState<KycFlowStep>(() => {
     const saved = sessionStorage.getItem(kycStepKey(uid)) as KycFlowStep | null;
-    if (saved === "otp") return openKycForm ? "form" : "phone";
-    if (saved && ["phone", "form", "review"].includes(saved)) return saved;
-    return openKycForm ? "form" : "phone";
+    if (saved === "review") return "review";
+    if (saved === "form") return "form";
+    if (saved === "otp" || saved === "phone") {
+      return requiresPhoneVerification && !openKycForm ? saved : "form";
+    }
+    return requiresPhoneVerification && !openKycForm ? "phone" : "form";
   });
 
   const setKycFlowStep = (step: KycFlowStep) => {
@@ -896,10 +901,18 @@ function EditKYC() {
   const [otpCountdownSeconds, setOtpCountdownSeconds] = useState(() =>
     loadRemainingOtpSeconds(uid)
   );
-  const showOtpVerification = kycFlowStep === "otp";
-  const showKycForm = kycFlowStep === "form";
+  const showOtpVerification = requiresPhoneVerification && kycFlowStep === "otp";
   const showReview = kycFlowStep === "review";
-  const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
+  const showKycForm = kycFlowStep === "form" || (!requiresPhoneVerification && !showReview);
+  const currentStepIndex = requiresPhoneVerification
+    ? showReview
+      ? 2
+      : showKycForm
+        ? 1
+        : 0
+    : showReview
+      ? 2
+      : 1;
   const savedFormValues = useRef(loadKycFormValues(uid));
   const initialKycSource = isAdmin
     ? kycContext.details
@@ -977,6 +990,16 @@ function EditKYC() {
     didTrackKycStartRef.current = true;
     trackKycStarted();
   }, [isUser, trackKycStarted]);
+
+  useEffect(() => {
+    if (requiresPhoneVerification) return;
+    if (kycFlowStep === "phone" || kycFlowStep === "otp") {
+      setOtpCountdownSeconds(0);
+      sessionStorage.removeItem(kycOtpKey(uid));
+      setPhoneOtpHash("");
+      setKycFlowStep("form");
+    }
+  }, [kycFlowStep, requiresPhoneVerification, uid]);
 
   useEffect(() => {
     if (!showOtpVerification || otpCountdownSeconds <= 0) return;
