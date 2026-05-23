@@ -62,6 +62,8 @@ export default {
     post_apply: (code: string) => `/api/v1/referral/apply/${code}`,
   },
   user: {
+    put_requestPhoneOTP: "/api/v1/user/request-phone-otp",
+    put_validatePhoneOTP: "/api/v1/user/validate-phone-otp",
     get_lists: "/api/v1/user",
     get_details: (id: string) => `/api/v1/user/detail/${id}`,
     post_save: "/api/v1/user/",
@@ -249,6 +251,7 @@ export default {
     get_transactionDetails: (id: string) => `/api/v1/transaction/detail/${id}`,
     post_esewaInitial: "/api/v1/wallet/initiate-payment",
     post_khaltiInitial: "/api/v1/wallet/initiate-payment",
+    post_connectipsInitial: "/api/v1/wallet/initiate-payment",
     put_payThroughWallet: (id: string) => `/api/v1/activity/pay-through-wallet/${id}`,
   },
   auditLog: {

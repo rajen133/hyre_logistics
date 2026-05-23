@@ -45,7 +45,11 @@ function KYCDetailsPage() {
 
   return (
     <PageTemplate title={"KYC Information"} backLink={isSmScreen && PageLinks.kyc.list}>
-      <div className={" h-full overflow-y-scroll"}>
+      <div
+        className={
+          "h-full overflow-y-scroll max-sm:[-ms-overflow-style:none] max-sm:[scrollbar-width:none] max-sm:[&::-webkit-scrollbar]:hidden"
+        }
+      >
         {isDetailsLoading ? (
           <Skeleton active round paragraph className={"mt-4"} />
         ) : !details ? (
