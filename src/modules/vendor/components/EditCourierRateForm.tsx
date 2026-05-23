@@ -253,9 +253,14 @@ function EditCourierRateForm({
         return;
       }
       const courierRateCountry = mapCourierRatesToPayload(lists?.docs);
-      const nextKey = `${values?.vendor}-${lists?.docs?.length || 0}-${
-        lists?.docs?.[0]?._id || ""
-      }`;
+      const nextKey = `${values?.vendor}-${(lists?.docs || [])
+        .map(
+          (rate) =>
+            `${rate?._id || ""}:${rate?.isActive ? "1" : "0"}:${rate?.updatedAt || ""}:${
+              rate?.validUntil || ""
+            }`
+        )
+        .join("|")}`;
       if (lastHydratedKeyRef.current !== nextKey) {
         lastHydratedKeyRef.current = nextKey;
         await setFieldValue("country", courierRateCountry);

@@ -102,6 +102,15 @@ const DeliveryTypeComponent = ({
     setPendingRateId(item?._id);
     await toggleVisibility?.(item?._id, item?.isActive === false ? "on" : "off", {
       onSuccess: async () => {
+        const nextDelivery = [...(values?.country?.[countryIndex]?.delivery || [])];
+        const nextIndex = nextDelivery.findIndex((deliveryItem) => deliveryItem?._id === item?._id);
+        if (nextIndex >= 0) {
+          nextDelivery[nextIndex] = {
+            ...nextDelivery[nextIndex],
+            isActive: item?.isActive === false,
+          };
+          await setFieldValue(`country.${countryIndex}.delivery`, nextDelivery);
+        }
         if (item?.isActive !== false) {
           setIsInactiveCollapsed(false);
         }
@@ -203,7 +212,21 @@ const DeliveryTypeComponent = ({
                       : "Mark as Inactive",
                   onClick: async () => {
                     if (isPending) return;
-                    await onToggleVisibility(item);
+                    MyConfirm({
+                      title:
+                        item?.isActive === false
+                          ? "Mark courier rate as active?"
+                          : "Mark courier rate as inactive?",
+                      content:
+                        item?.isActive === false
+                          ? "This rate will become active and available again."
+                          : "This rate will be marked inactive and moved out of the active list.",
+                      okText: item?.isActive === false ? "Mark Active" : "Mark Inactive",
+                      cancelText: "Cancel",
+                      onOk: async () => {
+                        await onToggleVisibility(item);
+                      },
+                    });
                   },
                 },
                 {

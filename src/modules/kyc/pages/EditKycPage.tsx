@@ -3,7 +3,12 @@ import { MyFile, MyInput, PageTemplate, MyButton, ViewFile } from "components";
 import { ApiUrl, PageLinks } from "constant";
 import { Form, Formik, useField, useFormikContext } from "formik";
 import { KYCFormik, otpValidation, phoneValidation } from "../helpers";
-import { getGenderOptions, getKycDocumentTypeOptions, getPhoneWithCountryCode } from "utils";
+import {
+  CountryPhoneCodes,
+  getGenderOptions,
+  getKycDocumentTypeOptions,
+  getPhoneWithCountryCode,
+} from "utils";
 import { useAuthorization, useApiManager, useQueryParams, useScreenSize } from "hooks";
 import {
   AppIconType,
@@ -136,16 +141,35 @@ function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+function formatPhoneCountryLabel(country: CountryType) {
+  return country
+    .toLowerCase()
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function getUnsupportedPhoneCountryMessage(country: CountryType) {
+  const selectedCountryLabel = formatPhoneCountryLabel(country);
+  const selectedCountryCode = CountryPhoneCodes[country];
+
+  return `Phone verification for ${selectedCountryLabel}${
+    selectedCountryCode ? ` (${selectedCountryCode})` : ""
+  } is not available yet. For now, please use a Nepal (+977) number. We're working to support more countries soon.`;
+}
+
 function getPhoneValidationMessage(country: CountryType) {
   return country === CountryType.NEPAL
     ? "Enter a valid Nepali phone number starting with 97 or 98"
-    : "Enter a valid phone number (7-15 digits)";
+    : getUnsupportedPhoneCountryMessage(country);
 }
 
 async function validatePhoneForCountry(value: string | undefined, country: CountryType) {
   await phoneValidation.validate(value);
 
-  if (country !== CountryType.NEPAL) return;
+  if (country !== CountryType.NEPAL) {
+    throw new Error(getUnsupportedPhoneCountryMessage(country));
+  }
 
   const digits = String(value || "").replace(/\D/g, "");
   if (digits.length !== 10 || !/^9[78]/.test(digits)) {
@@ -159,6 +183,35 @@ function focusPhoneInput() {
   phoneInput.focus();
   phoneInput.select();
 }
+
+type KycPhoneInputProps = React.ComponentProps<typeof MyInput> & {
+  supportedCountry: CountryType;
+  onUnsupportedCountrySelected?: (country: CountryType) => void;
+};
+
+function withPhoneCountryPrompt(Component: typeof MyInput) {
+  return function PhoneInputWithCountryPrompt({
+    supportedCountry,
+    onPhoneCountryChange,
+    onUnsupportedCountrySelected,
+    ...props
+  }: KycPhoneInputProps) {
+    return (
+      <Component
+        {...props}
+        onPhoneCountryChange={(country) => {
+          if (country !== supportedCountry) {
+            onUnsupportedCountrySelected?.(country);
+            return;
+          }
+          onPhoneCountryChange?.(country);
+        }}
+      />
+    );
+  };
+}
+
+const KycPhoneInput = withPhoneCountryPrompt(MyInput);
 
 type KycUploadFileProps = {
   name: "frontImage" | "backImage";
@@ -576,6 +629,112 @@ function PhoneOtpConfirmationDialog({
   );
 }
 
+function UnsupportedPhoneCountryDialog({
+  open,
+  country,
+  onClose,
+}: {
+  open: boolean;
+  country: CountryType | null;
+  onClose: () => void;
+}) {
+  const { isSmScreen } = useScreenSize();
+  const [shouldRender, setShouldRender] = useState(open);
+  const [isEntered, setIsEntered] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setShouldRender(true);
+      const frameId = window.requestAnimationFrame(() => {
+        setIsEntered(true);
+      });
+
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
+    setIsEntered(false);
+    const timeoutId = window.setTimeout(() => {
+      setShouldRender(false);
+      setIsEntered(false);
+    }, PHONE_CONFIRMATION_TRANSITION_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [open]);
+
+  if (!shouldRender || !country) return null;
+
+  return (
+    <div className="fixed inset-0 z-[1200]">
+      <button
+        type="button"
+        aria-label="Close unsupported country dialog"
+        className={`absolute inset-0 bg-[#0F172A]/45 backdrop-blur-[3px] transition-opacity duration-300 ${
+          isEntered ? "opacity-100" : "opacity-0"
+        }`}
+        onClick={onClose}
+      />
+
+      <div
+        className={`absolute inset-x-0 flex justify-center px-3 pointer-events-none ${
+          isSmScreen ? "bottom-0 pb-0" : "top-1/2 -translate-y-1/2 sm:px-4"
+        }`}
+      >
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="unsupported-phone-country-title"
+          className={`pointer-events-auto relative w-full overflow-hidden border border-[#DBEAFE] bg-white shadow-[0px_24px_80px_0px_#0F172A26] transition-all duration-300 ${
+            isSmScreen
+              ? `rounded-t-[28px] px-5 pb-5 pt-3 ${
+                  isEntered ? "translate-y-0 opacity-100" : "translate-y-10 opacity-0"
+                }`
+              : `max-w-[460px] rounded-[28px] p-6 ${
+                  isEntered
+                    ? "translate-y-0 scale-100 opacity-100"
+                    : "translate-y-4 scale-[0.98] opacity-0"
+                }`
+          }`}
+        >
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#2563EB]/10 blur-3xl" />
+            <div className="absolute -left-8 bottom-0 h-32 w-32 rounded-full bg-[#93C5FD]/20 blur-3xl" />
+          </div>
+
+          <div className="relative z-10 flex flex-col gap-4">
+            <div className="flex items-start gap-4">
+              <div className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#2563EB] shadow-[0px_8px_24px_0px_#2563EB33]">
+                <PhoneIcon />
+              </div>
+              <div className="flex-1 text-left">
+                <div
+                  id="unsupported-phone-country-title"
+                  className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-[#0F172A]"
+                >
+                  Phone verification unavailable
+                </div>
+                <div className="mt-2 text-[15px] leading-7 text-[#64748B]">
+                  {getUnsupportedPhoneCountryMessage(country)}
+                </div>
+              </div>
+            </div>
+
+            {isSmScreen ? <div className="mx-auto h-1.5 w-12 rounded-full bg-[#CBD5E1]" /> : null}
+            <div className="flex justify-end pt-1">
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-8 min-w-[80px] items-center justify-center rounded-[20px] bg-[#0F172A] px-8 text-[15px] font-semibold text-white shadow-[0px_12px_30px_0px_#0F172A33] transition hover:-translate-y-0.5 hover:bg-black"
+              >
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SendOtpButton({
   onProceed,
   onOtpSent,
@@ -756,17 +915,19 @@ function VerifyOtpButton({
 }
 
 function VerifiedPhoneNumberCard({
+  phone,
   phoneCountry,
   canChange,
   onChange,
 }: {
+  phone?: string;
   phoneCountry: CountryType;
   canChange: boolean;
   onChange: () => void;
 }) {
   const { values } = useFormikContext<{ phone?: string }>();
-  const phone = values?.phone?.trim() || "";
-  const displayPhone = phone ? getPhoneWithCountryCode(phone, phoneCountry) : "N/A";
+  const resolvedPhone = phone?.trim() || values?.phone?.trim() || "";
+  const displayPhone = resolvedPhone ? getPhoneWithCountryCode(resolvedPhone, phoneCountry) : "N/A";
 
   return (
     <div className="flex w-full items-center justify-between min-h-[77px] rounded-[8px] bg-[#DCE9FF80] p-4">
@@ -875,6 +1036,12 @@ function EditKYC() {
   const [selectedPhoneCountry, setSelectedPhoneCountry] = useState<CountryType>(
     savedPhoneCountry || phoneCountry
   );
+  const lastSupportedPhoneCountryRef = useRef<CountryType>(
+    (savedPhoneCountry || phoneCountry) === CountryType.NEPAL
+      ? savedPhoneCountry || phoneCountry
+      : CountryType.NEPAL
+  );
+  const [unsupportedPhoneCountry, setUnsupportedPhoneCountry] = useState<CountryType | null>(null);
   const hasManualPhoneCountryRef = useRef(Boolean(savedPhoneCountry));
   const phoneCountryOptions = useMemo(() => getPhoneCountryOptions(), []);
   const FrontDocumentIcon = isSmScreen ? FrontImageMobile : FrontImageIcon;
@@ -949,6 +1116,9 @@ function EditKYC() {
   }, [phoneCountry]);
 
   useEffect(() => {
+    if (selectedPhoneCountry === CountryType.NEPAL) {
+      lastSupportedPhoneCountryRef.current = selectedPhoneCountry;
+    }
     saveKycPhoneCountry(uid, selectedPhoneCountry);
   }, [selectedPhoneCountry, uid]);
 
@@ -961,17 +1131,20 @@ function EditKYC() {
     const base = KYCFormik.initialValue(
       isAdmin ? kycContext.details : isSubmitted ? kycContext.myKyc : undefined
     );
+    const defaultPhone = userDetails?.phone || "";
     const saved = savedFormValues.current;
     if (!saved)
       return {
         ...base,
+        phone: base.phone || defaultPhone,
       };
     return {
       ...base,
       ...saved,
+      phone: saved.phone || base.phone || defaultPhone,
       otp: "",
     };
-  }, [isAdmin, isSubmitted, kycContext.details, kycContext.myKyc]);
+  }, [isAdmin, isSubmitted, kycContext.details, kycContext.myKyc, userDetails?.phone]);
 
   useEffect(() => {
     void (async () => {
@@ -1272,6 +1445,7 @@ function EditKYC() {
                     isRequired
                   />
                   <VerifiedPhoneNumberCard
+                    phone={userDetails?.phone}
                     phoneCountry={selectedPhoneCountry}
                     canChange={canEdit}
                     onChange={() => {
@@ -1376,18 +1550,22 @@ function EditKYC() {
 
                 <div className="flex w-full flex-col items-center gap-4 sm:gap-6">
                   <div className="w-full max-w-full sm:max-w-sm">
-                    <MyInput
+                    <KycPhoneInput
                       name="phone"
                       placeholder="Enter phone number"
                       isRequired
                       disabled={showOtpVerification}
                       inputType="phone"
                       autoComplete="off"
+                      supportedCountry={CountryType.NEPAL}
                       phoneCountry={selectedPhoneCountry}
                       phoneCountryOptions={phoneCountryOptions}
                       onPhoneCountryChange={(country) => {
                         hasManualPhoneCountryRef.current = true;
                         setSelectedPhoneCountry(country);
+                      }}
+                      onUnsupportedCountrySelected={(country) => {
+                        setUnsupportedPhoneCountry(country);
                       }}
                       suffix={
                         showOtpVerification ? (
@@ -1442,6 +1620,14 @@ function EditKYC() {
               </div>
             </div>
           )}
+          <UnsupportedPhoneCountryDialog
+            open={Boolean(unsupportedPhoneCountry)}
+            country={unsupportedPhoneCountry}
+            onClose={() => {
+              setSelectedPhoneCountry(lastSupportedPhoneCountryRef.current);
+              setUnsupportedPhoneCountry(null);
+            }}
+          />
         </Form>
       </Formik>
     </PageTemplate>
