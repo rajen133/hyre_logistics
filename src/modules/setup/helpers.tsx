@@ -22,15 +22,15 @@ export const normalizeCouponDateRange = <T extends { validFrom?: unknown; validU
   const nextValues = { ...values };
 
   if (nextValues.validFrom) {
-    nextValues.validFrom = moment(nextValues.validFrom as moment.MomentInput)
-      .startOf("day")
-      .toISOString() as T["validFrom"];
+    nextValues.validFrom = moment(nextValues.validFrom as moment.MomentInput).format(
+      "YYYY-MM-DD"
+    ) as T["validFrom"];
   }
 
   if (nextValues.validUntil) {
-    nextValues.validUntil = moment(nextValues.validUntil as moment.MomentInput)
-      .endOf("day")
-      .toISOString() as T["validUntil"];
+    nextValues.validUntil = moment(nextValues.validUntil as moment.MomentInput).format(
+      "YYYY-MM-DD"
+    ) as T["validUntil"];
   }
 
   return nextValues;

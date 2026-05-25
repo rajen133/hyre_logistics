@@ -58,7 +58,7 @@ function EditCouponPage() {
   };
 
   const getQuickDateOptions = (type: "from" | "until") => {
-    const formatDateValue = (value: moment.Moment) => value.format("YYYY-MM-DDTHH:mm");
+    const formatDateValue = (value: moment.Moment) => value.format("YYYY-MM-DD");
 
     return [
       {
