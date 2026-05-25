@@ -247,7 +247,7 @@ export const CouponFormik = {
       ...(values?._id ? { _id: values?._id } : {}),
       title: values?.title,
       code: values?.code,
-      purpose: values?.purpose,
+      purpose: values?.purpose || CouponPurposeEnum.GENERAL_PURPOSE,
       vendor: values?.vendor?.map((each) => each._id) || [],
       sourceCountry: values?.sourceCountry,
       destinationCountry: values?.destinationCountry,
