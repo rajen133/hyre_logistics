@@ -49,10 +49,11 @@ export const ApplyCouponForm = ({
 
   useEffect(() => {
     if (!isUser) return;
+    if (details?.payment?.appliedCouponId?.code) return;
     void getCouponOptions({
       activityID: activityId,
     });
-  }, [activityId, getCouponOptions, isUser]);
+  }, [activityId, details?.payment?.appliedCouponId?.code, getCouponOptions, isUser]);
 
   if (details?.payment?.appliedCouponId?.code) {
     return (
