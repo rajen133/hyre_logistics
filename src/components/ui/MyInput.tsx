@@ -294,6 +294,7 @@ function MyInput({
       case "radio":
         return (
           <Radio.Group
+            disabled={props?.disabled}
             value={field?.value}
             onChange={(e) => {
               e?.stopPropagation();

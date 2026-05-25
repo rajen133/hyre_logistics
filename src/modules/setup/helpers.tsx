@@ -1,5 +1,6 @@
 import {
   CouponDiscountTypeEnum,
+  CouponPurposeEnum,
   IAdminUser,
   CarrierInterface,
   IBadge,
@@ -37,8 +38,10 @@ export const normalizeCouponDateRange = <T extends { validFrom?: unknown; validU
 
 export const normalizeCouponPayload = <
   T extends {
+    _id?: unknown;
     validFrom?: unknown;
     validUntil?: unknown;
+    purpose?: unknown;
     service?: unknown;
     vendor?: unknown;
     forAllVendorUnderService?: unknown;
@@ -51,6 +54,9 @@ export const normalizeCouponPayload = <
   values: T
 ): T => {
   const nextValues = normalizeCouponDateRange(values);
+  if (nextValues._id) {
+    delete (nextValues as T & { purpose?: unknown }).purpose;
+  }
   const vendorIds = Array.isArray(nextValues.vendor) ? nextValues.vendor.filter(Boolean) : [];
   const hasSingleVendorScope =
     !Boolean(nextValues.forAllVendorUnderService) && vendorIds.length === 1;
@@ -241,6 +247,7 @@ export const CouponFormik = {
       ...(values?._id ? { _id: values?._id } : {}),
       title: values?.title,
       code: values?.code,
+      purpose: values?.purpose,
       vendor: values?.vendor?.map((each) => each._id) || [],
       sourceCountry: values?.sourceCountry,
       destinationCountry: values?.destinationCountry,
@@ -270,6 +277,14 @@ export const CouponFormik = {
   validationSchema: yup.object().shape({
     title: yup.string().required(" "),
     code: yup.string().required(" "),
+    purpose: yup.mixed<CouponPurposeEnum>().when("_id", {
+      is: (id: unknown) => !id,
+      then: (schema) =>
+        schema
+          .oneOf([CouponPurposeEnum.GENERAL_PURPOSE, CouponPurposeEnum.SPECIFIC_PURPOSE])
+          .required(" "),
+      otherwise: (schema) => schema.optional(),
+    }),
     vendor: yup.array().when("forAllVendorUnderService", {
       is: false,
       then: (schema) => schema.of(yup.string().required(" ")).min(1, " ").required(" "),

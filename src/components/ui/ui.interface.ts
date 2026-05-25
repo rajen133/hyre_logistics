@@ -40,7 +40,7 @@ export interface IInput extends FormikInputType {
   disabled?: boolean;
   allowHalfStepOnly?: boolean; // only allow .5 after decimal
   integerOnly?: boolean; // restrict number input to integers
-  radioOptions?: { label: string; value: any }[];
+  radioOptions?: { label: React.ReactNode; value: any }[];
   allowClear?: boolean; // for select input, allow clearing the selection
   optionLabelProp?: string;
   hideErrorState?: boolean;

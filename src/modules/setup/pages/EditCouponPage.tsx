@@ -9,11 +9,12 @@ import { CouponFormik, normalizeCouponPayload } from "../helpers";
 import { useNavigate } from "react-router-dom";
 import { OptionContext } from "context";
 import { getVendorOptions } from "utils";
-import { CouponDiscountTypeEnum, ServiceEnum } from "interfaces";
-import { CopyOutlined } from "@ant-design/icons";
+import { CouponDiscountTypeEnum, CouponPurposeEnum, ServiceEnum } from "interfaces";
+import { CopyOutlined, QuestionCircleOutlined } from "@ant-design/icons";
 import CourierRateContextProvider from "../../vendor/context/CourierRateContext";
 import { useAppContext } from "context/AppContext";
 import moment from "moment";
+import { Tooltip } from "antd";
 
 const formatCouponDate = (date?: string) => {
   if (!date) return "N/A";
@@ -110,6 +111,31 @@ function EditCouponPage() {
     );
   };
 
+  const couponPurposeOptions = [
+    {
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          <span>General Purpose</span>
+          <Tooltip title="Shown in the eligible coupon list for general coupon selection.">
+            <QuestionCircleOutlined className="text-gray-400" />
+          </Tooltip>
+        </span>
+      ),
+      value: CouponPurposeEnum.GENERAL_PURPOSE,
+    },
+    {
+      label: (
+        <span className="inline-flex items-center gap-1.5">
+          <span>Specific Purpose</span>
+          <Tooltip title="Used for targeted coupon cases and not shown in the general eligible coupon list.">
+            <QuestionCircleOutlined className="text-gray-400" />
+          </Tooltip>
+        </span>
+      ),
+      value: CouponPurposeEnum.SPECIFIC_PURPOSE,
+    },
+  ];
+
   return (
     <PageTemplate
       backLink={PageLinks.coupon.list}
@@ -144,6 +170,16 @@ function EditCouponPage() {
                         e.target.value = e.target.value.toUpperCase().slice(0, 20);
                       }}
                     />
+                    <div className="col-span-2">
+                      <MyInput
+                        label={"Coupon Purpose"}
+                        name={"purpose"}
+                        isRequired={!editId}
+                        disabled={!!editId}
+                        inputType={"radio"}
+                        radioOptions={couponPurposeOptions}
+                      />
+                    </div>
                     <div className="col-span-2 grid grid-cols-1 gap-5">
                       <MyInput
                         label={"Service"}
