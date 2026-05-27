@@ -109,29 +109,34 @@ export default function OptionContextProvider({ children }) {
 
   const getCouponOptions = useCallback(
     async (filters?: {
+      activityID?: string;
       toggleStatus?: "on" | "off";
       page?: number;
       pageSize?: number;
       status?: CouponStatusEnum;
     }) => {
       try {
-        const params = new URLSearchParams();
-        if (filters?.toggleStatus) {
-          params.set("toggleStatus", filters.toggleStatus);
-        }
-        if (filters?.page) {
-          params.set("page", String(filters.page));
-        }
-        if (filters?.pageSize) {
-          params.set("pageSize", String(filters.pageSize));
-        }
-        if (filters?.status) {
-          params.set("status", filters.status);
-        }
-        const queryString = params.toString();
-        const res = await getApi(
-          queryString ? `${ApiUrl.coupon.get_lists}?${queryString}` : ApiUrl.coupon.get_lists
-        );
+        const res = filters?.activityID
+          ? await getApi(ApiUrl.coupon.get_eligible_lists(filters.activityID))
+          : await (async () => {
+              const params = new URLSearchParams();
+              if (filters?.toggleStatus) {
+                params.set("toggleStatus", filters.toggleStatus);
+              }
+              if (filters?.page) {
+                params.set("page", String(filters.page));
+              }
+              if (filters?.pageSize) {
+                params.set("pageSize", String(filters.pageSize));
+              }
+              if (filters?.status) {
+                params.set("status", filters.status);
+              }
+              const queryString = params.toString();
+              return getApi(
+                queryString ? `${ApiUrl.coupon.get_lists}?${queryString}` : ApiUrl.coupon.get_lists
+              );
+            })();
         const lists = res?.data?.docs || res?.data || [];
         setCoupons(lists);
 

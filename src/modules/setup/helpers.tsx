@@ -1,5 +1,6 @@
 import {
   CouponDiscountTypeEnum,
+  CouponPurposeEnum,
   IAdminUser,
   CarrierInterface,
   IBadge,
@@ -12,7 +13,77 @@ import {
   IUserFormValues,
   ServiceEnum,
 } from "interfaces";
+import moment from "moment";
 import * as yup from "yup";
+
+export const normalizeCouponDateRange = <T extends { validFrom?: unknown; validUntil?: unknown }>(
+  values: T
+): T => {
+  const nextValues = { ...values };
+
+  if (nextValues.validFrom) {
+    nextValues.validFrom = moment(nextValues.validFrom as moment.MomentInput).format(
+      "YYYY-MM-DD"
+    ) as T["validFrom"];
+  }
+
+  if (nextValues.validUntil) {
+    nextValues.validUntil = moment(nextValues.validUntil as moment.MomentInput).format(
+      "YYYY-MM-DD"
+    ) as T["validUntil"];
+  }
+
+  return nextValues;
+};
+
+export const normalizeCouponPayload = <
+  T extends {
+    _id?: unknown;
+    validFrom?: unknown;
+    validUntil?: unknown;
+    purpose?: unknown;
+    service?: unknown;
+    vendor?: unknown;
+    forAllVendorUnderService?: unknown;
+    courierOffer?: {
+      courierRateIds?: unknown;
+      excludeHandlingCharge?: unknown;
+    } | null;
+  },
+>(
+  values: T
+): T => {
+  const nextValues = normalizeCouponDateRange(values);
+  if (nextValues._id) {
+    delete (nextValues as T & { purpose?: unknown }).purpose;
+  }
+  const vendorIds = Array.isArray(nextValues.vendor) ? nextValues.vendor.filter(Boolean) : [];
+  const hasSingleVendorScope =
+    !Boolean(nextValues.forAllVendorUnderService) && vendorIds.length === 1;
+  const courierRateIds = (
+    hasSingleVendorScope && Array.isArray(nextValues.courierOffer?.courierRateIds)
+      ? nextValues.courierOffer?.courierRateIds.filter(Boolean)
+      : []
+  ) as unknown[];
+  const excludeHandlingCharge = Boolean(nextValues.courierOffer?.excludeHandlingCharge);
+
+  if (nextValues.service !== ServiceEnum.HYRE_CARGO) {
+    delete (nextValues as T & { courierOffer?: unknown }).courierOffer;
+    return nextValues;
+  }
+
+  if (!courierRateIds.length && !excludeHandlingCharge) {
+    delete (nextValues as T & { courierOffer?: unknown }).courierOffer;
+    return nextValues;
+  }
+
+  nextValues.courierOffer = {
+    courierRateIds,
+    excludeHandlingCharge,
+  } as T["courierOffer"];
+
+  return nextValues;
+};
 
 export const DeliveryTypeFormik = {
   initialValue: (values?: Partial<IDeliveryType>) => {
@@ -176,6 +247,7 @@ export const CouponFormik = {
       ...(values?._id ? { _id: values?._id } : {}),
       title: values?.title,
       code: values?.code,
+      purpose: values?.purpose || CouponPurposeEnum.GENERAL_PURPOSE,
       vendor: values?.vendor?.map((each) => each._id) || [],
       sourceCountry: values?.sourceCountry,
       destinationCountry: values?.destinationCountry,
@@ -205,6 +277,19 @@ export const CouponFormik = {
   validationSchema: yup.object().shape({
     title: yup.string().required(" "),
     code: yup.string().required(" "),
+    purpose: yup.mixed<CouponPurposeEnum>().when("_id", {
+      is: (id: unknown) => !id,
+      then: (schema) =>
+        schema
+          .oneOf([CouponPurposeEnum.GENERAL_PURPOSE, CouponPurposeEnum.SPECIFIC_PURPOSE])
+          .required(" "),
+      otherwise: (schema) => schema.optional(),
+    }),
+    vendor: yup.array().when("forAllVendorUnderService", {
+      is: false,
+      then: (schema) => schema.of(yup.string().required(" ")).min(1, " ").required(" "),
+      otherwise: (schema) => schema.optional(),
+    }),
     validFrom: yup.string().required(" "),
     validUntil: yup.string().required(" "),
     totalQuantity: yup.number().min(0, "").required(" "),

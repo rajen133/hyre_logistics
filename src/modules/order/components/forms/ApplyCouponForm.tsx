@@ -2,13 +2,7 @@ import React, { useContext, useEffect } from "react";
 import { Form, Formik } from "formik";
 
 import { MyButton, MyInput } from "components";
-import {
-  AppIconType,
-  CouponDiscountTypeEnum,
-  CouponStatusEnum,
-  IOrder,
-  PackageStatusEnum,
-} from "interfaces";
+import { AppIconType, CouponDiscountTypeEnum, IOrder, PackageStatusEnum } from "interfaces";
 import { OptionContext } from "context";
 import { useAuthorization } from "hooks";
 import { getIconsHandler } from "utils";
@@ -55,13 +49,11 @@ export const ApplyCouponForm = ({
 
   useEffect(() => {
     if (!isUser) return;
+    if (details?.payment?.appliedCouponId?.code) return;
     void getCouponOptions({
-      toggleStatus: "on",
-      status: CouponStatusEnum.ACTIVE,
-      page: 1,
-      pageSize: 100,
+      activityID: activityId,
     });
-  }, [getCouponOptions, isUser]);
+  }, [activityId, details?.payment?.appliedCouponId?.code, getCouponOptions, isUser]);
 
   if (details?.payment?.appliedCouponId?.code) {
     return (
@@ -89,13 +81,6 @@ export const ApplyCouponForm = ({
     return <></>;
   }
 
-  const applicableCoupon = coupons?.filter(
-    (coupon) =>
-      coupon?.service === details?.vendor?.service &&
-      (coupon?.forAllVendorUnderService ||
-        coupon?.vendor?.some((entry) => entry?._id === details?.vendor?._id))
-  );
-
   return (
     <Formik<CouponFormValues> initialValues={{ coupon: "" }} onSubmit={onSubmit}>
       {({ setFieldValue, handleSubmit }) => {
@@ -118,7 +103,7 @@ export const ApplyCouponForm = ({
               />
             </div>
             <div className={"flex items-center flex-wrap gap-2  w-full"}>
-              {applicableCoupon?.map((coupon) => (
+              {coupons?.map((coupon) => (
                 <div
                   onClick={() => void onSelectCoupon(coupon?.code)}
                   key={coupon?._id}
