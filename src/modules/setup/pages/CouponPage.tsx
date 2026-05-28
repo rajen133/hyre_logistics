@@ -15,6 +15,9 @@ import { useNavigate } from "react-router-dom";
 import moment from "moment";
 
 function CouponPage() {
+  const formatCouponDateTime = (value?: string | Date) =>
+    value ? moment(value).utcOffset(345).format("YYYY-MM-DD hh:mm A") : "-";
+
   const couponContext = useContext(CouponContext);
   const { isLoading, lists } = couponContext;
   const { getResponsiveBackLink, isActiveList } = useQueryParams();
@@ -72,9 +75,7 @@ function CouponPage() {
       title: "Valid From",
       render: (value, record, index) => {
         return (
-          <span className={"whitespace-nowrap"}>
-            {moment(record?.validFrom).format("YYYY-MM-DD hh:mm A")}
-          </span>
+          <span className={"whitespace-nowrap"}>{formatCouponDateTime(record?.validFrom)}</span>
         );
       },
     },
@@ -82,9 +83,7 @@ function CouponPage() {
       title: "Valid Until",
       render: (value, record, index) => {
         return (
-          <span className={"whitespace-nowrap"}>
-            {moment(record?.validUntil).format("YYYY-MM-DD hh:mm A")}
-          </span>
+          <span className={"whitespace-nowrap"}>{formatCouponDateTime(record?.validUntil)}</span>
         );
       },
     },

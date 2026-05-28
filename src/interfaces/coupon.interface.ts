@@ -13,10 +13,16 @@ export enum CouponStatusEnum {
   EXPIRED = "expired",
 }
 
+export enum CouponPurposeEnum {
+  GENERAL_PURPOSE = "GENERAL_PURPOSE",
+  SPECIFIC_PURPOSE = "SPECIFIC_PURPOSE",
+}
+
 export interface ICoupon extends IAuditMetadata {
   _id: string;
   title: string;
   code: string;
+  purpose?: CouponPurposeEnum;
   vendor: IVendor[];
   sourceCountry: CountryType;
   destinationCountry: CountryType;
