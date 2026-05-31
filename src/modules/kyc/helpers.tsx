@@ -80,9 +80,15 @@ export const KYCFormik = {
       expiryDate: normalizeDateValue(values?.expiryDate),
     };
   },
-  validationSchema: (isOtpStep = false) =>
+  validationSchema: ({
+    requirePhone = false,
+    isOtpStep = false,
+  }: {
+    requirePhone?: boolean;
+    isOtpStep?: boolean;
+  } = {}) =>
     yup.object().shape({
-      phone: phoneValidation,
+      phone: requirePhone ? phoneValidation : yup.string().notRequired(),
       legalName: yup.string().required(" "),
       // displayPicture: yup.string().required(" "),
       gender: yup.string().required(" "),

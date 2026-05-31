@@ -115,6 +115,18 @@ function EditSettingPage() {
               </div>
             </div>
             <div className={"flex flex-col gap-2"}>
+              <Title label={"KYC Settings"} />
+              <div className={"flex flex-col gap-2"}>
+                <ViewContent
+                  title={"Phone Verification Mandatory"}
+                  description={
+                    "Require Nepali phone OTP verification before a user can submit or edit KYC."
+                  }
+                  value={setting?.kyc?.phoneNumberVerificationMandatory ?? true}
+                />
+              </div>
+            </div>
+            <div className={"flex flex-col gap-2"}>
               <Title label={"Package Alert & Notification"} />
               <div className={"flex flex-col gap-2"}>
                 <ViewContent
@@ -293,6 +305,25 @@ function EditSettingPage() {
                       <MyInput
                         inputSize={"large"}
                         name={"sms.shallSMSSendToVendor"}
+                        inputType={"switch"}
+                      />
+                    }
+                  />
+                </div>
+              </div>
+              <div className={"flex flex-col gap-2"}>
+                <Title label={"KYC Settings"} />
+                <div className={"flex flex-col gap-2"}>
+                  <Content
+                    title={"Phone Verification Mandatory"}
+                    description={
+                      "Require Nepali phone OTP verification before a user can submit or edit KYC."
+                    }
+                    contentClassName={"w-auto lg:w-auto"}
+                    content={
+                      <MyInput
+                        inputSize={"large"}
+                        name={"kyc.phoneNumberVerificationMandatory"}
                         inputType={"switch"}
                       />
                     }

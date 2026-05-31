@@ -64,6 +64,7 @@ export default {
   user: {
     put_requestPhoneOTP: "/api/v1/user/request-phone-otp",
     put_validatePhoneOTP: "/api/v1/user/validate-phone-otp",
+    get_customerSettings: "/api/v1/user/customer-settings",
     get_lists: "/api/v1/user",
     get_details: (id: string) => `/api/v1/user/detail/${id}`,
     post_save: "/api/v1/user/",

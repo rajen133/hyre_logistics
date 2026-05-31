@@ -151,4 +151,13 @@ export interface ISetting {
     shallSMSSendToCustomer: boolean;
     shallSMSSendToVendor: boolean;
   };
+  kyc: {
+    phoneNumberVerificationMandatory: boolean;
+  };
+}
+
+export interface ICustomerSettings {
+  kyc: {
+    phoneNumberVerificationMandatory: boolean;
+  };
 }

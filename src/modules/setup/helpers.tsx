@@ -182,6 +182,9 @@ export const SettingForm = {
         shallSMSSendToCustomer: values?.sms?.shallSMSSendToCustomer,
         shallSMSSendToVendor: values?.sms?.shallSMSSendToVendor,
       },
+      kyc: {
+        phoneNumberVerificationMandatory: values?.kyc?.phoneNumberVerificationMandatory ?? true,
+      },
       referral: {
         isActivated: values?.referral?.isActivated,
         isUnlimited: values?.referral?.isUnlimited,

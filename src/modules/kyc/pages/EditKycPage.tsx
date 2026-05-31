@@ -13,6 +13,7 @@ import { useAuthorization, useApiManager, useQueryParams, useScreenSize } from "
 import {
   AppIconType,
   CountryType,
+  type ICustomerSettings,
   KycStatusEnum,
   type IKyc,
   type IKycFormValues,
@@ -135,6 +136,41 @@ function formatOtpCountdown(totalSeconds: number) {
   const seconds = (safeSeconds % 60).toString().padStart(2, "0");
 
   return `${minutes}:${seconds}`;
+}
+
+function getInitialKycFlowStep({
+  savedStep,
+  requirePhoneVerification,
+  allowOptionalPhoneChoice,
+  openKycForm,
+}: {
+  savedStep: KycFlowStep | null;
+  requirePhoneVerification: boolean;
+  allowOptionalPhoneChoice: boolean;
+  openKycForm: boolean;
+}): KycFlowStep {
+  if (savedStep === "review") return "review";
+  if (savedStep === "form") return "form";
+  if (savedStep === "otp" || savedStep === "phone") {
+    if (requirePhoneVerification && !openKycForm) return savedStep;
+    return "form";
+  }
+  if (requirePhoneVerification && !openKycForm) return "phone";
+  return "form";
+}
+
+function getInitialPhoneVerificationSelection({
+  savedStep,
+  requirePhoneVerification,
+  allowOptionalPhoneChoice,
+}: {
+  savedStep: KycFlowStep | null;
+  requirePhoneVerification: boolean;
+  allowOptionalPhoneChoice: boolean;
+}) {
+  if (requirePhoneVerification) return true;
+  if (!allowOptionalPhoneChoice) return false;
+  return savedStep === "phone" || savedStep === "otp";
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -632,11 +668,15 @@ function PhoneOtpConfirmationDialog({
 function UnsupportedPhoneCountryDialog({
   open,
   country,
+  allowSkip,
   onClose,
+  onSkip,
 }: {
   open: boolean;
   country: CountryType | null;
+  allowSkip?: boolean;
   onClose: () => void;
+  onSkip?: () => void;
 }) {
   const { isSmScreen } = useScreenSize();
   const [shouldRender, setShouldRender] = useState(open);
@@ -719,14 +759,23 @@ function UnsupportedPhoneCountryDialog({
             </div>
 
             {isSmScreen ? <div className="mx-auto h-1.5 w-12 rounded-full bg-[#CBD5E1]" /> : null}
-            <div className="flex justify-end pt-1">
+            <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-8 min-w-[80px] items-center justify-center rounded-[20px] bg-[#0F172A] px-8 text-[15px] font-semibold text-white shadow-[0px_12px_30px_0px_#0F172A33] transition hover:-translate-y-0.5 hover:bg-black"
+                className="inline-flex h-8 min-w-[144px] items-center justify-center rounded-[20px] border border-[#CBD5E1] bg-white px-6 text-[15px] font-semibold text-[#0F172A] transition hover:border-[#94A3B8] hover:bg-[#F8FAFC]"
               >
-                OK
+                Use Nepal (+977)
               </button>
+              {allowSkip && onSkip ? (
+                <button
+                  type="button"
+                  onClick={onSkip}
+                  className="inline-flex h-8 min-w-[144px] items-center justify-center rounded-[20px] bg-[#0F172A] px-8 text-[15px] font-semibold text-white shadow-[0px_12px_30px_0px_#0F172A33] transition hover:-translate-y-0.5 hover:bg-black"
+                >
+                  Skip for now
+                </button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -927,6 +976,9 @@ function VerifiedPhoneNumberCard({
 }) {
   const { values } = useFormikContext<{ phone?: string }>();
   const resolvedPhone = phone?.trim() || values?.phone?.trim() || "";
+  if (!resolvedPhone) {
+    return null;
+  }
   const displayPhone = resolvedPhone ? getPhoneWithCountryCode(resolvedPhone, phoneCountry) : "N/A";
 
   return (
@@ -1021,9 +1073,17 @@ function EditKYC() {
   } = useAppContext();
   const navigate = useNavigate();
   const { kycStatus, isUser, isAdmin, userDetails, currentUserId } = useAuthorization();
+  const { getApi } = Api();
+  const getApiRef = useRef(getApi);
+  getApiRef.current = getApi;
   const uid = currentUserId ?? "guest";
   const isPhoneVerified = Boolean(userDetails?.isPhoneVerified);
-  const requiresPhoneVerification = isUser && !isPhoneVerified;
+  const [customerSettings, setCustomerSettings] = useState<ICustomerSettings | null>(null);
+  const [hasResolvedCustomerSettings, setHasResolvedCustomerSettings] = useState(false);
+  const isPhoneVerificationMandatory =
+    customerSettings?.kyc?.phoneNumberVerificationMandatory ?? true;
+  const requiresPhoneVerification = isUser && !isPhoneVerified && isPhoneVerificationMandatory;
+  const canOptionallyVerifyPhone = isUser && !isPhoneVerified && !isPhoneVerificationMandatory;
   const { trackFormSubmitted, trackKycStarted, trackKycSubmitted } = useHyreAnalytics();
   const isSubmitted = kycStatus !== KycStatusEnum.NOT_SUBMITTED;
   const canEdit = ![KycStatusEnum.VERIFIED, KycStatusEnum.REJECTED].includes(kycStatus);
@@ -1033,14 +1093,16 @@ function EditKYC() {
     ((userDetails as { country?: CountryType } | undefined)?.country as CountryType | undefined) ??
     CountryType.NEPAL;
   const savedPhoneCountry = useMemo(() => loadKycPhoneCountry(uid), [uid]);
+  const defaultSupportedPhoneCountry =
+    savedPhoneCountry === CountryType.NEPAL
+      ? savedPhoneCountry
+      : phoneCountry === CountryType.NEPAL
+        ? phoneCountry
+        : CountryType.NEPAL;
   const [selectedPhoneCountry, setSelectedPhoneCountry] = useState<CountryType>(
-    savedPhoneCountry || phoneCountry
+    defaultSupportedPhoneCountry
   );
-  const lastSupportedPhoneCountryRef = useRef<CountryType>(
-    (savedPhoneCountry || phoneCountry) === CountryType.NEPAL
-      ? savedPhoneCountry || phoneCountry
-      : CountryType.NEPAL
-  );
+  const lastSupportedPhoneCountryRef = useRef<CountryType>(defaultSupportedPhoneCountry);
   const [unsupportedPhoneCountry, setUnsupportedPhoneCountry] = useState<CountryType | null>(null);
   const hasManualPhoneCountryRef = useRef(Boolean(savedPhoneCountry));
   const phoneCountryOptions = useMemo(() => getPhoneCountryOptions(), []);
@@ -1051,14 +1113,21 @@ function EditKYC() {
 
     return !isSubmitted || canEdit;
   });
+  const savedKycFlowStep = sessionStorage.getItem(kycStepKey(uid)) as KycFlowStep | null;
+  const [isPhoneVerificationSelected, setIsPhoneVerificationSelected] = useState(() =>
+    getInitialPhoneVerificationSelection({
+      savedStep: savedKycFlowStep,
+      requirePhoneVerification: requiresPhoneVerification,
+      allowOptionalPhoneChoice: canOptionallyVerifyPhone,
+    })
+  );
   const [kycFlowStep, setKycFlowStepState] = useState<KycFlowStep>(() => {
-    const saved = sessionStorage.getItem(kycStepKey(uid)) as KycFlowStep | null;
-    if (saved === "review") return "review";
-    if (saved === "form") return "form";
-    if (saved === "otp" || saved === "phone") {
-      return requiresPhoneVerification && !openKycForm ? saved : "form";
-    }
-    return requiresPhoneVerification && !openKycForm ? "phone" : "form";
+    return getInitialKycFlowStep({
+      savedStep: savedKycFlowStep,
+      requirePhoneVerification: requiresPhoneVerification,
+      allowOptionalPhoneChoice: canOptionallyVerifyPhone,
+      openKycForm,
+    });
   });
 
   const setKycFlowStep = (step: KycFlowStep) => {
@@ -1068,18 +1137,14 @@ function EditKYC() {
   const [otpCountdownSeconds, setOtpCountdownSeconds] = useState(() =>
     loadRemainingOtpSeconds(uid)
   );
-  const showOtpVerification = requiresPhoneVerification && kycFlowStep === "otp";
+  const shouldVerifyPhone = requiresPhoneVerification || isPhoneVerificationSelected;
+  const showOtpVerification = shouldVerifyPhone && kycFlowStep === "otp";
   const showReview = kycFlowStep === "review";
-  const showKycForm = kycFlowStep === "form" || (!requiresPhoneVerification && !showReview);
-  const currentStepIndex = requiresPhoneVerification
-    ? showReview
-      ? 2
-      : showKycForm
-        ? 1
-        : 0
-    : showReview
-      ? 2
-      : 1;
+  const showPhoneGate =
+    (requiresPhoneVerification || isPhoneVerificationSelected) &&
+    (kycFlowStep === "phone" || showOtpVerification);
+  const showKycForm = kycFlowStep === "form" || (!showPhoneGate && !showReview);
+  const currentStepIndex = showReview ? 2 : showKycForm ? 1 : 0;
   const savedFormValues = useRef(loadKycFormValues(uid));
   const initialKycSource = isAdmin
     ? kycContext.details
@@ -1094,14 +1159,17 @@ function EditKYC() {
   const hasManualDobSelectionRef = useRef(false);
   const dobDefaultPickerValue = useMemo(() => getKycDobDefaultPickerValue(), []);
   const validationSchema = useMemo(() => {
-    const schema = KYCFormik.validationSchema(showOtpVerification);
+    const schema = KYCFormik.validationSchema({
+      requirePhone: shouldVerifyPhone,
+      isOtpStep: showOtpVerification,
+    });
     return schema.shape({
       dateOfBirth:
         dobCalendar === "AD" ? yup.string().required(" ") : yup.string().notRequired().nullable(),
       dateOfBirthBS:
         dobCalendar === "BS" ? yup.string().required(" ") : yup.string().notRequired().nullable(),
     });
-  }, [dobCalendar, showOtpVerification]);
+  }, [dobCalendar, shouldVerifyPhone, showOtpVerification]);
   const stepLabelBaseClass = "text-sm font-medium leading-none";
   const stepLabelActiveClass = "text-[#2563EB] font-semibold";
   const stepLabelInactiveClass = "text-[#94A3B8] font-medium";
@@ -1112,7 +1180,7 @@ function EditKYC() {
 
   useEffect(() => {
     if (hasManualPhoneCountryRef.current) return;
-    setSelectedPhoneCountry(phoneCountry);
+    setSelectedPhoneCountry(phoneCountry === CountryType.NEPAL ? phoneCountry : CountryType.NEPAL);
   }, [phoneCountry]);
 
   useEffect(() => {
@@ -1159,20 +1227,75 @@ function EditKYC() {
   }, [editId, isAdmin, isSubmitted, isUser]);
 
   useEffect(() => {
+    void (async () => {
+      if (!isUser || isPhoneVerified) {
+        setCustomerSettings(null);
+        setHasResolvedCustomerSettings(true);
+        return;
+      }
+
+      try {
+        const res = await getApiRef.current(ApiUrl.user.get_customerSettings);
+        setCustomerSettings((res?.data as ICustomerSettings | undefined) ?? null);
+      } catch {
+        setCustomerSettings({
+          kyc: {
+            phoneNumberVerificationMandatory: true,
+          },
+        });
+      } finally {
+        setHasResolvedCustomerSettings(true);
+      }
+    })();
+  }, [isPhoneVerified, isUser]);
+
+  useEffect(() => {
     if (!isUser || didTrackKycStartRef.current) return;
     didTrackKycStartRef.current = true;
     trackKycStarted();
   }, [isUser, trackKycStarted]);
 
   useEffect(() => {
-    if (requiresPhoneVerification) return;
+    if (requiresPhoneVerification) {
+      setIsPhoneVerificationSelected(true);
+      return;
+    }
+
+    if (!canOptionallyVerifyPhone) {
+      setIsPhoneVerificationSelected(false);
+    }
+  }, [canOptionallyVerifyPhone, requiresPhoneVerification]);
+
+  useEffect(() => {
+    if (openKycForm || !isUser || isPhoneVerified) return;
+
+    if (requiresPhoneVerification) {
+      if (kycFlowStep === "form") {
+        setKycFlowStep("phone");
+      }
+      return;
+    }
+
+    if (canOptionallyVerifyPhone && kycFlowStep === "otp") return;
+  }, [
+    canOptionallyVerifyPhone,
+    isPhoneVerified,
+    isUser,
+    kycFlowStep,
+    openKycForm,
+    requiresPhoneVerification,
+    setKycFlowStep,
+  ]);
+
+  useEffect(() => {
+    if (requiresPhoneVerification || canOptionallyVerifyPhone) return;
     if (kycFlowStep === "phone" || kycFlowStep === "otp") {
       setOtpCountdownSeconds(0);
       sessionStorage.removeItem(kycOtpKey(uid));
       setPhoneOtpHash("");
       setKycFlowStep("form");
     }
-  }, [kycFlowStep, requiresPhoneVerification, uid]);
+  }, [canOptionallyVerifyPhone, kycFlowStep, requiresPhoneVerification, uid]);
 
   useEffect(() => {
     if (!showOtpVerification || otpCountdownSeconds <= 0) return;
@@ -1240,6 +1363,24 @@ function EditKYC() {
     setKycFlowStep("phone");
   };
 
+  const handleSkipPhoneVerification = () => {
+    setIsPhoneVerificationSelected(false);
+    setOtpCountdownSeconds(0);
+    sessionStorage.removeItem(kycOtpKey(uid));
+    setPhoneOtpHash("");
+    setSelectedPhoneCountry(CountryType.NEPAL);
+    setUnsupportedPhoneCountry(null);
+    setKycFlowStep("form");
+  };
+
+  const canReturnToPhoneStep = isUser && !isPhoneVerified;
+
+  const handlePhoneStepClick = () => {
+    if (!canReturnToPhoneStep) return;
+    setIsPhoneVerificationSelected(true);
+    setKycFlowStep("phone");
+  };
+
   if (isAdmin && isSubmitted && !showEdit) {
     return (
       <div className="flex flex-col gap-4 border rounded-xl p-4 bg-white">
@@ -1270,6 +1411,17 @@ function EditKYC() {
     );
   }
 
+  if (isUser && !isPhoneVerified && !hasResolvedCustomerSettings) {
+    return (
+      <PageTemplate
+        backLink={!isSubmitted ? PageLinks?.dashboard?.list : PageLinks.kyc.my}
+        title={"Submit KYC"}
+      >
+        <></>
+      </PageTemplate>
+    );
+  }
+
   return (
     <PageTemplate
       backLink={
@@ -1296,7 +1448,14 @@ function EditKYC() {
 
           {/* Stepper */}
           <div className="mx-0 mb-4 flex w-full max-w-[875px] min-h-[113px] items-center justify-between px-0 py-4 sm:m-auto sm:p-4 sm:mb-4">
-            <div className="flex flex-col items-center gap-[5px]">
+            <button
+              type="button"
+              onClick={handlePhoneStepClick}
+              disabled={!canReturnToPhoneStep}
+              className={`flex flex-col items-center gap-[5px] ${
+                canReturnToPhoneStep ? "cursor-pointer" : "cursor-default"
+              }`}
+            >
               <div
                 className={`flex h-12 w-12 items-center justify-center rounded-full sm:h-14 sm:w-14 ${
                   currentStepIndex >= 0
@@ -1314,7 +1473,7 @@ function EditKYC() {
               >
                 Phone
               </span>
-            </div>
+            </button>
 
             <div className="mx-3 h-[50px] w-[2px] -rotate-90 self-center bg-[#E2E8F0] opacity-100 sm:mx-0 sm:h-[2px] sm:w-28 sm:rotate-0" />
 
@@ -1498,7 +1657,7 @@ function EditKYC() {
                 <MyButton name="Save & Continue" htmlType="submit" />
               </div>
             </div>
-          ) : (
+          ) : showPhoneGate ? (
             <div className="mx-0 grid w-full max-w-[875px] min-h-[690px] overflow-visible rounded-2xl border-0 bg-white shadow-[0px_12px_32px_0px_#191C1E0A] sm:mx-auto md:grid-cols-2 md:gap-0 md:overflow-hidden md:border md:border-[#D9D9D9]">
               {/* Left Info */}
               <div className="relative hidden h-full min-h-[690px] w-full overflow-hidden md:flex md:self-stretch">
@@ -1544,7 +1703,9 @@ function EditKYC() {
                   </span>
 
                   <span className="max-w-full text-sm leading-5 text-gray-500 sm:max-w-sm">
-                    We'll send a one-time password (OTP) to verify your phone number and continue.
+                    {canOptionallyVerifyPhone
+                      ? "Verify a Nepali phone number now, or skip this step and continue to Personal Details."
+                      : "We'll send a one-time password (OTP) to verify your phone number and continue."}
                   </span>
                 </div>
 
@@ -1605,7 +1766,6 @@ function EditKYC() {
                       />
                     )}
                   </div>
-
                   <span className="text-xs font-medium text-gray-500">
                     Need help? Contact{" "}
                     <a
@@ -1619,10 +1779,12 @@ function EditKYC() {
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
           <UnsupportedPhoneCountryDialog
             open={Boolean(unsupportedPhoneCountry)}
             country={unsupportedPhoneCountry}
+            allowSkip={canOptionallyVerifyPhone}
+            onSkip={handleSkipPhoneVerification}
             onClose={() => {
               setSelectedPhoneCountry(lastSupportedPhoneCountryRef.current);
               setUnsupportedPhoneCountry(null);
