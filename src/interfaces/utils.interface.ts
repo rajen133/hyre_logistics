@@ -116,6 +116,10 @@ export interface ISetting {
     enabled: boolean;
     slackWebhookUrl: string;
   };
+  contactNotification: {
+    recipientEmails: string[] | string;
+    slackWebhookUrl: string;
+  };
   referral: {
     isActivated: boolean;
     isUnlimited: boolean;

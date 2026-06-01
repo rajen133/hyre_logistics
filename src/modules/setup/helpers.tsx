@@ -178,6 +178,12 @@ export const SettingForm = {
         enabled: values?.packageAlertNotification?.enabled,
         slackWebhookUrl: values?.packageAlertNotification?.slackWebhookUrl,
       },
+      contactNotification: {
+        recipientEmails: Array.isArray(values?.contactNotification?.recipientEmails)
+          ? values?.contactNotification?.recipientEmails.join(", ")
+          : values?.contactNotification?.recipientEmails || "",
+        slackWebhookUrl: values?.contactNotification?.slackWebhookUrl || "",
+      },
       sms: {
         shallSMSSendToCustomer: values?.sms?.shallSMSSendToCustomer,
         shallSMSSendToVendor: values?.sms?.shallSMSSendToVendor,

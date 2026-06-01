@@ -82,6 +82,8 @@ function EditSettingPage() {
       </div>
     );
   };
+  const formatRecipientEmails = (value: string[] | string | undefined) =>
+    Array.isArray(value) ? value.join(", ") : value || "-";
   return (
     <PageTemplate backLink={getResponsiveBackLink()} title={"System Settings"}>
       <>
@@ -138,6 +140,23 @@ function EditSettingPage() {
                   title={"Slack Webhook URL"}
                   description={"Incoming webhook used for the #hyre-order-notification channel."}
                   value={setting?.packageAlertNotification?.slackWebhookUrl}
+                />
+              </div>
+            </div>
+            <div className={"flex flex-col gap-2"}>
+              <Title label={"Contact Notifications"} />
+              <div className={"flex flex-col gap-2"}>
+                <ViewContent
+                  title={"Recipient Emails"}
+                  description={
+                    "Contact form notifications are emailed to all configured recipients."
+                  }
+                  value={formatRecipientEmails(setting?.contactNotification?.recipientEmails)}
+                />
+                <ViewContent
+                  title={"Slack Webhook URL"}
+                  description={"Incoming webhook used for contact form notifications."}
+                  value={setting?.contactNotification?.slackWebhookUrl}
                 />
               </div>
             </div>
@@ -354,6 +373,38 @@ function EditSettingPage() {
                       <MyInput
                         inputSize={"large"}
                         name={"packageAlertNotification.slackWebhookUrl"}
+                        placeholder={"https://hooks.slack.com/services/..."}
+                      />
+                    }
+                  />
+                </div>
+              </div>
+              <div className={"flex flex-col gap-2"}>
+                <Title label={"Contact Notifications"} />
+                <div className={"flex flex-col gap-2"}>
+                  <Content
+                    title={"Recipient Emails"}
+                    description={
+                      "Enter one or more email addresses separated by commas for contact form alerts."
+                    }
+                    content={
+                      <MyInput
+                        inputSize={"large"}
+                        inputType={"text-area"}
+                        name={"contactNotification.recipientEmails"}
+                        placeholder={"ops@hyre.com.np, support@hyre.com.np"}
+                        maxLength={500}
+                        autoSize={{ minRows: 2, maxRows: 4 }}
+                      />
+                    }
+                  />
+                  <Content
+                    title={"Slack Webhook URL"}
+                    description={"Incoming webhook used for contact form notifications."}
+                    content={
+                      <MyInput
+                        inputSize={"large"}
+                        name={"contactNotification.slackWebhookUrl"}
                         placeholder={"https://hooks.slack.com/services/..."}
                       />
                     }
