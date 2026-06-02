@@ -15,6 +15,7 @@ import {
   type SegmentRuleDraft,
 } from "../utils/contactList";
 import ContactRecordsTable from "../components/contact-lists/ContactRecordsTable";
+import { useHumeAccess } from "../access";
 
 const { TextArea } = Input;
 const { getApi, postApi } = Api();
@@ -32,6 +33,7 @@ const SEGMENT_DESCRIPTION_MAX_LENGTH = 500;
 function SegmentCreatePage() {
   const navigate = useNavigate();
   const { listId, segmentId } = useParams();
+  const { canReadContacts } = useHumeAccess();
   const [list, setList] = useState<HumeContactList | null>(null);
   const [segment, setSegment] = useState<HumeSegment | null>(null);
   const [name, setName] = useState("");
@@ -144,7 +146,7 @@ function SegmentCreatePage() {
   }, [availableFields, rules]);
 
   useEffect(() => {
-    if (!listId || !previewState.canPreview || !previewState.filter) {
+    if (!listId || !canReadContacts || !previewState.canPreview || !previewState.filter) {
       setPreviewContacts([]);
       setPreviewCountLabel("0");
       setPreviewError(null);
@@ -179,7 +181,7 @@ function SegmentCreatePage() {
       cancelled = true;
       window.clearTimeout(timeoutId);
     };
-  }, [listId, previewState]);
+  }, [canReadContacts, listId, previewState]);
 
   const onSave = async () => {
     try {
@@ -390,7 +392,13 @@ function SegmentCreatePage() {
                 <Tag color="blue">{previewCountLabel} matching contacts</Tag>
               )}
             </div>
-            {previewState.message ? (
+            {!canReadContacts ? (
+              <Alert
+                type="info"
+                showIcon
+                message="You do not have permission to preview contacts for this segment."
+              />
+            ) : previewState.message ? (
               <Alert type="info" showIcon message={previewState.message} />
             ) : previewError ? (
               <Alert type="error" showIcon message={previewError} />

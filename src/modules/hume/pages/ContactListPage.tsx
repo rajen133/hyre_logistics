@@ -14,6 +14,7 @@ import Api from "services/Api";
 import { useNavigate } from "react-router-dom";
 import { usePaginationQuery } from "hooks";
 import { humanize, unwrapPaginatedApiData } from "../utils/contactList";
+import { useHumeAccess } from "../access";
 
 const { getApi, postApi, deleteApi } = Api();
 type ContactListFilterType = "all" | "system" | "custom";
@@ -25,6 +26,7 @@ const CONTACT_LIST_FILTER_OPTIONS = [
 
 function ContactListPage() {
   const navigate = useNavigate();
+  const { canManageContactLists } = useHumeAccess();
   const [lists, setLists] = useState<HumeContactList[]>([]);
   const [totalDocs, setTotalDocs] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -97,29 +99,31 @@ function ContactListPage() {
             },
             ...(record.isSeed
               ? []
-              : [
-                  {
-                    label: "Edit",
-                    onClick: () => navigate(PageLinks.hume.contactListEdit(record._id)),
-                  },
-                  {
-                    label: record.isActive === false ? "Mark Active" : "Mark Inactive",
-                    onClick: () => void toggleListStatus(record),
-                  },
-                  {
-                    label: "Delete",
-                    onClick: () =>
-                      MyConfirm({
-                        title: "Delete contact list",
-                        content: "This will delete the contact list and its custom contacts.",
-                        okText: "Delete",
-                        onOk: async () => {
-                          await deleteApi(ApiUrl.hume.contactListDelete(record._id));
-                          await fetchLists();
-                        },
-                      }),
-                  },
-                ]),
+              : canManageContactLists
+                ? [
+                    {
+                      label: "Edit",
+                      onClick: () => navigate(PageLinks.hume.contactListEdit(record._id)),
+                    },
+                    {
+                      label: record.isActive === false ? "Mark Active" : "Mark Inactive",
+                      onClick: () => void toggleListStatus(record),
+                    },
+                    {
+                      label: "Delete",
+                      onClick: () =>
+                        MyConfirm({
+                          title: "Delete contact list",
+                          content: "This will delete the contact list and its custom contacts.",
+                          okText: "Delete",
+                          onOk: async () => {
+                            await deleteApi(ApiUrl.hume.contactListDelete(record._id));
+                            await fetchLists();
+                          },
+                        }),
+                    },
+                  ]
+                : []),
           ]}
         />
       ),
@@ -161,11 +165,13 @@ function ContactListPage() {
             className="w-full sm:w-[320px]"
             size="large"
           />
-          <MyButton
-            name={"Create Contact List"}
-            iconType={AppIconType.ADD}
-            onClick={() => navigate(PageLinks.hume.contactListCreate)}
-          />
+          {canManageContactLists && (
+            <MyButton
+              name={"Create Contact List"}
+              iconType={AppIconType.ADD}
+              onClick={() => navigate(PageLinks.hume.contactListCreate)}
+            />
+          )}
         </div>
       }
       transparentPage
@@ -180,7 +186,7 @@ function ContactListPage() {
           ) : lists.length === 0 ? (
             <EmptyMessageComponent
               message="No contact lists found."
-              navigateTo={PageLinks.hume.contactListCreate}
+              navigateTo={canManageContactLists ? PageLinks.hume.contactListCreate : undefined}
             />
           ) : (
             <MyTable

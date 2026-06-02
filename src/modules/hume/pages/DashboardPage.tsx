@@ -5,11 +5,13 @@ import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
 import { AppIconType, HumeCampaign } from "interfaces";
 import { useNavigate } from "react-router-dom";
+import { useHumeAccess } from "../access";
 
 const { getApi } = Api();
 
 function DashboardPage() {
   const navigate = useNavigate();
+  const { canManageCampaigns, canManageTemplates } = useHumeAccess();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [campaigns, setCampaigns] = useState<HumeCampaign[]>([]);
@@ -108,32 +110,36 @@ function DashboardPage() {
       title={"HUME Dashboard"}
       titleRightChildren={
         <div className="flex items-center gap-2">
-          <MyButton
-            name={"Create Campaign"}
-            iconType={AppIconType.ADD}
-            onClick={() => navigate(PageLinks.hume.campaignCreate)}
-          />
-          <Dropdown
-            trigger={["click"]}
-            menu={{
-              items: [
-                {
-                  key: "email",
-                  label: "Email Template",
-                  onClick: () => navigate(PageLinks.hume.templateCreateChannel("email")),
-                },
-                {
-                  key: "sms",
-                  label: "SMS Template",
-                  onClick: () => navigate(PageLinks.hume.templateCreateChannel("sms")),
-                },
-              ],
-            }}
-          >
-            <div>
-              <MyButton name={"Create Template"} variant={"outlined"} />
-            </div>
-          </Dropdown>
+          {canManageCampaigns && (
+            <MyButton
+              name={"Create Campaign"}
+              iconType={AppIconType.ADD}
+              onClick={() => navigate(PageLinks.hume.campaignCreate)}
+            />
+          )}
+          {canManageTemplates && (
+            <Dropdown
+              trigger={["click"]}
+              menu={{
+                items: [
+                  {
+                    key: "email",
+                    label: "Email Template",
+                    onClick: () => navigate(PageLinks.hume.templateCreateChannel("email")),
+                  },
+                  {
+                    key: "sms",
+                    label: "SMS Template",
+                    onClick: () => navigate(PageLinks.hume.templateCreateChannel("sms")),
+                  },
+                ],
+              }}
+            >
+              <div>
+                <MyButton name={"Create Template"} variant={"outlined"} />
+              </div>
+            </Dropdown>
+          )}
         </div>
       }
       transparentPage
@@ -202,7 +208,7 @@ function DashboardPage() {
             ) : recentCampaigns.length === 0 ? (
               <EmptyMessageComponent
                 message="No campaigns yet. Start with your first campaign."
-                navigateTo={PageLinks.hume.campaignCreate}
+                navigateTo={canManageCampaigns ? PageLinks.hume.campaignCreate : undefined}
               />
             ) : (
               <MyTable columns={columns} data={recentCampaigns} />

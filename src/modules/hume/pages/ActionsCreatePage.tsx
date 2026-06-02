@@ -24,6 +24,7 @@ import {
 import { useParams } from "react-router-dom";
 import { HUME_CHANNEL_OPTIONS, HUME_SERVICE_OPTIONS } from "../constants/humeOptions";
 import { unwrapPaginatedApiData } from "../utils/contactList";
+import { useHumeAccess } from "../access";
 
 const { getApi, postApi } = Api();
 
@@ -124,6 +125,8 @@ function ActionsCreatePage() {
   const [form] = Form.useForm();
   const { id: mappingId } = useParams<{ id?: string }>();
   const isEditMode = Boolean(mappingId);
+  const { canReadContactLists, canReadSegments, canReadSenderAddresses, canReadTemplates } =
+    useHumeAccess();
 
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -212,17 +215,23 @@ function ActionsCreatePage() {
 
   const loadLookups = async () => {
     const [templateRes, senderRes, contactRes] = await Promise.all([
-      getApi(ApiUrl.hume.templates),
-      getApi(ApiUrl.hume.senderAddresses, { activeOnly: true }),
-      getApi(ApiUrl.hume.contactLists, { activeOnly: true, filterType: "all" }),
+      canReadTemplates ? getApi(ApiUrl.hume.templates) : Promise.resolve([]),
+      canReadSenderAddresses
+        ? getApi(ApiUrl.hume.senderAddresses, { activeOnly: true })
+        : Promise.resolve({}),
+      canReadContactLists
+        ? getApi(ApiUrl.hume.contactLists, { activeOnly: true, filterType: "all" })
+        : Promise.resolve([]),
     ]);
     setTemplates(unwrapList<HumeTemplate>(templateRes));
-    setSenderAddresses(unwrapPaginatedApiData<SenderAddress>(senderRes).docs);
+    setSenderAddresses(
+      canReadSenderAddresses ? unwrapPaginatedApiData<SenderAddress>(senderRes).docs : []
+    );
     setContactLists(unwrapList<HumeContactList>(contactRes));
   };
 
   const loadSegments = async (contactListId?: string) => {
-    if (!contactListId) {
+    if (!contactListId || !canReadSegments) {
       setSegments([]);
       return;
     }
@@ -282,7 +291,7 @@ function ActionsCreatePage() {
 
     void bootstrap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mappingId]);
+  }, [canReadContactLists, canReadSegments, canReadSenderAddresses, canReadTemplates, mappingId]);
 
   useEffect(() => {
     if (!selectedEntityType) return;
@@ -324,7 +333,7 @@ function ActionsCreatePage() {
 
   useEffect(() => {
     void loadSegments(selectedContactListId);
-  }, [selectedContactListId]);
+  }, [canReadSegments, selectedContactListId]);
 
   const contactListPeekUrl = selectedContactList
     ? PageLinks.hume.contactListDetail(selectedContactList._id)
@@ -536,9 +545,14 @@ function ActionsCreatePage() {
                     >
                       <Select
                         size="large"
-                        placeholder="Select contact list"
+                        placeholder={
+                          canReadContactLists
+                            ? "Select contact list"
+                            : "No permission to read contact lists"
+                        }
                         options={contactListOptions}
                         onChange={() => form.setFieldValue("segmentId", undefined)}
+                        disabled={!canReadContactLists}
                         showSearch
                       />
                     </Form.Item>
@@ -556,10 +570,14 @@ function ActionsCreatePage() {
                           selectedContactListId ? "Select segment" : "Select a contact list first"
                         }
                         options={segmentOptions}
-                        disabled={!selectedContactListId}
+                        disabled={!selectedContactListId || !canReadSegments}
                         allowClear
                         showSearch
-                        notFoundContent="No segments found for this contact list"
+                        notFoundContent={
+                          canReadSegments
+                            ? "No segments found for this contact list"
+                            : "No permission to read segments"
+                        }
                       />
                     </Form.Item>
                   </div>
@@ -592,10 +610,17 @@ function ActionsCreatePage() {
                     >
                       <Select
                         size="large"
-                        placeholder="Select template"
+                        placeholder={
+                          canReadTemplates ? "Select template" : "No permission to read templates"
+                        }
                         options={templateOptions}
+                        disabled={!canReadTemplates}
                         showSearch
-                        notFoundContent="No active templates for this channel"
+                        notFoundContent={
+                          canReadTemplates
+                            ? "No active templates for this channel"
+                            : "No permission to read templates"
+                        }
                       />
                     </Form.Item>
 
@@ -614,7 +639,11 @@ function ActionsCreatePage() {
                     >
                       <Select
                         size="large"
-                        placeholder="Select sender address"
+                        placeholder={
+                          canReadSenderAddresses
+                            ? "Select sender address"
+                            : "No permission to read sender addresses"
+                        }
                         options={senderAddresses
                           .filter((sender) =>
                             selectedChannel ? sender.channel === selectedChannel : true
@@ -625,9 +654,13 @@ function ActionsCreatePage() {
                               : sender.address,
                             value: sender.address,
                           }))}
-                        disabled={!selectedChannel}
+                        disabled={!selectedChannel || !canReadSenderAddresses}
                         showSearch
-                        notFoundContent="No active sender addresses for this channel"
+                        notFoundContent={
+                          canReadSenderAddresses
+                            ? "No active sender addresses for this channel"
+                            : "No permission to read sender addresses"
+                        }
                       />
                     </Form.Item>
                   </div>

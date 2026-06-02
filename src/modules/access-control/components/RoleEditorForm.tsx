@@ -126,6 +126,9 @@ function PermissionSelector({
         .map((permission) => permission.slug),
     [permissionsByFeature]
   );
+  const selectedPermissionCount = availablePermissionSlugs.filter((permissionSlug) =>
+    resolvedValue.includes(permissionSlug)
+  ).length;
   const hasAllPermissions =
     availablePermissionSlugs.length > 0 &&
     availablePermissionSlugs.every((permissionSlug) => resolvedValue.includes(permissionSlug));
@@ -154,7 +157,12 @@ function PermissionSelector({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="text-sm font-semibold text-gray-900">Permissions</div>
+        <div className="flex items-center gap-3">
+          <div className="text-sm font-semibold text-gray-900">Permissions</div>
+          <div className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600">
+            {selectedPermissionCount}/{availablePermissionSlugs.length}
+          </div>
+        </div>
         {!disabled ? (
           <Checkbox
             checked={hasAllPermissions}
@@ -169,6 +177,9 @@ function PermissionSelector({
       {Object.entries(permissionsByFeature).map(([featureKey, permissions]) => {
         if (!permissions.length) return null;
         const featurePermissionSlugs = permissions.map((permission) => permission.slug);
+        const selectedFeaturePermissionCount = featurePermissionSlugs.filter((permissionSlug) =>
+          resolvedValue.includes(permissionSlug)
+        ).length;
         const hasAllFeaturePermissions = featurePermissionSlugs.every((permissionSlug) =>
           resolvedValue.includes(permissionSlug)
         );
@@ -184,8 +195,13 @@ function PermissionSelector({
             <div className="border-b border-gray-100 px-4 py-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-sm font-semibold text-gray-900">
-                    {getFeatureLabel(featureKey)}
+                  <div className="flex items-center gap-2">
+                    <div className="text-sm font-semibold text-gray-900">
+                      {getFeatureLabel(featureKey)}
+                    </div>
+                    <div className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600">
+                      {selectedFeaturePermissionCount}/{featurePermissionSlugs.length}
+                    </div>
                   </div>
                   <div className="text-xs text-gray-500">
                     Permissions are resolved automatically with required dependencies.

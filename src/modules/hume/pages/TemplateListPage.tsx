@@ -14,19 +14,19 @@ import TemplatePreviewModal from "../components/TemplatePreviewModal";
 import { AppIconType, HumeTemplate } from "interfaces";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { usePaginationQuery, useQueryParams } from "hooks";
+import { useHumeAccess } from "../access";
 
 const { getApi, postApi } = Api();
 const DEFAULT_TEMPLATE_CHANNELS = ["email", "sms"];
 
 function TemplateListPage() {
   const navigate = useNavigate();
+  const { canManageTemplates } = useHumeAccess();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isActiveList } = useQueryParams();
-  const [templateChannels, setTemplateChannels] = useState<string[]>([]);
   const [templates, setTemplates] = useState<HumeTemplate[]>([]);
   const [totalDocs, setTotalDocs] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [isChannelsLoading, setIsChannelsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -40,32 +40,20 @@ function TemplateListPage() {
   } = usePaginationQuery();
 
   const availableChannels = Array.from(
-    new Set([...DEFAULT_TEMPLATE_CHANNELS, ...templateChannels])
+    new Set([
+      ...DEFAULT_TEMPLATE_CHANNELS,
+      ...templates
+        .map((template) =>
+          String(template.channel || "")
+            .trim()
+            .toLowerCase()
+        )
+        .filter(Boolean),
+    ])
   );
   const channelParam = (searchParams.get("channel") || "all").toLowerCase();
   const channelTab =
     channelParam === "all" || availableChannels.includes(channelParam) ? channelParam : "all";
-
-  const fetchTemplateChannels = async () => {
-    try {
-      setIsChannelsLoading(true);
-      const res = await getApi(ApiUrl.hume.templateChannels);
-      const data = Array.isArray(res?.data) ? res.data : [];
-      setTemplateChannels(
-        data
-          .map((value: unknown) =>
-            String(value || "")
-              .trim()
-              .toLowerCase()
-          )
-          .filter((value: string) => Boolean(value))
-      );
-    } catch (err) {
-      setTemplateChannels([]);
-    } finally {
-      setIsChannelsLoading(false);
-    }
-  };
 
   const fetchTemplates = async () => {
     try {
@@ -89,10 +77,6 @@ function TemplateListPage() {
       setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    void fetchTemplateChannels();
-  }, []);
 
   useEffect(() => {
     fetchTemplates();
@@ -196,14 +180,18 @@ function TemplateListPage() {
               label: "View",
               onClick: () => navigate(PageLinks.hume.templateDetail(record._id)),
             },
-            {
-              label: "Edit",
-              onClick: () => navigate(PageLinks.hume.templateEdit(record._id)),
-            },
-            {
-              label: record.isActive === false ? "Mark Active" : "Mark Inactive",
-              onClick: () => void toggleTemplateStatus(record),
-            },
+            ...(canManageTemplates
+              ? [
+                  {
+                    label: "Edit",
+                    onClick: () => navigate(PageLinks.hume.templateEdit(record._id)),
+                  },
+                  {
+                    label: record.isActive === false ? "Mark Active" : "Mark Inactive",
+                    onClick: () => void toggleTemplateStatus(record),
+                  },
+                ]
+              : []),
           ]}
         />
       ),
@@ -250,21 +238,23 @@ function TemplateListPage() {
             className="w-full sm:w-[320px]"
             size="large"
           />
-          <Dropdown
-            trigger={["click"]}
-            disabled={isChannelsLoading || availableChannels.length === 0}
-            menu={{
-              items: availableChannels.map((channel) => ({
-                key: channel,
-                label: `${channel.toUpperCase()} Template`,
-                onClick: () => navigate(PageLinks.hume.templateCreateChannel(channel)),
-              })),
-            }}
-          >
-            <div className="w-full sm:w-auto">
-              <MyButton name={"Create Template"} iconType={AppIconType.ADD} />
-            </div>
-          </Dropdown>
+          {canManageTemplates && (
+            <Dropdown
+              trigger={["click"]}
+              disabled={availableChannels.length === 0}
+              menu={{
+                items: availableChannels.map((channel) => ({
+                  key: channel,
+                  label: `${channel.toUpperCase()} Template`,
+                  onClick: () => navigate(PageLinks.hume.templateCreateChannel(channel)),
+                })),
+              }}
+            >
+              <div className="w-full sm:w-auto">
+                <MyButton name={"Create Template"} iconType={AppIconType.ADD} />
+              </div>
+            </Dropdown>
+          )}
         </div>
       }
       transparentPage
@@ -279,7 +269,9 @@ function TemplateListPage() {
           ) : templates.length === 0 ? (
             <EmptyMessageComponent
               message="No templates found yet."
-              navigateTo={PageLinks.hume.templateCreateChannel("email")}
+              navigateTo={
+                canManageTemplates ? PageLinks.hume.templateCreateChannel("email") : undefined
+              }
             />
           ) : (
             <div className="h-full min-h-0 flex flex-col">

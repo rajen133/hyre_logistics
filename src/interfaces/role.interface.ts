@@ -26,6 +26,7 @@ export enum FeatureEnum {
   REFERRAL = "referral",
   NOTIFICATION = "notification",
   APPS = "apps",
+  HUME = "hume",
   CONSIGNEE = "consignee",
 }
 
@@ -74,6 +75,22 @@ export enum AccessPolicyEnum {
   READ_NOTIFICATIONS = "readNotifications",
   UPDATE_NOTIFICATIONS = "updateNotifications",
   DELETE_NOTIFICATIONS = "deleteNotifications",
+  READ_HUME_TEMPLATES = "readHumeTemplates",
+  MANAGE_HUME_TEMPLATES = "manageHumeTemplates",
+  READ_HUME_CONTACT_LISTS = "readHumeContactLists",
+  MANAGE_HUME_CONTACT_LISTS = "manageHumeContactLists",
+  READ_HUME_CONTACTS = "readHumeContacts",
+  MANAGE_HUME_CONTACTS = "manageHumeContacts",
+  READ_HUME_SEGMENTS = "readHumeSegments",
+  MANAGE_HUME_SEGMENTS = "manageHumeSegments",
+  READ_HUME_CAMPAIGNS = "readHumeCampaigns",
+  MANAGE_HUME_CAMPAIGNS = "manageHumeCampaigns",
+  READ_HUME_MESSAGES = "readHumeMessages",
+  MANAGE_HUME_MESSAGES = "manageHumeMessages",
+  READ_HUME_ACTION_MAPPINGS = "readHumeActionMappings",
+  MANAGE_HUME_ACTION_MAPPINGS = "manageHumeActionMappings",
+  READ_HUME_SENDER_ADDRESSES = "readHumeSenderAddresses",
+  MANAGE_HUME_SENDER_ADDRESSES = "manageHumeSenderAddresses",
   READ_PROFILE = "readProfile",
   EDIT_PROFILE = "editProfile",
   UPDATE_SYSTEM_SETTINGS = "updateSystemSettings",
@@ -408,6 +425,24 @@ export enum PermissionEnum {
 
   // Apps
   READ_APPS = "read_apps",
+
+  // Hume
+  READ_HUME_TEMPLATES = "read_hume_templates",
+  MANAGE_HUME_TEMPLATES = "manage_hume_templates",
+  READ_HUME_CONTACT_LISTS = "read_hume_contact_lists",
+  MANAGE_HUME_CONTACT_LISTS = "manage_hume_contact_lists",
+  READ_HUME_CONTACTS = "read_hume_contacts",
+  MANAGE_HUME_CONTACTS = "manage_hume_contacts",
+  READ_HUME_SEGMENTS = "read_hume_segments",
+  MANAGE_HUME_SEGMENTS = "manage_hume_segments",
+  READ_HUME_CAMPAIGNS = "read_hume_campaigns",
+  MANAGE_HUME_CAMPAIGNS = "manage_hume_campaigns",
+  READ_HUME_MESSAGES = "read_hume_messages",
+  MANAGE_HUME_MESSAGES = "manage_hume_messages",
+  READ_HUME_ACTION_MAPPINGS = "read_hume_action_mappings",
+  MANAGE_HUME_ACTION_MAPPINGS = "manage_hume_action_mappings",
+  READ_HUME_SENDER_ADDRESSES = "read_hume_sender_addresses",
+  MANAGE_HUME_SENDER_ADDRESSES = "manage_hume_sender_addresses",
 
   // Consignee
   READ_CONSIGNEES = "read_consignees",

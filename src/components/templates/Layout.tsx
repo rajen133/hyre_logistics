@@ -57,7 +57,11 @@ function NavComponent() {
     }
     return canAccessRequirement(e.accessRequirement);
   });
-  const appsLink = AccessMenuLink.find((e) => e?.path === PageLinks.apps.root);
+  const appsLink = NavLink.find((entry) => {
+    if (entry?.path !== PageLinks.apps.root) return false;
+    if (!entry?.accessRequirement) return true;
+    return canAccessRequirement(entry.accessRequirement);
+  });
   const mainMenuLinks = AccessMenuLink.filter((e) => e?.path !== PageLinks.apps.root);
 
   // Role based dashboard label

@@ -12,7 +12,6 @@ export default {
   },
   hume: {
     templates: "/api/v2/hume/templates",
-    templateChannels: "/api/v2/hume/templates/meta",
     templateDetails: (id: string) => `/api/v2/hume/templates/${id}`,
     templateDelete: (id: string) => `/api/v2/hume/templates/${id}`,
     campaigns: "/api/v2/hume/campaigns",

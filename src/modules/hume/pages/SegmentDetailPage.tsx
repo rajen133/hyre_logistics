@@ -8,12 +8,14 @@ import Api from "services/Api";
 import { useNavigate, useParams } from "react-router-dom";
 import { humanize, unwrapApiData, unwrapPaginatedApiData } from "../utils/contactList";
 import ContactRecordsTable from "../components/contact-lists/ContactRecordsTable";
+import { useHumeAccess } from "../access";
 
 const { getApi, postApi, deleteApi } = Api();
 
 function SegmentDetailPage() {
   const navigate = useNavigate();
   const { listId, segmentId } = useParams();
+  const { canManageSegments, canReadContacts } = useHumeAccess();
   const [list, setList] = useState<HumeContactList | null>(null);
   const [segment, setSegment] = useState<HumeSegment | null>(null);
   const [contacts, setContacts] = useState<HumeContact[]>([]);
@@ -30,20 +32,27 @@ function SegmentDetailPage() {
       const [listRes, segmentRes, contactsRes] = await Promise.all([
         getApi(ApiUrl.hume.contactListDetails(listId)),
         getApi(ApiUrl.hume.segmentDetails(segmentId)),
-        getApi(ApiUrl.hume.contacts, { segmentId, page, pageSize }),
+        canReadContacts
+          ? getApi(ApiUrl.hume.contacts, { segmentId, page, pageSize })
+          : Promise.resolve(null),
       ]);
       setList(unwrapApiData<HumeContactList>(listRes));
       setSegment(unwrapApiData<HumeSegment>(segmentRes));
-      const contactsData = unwrapPaginatedApiData<HumeContact>(contactsRes);
-      setContacts(contactsData.docs);
-      setTotalDocs(contactsData.totalDocs);
+      if (canReadContacts && contactsRes) {
+        const contactsData = unwrapPaginatedApiData<HumeContact>(contactsRes);
+        setContacts(contactsData.docs);
+        setTotalDocs(contactsData.totalDocs);
+      } else {
+        setContacts([]);
+        setTotalDocs(0);
+      }
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load segment.");
     } finally {
       setIsLoading(false);
     }
-  }, [listId, page, pageSize, segmentId]);
+  }, [canReadContacts, listId, page, pageSize, segmentId]);
 
   useEffect(() => {
     void fetchSegment();
@@ -78,17 +87,22 @@ function SegmentDetailPage() {
       titleRightChildren={
         segment && listId ? (
           <MyMoreOption
-            items={[
-              {
-                label: "Edit",
-                onClick: () => navigate(PageLinks.hume.contactListSegmentEdit(listId, segment._id)),
-              },
-              {
-                label: segment.status === "active" ? "Mark Inactive" : "Mark Active",
-                onClick: () => void toggleSegmentStatus(),
-              },
-              { label: "Delete", onClick: () => void deleteSegment() },
-            ]}
+            items={
+              canManageSegments
+                ? [
+                    {
+                      label: "Edit",
+                      onClick: () =>
+                        navigate(PageLinks.hume.contactListSegmentEdit(listId, segment._id)),
+                    },
+                    {
+                      label: segment.status === "active" ? "Mark Inactive" : "Mark Active",
+                      onClick: () => void toggleSegmentStatus(),
+                    },
+                    { label: "Delete", onClick: () => void deleteSegment() },
+                  ]
+                : []
+            }
           />
         ) : undefined
       }
@@ -114,10 +128,14 @@ function SegmentDetailPage() {
         >
           {isLoading ? (
             <div className="p-4">Loading...</div>
+          ) : !canReadContacts ? (
+            <div className="py-6">
+              <EmptyMessageComponent message="You do not have permission to view contacts in this segment." />
+            </div>
           ) : contacts.length === 0 ? (
             <div className="py-6">
               <EmptyMessageComponent message="No contacts match this segment." />
-              {listId && (
+              {listId && canManageSegments && (
                 <div className="mt-4 flex justify-center">
                   <MyButton
                     name="Create Another Segment"

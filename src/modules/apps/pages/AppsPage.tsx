@@ -2,31 +2,31 @@ import React, { useMemo } from "react";
 import { Card } from "antd";
 import { EmptyMessageComponent, PageTemplate } from "components";
 import { PageLinks } from "constant";
-import { AccessPolicyEnum, AppIconType } from "interfaces";
+import { AppIconType } from "interfaces";
 import { getIconsHandler } from "utils";
-import { useAuthorization } from "hooks";
 import { useNavigate } from "react-router-dom";
+import { useHumeAccess } from "modules/hume/access";
 
 const apps = [
   {
     name: "HUME",
     description: "Hyre Unified Message Engine",
-    path: PageLinks.hume.dashboard,
     icon: AppIconType.HUME,
-    accessRequirement: AccessPolicyEnum.APPS,
   },
 ];
 
 function AppsPage() {
-  const { canAccessRequirement } = useAuthorization();
+  const { firstAccessibleRoute } = useHumeAccess();
   const navigate = useNavigate();
 
   const availableApps = useMemo(() => {
-    return apps.filter((app) => {
-      if (!app.accessRequirement) return true;
-      return canAccessRequirement(app.accessRequirement);
-    });
-  }, [canAccessRequirement]);
+    return apps
+      .map((app) => ({
+        ...app,
+        path: app.name === "HUME" ? firstAccessibleRoute : undefined,
+      }))
+      .filter((app) => Boolean(app.path));
+  }, [firstAccessibleRoute]);
 
   return (
     <PageTemplate title={"Apps"} backLink={PageLinks.dashboard.list} transparentPage>
@@ -40,7 +40,7 @@ function AppsPage() {
               <Card
                 key={app.name}
                 className="rounded-2xl transition-all hover:shadow-lg hover:-translate-y-1 cursor-pointer w-full sm:w-[360px]"
-                onClick={() => navigate(app.path)}
+                onClick={() => app.path && navigate(app.path)}
               >
                 <div className="flex items-start gap-4">
                   <div className="bg-gradient-to-br from-ash-100 to-white text-gray-700 p-4 rounded-2xl shadow-sm">

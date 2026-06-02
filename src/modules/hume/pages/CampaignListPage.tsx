@@ -10,11 +10,13 @@ import {
   HUME_CHANNEL_OPTIONS,
   HUME_SERVICE_OPTIONS,
 } from "../constants/humeOptions";
+import { useHumeAccess } from "../access";
 
 const { getApi } = Api();
 
 function CampaignListPage() {
   const navigate = useNavigate();
+  const { canManageCampaigns, canReadActionMappings } = useHumeAccess();
   const [campaigns, setCampaigns] = useState<HumeCampaign[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +34,7 @@ function CampaignListPage() {
       setIsLoading(true);
       const [campaignRes, actionRes] = await Promise.all([
         getApi(ApiUrl.hume.campaigns),
-        getApi(ApiUrl.hume.actionMappings),
+        canReadActionMappings ? getApi(ApiUrl.hume.actionMappings) : Promise.resolve([]),
       ]);
       const campaignData = Array.isArray(campaignRes)
         ? campaignRes
@@ -56,7 +58,7 @@ function CampaignListPage() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [canReadActionMappings]);
 
   const actionOptions = useMemo(() => {
     const actions = new Set<string>();
@@ -117,11 +119,13 @@ function CampaignListPage() {
     <PageTemplate
       title={"Campaigns"}
       titleRightChildren={
-        <MyButton
-          name={"Create Campaign"}
-          iconType={AppIconType.ADD}
-          onClick={() => navigate(PageLinks.hume.campaignCreate)}
-        />
+        canManageCampaigns ? (
+          <MyButton
+            name={"Create Campaign"}
+            iconType={AppIconType.ADD}
+            onClick={() => navigate(PageLinks.hume.campaignCreate)}
+          />
+        ) : undefined
       }
       transparentPage
     >
@@ -173,7 +177,7 @@ function CampaignListPage() {
           ) : filteredCampaigns.length === 0 ? (
             <EmptyMessageComponent
               message="No campaigns match these filters."
-              navigateTo={PageLinks.hume.campaignCreate}
+              navigateTo={canManageCampaigns ? PageLinks.hume.campaignCreate : undefined}
             />
           ) : (
             <MyTable columns={columns} data={filteredCampaigns} />

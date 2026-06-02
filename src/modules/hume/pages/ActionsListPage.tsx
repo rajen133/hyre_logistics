@@ -13,11 +13,13 @@ import Api from "services/Api";
 import { AppIconType, HumeActionMapping } from "interfaces";
 import { useNavigate } from "react-router-dom";
 import { HUME_CHANNEL_OPTIONS } from "../constants/humeOptions";
+import { useHumeAccess } from "../access";
 
 const { getApi, deleteApi } = Api();
 
 function ActionsListPage() {
   const navigate = useNavigate();
+  const { canManageActionMappings } = useHumeAccess();
   const [actions, setActions] = useState<HumeActionMapping[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -82,25 +84,29 @@ function ActionsListPage() {
       title: "Actions",
       render: (_: unknown, record: HumeActionMapping) => (
         <MyMoreOption
-          items={[
-            {
-              label: "Edit",
-              onClick: () => navigate(PageLinks.hume.actionsEdit(record._id)),
-            },
-            {
-              label: "Delete",
-              onClick: () =>
-                MyConfirm({
-                  title: "Delete action mapping",
-                  content: "This mapping will no longer be available for campaigns.",
-                  okText: "Delete",
-                  onOk: async () => {
-                    await deleteApi(ApiUrl.hume.actionMappingDelete(record._id));
-                    await fetchActions();
+          items={
+            canManageActionMappings
+              ? [
+                  {
+                    label: "Edit",
+                    onClick: () => navigate(PageLinks.hume.actionsEdit(record._id)),
                   },
-                }),
-            },
-          ]}
+                  {
+                    label: "Delete",
+                    onClick: () =>
+                      MyConfirm({
+                        title: "Delete action mapping",
+                        content: "This mapping will no longer be available for campaigns.",
+                        okText: "Delete",
+                        onOk: async () => {
+                          await deleteApi(ApiUrl.hume.actionMappingDelete(record._id));
+                          await fetchActions();
+                        },
+                      }),
+                  },
+                ]
+              : []
+          }
         />
       ),
     },
@@ -110,11 +116,13 @@ function ActionsListPage() {
     <PageTemplate
       title={"Actions"}
       titleRightChildren={
-        <MyButton
-          name={"Create Action"}
-          iconType={AppIconType.ADD}
-          onClick={() => navigate(PageLinks.hume.actionsCreate)}
-        />
+        canManageActionMappings ? (
+          <MyButton
+            name={"Create Action"}
+            iconType={AppIconType.ADD}
+            onClick={() => navigate(PageLinks.hume.actionsCreate)}
+          />
+        ) : undefined
       }
       transparentPage
     >

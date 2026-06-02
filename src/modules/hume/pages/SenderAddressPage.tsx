@@ -16,6 +16,7 @@ import HumeLoading from "../components/HumeLoading";
 import { unwrapPaginatedApiData } from "../utils/contactList";
 import { MyTab } from "components";
 import { useSearchParams } from "react-router-dom";
+import { useHumeAccess } from "../access";
 
 const { getApi, postApi, deleteApi } = Api();
 const DEFAULT_SENDER_CHANNELS = ["email", "sms"];
@@ -32,6 +33,7 @@ type SenderAddressFormValues = {
 
 function SenderAddressPage() {
   const [form] = Form.useForm();
+  const { canManageSenderAddresses } = useHumeAccess();
   const selectedChannel = Form.useWatch("channel", form) as SenderAddress["channel"] | undefined;
   const [senders, setSenders] = useState<SenderAddress[]>([]);
   const [totalDocs, setTotalDocs] = useState(0);
@@ -147,26 +149,30 @@ function SenderAddressPage() {
       title: "Actions",
       render: (_: unknown, record: SenderAddress) => (
         <MyMoreOption
-          items={[
-            { label: "Edit", onClick: () => openEditModal(record) },
-            {
-              label: record.isActive === false ? "Mark Active" : "Mark Inactive",
-              onClick: () => void toggleSenderStatus(record),
-            },
-            {
-              label: "Delete",
-              onClick: () =>
-                MyConfirm({
-                  title: "Delete sender address",
-                  content: "This sender address will no longer be available for campaigns.",
-                  okText: "Delete",
-                  onOk: async () => {
-                    await deleteApi(ApiUrl.hume.senderAddressDelete(record._id));
-                    await fetchSenders();
+          items={
+            canManageSenderAddresses
+              ? [
+                  { label: "Edit", onClick: () => openEditModal(record) },
+                  {
+                    label: record.isActive === false ? "Mark Active" : "Mark Inactive",
+                    onClick: () => void toggleSenderStatus(record),
                   },
-                }),
-            },
-          ]}
+                  {
+                    label: "Delete",
+                    onClick: () =>
+                      MyConfirm({
+                        title: "Delete sender address",
+                        content: "This sender address will no longer be available for campaigns.",
+                        okText: "Delete",
+                        onOk: async () => {
+                          await deleteApi(ApiUrl.hume.senderAddressDelete(record._id));
+                          await fetchSenders();
+                        },
+                      }),
+                  },
+                ]
+              : []
+          }
         />
       ),
     },
@@ -210,11 +216,13 @@ function SenderAddressPage() {
             className="w-full sm:w-[320px]"
             size="large"
           />
-          <MyButton
-            name="Add Sender Address"
-            iconType={AppIconType.ADD}
-            onClick={openCreateModal}
-          />
+          {canManageSenderAddresses && (
+            <MyButton
+              name="Add Sender Address"
+              iconType={AppIconType.ADD}
+              onClick={openCreateModal}
+            />
+          )}
         </div>
       }
       transparentPage
@@ -314,7 +322,11 @@ function SenderAddressPage() {
           </Form>
           <div className="flex justify-end gap-2">
             <MyButton name="Cancel" variant="outlined" onClick={() => setIsModalOpen(false)} />
-            <MyButton name={isSaving ? "Saving..." : "Save"} onClick={() => void saveSender()} />
+            <MyButton
+              name={isSaving ? "Saving..." : "Save"}
+              onClick={() => void saveSender()}
+              disabled={!canManageSenderAddresses}
+            />
           </div>
         </Modal>
       </div>

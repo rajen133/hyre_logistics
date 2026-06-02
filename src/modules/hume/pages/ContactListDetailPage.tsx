@@ -27,12 +27,20 @@ import {
 } from "../utils/contactList";
 import ContactRecordsTable from "../components/contact-lists/ContactRecordsTable";
 import ContactFormModal from "../components/contact-lists/ContactFormModal";
+import { useHumeAccess } from "../access";
 
 const { getApi, postApi, deleteApi } = Api();
 
 function ContactListDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const {
+    canManageContactLists,
+    canManageContacts,
+    canManageSegments,
+    canReadContacts,
+    canReadSegments,
+  } = useHumeAccess();
   const [list, setList] = useState<HumeContactList | null>(null);
   const [contacts, setContacts] = useState<HumeContact[]>([]);
   const [segments, setSegments] = useState<HumeSegment[]>([]);
@@ -53,23 +61,37 @@ function ContactListDetailPage() {
       setIsLoading(true);
       const [listRes, contactsRes, segmentsRes] = await Promise.all([
         getApi(ApiUrl.hume.contactListDetails(id)),
-        getApi(ApiUrl.hume.contacts, { contactListId: id, page: contactPage, pageSize }),
-        getApi(ApiUrl.hume.segments, { contactListId: id, page: segmentPage, pageSize }),
+        canReadContacts
+          ? getApi(ApiUrl.hume.contacts, { contactListId: id, page: contactPage, pageSize })
+          : Promise.resolve(null),
+        canReadSegments
+          ? getApi(ApiUrl.hume.segments, { contactListId: id, page: segmentPage, pageSize })
+          : Promise.resolve(null),
       ]);
       setList(unwrapApiData<HumeContactList>(listRes));
-      const contactsData = unwrapPaginatedApiData<HumeContact>(contactsRes);
-      const segmentsData = unwrapPaginatedApiData<HumeSegment>(segmentsRes);
-      setContacts(contactsData.docs);
-      setSegments(segmentsData.docs);
-      setContactsTotal(contactsData.totalDocs);
-      setSegmentsTotal(segmentsData.totalDocs);
+      if (canReadContacts && contactsRes) {
+        const contactsData = unwrapPaginatedApiData<HumeContact>(contactsRes);
+        setContacts(contactsData.docs);
+        setContactsTotal(contactsData.totalDocs);
+      } else {
+        setContacts([]);
+        setContactsTotal(0);
+      }
+      if (canReadSegments && segmentsRes) {
+        const segmentsData = unwrapPaginatedApiData<HumeSegment>(segmentsRes);
+        setSegments(segmentsData.docs);
+        setSegmentsTotal(segmentsData.totalDocs);
+      } else {
+        setSegments([]);
+        setSegmentsTotal(0);
+      }
       setError(null);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to load contact list.");
     } finally {
       setIsLoading(false);
     }
-  }, [contactPage, id, pageSize, segmentPage]);
+  }, [canReadContacts, canReadSegments, contactPage, id, pageSize, segmentPage]);
 
   useEffect(() => {
     void fetchList();
@@ -154,18 +176,23 @@ function ContactListDetailPage() {
               onClick: () =>
                 navigate(PageLinks.hume.contactListSegmentDetail(id || "", record._id)),
             },
-            {
-              label: "Edit",
-              onClick: () => navigate(PageLinks.hume.contactListSegmentEdit(id || "", record._id)),
-            },
-            {
-              label: record.status === "active" ? "Mark Inactive" : "Mark Active",
-              onClick: () => void toggleSegmentStatus(record),
-            },
-            {
-              label: "Delete",
-              onClick: () => void deleteSegment(record),
-            },
+            ...(canManageSegments
+              ? [
+                  {
+                    label: "Edit",
+                    onClick: () =>
+                      navigate(PageLinks.hume.contactListSegmentEdit(id || "", record._id)),
+                  },
+                  {
+                    label: record.status === "active" ? "Mark Inactive" : "Mark Active",
+                    onClick: () => void toggleSegmentStatus(record),
+                  },
+                  {
+                    label: "Delete",
+                    onClick: () => void deleteSegment(record),
+                  },
+                ]
+              : []),
           ]}
         />
       ),
@@ -183,7 +210,7 @@ function ContactListDetailPage() {
   const contactActions = (contact: HumeContact) =>
     list?.isSeed ? (
       <Tag>Live</Tag>
-    ) : (
+    ) : !canManageContacts ? null : (
       <MyMoreOption
         items={[
           { label: "Edit", onClick: () => openEditContact(contact) },
@@ -204,7 +231,7 @@ function ContactListDetailPage() {
       title={list?.name || "Contact List"}
       backLink={PageLinks.hume.contactLists}
       titleRightChildren={
-        !list?.isSeed ? (
+        !list?.isSeed && canManageContactLists ? (
           <MyButton
             name="Edit List"
             variant="outlined"
@@ -217,8 +244,8 @@ function ContactListDetailPage() {
           activeTab={activeTab}
           setActiveTab={(value) => setActiveTab(value as "contacts" | "segments")}
           tabs={[
-            { key: "contacts", label: "Contacts" },
-            { key: "segments", label: "Segments" },
+            ...(canReadContacts ? [{ key: "contacts", label: "Contacts" }] : []),
+            ...(canReadSegments ? [{ key: "segments", label: "Segments" }] : []),
           ]}
         />
       }
@@ -245,9 +272,9 @@ function ContactListDetailPage() {
         >
           {isLoading ? (
             <div className="p-4">Loading...</div>
-          ) : activeTab === "contacts" ? (
+          ) : activeTab === "contacts" && canReadContacts ? (
             <div className="flex flex-col gap-4">
-              {!list?.isSeed && (
+              {!list?.isSeed && canManageContacts && (
                 <div className="flex justify-end">
                   <MyButton
                     name="Add Contact"
@@ -261,7 +288,7 @@ function ContactListDetailPage() {
                   <EmptyMessageComponent
                     message={list?.isSeed ? "No live contacts found." : "No contacts found."}
                   />
-                  {!list?.isSeed && (
+                  {!list?.isSeed && canManageContacts && (
                     <div className="mt-4 flex justify-center">
                       <MyButton
                         name="Add Contact"
@@ -286,15 +313,17 @@ function ContactListDetailPage() {
                 />
               )}
             </div>
-          ) : (
+          ) : canReadSegments ? (
             <div className="flex flex-col gap-4">
-              <div className="flex justify-end">
-                <MyButton
-                  name="Create Segment"
-                  variant="outlined"
-                  onClick={() => navigate(PageLinks.hume.contactListSegmentCreate(id || ""))}
-                />
-              </div>
+              {canManageSegments && (
+                <div className="flex justify-end">
+                  <MyButton
+                    name="Create Segment"
+                    variant="outlined"
+                    onClick={() => navigate(PageLinks.hume.contactListSegmentCreate(id || ""))}
+                  />
+                </div>
+              )}
               {segments.length === 0 ? (
                 <div className="py-6">
                   <EmptyMessageComponent message="No segments found." />
@@ -313,11 +342,13 @@ function ContactListDetailPage() {
                 />
               )}
             </div>
+          ) : (
+            <EmptyMessageComponent message="You do not have permission to view this Hume data." />
           )}
         </Card>
       </div>
 
-      {list && contactModalOpen && !list.isSeed && (
+      {list && contactModalOpen && !list.isSeed && canManageContacts && (
         <ContactFormModal
           open={contactModalOpen}
           title={editingContact ? "Edit Contact" : "Create Contact"}

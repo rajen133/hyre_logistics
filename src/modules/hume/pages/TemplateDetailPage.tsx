@@ -5,12 +5,14 @@ import { ApiUrl, PageLinks } from "constant";
 import Api from "services/Api";
 import { HumeTemplate } from "interfaces";
 import { useNavigate, useParams } from "react-router-dom";
+import { useHumeAccess } from "../access";
 
 const { getApi } = Api();
 
 const TemplateDetailPage: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { canManageTemplates } = useHumeAccess();
   const [template, setTemplate] = useState<HumeTemplate | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -74,9 +76,11 @@ const TemplateDetailPage: React.FC = () => {
       titleRightChildren={
         template ? (
           <Space>
-            <Button onClick={() => navigate(PageLinks.hume.templateEdit(template._id))}>
-              Edit
-            </Button>
+            {canManageTemplates && (
+              <Button onClick={() => navigate(PageLinks.hume.templateEdit(template._id))}>
+                Edit
+              </Button>
+            )}
             <Tag color="blue">{template.channel?.toUpperCase()}</Tag>
             <Tag color="green">{contentTypeLabel}</Tag>
           </Space>

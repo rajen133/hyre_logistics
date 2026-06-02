@@ -12,6 +12,7 @@ import {
   HUME_SEND_TO_OPTIONS,
 } from "../constants/humeOptions";
 import { unwrapPaginatedApiData } from "../utils/contactList";
+import { useHumeAccess } from "../access";
 
 const { getApi, postApi } = Api();
 
@@ -100,6 +101,13 @@ const sections: { key: SectionKey; title: string; description: string }[] = [
 
 function CampaignCreatePage() {
   const navigate = useNavigate();
+  const {
+    canReadActionMappings,
+    canReadContactLists,
+    canReadSegments,
+    canReadSenderAddresses,
+    canReadTemplates,
+  } = useHumeAccess();
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -141,17 +149,21 @@ function CampaignCreatePage() {
     try {
       setIsLoading(true);
       const [templateRes, segmentRes, contactRes, actionRes, senderRes] = await Promise.all([
-        getApi(ApiUrl.hume.templates),
-        getApi(ApiUrl.hume.segments),
-        getApi(ApiUrl.hume.contactLists),
-        getApi(ApiUrl.hume.actionMappings),
-        getApi(ApiUrl.hume.senderAddresses, { activeOnly: true }),
+        canReadTemplates ? getApi(ApiUrl.hume.templates) : Promise.resolve([]),
+        canReadSegments ? getApi(ApiUrl.hume.segments) : Promise.resolve([]),
+        canReadContactLists ? getApi(ApiUrl.hume.contactLists) : Promise.resolve([]),
+        canReadActionMappings ? getApi(ApiUrl.hume.actionMappings) : Promise.resolve([]),
+        canReadSenderAddresses
+          ? getApi(ApiUrl.hume.senderAddresses, { activeOnly: true })
+          : Promise.resolve({}),
       ]);
       const templateData = unwrapList<HumeTemplate>(templateRes);
       const segmentData = unwrapList<AudienceRecord>(segmentRes);
       const contactData = unwrapList<AudienceRecord>(contactRes);
       const actionData = unwrapList<string | HumeActionMapping>(actionRes);
-      const senderAddressData = unwrapPaginatedApiData<SenderAddress>(senderRes);
+      const senderAddressData = canReadSenderAddresses
+        ? unwrapPaginatedApiData<SenderAddress>(senderRes)
+        : { docs: [] as SenderAddress[] };
       setTemplates(templateData);
       setSegments(segmentData);
       setContactLists(contactData);
@@ -167,7 +179,13 @@ function CampaignCreatePage() {
 
   useEffect(() => {
     void fetchDependencies();
-  }, []);
+  }, [
+    canReadActionMappings,
+    canReadContactLists,
+    canReadSegments,
+    canReadSenderAddresses,
+    canReadTemplates,
+  ]);
 
   const actionOptions = useMemo(() => {
     const actions = new Set<string>();
@@ -340,7 +358,9 @@ function CampaignCreatePage() {
                     />
                     <Select
                       size="large"
-                      placeholder="Action"
+                      placeholder={
+                        canReadActionMappings ? "Action" : "No permission to read action mappings"
+                      }
                       value={form.action || undefined}
                       onChange={(value) => {
                         const mapping = actionMappings.find(
@@ -359,6 +379,7 @@ function CampaignCreatePage() {
                         }));
                       }}
                       options={actionOptions.map((action) => ({ label: action, value: action }))}
+                      disabled={!canReadActionMappings}
                     />
                     <Select
                       size="large"
@@ -409,11 +430,15 @@ function CampaignCreatePage() {
                     />
                     <Select
                       size="large"
-                      placeholder="Sender from"
+                      placeholder={
+                        canReadSenderAddresses
+                          ? "Sender from"
+                          : "No permission to read sender addresses"
+                      }
                       value={form.senderFrom || undefined}
                       onChange={(value) => setForm((prev) => ({ ...prev, senderFrom: value }))}
                       options={activeSenderOptions}
-                      disabled={!form.channel}
+                      disabled={!form.channel || !canReadSenderAddresses}
                       notFoundContent="No active sender addresses for this channel"
                       showSearch
                     />
@@ -436,7 +461,13 @@ function CampaignCreatePage() {
                       Choose template based on action and channel
                     </div>
                   </div>
-                  {filteredTemplates.length === 0 ? (
+                  {!canReadTemplates ? (
+                    <Alert
+                      type="warning"
+                      message="You do not have permission to read templates."
+                      showIcon
+                    />
+                  ) : filteredTemplates.length === 0 ? (
                     <Alert
                       type="info"
                       message="No templates match this channel/action yet."
@@ -501,25 +532,33 @@ function CampaignCreatePage() {
                   {form.audienceType === "segment" && (
                     <Select
                       size="large"
-                      placeholder="Select segment"
+                      placeholder={
+                        canReadSegments ? "Select segment" : "No permission to read segments"
+                      }
                       value={form.segmentId || undefined}
                       onChange={(value) => setForm((prev) => ({ ...prev, segmentId: value }))}
                       options={segments.map((segment) => ({
                         label: segment?.name || segment?._id || "Segment",
                         value: segment?._id || segment?.name,
                       }))}
+                      disabled={!canReadSegments}
                     />
                   )}
                   {form.audienceType === "contactList" && (
                     <Select
                       size="large"
-                      placeholder="Select contact list"
+                      placeholder={
+                        canReadContactLists
+                          ? "Select contact list"
+                          : "No permission to read contact lists"
+                      }
                       value={form.contactListId || undefined}
                       onChange={(value) => setForm((prev) => ({ ...prev, contactListId: value }))}
                       options={contactLists.map((list) => ({
                         label: list?.name || list?._id || "List",
                         value: list?._id || list?.name,
                       }))}
+                      disabled={!canReadContactLists}
                     />
                   )}
                   {form.audienceType === "explicit" && (
