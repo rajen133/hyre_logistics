@@ -68,13 +68,20 @@ const TimelineComponent = ({
   };
 
   const activeTimeline = useMemo(() => {
-    return [...(details?.timeline ?? [])].sort(sortTimelineEntries);
-  }, [details?.timeline]);
+    const sourceTimeline = showTimelineLog ? details?.timelineLog : details?.timeline;
+
+    return [...(sourceTimeline ?? [])].sort(sortTimelineEntries);
+  }, [showTimelineLog, details?.timeline, details?.timelineLog]);
 
   const timelineEntries = useMemo(() => {
     const sourceTimeline = showTimelineLog ? details?.timelineLog : details?.timeline;
 
-    return [...(sourceTimeline ?? [])].sort(sortTimelineEntries);
+    return [...(sourceTimeline ?? [])].sort(sortTimelineEntries).map((e) => ({
+      ...e,
+      hasBeenRevertedFromWarehouse:
+        e?.status === PackageStatusEnum.SHIPMENT_BOOKED &&
+        e?.previousStatus === PackageStatusEnum.IN_WAREHOUSE_FACILITY,
+    }));
   }, [showTimelineLog, details?.timeline, details?.timelineLog]);
 
   const latestActiveTimelineId = useMemo(() => {
@@ -179,7 +186,7 @@ const TimelineComponent = ({
                 PackageStatusEnum.SHIPMENT_ACCEPTED_VENDOR,
                 PackageStatusEnum.SHIPMENT_PICKUP_ASSIGN,
                 PackageStatusEnum.SHIPMENT_DROPPED,
-                PackageStatusEnum.SHIPMENT_BOOKED,
+                // PackageStatusEnum.SHIPMENT_BOOKED,
                 PackageStatusEnum.REJECTED_HYRE,
                 PackageStatusEnum.REJECTED_VENDOR,
                 PackageStatusEnum.SHIPMENT_DELIVERED,
@@ -222,10 +229,12 @@ const TimelineComponent = ({
                           <EditTimeLineModal
                             orderDetails={details}
                             timelineDetails={e}
+                            hasBeenRevertedFromWarehouse={e?.hasBeenRevertedFromWarehouse}
                             getDetailsHandler={getDetailsHandler}
                             isFirstEligible={isRollbackEligible}
                             currentStatus={e?.status}
                             revertStatus={revertStatus}
+                            isTimelineLogView={showTimelineLog}
                           />
                         )}
                       </div>
@@ -323,6 +332,8 @@ const EditTimeLineModal = ({
   isFirstEligible,
   currentStatus,
   revertStatus,
+  hasBeenRevertedFromWarehouse,
+  isTimelineLogView,
 }: {
   orderDetails?: Partial<IOrder>;
   timelineDetails: IActivityTimeline;
@@ -330,6 +341,8 @@ const EditTimeLineModal = ({
   isFirstEligible?: boolean;
   currentStatus: PackageStatusEnum;
   revertStatus?: PackageStatusEnum;
+  hasBeenRevertedFromWarehouse?: boolean;
+  isTimelineLogView?: boolean;
 }) => {
   const [isOpen, setOpen] = useState(false);
   const [isRollback, setIsRollback] = useState(false);
@@ -354,6 +367,38 @@ const EditTimeLineModal = ({
       },
     });
   };
+  const hasFitReachedForwarderDispatch =
+    orderDetails?.isFIT &&
+    [...(orderDetails?.timeline ?? []), ...(orderDetails?.timelineLog ?? [])].some(
+      (entry) => entry?.status === PackageStatusEnum.SHIPMENT_DISPATCHED_TO_FORWARDER
+    );
+
+  const isRevertVisible =
+    isAdmin &&
+    !isTimelineLogView &&
+    isFirstEligible &&
+    !(
+      orderDetails?.isFIT &&
+      hasFitReachedForwarderDispatch &&
+      currentStatus === PackageStatusEnum.IN_WAREHOUSE_FACILITY
+    ) &&
+    [
+      PackageStatusEnum.SHIPMENT_BOOKED,
+      PackageStatusEnum.IN_WAREHOUSE_FACILITY,
+      PackageStatusEnum.SHIPMENT_DISPATCHED_TO_FORWARDER,
+      PackageStatusEnum.SHIPMENT_UNDER_CUSTOM_CLEARANCE,
+      PackageStatusEnum.SHIPMENT_IN_CUSTOMS_WAREHOUSE,
+      PackageStatusEnum.SHIPMENT_DEPARTED,
+      PackageStatusEnum.SHIPMENT_IN_TRANSIT,
+      PackageStatusEnum.SHIPMENT_DEPARTED_TRANSIT,
+      PackageStatusEnum.SHIPMENT_ARRIVED_DESTINATION,
+      PackageStatusEnum.SHIPMENT_UNDER_DESTINATION_CUSTOMS_CLEARANCE,
+      PackageStatusEnum.SHIPMENT_IN_DESTINATION_WAREHOUSE,
+      PackageStatusEnum.OUT_FOR_DELIVERY,
+    ].includes(currentStatus) &&
+    (currentStatus === PackageStatusEnum.SHIPMENT_BOOKED
+      ? !hasBeenRevertedFromWarehouse && !timelineDetails?.hasRolledBack
+      : true);
 
   return (
     <div className="flex items-center gap-4 cursor-pointer text-ash-500 transition-colors hover:text-primary">
@@ -383,7 +428,7 @@ const EditTimeLineModal = ({
         </MyModal>
       )}
 
-      {isAdmin && isFirstEligible && (
+      {isRevertVisible && (
         <>
           <Tooltip title="Revert status">
             <RollbackIcon onClick={() => setIsRollback(true)} />

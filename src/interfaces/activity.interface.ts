@@ -13,6 +13,7 @@ import { FITTab } from "constant";
 
 export interface IActivityTimeline {
   status: PackageStatusEnum;
+  previousStatus?: PackageStatusEnum;
   actionBy: IUser;
   isVendor: boolean;
   actionAt: Date;
