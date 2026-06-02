@@ -55,7 +55,7 @@ const ViewFile: React.FC<ViewFileProps> = ({
           setFiles(fileRes);
         }
       } catch (error) {
-        console.log(error);
+        console.log("Error", error);
         filePreviewRequestCache.delete(fileKey);
         if (isActive) {
           typeof onError === "function" && onError(true);
