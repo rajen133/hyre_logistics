@@ -33,6 +33,11 @@ export function ConsigneeForm({ country }: { country?: CountryType }) {
     void secondaryPhoneHelpers.setValue(undefined);
     setIsSecondaryPhoneExpanded(false);
   };
+  console.log("rendering consignee form", {
+    showSecondaryPhone,
+    showFullAddress,
+    showCollapsedAddress,
+  });
 
   const removeAddress = () => {
     setIsAddressClosing(true);
