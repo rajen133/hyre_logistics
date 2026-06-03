@@ -18,6 +18,11 @@ const NEPALI_MOBILE_REGEX = /^(97|98)\d{8}$/;
 const MIN_PHONE_LENGTH = 7;
 const MAX_PHONE_LENGTH = 15;
 
+const normalizePhone = (value?: string) =>
+  String(value || "")
+    .replace(/[\s+-]/g, "")
+    .trim();
+
 const optionalEmailValidation = yup
   .string()
   .trim()
@@ -170,6 +175,20 @@ export const ConsigneeValidationSchema = yup.object().shape({
   consignee: yup.object().shape({
     name: yup?.string().required(" "),
     phone: phoneValidation,
+    secondaryPhone: yup
+      .string()
+      .nullable()
+      .notRequired()
+      .test(
+        "different-from-phone",
+        "Secondary phone must be different from phone",
+        function (value) {
+          if (!value) return true;
+
+          const phone = this.parent.phone;
+          return normalizePhone(value) !== normalizePhone(phone);
+        }
+      ),
     email: optionalEmailValidation,
     address: yup.object().shape({
       street: yup.string().required(" "),
