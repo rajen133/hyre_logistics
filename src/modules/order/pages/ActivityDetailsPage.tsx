@@ -16,6 +16,7 @@ import { Skeleton } from "antd";
 import VendorAndTripDetails from "../components/VendorAndTripDetailsComponent";
 import { getEditableFields } from "../helpers";
 import ManagePackagesCard from "./activityDetails/ManagePackagesCard";
+import OrderActionsCard from "./activityDetails/OrderActionsCard";
 import PackageDetailsCard from "./activityDetails/PackageDetailsCard";
 import ReportsCards from "./activityDetails/ReportsCards";
 import { getIconsHandler } from "utils";
@@ -176,6 +177,12 @@ function ActivityDetailsPage() {
                 />
               )}
               {!isUser && isOngoingActivity(details.status) && <ReportsCards details={details} />}
+              {!isUser && (
+                <OrderActionsCard
+                  details={details}
+                  getDetailsHandler={() => getDetailsHandler(ID)}
+                />
+              )}
               <BillingDetailsComponent id={ID} details={details} />
               <ApplyCouponForm activityId={ID} details={details} />
               <TimelineComponent
