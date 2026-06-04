@@ -61,12 +61,11 @@ const ReportsCards = ({ details }: ReportsCardsProps) => {
       Icon: BarcodeIcon,
     },
   ];
-
   return (
     <>
       <div className={"rounded-3xl border border-ash-200 bg-white p-5"}>
         <div className={"mb-4 text-base font-semibold text-primary"}>Reports</div>
-        <div className={"grid grid-cols-2 gap-4 text-gray-500 sm:grid-cols-5"}>
+        <div className={"grid grid-cols-3 gap-3 text-gray-500"}>
           {labels?.map((entry) => {
             const Icon = entry?.Icon;
             return (

@@ -9,6 +9,7 @@ interface ViewFileProps {
   wrapperStyle?: React.CSSProperties;
   canPreview?: boolean;
   onError?: (status?: boolean) => void;
+  fallback?: React.ReactNode;
 }
 
 const DEFAULT_CLASSES = "rounded-md max-h-[120px] max-w-[120px] min-h-[120px] min-w-[120px]";
@@ -22,16 +23,19 @@ const ViewFile: React.FC<ViewFileProps> = ({
   className = DEFAULT_CLASSES,
   wrapperClassName,
   wrapperStyle,
+  fallback,
 }) => {
   const fileNames = useMemo(() => name?.filter(Boolean) || [], [name]);
   const fileKey = useMemo(() => fileNames.join("|"), [fileNames]);
   const [files, setFiles] = useState<Array<Blob | string>>(() => {
     return fileKey ? filePreviewCache.get(fileKey) || [] : [];
   });
+  const [hasRenderError, setHasRenderError] = useState(false);
   const { getFilesHandler } = useApiManager();
 
   useEffect(() => {
     let isActive = true;
+    setHasRenderError(false);
 
     if (!fileKey) {
       setFiles([]);
@@ -72,7 +76,7 @@ const ViewFile: React.FC<ViewFileProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileKey]);
 
-  if (!files.length) return null;
+  if (!files.length || hasRenderError) return fallback ? <>{fallback}</> : null;
 
   return (
     <>
@@ -86,6 +90,11 @@ const ViewFile: React.FC<ViewFileProps> = ({
           src={typeof file === "string" ? file : URL.createObjectURL(file)}
           alt={`file-preview-${index}`}
           preview={canPreview}
+          onError={() => {
+            setHasRenderError(true);
+            typeof onError === "function" && onError(true);
+            return false;
+          }}
         />
       ))}
     </>

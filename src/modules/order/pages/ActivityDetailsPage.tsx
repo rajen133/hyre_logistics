@@ -26,6 +26,8 @@ type PaneToggleContext = {
   toggleListPane: () => void;
 };
 
+type DetailCardBreakpoint = "md" | "lg";
+
 function ActivityDetailsPage() {
   const params = useParams<ParamsNames>();
   const [query] = useSearchParams();
@@ -82,6 +84,8 @@ function ActivityDetailsPage() {
   }, [ID]);
 
   const isDetailsLoading = isOrderDetailsLoading || isActivityDetailsLoading;
+  const detailCardBreakpoint: DetailCardBreakpoint =
+    paneToggle?.showPaneToggle && !paneToggle.isListPaneCollapsed ? "lg" : "md";
 
   return (
     <PageTemplate
@@ -141,21 +145,21 @@ function ActivityDetailsPage() {
         ) : (
           <div
             className={
-              "grid sm:grid-cols-2 grid-cols-1 gap-4 sm:h-full sm:min-h-0 sm:overflow-hidden"
+              "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(320px,500px)] sm:h-full sm:min-h-0 sm:overflow-hidden"
             }
           >
             <div
               className={
-                "flex flex-col gap-4 sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"
+                "flex min-w-0 flex-col gap-4 sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"
               }
             >
               {showVerifiedPackage && <PackageDetailsCard details={details} id={ID} />}
               <RatingComponent details={details} />
-              <VendorAndTripDetails details={details} />
+              <VendorAndTripDetails details={details} detailCardBreakpoint={detailCardBreakpoint} />
             </div>
             <div
               className={
-                "flex flex-col gap-4 w-full sm:h-full sm:min-h-0 sm:overflow-y-auto hide-scrollbar"
+                "flex w-full min-w-0 max-w-none flex-col gap-4 sm:h-full sm:min-h-0 sm:overflow-y-auto lg:max-w-[500px] lg:justify-self-end hide-scrollbar"
               }
             >
               {!isUser && canEditOrdersByVendor && (

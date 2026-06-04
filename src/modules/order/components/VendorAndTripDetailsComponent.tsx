@@ -11,10 +11,11 @@ import {
 import { useAuthorization } from "hooks";
 import { MyButton, UserProfileCard, ViewFile } from "components";
 import moment from "moment/moment";
+import { FiTruck } from "react-icons/fi";
 import { useAppContext, OptionContext } from "context";
 import { PackageEditComponent } from "./index";
 import OrderDetailItem from "./OrderDetailItem";
-import { getOrderCarrierName, getOrderDeliveryTypeName } from "../helpers";
+import { getOrderCarrierLogo, getOrderCarrierName, getOrderDeliveryTypeName } from "../helpers";
 
 const SectionHeader = ({ title, action }: { title: string; action?: React.ReactNode }) => {
   return (
@@ -25,7 +26,25 @@ const SectionHeader = ({ title, action }: { title: string; action?: React.ReactN
   );
 };
 
-const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
+type DetailCardBreakpoint = "md" | "lg";
+
+const detailGridClassByBreakpoint: Record<DetailCardBreakpoint, string> = {
+  md: "grid grid-cols-1 gap-3 md:grid-cols-2",
+  lg: "grid grid-cols-1 gap-3 lg:grid-cols-2",
+};
+
+const tripGridClassByBreakpoint: Record<DetailCardBreakpoint, string> = {
+  md: "grid grid-cols-1 gap-4 pt-5 md:grid-cols-2",
+  lg: "grid grid-cols-1 gap-4 pt-5 lg:grid-cols-2",
+};
+
+const VendorAndTripDetails = ({
+  details,
+  detailCardBreakpoint,
+}: {
+  details: IOrder;
+  detailCardBreakpoint: DetailCardBreakpoint;
+}) => {
   const ParcelIcon = getIconsHandler(AppIconType.PARCEL);
   const {
     isAuthenticated,
@@ -37,12 +56,15 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
   } = useContext(OptionContext);
   const deliveryTypeName = getOrderDeliveryTypeName(details, deliveryTypeObject);
   const carrierName = getOrderCarrierName(details);
+  const carrierLogo = getOrderCarrierLogo(details);
 
   const showUserDetails = !isUser && !details?.isFIT && isAuthenticated;
   const showParcelInfo = !details?.isFIT && isAuthenticated;
   const showPickupAgentInfo = details?.pickupAgent?.name || details?.pickupAgent?.vendor?.legalName;
   const showOrderDetails = !isUser && isAuthenticated;
   const showInvoiceDetails = !isUser && isAuthenticated;
+  const detailGridClass = detailGridClassByBreakpoint[detailCardBreakpoint];
+  const tripGridClass = tripGridClassByBreakpoint[detailCardBreakpoint];
 
   return (
     <div className={"flex w-full flex-col gap-4"}>
@@ -89,7 +111,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
               title={"Pickup Details"}
               action={<PackageEditComponent editType={"pickupDetails"} details={details} />}
             />
-            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+            <div className={detailGridClass}>
               <OrderDetailItem
                 label={"Pickup"}
                 value={
@@ -136,7 +158,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         {!isAuthenticated && (
           <div className={"pb-5"}>
             <SectionHeader title={"Parcel Details"} />
-            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+            <div className={detailGridClass}>
               <OrderDetailItem
                 label={"Chargeable Weight"}
                 value={`${formatWeight(details?.totalChargeableWeight)} Kg.`}
@@ -232,7 +254,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         {showOrderDetails && (
           <div className={"pb-5"}>
             <SectionHeader title={"Order Details"} />
-            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+            <div className={detailGridClass}>
               <OrderDetailItem label={"DOX"} value={details?.isDox ? "DOX" : "Non-DOX"} />
               <OrderDetailItem
                 label={"Booked Date"}
@@ -271,7 +293,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
         {showInvoiceDetails && (
           <div className={`pb-5 ${showOrderDetails ? "pt-5" : ""}`}>
             <SectionHeader title={"Invoice Details"} />
-            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-2"}>
+            <div className={detailGridClass}>
               <OrderDetailItem
                 label={"Invoice Date"}
                 value={
@@ -298,7 +320,7 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
           </div>
         )}
 
-        <div className={"grid grid-cols-1 gap-4 pt-5 md:grid-cols-2"}>
+        <div className={tripGridClass}>
           <div>
             <SectionHeader title={"Trip Details"} />
             <div
@@ -342,6 +364,27 @@ const VendorAndTripDetails = ({ details }: { details: IOrder }) => {
                   name={{ first: details?.vendor?.legalName || details?.vendor?.name }}
                   title={getAddressHandler(details?.vendor?.address)}
                 />
+                {!!carrierName && (
+                  <div className={"mt-1 flex items-center gap-2 text-sm text-gray-500"}>
+                    <div
+                      className={
+                        "flex h-5 w-5 items-center justify-center overflow-hidden rounded-sm"
+                      }
+                    >
+                      {carrierLogo ? (
+                        <ViewFile
+                          canPreview={false}
+                          name={[carrierLogo]}
+                          className={"max-h-5 max-w-5 object-contain"}
+                          fallback={<FiTruck className={"text-sm text-ash-500"} />}
+                        />
+                      ) : (
+                        <FiTruck className={"text-sm text-ash-500"} />
+                      )}
+                    </div>
+                    <span className={"truncate"}>{carrierName}</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

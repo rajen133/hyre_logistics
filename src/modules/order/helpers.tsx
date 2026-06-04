@@ -62,6 +62,11 @@ export const getOrderCarrierName = (order?: Pick<IOrder, "carrier" | "rateID" | 
   return typeof carrier === "string" ? carrier : carrier?.name;
 };
 
+export const getOrderCarrierLogo = (order?: Pick<IOrder, "carrier" | "rateID" | "isFIT">) => {
+  const carrier = getOrderCarrier(order);
+  return typeof carrier === "string" ? undefined : carrier?.logo;
+};
+
 export const getOrderDeliveryType = (order?: Pick<IOrder, "deliveryType" | "rateID" | "isFIT">) => {
   if (!order) return undefined;
   if (order.isFIT) return order.deliveryType;

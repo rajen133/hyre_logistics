@@ -67,13 +67,13 @@ function OrderDetailItem({
   return (
     <div
       className={
-        "group relative flex flex-col gap-1 rounded-xl border border-ash-100 bg-ash-50/40 p-3"
+        "group relative flex min-w-0 flex-col gap-1 rounded-xl border border-ash-100 bg-ash-50/40 p-3"
       }
     >
       <span className={"text-[11px] font-medium uppercase tracking-wide text-ash-500"}>
         {label}
       </span>
-      <div className={"text-sm font-medium text-gray-800"}>{value}</div>
+      <div className={"min-w-0 break-words text-sm font-medium text-gray-800"}>{value}</div>
       {isCopyable && (
         <button
           type={"button"}

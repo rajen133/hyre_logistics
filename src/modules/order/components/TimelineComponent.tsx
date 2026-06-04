@@ -442,7 +442,7 @@ const EditTimeLineModal = ({
               title="Revert Shipment Status"
             >
               <div className="flex flex-col gap-[10px] pt-3">
-                <div className="w-full max-w-[500px] min-h-[108px] bg-[#FFFBEB] rounded-2xl p-4 flex flex-col border border-orange-200">
+                <div className="w-full min-h-[108px] rounded-2xl border border-orange-200 bg-[#FFFBEB] p-4 flex flex-col">
                   <div className="flex w-full min-h-[67px] gap-4 pt-1">
                     <div className="flex-shrink-0 flex items-start">
                       <AlertIcon />
